@@ -14,38 +14,9 @@ Dry run do programs mein hai. ClassCard teen lines print karta hai: class Cart, 
 
 ## 1. Class box words mein
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Class box words mein
-subtitle: Jaise Flipkart teen lines ka class box dikhaye
-nodes: Name | Field | Method
-captions: Cart | itemCount | addItem
-pill: ok | focus
-step: 1. Name | Pehli line class Cart hai. | focus: 0
-step: 2. Field | Beech ki line field itemCount hai. | focus: 1
-step: 3. Method | Aakhri line method addItem hai. | focus: 2
-:::
-
 Class box code ka nasha nahi hai. Woh teen sawal hai: naam kya hai, kaun sa data rehta hai, kaun sa kaam hota hai. Cart, itemCount, addItem in teen sawalon ka chhota jawab hai. Steps diagram is page ki picture hai, isliye aap boxes ko left se right padhte ho. Yeh Flipkart ke catalogue class ka asli diagram nahi hai. Agar aap box mein SQL ya private URL likhoge to woh map nahi, leak hai. Naam kaafi hai.
 
 ### 1.1 Teen lines
-
-:::steps
-title: Teen lines
-subtitle: Jaise Flipkart aur Teen lines
-nodes: Name | Field | Method
-captions: Cart | itemCount | addItem
-pill: ok | focus
-step: 1. Name | Pehli line class Cart hai. | focus: 0
-step: 2. Field | Beech ki line field itemCount hai. | focus: 1
-step: 3. Method | Aakhri line method addItem hai. | focus: 2
-:::
 
 ClassCard ka dry run teen print hai. box method naam Cart, field itemCount, aur method addItem leta hai. Output exactly yeh hai: class Cart, phir field itemCount, phir method addItem. Koi GIF nahi banti. Steps diagram un teen lines ko nodes ki tarah dikha sakta hai, aur wahi picture hai. Edge yeh hai ki log getter ko field likh dete hain. itemCount() agar method hai to use method line pe rakho, field line pe nahi. Galat line se reader solega ki count stored hai jab woh calculate ho raha ho.
 
@@ -78,55 +49,15 @@ method addItem
 
 ### 1.2 Kya box mein nahi
 
-:::steps
-title: Kya box mein nahi
-subtitle: Jaise Flipkart aur Kya box mein nahi
-nodes: Keep | Drop | Talk
-captions: name | no SQL | then code
-pill: ok | focus
-step: 1. Keep | Naam, ek field, ek method rakho. | focus: 0
-step: 2. Drop | SQL, URL, aur framework annotation hatao. | focus: 1
-step: 3. Talk | Pehle box se baat karo, phir code. | focus: 2
-:::
-
 Box ka maksad baat hai, compile nahi. Cart, itemCount, addItem se aap yeh keh sakte ho ki item add hone pe count badlega. Dry run ki teeno lines wahi baat hai. Edge framework ka hai. Agar box mein @Entity ya table name likh doge to design database se chipak jayega, aur kal table badalne pe diagram jhoot ho jayega. Flipkart jaisi catalogue app mein tables hoti hain, yahan aap unka naam guess nahi karte. Lesson box mein sirf domain ka naam rakho.
 
 Ek box ek class hai. Do boxes tab banao jab do reasons hon, jaise Cart aur Payment. Dry run abhi ek hi box hai, teen lines. Edge yeh hai ki ek box mein payment aur cart dono ke methods daal do. Phir multiplicity bolne ki jagah nahi rehti, kyunki doosra box hi nahi hai. SOLID ka S yahan diagram pe dikhta hai: ek box, ek reason. Agar aap teen lines se zyada likh rahe ho to shayad doosra box chahiye. Pehle alag karo, phir link ka number likho.
 
 ## 2. Association
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Association
-subtitle: Jaise Flipkart shopper jo tickets yaad rakhe dikhaye
-nodes: Shopper | Link | Tickets
-captions: Asha | list | 12 and 13
-pill: ok | focus
-step: 1. Shopper | Asha ek object hai. | focus: 0
-step: 2. Link | List usi object pe rehti hai. | focus: 1
-step: 3. Tickets | Ids 12 aur 13 print hote hain. | focus: 2
-:::
-
 Association ko pehli baar yahan repeat karta hoon taaki link clear ho: yeh lasting link hai, ek object doosre ka reference rakhta hai jab method return ho chuka ho. Asha ke paas ticket 12 aur 13 list mein rehte hain. Woh parameter nahi jo print karke gayab ho jaye. Yeh Flipkart ke order table ka private foreign key nahi hai. Lesson mein list memory ke andar hai. Agar reference method ke end pe drop ho jaye to woh dependency thi, association nahi.
 
 ### 2.1 Asha aur do tickets
-
-:::steps
-title: Asha aur do tickets
-subtitle: Jaise Flipkart aur Asha aur do tickets
-nodes: Shopper | Link | Tickets
-captions: Asha | list | 12 and 13
-pill: ok | focus
-step: 1. Shopper | Asha ek object hai. | focus: 0
-step: 2. Link | List usi object pe rehti hai. | focus: 1
-step: 3. Tickets | Ids 12 aur 13 print hote hain. | focus: 2
-:::
 
 OrderLink ka dry run association hai. Shopper Asha banta hai. ShopTicket 12 aur ShopTicket 13 list mein add hote hain. summary() string banata hai: Asha orders 2 ids 12,13. Method return ke baad bhi list object ke andar hai, isliye yeh association hai. Edge dependency ka hai. Socho ek method printTicket(ShopTicket t) jo t ko print karke field mein na rakhe. Call khatam, link khatam. Use association ki line mat do. Interview mein pucho: kya reference field hai? Haan, to association. Nahi, to dependency.
 
@@ -187,55 +118,15 @@ Asha orders 2 ids 12,13
 
 ### 2.2 Dependency alag hai
 
-:::steps
-title: Dependency alag hai
-subtitle: Jaise Flipkart aur Dependency alag hai
-nodes: Param | Use | Drop
-captions: argument | one call | no field
-pill: ok | focus
-step: 1. Param | Ticket method ke argument mein aata hai. | focus: 0
-step: 2. Use | Method use karke print karta hai. | focus: 1
-step: 3. Drop | Return ke baad reference nahi bachta. | focus: 2
-:::
-
 Dependency ka dry run association wale output se alag hai. Method format(ShopTicket t) sirf t.id print kare aur this.tickets mein add na kare. Call format(12) line 12 de sakti hai, lekin Asha orders 2 kabhi nahi banega kyunki list badli hi nahi. Edge yeh hai ki beginner har parameter ko box ke beech ki line bana deta hai. Diagram mein lines ki bheed ho jati hai. Rule: field ho to association. Sirf parameter ho to dependency, aur use chhota dashed soch sakte ho, chahe is page pe steps diagram hi picture hai.
 
 Lifetime se bhi check karo. Association tab tak rehti hai jab tak owner object zinda hai. Asha ke tickets tab tak hain jab tak Asha hai. Dependency ek call ki hai. Dry run Asha orders 2 ids 12,13 tabhi sahi hai jab list field ho. Edge static list hai. Agar tickets static hon to doosra shopper Rohan bhi 12 aur 13 dekh lega. Woh association nahi, shared global hai. Interview mein bolo: link kis object ki field hai, aur woh object marne pe link jaati hai ya nahi.
 
 ## 3. Multiplicity
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Multiplicity
-subtitle: Jaise Flipkart 1 se 1..* tak ka number dikhaye
-nodes: One | Many | Zero
-captions: shopper | tickets 2 | not done
-pill: ok | focus
-step: 1. One | Shopper ki taraf 1 hai. Asha ek hai. | focus: 0
-step: 2. Many | Tickets ki taraf 1..* hai. Abhi 2 hain. | focus: 1
-step: 3. Zero | Zero tickets completed order nahi. | focus: 2
-:::
-
 Multiplicity association ke dono siron ka number hai. 1 exactly one. 0..1 zero ya one, yahan optional parent ya null aata hai. 1..* one ya zyada, zero allowed nahi. Is lesson mein shopper 1 hai aur tickets 1..* hain, kyunki Asha ke 2 tickets hain aur 2, one-or-more mein aata hai. Yeh Flipkart ka order limit nahi hai. Agar aap sirf star likhoge aur zero ko allow kar doge to 1..* aur * ulajh jayenge. Number bolo, symbol akela nahi.
 
 ### 3.1 1 aur 1..*
-
-:::steps
-title: 1 aur 1..*
-subtitle: Jaise Flipkart aur 1 aur 1..*
-nodes: One | Many | Zero
-captions: shopper | tickets 2 | not done
-pill: ok | focus
-step: 1. One | Shopper ki taraf 1 hai. Asha ek hai. | focus: 0
-step: 2. Many | Tickets ki taraf 1..* hai. Abhi 2 hain. | focus: 1
-step: 3. Zero | Zero tickets completed order nahi. | focus: 2
-:::
 
 Dry run multiplicity check karta hai. Asha 1 shopper hai. Tickets 2 hain, ids 12 aur 13, jo 1..* ke andar hai. Output Asha orders 2 ids 12,13 us number ko dikhata hai. Edge zero ka hai. Agar list khali ho aur aap phir bhi orders 0 print karke use completed bolo, to 1..* toot gaya. 1..* kam se kam ek maanta hai. Khali cart ho sakta hai agar multiplicity 0..* ho. Shabd badlo to rule badalta hai. Is lesson ka completed order 1..* hai, isliye kam se kam ek ticket chahiye.
 
@@ -243,72 +134,21 @@ Dry run multiplicity check karta hai. Asha 1 shopper hai. Tickets 2 hain, ids 12
 
 ### 3.2 Number code mein
 
-:::steps
-title: Number code mein
-subtitle: Jaise Flipkart aur Number code mein
-nodes: Field | Check | Print
-captions: list | size | ids
-pill: ok | focus
-step: 1. Field | List 1..* ka code hai. | focus: 0
-step: 2. Check | Size 0 ho to completed mat kaho. | focus: 1
-step: 3. Print | 2 ids tabhi print karo jab size 2 ho. | focus: 2
-:::
-
 Code multiplicity ko field ke type se dikhata hai. Ek Shopper field 1 ya 0..1 hai. List ya array 1..* ya 0..* hai. Dry run mein List hai aur size 2 hai, isliye output 2 ids dikhata hai. Edge galat type hai. Agar aap tickets ko ek hi ShopTicket field bana doge to doosra id 13 store hi nahi hoga, aur multiplicity 1 ban jayegi bina aapke bole. Diagram ka number aur field ka type ek dusre se match karna chahiye. Match na ho to pehle diagram theek karo, phir code.
 
 Upper bound bhi multiplicity hai, chahe is lesson mein * open hai. Socho max 3 tickets. 2 allowed hai, 4 reject. Dry run 2 hai, isliye pass. Edge 4 ka hai, jo program nahi chalata, lekin aap bol sakte ho: size > 3 ho to add mat karo. Flipkart jaisi app ka real cart limit yahan guess mat karo. Lesson max tab likho jab requirement likhe. Warna * rakho aur zero wale edge ko 1..* se alag rakho. Number jo code enforce na kare, woh diagram pe jhoot hai.
 
 ## 4. Diagram padhna
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Diagram padhna
-subtitle: Jaise Flipkart steps diagram ko picture ki tarah dikhaye
-nodes: Box | Owner | Count
-captions: Cart or Asha | who holds | 1..*
-pill: ok | focus
-step: 1. Box | Pehle class ka naam bolo. | focus: 0
-step: 2. Owner | Phir bolo list kis object pe hai. | focus: 1
-step: 3. Count | Phir multiplicity ka number bolo. | focus: 2
-:::
-
 Is page ki picture steps diagram hai. Aap node ka naam padhte ho, phir caption, phir neeche ki line. Class box, association, aur multiplicity teeno is picture mein aa sakte hain bina image file ke. Flipkart ka koi secret board yahan nahi hai. Padhne ka order fix rakho: pehle box ka naam, phir link ka owner, phir number. Ulta padhoge to ticket shopper lagne lagega. Dry run Asha orders 2 ids 12,13 us order ka check hai.
 
 ### 4.1 Left se right
-
-:::steps
-title: Left se right
-subtitle: Jaise Flipkart aur Left se right
-nodes: Box | Owner | Count
-captions: Cart or Asha | who holds | 1..*
-pill: ok | focus
-step: 1. Box | Pehle class ka naam bolo. | focus: 0
-step: 2. Owner | Phir bolo list kis object pe hai. | focus: 1
-step: 3. Count | Phir multiplicity ka number bolo. | focus: 2
-:::
 
 Ek reading ka dry run yeh hai. Box: Shopper aur ShopTicket. Owner: Shopper holds the list. Count: 1 to 1..*, aur abhi size 2, ids 12,13. Teen sentences poora diagram hain. Steps diagram inhi teen nodes ko focus karta hai, isliye wahi picture hai. Edge ulta arrow hai. Agar aap bolo ticket holds shoppers, to code se jhoot ho jayega, kyunki field ticket pe nahi hai. Interview mein diagram khud se pehle sentence bolo. Sentence code se match kare to arrow sahi hai.
 
 Do boxes ke beech sirf ek link rakho jab tak doosri zarurat na ho. Dry run mein sirf shopper-tickets hai. Payment ka link is picture mein nahi, kyunki program use store nahi karta. Edge extra link hai jo code mein field nahi. Log coupon, address, aur audit ko ek saath khinch dete hain. Phir multiplicity har link pe alag honi chahiye aur beginner ek star sab pe laga deta hai. Jo field nahi hai, uski line mat khincho. Picture chhoti rakho, phir ClassCard ki teen lines se box confirm karo.
 
 ### 4.2 Interview walk
-
-:::steps
-title: Interview walk
-subtitle: Jaise Flipkart aur Interview walk
-nodes: Say | Match | Stop
-captions: three lines | output | no extra
-pill: ok | focus
-step: 1. Say | Class, association, multiplicity teeno bolo. | focus: 0
-step: 2. Match | Output Asha orders 2 ids 12,13 se milao. | focus: 1
-step: 3. Stop | SQL aur image file mat jodo. | focus: 2
-:::
 
 Interview walk ka dry run script hai. Bolo: class box Cart has field itemCount and method addItem. Bolo: association means Asha keeps tickets 12 and 13 after the method returns. Bolo: multiplicity is 1 shopper to 1..* tickets, and the run shows 2. Phir output line padho. Edge yeh hai ki aap diamond, arrowhead, aur colour pe baat le jao jab output match nahi kar raha. Symbol baad mein. Pehle sentence aur string. Yeh Flipkart ka internal review script nahi hai. Yeh lesson ka order hai.
 

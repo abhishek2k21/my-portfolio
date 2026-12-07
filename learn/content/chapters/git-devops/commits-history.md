@@ -15,36 +15,7 @@ Interview mein log --oneline yaad hona kaafi nahi hai. Aapko batana chahiye ki a
 
 ## 1. Commit ke fields
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Ek team jaise Netflix commit history se ek purana change dhoondh sakti hai. Yeh Netflix ka private number nahi hai, sirf Git ka normal flow hai.
-en: A team like Netflix can look through commit history for an older change. This is not a private number from Netflix. It is a normal Git flow.
-:::
-
-:::steps
-title: Commit ke fields
-subtitle: Jaise Netflix Commit ke fields dikhaye
-nodes: Tree | Parent | Message
-captions: root | back | why
-pill: ok | focus
-step: 1. Tree | Tree line root snapshot ki id hai. | focus: 0
-step: 2. Parent | Parent line pichhli commit ki id hai. | focus: 1
-step: 3. Message | Message batata hai badlaav kyun hua. | focus: 2
-:::
-
 ### 1.1 Tree, parents, aur message
-
-:::steps
-title: Tree, parents, aur message
-subtitle: Jaise Netflix aur Tree, parents, aur message
-nodes: Tree | Parent | Message
-captions: root | back | why
-pill: ok | focus
-step: 1. Tree | Tree line root snapshot ki id hai. | focus: 0
-step: 2. Parent | Parent line pichhli commit ki id hai. | focus: 1
-step: 3. Message | Message batata hai badlaav kyun hua. | focus: 2
-:::
 
 git cat-file -p HEAD commit ko text ki tarah dikhata hai. Pehli line tree hoti hai. Uske baad parent lines aati hain. Phir author aur committer aate hain, naam, email, aur timestamp ke saath. Ek khali line ke baad message hota hai. Yeh pretty view hai. Disk pe object compressed hota hai. Pehli commit mein parent line hoti hi nahi. Do parents ka matlab hai yeh merge commit hai. Teesra parent bhi possible hai, jaise octopus merge, lekin roz ki life mein do parents kaafi hain. Message ko subject aur body mein todna team ko review mein madad karta hai.
 
@@ -52,53 +23,13 @@ Achha message batata hai kyun, sirf kya file badli. Kya to diff khud dikha deta 
 
 ### 1.2 Author aur committer
 
-:::steps
-title: Author aur committer
-subtitle: Jaise Netflix aur Author aur committer
-nodes: Author | Committer | Replay
-captions: wrote | recorded | new
-pill: ok | focus
-step: 1. Author | Author woh hai jisne change originally likha. | focus: 0
-step: 2. Committer | Committer woh hai jisne yeh object record kiya. | focus: 1
-step: 3. Replay | Rebase aur cherry-pick committer badal sakte hain. | focus: 2
-:::
-
 Zyada tar commits mein author aur committer same insaan hote hain, kyunki aapne khud commit kiya. Cherry-pick ya rebase ke baad author purana reh sakta hai aur committer woh ban jaata hai jisne replay kiya. Timestamp bhi do hote hain. Author date original ho sakti hai. Committer date replay ka time ho sakta hai. Isliye git log default author date dikhata hai, aur kabhi kabhi order aapko ajeeb lagta hai. git log --pretty=fuller dono dates dikhata hai. Interview mein yeh farq bolo, kyunki log sirf ek naam dekhte hain.
 
 Email user.name aur user.email se aata hai. Galat email se bani commit ko rewrite kiye bina theek nahi kar sakte, kyunki email commit object ka hissa hai. Local config repo ke andar rakho agar aap ek machine pe do identities use karte ho. Global config poore user ke liye hai. Yahan koi company email invent nahi karni. Apna example address use karo, jaise dev@example.com. example.com documentation ke liye reserved domain hai. Private mail ko sample output mein mat daalo.
 
 ## 2. Log padhna
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Ek team jaise Netflix commit history se ek purana change dhoondh sakti hai. Yeh Netflix ka private number nahi hai, sirf Git ka normal flow hai.
-en: A team like Netflix can look through commit history for an older change. This is not a private number from Netflix. It is a normal Git flow.
-:::
-
-:::steps
-title: Log padhna
-subtitle: Jaise Netflix Log padhna dikhaye
-nodes: Walk | Graph | Decorate
-captions: parents | lines | refs
-pill: ok | focus
-step: 1. Walk | Log parents ko peeche ki taraf walk karta hai. | focus: 0
-step: 2. Graph | Graph merge aur branch ko lines se dikhata hai. | focus: 1
-step: 3. Decorate | Decorate branch aur tag ke naam chipkaata hai. | focus: 2
-:::
-
 ### 2.1 Graph aur decorate
-
-:::steps
-title: Graph aur decorate
-subtitle: Jaise Netflix aur Graph aur decorate
-nodes: Walk | Graph | Decorate
-captions: parents | lines | refs
-pill: ok | focus
-step: 1. Walk | Log parents ko peeche ki taraf walk karta hai. | focus: 0
-step: 2. Graph | Graph merge aur branch ko lines se dikhata hai. | focus: 1
-step: 3. Decorate | Decorate branch aur tag ke naam chipkaata hai. | focus: 2
-:::
 
 git log --oneline --graph --decorate -5 last paanch commits ko chhota dikhata hai. --oneline ek line per commit hai. --graph ASCII lines se parent relation dikhata hai. --decorate HEAD, branch, aur tag ke naam commit ke saath chipkaata hai. -5 count hai, date nahi. Sirf itna dekhna kaafi nahi jab bug purana ho. git log -p patch dikhata hai, yaani poora diff. git log -- path/file sirf us path ko chhune wali commits dikhata hai. Yeh follow history hai, file ka poora biography nahi, kyunki rename ke liye --follow alag flag hai.
 
@@ -106,53 +37,13 @@ git show HEAD us commit ka message aur diff dikhata hai. git show HEAD:path file
 
 ### 2.2 Ek commit ka patch
 
-:::steps
-title: Ek commit ka patch
-subtitle: Jaise Netflix aur Ek commit ka patch
-nodes: Show | Stat | Name
-captions: one | files | paths
-pill: ok | focus
-step: 1. Show | git show ek commit ka patch dikhata hai. | focus: 0
-step: 2. Stat | --stat sirf files aur line counts dikhata hai. | focus: 1
-step: 3. Name | --name-only sirf paths dikhata hai. | focus: 2
-:::
-
 Poora patch kabhi bahut lamba hota hai. git show --stat --oneline -1 pehle yeh batata hai kaun si files chhui hain aur kitni lines badli hain. Phir aap decide karte ho ki poora diff dekhna hai ya nahi. --name-only review checklist ke liye kaafi hota hai. Yeh counts Git ke apne diff numbers hain, kisi product ke business numbers nahi. Unhe company metric mat banao. Agar commit merge hai, to git show default mein combined diff dikha sakta hai, jo normal patch se alag lagta hai. git show -m har parent ke against alag diff dikhata hai.
 
 git log -S 'functionName' pickaxe search hai. Woh commits dikhata hai jinme us string ke occurrences ka count badla. Yeh text search se zyada precise ho sakta hai jab aap yeh dhundh rahe ho ki function add ya delete kab hua. -G regex se patch ko search karta hai. Dono flags yaad rakhne layak hain, lekin pehle simple log -- path seekh lo. History padhne ka order yeh rakho: oneline graph, phir stat, phir poora patch, phir blame agar line chahiye.
 
 ## 3. Diff ranges
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Ek team jaise Netflix commit history se ek purana change dhoondh sakti hai. Yeh Netflix ka private number nahi hai, sirf Git ka normal flow hai.
-en: A team like Netflix can look through commit history for an older change. This is not a private number from Netflix. It is a normal Git flow.
-:::
-
-:::steps
-title: Diff ranges
-subtitle: Jaise Netflix Diff ranges dikhaye
-nodes: A..B | Base | B
-captions: ends | common | branch
-pill: ok | focus
-step: 1. A..B | Do dots A se B tak ka farq hai. | focus: 0
-step: 2. Base | Teen dots pehle merge-base nikalte hain. | focus: 1
-step: 3. B | Phir base se B tak ka diff hota hai. | focus: 2
-:::
-
 ### 3.1 Do dots aur teen dots
-
-:::steps
-title: Do dots aur teen dots
-subtitle: Jaise Netflix aur Do dots aur teen dots
-nodes: A..B | Base | B
-captions: ends | common | branch
-pill: ok | focus
-step: 1. A..B | Do dots A se B tak ka farq hai. | focus: 0
-step: 2. Base | Teen dots pehle merge-base nikalte hain. | focus: 1
-step: 3. B | Phir base se B tak ka diff hota hai. | focus: 2
-:::
 
 git diff A B, ya git diff A..B, seedha A wali tree se B wali tree tak ka patch hai. Dono commits ke beech ki journey matter nahi karti. Sirf dono endpoints matter karte hain. git diff A...B teen dots use karta hai. Git pehle merge-base(A, B) nikalta hai, yaani woh sabse recent commit jo dono ki ancestor hai. Phir woh base se B tak diff karta hai. Pull request ka diff aksar yahi hota hai: target branch se feature branch ka kaam, target ki purani history ko dobara dikhaye bina. Yeh distinction interview mein bahut baar poochha jaata hai.
 
@@ -160,53 +51,13 @@ Agar dono branches ne ek doosre ke baad alag commits ki hain, to do-dot diff un 
 
 ### 3.2 Tilde aur caret
 
-:::steps
-title: Tilde aur caret
-subtitle: Jaise Netflix aur Tilde aur caret
-nodes: Tilde | Caret | First
-captions: first | which | mainline
-pill: ok | focus
-step: 1. Tilde | HEAD~2 pehle parent ka pehla parent hai. | focus: 0
-step: 2. Caret | HEAD^2 merge ki doosri parent hai. | focus: 1
-step: 3. First | Pehli parent us branch ki line hai jispe merge hua. | focus: 2
-:::
-
 HEAD~1 current commit ki pehli parent hai. HEAD~2 us parent ki pehli parent hai. Tilde hamesha first-parent chain pe chalti hai. HEAD^1 bhi pehli parent hai, isliye HEAD~1 aur HEAD^1 same hain. HEAD^2 sirf tab exist karti hai jab commit ke do parents hon. Woh doosri parent hai, yaani jo branch merge hui. First parent woh branch hai jispe aap the jab merge hua, aksar main. git log --first-parent sirf wahi line dikhata hai aur side branch ki chhoti commits ko chhupa deta hai. Yeh release history padhne ka saaf tareeka hai.
 
 Agar aap HEAD^2 ko ek normal commit pe use karo to Git error dega, kyunki doosri parent hai hi nahi. Yeh error yaad rakhne layak hai. Iska matlab syntax galat nahi, commit merge nahi hai. Range A..B log mein alag matlab rakhta hai diff se. git log A..B woh commits hain jo B se reachable hain aur A se nahi. Yeh set difference hai, tree diff nahi. Interview mein bolo ki log range commits choose karta hai aur diff range trees compare karta hai. Dono mein dots dikhte hain, kaam alag hai.
 
 ## 4. Reflog local hai
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Ek team jaise Netflix commit history se ek purana change dhoondh sakti hai. Yeh Netflix ka private number nahi hai, sirf Git ka normal flow hai.
-en: A team like Netflix can look through commit history for an older change. This is not a private number from Netflix. It is a normal Git flow.
-:::
-
-:::steps
-title: Reflog local hai
-subtitle: Jaise Netflix Reflog local hai dikhaye
-nodes: Move | Local | Expire
-captions: action | machine | days
-pill: ok | focus
-step: 1. Move | Har baar HEAD hile, reflog ek line likhta hai. | focus: 0
-step: 2. Local | Yeh diary clone mein copy nahi hoti. | focus: 1
-step: 3. Expire | Purani lines expire ho sakti hain. | focus: 2
-:::
-
 ### 4.1 HEAD ki diary
-
-:::steps
-title: HEAD ki diary
-subtitle: Jaise Netflix aur HEAD ki diary
-nodes: Move | Local | Expire
-captions: action | machine | days
-pill: ok | focus
-step: 1. Move | Har baar HEAD hile, reflog ek line likhta hai. | focus: 0
-step: 2. Local | Yeh diary clone mein copy nahi hoti. | focus: 1
-step: 3. Expire | Purani lines expire ho sakti hain. | focus: 2
-:::
 
 git reflog HEAD ke moves dikhata hai: commit, switch, rebase, reset. Har line ke paas ek short id hoti hai, jaise HEAD@{1}. Woh previous position hai. Agar aapne galat reset kiya, reflog se purani id mil sakti hai. Phir git switch -c rescue HEAD@{1} us point pe branch bana deta hai. Yeh recovery local hai. Doosre laptop pe wahi reflog nahi milega. git clone reflog ko copy nahi karta. Isliye team chat mein yeh mat kehna ki remote pe bhi wahi diary hai. Remote pe sirf woh refs hain jo push hue hain.
 
@@ -214,54 +65,15 @@ Reflog forever nahi rehta. Git purani entries expire karta hai, aksar 90 din ke 
 
 ### 4.2 Reset aur recover
 
-:::steps
-title: Reset aur recover
-subtitle: Jaise Netflix aur Reset aur recover
-nodes: Soft | Mixed | Hard
-captions: keep | default | discard
-pill: ok | focus
-step: 1. Soft | Soft reset HEAD hilata hai aur index rakhta hai. | focus: 0
-step: 2. Mixed | Mixed reset index ko bhi us commit pe le jaata hai. | focus: 1
-step: 3. Hard | Hard reset working tree ko bhi overwrite karta hai. | focus: 2
-:::
-
 git reset teen modes mein yaad rakho. --soft sirf branch pointer ko move karta hai. Index aur files waise hi rehte hain, isliye changes staged reh jaate hain. Default mixed hai. Woh pointer aur index ko us commit pe le jaata hai, lekin working tree ki files rehne deta hai. --hard teeno ko us commit jaisa bana deta hai. Jo uncommitted kaam HEAD aur index mein nahi tha, woh hard reset se ja sakta hai. Reflog commit moves ko bacha sakta hai. Woh un edits ko nahi bachata jo kabhi commit hi nahi hue, agar hard reset unhe overwrite kar de.
 
 git restore aur git switch reset se safe hain jab aap sirf ek file ya branch badalna chahte ho. reset branch pointer ko move kar sakta hai, isliye galat argument se aap history ki current position badal dete ho. Naye git mein reset ko tab use karo jab aap sach mein pointer move karna chahte ho. Roz ki file undo ke liye git restore -- path better hai. Interview mein teen modes ka table bolo, phir yeh warning do ki hard reset uncommitted work ko discard karta hai. Demo repo pe try karo, kisi shared branch pe nahi.
 
 ## 5. Commands aur config
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Ek team jaise Netflix commit history se ek purana change dhoondh sakti hai. Yeh Netflix ka private number nahi hai, sirf Git ka normal flow hai.
-en: A team like Netflix can look through commit history for an older change. This is not a private number from Netflix. It is a normal Git flow.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Netflix config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Netflix config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh demo history hai. Aapke repo ke hashes aur messages alag honge. Graph tab dikhta hai jab merge ya branch ho.
 
@@ -302,16 +114,6 @@ index 1111111..2222222 100644
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Netflix ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

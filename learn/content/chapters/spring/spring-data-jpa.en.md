@@ -14,40 +14,11 @@ The chapter walks four stops: Entity and repository, Find and save, Derived quer
 
 ## 1. Entity and repository
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Entity and repository
-subtitle: Like Zerodha showing the row for order 12 becoming an object
-nodes: Table | Class | Field
-captions: orders | Order | amount
-pill: ok | focus
-step: 1. Table | An entity means a class whose object is one row. A field matches a column. | focus: 0
-step: 2. Class | The row for order 12 fills the entity field amount with 100. | focus: 1
-step: 3. Field | If the field name differs from the column and there is no annotation, you get the wrong column or an error. | focus: 2
-:::
-
 Learn the rule by executing it once. An entity class maps a table. A repository interface holds methods for find and save. The execution is small on purpose: order 12, amount 100. The entity for order 12 has both id 12 and amount 100 as fields. After that execution, Entity and repository is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. Sending the entity all the way to the controller makes the table shape the API, which is painful to change later. If you describe only the green case, a reviewer will ask what Entity and repository does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 Entity maps a row
-
-:::steps
-title: Entity maps a row
-subtitle: Like Zerodha and Entity maps a row
-nodes: Table | Class | Field
-captions: orders | Order | amount
-pill: ok | focus
-step: 1. Table | An entity means a class whose object is one row. A field matches a column. | focus: 0
-step: 2. Class | The row for order 12 fills the entity field amount with 100. | focus: 1
-step: 3. Field | If the field name differs from the column and there is no annotation, you get the wrong column or an error. | focus: 2
-:::
 
 Entity maps a row means this in plain words. An entity means a class whose object is one row. A field matches a column. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The row for order 12 fills the entity field amount with 100. If you cannot recompute that by hand, the definition is still foggy.
 
@@ -55,57 +26,17 @@ The boundary for Entity maps a row is the case people skip. If the field name di
 
 ### 1.2 Repository method names
 
-:::steps
-title: Repository method names
-subtitle: Like Zerodha and Repository method names
-nodes: Name | Query | Result
-captions: findById | select | one row
-pill: ok | focus
-step: 1. Name | The method name states the intent of the query. findById asks for one row by id. | focus: 0
-step: 2. Query | findById of 12 returns amount 100 for order 12 when the row exists. | focus: 1
-step: 3. Result | A wrong name, such as findByAmount versus findByTotal, should fail the query at startup. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. findById of 12 returns amount 100 for order 12 when the row exists. Call this part Repository method names. The method name states the intent of the query. findById asks for one row by id. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. A wrong name, such as findByAmount versus findByTotal, should fail the query at startup. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Repository method names unfinished if you skip that line.
 
 ## 2. Find and save
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Find and save
-subtitle: Like Zerodha showing finding and saving order 12
-nodes: Ids | Scan | Hit
-captions: 3 12 40 | match 12 | 100
-pill: ok | focus
-step: 1. Ids | Find by id looks for one row. A list scan shows the same idea: stop where the id is 12. | focus: 0
-step: 2. Scan | In ids 3, 12, 40 and amounts 20, 100, 15, order 12 has amount 100. | focus: 1
-step: 3. Hit | When the id is missing, the result should be empty or a clear miss, not the amount of the first row. | focus: 2
-:::
-
 Hold the helper story to one order. Find reads, and save writes. When a new entity has id 0, save can assign a new id. Do the arithmetic or the status check out loud. Among ids 3, 12, and 40, id 12 has amount 100. That concrete line is the whole point of studying Find and save with amount 100.
 
 Before you close the page, say the break without looking. Calling save when you only needed find causes a useless write and changes the updated time. Then say the success sample again: order 12, amount 100, under the name Find and save. If either sentence is missing, the revision is not done.
 
 ### 2.1 Find by id
-
-:::steps
-title: Find by id
-subtitle: Like Zerodha and Find by id
-nodes: Ids | Scan | Hit
-captions: 3 12 40 | match 12 | 100
-pill: ok | focus
-step: 1. Ids | Find by id looks for one row. A list scan shows the same idea: stop where the id is 12. | focus: 0
-step: 2. Scan | In ids 3, 12, 40 and amounts 20, 100, 15, order 12 has amount 100. | focus: 1
-step: 3. Hit | When the id is missing, the result should be empty or a clear miss, not the amount of the first row. | focus: 2
-:::
 
 Read this as a bug you want to prevent. Find by id looks for one row. A list scan shows the same idea: stop where the id is 12. The safe walk uses order 12 and amount 100. In ids 3, 12, 40 and amounts 20, 100, 15, order 12 has amount 100. That is Find by id with the numbers still visible, not a definition floating alone.
 
@@ -136,17 +67,6 @@ order 12 amount 100
 
 ### 2.2 Save assigns an id
 
-:::steps
-title: Save assigns an id
-subtitle: Like Zerodha and Save assigns an id
-nodes: Zero | Save | Id
-captions: new row | insert | 12
-pill: ok | focus
-step: 1. Zero | An id of 0 on a new row means the database has not assigned an id yet. After save, the id is set. | focus: 0
-step: 2. Save | Saving id 0 and amount 100 assigns id 12 and keeps amount 100. | focus: 1
-step: 3. Id | If the client sends id 12 and that id already exists, save can become an update, not a new insert. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. Saving id 0 and amount 100 assigns id 12 and keeps amount 100. On the right write the name Save assigns an id. An id of 0 on a new row means the database has not assigned an id yet. After save, the id is set. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. If the client sends id 12 and that id already exists, save can become an update, not a new insert. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Save assigns an id.
@@ -173,40 +93,11 @@ saved id 12 amount 100
 
 ## 3. Derived queries
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Derived queries
-subtitle: Like Zerodha showing order 12 filtered by status
-nodes: Status | Method | List
-captions: PAID | name builds sql | rows
-pill: ok | focus
-step: 1. Status | findByStatus is a method whose name says to filter on the status column. | focus: 0
-step: 2. Method | Order 12 with amount 100 enters the list when the status matches the value you passed. | focus: 1
-step: 3. List | Passing a null status can make the query return a surprising result, so reject null first. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. Order 12 appears in the PAID list when its amount 100 is marked paid. Call this part Derived queries. A derived query builds a condition from the method name, such as findByStatus. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. Calling get on an empty Optional throws. Check empty first. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Derived queries unfinished if you skip that line.
 
 ### 3.1 findByStatus
-
-:::steps
-title: findByStatus
-subtitle: Like Zerodha and findByStatus
-nodes: Status | Method | List
-captions: PAID | name builds sql | rows
-pill: ok | focus
-step: 1. Status | findByStatus is a method whose name says to filter on the status column. | focus: 0
-step: 2. Method | Order 12 with amount 100 enters the list when the status matches the value you passed. | focus: 1
-step: 3. List | Passing a null status can make the query return a surprising result, so reject null first. | focus: 2
-:::
 
 A reviewer asks what findByStatus changes for a single request. findByStatus is a method whose name says to filter on the status column. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 enters the list when the status matches the value you passed. Order 12 and amount 100 stay on the page until the result is obvious.
 
@@ -214,40 +105,11 @@ Check the rule twice. First with amount 100 on order 12, which should pass the h
 
 ### 3.2 Optional empty
 
-:::steps
-title: Optional empty
-subtitle: Like Zerodha and Optional empty
-nodes: Query | Empty | Caller
-captions: no row | optional | do not get
-pill: ok | focus
-step: 1. Query | Optional is a box that might hold a value or be empty. Empty means no row was found. | focus: 0
-step: 2. Empty | Order 12 with amount 100 is inside the box only when the row exists. Otherwise the box is empty. | focus: 1
-step: 3. Caller | Calling get on empty throws. Build a 404 when it is empty, not from a crash. | focus: 2
-:::
-
 Learn the rule by executing it once. Optional is a box that might hold a value or be empty. Empty means no row was found. The execution is small on purpose: order 12, amount 100. Order 12 with amount 100 is inside the box only when the row exists. Otherwise the box is empty. After that execution, Optional empty is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. Calling get on empty throws. Build a 404 when it is empty, not from a crash. If you describe only the green case, a reviewer will ask what Optional empty does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ## 4. Paging
-
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Paging
-subtitle: Like Zerodha showing order 12 sitting inside a page
-nodes: Size | Page | Rows
-captions: 2 | first | not all
-pill: ok | focus
-step: 1. Size | Page size is how many rows come at once. Size 0 and a huge size are both wrong. | focus: 0
-step: 2. Page | With size 2, order 12 can sit on the first page and its amount 100 is in that same slice. | focus: 1
-step: 3. Rows | If the client asks for size 1000000, the server should cap it, or memory runs out. | focus: 2
-:::
 
 Picture a whiteboard. On the left write order 12 and amount 100. With size 2, the first page can hold ids 3 and 12, and amount 100 for 12 is on that page. On the right write the name Paging. Paging does not load the whole table at once. A page number and a size say how many rows arrive this time. The two sides belong together, or the answer is only a slogan.
 
@@ -255,33 +117,11 @@ A service that only rehearses the success path will ship the bug. Without a sort
 
 ### 4.1 Page size
 
-:::steps
-title: Page size
-subtitle: Like Zerodha and Page size
-nodes: Size | Page | Rows
-captions: 2 | first | not all
-pill: ok | focus
-step: 1. Size | Page size is how many rows come at once. Size 0 and a huge size are both wrong. | focus: 0
-step: 2. Page | With size 2, order 12 can sit on the first page and its amount 100 is in that same slice. | focus: 1
-step: 3. Rows | If the client asks for size 1000000, the server should cap it, or memory runs out. | focus: 2
-:::
-
 Separate the word from the effect. The word is Page size. The effect on the sample is next. Page size is how many rows come at once. Size 0 and a huge size are both wrong. With size 2, order 12 can sit on the first page and its amount 100 is in that same slice. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
 
 Put the boundary next to the result. If the client asks for size 1000000, the server should cap it, or memory runs out. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Page size must handle.
 
 ### 4.2 Sort with the page
-
-:::steps
-title: Sort with the page
-subtitle: Like Zerodha and Sort with the page
-nodes: Sort | Stable | Page
-captions: by id | same order | no duplicates
-pill: ok | focus
-step: 1. Sort | A sort makes the page stable. Without a sort, the database may return any order. | focus: 0
-step: 2. Stable | Sorting by id puts the row for order 12 with amount 100 in a stable relative place. | focus: 1
-step: 3. Page | If the sort column is not unique, several rows with amount 100 can repeat or disappear at the page boundary. | focus: 2
-:::
 
 Hold the helper story to one order. A sort makes the page stable. Without a sort, the database may return any order. Do the arithmetic or the status check out loud. Sorting by id puts the row for order 12 with amount 100 in a stable relative place. That concrete line is the whole point of studying Sort with the page with amount 100.
 

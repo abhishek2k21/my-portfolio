@@ -18,36 +18,7 @@ Programs ko pehle aankh se chalao. Kaun si line print hogi, kaun si skip hogi, y
 
 ## 1. What an exception is
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: failed payment normal return ki jagah exception throw karta hai.
-en: Google Maps throws an exception when a payment fails instead of returning a normal number. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: A failed payment throws
-subtitle: Jaise Google Maps kam balance pe payment throw kare
-nodes: balance | throw | catch
-captions: 100 left | not enough | app handles
-pill: warn | blocked
-step: 1. Amount balance se bada | take exception phenkta hai | focus: 0
-step: 3. App catch karti hai | ok skip hota hai aur blocked dikhta hai | focus: 2
-step: 2. throw | "A failed payment throws" mein throw balance aur catch ke beech hai. Neeche likha "not enough" batata hai ki is stop pe kya dekhna hai: throw ka matlab yahan not enough hai. | focus: 1
-:::
-
 ### 1.1 Not a normal return
-
-:::steps
-title: Not a normal return
-subtitle: Jaise Not a normal return ko chhote example se trace karo
-nodes: take(100, 40) | take(100, 140) | -1 | throw
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. take(100, 40) | Normal return method ka planned jawab hai. | focus: 0
-step: 2. take(100, 140) | 60 return karta hai, kyunki 100 mein se 40 nikal sakte hain. | focus: 1
-step: 3. -1 | ke paas koi theek number nahi hai. | focus: 2
-step: 4. throw | Minus 40 return karna yeh jhoot hoga ki nikaal liya. | focus: 3
-:::
 
 Normal return method ka planned jawab hai. `take(100, 40)` 60 return karta hai, kyunki 100 mein se 40 nikal sakte hain. `take(100, 140)` ke paas koi theek number nahi hai. Minus 40 return karna yeh jhoot hoga ki nikaal liya. Koi magic `-1` bhi caller bhool sakta hai. `throw` us raste ko band karke ek object upar bhejta hai.
 
@@ -100,36 +71,7 @@ Dono ka parent `Throwable` hai. `Exception` woh cheez hai jise aapka program soc
 
 ## 2. try catch finally
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: app failed payment ko catch karke user ko blocked dikha hai.
-en: Zomato catches a failed payment and show the user that the payment was blocked. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Catch what you expect
-subtitle: Jaise Zomato sirf payment wali exception catch kare
-nodes: try | catch | finally
-captions: risky lines | expected type | cleanup
-pill: warn | handled
-step: 1. try throw ko ghere | Matching type wala catch hi chalta hai | focus: 0
-step: 3. finally dono raaste pe | Resource band karo, khaali catch mat likho | focus: 2
-step: 2. catch | "Catch what you expect" mein catch try aur finally ke beech hai. Neeche likha "expected type" batata hai ki is stop pe kya dekhna hai: catch ka matlab yahan expected type hai. | focus: 1
-:::
-
 ### 2.1 catch the type you expect
-
-:::steps
-title: catch the type you expect
-subtitle: Jaise catch the type you expect ko chhote example se trace karo
-nodes: try | catch | ex | getMessage()
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. try | un lines ko gher leta hai jahan se exception aa sakti hai. | focus: 0
-step: 2. catch | us type ko naam deta hai. | focus: 1
-step: 3. ex | Naam, jaise ex, us object ka variable hai. | focus: 2
-step: 4. getMessage() | Uspe aur type ka naam milta hai. | focus: 3
-:::
 
 `try` un lines ko gher leta hai jahan se exception aa sakti hai. `catch` us type ko naam deta hai. Naam, jaise `ex`, us object ka variable hai. Uspe `getMessage()` aur type ka naam milta hai. Catch tabhi chalta hai jab try ke andar us type ki, ya uske child type ki, exception aaye. Koi exception na aaye to catch skip hota hai.
 
@@ -201,36 +143,7 @@ Java mein `try-with-resources` nayi likhai hai jab resource `Closeable` ho. Pare
 
 ## 3. throw and throws
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: method throws se caller ko bata hai ki payment fail ho hai.
-en: Swiggy puts throws on a method so the caller knows the payment may fail. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: throw versus throws
-subtitle: Jaise Swiggy low balance ko checked exception banaye
-nodes: throw | throws | LowBalance
-captions: send now | method promise | custom type
-pill: warn | low
-step: 1. throw abhi object bheje | Method ki baaki return line nahi chalti | focus: 0
-step: 2. throws signature pe hai | main catch kare warna compile rukta hai | focus: 1
-step: 3. LowBalance | "throw versus throws" mein LowBalance aakhri stop hai, throws ke baad. Neeche likha "custom type" batata hai ki is stop pe kya dekhna hai: LowBalance ka matlab yahan custom type hai. | focus: 2
-:::
-
 ### 3.1 Unchecked
-
-:::steps
-title: Unchecked
-subtitle: Jaise Unchecked ko chhote example se trace karo
-nodes: throw | throws | RuntimeException | IllegalArgumentException
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. throw | abhi exception banata aur bhejta hai. | focus: 0
-step: 2. throws | method ke signature pe likha hota hai aur caller ko batata hai ki yeh method woh exception nikaal sakta hai. | focus: 1
-step: 3. RuntimeException | Dono spelling paas mein hain. | focus: 2
-step: 4. IllegalArgumentException | poore method ka wada hai. | focus: 3
-:::
 
 `throw` abhi exception banata aur bhejta hai. `throws` method ke signature pe likha hota hai aur caller ko batata hai ki yeh method woh exception nikaal sakta hai. Dono spelling paas mein hain. Kaam alag hai. `throw` ek line ka action hai. `throws` poore method ka wada hai.
 
@@ -243,18 +156,6 @@ Unchecked ko programmer ki galti ya toote hue precondition pe use karte hain. Ne
 Message ko kaam ka rakho. `"not enough"` padhne wale ko bataata hai rule kya toota. `"error"` ya `"exception"` bekaar message hai, kyunki type pehle se yeh keh raha hai ki yeh exception hai. User ko dikhane wala word alag ho sakta hai, jaise `blocked`. Log mein asli message rehna chahiye. Is program ne screen pe `blocked` chuna. Interview mein dono layers bol sakte ho: user ko stable line, log ko exception ka message.
 
 ### 3.2 Checked and a custom exception
-
-:::steps
-title: Checked and a custom exception
-subtitle: Jaise Checked and a custom exception ko chhote example se trace karo
-nodes: Exception | RuntimeException | throws | LowBalance
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Exception | Checked exception ko extend karti hai aur ko nahi. | focus: 0
-step: 2. RuntimeException | Compiler caller se kehta hai: pakdo, ya apne mein likho. | focus: 1
-step: 3. throws | try ke bina compile nahi hoga, jab tak khud na likhe. | focus: 2
-step: 4. LowBalance | Expected output Pehli call yani 50 print karti hai. | focus: 3
-:::
 
 Checked exception `Exception` ko extend karti hai aur `RuntimeException` ko nahi. Compiler caller se kehta hai: pakdo, ya apne `throws` mein likho. `LowBalance` aisi class hai. `take` pe `throws LowBalance` likha hai. `main` try ke bina compile nahi hoga, jab tak `main` khud `throws LowBalance` na likhe.
 

@@ -15,53 +15,13 @@ Galat move likh lo, phir use badal do. Yeh isliye karo. Log expect karte hain ki
 
 ## 1. Shape ka naam
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a rider name and the shape of a trip. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Shape ka naam
-subtitle: Jaise Uber rider ke fields ko ek naam kaise milta hai dikhaye
-nodes: Name | Trips | Shape
-captions: string | number | both
-pill: ok | focus
-step: 1. Name | Rider ka naam string hota hai. | focus: 0
-step: 2. Trips | Trip count number hoti hai. | focus: 1
-step: 3. Shape | Dono fields milkar shape banati hain. | focus: 2
-:::
-
 ### 1.1 Interface
-
-:::steps
-title: Interface
-subtitle: Jaise Uber aur Interface
-nodes: Name | Trips | Shape
-captions: string | number | both
-pill: ok | focus
-step: 1. Name | Rider ka naam string hota hai. | focus: 0
-step: 2. Trips | Trip count number hoti hai. | focus: 1
-step: 3. Shape | Dono fields milkar shape banati hain. | focus: 2
-:::
 
 Rider shape woh idea hai jiska naam pehle lena chahiye. Rider interface name ko string aur trips ko number maang sakti hai, aur yahi pair poori shape hai. Jo Uber card naam bhool jaye use map banne se pehle mark kiya jayega, kyunki field required hai. Dimagh mein naam hatao aur dekho mark kahan aayega. Woh object pe aayega, map pe nahi. Yeh check compile time hai. Chalta hua app interface shabd nahi dekhta, sirf woh object jo check se paar hua. Bolte waqt required fields ko chalta hua object se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Rider naam ke saath banta hai aur trips field chhod di jaati hai kyunki zero optional laga. Zero asli number hai. Field chhodna zero store karne se alag fact hai. Trips ko object pe rakho chahe count zero ho, jab tak aapne field ko jaan kar optional na mark kiya ho. Naye Uber rider ke zero trips hone pe bhi trips field hoti hai, taaki card blank ki jagah 0 dikhaye. Required number field maujood honi chahiye chahe number zero ho.
 
 ### 1.2 Type alias
-
-:::steps
-title: Type alias
-subtitle: Jaise Uber aur Type alias
-nodes: Alias | Ride | Reserve
-captions: name | km | slot
-pill: ok | focus
-step: 1. Alias | Type alias shape ya union ka naam hota hai. | focus: 0
-step: 2. Ride | Ride branch kilometres print karti hai. | focus: 1
-step: 3. Reserve | Reserve branch time slot print karti hai. | focus: 2
-:::
 
 Tools se pehle picture ka naam lo. Naam A type alias hai. Type alias ek aisa naam deta hai jise aap reuse kar sako, aur plain interface se alag yeh do shapes ki union ka naam ho sakta hai. Uber trip alias kilometres wali ride ya slot wali reserve ho sakti hai, aur sample dono narrowed lines print karta hai. Agar naam ko or kehna ho to type alias chuno. Agar naam sirf fields ho to interface saaf choice hai. kind test us compile-time union ka runtime narrowing hai. Print dikhati hai kaun sa member bacha. Bolte waqt field list ko union ka naam se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -90,36 +50,7 @@ narrowed:reserve:18:00
 
 ## 2. Fields
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a rider name and the shape of a trip. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Fields
-subtitle: Jaise Uber optional phone aur copy ka rule kaise kaam karta hai dikhaye
-nodes: Mark | Absent | Present
-captions: question | missing | digits
-pill: ok | focus
-step: 1. Mark | Question mark field ko optional banata hai. | focus: 0
-step: 2. Absent | Phone na ho to sample missing print karta hai. | focus: 1
-step: 3. Present | Khaali na hone wali string hi phone banti hai. | focus: 2
-:::
-
 ### 2.1 Optional phone
-
-:::steps
-title: Optional phone
-subtitle: Jaise Uber aur Optional phone
-nodes: Mark | Absent | Present
-captions: question | missing | digits
-pill: ok | focus
-step: 1. Mark | Question mark field ko optional banata hai. | focus: 0
-step: 2. Absent | Phone na ho to sample missing print karta hai. | focus: 1
-step: 3. Present | Khaali na hone wali string hi phone banti hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki An optional field kya hai. Optional field chhodi ja sakti hai, isliye uska type declared type ya missing value hai, aur use se pehle narrow karna hota hai. Uber card narrowed:Asha:90000 print karti hai jab phone ho, aur narrowed:Ravi:missing jab field gayab ho. Function ko ek baar phone ke saath aur ek baar bina phone ke call karo. Do alag prints ka matlab hai narrow ne dono shapes dekhi. Question mark compile time hai. typeof test runtime hai. Dono chahiye jab value form se aadhi bhari aaye. Bolte waqt question mark ko runtime test se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -147,53 +78,13 @@ narrowed:Ravi:missing
 
 ### 2.2 Copy, mutate nahi
 
-:::steps
-title: Copy, mutate nahi
-subtitle: Jaise Uber aur Copy, mutate nahi
-nodes: Old | Copy | const
-captions: shared | new | binding
-pill: ok | focus
-step: 1. Old | Purana object do screens share kar sakti hain. | focus: 0
-step: 2. Copy | Badlav naye object pe likha jaata hai. | focus: 1
-step: 3. const | const sirf binding ko rokta hai, fields ko nahi. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition A readonly habit hai. Readonly habit ka matlab hai shared object ki fields mat badlo. Use copy karo aur copy badlo. Jo Uber profile ek trip badhaye use naya rider object return karna chahiye, taaki receipt screen refresh tak purana count dekhe. Agar do variables ek object pe hon, to field write dono mein dikhegi. Copy doosri view ko stable rakhti hai. const yeh nahi deta. Woh naam ko rebind hone se rokta hai, aur plain JavaScript mein andar ki fields writable rehti hain. Bolte waqt const ko naya object se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Function us object pe rider.trips update kar deti hai jo use mila, kyunki woh chhota laga. Caller ke paas wahi object hai, isliye chhupi hui write us screen ko badal deti hai jiska function ne naam nahi liya. Naye count ke saath naya object return karo, aur argument ko waisa hi chhod do jaisa aaya tha. Jo trip counter copy return kare woh map aur receipt ko jaan kar update karne deta hai, surprise se nahi. Main shared rider ko field badalne se pehle copy karta hoon, kyunki const andar ki hifazat nahi karta.
 
 ## 3. Kaun sa naam
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a rider name and the shape of a trip. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Kaun sa naam
-subtitle: Jaise Uber object ke liye interface aur union ke liye type dikhaye
-nodes: Fields | Read | Check
-captions: list | easy | required
-pill: ok | focus
-step: 1. Fields | Jab sirf fields hon to interface saaf hai. | focus: 0
-step: 2. Read | Padhne wale ko shape ek jagah dikhti hai. | focus: 1
-step: 3. Check | Required field ki kami mark ho jaati hai. | focus: 2
-:::
-
 ### 3.1 Object ke liye interface
-
-:::steps
-title: Object ke liye interface
-subtitle: Jaise Uber aur Object ke liye interface
-nodes: Fields | Read | Check
-captions: list | easy | required
-pill: ok | focus
-step: 1. Fields | Jab sirf fields hon to interface saaf hai. | focus: 0
-step: 2. Read | Padhne wale ko shape ek jagah dikhti hai. | focus: 1
-step: 3. Check | Required field ki kami mark ho jaati hai. | focus: 2
-:::
 
 Prefer an interface woh idea hai jiska naam pehle lena chahiye. Interface tab prefer karo jab aap ek object shape ka naam de rahe ho jise doosra code field by field bharega. Uber rider, driver, aur car har ek interface ho sakta hai, kyunki har ek fields ka bag hai, or nahi. Agar aap fields pe ungli rakh sako aur or shabd ki zaroorat na ho, to interface sada naam hai. Same naam ke do interface blocks TypeScript mein merge ho jaate hain. Beginners ko ek hi block rakhna chahiye taaki shape padhna aasan rahe. Bolte waqt ek block ko merged surprise se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -201,70 +92,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Wahi interface naam do
 
 ### 3.2 Union ke liye type
 
-:::steps
-title: Union ke liye type
-subtitle: Jaise Uber aur Union ke liye type
-nodes: Or | Tag | Read
-captions: alias | kind | inside
-pill: ok | focus
-step: 1. Or | Jab or ho to type alias naam hai. | focus: 0
-step: 2. Tag | Tag se aap member chunte ho. | focus: 1
-step: 3. Read | Member ki field andar padhi jaati hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Union needs a type hai. Jab value ek shape ya doosri ho, type alias woh tool hai jo us union ka naam ek jagah de sake. Jo Uber trip live ride ya reservation ho woh type alias hai, aur sample use kind se narrow karta hai. Us or ko interface ke andar likhne ki koshish karo. Jaise hi or shabd aaye, type alias chahiye hoga. Do members ke liye aap phir bhi interfaces use kar sakte ho. Alias sirf unke beech ki choice ka naam hai. Bolte waqt member interfaces ko union alias se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Union bina naam ke chhod diya jaata hai, aur wahi or har function boundary pe copy ho jaata hai. Copy ki hui union drift karti hai. Ek function member jodta hai aur baaki purani list rakhte hain. Union ka naam ek baar type alias se rakho aur har boundary pe wahi naam reuse karo. Ride ya reserve ek alias hona chahiye taaki naya delivery member ek hi jagah jude. Main union ka naam ek baar rakhta hoon. Har function pe or copy karna wahi tarika hai jisase member bhool jaata hai.
 
 ## 4. Extra aur missing
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a rider name and the shape of a trip. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Extra aur missing
-subtitle: Jaise Uber kam field aur zyada field checker ko kaise dikhti hai dikhaye
-nodes: Need | Mark | Run
-captions: name | editor | later
-pill: ok | focus
-step: 1. Need | Required field ka hona zaroori hai. | focus: 0
-step: 2. Mark | Kami editor mein mark hoti hai. | focus: 1
-step: 3. Run | Runtime pe gayab key undefined hoti hai. | focus: 2
-:::
-
 ### 4.1 Missing field
-
-:::steps
-title: Missing field
-subtitle: Jaise Uber aur Missing field
-nodes: Need | Mark | Run
-captions: name | editor | later
-pill: ok | focus
-step: 1. Need | Required field ka hona zaroori hai. | focus: 0
-step: 2. Mark | Kami editor mein mark hoti hai. | focus: 1
-step: 3. Run | Runtime pe gayab key undefined hoti hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki A missing field kya hai. Missing required field us object pe compile-time error hai jo aap bana rahe ho, kisi screen ke render se pehle. Bina naam ka Uber rider object editor mein mark hota hai, isliye map ko title guess nahi karna padta. Ise us key se compare karo jiska type ne zikr hi nahi kiya. Runtime pe JavaScript uske liye phir bhi undefined deta hai. Checker aapko missing required field se bachata hai. Woh us key ko nahi dekh sakta jo server build ke baad jode. Bolte waqt required gap ko late key se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Code rider.city padh leta hai kyunki kuch payloads mein city thi, chahe interface mein city na ho. JavaScript throw karne ki jagah undefined deta hai, isliye blank city ek khaali string jaisi lagti hai. Agar city dikhani hai to use shape mein jodo, warna use padhna band karo. Jo pickup card city chahe use city rider ya trip pe rakhni chahiye, optional field ki tarah aur narrow ke saath. Agar main field render karta hoon to woh field shape pe hai. Guess se aaya undefined city ka naam nahi hai.
 
 ### 4.2 Extra field
-
-:::steps
-title: Extra field
-subtitle: Jaise Uber aur Extra field
-nodes: Fresh | Wider | Keep
-captions: object | variable | known
-pill: ok | focus
-step: 1. Fresh | Naye object pe extra key jaldi dikhti hai. | focus: 0
-step: 2. Wider | Wider variable kabhi assign ho sakta hai. | focus: 1
-step: 3. Keep | Jo matlab na ho use shape se bahar rakho. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition An extra field hai. Fresh object pe extra field aksar typo hoti hai, isliye checker us key ko mark kar sakta hai jo shape mein nahi hai. Fresh object ke roop mein likha Uber rider jisme tripps ki galat spelling ho, blank count banne se pehle mark ho sakta hai. Jo variable pehle se wider type ka ho woh kabhi wahan pass ho sakta hai jahan chhoti shape expect ho, kyunki known fields match karti hain. Pehle din har assignability rule yaad mat karo. Itna yaad rakho ki fresh typo wahi case hai jise checker pakde. Bolte waqt fresh typo ko wider variable se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

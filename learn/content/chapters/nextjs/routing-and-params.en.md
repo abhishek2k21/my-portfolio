@@ -15,36 +15,7 @@ Write the wrong move down, then replace it. The train number is read from a quer
 
 ## 1. The path id
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. In this lesson, it handles a train number taken from the URL into the page. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: The path id
-subtitle: Like IRCTC showing how 12001 travels from the segment to the page
-nodes: Id | Blank | Missing
-captions: 12001 | space | none
-pill: ok | focus
-step: 1. Id | 12001 is train:12001. | focus: 0
-step: 2. Blank | Spaces alone are not-found. | focus: 1
-step: 3. Missing | Missing id is also not-found. | focus: 2
-:::
-
 ### 1.1 params.id
-
-:::steps
-title: params.id
-subtitle: Like IRCTC and params.id
-nodes: Id | Blank | Missing
-captions: 12001 | space | none
-pill: ok | focus
-step: 1. Id | 12001 is train:12001. | focus: 0
-step: 2. Blank | Spaces alone are not-found. | focus: 1
-step: 3. Missing | Missing id is also not-found. | focus: 2
-:::
 
 Read the id is the idea to name first. Read params.id as a string, trim it, and refuse a blank. That string is the train you look up. IRCTC prints train:12001, not-found, and not-found. Do not Number() the id if leading zeros or long codes matter. Keep the string. A missing train after a real lookup is still not-found, not a timeout. When you speak, keep the string id separate from not-found.
 
@@ -75,53 +46,13 @@ not-found
 
 ### 1.2 The page gets the id
 
-:::steps
-title: The page gets the id
-subtitle: Like IRCTC and The page gets the id
-nodes: Server | Prop | Fetch
-captions: read | down | id
-pill: ok | focus
-step: 1. Server | The server page reads params. | focus: 0
-step: 2. Prop | The client gets a string prop. | focus: 1
-step: 3. Fetch | The lookup uses that string. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Pass the id. The server page reads params and passes the id into a client child that needs a button. The child does not parse the URL. An IRCTC book button can receive train 12001 as a prop and still be a client component. If the button reads window.location, it is doing the router's job twice. Hydration then attaches the click. The id was already in the server render. When you speak, keep the server read separate from the client prop.
 
 Say the trap out loud so you can hear it. The client component imports params itself and the build complains. The server owns the request params. The client receives what you pass. Read on the server, pass a string prop. An IRCTC client button should not re-parse /train/12001. The server reads params.id and passes a string to the client.
 
 ## 2. The query
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. In this lesson, it handles a train number taken from the URL into the page. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: The query
-subtitle: Like IRCTC showing how station text stays apart from the id
-nodes: None | One | Many
-captions: empty | delhi | first
-pill: ok | focus
-step: 1. None | With no q, the result is empty. | focus: 0
-step: 2. One | delhi is q:delhi. | focus: 1
-step: 3. Many | The first array value wins. | focus: 2
-:::
-
 ### 2.1 The first value
-
-:::steps
-title: The first value
-subtitle: Like IRCTC and The first value
-nodes: None | One | Many
-captions: empty | delhi | first
-pill: ok | focus
-step: 1. None | With no q, the result is empty. | focus: 0
-step: 2. One | delhi is q:delhi. | focus: 1
-step: 3. Many | The first array value wins. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand searchParams. searchParams holds the query. A key can be a string or an array if it was repeated. Take the first, then trim. IRCTC prints empty, q:delhi, and q:delhi when q is repeated. Do not render the array object. Render the string you chose. Blank after trim is empty, so you do not search for spaces. When you speak, keep a string separate from an array.
 
@@ -153,53 +84,13 @@ q:delhi
 
 ### 2.2 Filter versus train
 
-:::steps
-title: Filter versus train
-subtitle: Like IRCTC and Filter versus train
-nodes: Train | Station | Drop
-captions: path | query | ok
-pill: ok | focus
-step: 1. Train | 12001 is path identity. | focus: 0
-step: 2. Station | delhi is a query filter. | focus: 1
-step: 3. Drop | The train should remain if q is removed. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is Two objects. params names the train. searchParams names optional filters. Removing the filter must not remove the train. IRCTC can show train 12001 with or without q=delhi. If clearing the search box changes the train id, the id was stored in the query by mistake. A date filter can sit beside q. It is still not the train id. When you speak, keep the train separate from the filter.
 
 In review, hunt for this pattern first. The only identifier is ?train=12001, and a bare /train page looks like a missing train. Queries are optional. The path should be required identity. Put 12001 in the path. An IRCTC share link should name the train even after the station filter is cleared. The train id is a path param. Station text is a search param.
 
 ## 3. Build time
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. In this lesson, it handles a train number taken from the URL into the page. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Build time
-subtitle: Like IRCTC showing why some trains already have HTML
-nodes: List | Build | Rest
-captions: ids | html | request
-pill: ok | focus
-step: 1. List | Make a list of popular ids. | focus: 0
-step: 2. Build | The build can make HTML for them. | focus: 1
-step: 3. Rest | The other ids can be built on request. | focus: 2
-:::
-
 ### 3.1 Known ids
-
-:::steps
-title: Known ids
-subtitle: Like IRCTC and Known ids
-nodes: List | Build | Rest
-captions: ids | html | request
-pill: ok | focus
-step: 1. List | Make a list of popular ids. | focus: 0
-step: 2. Build | The build can make HTML for them. | focus: 1
-step: 3. Rest | The other ids can be built on request. | focus: 2
-:::
 
 generateStaticParams is the idea to name first. generateStaticParams returns the ids you want built ahead of time. Other ids can still render when requested. IRCTC might prebuild a few busy trains and still open 12001 on demand if it was not in the list. Do not try to list every possible train number. The build would be huge. This is a build-time choice. The runtime page still checks the id and can return not-found. When you speak, keep ahead of time separate from on request.
 
@@ -207,70 +98,19 @@ Retire this slip before it becomes a habit. An unknown id is assumed to exist be
 
 ### 3.2 The link to cache
 
-:::steps
-title: The link to cache
-subtitle: Like IRCTC and The link to cache
-nodes: Html | Fresh | Chapter
-captions: ready | later | cache
-pill: ok | focus
-step: 1. Html | HTML built ahead can be ready. | focus: 0
-step: 2. Fresh | Data can refresh later. | focus: 1
-step: 3. Chapter | The cache chapter will cover that refresh. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Static and fresh. A page built ahead is fast, and it can still revalidate later so a cancelled train does not stay listed forever. IRCTC can serve 12001 quickly and still update the coach status on a later request. Do not treat build-time HTML as a promise that the train never changes. The caching chapter names revalidate. Here, only remember that params still identify the train. When you speak, keep a built page separate from a later refresh.
 
 Say the trap out loud so you can hear it. The train page is cached forever, so a cancelled service still looks bookable. The id is stable. The availability is not. Keep the id in the path and allow the data to refresh. IRCTC should not sell a coach that was cancelled yesterday because an old HTML page said it was open. The param is stable. The data behind it can still refresh.
 
 ## 4. How to say it
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. In this lesson, it handles a train number taken from the URL into the page. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like IRCTC showing how to put the id and the query in different sentences
-nodes: Path | Query | Client
-captions: id | filter | prop
-pill: ok | focus
-step: 1. Path | params is the train id. | focus: 0
-step: 2. Query | searchParams is the filter. | focus: 1
-step: 3. Client | Give the client a string prop. | focus: 2
-:::
-
 ### 4.1 Two objects
-
-:::steps
-title: Two objects
-subtitle: Like IRCTC and Two objects
-nodes: Path | Query | Client
-captions: id | filter | prop
-pill: ok | focus
-step: 1. Path | params is the train id. | focus: 0
-step: 2. Query | searchParams is the filter. | focus: 1
-step: 3. Client | Give the client a string prop. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Two objects. Say params for the train and searchParams for the filter, then say the client receives a string. IRCTC's prints train:12001 and q:delhi are the two objects. Mention not-found for a blank id. If they ask about build time, mention a short list of ids, not every number. When you speak, keep params separate from searchParams.
 
 Write the wrong move down, then replace it. The answer says both objects are just props and stops. They arrive from the URL, and identity versus filter is the point. Name the path and the query separately. An IRCTC link without 12001 is not the same as a link without delhi. params.id is the train. searchParams is the optional filter.
 
 ### 4.2 The model
-
-:::steps
-title: The model
-subtitle: Like IRCTC and The model
-nodes: Pure | Router | Comment
-captions: read | real | model
-pill: ok | focus
-step: 1. Pure | The functions read objects. | focus: 0
-step: 2. Router | A real router builds the objects from the URL. | focus: 1
-step: 3. Comment | The comment says concept-model. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in reads plain objects. Next fills params and searchParams from the request. CI does not run Next. TrainParams.js and TrainSearch.js print the IRCTC cases. 12001 is a lesson id, not a live train status. In the app, the same checks run on the real params object. When you speak, keep the model separate from the request.
 

@@ -18,36 +18,7 @@ Backend mein yeh farak tab samajh aata hai jab server dheere dheere memory khaat
 
 ## 1. Stack and heap
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: order object heap pe rakhe aur method calls stack pe.
-en: IRCTC keeps order objects on the heap and method calls on the stack. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Stack and heap
-subtitle: Jaise IRCTC order heap pe aur call stack pe rakhe
-nodes: Call | Stack | Heap
-captions: method | frame | order object
-pill: ok | two places
-step: 1. Call aati hai | Frame stack pe push hota hai | focus: 0
-step: 2. Order banta hai | Object heap pe rehta hai | focus: 1
-step: 3. Heap | "Stack and heap" mein Heap aakhri stop hai, Stack ke baad. Neeche likha "order object" batata hai ki is stop pe kya dekhna hai: Heap ka matlab yahan order object hai. | focus: 2
-:::
-
 ### 1.1 Local variables
-
-:::steps
-title: Local variables
-subtitle: Jaise Local variables ko chhote example se trace karo
-nodes: depth | depth(4) | left | 4
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. depth | Har thread ki apni stack hoti hai. | focus: 0
-step: 2. depth(4) | Method call ek frame push karti hai. | focus: 1
-step: 3. left | Frame ke andar parameters aur local variables rehte hain. | focus: 2
-step: 4. 4 | Method return karti hai to frame pop ho jaata hai. | focus: 3
-:::
 
 Har thread ki apni stack hoti hai. Method call ek frame push karti hai. Frame ke andar parameters aur local variables rehte hain. Method return karti hai to frame pop ho jaata hai. Agli call naya frame laati hai. Socho bartan ki ek dher, sabse upar wala bartan abhi wala method hai. Kaam khatam, bartan hata do.
 
@@ -98,36 +69,7 @@ Do threads ek hi object ko heap pe dekh sakti hain. Concurrency chapter ka count
 
 ## 2. Garbage collection
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: un order objects ko chhod de jo kisi reference se nahi milte, aur collector baad mein unhe hata sake.
-en: Uber drops order objects that no reference can reach, and a collector reclaims them later. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Unreachable order
-subtitle: Jaise Uber chhoda hua order baad mein hat sake
-nodes: Root | Chain | Object
-captions: live ref | reachable | or gone
-pill: ok | unreachable can go
-step: 1. Reference todo | Order kisi root se nahi milta | focus: 0
-step: 2. Collector aata hai | Memory baad mein reuse ho sakti hai | focus: 1
-step: 3. Object | "Unreachable order" mein Object aakhri stop hai, Chain ke baad. Neeche likha "or gone" batata hai ki is stop pe kya dekhna hai: Object ka matlab yahan or gone hai. | focus: 2
-:::
-
 ### 2.1 Unreachable objects
-
-:::steps
-title: Unreachable objects
-subtitle: Jaise Unreachable objects ko chhote example se trace karo
-nodes: remove | clear | null | System.gc
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. remove | Garbage collection ka rule seedha hai. | focus: 0
-step: 2. clear | Jo object kisi zinda reference se pahunch ke bahar hai, use collector hata sakta hai. | focus: 1
-step: 3. null | Zinda shuruaat kuch roots se hoti hai. | focus: 2
-step: 4. System.gc | Method ke local variables roots hain, jab tak frame zinda hai. | focus: 3
-:::
 
 Garbage collection ka rule seedha hai. Jo object kisi zinda reference se pahunch ke bahar hai, use collector hata sakta hai. Zinda shuruaat kuch roots se hoti hai. Method ke local variables roots hain, jab tak frame zinda hai. Static fields bhi roots hain, jab tak class loaded hai. In roots se jo chain ban jaaye, woh objects reachable hain. Baaki unreachable hain.
 
@@ -147,36 +89,7 @@ Yeh picture seekhne ke liye kaafi hai. Asli collector, jaise aaj kal ka default 
 
 ## 3. Leaks and errors
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: static list mein har order hamesha add kare to woh leak banata hai.
-en: Google Maps leaks memory if a static list only adds order objects and never drops them. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Growing order list
-subtitle: Jaise Google Maps list sirf badhe to heap bhare
-nodes: Static | Add | Heap
-captions: always live | no remove | stays full
-pill: bad | leak if only add
-step: 1. Har order add | Static list request ke baad bhi pakdi rehti hai | focus: 0
-step: 2. Clear todo | Local list clear se references chhodti hai | focus: 1
-step: 3. Heap | "Growing order list" mein Heap aakhri stop hai, Add ke baad. Neeche likha "stays full" batata hai ki is stop pe kya dekhna hai: Heap ka matlab yahan stays full hai. | focus: 2
-:::
-
 ### 3.1 A static list that only grows
-
-:::steps
-title: A static list that only grows
-subtitle: Jaise A static list that only grows ko chhote example se trace karo
-nodes: free | static | add | remove
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. free | Java mein leak ka matlab C wala bhoola hua nahi hai. | focus: 0
-step: 2. static | Yahan leak ka matlab hai: aap woh reference pakde hue ho jo ab kaam ka nahi. | focus: 1
-step: 3. add | Collector object ko nahi chhu sakta, kyunki aapki chain us tak pahunchti hai. | focus: 2
-step: 4. remove | Sabse seedhi kahani ek list hai jo sirf karti hai. | focus: 3
-:::
 
 Java mein leak ka matlab C wala bhoola hua `free` nahi hai. Yahan leak ka matlab hai: aap woh reference pakde hue ho jo ab kaam ka nahi. Collector object ko nahi chhu sakta, kyunki aapki chain us tak pahunchti hai. Sabse seedhi kahani ek `static` list hai jo sirf `add` karti hai. Static field class ke saath zinda rehta hai. Class tab tak zinda rehti hai jab tak program chalta hai. Har order us list mein chala jaata hai. Koi `remove` nahi. List badhti rehti hai. Heap bharti rehti hai.
 
@@ -219,18 +132,6 @@ Pehli line bataati hai ki do cheezein andar hain. Doosri line bataati hai ki `cl
 Cache likhte waqt yahi sawal poochho. Kya is map mein purani entry nikalne ka rasta hai? Kya key request ke baad bhi padi rahegi? Agar jawab "hamesha add, kabhi remove" hai, to aap leak likh rahe ho, chahe class ka naam `Cache` ho. Naam se memory nahi chhootti. Reference se chhootti hai.
 
 ### 3.2 OutOfMemoryError versus StackOverflowError
-
-:::steps
-title: OutOfMemoryError versus StackOverflowError
-subtitle: Jaise OutOfMemoryError versus StackOverflowError ko chhote example se trace karo
-nodes: OutOfMemoryError | StackOverflowError | depth | left == 0
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. OutOfMemoryError | tab aata hai jab JVM nayi memory nahi de paati. | focus: 0
-step: 2. StackOverflowError | Heap wali aam shakal yeh hai: objects itne reachable hain, ya ek allocation itni badi hai, ki young aur old milkar bhi jagah nahi bana paate. | focus: 1
-step: 3. depth | Message mein aksar Java heap space dikhta hai. | focus: 2
-step: 4. left == 0 | Static list jo sirf badhti hai, woh isi error ki kahani hai, lambi chalane pe. | focus: 3
-:::
 
 `OutOfMemoryError` tab aata hai jab JVM nayi memory nahi de paati. Heap wali aam shakal yeh hai: objects itne reachable hain, ya ek allocation itni badi hai, ki young aur old milkar bhi jagah nahi bana paate. Message mein aksar Java heap space dikhta hai. Static list jo sirf badhti hai, woh isi error ki kahani hai, lambi chalane pe. Is page pe hum us had tak list nahi bharte. Error ka naam pehchaan lo. Use jaan boojh kar produce mat karo.
 

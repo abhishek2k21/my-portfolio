@@ -15,36 +15,7 @@ CPU metric chalne wale pod se aati hai. minReplicas 0 sirf tab jab koi aur metri
 
 ## 1. Request hi base hai
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon CPU request ke hisaab se replica count badal sakti hai. Yeh Amazon ka private traffic number nahi hai, sirf HPA ka idea hai.
-en: A team like Amazon can change replica count from CPU requests. This is not a private traffic number from Amazon. It is the HPA idea.
-:::
-
-:::steps
-title: Request hi base hai
-subtitle: Jaise Amazon Request hi base hai dikhaye
-nodes: Req | Use | Lim
-captions: base | now | cap
-pill: ok | focus
-step: 1. Req | Request denominator hai. | focus: 0
-step: 2. Use | Usage abhi ki CPU hai. | focus: 1
-step: 3. Lim | Limit percent ka base nahi hai. | focus: 2
-:::
-
 ### 1.1 CPU percent
-
-:::steps
-title: CPU percent
-subtitle: Jaise Amazon aur CPU percent
-nodes: Req | Use | Lim
-captions: base | now | cap
-pill: ok | focus
-step: 1. Req | Request denominator hai. | focus: 0
-step: 2. Use | Usage abhi ki CPU hai. | focus: 1
-step: 3. Lim | Limit percent ka base nahi hai. | focus: 2
-:::
 
 Pod spec mein resources.requests.cpu 100m likho. 100m 0.1 CPU hai. HPA averageUtilization 70 ka matlab hai average use 70m ke aas paas ho to desired replicas adjust ho. Limit 500m ho to bhi percent request se hai. Log limit ko base maan lete hain aur surprise hote hain. Interview mein yeh sentence bolo. Bina request ke HPA CPU metric skip karta hai. Deployment chapter ne request ko optional chhoda tha. Autoscaling chahiye to request zaroori hai.
 
@@ -52,53 +23,13 @@ Memory metric bhi ho sakti hai, lekin memory scale up asaan aur scale down mushk
 
 ### 1.2 metrics-server
 
-:::steps
-title: metrics-server
-subtitle: Jaise Amazon aur metrics-server
-nodes: Top | Miss | Wait
-captions: see | no | lag
-pill: ok | focus
-step: 1. Top | kubectl top pods metrics dikhata hai. | focus: 0
-step: 2. Miss | top fail ho to HPA bhi andha hai. | focus: 1
-step: 3. Wait | Metrics thodi der baad aati hain. | focus: 2
-:::
-
 kubectl top pods CPU aur memory dikhata hai jab metrics-server ho. error metrics not available ka matlab HPA bhi kaam nahi karega. Local kind mein metrics-server alag se lagta hai. Bina uske YAML valid hai aur scaler chup hai. get hpa TARGETS <unknown> dikhata hai. Pehle top theek karo, phir HPA. Yeh order debug ka hai. Company cluster pe metrics ho sakti hain. Sample assume nahi karta.
 
 Metrics scrape interval ki wajah se HPA turant react nahi karta. Ek minute ka lag normal ho sakta hai. Load test ek second ka spike replicas nahi badalta. Lambe load se badalta hai. Isse flap kam hota hai. Agar aap chahte ho tez scale, behavior.scaleUp window chhota karo, jaan kar. Default se shuru karo. Sample behavior block nahi rakhta.
 
 ## 2. Bounds
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon CPU request ke hisaab se replica count badal sakti hai. Yeh Amazon ka private traffic number nahi hai, sirf HPA ka idea hai.
-en: A team like Amazon can change replica count from CPU requests. This is not a private traffic number from Amazon. It is the HPA idea.
-:::
-
-:::steps
-title: Bounds
-subtitle: Jaise Amazon Bounds dikhaye
-nodes: Min | Max | Dep
-captions: floor | ceil | own
-pill: ok | focus
-step: 1. Min | min se neeche nahi jaata. | focus: 0
-step: 2. Max | max se upar nahi jaata. | focus: 1
-step: 3. Dep | Deployment replicas HPA ke baad uske control mein hai. | focus: 2
-:::
-
 ### 2.1 min aur max
-
-:::steps
-title: min aur max
-subtitle: Jaise Amazon aur min aur max
-nodes: Min | Max | Dep
-captions: floor | ceil | own
-pill: ok | focus
-step: 1. Min | min se neeche nahi jaata. | focus: 0
-step: 2. Max | max se upar nahi jaata. | focus: 1
-step: 3. Dep | Deployment replicas HPA ke baad uske control mein hai. | focus: 2
-:::
 
 HPA lagne ke baad aap kubectl scale karo to HPA thodi der mein apna number wapas likh deta hai. Dono owners mat banao. Ya file mein replicas HPA ke hawale, ya manual. Deployment YAML mein replicas tab bhi ho sakta hai, lekin HPA use overwrite karega. Git mein min aur max source of truth rakho. replicas ko comment se likho ki HPA own karta hai, taaki reviewer scale na kare. Sample HPA file alag hai.
 
@@ -106,53 +37,13 @@ max bahut bada ho to cluster khatam ho sakta hai, nodes full. max ko cluster cap
 
 ### 2.2 Targets
 
-:::steps
-title: Targets
-subtitle: Jaise Amazon aur Targets
-nodes: Avg | One | New
-captions: all | hot | slow
-pill: ok | focus
-step: 1. Avg | averageUtilization saare pods ka average hai. | focus: 0
-step: 2. One | Ek garam pod average ko chhupa sakta hai. | focus: 1
-step: 3. New | Naya pod metrics late deta hai. | focus: 2
-:::
-
 HPA desired replicas roughly current times use/target hota hai. Exact formula version pe depend karti hai. Interview mein direction bolo, formula ratna nahi. Use target se zyada ho to scale up. Kam ho to scale down, dheere. Naye pods ki metrics missing ho to HPA unhe count mein carefully leta hai. Turant doosra scale nahi. Isse oscillation kam hoti hai. get hpa REPLICAS desired dikhata hai aur Deployment usse match karta hai jab scale ho chuka ho.
 
 Readiness fail pods traffic nahi lete lekin CPU use kar sakte hain. HPA unhe apne hisaab mein le sakta hai. Galat readiness se aap scale karte raho aur traffic na badhe. Pehle probes theek karo, phir HPA. Dono chapters judte hain. Ek broken probe autoscaler ko bewakoof banati hai. Debug order: top, phir pod ready, phir hpa describe.
 
 ## 3. File
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon CPU request ke hisaab se replica count badal sakti hai. Yeh Amazon ka private traffic number nahi hai, sirf HPA ka idea hai.
-en: A team like Amazon can change replica count from CPU requests. This is not a private traffic number from Amazon. It is the HPA idea.
-:::
-
-:::steps
-title: File
-subtitle: Jaise Amazon File dikhaye
-nodes: Kind | Name | Api
-captions: dep | same | apps
-pill: ok | focus
-step: 1. Kind | kind Deployment hai. | focus: 0
-step: 2. Name | name Deployment ke naam se match kare. | focus: 1
-step: 3. Api | apiVersion apps/v1 hai. | focus: 2
-:::
-
 ### 3.1 scaleTargetRef
-
-:::steps
-title: scaleTargetRef
-subtitle: Jaise Amazon aur scaleTargetRef
-nodes: Kind | Name | Api
-captions: dep | same | apps
-pill: ok | focus
-step: 1. Kind | kind Deployment hai. | focus: 0
-step: 2. Name | name Deployment ke naam se match kare. | focus: 1
-step: 3. Api | apiVersion apps/v1 hai. | focus: 2
-:::
 
 Galat name pe HPA kisi ko scale nahi karta aur condition mein fail dikhta hai. describe hpa events padho. AbleToScale false ho sakta hai. Target exist kare yeh pehla check hai. Phir metrics. Phir bounds. Teen checks. Sample menu-api Deployment se match karta hai. Doosri file ke bina HPA akela kuch nahi karta. Dono apply karo.
 
@@ -160,53 +51,13 @@ autoscaling/v2 current API hai. v1 purani hai, sirf CPU. v2 memory aur custom me
 
 ### 3.2 Describe
 
-:::steps
-title: Describe
-subtitle: Jaise Amazon aur Describe
-nodes: Cond | Evt | Unk
-captions: why | lag | met
-pill: ok | focus
-step: 1. Cond | Conditions batati hain kyun nahi scale hua. | focus: 0
-step: 2. Evt | Events scaling replica set dikhate hain. | focus: 1
-step: 3. Unk | Unknown metrics missing hain. | focus: 2
-:::
-
 kubectl describe hpa menu-api conditions: AbleToScale, ScalingActive, ScalingLimited. ScalingLimited true ka matlab min ya max pe atak gaye. Aur load hai lekin max rok raha hai. Woh capacity ka signal hai, bug nahi hamesha. Events mein New size: 4 old size: 2 dikhta hai. Yeh history hai. get hpa ek line hai. describe reason hai. Pods ki tarah yahan bhi describe doosra command hai.
 
 Delete hpa karne ke baad Deployment last replicas pe reh jaata hai. Woh wapas file wale number pe apne aap nahi jaata. Agli apply Deployment file ka number likhegi agar aap apply karo. Isliye HPA hataane se pehle socho current count kya hai. Surprise scale down ho sakta hai. Sample mein yeh operation carefully karo. Production mein change window.
 
 ## 4. Kya expect na karo
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon CPU request ke hisaab se replica count badal sakti hai. Yeh Amazon ka private traffic number nahi hai, sirf HPA ka idea hai.
-en: A team like Amazon can change replica count from CPU requests. This is not a private traffic number from Amazon. It is the HPA idea.
-:::
-
-:::steps
-title: Kya expect na karo
-subtitle: Jaise Amazon Kya expect na karo dikhaye
-nodes: Cpu | Fast | Cost
-captions: sig | no | max
-pill: ok | focus
-step: 1. Cpu | CPU hamesha sahi signal nahi. | focus: 0
-step: 2. Fast | Turant double users double pods nahi. | focus: 1
-step: 3. Cost | max hi bill ka upper bound hai. | focus: 2
-:::
-
 ### 4.1 Magic nahi
-
-:::steps
-title: Magic nahi
-subtitle: Jaise Amazon aur Magic nahi
-nodes: Cpu | Fast | Cost
-captions: sig | no | max
-pill: ok | focus
-step: 1. Cpu | CPU hamesha sahi signal nahi. | focus: 0
-step: 2. Fast | Turant double users double pods nahi. | focus: 1
-step: 3. Cost | max hi bill ka upper bound hai. | focus: 2
-:::
 
 HPA capacity badhata hai, bug nahi theek karta. Leak CPU khaaye to aap max tak scale karoge aur phir ScalingLimited. Paise badhenge, bug rahega. Pehle profile, phir HPA. Interview mein yeh bolo. Autoscaler ko architect ka substitute mat banao. Woh ek controller hai jo ek metric dekhta hai. Metric galat ho to controller galat kaam sahi tarah karega.
 
@@ -214,54 +65,15 @@ Vertical Pod Autoscaler alag cheez hai. Woh request badalta hai, count nahi. Naa
 
 ### 4.2 Local test
 
-:::steps
-title: Local test
-subtitle: Jaise Amazon aur Local test
-nodes: Load | Watch | Stop
-captions: gen | hpa | down
-pill: ok | focus
-step: 1. Load | Load generator alag pod ho sakta hai. | focus: 0
-step: 2. Watch | get hpa -w changes dikhata hai. | focus: 1
-step: 3. Stop | Load band karo to dheere scale down. | focus: 2
-:::
-
 Local test mein ek pod se CPU burn karna mushkil hai agar request chhoti na ho. 100m pe chhota loop jaldi 70 percent cross kar sakta hai. Bada request test ko mushkil banata hai. Apne demo ke hisaab se request rakho. Company QPS mat copy karo. get hpa -w se TARGETS ko dekhte raho. Up hone ke baad load hatao aur dekho down slow hai. Woh default behavior hai, bug nahi.
 
 Cluster chhota ho to max pods schedule nahi honge. Pending pods HPA ko aur confuse kar sakte hain. Pehle nodes ka capacity dekho, phir max. Kind ek node pe 6 replicas memory se Pending ho sakte hain. Sample number tab kam karo. YAML ka idea same rahega. Yeh practical limit hai, formula nahi.
 
 ## 5. Commands aur config
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon CPU request ke hisaab se replica count badal sakti hai. Yeh Amazon ka private traffic number nahi hai, sirf HPA ka idea hai.
-en: A team like Amazon can change replica count from CPU requests. This is not a private traffic number from Amazon. It is the HPA idea.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Amazon config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Amazon config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 min 2 aur max 6 example bounds hain, capacity number nahi. CPU 70 percent request ke against hai. Deployment mein requests.cpu hona chahiye.
 
@@ -308,16 +120,6 @@ menu-api   Deployment/menu-api   40%/70%   2         6         2          30s
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Amazon ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

@@ -15,36 +15,7 @@ Retire this slip before it becomes a habit. A large script sits in the head with
 
 ## 1. From the name to HTML
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. In this lesson, it handles a search page moving from the name to HTML, and defer keeping parse open. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: From the name to HTML
-subtitle: Like Google showing how a request reaches HTML
-nodes: Name | Doc | Later
-captions: dns | html | paint
-pill: ok | focus
-step: 1. Name | DNS is the first step. | focus: 0
-step: 2. Doc | HTML is the fourth step. | focus: 1
-step: 3. Later | Paint is not in this list. | focus: 2
-:::
-
 ### 1.1 The order
-
-:::steps
-title: The order
-subtitle: Like Google and The order
-nodes: Name | Doc | Later
-captions: dns | html | paint
-pill: ok | focus
-step: 1. Name | DNS is the first step. | focus: 0
-step: 2. Doc | HTML is the fourth step. | focus: 1
-step: 3. Later | Paint is not in this list. | focus: 2
-:::
 
 Four steps is the idea to name first. DNS finds the address, connect opens the socket, request asks for the URL, and HTML is the document that comes back. Google prints step:1:dns, step:4:html, and rejected. A cache can skip DNS or the body. The story is still name, then document, then paint. Paint is rejected here because it is not a network step. When you speak, keep the request separate from paint.
 
@@ -76,53 +47,13 @@ rejected
 
 ### 1.2 Redirect and cache
 
-:::steps
-title: Redirect and cache
-subtitle: Like Google and Redirect and cache
-nodes: Hop | Fresh | Private
-captions: again | skip | out
-pill: ok | focus
-step: 1. Hop | A redirect asks for a new request. | focus: 0
-step: 2. Fresh | A fresh cache can skip the network. | focus: 1
-step: 3. Private | Private HTML does not go into a shared cache. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Hops and cache. Each redirect is another trip before HTML. A cache can skip a trip, and a shared cache must not hold a private page. A Google results URL should not bounce through extra hops, and a signed-in page should not be a shared file. Stale HTML needs a revalidate or the user sees yesterday. Logout should drop a private cached document. When you speak, keep a redirect separate from a fresh cache.
 
 Say the trap out loud so you can hear it. A signed-in results page is stored in a shared cache. The next person can receive the first person's page. Keep private HTML out of the shared cache. Google should not share one person's results HTML. Public files can be cached. Private HTML cannot be shared.
 
 ## 2. Files that block
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. In this lesson, it handles a search page moving from the name to HTML, and defer keeping parse open. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Files that block
-subtitle: Like Google showing what css, script, and defer do differently
-nodes: CSS | Script | Defer
-captions: paint | parse | later
-pill: ok | focus
-step: 1. CSS | CSS can block paint. | focus: 0
-step: 2. Script | A script can block parse. | focus: 1
-step: 3. Defer | Defer runs later. | focus: 2
-:::
-
 ### 2.1 Three kinds
-
-:::steps
-title: Three kinds
-subtitle: Like Google and Three kinds
-nodes: CSS | Script | Defer
-captions: paint | parse | later
-pill: ok | focus
-step: 1. CSS | CSS can block paint. | focus: 0
-step: 2. Script | A script can block parse. | focus: 1
-step: 3. Defer | Defer runs later. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Blocking. CSS is needed before a correct paint. A classic script pauses the parser. Defer lets the parser finish and runs the script after. Google prints blocks:paint, blocks:parse, and later. Async can run as soon as it arrives, which may be before the document ends. Defer keeps order. A script that writes document.write in the middle is the costly kind. When you speak, keep defer separate from a blocking script.
 
@@ -154,53 +85,13 @@ later
 
 ### 2.2 Preload
 
-:::steps
-title: Preload
-subtitle: Like Google and Preload
-nodes: Hero | One | Steal
-captions: early | only | bad
-pill: ok | focus
-step: 1. Hero | The hero is discovered early. | focus: 0
-step: 2. One | Only the required file is preloaded. | focus: 1
-step: 3. Steal | The wrong preload takes bandwidth from CSS. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is Preload. Preload names a file the browser should fetch early, such as the hero image, instead of discovering it late. A Google page can preload the first result image and not every icon. Preload is a hint. Too many hints compete with CSS. Do not preload a file the route will not use. When you speak, keep one preload separate from every file.
 
 In review, hunt for this pattern first. Every script and image is preloaded, so CSS waits. The hint no longer said what was first. Preload the hero only. A Google results hero should not compete with a dozen preloads. I preload the one early file. I do not preload everything.
 
 ## 3. After the document
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. In this lesson, it handles a search page moving from the name to HTML, and defer keeping parse open. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: After the document
-subtitle: Like Google showing how the dom and cssom are built before paint
-nodes: DOM | CSSOM | Both
-captions: html | css | tree
-pill: ok | focus
-step: 1. DOM | HTML becomes the DOM. | focus: 0
-step: 2. CSSOM | CSS becomes the CSSOM. | focus: 1
-step: 3. Both | Together they make the render tree. | focus: 2
-:::
-
 ### 3.1 Two trees
-
-:::steps
-title: Two trees
-subtitle: Like Google and Two trees
-nodes: DOM | CSSOM | Both
-captions: html | css | tree
-pill: ok | focus
-step: 1. DOM | HTML becomes the DOM. | focus: 0
-step: 2. CSSOM | CSS becomes the CSSOM. | focus: 1
-step: 3. Both | Together they make the render tree. | focus: 2
-:::
 
 DOM and CSSOM is the idea to name first. The DOM is the document tree. The CSSOM is the style tree. The render tree is what can be laid out and painted. A Google page cannot paint the title correctly until both trees exist. Display none can leave a node out of the render tree even though it is in the DOM. This chapter stops at the bytes and the trees. The next chapter is the critical path to paint. When you speak, keep the DOM separate from the CSSOM.
 
@@ -208,70 +99,19 @@ Retire this slip before it becomes a habit. A huge CSS file is discovered at the
 
 ### 3.2 Which step
 
-:::steps
-title: Which step
-subtitle: Like Google and Which step
-nodes: Net | Tree | Paint
-captions: first | next | last
-pill: ok | focus
-step: 1. Net | Network steps go up to HTML. | focus: 0
-step: 2. Tree | Trees are built after HTML. | focus: 1
-step: 3. Paint | Paint is after the trees. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Where you look. If HTML is late, look at DNS, redirects, and the server. If HTML is early and paint is late, look at CSS and blocking scripts. A slow Google page is either waiting for HTML or waiting to paint it. Do not start with a colour tweak when the document has not arrived. Say which step you would measure. Do not invent a company time. When you speak, keep waiting for HTML separate from waiting to paint.
 
 Say the trap out loud so you can hear it. The answer says the site is slow by 1.2 seconds without saying which step. The number was invented and the step was missing. Name DNS, HTML, CSS, or a blocking script. A Google explanation can be useful without a fake millisecond. I name the step that waits. I do not invent a timing.
 
 ## 4. How to say it
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. In this lesson, it handles a search page moving from the name to HTML, and defer keeping parse open. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Google showing how to say the load order
-nodes: Order | Block | After
-captions: html | kind | trees
-pill: ok | focus
-step: 1. Order | Say the order from the name to HTML. | focus: 0
-step: 2. Block | CSS and script block different things. | focus: 1
-step: 3. After | The trees come before paint. | focus: 2
-:::
-
 ### 4.1 Three points
-
-:::steps
-title: Three points
-subtitle: Like Google and Three points
-nodes: Order | Block | After
-captions: html | kind | trees
-pill: ok | focus
-step: 1. Order | Say the order from the name to HTML. | focus: 0
-step: 2. Block | CSS and script block different things. | focus: 1
-step: 3. After | The trees come before paint. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Three points. Say the four network steps, say what CSS and script block, and say paint comes after the trees. Google's two files show the step labels and the block labels. Mention defer if they ask where a widget script should go. Do not quote a load time. When you speak, keep the step separate from a timing.
 
 Write the wrong move down, then replace it. The answer jumps to a framework before it says how the browser gets HTML. The browser path is the question. Start with DNS through HTML, then blocking files. A Google answer can stay on the browser and still be complete. I walk from the name to HTML, then I say what blocks paint.
 
 ### 4.2 The model
-
-:::steps
-title: The model
-subtitle: Like Google and The model
-nodes: Labels | Browser | Comment
-captions: step | real | node
-pill: ok | focus
-step: 1. Labels | The model prints the step and the block. | focus: 0
-step: 2. Browser | A real browser is a different program. | focus: 1
-step: 3. Comment | The comment says plain Node. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The model. The files label an order and a blocking kind. They do not open a network. LoadOrder.js and ParserBlock.js are the Google lesson. step:1:dns is a lesson label. In a real trace you would see the same order with real times. When you speak, keep the label separate from a trace.
 

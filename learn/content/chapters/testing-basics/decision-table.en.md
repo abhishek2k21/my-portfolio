@@ -14,38 +14,7 @@ A fresher hides conditions inside a paragraph. The words and and or get lost the
 
 ## 1. Conditions and actions
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Conditions and actions
-subtitle: Like IRCTC showing one column one combination
-nodes: Cond | Column | Action | Case
-captions: row | mix | result | test
-pill: ok | focus
-step: 1. Cond | Each condition is one row. | focus: 0
-step: 2. Column | Each column is one combination. | focus: 1
-step: 3. Action | The action is written underneath. | focus: 2
-step: 4. Case | A column can become one test case. | focus: 3
-:::
-
 ### 1.1 The shape of the table
-
-:::steps
-title: The shape of the table
-subtitle: Like IRCTC and The shape of the table
-nodes: Cond | Column | Action | Case
-captions: row | mix | result | test
-pill: ok | focus
-step: 1. Cond | Each condition is one row. | focus: 0
-step: 2. Column | Each column is one combination. | focus: 1
-step: 3. Action | The action is written underneath. | focus: 2
-step: 4. Case | A column can become one test case. | focus: 3
-:::
 
 Keep the shape small. Conditions on top, actions underneath. The login lesson has three condition rows and one action row. Four columns are enough for the program on this page: allow when all are true, blocked when the password is true and the account is inactive, deny when the password is false, and deny when the user is false. Add a column when the combination yields a new action. Several columns with the same action can collapse into one rule, such as deny whenever the user is false, with the other conditions ignored. Write that collapse down. If you delete columns quietly, a reader thinks you forgot them.
 
@@ -53,56 +22,13 @@ Name each column by its action, not by C1 and C2. Allow, blocked, deny-password,
 
 ### 1.2 An impossible column
 
-:::steps
-title: An impossible column
-subtitle: Like IRCTC and An impossible column
-nodes: Ask | Mark | Drop | Keep
-captions: can | word | safe | trace
-pill: ok | focus
-step: 1. Ask | Ask whether this combination can happen. | focus: 0
-step: 2. Mark | Write impossible, and leave no blank. | focus: 1
-step: 3. Drop | Remove the column only after the reason is written. | focus: 2
-step: 4. Keep | Keep a deferred combination on a list. | focus: 3
-:::
-
 Three boolean conditions make eight combinations. Testing all eight is not always required. Some combinations cannot happen in the system. Suppose an inactive account never reaches a password check. Then inactive plus a bad password never produces its own action, because the path never arrives there. You write impossible on that column and add a one-line reason. The program does not print that column. It prints four reachable columns. In an interview say: you list the full grid, you mark impossible columns with a reason, and you test the rest. Without the full grid you forget a column.
 
 Deferred and impossible are different. Impossible cannot happen. Deferred is out of this sprint. Do not use one word for both. A deferred column can become a case in the next round's entry list. Writing a case for an impossible column wastes time and sometimes invents data that never appears. In the lesson you run four columns and mark the rest in the notebook. The IRCTC name does not turn this table into a live booking rule. You use classroom flags, true and false, with no live user id.
 
 ## 2. The login table
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: The login table
-subtitle: Like IRCTC showing four printed lines
-nodes: Allow | Block | Pass | User
-captions: all | inactive | bad | unknown
-pill: ok | focus
-step: 1. Allow | Three trues print allow. | focus: 0
-step: 2. Block | A valid password plus inactive prints blocked. | focus: 1
-step: 3. Pass | A bad password prints deny. | focus: 2
-step: 4. User | A bad user prints deny. | focus: 3
-:::
-
 ### 2.1 Four reachable columns
-
-:::steps
-title: Four reachable columns
-subtitle: Like IRCTC and Four reachable columns
-nodes: Allow | Block | Pass | User
-captions: all | inactive | bad | unknown
-pill: ok | focus
-step: 1. Allow | Three trues print allow. | focus: 0
-step: 2. Block | A valid password plus inactive prints blocked. | focus: 1
-step: 3. Pass | A bad password prints deny. | focus: 2
-step: 4. User | A bad user prints deny. | focus: 3
-:::
 
 The decide method in LoginRule takes three booleans. If all three are true, the action is allow. If the user and the password are true and active is false, the action is blocked, because the first if fails and the second if looks at user and password. Everything else is deny, whether the password is bad or the user is bad. Main prints four lines in a fixed order. That order is the order of the columns. There is no server, no database, and no sleep. The output is the same on every run. You can read the lines as the action row under the table. This is not JUnit. It is a plain if that prints the action name.
 
@@ -143,56 +69,13 @@ bad-user pass active -> deny
 
 ### 2.2 Turning a column into a case
 
-:::steps
-title: Turning a column into a case
-subtitle: Like IRCTC and Turning a column into a case
-nodes: Setup | Step | Expect | Id
-captions: flags | submit | action | name
-pill: ok | focus
-step: 1. Setup | Write the flags in the preconditions. | focus: 0
-step: 2. Step | Submit can be a single step. | focus: 1
-step: 3. Expect | The action is the expected result. | focus: 2
-step: 4. Id | The column name can become the case id. | focus: 3
-:::
-
 Each reachable column is a case. Preconditions: the demo user exists, the password matches, and the account is active. Steps: open login, submit. Expected: home is shown, action allow. The second case uses the same user with an inactive account and expects a blocked message. The third uses a bad password and expects deny. The fourth uses an unknown user and expects deny. Four cases, four expected results. Do not mix them into one exploratory session. Exploratory is a different type. Here you run scripted columns so a combination is not skipped. Write the build id on every run. The lesson accounts are fake. You do not put a real passenger id in this table.
 
 If one condition is numeric, split it into classes with equivalence first, then turn it into yes or no on the table. Whether the amount is valid is one condition with classes behind it. On the table you write amount valid, not 37 separate amounts. The 37 amounts belong to the class. The table belongs to the combination. The two tools meet on one form. Classes first, then conditions, then columns. That order keeps you away from a fear of 8 times 6. You grow small tables. A form like IRCTC can hold many fields. In the lesson you stop at three flags.
 
 ## 3. The refund table
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: The refund table
-subtitle: Like IRCTC showing three inputs one action
-nodes: Late | Quality | Pack | Open
-captions: deny | refund | replace | deny
-pill: ok | focus
-step: 1. Late | Outside the time window the action is deny. | focus: 0
-step: 2. Quality | A quality issue leads to refund. | focus: 1
-step: 3. Pack | A packaging issue leads to replace. | focus: 2
-step: 4. Open | An order that was not delivered is deny. | focus: 3
-:::
-
 ### 3.1 A lesson policy
-
-:::steps
-title: A lesson policy
-subtitle: Like IRCTC and A lesson policy
-nodes: Late | Quality | Pack | Open
-captions: deny | refund | replace | deny
-pill: ok | focus
-step: 1. Late | Outside the time window the action is deny. | focus: 0
-step: 2. Quality | A quality issue leads to refund. | focus: 1
-step: 3. Pack | A packaging issue leads to replace. | focus: 2
-step: 4. Open | An order that was not delivered is deny. | focus: 3
-:::
 
 RefundRule takes three inputs: delivered, within two hours, and quality. If delivered is false or the window is false, the action is deny. If both are true and quality is true, the action is refund. If both are true and quality is false, the action is replace, a lesson reason such as packaging. Main prints four lines: late deny, quality refund, pack replace, and open deny. Open means the order was not delivered, even if the time flag is true. The program returns deny as soon as the first guard fails. This is not a live refund policy from IRCTC or from a food app. Two hours is a classroom number. If you change it, the expected lines change too.
 
@@ -233,74 +116,19 @@ open deny
 
 ### 3.2 Write the collapse
 
-:::steps
-title: Write the collapse
-subtitle: Like IRCTC and Write the collapse
-nodes: Full | Same | Rule | Trace
-captions: grid | action | one | why
-pill: ok | focus
-step: 1. Full | Keep a sketch of the full grid first. | focus: 0
-step: 2. Same | Look at columns that share an action. | focus: 1
-step: 3. Rule | Write the collapse in one sentence. | focus: 2
-step: 4. Trace | Keep the case tied to that sentence. | focus: 3
-:::
-
 A collapse sentence sounds like this: if the order is not delivered or the window has passed, deny, regardless of quality. Without that sentence someone thinks you forgot to test quality on a late order. You covered it on purpose, because the guard denies first. The sentence is the decision record. You can also keep it in the test plan risks. The next chapter is the bug life cycle. Before that, you are learning to join a table to a case. One column, one case, one action, one cause. Four things in one line. That sentence is what a fresher wants in an interview.
 
 Use the program as proof of the lesson rule, not as proof of the product. It shows what the lesson rule prints. The product can show a different message. Write a map: refund means the lesson screen shows Refund started. If the screen shows different text, either the case failed or the map is wrong. Check both. Update the map when the requirement changes, not to hide a fail. That is the regression habit again. A decision table keeps the expected result stable because the action name is already written. Without the name, the expected result collapses into the word works.
 
 ## 4. When to build a table
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: When to build a table
-subtitle: Like IRCTC showing from a paragraph to columns
-nodes: And | Or | Else | Draw
-captions: both | either | branch | grid
-pill: ok | focus
-step: 1. And | When two conditions must both hold, think of a table. | focus: 0
-step: 2. Or | When either condition changes the action, think of a table. | focus: 1
-step: 3. Else | An else branch is a hidden combination. | focus: 2
-step: 4. Draw | Draw the grid on paper first. The tool can wait. | focus: 3
-:::
-
 ### 4.1 The signal
-
-:::steps
-title: The signal
-subtitle: Like IRCTC and The signal
-nodes: And | Or | Else | Draw
-captions: both | either | branch | grid
-pill: ok | focus
-step: 1. And | When two conditions must both hold, think of a table. | focus: 0
-step: 2. Or | When either condition changes the action, think of a table. | focus: 1
-step: 3. Else | An else branch is a hidden combination. | focus: 2
-step: 4. Draw | Draw the grid on paper first. The tool can wait. | focus: 3
-:::
 
 The signal to build a table is the words and, or, and unless in a paragraph. Login allows only when the user is valid and the password is valid and the account is active. Refund denies unless the order is delivered and inside two hours. When you see those words, open a grid. If the sentence has only one condition, equivalence is enough and a table is optional. An over-built table is waste too. Do not merge three single-field rules into one giant table when they do not affect each other. Keep them as separate classes. A table earns its place when the combination changes the action.
 
 You do not need a tool. Paper, or this Java program, is enough. You can write columns in comments, and a running program is better because the output is checked. Neither program in this chapter is a concept model. Each one runs the rule directly. Later tracks will act out a JUnit annotation, and those files will carry the concept-model comment. Here a plain if is enough. A tester on a site like IRCTC might start with a table too, and you claim no internal sheet of theirs. You can rebuild your four login lines and four refund lines on a whiteboard.
 
 ### 4.2 A short review
-
-:::steps
-title: A short review
-subtitle: Like IRCTC and A short review
-nodes: Grid | Mark | Run | Map
-captions: all | why | four | words
-pill: ok | focus
-step: 1. Grid | Keep a sketch of the full grid. | focus: 0
-step: 2. Mark | Write impossible and deferred as different words. | focus: 1
-step: 3. Run | Match reachable columns to the program. | focus: 2
-step: 4. Map | Map the action to the screen text. | focus: 3
-:::
 
 Four review questions: Is the grid complete? Is the impossible reason written? Do the program lines match those columns? Is the action mapped to screen text? If one answer is missing, the table is thin. You can join it to the test plan as scope: this sprint holds four login columns and four refund columns. The rest are deferred. That line can become part of the exit criteria. The next chapter walks a bug from New through Reopened. When the table fails, you open that bug. The action was expected, the screen showed something else, and the build id is named.
 

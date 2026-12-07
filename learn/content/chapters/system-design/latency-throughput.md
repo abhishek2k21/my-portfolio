@@ -12,57 +12,23 @@ Latency ka matlab hai ek request kitni der wait karti hai, bhejne se lekar jawab
 
 Interview mein log inhe ek hi word 'performance' mein mila dete hain. Phir unke paas ek hi number hota hai aur sawal do hota hai. Aap pehle latency bolo, hops jod kar. Phir throughput bolo, capacity aur arrival ka farak. Queue ka rule chhota hai: jab log line mein khade hon, har naya insaan zyada wait karta hai, lekin counter ki speed tab tak nahi badhti jab tak aap counter na badhao. Wahi computers mein hota hai.
 
+:::diagram
+title: Teen hops ka sum
+caption: Is path ki latency 20 + 30 + 40 = 90 ms hai. Throughput yeh hai ki aisi kitni paths ek second mein khatam hoti hain. Woh doosra number hai.
+lane: client 20 ms | app 30 ms | database 40 ms
+:::
+
 ## 1. Latency: ek request ka wait
-
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Latency: ek request ka wait
-subtitle: Jaise IRCTC ek ticket request ke hops dikhaye
-nodes: App | Database | Network
-captions: 20 ms | 40 ms | 15 ms
-pill: ok | focus
-step: 1. App | App ka hissa 20 ms hai, kyunki yahan request parse hoti hai. | focus: 0
-step: 2. Database | Database 40 ms leta hai, isliye yeh is lesson ka sabse bada hop hai. | focus: 1
-step: 3. Network | Network 15 ms hai, use chhodo to sum 60 ban jaata hai aur galat hai. | focus: 2
-:::
 
 Latency ko seconds mein mat chhod dena jab hops milliseconds mein hain. Is lesson mein teen hops hain. App 20 milliseconds leta hai request padhne aur jawab banane mein. Database 40 milliseconds leta hai row dhundhne mein. Network 15 milliseconds leta hai beech ke raaste mein. Inka sum 75 milliseconds hai. User ko 75 feel hota hai, chahe aap slides pe sirf database ka 40 dikhao. Jo hop aap chhodte ho, woh wait gayab nahi hota.
 
 ### 1.1 Hops alag dikhte hain
-
-:::steps
-title: Hops alag dikhte hain
-subtitle: Jaise IRCTC aur Hops alag dikhte hain
-nodes: App | Database | Network
-captions: 20 ms | 40 ms | 15 ms
-pill: ok | focus
-step: 1. App | App ka hissa 20 ms hai, kyunki yahan request parse hoti hai. | focus: 0
-step: 2. Database | Database 40 ms leta hai, isliye yeh is lesson ka sabse bada hop hai. | focus: 1
-step: 3. Network | Network 15 ms hai, use chhodo to sum 60 ban jaata hai aur galat hai. | focus: 2
-:::
 
 Har hop ka apna reason hai. App slow ho to code ya lock dekho. Database slow ho to query ya index dekho, jo SQL course ka topic hai. Network slow ho to distance ya extra round trip dekho. Teeno ko ek 'server slow hai' mein mat ghulao. Interviewer poochhega kaun sa hop. Aapke paas teen numbers hone chahiye aur unka sum. 20 plus 40 plus 15 aap calculator ke bina bhi kar sakte ho, kyunki yeh chhote integers hain.
 
 Percentiles ka naam yahan sirf itna hai ki average jhooth bol sakta hai. Agar 99 requests 75 ms mein aati hain aur ek request 2 second rukti hai, to average thoda badhta hai aur woh ek user phir bhi dukhi hai. Is chapter ka program average nahi nikalta. Woh in teen lesson numbers ko jodta hai. Jab aap baad mein p95 bolo, uska matlab yeh hai ki 95 percent requests is wait ke andar hain. Abhi 75 ko total latency bolo, p95 nahi, kyunki humne distribution measure nahi ki.
 
 ### 1.2 Sum check karo
-
-:::steps
-title: Sum check karo
-subtitle: Jaise IRCTC aur Sum check karo
-nodes: 20 ms | 40 ms | 75 ms
-captions: app | database | total
-pill: ok | focus
-step: 1. 20 ms | Pehle app ka 20 likho, kyunki wahi request ka pehla hissa hai. | focus: 0
-step: 2. 40 ms | Phir database ka 40 jodo, isliye beech ka number 60 hota hai. | focus: 1
-step: 3. 75 ms | Network ka 15 jodte hi total 75 hai, yahi program print karta hai. | focus: 2
-:::
 
 Paper pe teen rows banao: app, database, network. Neeche line kheench kar jodo. 60 ke baad 15, 75. Galati aksar unit ki hoti hai: koi 20 seconds likh deta hai. 20 seconds ek ticket page ke liye tabahi hai, 20 milliseconds normal lesson number hai. Program milliseconds assume karta hai aur unit print nahi karta, sirf 75. Aap sentence mein unit wapas lagaate ho: 75 milliseconds. Bina unit ke 75 kuch bhi ho sakta hai.
 
@@ -90,55 +56,15 @@ public class LatencyBudget {
 
 ## 2. Throughput: ek second ka kaam
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Throughput: ek second ka kaam
-subtitle: Jaise IRCTC capacity se zyada arrival dikhaye
-nodes: Arrival | Capacity | Gap
-captions: 720 | 500 | 220
-pill: ok | focus
-step: 1. Arrival | 720 requests har second aati hain, yeh lesson assumption hai. | focus: 0
-step: 2. Capacity | System 500 finish karta hai, isliye throughput ki ceiling yahi hai. | focus: 1
-step: 3. Gap | 720 minus 500 = 220, yeh har second queue mein jata hai. | focus: 2
-:::
-
 Throughput woh rate hai jispe kaam khatam hota hai, na ki jispe log aate hain. Is lesson assumption mein system 500 requests per second finish kar sakta hai. Arrival 720 hai. Gap 220 hai. Woh 220 har second queue mein judte hain, jab tak aap capacity na badhao ya arrival na ghatayein. Latency 75 ms hone se yeh gap band nahi hota. Tez request aur chhoti capacity ek saath reh sakti hain.
 
 ### 2.1 Arrival aur capacity
-
-:::steps
-title: Arrival aur capacity
-subtitle: Jaise IRCTC aur Arrival aur capacity
-nodes: Arrival | Capacity | Gap
-captions: 720 | 500 | 220
-pill: ok | focus
-step: 1. Arrival | 720 requests har second aati hain, yeh lesson assumption hai. | focus: 0
-step: 2. Capacity | System 500 finish karta hai, isliye throughput ki ceiling yahi hai. | focus: 1
-step: 3. Gap | 720 minus 500 = 220, yeh har second queue mein jata hai. | focus: 2
-:::
 
 Capacity ko peak CPU mat samajh lena jab tak aapne measure na kiya ho. Yahan 500 ek di hui assumption hai, taaki subtraction seedhi rahe. Agar asli system 500 tab karta hai jab database healthy hai, aur database slow ho jaaye, to capacity girti hai. Tab gap aur badhta hai. Interview mein bolo: 'Given capacity 500 and arrival 720, the uncovered rate is 220 per second.' Given wala word assumption ko visible rakhta hai.
 
 220 ko 220 users mat bana dena. Ho sakta hai 100 users bahut tez click kar rahe hon. Throughput users ka count nahi hai. Yeh completed requests per second hai. Isliye 'hamare paas 720 users hain' is calculation ko toda karta hai. Sahi line hai '720 requests arrive per second.' User count alag assumption hogi, jaise estimation chapter mein, jahan users ko actions se multiply karke requests banti hain.
 
 ### 2.2 Gap ka program
-
-:::steps
-title: Gap ka program
-subtitle: Jaise IRCTC aur Gap ka program
-nodes: 720 | 500 | 220 left
-captions: in | done | queued
-pill: ok | focus
-step: 1. 720 | Arrival upar likho, kyunki yahi demand hai. | focus: 0
-step: 2. 500 | Capacity neeche likho, isliye finished work alag dikhe. | focus: 1
-step: 3. 220 left | Subtract karo, bacha hua 220 hai, wahi output hai. | focus: 2
-:::
 
 Program sirf arrival minus capacity karta hai. Woh queue ko simulate nahi karta aur concept-model nahi hai, kyunki yahan koi distributed system ka natak nahi hai. Yeh integer subtraction hai. Output 220 hai. Agar aap 720 minus 500 karke 2200 likho, aapne zero jod diya. Wahi estimation wali galti hai. Chhote number pe bhi zero check karo. 720 minus 500 aapke haath se 220 hona chahiye, program se pehle.
 
@@ -165,38 +91,9 @@ public class ThroughputGap {
 
 ## 3. Queue latency badhati hai
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Queue latency badhati hai
-subtitle: Jaise IRCTC line lambi hone ka asar dikhaye
-nodes: Queue | Service | User wait
-captions: grows | 75 ms | sum
-pill: ok | focus
-step: 1. Queue | Line ka wait tab badhta hai jab arrival capacity se badi ho, isliye gap matter karta hai. | focus: 0
-step: 2. Service | Service time 75 ms hai, yeh tab hai jab request counter pe pahunch chuki ho. | focus: 1
-step: 3. User wait | User dono ko jod kar mehsoos karta hai, sirf service time ko nahi. | focus: 2
-:::
-
 Jab gap 220 hai, har second 220 extra requests line mein khadi hoti hain. Ek request ka service time 75 ms ho sakta hai, lekin usse pehle use line mein wait karna padta hai. Woh extra wait bhi latency mein judta hai, kyunki user send se lekar response tak ka time maanta hai. Service time wahi rehta hai jab tak aap kaam tez na karo. Line ka wait alag se badhta hai. Isliye 'hum 75 ms hain' tab jhoot ho jaata hai jab queue maujood ho.
 
 ### 3.1 Service time aur queue time
-
-:::steps
-title: Service time aur queue time
-subtitle: Jaise IRCTC aur Service time aur queue time
-nodes: Queue | Service | User wait
-captions: grows | 75 ms | sum
-pill: ok | focus
-step: 1. Queue | Line ka wait tab badhta hai jab arrival capacity se badi ho, isliye gap matter karta hai. | focus: 0
-step: 2. Service | Service time 75 ms hai, yeh tab hai jab request counter pe pahunch chuki ho. | focus: 1
-step: 3. User wait | User dono ko jod kar mehsoos karta hai, sirf service time ko nahi. | focus: 2
-:::
 
 Ek chhota dry run karo. Second 1 pe 220 requests line mein hain aur koi purani line nahi hai. Capacity 500 hai, lekin arrival 720 thi, isliye 220 bachi. Agar agli second bhi wahi gap rahe, line 440 ho jaati hai. Latency tab '75 ms' nahi reh sakti, kyunki 440 requests ka wait service time se bada ho jayega. Yahan main exact queue delay ka formula nahi chahata. Main yeh chahta hoon ki aap direction sahi bolo: line lambi, wait zyada, throughput tab bhi 500.
 
@@ -204,72 +101,21 @@ Fix bhi do alag hain. Latency ka service time kam karna ho to hop ghatayo, jaise
 
 ### 3.2 Kya mat milao
 
-:::steps
-title: Kya mat milao
-subtitle: Jaise IRCTC aur Kya mat milao
-nodes: Milliseconds | Per second | Sentence
-captions: latency | throughput | both units
-pill: ok | focus
-step: 1. Milliseconds | Latency ki unit time hai, is lesson mein milliseconds. | focus: 0
-step: 2. Per second | Throughput ki unit count per second hai, isliye yeh time nahi hai. | focus: 1
-step: 3. Sentence | Ek sentence mein dono units bolo, warna sunne wala ek number samajh lega. | focus: 2
-:::
-
 75 aur 220 ko plus karke 295 mat banao. Woh number kisi cheez ka nahi hai. 75 milliseconds ek request ka service budget hai. 220 requests per second ek rate gap hai. Inhe jodna wahi galti hai jaise aap 5 kilometer aur 5 hours ko jod do. Interviewer ko turant pata chalega. Alag lines pe likho. Left side latency. Right side throughput. Beech mein queue ka arrow jo dikhaye ki gap latency ko badha sakta hai.
 
 Bolne ki line practice karo: 'One request waits 75 milliseconds on this path. The system finishes 500 per second, and 720 arrive, so 220 per second are not covered. Those wait in a queue, which adds latency beyond 75.' Isme teen facts hain aur koi private IRCTC number nahi. Agar aap sirf 'the site is slow' bolte ho, aapne na hop bataya na gap. Slow ek complaint hai. 75 aur 220 ek diagnosis hai.
 
 ## 4. Dono numbers ek saath
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Dono numbers ek saath
-subtitle: Jaise IRCTC interview mein do alag lines dikhaye
-nodes: Define latency | Define throughput | Then numbers
-captions: one wait | per second | 75 and 220
-pill: ok | focus
-step: 1. Define latency | Latency ek request ka wait hai, yeh pehle bolo kyunki word naya ho sakta hai. | focus: 0
-step: 2. Define throughput | Throughput ek second mein finish hone wali requests hain, isliye yeh rate hai. | focus: 1
-step: 3. Then numbers | Uske baad 75 aur 220 lao, warna number definition ke bina latka hai. | focus: 2
-:::
-
 Jawab ka order fix rakho. Pehle latency define karo, phir is path ka 75 ms. Phir throughput define karo, phir 500 aur 720 aur gap 220. Phir ek line: queue latency ko 75 se aage le jaati hai jab gap positive ho. Phir ruko. Agar woh poochhe kaun sa hop sabse bada hai, bolo database 40 ms. Agar woh poochhe fix kya hai, bolo pehle gap band karo ya hops kaato, aur batao dono alag hain.
 
 ### 4.1 Definition pehle
-
-:::steps
-title: Definition pehle
-subtitle: Jaise IRCTC aur Definition pehle
-nodes: Define latency | Define throughput | Then numbers
-captions: one wait | per second | 75 and 220
-pill: ok | focus
-step: 1. Define latency | Latency ek request ka wait hai, yeh pehle bolo kyunki word naya ho sakta hai. | focus: 0
-step: 2. Define throughput | Throughput ek second mein finish hone wali requests hain, isliye yeh rate hai. | focus: 1
-step: 3. Then numbers | Uske baad 75 aur 220 lao, warna number definition ke bina latka hai. | focus: 2
-:::
 
 Beginner aksar number pehle bolta hai kyunki number yaad hai. 75 tab tak kamzor hai jab tak aap yeh na kaho ki yeh teen hops ka sum hai. 220 tab tak kamzor hai jab tak aap yeh na kaho ki yeh arrival minus capacity hai. Definition number ko source deti hai. Source ke bina interviewer sochega ki aapne company ka andar ka dashboard dekh liya. Aapne lesson assumption jodi hai. Yeh farak credibility ka hai.
 
 Ek hi saans mein cache, shard, aur microservice mat kholo. Is sawal ka scope do numbers aur queue ka direction hai. Aage ke chapters cache aur shard ko unke apne numbers denge. Yahan unka naam lena sirf itna hai ki ek hop kam karna latency ka kaam hai aur machines jodna throughput ka, aur woh tab jab request split ho sake. Itna link kaafi hai. Poora design yahan redraw mat karo.
 
 ### 4.2 Assumption zor se bolo
-
-:::steps
-title: Assumption zor se bolo
-subtitle: Jaise IRCTC aur Assumption zor se bolo
-nodes: Lesson numbers | Not a dashboard | Your sum
-captions: 20, 40, 15 | no private QPS | 75
-pill: ok | focus
-step: 1. Lesson numbers | 20, 40, 15, 500, aur 720 ko lesson assumption kaho, kyunki yeh private number nahi hai. | focus: 0
-step: 2. Not a dashboard | Yeh IRCTC ka private dashboard nahi hai, isliye aap use claim nahi karte. | focus: 1
-step: 3. Your sum | 75 aapka joda hua number hai, unka measured SLA nahi. | focus: 2
-:::
 
 Company ka naam isliye hai kyunki ticket jaise flow mein latency aur throughput dono dikhna asaan hai. Ek request ka wait alag hai, aur tatkal jaise busy minute mein kitni requests finish hoti hain woh alag hai. Aap yeh nahi jaante ki unka asal p95 kya hai, aur aap use guess karke confident mat bano. Guess ko assumption bolo aur chhota rakho taaki math haath se ho sake. Bada round number bhi theek hai jab aap use assumption kahte ho.
 

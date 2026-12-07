@@ -15,36 +15,7 @@ Har call of makeCounter nayi count banati hai. Do counters ek dusre ko nahi dekh
 
 ## 1. Yaad
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp jaisa chat har window ka alag unread count ek closure mein rakh sakta hai. Yeh WhatsApp ka private counter nahi hai, sirf seekhne ka example hai.
-en: A chat like WhatsApp can keep a separate unread count for each window in a closure. This is a teaching example, not a private counter from WhatsApp.
-:::
-
-:::steps
-title: Yaad
-subtitle: Jaise WhatsApp ek unread count dikhaye
-nodes: Outer | let | Inner
-captions: makeCounter | count | next
-pill: ok | focus
-step: 1. Outer | makeCounter count banati hai aur return karti hai. | focus: 0
-step: 2. The let | count us call ki private value hai. | focus: 1
-step: 3. Inner | next us count ko badalti hai. | focus: 2
-:::
-
 ### 1.1 Outer aur inner
-
-:::steps
-title: Outer aur inner
-subtitle: Jaise WhatsApp aur Outer aur inner
-nodes: Outer | let | Inner
-captions: makeCounter | count | next
-pill: ok | focus
-step: 1. Outer | makeCounter count banati hai aur return karti hai. | focus: 0
-step: 2. The let | count us call ki private value hai. | focus: 1
-step: 3. Inner | next us count ko badalti hai. | focus: 2
-:::
 
 function makeCounter(start) { let count = start; return function next() { count += 1; return count; }; } padho andar se. next count ko use karti hai jo uske body mein declare nahi. Woh bahar ki let hai. Jab makeCounter return karti hai, uska local frame khatam nahi hota jab tak next zinda hai. Yeh hi closure hai. Sample start 10 hai. Pehli next 11 deti hai, doosri 12. Dono calls ek hi next hain, ek hi count. Agar aap count ko next ke andar let karoge, har call 1 pe reset hogi.
 
@@ -75,70 +46,19 @@ console.log(next());
 
 ### 1.2 Do alag counters
 
-:::steps
-title: Do alag counters
-subtitle: Jaise WhatsApp aur Do alag counters
-nodes: Call | Call | Apart
-captions: first | second | no share
-pill: ok | focus
-step: 1. First call | makeCounter(0) ek count banati hai. | focus: 0
-step: 2. Second call | makeCounter(100) doosri count banati hai. | focus: 1
-step: 3. Apart | Ek next doosri count nahi chhedti. | focus: 2
-:::
-
 const a = makeCounter(0); const b = makeCounter(100); a() 1 deta hai, b() 101. Dono next functions alag closures hain, chahe source code same ho. Har call of makeCounter nayi let count banati hai. Yahi factory pattern hai. Chat window ka unread count isi se alag rehta hai. Ek function definition, kai private states. Sample ek hi counter dikhati hai taaki output chhota rahe. Assignment mein do banao aur print karo ki ek ko badalne se doosra nahi badalta.
 
 Agar aap count ko object mein rakho, { count: start }, aur next us object ko pakde, woh bhi closure hai, kyunki object ka reference yaad rehta hai. Do next ek hi object pakden to woh share karenge. Privacy tab hai jab reference alag ho. Module pattern purana tareeka tha: ek function jo public methods return kare aur private let chhupaye. Class baad mein syntax degi. Closure ab bhi private state ka seedha tareeka hai bina class ke.
 
 ## 2. Loop
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp jaisa chat har window ka alag unread count ek closure mein rakh sakta hai. Yeh WhatsApp ka private counter nahi hai, sirf seekhne ka example hai.
-en: A chat like WhatsApp can keep a separate unread count for each window in a closure. This is a teaching example, not a private counter from WhatsApp.
-:::
-
-:::steps
-title: Loop
-subtitle: Jaise WhatsApp teen saved functions dikhaye
-nodes: One i | Loop ends | All see 3
-captions: shared | i is 3 | 3,3,3
-pill: ok | focus
-step: 1. One i | var i function mein ek hi binding hai. | focus: 0
-step: 2. Loop ends | Loop ke baad i 3 hai. | focus: 1
-step: 3. All see 3 | Baad ki calls 3 dekhti hain. | focus: 2
-:::
-
 ### 2.1 var ek i
-
-:::steps
-title: var ek i
-subtitle: Jaise WhatsApp aur var ek i
-nodes: One i | Loop ends | All see 3
-captions: shared | i is 3 | 3,3,3
-pill: ok | focus
-step: 1. One i | var i function mein ek hi binding hai. | focus: 0
-step: 2. Loop ends | Loop ke baad i 3 hai. | focus: 1
-step: 3. All see 3 | Baad ki calls 3 dekhti hain. | focus: 2
-:::
 
 for (var i = 0; i < 3; i += 1) ek hi i badalta rehta hai. Jo functions aap loop ke andar banate ho, woh i ki current value copy nahi karti. Woh usi ek binding ko pakadti hain. Loop khatam hone ke baad i 3 hai, kyunki test fail tab hota hai jab i 3 ho. Baad mein fns[0]() bhi 3 deta hai. Sample ki doosri line 3,3,3 hai. Yeh tab dikhta hai jab aap function ko loop ke andar call nahi karte, baad mein karte ho. Loop ke andar turant call karoge to i tab ka number hoga, closure ka surprise nahi.
 
 Purana fix IIFE tha: ek function turant call karke i ki value parameter mein copy karna. let aane ke baad uski zarurat nahi. Nayi code mein var mat likho. Agar purani file mein var loop aur andar function ho, pehle output 3,3,3 soch kar padho. Sample withVar yahi dikhati hai. withLet 0,1,2 dikhati hai. Dono ek file mein hain taaki farak ek run mein dikhe. join comma se ek line banata hai.
 
 ### 2.2 let har iteration
-
-:::steps
-title: let har iteration
-subtitle: Jaise WhatsApp aur let har iteration
-nodes: New i | Save | Later
-captions: per loop | function | 0,1,2
-pill: ok | focus
-step: 1. New i | let for loop har iteration nayi i banata hai. | focus: 0
-step: 2. Save | Function usi iteration ki i pakadti hai. | focus: 1
-step: 3. Later | Baad ki calls 0, 1, 2 deti hain. | focus: 2
-:::
 
 for (let i = 0; i < 3; i += 1) har chakkar mein nayi binding banata hai. Inner function usi binding ko pakadti hai jo us iteration ki hai. Loop ke baad bhi fns[0] 0 dekhti hai, fns[1] 1, fns[2] 2. Yeh let ka khaas behavior for loop ke header mein hai. Loop ke bahar ek hi let i, aur andar assignment, var jaisa share karegi. Header wala let alag hai. Sample withLet header mein let rakhti hai. Output 0,1,2 hai.
 
@@ -179,36 +99,7 @@ console.log(withVar());
 
 ## 3. Kya leak hota hai
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp jaisa chat har window ka alag unread count ek closure mein rakh sakta hai. Yeh WhatsApp ka private counter nahi hai, sirf seekhne ka example hai.
-en: A chat like WhatsApp can keep a separate unread count for each window in a closure. This is a teaching example, not a private counter from WhatsApp.
-:::
-
-:::steps
-title: Kya leak hota hai
-subtitle: Jaise WhatsApp ek pakda hua array dikhaye
-nodes: Hold | Mutate | See
-captions: array | push | later
-pill: ok | focus
-step: 1. Hold | Inner function array ko pakadti hai. | focus: 0
-step: 2. Mutate | push usi array ko badalta hai. | focus: 1
-step: 3. See later | Baad ki call naya item dekhti hai. | focus: 2
-:::
-
 ### 3.1 Reference
-
-:::steps
-title: Reference
-subtitle: Jaise WhatsApp aur Reference
-nodes: Hold | Mutate | See
-captions: array | push | later
-pill: ok | focus
-step: 1. Hold | Inner function array ko pakadti hai. | focus: 0
-step: 2. Mutate | push usi array ko badalta hai. | focus: 1
-step: 3. See later | Baad ki call naya item dekhti hai. | focus: 2
-:::
 
 Closure value ki copy nahi, binding pakadti hai. Agar binding ka value object ya array ho, push baad mein bhi dikhega. function hold(list) { return () => list.length; } list ko yaad rakhta hai. Bahar list.push(1) karoge to andar ki length badlegi. Yeh tab bug hai jab aap sochte ho function ne snapshot le liya. Snapshot chahiye ho to list.slice() se copy pakdo, ya number ko const mein copy karo. let i ki binding nayi hai, lekin object ek hi reh sakta hai. Sample numbers pakadti hai, array nahi, isliye yeh extra hai.
 
@@ -216,70 +107,19 @@ Memory tab tak rehti hai jab tak inner function kahin saved ho. Agar aap next ko
 
 ### 3.2 Loop ke andar call
 
-:::steps
-title: Loop ke andar call
-subtitle: Jaise WhatsApp aur Loop ke andar call
-nodes: Now | Later | Choose
-captions: sees i | sees end | let
-pill: ok | focus
-step: 1. Now | Turant call current i dekhti hai. | focus: 0
-step: 2. Later | Baad ki call var pe 3 dekhti hai. | focus: 1
-step: 3. Choose let | Header mein let baad wali call ko bhi sahi rakhta hai. | focus: 2
-:::
-
 for (var i = 0; i < 3; i += 1) { console.log(i); } 0, 1, 2 print karta hai, kyunki log turant chalta hai. Surprise tab hai jab aap function save karke loop ke baad chalao. Interviewer yahi poochta hai. Sample baad mein chalati hai, isliye var 3,3,3 hai. Agar aap dono ko mix karo, turant wale logs 0, 1, 2 honge aur saved calls 3. Output padh kar yeh farak alag karo. Time ka farak hai, alag i ka nahi, jab tak let na ho.
 
 setTimeout loop ke andar bhi baad mein chalta hai. Is file mein hum use nahi karte, kyunki wait output ko slow karta hai aur order ke liye timer ki zarurat nahi. let wala result timer ke bina hi dikh jata hai. Jab aap timer lagao, wahi LoopBind.js ka rule lagu hoga. var ek i, let alag i. Closure ka test yahi hai: function ko baad mein chalao aur dekho woh purani jagah ka variable dekhti hai ya aakhri value.
 
 ## 4. Roz ka istemal
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp jaisa chat har window ka alag unread count ek closure mein rakh sakta hai. Yeh WhatsApp ka private counter nahi hai, sirf seekhne ka example hai.
-en: A chat like WhatsApp can keep a separate unread count for each window in a closure. This is a teaching example, not a private counter from WhatsApp.
-:::
-
-:::steps
-title: Roz ka istemal
-subtitle: Jaise WhatsApp ek handler dikhaye
-nodes: id | return | click
-captions: saved | function | later
-pill: ok | focus
-step: 1. Save id | Outer function id parameter pakadti hai. | focus: 0
-step: 2. Return | Inner function baad mein chalne ke liye return hoti hai. | focus: 1
-step: 3. Later click | Click pe wahi id print hoti hai. | focus: 2
-:::
-
 ### 4.1 Handler jo id yaad rakhe
-
-:::steps
-title: Handler jo id yaad rakhe
-subtitle: Jaise WhatsApp aur Handler jo id yaad rakhe
-nodes: id | return | click
-captions: saved | function | later
-pill: ok | focus
-step: 1. Save id | Outer function id parameter pakadti hai. | focus: 0
-step: 2. Return | Inner function baad mein chalne ke liye return hoti hai. | focus: 1
-step: 3. Later click | Click pe wahi id print hoti hai. | focus: 2
-:::
 
 function onBuy(id) { return () => console.log(id); } har button ko apni id deta hai. const handler = onBuy("A1"); handler() A1 print karta hai, chahe bahar id badal jaye, kyunki parameter us call ka hai. Events chapter ka listener yahi inner function ho sakta hai. Model mein on(button, "click", onBuy("A1")) alag id alag button pe lag sakta hai. Sample files click nahi karti. Woh counter aur loop dikhati hain. Idea same hai: function baad mein chalegi aur banne waqt ka variable pakdegi.
 
 Arrow yahan theek hai kyunki this nahi chahiye, sirf id. Agar method ka this bhi chahiye, arrow bahar wala this rakhegi, jo objects chapter mein tha. Closure aur this alag hain. Closure variables pakadti hai. this call se aata hai, arrow mein bahar se. Dono ek function mein ho sakte hain aur confuse karte hain. Is chapter mein this nahi. Sirf let aur parameter. Sample next aur read this use nahi karti.
 
 ### 4.2 Galti jo output se dikhe
-
-:::steps
-title: Galti jo output se dikhe
-subtitle: Jaise WhatsApp aur Galti jo output se dikhe
-nodes: Expect | See | Fix
-captions: 0,1,2 | 3,3,3 | let
-pill: ok | focus
-step: 1. Expect | Aap 0, 1, 2 expect karte ho. | focus: 0
-step: 2. See | var 3, 3, 3 deta hai. | focus: 1
-step: 3. Fix | Header mein let likho. | focus: 2
-:::
 
 Sabse common bug loop plus var plus baad mein call hai. Output 3,3,3 dekh kar sochna ki function kharab hai. Function theek hai. Binding ek hai. Fix let hai, copy nahi. Doosra bug global count hai, jahan do counters share karte hain kyunki count function ke bahar hai. makeCounter ke andar let rakho. Teesra bug snapshot samajh lena jab array share ho. slice se copy lo. In teen ko sample aur assignment cover karte hain.
 

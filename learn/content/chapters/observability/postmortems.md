@@ -15,36 +15,7 @@ Template impact leave blank until you have a measurement kehta hai. Timeline det
 
 ## 1. Blameless
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Blameless
-subtitle: Jaise Netflix system dikhaye
-nodes: Person | System | Learn
-captions: person | system | learn
-pill: ok | focus
-step: 1. Person | Person ne galti ki, system ne allow ki. | focus: 0
-step: 2. System | System guard missing tha. | focus: 1
-step: 3. Learn | Learn agli baar. | focus: 2
-:::
-
 ### 1.1 Person and system
-
-:::steps
-title: Person and system
-subtitle: Jaise Netflix aur Person and system
-nodes: Person | System | Learn
-captions: person | system | learn
-pill: ok | focus
-step: 1. Person | Person ne galti ki, system ne allow ki. | focus: 0
-step: 2. System | System guard missing tha. | focus: 1
-step: 3. Learn | Learn agli baar. | focus: 2
-:::
 
 Agar likho 'X ne galat button dabaya' to log chhupayenge. Likho kaun sa guard missing tha, jaise review ya flag. Template blameless true rakhta hai. Naam nahi hai. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -52,53 +23,13 @@ Blameless ka matlab accountability khatam nahi. Action item ka owner role hota h
 
 ### 1.2 What went well
 
-:::steps
-title: What went well
-subtitle: Jaise Netflix aur What went well
-nodes: Good | Slow | Both
-captions: good | slow | both
-pill: ok | focus
-step: 1. Good | Good kya jaldi hua. | focus: 0
-step: 2. Slow | Slow kahan atke. | focus: 1
-step: 3. Both | Both likho. | focus: 2
-:::
-
 Sirf galat cheezein mat likho. Jo theek hua, jaise rollback  jaldi mila, woh bhi likho taaki woh aadat rahe. Sample mein koi minute nahi hai. Aap apni run ka time likhoge jab ho. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Slow hissa guess nahi, fact hona chahiye. Timeline se jodo. Agar fact na ho to likho unknown. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 2. Timeline and impact
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Timeline and impact
-subtitle: Jaise Netflix khaali impact dikhaye
-nodes: Detect | Mitigate | Resolve
-captions: detect | mitigate | resolve
-pill: ok | focus
-step: 1. Detect | Detect pata chala. | focus: 0
-step: 2. Mitigate | Mitigate raahat. | focus: 1
-step: 3. Resolve | Resolve confirm. | focus: 2
-:::
-
 ### 2.1 Three beats
-
-:::steps
-title: Three beats
-subtitle: Jaise Netflix aur Three beats
-nodes: Detect | Mitigate | Resolve
-captions: detect | mitigate | resolve
-pill: ok | focus
-step: 1. Detect | Detect pata chala. | focus: 0
-step: 2. Mitigate | Mitigate raahat. | focus: 1
-step: 3. Resolve | Resolve confirm. | focus: 2
-:::
 
 Template teen shabd deta hai, timestamps nahi. Timestamps aapki incident notes se aayenge. Yahan koi 14:02 UTC nahi hai kyunki koi incident nahi hua. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
@@ -106,53 +37,13 @@ Beech ke steps bhi likh sakte ho, lekin teen kaam clear hone chahiye. Sirf 'we f
 
 ### 2.2 Impact blank
 
-:::steps
-title: Impact blank
-subtitle: Jaise Netflix aur Impact blank
-nodes: Measure | Blank | NoRupee
-captions: measure | blank | norupee
-pill: ok | focus
-step: 1. Measure | Measure tab number. | focus: 0
-step: 2. Blank | Blank abhi. | focus: 1
-step: 3. NoRupee | NoRupee matlab loss invent nahi. | focus: 2
-:::
-
 Impact mein users, minutes, ya money tab likho jab dashboard ya log se aaye. Template blank instruction deta hai. Netflix ka revenue loss yahan nahi hai aur hona bhi nahi chahiye. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Agar number na ho to likho unknown. Zero mat likho jab tak zero measure na ho. Zero bhi ek reading hai. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 3. Action items
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Action items
-subtitle: Jaise Netflix ek kaam dikhaye
-nodes: Owner | Date | Check
-captions: owner | date | check
-pill: ok | focus
-step: 1. Owner | Owner role hai. | focus: 0
-step: 2. Date | Date aap doge. | focus: 1
-step: 3. Check | Check kaise pata chalega. | focus: 2
-:::
-
 ### 3.1 Owner date check
-
-:::steps
-title: Owner date check
-subtitle: Jaise Netflix aur Owner date check
-nodes: Owner | Date | Check
-captions: owner | date | check
-pill: ok | focus
-step: 1. Owner | Owner role hai. | focus: 0
-step: 2. Date | Date aap doge. | focus: 1
-step: 3. Check | Check kaise pata chalega. | focus: 2
-:::
 
 Action item mein teen cheezein: kaun (role), kab (date aapki), aur check kya hai. Bina check ke item kabhi khatam nahi hota. Sample mein placeholder words hain, asli calendar date nahi. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ Ek postmortem mein teen se zyada action items shuruat mein mat daalo. Jo nahi ho
 
 ### 3.2 Follow through
 
-:::steps
-title: Follow through
-subtitle: Jaise Netflix aur Follow through
-nodes: Review | Done | Close
-captions: review | done | close
-pill: ok | focus
-step: 1. Review | Review agle hafte. | focus: 0
-step: 2. Done | Done check se. | focus: 1
-step: 3. Close | Close tab jab check ho. | focus: 2
-:::
-
 Action item ko incident channel mein chhod mat dena. Ticket banao aur review karo. Kitne hafte, aap choose karo. Yahan SLA of actions nahi hai. Placeholder id ko real trace id mat samajhna. Is page ne koi collector start nahi kiya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Agar item cancel ho to likho kyun. Chupke se hataana trust todta hai. Blameless tabhi zinda rehta hai jab list sach ho. Secret, phone number, ya customer body span mein mat daalna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 4. Read the template
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Read the template
-subtitle: Jaise Netflix JSON template dikhaye
-nodes: Title | Blank | Items
-captions: title | blank | items
-pill: ok | focus
-step: 1. Title | Title demo hai. | focus: 0
-step: 2. Blank | Blank impact hai. | focus: 1
-step: 3. Items | Items teen parts hain. | focus: 2
-:::
-
 ### 4.1 Fields
-
-:::steps
-title: Fields
-subtitle: Jaise Netflix aur Fields
-nodes: Title | Blank | Items
-captions: title | blank | items
-pill: ok | focus
-step: 1. Title | Title demo hai. | focus: 0
-step: 2. Blank | Blank impact hai. | focus: 1
-step: 3. Items | Items teen parts hain. | focus: 2
-:::
 
 JSON title demo checkout template, blameless true, impact instruction, timeline teen words, action_items teen words. Example output no revenue number, no real date. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
@@ -214,54 +65,15 @@ Netflix ke shows ya outage se is template ko mat jodna. Yeh seekhne ka khaka hai
 
 ### 4.2 Share
 
-:::steps
-title: Share
-subtitle: Jaise Netflix aur Share
-nodes: Team | Public | Care
-captions: team | public | care
-pill: ok | focus
-step: 1. Team | Team andar padhe. | focus: 0
-step: 2. Public | Public soch kar. | focus: 1
-step: 3. Care | Care se PII hatao. | focus: 2
-:::
-
 Andar share karna useful hai. Bahar share karte waqt customer data hatao. Template mein PII hai hi nahi. Aapki likhai mein aa sakti hai, use hataana. Docs link isliye hai taaki aap naam khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Postmortem meeting mein timeline padho, dosh mat do. Meeting ka minute count yahan nahi hai. Chhota rakho. On-call role hai, kisi insaan ka private number nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 5. Commands aur config
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Netflix config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Netflix config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh postmortem template asli shape hai. Koi trace count, outage cost, ya private phone number yahan nahi hai. Yeh site Jaeger ya collector start nahi karti.
 
@@ -285,16 +97,6 @@ no real date
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Netflix ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

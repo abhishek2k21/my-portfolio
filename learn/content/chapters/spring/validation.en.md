@@ -14,40 +14,11 @@ The chapter walks four stops: Bean validation, Amount rules, Error messages, and
 
 ## 1. Bean validation
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Bean validation
-subtitle: Like IRCTC showing amount for order 12 passing a rule
-nodes: Null | Min | Pass
-captions: reject empty | at least 1 | 100 ok
-pill: ok | focus
-step: 1. Null | NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1. | focus: 0
-step: 2. Min | Order 12 with amount 100 passes Min 1, because 100 is greater than 1. | focus: 1
-step: 3. Pass | Min 1 rejects amount 0, but NotNull does not, because 0 is not null. | focus: 2
-:::
-
 Learn the rule by executing it once. Bean validation writes rules on fields with annotations, and those rules run before the call when Valid is present. The execution is small on purpose: order 12, amount 100. Order 12 with amount 100 passes a Min 1 rule and enters the method. After that execution, Bean validation is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. If you forget Valid, the annotations stay on the class but never run, and amount 0 can be saved. If you describe only the green case, a reviewer will ask what Bean validation does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 NotNull and Min
-
-:::steps
-title: NotNull and Min
-subtitle: Like IRCTC and NotNull and Min
-nodes: Null | Min | Pass
-captions: reject empty | at least 1 | 100 ok
-pill: ok | focus
-step: 1. Null | NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1. | focus: 0
-step: 2. Min | Order 12 with amount 100 passes Min 1, because 100 is greater than 1. | focus: 1
-step: 3. Pass | Min 1 rejects amount 0, but NotNull does not, because 0 is not null. | focus: 2
-:::
 
 NotNull and Min means this in plain words. NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 with amount 100 passes Min 1, because 100 is greater than 1. If you cannot recompute that by hand, the definition is still foggy.
 
@@ -55,57 +26,17 @@ The boundary for NotNull and Min is the case people skip. Min 1 rejects amount 0
 
 ### 1.2 When the rule runs
 
-:::steps
-title: When the rule runs
-subtitle: Like IRCTC and When the rule runs
-nodes: Request | Valid | Method
-captions: body in | checks | then business
-pill: ok | focus
-step: 1. Request | The rule runs when the controller parameter is marked Valid. Without Valid, the method starts immediately. | focus: 0
-step: 2. Valid | The body for order 12 validates amount 100 first, and only then does the save method see it. | focus: 1
-step: 3. Method | A service method does not validate itself unless you call validation there too. Do not assume controller Valid covers every entry. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. The body for order 12 validates amount 100 first, and only then does the save method see it. Call this part When the rule runs. The rule runs when the controller parameter is marked Valid. Without Valid, the method starts immediately. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. A service method does not validate itself unless you call validation there too. Do not assume controller Valid covers every entry. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave When the rule runs unfinished if you skip that line.
 
 ## 2. Amount rules
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Amount rules
-subtitle: Like IRCTC showing order 12 amount 100 passing the rule
-nodes: Input | Rule | Ok
-captions: 100 | between bounds | valid
-pill: ok | focus
-step: 1. Input | The happy path is an amount inside the range. 100 is a small clear example. | focus: 0
-step: 2. Rule | Order 12 and amount 100 both pass: the id is positive and the amount sits between 1 and 100000. | focus: 1
-step: 3. Ok | Being inside the range does not mean every business rule is done. A fraud check can still be separate. | focus: 2
-:::
-
 Hold the helper story to one order. An amount rule says which number is legal. 100 is legal, 0 is not, and a negative number is not. Do the arithmetic or the status check out loud. Order 12 with amount 100 prints valid, and amount 0 produces a message that amount must be at least 1. That concrete line is the whole point of studying Amount rules with amount 100.
 
 Before you close the page, say the break without looking. A huge amount above the limit should also be rejected, not only zero. Then say the success sample again: order 12, amount 100, under the name Amount rules. If either sentence is missing, the revision is not done. Keep the name Amount rules tied to order 12 and amount 100 so the revision stays concrete.
 
 ### 2.1 Amount 100 passes
-
-:::steps
-title: Amount 100 passes
-subtitle: Like IRCTC and Amount 100 passes
-nodes: Input | Rule | Ok
-captions: 100 | between bounds | valid
-pill: ok | focus
-step: 1. Input | The happy path is an amount inside the range. 100 is a small clear example. | focus: 0
-step: 2. Rule | Order 12 and amount 100 both pass: the id is positive and the amount sits between 1 and 100000. | focus: 1
-step: 3. Ok | Being inside the range does not mean every business rule is done. A fraud check can still be separate. | focus: 2
-:::
 
 Read this as a bug you want to prevent. The happy path is an amount inside the range. 100 is a small clear example. The safe walk uses order 12 and amount 100. Order 12 and amount 100 both pass: the id is positive and the amount sits between 1 and 100000. That is Amount 100 passes with the numbers still visible, not a definition floating alone.
 
@@ -133,17 +64,6 @@ valid order 12 amount 100
 
 ### 2.2 Amount 0 fails
 
-:::steps
-title: Amount 0 fails
-subtitle: Like IRCTC and Amount 0 fails
-nodes: Zero | Rule | Stop
-captions: 0 | min 1 | no save
-pill: ok | focus
-step: 1. Zero | An amount of zero means no payment. Do not turn it into a valid order. | focus: 0
-step: 2. Rule | When order id is 12 and amount is 0, the message says amount must be at least 1. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Stop | Do not return 200 with error text. A validation failure should be 400. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. When order id is 12 and amount is 0, the message says amount must be at least 1. Keep order 12 and amount 100 as the sample beside this case. On the right write the name Amount 0 fails. An amount of zero means no payment. Do not turn it into a valid order. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. Do not return 200 with error text. A validation failure should be 400. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Amount 0 fails. Keep the name Amount 0 fails tied to order 12 and amount 100 so the revision stays concrete.
@@ -169,40 +89,11 @@ order 12 amount must be >= 1
 
 ## 3. Error messages
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Error messages
-subtitle: Like IRCTC showing a field error shown for order 12
-nodes: Fail | List | Field
-captions: one or more | errors | amount
-pill: ok | focus
-step: 1. Fail | The validator checks all fields and builds a list of errors. It does not have to stop at the first mistake. | focus: 0
-step: 2. List | When order 12 has amount 100 the list stays empty. Amount 0 puts one item in the list. | focus: 1
-step: 3. Field | Do not dump the whole object into the log with the list, because the body can hold sensitive data. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. If the body for order 12 has amount 0, the list contains a message for amount, not for the id. Keep order 12 and amount 100 as the sample beside this case. Call this part Error messages. A field error says which field failed and why. A list can contain several fields. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. A single generic invalid request leaves the client unsure which field to fix. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Error messages unfinished if you skip that line.
 
 ### 3.1 Field error list
-
-:::steps
-title: Field error list
-subtitle: Like IRCTC and Field error list
-nodes: Fail | List | Field
-captions: one or more | errors | amount
-pill: ok | focus
-step: 1. Fail | The validator checks all fields and builds a list of errors. It does not have to stop at the first mistake. | focus: 0
-step: 2. List | When order 12 has amount 100 the list stays empty. Amount 0 puts one item in the list. | focus: 1
-step: 3. Field | Do not dump the whole object into the log with the list, because the body can hold sensitive data. | focus: 2
-:::
 
 A reviewer asks what Field error list changes for a single request. The validator checks all fields and builds a list of errors. It does not have to stop at the first mistake. You answer with the sample, not with a diagram full of arrows. When order 12 has amount 100 the list stays empty. Amount 0 puts one item in the list. Order 12 and amount 100 stay on the page until the result is obvious.
 
@@ -210,40 +101,11 @@ Check the rule twice. First with amount 100 on order 12, which should pass the h
 
 ### 3.2 One message for the client
 
-:::steps
-title: One message for the client
-subtitle: Like IRCTC and One message for the client
-nodes: Code | Field | Text
-captions: stable | amount | readable
-pill: ok | focus
-step: 1. Code | The client needs a stable code and a human line, not a stack trace. | focus: 0
-step: 2. Field | For order 12 with amount 0, the message should say the amount must be at least 1, not the class name. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Text | If the message contains SQL or a folder path, that is a leak, not validation text. | focus: 2
-:::
-
 Learn the rule by executing it once. The client needs a stable code and a human line, not a stack trace. The execution is small on purpose: order 12, amount 100. For order 12 with amount 0, the message should say the amount must be at least 1, not the class name. Keep order 12 and amount 100 as the sample beside this case. After that execution, One message for the client is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. If the message contains SQL or a folder path, that is a leak, not validation text. If you describe only the green case, a reviewer will ask what One message for the client does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ## 4. Nested objects and groups
-
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Nested objects and groups
-subtitle: Like IRCTC showing a nested address checked for order 12
-nodes: Outer | Valid | Inner
-captions: order | mark both | address
-pill: ok | focus
-step: 1. Outer | Nested means an object such as an address inside the order. Valid on the outside does not automatically run rules inside. | focus: 0
-step: 2. Valid | Order 12 can have amount 100 correct while city is blank, and the city error appears only when the inner field is also Valid. | focus: 1
-step: 3. Inner | Without the inner Valid you will think validation passed, and a blank city will be saved. | focus: 2
-:::
 
 Picture a whiteboard. On the left write order 12 and amount 100. On create for order 12, amount 100 is required. On update, maybe only the status changes and the amount is absent. On the right write the name Nested objects and groups. A nested object is validated only when that field is also marked Valid. Groups say which rules apply to this call. The two sides belong together, or the answer is only a slogan.
 
@@ -251,33 +113,11 @@ A service that only rehearses the success path will ship the bug. If you forget 
 
 ### 4.1 Nested object
 
-:::steps
-title: Nested object
-subtitle: Like IRCTC and Nested object
-nodes: Outer | Valid | Inner
-captions: order | mark both | address
-pill: ok | focus
-step: 1. Outer | Nested means an object such as an address inside the order. Valid on the outside does not automatically run rules inside. | focus: 0
-step: 2. Valid | Order 12 can have amount 100 correct while city is blank, and the city error appears only when the inner field is also Valid. | focus: 1
-step: 3. Inner | Without the inner Valid you will think validation passed, and a blank city will be saved. | focus: 2
-:::
-
 Separate the word from the effect. The word is Nested object. The effect on the sample is next. Nested means an object such as an address inside the order. Valid on the outside does not automatically run rules inside. Order 12 can have amount 100 correct while city is blank, and the city error appears only when the inner field is also Valid. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
 
 Put the boundary next to the result. Without the inner Valid you will think validation passed, and a blank city will be saved. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Nested object must handle.
 
 ### 4.2 Validate on create only
-
-:::steps
-title: Validate on create only
-subtitle: Like IRCTC and Validate on create only
-nodes: Group | Create | Update
-captions: named set | amount required | amount optional
-pill: ok | focus
-step: 1. Group | A group is a set of rules. The create group requires amount, and the update group does not. | focus: 0
-step: 2. Create | Create for order 12 requires amount 100. An update changes only status and does not send amount again. | focus: 1
-step: 3. Update | The wrong group can fail an update that includes amount 100, or it can let a create pass without an amount. | focus: 2
-:::
 
 Hold the helper story to one order. A group is a set of rules. The create group requires amount, and the update group does not. Do the arithmetic or the status check out loud. Create for order 12 requires amount 100. An update changes only status and does not send amount again. That concrete line is the whole point of studying Validate on create only with amount 100.
 

@@ -15,36 +15,7 @@ In review, hunt for this pattern first. One boolean isLoading covers loading, em
 
 ## 1. Four states
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a balance screen that shows loading, error, empty, or ready. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Four states
-subtitle: Like PhonePe showing how a balance screen shows each state differently
-nodes: Loading | Error | Ready
-captions: wait | fail | rows
-pill: ok | focus
-step: 1. Loading | The request is out. | focus: 0
-step: 2. Error | The network failed. | focus: 1
-step: 3. Ready | Items mean ready, and zero means empty. | focus: 2
-:::
-
 ### 1.1 Status
-
-:::steps
-title: Status
-subtitle: Like PhonePe and Status
-nodes: Loading | Error | Ready
-captions: wait | fail | rows
-pill: ok | focus
-step: 1. Loading | The request is out. | focus: 0
-step: 2. Error | The network failed. | focus: 1
-step: 3. Ready | Items mean ready, and zero means empty. | focus: 2
-:::
 
 Status first is the idea to name first. Read status before length. Loading ignores the array. Error shows the message. Ready with length zero is empty. PhonePe prints loading, then error:network, then empty, then ready:1. If you check length first, a loading state with an empty initial array looks empty too soon. The sample is a concept-model of the branch, not a real fetch. CI does not call the network. When you speak, keep status separate from the length.
 
@@ -78,53 +49,13 @@ ready:1
 
 ### 1.2 Error and empty
 
-:::steps
-title: Error and empty
-subtitle: Like PhonePe and Error and empty
-nodes: Fail | None | Rows
-captions: retry | calm | list
-pill: ok | focus
-step: 1. Fail | On error, show retry. | focus: 0
-step: 2. None | On empty, show a calm message. | focus: 1
-step: 3. Rows | On ready, show the list. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Different copy. Error copy offers a retry. Empty copy says there is nothing yet. Ready copy is the list. A PhonePe wallet with no transactions is empty. A failed request is error:network, which is not the same sentence. Read the two strings aloud. If they match, you collapsed two states. A retry button on an empty wallet teaches the user that nothing is a failure. When you speak, keep retry separate from a calm empty line.
 
 Say the trap out loud so you can hear it. Both branches render the text Something went wrong. The user cannot tell whether to retry or whether the account is simply unused. Write a specific error message and a specific empty message. PhonePe can say Could not load balance, with retry, or No transactions yet, without retry. Error gets a retry. Empty gets a calm explanation. They are not one string.
 
 ## 2. A stale request
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a balance screen that shows loading, error, empty, or ready. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: A stale request
-subtitle: Like PhonePe showing how an old answer does not write the new screen
-nodes: First | Second | Apply
-captions: old | new | latest
-pill: ok | focus
-step: 1. First | The first request is id 1. | focus: 0
-step: 2. Second | The second request is id 2. | focus: 1
-step: 3. Apply | Only the latest id writes the screen. | focus: 2
-:::
-
 ### 2.1 The latest id
-
-:::steps
-title: The latest id
-subtitle: Like PhonePe and The latest id
-nodes: First | Second | Apply
-captions: old | new | latest
-pill: ok | focus
-step: 1. First | The first request is id 1. | focus: 0
-step: 2. Second | The second request is id 2. | focus: 1
-step: 3. Apply | Only the latest id writes the screen. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand A request id. Each fetch takes an id. When the response arrives, ignore it if a newer fetch has started. PhonePe prints stale for the first id and empty for the second, which asked for zero items. The slow response is not more true. The latest request is the one the user is waiting for. This is the same stale idea as an autocomplete. A balance refresh can race too. When you speak, keep an old id separate from the latest id.
 
@@ -161,53 +92,13 @@ empty
 
 ### 2.2 Fetch in an effect
 
-:::steps
-title: Fetch in an effect
-subtitle: Like PhonePe and Fetch in an effect
-nodes: Render | Effect | Set
-captions: status | start | later
-pill: ok | focus
-step: 1. Render | Render shows the current status. | focus: 0
-step: 2. Effect | The effect starts the request. | focus: 1
-step: 3. Set | The response sets status later. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is Fetch as an effect. Starting a request during render can fire on every render. An effect starts it after paint and can clean up. A PhonePe balance effect depends on the account id and sets loading, then ready or error. A click can also start a refresh. That handler sets loading and calls the same apply path. Cleanup can ignore the old id, which is the stale check in effect form. When you speak, keep render separate from the effect.
 
 In review, hunt for this pattern first. fetch is called in the component body so the description can include the balance. Render must stay pure. The request is a side effect and will repeat. Render the status you already have. Start fetch in an effect. A PhonePe page that requests on every keystroke in an unrelated field fetched during render. I render the state I have. I start the request in an effect or a click.
 
 ## 3. Old data
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a balance screen that shows loading, error, empty, or ready. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Old data
-subtitle: Like PhonePe showing why a refresh does not wipe the whole screen
-nodes: None | Keep | Busy
-captions: spinner | rows | small
-pill: ok | focus
-step: 1. None | When there are no items, show a spinner. | focus: 0
-step: 2. Keep | When items exist, keep them. | focus: 1
-step: 3. Busy | A small busy flag shows the refresh. | focus: 2
-:::
-
 ### 3.1 The first load
-
-:::steps
-title: The first load
-subtitle: Like PhonePe and The first load
-nodes: None | Keep | Busy
-captions: spinner | rows | small
-pill: ok | focus
-step: 1. None | When there are no items, show a spinner. | focus: 0
-step: 2. Keep | When items exist, keep them. | focus: 1
-step: 3. Busy | A small busy flag shows the refresh. | focus: 2
-:::
 
 Keep previous data is the idea to name first. The first load has nothing to show, so a loading screen is right. A refresh can keep the previous rows and mark busy. A PhonePe balance that already shows rows should not flash a blank page when the user pulls to refresh. If items.length is greater than zero, do not replace the list with a full-screen spinner. An error during refresh can keep the rows and show a small message, or replace them if the data is now untrustworthy. When you speak, keep the first load separate from a refresh.
 
@@ -215,70 +106,19 @@ Retire this slip before it becomes a habit. Every loading true clears items, so 
 
 ### 3.2 Retry
 
-:::steps
-title: Retry
-subtitle: Like PhonePe and Retry
-nodes: Fail | Button | Id
-captions: show | retry | latest
-pill: ok | focus
-step: 1. Fail | Show the error message. | focus: 0
-step: 2. Button | Retry starts a new fetch. | focus: 1
-step: 3. Id | The new id becomes the latest. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Retry. Retry starts a new request and a new id, sets loading or refreshing, and ignores any older response. A PhonePe retry after error:network should not let the failed response land after the new one. The button is an event. The request still uses the stale-id check. Disable the button while the new request is the latest and still loading, so two retries do not pile up blindly. When you speak, keep the button separate from the request id.
 
 Say the trap out loud so you can hear it. Retry reuses the old request id, so its response is treated as stale and ignored. The id did not move, and a previous newer id is still latest. Call start again so latest increases, then apply only that id. A PhonePe retry that does nothing was applying a response the stale check correctly dropped. Retry starts a new id. I apply the response only when that id is still latest.
 
 ## 4. How to say it
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. In this lesson, it handles a balance screen that shows loading, error, empty, or ready. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like PhonePe showing how to keep the four states and stale in one answer
-nodes: Loading | Error | Empty
-captions: wait | retry | zero
-pill: ok | focus
-step: 1. Loading | Name loading first. | focus: 0
-step: 2. Error | Then error and retry. | focus: 1
-step: 3. Empty | Then empty and ready. | focus: 2
-:::
-
 ### 4.1 Four names
-
-:::steps
-title: Four names
-subtitle: Like PhonePe and Four names
-nodes: Loading | Error | Empty
-captions: wait | retry | zero
-pill: ok | focus
-step: 1. Loading | Name loading first. | focus: 0
-step: 2. Error | Then error and retry. | focus: 1
-step: 3. Empty | Then empty and ready. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand The four names. Say loading, error, empty, and ready before you mention libraries. The states are the design. A PhonePe balance answer can use the four printed lines as the example. If you only say useEffect and fetch, you skipped what the user sees. Then add one sentence about a stale response if they ask about fast filters. When you speak, keep the four states separate from the library.
 
 Write the wrong move down, then replace it. The answer jumps to a data library and never names empty. The library does not remove the need to render four states. Name the states, then say a library can store them. PhonePe still needs an empty wallet sentence no matter which fetch helper you pick. I name loading, error, empty, and ready. A helper can store them, but the screen still branches.
 
 ### 4.2 The model
-
-:::steps
-title: The model
-subtitle: Like PhonePe and The model
-nodes: No net | Branch | Real
-captions: ci | print | effect
-pill: ok | focus
-step: 1. No net | CI does not call the network. | focus: 0
-step: 2. Branch | The print is the branch name. | focus: 1
-step: 3. Real | A real app fetches in an effect. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in prints branch names. It does not perform HTTP. The comment marks it as a concept-model. BalanceView.js and StaleFetch.js are the PhonePe pictures of the four states and the race. Do not add a real URL to the sample. The lesson is the branch, not a live balance. In the app, set the same status strings from the effect when the response arrives. When you speak, keep the print separate from a live request.
 

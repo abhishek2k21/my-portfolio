@@ -14,57 +14,17 @@ Is chapter mein char stops hain: Properties bind, Profiles, Environment override
 
 ## 1. Properties bind
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Properties bind
-subtitle: Jaise Paytm order 12 ki tax file se aaye dikhaye
-nodes: File | Key | Field
-captions: text | tax | int 5
-pill: ok | focus
-step: 1. File | Order 12 aur amount 100 is node File pe rakho. Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati. | focus: 0
-step: 2. Key | Ab Key pe jao aur sample chalao. Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai. | focus: 1
-step: 3. Field | Akhiri node Field pe boundary check karo. Typo wali key silently ignore ho sakti hai aur tax 0 reh jata hai, isliye startup pe required key check karo. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Property ek key value pair hai. Binding us string ko field ke type mein badal kar object mein bhar deti hai. Execution chhoti hai: order 12, amount 100. Order 12 pe tax key 5 bind hoti hai, amount 100 ka tax 5 banta hai. Uske baad Properties bind woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Galat type, jaise tax ki jagah text, startup pe fail hona chahiye. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Properties bind kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi. Naam Properties bind ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 1.1 Key aur value
 
-:::steps
-title: Key aur value
-subtitle: Jaise Paytm aur Key aur value
-nodes: File | Key | Field
-captions: text | tax | int 5
-pill: ok | focus
-step: 1. File | Order 12 aur amount 100 is node File pe rakho. Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati. | focus: 0
-step: 2. Key | Ab Key pe jao aur sample chalao. Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai. | focus: 1
-step: 3. Field | Akhiri node Field pe boundary check karo. Typo wali key silently ignore ho sakti hai aur tax 0 reh jata hai, isliye startup pe required key check karo. | focus: 2
-:::
-
 Key aur value ka matlab yeh hai. Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Typo wali key silently ignore ho sakti hai aur tax 0 reh jata hai, isliye startup pe required key check karo. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Key aur value poora nahi hota.
 
 ### 1.2 Type conversion
-
-:::steps
-title: Type conversion
-subtitle: Jaise Paytm aur Type conversion
-nodes: Text | Number | Use
-captions: 5 as chars | int 5 | tax math
-pill: ok | focus
-step: 1. Text | Order 12 aur amount 100 is node Text pe rakho. Conversion ka matlab hai string 5 ko int 5 banana, taaki aap uspe multiply kar sako. | focus: 0
-step: 2. Number | Ab Number pe jao aur sample chalao. Order 12 amount 100 ko int tax 5 se multiply karke 5 deta hai, string jod kar 1005 nahi. | focus: 1
-step: 3. Use | Akhiri node Use pe boundary check karo. Khali string ko number mein convert karna fail hota hai. Default chup chap 0 mat banao. | focus: 2
-:::
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 ko int tax 5 se multiply karke 5 deta hai, string jod kar 1005 nahi. Is walk ka naam Type conversion hai. Conversion ka matlab hai string 5 ko int 5 banana, taaki aap uspe multiply kar sako. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
@@ -92,40 +52,11 @@ order 12 tax 5
 
 ## 2. Profiles
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Profiles
-subtitle: Jaise Paytm order 12 dev file chune dikhaye
-nodes: Name | File | Url
-captions: dev | application-dev | db-dev
-pill: ok | focus
-step: 1. Name | Order 12 aur amount 100 is node Name pe rakho. application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai. | focus: 0
-step: 2. File | Ab File pe jao aur sample chalao. Order 12 profile dev pe db-dev choosta hai aur amount 100 usi url pe jaata hai. | focus: 1
-step: 3. Url | Akhiri node Url pe boundary check karo. Dono files mein same key ho to profile wali value jeetti hai, base file nahi. | focus: 2
-:::
-
 Ek hi order ki kahani rakho. Profile ek naam hai, jaise dev ya prod, jo alag property file active karta hai. Hisaab ya status check zor se bolo. Order 12 jab profile dev ho to db-dev use karta hai aur amount 100 local database pe rehta hai. Amount 100 wala yeh concrete line hi Profiles padhne ka matlab hai.
 
 Page band karne se pehle break bina dekhe bolo. Active profile set na ho to galat file, aksar default, prod secret ke bina ya galat host ke saath chal padti hai. Phir success sample dobara bolo: order 12, amount 100, naam Profiles. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ### 2.1 Dev aur prod file
-
-:::steps
-title: Dev aur prod file
-subtitle: Jaise Paytm aur Dev aur prod file
-nodes: Name | File | Url
-captions: dev | application-dev | db-dev
-pill: ok | focus
-step: 1. Name | Order 12 aur amount 100 is node Name pe rakho. application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai. | focus: 0
-step: 2. File | Ab File pe jao aur sample chalao. Order 12 profile dev pe db-dev choosta hai aur amount 100 usi url pe jaata hai. | focus: 1
-step: 3. Url | Akhiri node Url pe boundary check karo. Dono files mein same key ho to profile wali value jeetti hai, base file nahi. | focus: 2
-:::
 
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai. Safe walk mein order 12 aur amount 100 hai. Order 12 profile dev pe db-dev choosta hai aur amount 100 usi url pe jaata hai. Yahi Dev aur prod file hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
@@ -152,40 +83,11 @@ dev db-dev order 12 amount 100
 
 ### 2.2 Active profile flag
 
-:::steps
-title: Active profile flag
-subtitle: Jaise Paytm aur Active profile flag
-nodes: Flag | Boot | Pick
-captions: name given | reads it | one file
-pill: ok | focus
-step: 1. Flag | Order 12 aur amount 100 is node Flag pe rakho. Active profile ek flag hai jo process start hote waqt diya jata hai, code ke andar if se nahi. | focus: 0
-step: 2. Boot | Ab Boot pe jao aur sample chalao. Order 12 tab db-dev use karta hai jab flag dev ho, aur amount 100 usi choice pe depend karta hai. | focus: 1
-step: 3. Pick | Akhiri node Pick pe boundary check karo. Code mein profile ka naam hard-code karoge to test aur prod dono ek hi file pe atak jayenge. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 tab db-dev use karta hai jab flag dev ho, aur amount 100 usi choice pe depend karta hai. Right side pe naam Active profile flag likho. Active profile ek flag hai jo process start hote waqt diya jata hai, code ke andar if se nahi. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Code mein profile ka naam hard-code karoge to test aur prod dono ek hi file pe atak jayenge. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Active profile flag samjha rahe ho.
 
 ## 3. Environment override
-
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Environment override
-subtitle: Jaise Paytm order 12 ki port env se aaye dikhaye
-nodes: File | Env | Winner
-captions: tax 0 | tax 5 | 5 wins
-pill: ok | focus
-step: 1. File | Order 12 aur amount 100 is node File pe rakho. Override ka matlab hai same key ki env value file value ko hata deti hai. | focus: 0
-step: 2. Env | Ab Env pe jao aur sample chalao. File tax 0 kahe aur env 5 de, to order 12 amount 100 pe tax 5 hi lagega. | focus: 1
-step: 3. Winner | Akhiri node Winner pe boundary check karo. Galat env naam, jaise TAXES ki jagah TAX, override nahi karega aur purani file value chalegi. | focus: 2
-:::
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki TAX env 5 ho to amount 100 ka tax 5 hai, chahe file mein kuch aur ho. Is walk ka naam Environment override hai. Environment variable property ko override karti hai. Jo process ke bahar set hai, woh file se upar hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
@@ -193,33 +95,11 @@ Ab sample ko jaan boojh kar todo. Missing required env pe app ko start hote hi r
 
 ### 3.1 File ke upar env
 
-:::steps
-title: File ke upar env
-subtitle: Jaise Paytm aur File ke upar env
-nodes: File | Env | Winner
-captions: tax 0 | tax 5 | 5 wins
-pill: ok | focus
-step: 1. File | Order 12 aur amount 100 is node File pe rakho. Override ka matlab hai same key ki env value file value ko hata deti hai. | focus: 0
-step: 2. Env | Ab Env pe jao aur sample chalao. File tax 0 kahe aur env 5 de, to order 12 amount 100 pe tax 5 hi lagega. | focus: 1
-step: 3. Winner | Akhiri node Winner pe boundary check karo. Galat env naam, jaise TAXES ki jagah TAX, override nahi karega aur purani file value chalegi. | focus: 2
-:::
-
 Reviewer poochta hai ki File ke upar env ek request pe kya badalta hai. Override ka matlab hai same key ki env value file value ko hata deti hai. Jawab sample se do, arrow wale diagram se nahi. File tax 0 kahe aur env 5 de, to order 12 amount 100 pe tax 5 hi lagega. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
 Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh File ke upar env ka happy path hai. Phir yeh break lagao: Galat env naam, jaise TAXES ki jagah TAX, override nahi karega aur purani file value chalegi. Dono check boli hui answer mein hone chahiye. Naam File ke upar env ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 3.2 Missing env
-
-:::steps
-title: Missing env
-subtitle: Jaise Paytm aur Missing env
-nodes: Required | Empty | Stop
-captions: must exist | blank | no traffic
-pill: ok | focus
-step: 1. Required | Order 12 aur amount 100 is node Required pe rakho. Required config missing ho to startup fail honi chahiye, warna app galat default ke saath traffic le leti hai. | focus: 0
-step: 2. Empty | Ab Empty pe jao aur sample chalao. Order 12 amount 100 tabhi tax lagaye jab TAX maujood ho, khaali hone pe start mat hone do. | focus: 1
-step: 3. Stop | Akhiri node Stop pe boundary check karo. Khali string aur missing key alag hain. Khali string ko valid zero mat samjho. | focus: 2
-:::
 
 Rule ko ek baar chala kar seekho. Required config missing ho to startup fail honi chahiye, warna app galat default ke saath traffic le leti hai. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 tabhi tax lagaye jab TAX maujood ho, khaali hone pe start mat hone do. Uske baad Missing env woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
@@ -227,57 +107,17 @@ Failure mode feature ka hissa hai. Khali string aur missing key alag hain. Khali
 
 ## 4. Secrets
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Secrets
-subtitle: Jaise Paytm order 12 ka password git se bahar dikhaye
-nodes: Repo | Example | Real
-captions: public history | fake value | outside
-pill: ok | focus
-step: 1. Repo | Order 12 aur amount 100 is node Repo pe rakho. Jo ek baar git mein chala gaya, woh history mein rehta hai. Password wahan likhna band karo. | focus: 0
-step: 2. Example | Ab Example pe jao aur sample chalao. Order 12 ke example mein password changeme rakho, aur amount 100 wale prod secret ko env pe rakho. | focus: 1
-step: 3. Real | Akhiri node Real pe boundary check karo. Baad mein file se password hata dena kaafi nahi, kyunki purana commit use ab bhi dikhata hai. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ka local run default password se chal sakta hai, lekin amount 100 wala prod run env se password leta hai. Right side pe naam Secrets likho. Secret woh value hai jo leak hone pe nuksan kare, jaise password ya token. Woh git mein nahi honi chahiye. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Example file mein asli password likh doge to woh commit ho jata hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Secrets samjha rahe ho. Naam Secrets ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 4.1 Git mein password nahi
 
-:::steps
-title: Git mein password nahi
-subtitle: Jaise Paytm aur Git mein password nahi
-nodes: Repo | Example | Real
-captions: public history | fake value | outside
-pill: ok | focus
-step: 1. Repo | Order 12 aur amount 100 is node Repo pe rakho. Jo ek baar git mein chala gaya, woh history mein rehta hai. Password wahan likhna band karo. | focus: 0
-step: 2. Example | Ab Example pe jao aur sample chalao. Order 12 ke example mein password changeme rakho, aur amount 100 wale prod secret ko env pe rakho. | focus: 1
-step: 3. Real | Akhiri node Real pe boundary check karo. Baad mein file se password hata dena kaafi nahi, kyunki purana commit use ab bhi dikhata hai. | focus: 2
-:::
-
 Shabd aur asar alag karo. Shabd Git mein password nahi hai. Jo ek baar git mein chala gaya, woh history mein rehta hai. Password wahan likhna band karo. Order 12 ke example mein password changeme rakho, aur amount 100 wale prod secret ko env pe rakho. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
 Result ke bagal mein boundary rakho. Baad mein file se password hata dena kaafi nahi, kyunki purana commit use ab bhi dikhata hai. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Git mein password nahi ko handle karna hai.
 
 ### 4.2 Local default
-
-:::steps
-title: Local default
-subtitle: Jaise Paytm aur Local default
-nodes: Local | Prod | Source
-captions: harmless default | real secret | env or vault
-pill: ok | focus
-step: 1. Local | Order 12 aur amount 100 is node Local pe rakho. Local default sirf developer machine ke liye hota hai. Prod ko wahi default mat do. | focus: 0
-step: 2. Prod | Ab Prod pe jao aur sample chalao. Order 12 local pe amount 100 fake gateway pe ja sakta hai, prod pe asli gateway ka secret alag hota hai. | focus: 1
-step: 3. Source | Akhiri node Source pe boundary check karo. Agar prod profile bhi default password use kare, to koi bhi woh password guess kar sakta hai. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Local default sirf developer machine ke liye hota hai. Prod ko wahi default mat do. Hisaab ya status check zor se bolo. Order 12 local pe amount 100 fake gateway pe ja sakta hai, prod pe asli gateway ka secret alag hota hai. Amount 100 wala yeh concrete line hi Local default padhne ka matlab hai.
 

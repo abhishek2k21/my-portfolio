@@ -15,36 +15,7 @@ Numbers yaad rakhna easy hai. r 4 hai, w 2 hai, x 1 hai. Slot ka number inka sum
 
 ## 1. Teen slots
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Ek team jaise Razorpay key files ko tight permissions se lock kar sakti hai. Yeh Razorpay ka private secret nahi hai, sirf Linux mode bits ka idea hai.
-en: A team like Razorpay can lock key files with tight permissions. This is not a private secret from Razorpay. It is the ordinary Linux mode-bit idea.
-:::
-
-:::steps
-title: Teen slots
-subtitle: Jaise Razorpay Teen slots dikhaye
-nodes: User | Group | Other
-captions: owner | file-group | rest
-pill: ok | focus
-step: 1. User | Pehla slot owner ka hai. | focus: 0
-step: 2. Group | Doosra slot file ke group ka hai. | focus: 1
-step: 3. Other | Teesra slot baaki logon ka hai. | focus: 2
-:::
-
 ### 1.1 rwx ka order
-
-:::steps
-title: rwx ka order
-subtitle: Jaise Razorpay aur rwx ka order
-nodes: User | Group | Other
-captions: owner | file-group | rest
-pill: ok | focus
-step: 1. User | Pehla slot owner ka hai. | focus: 0
-step: 2. Group | Doosra slot file ke group ka hai. | focus: 1
-step: 3. Other | Teesra slot baaki logon ka hai. | focus: 2
-:::
 
 ls -l ki pehli string das characters jaisi dikhti hai. Pehla type hai. Agla teen user, agla teen group, aakhri teen other. -rw-r--r-- ka matlab hai regular file, owner read write, group read, other read. Execute kahin nahi hai. rwxr-xr-x ka matlab owner sab kuch, group aur other read aur execute. Agar koi bit na ho to us jagah minus dikhta hai. Yeh minus type wale minus se alag hai. Type sabse pehle hai. Bits uske baad hain. Interview mein string ko left se padho, beech se nahi.
 
@@ -52,53 +23,13 @@ Process ka effective user aur file ka owner compare hota hai. Match ho to user s
 
 ### 1.2 Numbers aur symbols
 
-:::steps
-title: Numbers aur symbols
-subtitle: Jaise Razorpay aur Numbers aur symbols
-nodes: Four | Two | One
-captions: read | write | exec
-pill: ok | focus
-step: 1. Four | 4 read hai. | focus: 0
-step: 2. Two | 2 write hai. | focus: 1
-step: 3. One | 1 execute hai. | focus: 2
-:::
-
 chmod 644 file teeno slots ek saath set karta hai. 6 owner ke liye 4+2 hai, read aur write. 4 group ke liye sirf read. 4 other ke liye sirf read. chmod 755 directory ya program ke liye hai: owner 7, baaki 5, yaani read aur execute. chmod 600 file sirf owner ko read write deta hai. Private key aur token file isi ke kareeb honi chahiye. chmod u+x file sirf owner ka execute jodta hai, baaki bits nahi chhedta. u user hai, g group, o other, a all. Plus jodta hai, minus hatata hai, equals exact set karta hai. Symbolic form tab acchi hai jab aap ek bit badalna chahte ho.
 
 Teen digits ke aage kabhi fourth digit hoti hai, jaise 1755. Woh special bits hain: setuid, setgid, aur sticky. Abhi 1755 ko yaad rakhne ki zaroorat nahi. Pehle teen digit wala mode pakka karo. chmod folder pe recursive -R se chalta hai aur har cheez badal deta hai. Galat -R se aap saari tree ko world-readable bana sakte ho. Pehle bina -R ke ek file pe try karo. ls -l se result padho. Sample mein 754 rwxr-xr-- hai: owner sab, group read execute, other sirf read. Script tabhi chalegi jab uspe x ho aur aap use invoke karo.
 
 ## 2. Directory bits
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Ek team jaise Razorpay key files ko tight permissions se lock kar sakti hai. Yeh Razorpay ka private secret nahi hai, sirf Linux mode bits ka idea hai.
-en: A team like Razorpay can lock key files with tight permissions. This is not a private secret from Razorpay. It is the ordinary Linux mode-bit idea.
-:::
-
-:::steps
-title: Directory bits
-subtitle: Jaise Razorpay Directory bits dikhaye
-nodes: List | Enter | Change
-captions: read | exec | write
-pill: ok | focus
-step: 1. List | Directory pe r naam list karta hai. | focus: 0
-step: 2. Enter | Directory pe x andar jaane deta hai. | focus: 1
-step: 3. Change | Directory pe w naam create ya delete karta hai. | focus: 2
-:::
-
 ### 2.1 x ka matlab traverse
-
-:::steps
-title: x ka matlab traverse
-subtitle: Jaise Razorpay aur x ka matlab traverse
-nodes: List | Enter | Change
-captions: read | exec | write
-pill: ok | focus
-step: 1. List | Directory pe r naam list karta hai. | focus: 0
-step: 2. Enter | Directory pe x andar jaane deta hai. | focus: 1
-step: 3. Change | Directory pe w naam create ya delete karta hai. | focus: 2
-:::
 
 Directory ki file nahi hai, naam ki table hai. r ka matlab hai aap ls kar sakte ho. x ka matlab hai aap us directory ko path ka hissa bana sakte ho, yaani cd ya uske andar ki known file ko open. w ka matlab hai aap us table mein naam jod ya hata sakte ho. Sirf r ho aur x na ho, to aap names dekh sakte ho lekin files open nahi kar sakte. Sirf x ho aur r na ho, to aap known name se file open kar sakte ho lekin ls nahi chala sakte. Yeh interview ka classic sawal hai. File ka x program chalane ke liye hai. Directory ka x gate hai.
 
@@ -106,53 +37,13 @@ Directory pe write hone se aap uske andar ki file ko delete kar sakte ho, chahe 
 
 ### 2.2 Execute file pe
 
-:::steps
-title: Execute file pe
-subtitle: Jaise Razorpay aur Execute file pe
-nodes: Bit | Shebang | Path
-captions: run | interp | invoke
-pill: ok | focus
-step: 1. Bit | x ke bina kernel script ya binary start nahi karta. | focus: 0
-step: 2. Shebang | Script ki pehli line interpreter batati hai. | focus: 1
-step: 3. Path | Aap file ko path se invoke karte ho. | focus: 2
-:::
-
 chmod u+x deploy.sh owner ko execute deta hai. Phir bhi ./deploy.sh tabhi chalta hai jab aap use command ki tarah chalao. bash deploy.sh kabhi kabhi x ke bina bhi chal jaata hai, kyunki bash file padh kar interpret karta hai, kernel use directly execute nahi karta. Farq yaad rakho. Kernel ka exec bit alag hai. Interpreter se padhna alag hai. Shebang, jaise #!/bin/sh, kernel ko batati hai ki kaun sa program is file ko padhe. Galat shebang se permission theek hone pe bhi command fail hoti hai. Pehle ls -l, phir pehli line.
 
 PATH woh directories hain jahan shell command dhundhti hai. Current directory PATH mein nahi honi chahiye. Isliye aap ./deploy.sh likhte ho, sirf deploy.sh nahi. Dot-slash ka matlab hai is folder ki file. Bina dot-slash ke shell PATH dhundhti hai aur aapki local file nahi chalti. Yeh security choice hai, taaki current folder ki file system command ka naam na chura le. Interview mein bolo ki x bit aur PATH dono chahiye jab aap program ko naam se chalana chahte ho.
 
 ## 3. Owner aur umask
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Ek team jaise Razorpay key files ko tight permissions se lock kar sakti hai. Yeh Razorpay ka private secret nahi hai, sirf Linux mode bits ka idea hai.
-en: A team like Razorpay can lock key files with tight permissions. This is not a private secret from Razorpay. It is the ordinary Linux mode-bit idea.
-:::
-
-:::steps
-title: Owner aur umask
-subtitle: Jaise Razorpay Owner aur umask dikhaye
-nodes: Owner | Group | Root
-captions: user | colon | give
-pill: ok | focus
-step: 1. Owner | chown user file owner badalta hai. | focus: 0
-step: 2. Group | chown user:group dono badal sakta hai. | focus: 1
-step: 3. Root | Normal user file kisi aur ko nahi de sakta. | focus: 2
-:::
-
 ### 3.1 chown
-
-:::steps
-title: chown
-subtitle: Jaise Razorpay aur chown
-nodes: Owner | Group | Root
-captions: user | colon | give
-pill: ok | focus
-step: 1. Owner | chown user file owner badalta hai. | focus: 0
-step: 2. Group | chown user:group dono badal sakta hai. | focus: 1
-step: 3. Root | Normal user file kisi aur ko nahi de sakta. | focus: 2
-:::
 
 chown dev:dev file owner aur group dono ko dev kar deta hai. Sirf group badalna chgrp ya chown :dev se hota hai. Normal user apni file ka group un groups mein badal sakta hai jinme woh khud hai, lekin owner ko doosre user pe set nahi kar sakta. Woh root ka kaam hai. Isliye shared server pe aap sudo chown ko casually mat chalao. Galat owner se baad mein aap khud file nahi padh paoge agar mode tight ho. Pehle id command se apna user aur groups dekho. Phir ls -l se file ka owner dekho. Dono match karo.
 
@@ -160,53 +51,13 @@ Process nayi file banati hai to owner process ka user hota hai, group aksar proc
 
 ### 3.2 umask subtract karta hai
 
-:::steps
-title: umask subtract karta hai
-subtitle: Jaise Razorpay aur umask subtract karta hai
-nodes: Base | Mask | 022
-captions: start | remove | common
-pill: ok | focus
-step: 1. Base | File 666 se start hoti hai, directory 777 se. | focus: 0
-step: 2. Mask | umask woh bits hatata hai. | focus: 1
-step: 3. 022 | 022 files ko 644 aur directories ko 755 banata hai. | focus: 2
-:::
-
 Program aksar file 666 ke saath banane ko kehta hai aur directory 777 ke saath. Kernel umask hata kar final mode rakhta hai. umask 022 ka matlab hai group aur other ki write bit hatao. 666 minus write for group and other 644 ban jaata hai. 777 minus wahi write 755 ban jaata hai. Isliye nayi file mein execute khud nahi aata. Base 666 mein x hai hi nahi. Aapko chmod +x alag se karna padta hai. umask 077 files ko 600 aur directories ko 700 banata hai. Woh tighter default hai jab aap private kaam kar rahe ho. umask command current value dikhati hai.
 
 umask process ka property hai, file ka nahi. Aap shell mein umask badlo to us shell ki nayi files badalti hain. Doosri shell purani value rakhti hai. Cron job ka umask alag ho sakta hai, isliye wahi script do jagah alag mode ki file bana sakti hai. Script mein umask ko explicitly set karo agar mode matter karta hai. Baad mein chmod se exact mode do agar aap sure hona chahte ho. umask ko chmod ka ulta mat samjho. chmod existing file ko set karta hai. umask future create ko shape deta hai.
 
 ## 4. Galat mode ke nateeje
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Ek team jaise Razorpay key files ko tight permissions se lock kar sakti hai. Yeh Razorpay ka private secret nahi hai, sirf Linux mode bits ka idea hai.
-en: A team like Razorpay can lock key files with tight permissions. This is not a private secret from Razorpay. It is the ordinary Linux mode-bit idea.
-:::
-
-:::steps
-title: Galat mode ke nateeje
-subtitle: Jaise Razorpay Galat mode ke nateeje dikhaye
-nodes: Wide | Tight | Dir
-captions: read | 600 | 700
-pill: ok | focus
-step: 1. Wide | 644 other ko read deta hai. | focus: 0
-step: 2. Tight | 600 sirf owner ko padhne deta hai. | focus: 1
-step: 3. Dir | Private directory aksar 700 hoti hai. | focus: 2
-:::
-
 ### 4.1 Secret aur 644
-
-:::steps
-title: Secret aur 644
-subtitle: Jaise Razorpay aur Secret aur 644
-nodes: Wide | Tight | Dir
-captions: read | 600 | 700
-pill: ok | focus
-step: 1. Wide | 644 other ko read deta hai. | focus: 0
-step: 2. Tight | 600 sirf owner ko padhne deta hai. | focus: 1
-step: 3. Dir | Private directory aksar 700 hoti hai. | focus: 2
-:::
 
 Token ya private key ko 644 pe chhod dena common galti hai. Other users us machine pe file padh sakte hain. SSH baad ke chapter mein private key ko 600 maangta hai aur loose mode pe key ko reject kar deta hai. Wahi idea har secret file pe lagu karo, SSH ho ya na ho. Directory 755 hai to naam list ho sakta hai. Secret ka naam bhi information hai. Private folder 700 rakho, taaki other na list kar sake na enter. Yeh demo advice hai. Kisi company ke asli token ka mode yahan measure nahi kiya gaya.
 
@@ -214,54 +65,15 @@ World-writable file, 666 ya 777, aur bhi kharab hai. Koi bhi user content badal 
 
 ### 4.2 Kaise check karte hain
 
-:::steps
-title: Kaise check karte hain
-subtitle: Jaise Razorpay aur Kaise check karte hain
-nodes: Look | Name | Fix
-captions: ls | stat | chmod
-pill: ok | focus
-step: 1. Look | ls -l mode dikhata hai. | focus: 0
-step: 2. Name | stat thoda zyada detail dikhata hai. | focus: 1
-step: 3. Fix | chmod exact mode set karta hai. | focus: 2
-:::
-
 ls -l pehli nazar hai. stat file numeric mode aur owner ek saath dikha sakta hai. namei -l bhi symbolic form dikhata hai. Interview mein aapko tool ka naam kam, bits ka matlab zyada chahiye. Ek minute mein 644, 755, aur 600 ko bolo, phir directory wale r, w, x ko file wale r, w, x se alag karo. Phir sticky bit ka /tmp wala example do. Phir umask 022 ka result bolo. Itna ek SDE ya SDET se expect hota hai jab woh server pe log ya script dekhte hain. Kernel source yaad rakhne ki zaroorat nahi.
 
 Galat mode ka fix chmod hai, rm nahi. Pehle socho kaun padhega. Phir number likho. Phir ls -l se confirm karo. Recursive change se pehle find se list dekho. Production server pe experiment mat karo. Apne home ke demo-notes pe 644 se 754 tak jao aur bits ko khud padho. Company box is idea ko dikhata hai, unki asli file ka mode nahi. Agar aapko SSH key ka mode yaad rakhna hai, agla related chapter ssh hai. Wahan 700 directory aur 600 key dobara aayenge.
 
 ## 5. Commands aur config
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Ek team jaise Razorpay key files ko tight permissions se lock kar sakti hai. Yeh Razorpay ka private secret nahi hai, sirf Linux mode bits ka idea hai.
-en: A team like Razorpay can lock key files with tight permissions. This is not a private secret from Razorpay. It is the ordinary Linux mode-bit idea.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Razorpay config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Razorpay config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 754 ka matlab rwxr-xr-- hai. Pehle 644 dikhega. Owner aur time aapki machine pe alag honge. Yeh kisi key file ka mode nahi hai.
 
@@ -294,16 +106,6 @@ Example output, CI mein nahi chalta:
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Razorpay ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

@@ -14,38 +14,7 @@ Selenium chapter mein aapne wait ko alag step bola. Playwright mein wahi step ac
 
 ## 1. Auto-wait
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Auto-wait
-subtitle: Jaise Google pay button ready ho dikhaye
-nodes: False | True | Click | Hide
-captions: wait | go | css | inside
-pill: ok | focus
-step: 1. False | Ready false auto-wait print karta hai. | focus: 0
-step: 2. True | Ready true click print karta hai. | focus: 1
-step: 3. Click | Dono lines mein wahi locator hai. | focus: 2
-step: 4. Hide | Wait action ke andar chhupa hai. | focus: 3
-:::
-
 ### 1.1 Ready flag
-
-:::steps
-title: Ready flag
-subtitle: Jaise Google aur Ready flag
-nodes: False | True | Click | Hide
-captions: wait | go | css | inside
-pill: ok | focus
-step: 1. False | Ready false auto-wait print karta hai. | focus: 0
-step: 2. True | Ready true click print karta hai. | focus: 1
-step: 3. Click | Dono lines mein wahi locator hai. | focus: 2
-step: 4. Hide | Wait action ke andar chhupa hai. | focus: 3
-:::
 
 PlaywrightFlow ek boolean leta hai. False ka matlab button abhi ready nahi, isliye auto-wait. True ka matlab click. Locator dono lines mein css #pay hai taaki aap dekho ki string nahi badli, faisla badla. Yeh SeleniumFlow jaisa hai, bas wait ka shabd action ke saath hai. Google jaisi page pe aap alag wait line kam likhte ho jab tool khud wait kare. Classroom mein aap phir bhi jaante ho ki wait hua. Chhupna bhoolna nahi hai. Report mein aap likh sakte ho auto-wait then click. Sirf click likhna adhoora hai jab fail timing ka ho.
 
@@ -79,18 +48,6 @@ click css #pay
 
 ### 1.2 Expect visible
 
-:::steps
-title: Expect visible
-subtitle: Jaise Google aur Expect visible
-nodes: See | Pass | Hide | Fail
-captions: state | ok | no | line
-pill: ok | focus
-step: 1. See | Visible state pass hai. | focus: 0
-step: 2. Pass | Program pass visible print karta hai. | focus: 1
-step: 3. Hide | Hidden state fail hai. | focus: 2
-step: 4. Fail | Program fail not visible print karta hai. | focus: 3
-:::
-
 PlaywrightReady expect jaisa check hai. Visible pass visible. Hidden fail not visible. Yeh assertion ka model hai, assertion library nahi. Test yahi shabd expect karta hai. Google jaisi results page pe aap title visible expect karte ho, html dump nahi. Shabd chhota rakho. pass visible ka matlab screen pe control dikha. fail not visible ka matlab nahi dikha. Dono ko ek timeout shabd mein mat milao. Timeout wait ka ant hai. Expect result hai. Dono report mein alag lines hain.
 
 Expect ko locator se jod kar padho. css #pay visible hai ya nahi. Locator galat ho to expect hamesha fail hoga aur aap product ko dosh doge. Pehle string, phir expect. Yahi pichhle chapters ka order hai. Google ka real result id yahan nahi hai. Classroom id pay hai. Agar aap text bhi expect karna chaho to alag call rakho: pass text Paid. Use is program mein mat ghusaao. Ek expect ek sawal. Do sawal do lines. Atomic rule yahan bhi hai.
@@ -123,38 +80,7 @@ fail not visible
 
 ## 2. Selenium se farq
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Selenium se farq
-subtitle: Jaise Google wait alag ya andar dikhaye
-nodes: Sel | Pw | Same | Say
-captions: step | inside | idea | both
-pill: ok | focus
-step: 1. Sel | Selenium wait ko alag step bolta hai. | focus: 0
-step: 2. Pw | Playwright wait ko action mein chipkata hai. | focus: 1
-step: 3. Same | Dono hidden pe click nahi karte. | focus: 2
-step: 4. Say | Interview mein dono ko bolo. | focus: 3
-:::
-
 ### 2.1 Kahan likha hai
-
-:::steps
-title: Kahan likha hai
-subtitle: Jaise Google aur Kahan likha hai
-nodes: Sel | Pw | Same | Say
-captions: step | inside | idea | both
-pill: ok | focus
-step: 1. Sel | Selenium wait ko alag step bolta hai. | focus: 0
-step: 2. Pw | Playwright wait ko action mein chipkata hai. | focus: 1
-step: 3. Same | Dono hidden pe click nahi karte. | focus: 2
-step: 4. Say | Interview mein dono ko bolo. | focus: 3
-:::
 
 Farq sirf likhai ka hai. SeleniumResult mein step 3 wait visible alag line hai. PlaywrightFlow mein auto-wait usi line pe hai jispe click hai, jab ready false ho. Jab ready true ho to line click hai, wait pehle ho chuka maan lo. Dono models sahi hain. Google jaisi team ek tool choose karti hogi. Aap unka choice claim nahi karte. Aap dono ko padh sakte ho. Fresher ko ladai nahi karni. Use yeh bolna hai: I can wait explicitly or I can use auto-wait, and I still need a stable locator.
 
@@ -162,56 +88,13 @@ Galat comparison yeh hai ki Playwright hamesha tez hai aur Selenium hamesha dhee
 
 ### 2.2 Page method
 
-:::steps
-title: Page method
-subtitle: Jaise Google aur Page method
-nodes: Name | Flag | Return | Test
-captions: pay | ready | word | thin
-pill: ok | focus
-step: 1. Name | Method ka naam pay hai. | focus: 0
-step: 2. Flag | Ready flag method ke andar hai. | focus: 1
-step: 3. Return | Return auto-wait ya click hai. | focus: 2
-step: 4. Test | Test sirf pay kehta hai. | focus: 3
-:::
-
 Page object ka niyam yahan bhi hai. Test pay kehta hai. Method PlaywrightFlow.act ko call karta hai. CSS test mein nahi aata. Google jaisi search pe pay button ka text badal sakta hai. Naam pay rehta hai. String css #pay field mein rehti hai. Ready flag test se tabhi aaye jab aap model test kar rahe ho. Real run mein flag page khud state se banati hai. Concept-model mein aap flag dete ho taaki dono branches print hon. Bina flag ke aap sirf ek line dekhte, doosri branch andheri rehti.
 
 Expect alag method hai, click ke andar nahi. pay click karta hai. expectVisible check karta hai. Dono ko ek method mein daaloge to return ka matlab do ho jayega. Test ko pata nahi chalega click hua ya assert fail hua. Google jaisi page pe kai expects hote hain. Unhe alag rakho. PlaywrightReady yahi alag method hai. Output pass ya fail kehta hai, click nahi. Shabd se aap layer pehchante ho. Layer mix ho to bug report kharab hota hai.
 
 ## 3. Kab fail likho
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Kab fail likho
-subtitle: Jaise Google pass visible alag hai dikhaye
-nodes: Pass | Fail | Title | Map
-captions: see | miss | bug | text
-pill: ok | focus
-step: 1. Pass | pass visible happy path hai. | focus: 0
-step: 2. Fail | fail not visible bug ka actual hai. | focus: 1
-step: 3. Title | Title locator aur state bole. | focus: 2
-step: 4. Map | Screen text alag map hai. | focus: 3
-:::
-
 ### 3.1 Do lines
-
-:::steps
-title: Do lines
-subtitle: Jaise Google aur Do lines
-nodes: Pass | Fail | Title | Map
-captions: see | miss | bug | text
-pill: ok | focus
-step: 1. Pass | pass visible happy path hai. | focus: 0
-step: 2. Fail | fail not visible bug ka actual hai. | focus: 1
-step: 3. Title | Title locator aur state bole. | focus: 2
-step: 4. Map | Screen text alag map hai. | focus: 3
-:::
 
 Fail tab likho jab expected pass visible ho aur actual fail not visible aaye. Title: pay control stayed hidden. Locator css #pay. Build lesson-42. Google ka real build number mat likho. Lesson-42 classroom hai. Agar actual auto-wait hi atka rahe to alag title: pay never became ready before the lesson limit. Dono bugs alag hain. Ek expect fail hai. Doosra wait ka timeout hai. PlaywrightReady pehli ko print karta hai. Limit wala case wait chapter ka hai. Use yahan dobara mat mila dena.
 
@@ -219,74 +102,19 @@ Screen pe Paid dikhe to map likho: pass visible means the lesson button shows Pa
 
 ### 3.2 Flaky ka signal
 
-:::steps
-title: Flaky ka signal
-subtitle: Jaise Google aur Flaky ka signal
-nodes: Once | Twice | Cause | Fix
-captions: red | green | timing | wait
-pill: ok | focus
-step: 1. Once | Ek baar fail timing ho sakta hai. | focus: 0
-step: 2. Twice | Doosri run pass ho to flaky socho. | focus: 1
-step: 3. Cause | Timing, animation, ya shared data. | focus: 2
-step: 4. Fix | Auto-wait timing ko pakadta hai. | focus: 3
-:::
-
 Agar pehli run fail not visible de aur doosri pass visible, to product shayad nahi badla. Yeh flaky ka signal hai. Flaky ka matlab test bina product change ke pass aur fail ho. Playwright ka auto-wait timing ko kam karta hai, khatam nahi karta jab animation ya shared data ho. Agle chapter mein teen causes ka program hai. Abhi naam yaad rakho. Google jaisi page pe animation ho sakti hai. Aap unki animation ka claim nahi karte. Aap signal pehchante ho: same build, do results.
 
 Flaky ko product bug mat banao jab tak aapne doosri run na dekhi ho. Ek fail ek fail hai. Do results bina code change ke flaky hypothesis hai. Hypothesis ko steps mein mat likho, bug chapter ki tarah. Alag line: second run passed on the same lesson build. Us line se developer ko pata chalta hai. PlaywrightReady dono results print kar sakta hai agar aap dono states doge. Yahi program karta hai, ek hi run mein, kyunki state aap dete ho. Real browser mein aap do baar chalaoge. Model mein aap dono inputs ek saath dete ho.
 
 ## 4. Ek jawab
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Ek jawab
-subtitle: Jaise Google auto-wait phir expect dikhaye
-nodes: Wait | Expect | Locator | Tool
-captions: ready | visible | css | either
-pill: ok | focus
-step: 1. Wait | Ready false auto-wait hai. | focus: 0
-step: 2. Expect | Visible pass hai, hidden fail. | focus: 1
-step: 3. Locator | css #pay stable id hai. | focus: 2
-step: 4. Tool | Selenium ho ya Playwright, order same hai. | focus: 3
-:::
-
 ### 4.1 Tees second
-
-:::steps
-title: Tees second
-subtitle: Jaise Google aur Tees second
-nodes: Wait | Expect | Locator | Tool
-captions: ready | visible | css | either
-pill: ok | focus
-step: 1. Wait | Ready false auto-wait hai. | focus: 0
-step: 2. Expect | Visible pass hai, hidden fail. | focus: 1
-step: 3. Locator | css #pay stable id hai. | focus: 2
-step: 4. Tool | Selenium ho ya Playwright, order same hai. | focus: 3
-:::
 
 Tees second: Playwright action ke andar wait karta hai. Ready na ho to auto-wait, ready ho to click. Expect visible alag check hai. Locator stable css id hai. Yeh Google ka page nahi, classroom pay button hai. Selenium mein wait alag step tha. Idea same hai. Main brand ki ladai nahi karta. Main failure ka naam leta hoon. Itna bolo aur program ki do lines dikhao. Lamba import whiteboard pe mat likho. Import yahan compile hi nahi hoga.
 
 Agar woh poochein aapne Playwright chalaya hai, to sach bolo: is course mein model chalaya hai, jar nahi. Main ready flag de kar dono branches print karta hoon. Real project mein main docs se version lunga aur page object ke method ka naam yahi rakhunga. Google ka interview ho ya koi aur, yahi honest line kaam aati hai. Jhooth mein bola ki maine unka site automate kiya, woh pakda jayega. Classroom ka naam lo. Skill dikhao.
 
 ### 4.2 Aage folders
-
-:::steps
-title: Aage folders
-subtitle: Jaise Google aur Aage folders
-nodes: Tests | Pages | Data | Config
-captions: calls | methods | rows | url
-pill: ok | focus
-step: 1. Tests | Tests sirf pay kehte hain. | focus: 0
-step: 2. Pages | Pages locator aur wait rakhte hain. | focus: 1
-step: 3. Data | Data rows alag folder hai. | focus: 2
-step: 4. Config | Url config mein hai. | focus: 3
-:::
 
 Agle chapter mein folders hain: tests, pages, data, config. Playwright flow pages folder mein rahega. Test folder sirf call rakhega. Data folder cities ya amounts rakhega. Config url rakhega, password nahi. Google jaisi badi repo mein yahi split hota hoga. Aap unki repo claim nahi karte. Aap char naam seekhte ho. Flow abhi ek file mein hai kyunki chapter chhota hai. Folder tab banta hai jab files badhen. Pehle design, phir folder. Ulta karoge to khali folders ka jungle banega.
 

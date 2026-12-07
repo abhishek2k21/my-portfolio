@@ -15,36 +15,7 @@ extends joins a subclass to a parent. Captain extends Rider means the chain of C
 
 ## 1. The constructor
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra jaisa bag class se owner aur item count rakh sakta hai. Yeh Myntra ka private cart class nahi hai, sirf seekhne ka example hai.
-en: A bag like Myntra can keep an owner and an item count with a class. This is a teaching example, not a private cart class from Myntra.
-:::
-
-:::steps
-title: The constructor
-subtitle: Like Myntra showing a cart
-nodes: new | this | return
-captions: object | fields | instance
-pill: ok | focus
-step: 1. new | new builds a new object. | focus: 0
-step: 2. this | The constructor writes fields on this. | focus: 1
-step: 3. return | The default return is that new object. | focus: 2
-:::
-
 ### 1.1 What new does
-
-:::steps
-title: What new does
-subtitle: Like Myntra and What new does
-nodes: new | this | return
-captions: object | fields | instance
-pill: ok | focus
-step: 1. new | new builds a new object. | focus: 0
-step: 2. this | The constructor writes fields on this. | focus: 1
-step: 3. return | The default return is that new object. | focus: 2
-:::
 
 class Cart { constructor(owner) { this.owner = owner; this.count = 0; } } runs inside new. If you call Cart("Asha") without new, this is not the instance and you can get an error. Always write new. If the constructor returns nothing, the instance is returned. If you return an object, that object comes out and the this instance can be lost. Do not do that. The sample constructor only sets fields. The first line of output is Asha.
 
@@ -80,70 +51,19 @@ Asha
 
 ### 1.2 The method
 
-:::steps
-title: The method
-subtitle: Like Myntra and The method
-nodes: prototype | this | return
-captions: once | instance | number
-pill: ok | focus
-step: 1. On the prototype | add lives once on the prototype. | focus: 0
-step: 2. this | In cart.add, this is cart. | focus: 1
-step: 3. Return | add returns the new count. | focus: 2
-:::
-
 add(n) { this.count += n; return this.count; } is a class method. It is not an arrow. An arrow does not take this from the instance. A class-field arrow, such as add = (n) => ..., builds a new function on every instance and keeps lexical this. That is sometimes useful, and at the start keep a prototype method. The sample does that. The first add(2) gives 2. The second add(1) gives 3. count keeps growing because this.count is that same own field.
 
 Private field syntax #count comes later. At the start, do not treat a name as private. _count is a convention, not a wall. From outside, cart.count = 99 is possible. A closure could keep count private before classes. A class is convenience, not a hard wall, until you use #. The sample keeps public fields so the print is direct. In an interview, say: the method is shared, the field is own, and private # is a separate syntax.
 
 ## 2. extends
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra jaisa bag class se owner aur item count rakh sakta hai. Yeh Myntra ka private cart class nahi hai, sirf seekhne ka example hai.
-en: A bag like Myntra can keep an owner and an item count with a class. This is a teaching example, not a private cart class from Myntra.
-:::
-
-:::steps
-title: extends
-subtitle: Like Myntra showing a captain
-nodes: extends | super | this
-captions: link | parent | then fields
-pill: ok | focus
-step: 1. extends | extends joins the prototype chain. | focus: 0
-step: 2. super | super runs the parent constructor. | focus: 1
-step: 3. this after | Write this after super. | focus: 2
-:::
-
 ### 2.1 super in the constructor
-
-:::steps
-title: super in the constructor
-subtitle: Like Myntra and super in the constructor
-nodes: extends | super | this
-captions: link | parent | then fields
-pill: ok | focus
-step: 1. extends | extends joins the prototype chain. | focus: 0
-step: 2. super | super runs the parent constructor. | focus: 1
-step: 3. this after | Write this after super. | focus: 2
-:::
 
 class Captain extends Rider { constructor(name, vehicle) { super(name); this.vehicle = vehicle; } }. super(name) runs the Rider constructor, which sets this.name. Writing this.vehicle before that is an error. JavaScript does not make this ready in a derived constructor until then. The sample vehicle is bike and the name is Ravi. label() returns super.label() + " / " + this.vehicle. The parent label returns only the name. The child extends it. The output is Ravi / bike.
 
 If you do not write a child constructor, the default is like super(...args). As soon as you write your own constructor, super is your job. The parent's fields become own on the child because the parent assigned them on this. name Ravi is an own field, not on Rider.prototype. The method label is on Rider.prototype, and Captain.prototype.label shadows it. super.label grabs the parent one, and this is still the captain.
 
 ### 2.2 super.method
-
-:::steps
-title: super.method
-subtitle: Like Myntra and super.method
-nodes: Shadow | super | this
-captions: child method | parent method | same instance
-pill: ok | focus
-step: 1. Shadow | The child method hides the parent method. | focus: 0
-step: 2. super | super.label runs the parent body. | focus: 1
-step: 3. this | this stays the captain. | focus: 2
-:::
 
 super.label() starts lookup at the parent prototype, not at the child, so it does not recurse. this stays the captain, so if the parent body reads this.name it gets Ravi, not some separate Rider object. That differs from parent data with Object.create. This is inheritance of methods, not a copy of data. The sample joins one string. If you do not write label again on the child, captain.label() runs the parent one and returns only Ravi. Write an override when you want something extra.
 
@@ -182,36 +102,7 @@ Ravi / bike
 
 ## 3. When to use a class
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra jaisa bag class se owner aur item count rakh sakta hai. Yeh Myntra ka private cart class nahi hai, sirf seekhne ka example hai.
-en: A bag like Myntra can keep an owner and an item count with a class. This is a teaching example, not a private cart class from Myntra.
-:::
-
-:::steps
-title: When to use a class
-subtitle: Like Myntra showing an instance
-nodes: Many | One method | Literal
-captions: carts | add | one object
-pill: ok | focus
-step: 1. Many | A class fits when there are many carts. | focus: 0
-step: 2. One method | add is shared on all of them. | focus: 1
-step: 3. Literal | One object is enough as a literal. | focus: 2
-:::
-
 ### 3.1 Many objects, one method
-
-:::steps
-title: Many objects, one method
-subtitle: Like Myntra and Many objects, one method
-nodes: Many | One method | Literal
-captions: carts | add | one object
-pill: ok | focus
-step: 1. Many | A class fits when there are many carts. | focus: 0
-step: 2. One method | add is shared on all of them. | focus: 1
-step: 3. Literal | One object is enough as a literal. | focus: 2
-:::
 
 Write a class when you want many instances and shared methods. A class is extra for one config object. const config = { tax: 18 } is direct. new Config() once has little benefit. A cart will be built for many users, so a class fits. The sample shows one instance because the output is small. Think of two in the design. If methods use this and each object has its own data, a class or a factory closure both work. A class is familiar to read.
 
@@ -219,70 +110,19 @@ Do not send a class over JSON. Methods will drop. Send data fields, and build ag
 
 ### 3.2 Not hoisted
 
-:::steps
-title: Not hoisted
-subtitle: Like Myntra and Not hoisted
-nodes: Later | TDZ | Function
-captions: after class | error before | different
-pill: ok | focus
-step: 1. After the class | Write new after the class. | focus: 0
-step: 2. TDZ | Using it earlier is an error. | focus: 1
-step: 3. Function differs | A function declaration is hoisted. | focus: 2
-:::
-
 class Cart {} is in the temporal dead zone, like let, until the line runs. new Cart() above it is an error. function Cart() {} can run from above. Copy-paste breaks on that difference. The sample writes the class first, then new. Keep that order when you export too. A class expression const Cart = class {} is also missing before the line. Keep one style: a class declaration, near the top of the file, then the uses.
 
 A static method is on the constructor, not on the instance. Cart.from(data) is called on the class without a particular new at the call. this inside static is the class, not an instance. The sample does not use static. Know that add is an instance method. The wrong call Cart.add(1) can set this to the class and will not update count the way you think. Always call from the instance. The sample calls cart.add, not Cart.add.
 
 ## 4. A small class
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra jaisa bag class se owner aur item count rakh sakta hai. Yeh Myntra ka private cart class nahi hai, sirf seekhne ka example hai.
-en: A bag like Myntra can keep an owner and an item count with a class. This is a teaching example, not a private cart class from Myntra.
-:::
-
-:::steps
-title: A small class
-subtitle: Like Myntra showing two fields
-nodes: Fields | Method | new
-captions: owner count | add | once
-pill: ok | focus
-step: 1. Fields | Two assignments in the constructor. | focus: 0
-step: 2. Method | One job, one return. | focus: 1
-step: 3. new | The instance in one line. | focus: 2
-:::
-
 ### 4.1 Two fields, one method
-
-:::steps
-title: Two fields, one method
-subtitle: Like Myntra and Two fields, one method
-nodes: Fields | Method | new
-captions: owner count | add | once
-pill: ok | focus
-step: 1. Fields | Two assignments in the constructor. | focus: 0
-step: 2. Method | One job, one return. | focus: 1
-step: 3. new | The instance in one line. | focus: 2
-:::
 
 A small class can be read. Owner and count are enough. add only changes count. Do not push discount, tax, and print into one class. Let the caller print, the way the functions chapter kept return and console.log apart. The sample class returns, and console.log is outside. That is better for a test. You can keep the result of add in a variable. Do not put a side effect in the constructor. The constructor is only fields. The method is the job.
 
 Keep names in PascalCase: Cart, Rider, Captain. Keep the instance in camelCase: cart, captain. The file name can match the class. The samples are CartClass.js and Extend.js. Two classes in one file are fine when one extends the other, such as Rider and Captain. Otherwise one file, one class. Remember the output Asha, 2, 3 and Ravi / bike. The sample string has spaces around the slash. If you change the string, the output changes.
 
 ### 4.2 A wrong new
-
-:::steps
-title: A wrong new
-subtitle: Like Myntra and A wrong new
-nodes: Forgot new | Forgot super | Arrow
-captions: error | error | no this
-pill: ok | focus
-step: 1. Forgot new | Without new, the constructor gets the wrong this. | focus: 0
-step: 2. Forgot super | In a derived class, this before super is an error. | focus: 1
-step: 3. Arrow | An arrow method is a different function on each instance. | focus: 2
-:::
 
 Three mistakes are common. Forgetting new. Forgetting super. Turning the method into an arrow and thinking it is one function on the prototype. The third mistake grows memory and sometimes binds, sometimes not. The sample keeps a plain method. If add is not === across two instances, look for an arrow field. cart.add === other.add should be true for a prototype method. It is false for an arrow field. You can make that check in the assignment.
 

@@ -15,38 +15,7 @@ Pyramid shape tha: bahut fast unit, kam service, bahut kam slow UI. Gate shape n
 
 ## 1. Rule
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Rule
-subtitle: Jaise Paytm name then stop dikhaye
-nodes: Unit | Bug | Stop | Label
-captions: named | named | true | classroom
-pill: ok | focus
-step: 1. Unit | unit check ka naam hai. | focus: 0
-step: 2. Bug | no_critical_bug doosra naam hai. | focus: 1
-step: 3. Stop | fail pe release rukta hai. | focus: 2
-step: 4. Label | Yeh classroom rule hai. | focus: 3
-:::
-
 ### 1.1 Checks
-
-:::steps
-title: Checks
-subtitle: Jaise Paytm aur Checks
-nodes: Unit | Bug | Stop | Label
-captions: named | named | true | classroom
-pill: ok | focus
-step: 1. Unit | unit check ka naam hai. | focus: 0
-step: 2. Bug | no_critical_bug doosra naam hai. | focus: 1
-step: 3. Stop | fail pe release rukta hai. | focus: 2
-step: 4. Label | Yeh classroom rule hai. | focus: 3
-:::
 
 Bina naam ke gate adhoora hai. Sirf quality bolna kaafi nahi. Is yaml mein list hai: unit, no_critical_bug. Paytm ke extra checks, jaise security scan, aap jodte nahi jab tak file mein na hon. Security scan not in file. Aap list padhte ho. fail_stops_release true ka matlab classroom mein fail release ko aage nahi jaane deta. Live pipeline nahi hai, isliye aaj koi release nahi ruki. Example output mein dono naam aur not fired likho.
 
@@ -54,56 +23,13 @@ no_critical_bug ka matlab file yeh maanti hai ki koi critical bug open nahi hona
 
 ### 1.2 Not fired
 
-:::steps
-title: Not fired
-subtitle: Jaise Paytm aur Not fired
-nodes: Run | Text | Fire | Say
-captions: missing | jenkins | no | not fired
-pill: ok | focus
-step: 1. Run | Unit chala nahi. | focus: 0
-step: 2. Text | mvn -B test text tha. | focus: 1
-step: 3. Fire | Gate fire nahi hui. | focus: 2
-step: 4. Say | not fired bolo. | focus: 3
-:::
-
 Gate tab fire hoti hai jab check chale aur fail ho. Yahan check chala nahi. Isliye na pass, na fail, na fired. Teesra shabd not fired hai, not run ke saath. Paytm ka release green hai, yeh sentence mana hai. Aapne release dekhi nahi. Jenkins SUCCESS bhi nahi tha. Actions tick bhi nahi tha. Gate un dono ke text se apne aap nahi chalti.
 
 Agar kal runner ho aur unit fail ho, tab classroom rule release rokega. Tab bhi Paytm policy nahi kehna jab tak unki file na ho. Aaj ka output not fired hi rahega. Assignment mein bhi fired true mat likhna. Aap rule ka text likhte ho, run ka natija nahi. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 
 ## 2. Kya bahar hai
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Kya bahar hai
-subtitle: Jaise Paytm ui and numbers dikhaye
-nodes: Flaky | Info | Unit | Why
-captions: top | not a stop | in the list | lesson
-pill: ok | focus
-step: 1. Flaky | UI flaky ho sakta hai. | focus: 0
-step: 2. Info | UI information reh sakta hai. | focus: 1
-step: 3. Unit | Gate unit pe hai. | focus: 2
-step: 4. Why | Bina wajah release na ruke. | focus: 3
-:::
-
 ### 2.1 UI bahar
-
-:::steps
-title: UI bahar
-subtitle: Jaise Paytm aur UI bahar
-nodes: Flaky | Info | Unit | Why
-captions: top | not a stop | in the list | lesson
-pill: ok | focus
-step: 1. Flaky | UI flaky ho sakta hai. | focus: 0
-step: 2. Info | UI information reh sakta hai. | focus: 1
-step: 3. Unit | Gate unit pe hai. | focus: 2
-step: 4. Why | Bina wajah release na ruke. | focus: 3
-:::
 
 Flaky UI gate pe ho to release bina product badle ruk jaati hai. Is classroom rule ne UI ko list se bahar rakha. Pyramid ne UI ko chhota rakha. Dono ek hi reason se: timing, animation, shared data. Paytm ka UI suite is list mein nahi aata. Aap use jodte nahi. Information ke taur pe UI chal sakta hai jab project ho. Rukne ka kaam unit aur named bug check ka hai, is lesson mein.
 
@@ -111,56 +37,13 @@ Assignment: nayi yaml jismein checks sirf unit ho, fail_stops_release true, labe
 
 ### 2.2 Numbers bahar
 
-:::steps
-title: Numbers bahar
-subtitle: Jaise Paytm aur Numbers bahar
-nodes: Bugs | Picture | Report | Cover
-captions: absent | 70 | 12 | none
-pill: ok | focus
-step: 1. Bugs | Bug count file mein nahi. | focus: 0
-step: 2. Picture | 70 is rule mein nahi. | focus: 1
-step: 3. Report | 12 is rule mein nahi. | focus: 2
-step: 4. Cover | Coverage percent nahi. | focus: 3
-:::
-
 Log gate ko percent se bhar dete hain. 80 percent coverage, 99 percent pass. Is file mein percent hai hi nahi. Paytm ka coverage aap invent karke mat bolo. 12 tests aur 1 failed report wali file hai. 70 pyramid picture hai. Teeno ko ek slide pe mat chipkao. Gate ki slide pe sirf do naam, flag, aur not fired. Woh saaf hai. Percent jodte hi jhoot shuru hota hai.
 
 Performance ke 50 users bhi is gate mein nahi hain. Load command mvn -B test nahi tha. Gate unit text se judta hai, JMeter se nahi. Paytm ka traffic is rule ko prove nahi karta. Aap layers alag rakhte ho. SDET wahi karta hai: shape alag, report alag, rule alag, load alag. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 
 ## 3. Track band
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Track band
-subtitle: Jaise Paytm text then rule dikhaye
-nodes: Stage | Yaml | Report | Rule
-captions: groovy | actions | 12 | gate
-pill: ok | focus
-step: 1. Stage | Jenkins stage text tha. | focus: 0
-step: 2. Yaml | Actions yaml text thi. | focus: 1
-step: 3. Report | 12, 1, 0 assumption the. | focus: 2
-step: 4. Rule | Gate naam maangta hai. | focus: 3
-:::
-
 ### 3.1 Kya seekha
-
-:::steps
-title: Kya seekha
-subtitle: Jaise Paytm aur Kya seekha
-nodes: Stage | Yaml | Report | Rule
-captions: groovy | actions | 12 | gate
-pill: ok | focus
-step: 1. Stage | Jenkins stage text tha. | focus: 0
-step: 2. Yaml | Actions yaml text thi. | focus: 1
-step: 3. Report | 12, 1, 0 assumption the. | focus: 2
-step: 4. Rule | Gate naam maangta hai. | focus: 3
-:::
 
 CI track yahan band hota hai. Aapne Groovy stage dekha, Actions yaml dekhi, report counts padhe, pyramid shape samjha, aur ab gate. Kisi bhi page pe Jenkins, Actions, JMeter, ya k6 start nahi hua. Paytm, Google, LinkedIn, Zomato, Uber stories the. Policies nahi. mvn -B test dono pipeline files mein text tha. Gate us command ka natija nahi hai jab tak run na ho.
 
@@ -168,56 +51,13 @@ Fresher ab yeh bol sakta hai. Test pyramid many fast unit, fewer service, very f
 
 ### 3.2 Yaad
 
-:::steps
-title: Yaad
-subtitle: Jaise Paytm aur Yaad
-nodes: Define | Names | Fire | Out
-captions: stop | two | no | ui
-pill: ok | focus
-step: 1. Define | Fail pe release rukta hai. | focus: 0
-step: 2. Names | unit aur no_critical_bug. | focus: 1
-step: 3. Fire | not fired. | focus: 2
-step: 4. Out | UI list mein nahi. | focus: 3
-:::
-
 Char lines. Quality gate pipeline rule hai jo release rokta hai jab chuna hua check fail ho. Naam unit aur no_critical_bug hain. not fired, kyunki run nahi hua. UI list mein nahi, kyunki flaky. Paytm policy nahi. Bug count not in file. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 
 SDET track ke testing modules yahin tak hai. Aap basics, UI, API, frameworks, performance, aur CI padh chuke ho. Har jagah jahan tool nahi tha, aapne text ya plain Java se shape dikhaya. Gate bhi text hai. Fire nahi hui. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 
 ## 4. Bolna
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Bolna
-subtitle: Jaise Paytm rule then not fired dikhaye
-nodes: Rule | Names | Off | No
-captions: stop | two | not fired | policy
-pill: ok | focus
-step: 1. Rule | Fail pe rukta hai. | focus: 0
-step: 2. Names | Do checks hain. | focus: 1
-step: 3. Off | Fire nahi hui. | focus: 2
-step: 4. No | Paytm policy nahi. | focus: 3
-:::
-
 ### 4.1 Minute
-
-:::steps
-title: Minute
-subtitle: Jaise Paytm aur Minute
-nodes: Rule | Names | Off | No
-captions: stop | two | not fired | policy
-pill: ok | focus
-step: 1. Rule | Fail pe rukta hai. | focus: 0
-step: 2. Names | Do checks hain. | focus: 1
-step: 3. Off | Fire nahi hui. | focus: 2
-step: 4. No | Paytm policy nahi. | focus: 3
-:::
 
 Ek minute: quality gate release rokta hai jab chuna hua check fail ho. Yahan unit aur no_critical_bug hain. Run nahi hua, isliye not fired. Paytm ki policy nahi hai. UI is list mein nahi hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 
@@ -225,55 +65,15 @@ Agar woh bug count maangein, bolo not in file. Agar coverage maangein, bolo not 
 
 ### 4.2 Band
 
-:::steps
-title: Band
-subtitle: Jaise Paytm aur Band
-nodes: Story | Source | Apart | Done
-captions: Paytm | yaml | pyramid | track
-pill: ok | focus
-step: 1. Story | Paytm story hai. | focus: 0
-step: 2. Source | Source yaml hai. | focus: 1
-step: 3. Apart | 70 aur 12 alag hain. | focus: 2
-step: 4. Done | Track band hai. | focus: 3
-:::
-
 Paytm story hai, source gate yaml hai. 70 aur 12 doosri files hain. Aap unhe gate slide pe nahi laate. Track ka ant yahi hai. not fired. classroom rule. not a live pipeline. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 
 Aap ab stage, workflow, report, pyramid, aur gate alag alag bol sakte ho. Koi bhi unme se live claim nahi hai. Yahi SDET ka pehla imaandaar jawab hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 
 ## 5. Commands aur config
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Paytm config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Paytm config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh classroom gate hai. Release tab rukta hai jab chuna hua check fail ho. Yahan fire nahi hui.
 
@@ -299,16 +99,6 @@ not a Paytm policy
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Paytm ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

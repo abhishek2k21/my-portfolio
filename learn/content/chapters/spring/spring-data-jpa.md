@@ -14,40 +14,11 @@ Is chapter mein char stops hain: Entity aur repository, Find aur save, Derived q
 
 ## 1. Entity aur repository
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Entity aur repository
-subtitle: Jaise Zerodha order 12 ki row object bane dikhaye
-nodes: Table | Class | Field
-captions: orders | Order | amount
-pill: ok | focus
-step: 1. Table | Order 12 aur amount 100 is node Table pe rakho. Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai. | focus: 0
-step: 2. Class | Ab Class pe jao aur sample chalao. Order 12 ki row amount 100 ko entity field amount mein bhar deti hai. | focus: 1
-step: 3. Field | Akhiri node Field pe boundary check karo. Field ka naam column se alag ho aur annotation na ho to galat column ya error aayega. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Entity class table ka map hai. Repository interface find aur save ke methods rakhti hai. Execution chhoti hai: order 12, amount 100. Order 12 ki entity pe id 12 aur amount 100 dono fields hoti hain. Uske baad Entity aur repository woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Entity ko controller tak bhejoge to table ka shape API ban jayega aur baad mein todna mushkil hoga. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Entity aur repository kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 Entity row map
-
-:::steps
-title: Entity row map
-subtitle: Jaise Zerodha aur Entity row map
-nodes: Table | Class | Field
-captions: orders | Order | amount
-pill: ok | focus
-step: 1. Table | Order 12 aur amount 100 is node Table pe rakho. Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai. | focus: 0
-step: 2. Class | Ab Class pe jao aur sample chalao. Order 12 ki row amount 100 ko entity field amount mein bhar deti hai. | focus: 1
-step: 3. Field | Akhiri node Field pe boundary check karo. Field ka naam column se alag ho aur annotation na ho to galat column ya error aayega. | focus: 2
-:::
 
 Entity row map ka matlab yeh hai. Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 ki row amount 100 ko entity field amount mein bhar deti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
@@ -55,57 +26,17 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Field ka naam col
 
 ### 1.2 Repository method
 
-:::steps
-title: Repository method
-subtitle: Jaise Zerodha aur Repository method
-nodes: Name | Query | Result
-captions: findById | select | one row
-pill: ok | focus
-step: 1. Name | Order 12 aur amount 100 is node Name pe rakho. Method ka naam query ka irada batata hai. findById id se ek row maangta hai. | focus: 0
-step: 2. Query | Ab Query pe jao aur sample chalao. findById(12) order 12 ki amount 100 laata hai jab row maujood ho. | focus: 1
-step: 3. Result | Akhiri node Result pe boundary check karo. Naam galat ho, jaise findByAmount vs findByTotal, to startup pe query fail honi chahiye. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. findById(12) order 12 ki amount 100 laata hai jab row maujood ho. Is walk ka naam Repository method hai. Method ka naam query ka irada batata hai. findById id se ek row maangta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Naam galat ho, jaise findByAmount vs findByTotal, to startup pe query fail honi chahiye. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Repository method ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Find aur save
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Find aur save
-subtitle: Jaise Zerodha order 12 dhoondo aur save karo dikhaye
-nodes: Ids | Scan | Hit
-captions: 3 12 40 | match 12 | 100
-pill: ok | focus
-step: 1. Ids | Order 12 aur amount 100 is node Ids pe rakho. Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao. | focus: 0
-step: 2. Scan | Ab Scan pe jao aur sample chalao. Ids 3, 12, 40 aur amounts 20, 100, 15 mein order 12 ki amount 100 hai. | focus: 1
-step: 3. Hit | Akhiri node Hit pe boundary check karo. Id na mile to -1 ya empty aana chahiye, pehli row ka amount nahi. | focus: 2
-:::
-
 Ek hi order ki kahani rakho. Find padhta hai, save likhta hai. Nayi entity ki id 0 ho to save use naya id de sakti hai. Hisaab ya status check zor se bolo. Ids 3, 12, aur 40 mein se 12 ki amount 100 milti hai. Amount 100 wala yeh concrete line hi Find aur save padhne ka matlab hai.
 
 Page band karne se pehle break bina dekhe bolo. Save ko find samajh kar call karoge to bekaar write hoga aur updated time badal jayega. Phir success sample dobara bolo: order 12, amount 100, naam Find aur save. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ### 2.1 Id se find
-
-:::steps
-title: Id se find
-subtitle: Jaise Zerodha aur Id se find
-nodes: Ids | Scan | Hit
-captions: 3 12 40 | match 12 | 100
-pill: ok | focus
-step: 1. Ids | Order 12 aur amount 100 is node Ids pe rakho. Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao. | focus: 0
-step: 2. Scan | Ab Scan pe jao aur sample chalao. Ids 3, 12, 40 aur amounts 20, 100, 15 mein order 12 ki amount 100 hai. | focus: 1
-step: 3. Hit | Akhiri node Hit pe boundary check karo. Id na mile to -1 ya empty aana chahiye, pehli row ka amount nahi. | focus: 2
-:::
 
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao. Safe walk mein order 12 aur amount 100 hai. Ids 3, 12, 40 aur amounts 20, 100, 15 mein order 12 ki amount 100 hai. Yahi Id se find hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
@@ -136,17 +67,6 @@ order 12 amount 100
 
 ### 2.2 Save id deta hai
 
-:::steps
-title: Save id deta hai
-subtitle: Jaise Zerodha aur Save id deta hai
-nodes: Zero | Save | Id
-captions: new row | insert | 12
-pill: ok | focus
-step: 1. Zero | Order 12 aur amount 100 is node Zero pe rakho. Nayi row ki id 0 ka matlab hai abhi database ne id nahi di. Save ke baad id set hoti hai. | focus: 0
-step: 2. Save | Ab Save pe jao aur sample chalao. Id 0 aur amount 100 save hone pe id 12 ban jati hai aur amount 100 rehta hai. | focus: 1
-step: 3. Id | Akhiri node Id pe boundary check karo. Agar client khud id 12 bhej de jo pehle se hai, to save update ban sakta hai, naya insert nahi. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Id 0 aur amount 100 save hone pe id 12 ban jati hai aur amount 100 rehta hai. Right side pe naam Save id deta hai likho. Nayi row ki id 0 ka matlab hai abhi database ne id nahi di. Save ke baad id set hoti hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Agar client khud id 12 bhej de jo pehle se hai, to save update ban sakta hai, naya insert nahi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Save id deta hai samjha rahe ho.
@@ -173,40 +93,11 @@ saved id 12 amount 100
 
 ## 3. Derived queries
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Derived queries
-subtitle: Jaise Zerodha order 12 status se filter ho dikhaye
-nodes: Status | Method | List
-captions: PAID | name builds sql | rows
-pill: ok | focus
-step: 1. Status | Order 12 aur amount 100 is node Status pe rakho. findByStatus woh method hai jiska naam status column pe filter bolta hai. | focus: 0
-step: 2. Method | Ab Method pe jao aur sample chalao. Order 12 amount 100 tab list mein aata hai jab status usi value se match kare jo aapne pass ki. | focus: 1
-step: 3. List | Akhiri node List pe boundary check karo. Null status pass karoge to query ajeeb result de sakti hai, isliye null ko alag se roko. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Status PAID wali list mein order 12 tab aata hai jab uski amount 100 paid ho. Is walk ka naam Derived queries hai. Derived query method ke naam se condition banati hai, jaise findByStatus. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Optional khali ho to get call karna exception hai. Pehle empty check karo. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Derived queries ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 findByStatus
-
-:::steps
-title: findByStatus
-subtitle: Jaise Zerodha aur findByStatus
-nodes: Status | Method | List
-captions: PAID | name builds sql | rows
-pill: ok | focus
-step: 1. Status | Order 12 aur amount 100 is node Status pe rakho. findByStatus woh method hai jiska naam status column pe filter bolta hai. | focus: 0
-step: 2. Method | Ab Method pe jao aur sample chalao. Order 12 amount 100 tab list mein aata hai jab status usi value se match kare jo aapne pass ki. | focus: 1
-step: 3. List | Akhiri node List pe boundary check karo. Null status pass karoge to query ajeeb result de sakti hai, isliye null ko alag se roko. | focus: 2
-:::
 
 Reviewer poochta hai ki findByStatus ek request pe kya badalta hai. findByStatus woh method hai jiska naam status column pe filter bolta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 tab list mein aata hai jab status usi value se match kare jo aapne pass ki. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
@@ -214,40 +105,11 @@ Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh findByStatus ka ha
 
 ### 3.2 Optional empty
 
-:::steps
-title: Optional empty
-subtitle: Jaise Zerodha aur Optional empty
-nodes: Query | Empty | Caller
-captions: no row | optional | do not get
-pill: ok | focus
-step: 1. Query | Order 12 aur amount 100 is node Query pe rakho. Optional ek box hai jo value ho bhi sakta hai aur khali bhi. Khali ka matlab row nahi mili. | focus: 0
-step: 2. Empty | Ab Empty pe jao aur sample chalao. Order 12 amount 100 tabhi box ke andar hai jab row mili. Nahi mili to box khali hai. | focus: 1
-step: 3. Caller | Akhiri node Caller pe boundary check karo. Empty pe get karoge to exception aayegi. 404 tab banao jab empty ho, crash se nahi. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Optional ek box hai jo value ho bhi sakta hai aur khali bhi. Khali ka matlab row nahi mili. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 tabhi box ke andar hai jab row mili. Nahi mili to box khali hai. Uske baad Optional empty woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Empty pe get karoge to exception aayegi. 404 tab banao jab empty ho, crash se nahi. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Optional empty kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ## 4. Paging
-
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Paging
-subtitle: Jaise Zerodha order 12 page ke andar aaye dikhaye
-nodes: Size | Page | Rows
-captions: 2 | first | not all
-pill: ok | focus
-step: 1. Size | Order 12 aur amount 100 is node Size pe rakho. Page size ek baar mein kitni rows hain. Size 0 ya bahut bada dono galat hain. | focus: 0
-step: 2. Page | Ab Page pe jao aur sample chalao. Size 2 ke pehle page mein order 12 aa sakta hai aur uski amount 100 usi slice mein hai. | focus: 1
-step: 3. Rows | Akhiri node Rows pe boundary check karo. Client size 1000000 maange to server ko cap lagani chahiye, warna memory khatam ho jayegi. | focus: 2
-:::
 
 Whiteboard pe left side order 12 aur amount 100 likho. Size 2 ho to pehle page pe id 3 aur 12 aa sakte hain, aur 12 ki amount 100 usi page pe hai. Right side pe naam Paging likho. Paging poori table ek saath nahi laati. Page number aur size batate hain kitni rows is baar aayengi. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
@@ -255,33 +117,11 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Bina so
 
 ### 4.1 Page size
 
-:::steps
-title: Page size
-subtitle: Jaise Zerodha aur Page size
-nodes: Size | Page | Rows
-captions: 2 | first | not all
-pill: ok | focus
-step: 1. Size | Order 12 aur amount 100 is node Size pe rakho. Page size ek baar mein kitni rows hain. Size 0 ya bahut bada dono galat hain. | focus: 0
-step: 2. Page | Ab Page pe jao aur sample chalao. Size 2 ke pehle page mein order 12 aa sakta hai aur uski amount 100 usi slice mein hai. | focus: 1
-step: 3. Rows | Akhiri node Rows pe boundary check karo. Client size 1000000 maange to server ko cap lagani chahiye, warna memory khatam ho jayegi. | focus: 2
-:::
-
 Shabd aur asar alag karo. Shabd Page size hai. Page size ek baar mein kitni rows hain. Size 0 ya bahut bada dono galat hain. Size 2 ke pehle page mein order 12 aa sakta hai aur uski amount 100 usi slice mein hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
 Result ke bagal mein boundary rakho. Client size 1000000 maange to server ko cap lagani chahiye, warna memory khatam ho jayegi. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Page size ko handle karna hai. Naam Page size ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 4.2 Sort ke saath
-
-:::steps
-title: Sort ke saath
-subtitle: Jaise Zerodha aur Sort ke saath
-nodes: Sort | Stable | Page
-captions: by id | same order | no duplicates
-pill: ok | focus
-step: 1. Sort | Order 12 aur amount 100 is node Sort pe rakho. Sort page ko stable banata hai. Bina sort ke database koi bhi order de sakta hai. | focus: 0
-step: 2. Stable | Ab Stable pe jao aur sample chalao. Id se sort karo to order 12 amount 100 wali row hamesha usi relative jagah pe aati hai. | focus: 1
-step: 3. Page | Akhiri node Page pe boundary check karo. Sort column unique na ho to same amount 100 wali kai rows page boundary pe dohrayengi ya gin nahi hongi. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Sort page ko stable banata hai. Bina sort ke database koi bhi order de sakta hai. Hisaab ya status check zor se bolo. Id se sort karo to order 12 amount 100 wali row hamesha usi relative jagah pe aati hai. Amount 100 wala yeh concrete line hi Sort ke saath padhne ka matlab hai.
 

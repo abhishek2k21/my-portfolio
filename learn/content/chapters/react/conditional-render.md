@@ -15,36 +15,7 @@ Galat move likh lo, phir use badal do. Yeh isliye karo. Screen count && badge us
 
 ## 1. Teen branches
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a cart shown as loading, empty, or an item. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Teen branches
-subtitle: Jaise Amazon cart loading empty aur item kaise chunta hai dikhaye
-nodes: Loading | Empty | Item
-captions: wait | none | Kindle
-pill: ok | focus
-step: 1. Loading | loading item null ke saath bhi loading hai. | focus: 0
-step: 2. Empty | ready aur null empty hai. | focus: 1
-step: 3. Item | Kindle ready print hota hai. | focus: 2
-:::
-
 ### 1.1 Status pehle
-
-:::steps
-title: Status pehle
-subtitle: Jaise Amazon aur Status pehle
-nodes: Loading | Empty | Item
-captions: wait | none | Kindle
-pill: ok | focus
-step: 1. Loading | loading item null ke saath bhi loading hai. | focus: 0
-step: 2. Empty | ready aur null empty hai. | focus: 1
-step: 3. Item | Kindle ready print hota hai. | focus: 2
-:::
 
 Status then item woh idea hai jiska naam pehle lena chahiye. Pehle status pe branch karo. Sirf ready state bina item ke empty hai. Maujood item ready plus naam hai. Amazon teen objects ke liye loading, empty, aur ready:Kindle usi order mein print karta hai. Agar pehli line empty hoti, to loading check chhoot gaya hota. Yeh data-fetching chapter se milta hai. Conditional render wahi states ko UI banata hai. Bolte waqt status ko item se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -75,53 +46,13 @@ ready:Kindle
 
 ### 1.2 if ya ternary
 
-:::steps
-title: if ya ternary
-subtitle: Jaise Amazon aur if ya ternary
-nodes: Two | Three | Return
-captions: short | if | one
-pill: ok | focus
-step: 1. Two | Do chhote branches ternary ho sakte hain. | focus: 0
-step: 2. Three | Teen states if maangte hain. | focus: 1
-step: 3. Return | Har branch ek description return kare. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Pick a shape hai. Ternary do outcomes ke liye padhne layak hai. Teen ya zyada outcomes if statements aur early returns mein hone chahiye. Amazon Sign in ya account name ternary se dikha sakta hai, aur loading, empty, aur cart ke liye if use kare. Agar ternary padhne ke liye comment chahiye, to woh bahut nested hai. Har return phir bhi ek description hai, wahi rule jo JSX ke ek parent ka hai. Bolte waqt ternary ko if returns se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Nested ternary loading, error, empty, aur item ko ek line mein handle karta hai. Question marks jut jaate hain aur ek missing colon galat branch badal deta hai. Early returns use karo, har block mein ek state. Jo Amazon cart function pehle loading, phir empty, phir item return kare use test karna aasan hai. Do branches ternary ho sakti hain. Teen branches if returns hain.
 
 ## 2. Zero aur &&
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a cart shown as loading, empty, or an item. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Zero aur &&
-subtitle: Jaise Amazon khaali count 0 kyun dikhta hai dikhaye
-nodes: Zero | Two | Fix
-captions: 0 | items | empty
-pill: ok | focus
-step: 1. Zero | raw(0) 0 print karta hai. | focus: 0
-step: 2. Two | raw(2) items:2 print karta hai. | focus: 1
-step: 3. Fix | fixed(0) empty print karta hai. | focus: 2
-:::
-
 ### 2.1 Falsy left
-
-:::steps
-title: Falsy left
-subtitle: Jaise Amazon aur Falsy left
-nodes: Zero | Two | Fix
-captions: 0 | items | empty
-pill: ok | focus
-step: 1. Zero | raw(0) 0 print karta hai. | focus: 0
-step: 2. Two | raw(2) items:2 print karta hai. | focus: 1
-step: 3. Fix | fixed(0) empty print karta hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki && returns a value kya hai. && hamesha true ya false return nahi karta. Agar left falsy ho, woh wahi left value return karta hai. Amazon ka raw(0) 0 hai, jise React paint kar sakta hai. fixed(0) empty shabd hai. 0, khaali string, aur NaN aam surprises hain. null aur undefined kuch render nahi karte, jo bug chhupa deta hai. Sample raw value print karta hai taaki aap 0 ko screen se pehle dekh sako. Bolte waqt left value ko boolean se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -157,53 +88,13 @@ items:2
 
 ### 2.2 Boolean banao
 
-:::steps
-title: Boolean banao
-subtitle: Jaise Amazon aur Boolean banao
-nodes: Compare | And | Else
-captions: > 0 | safe | empty
-pill: ok | focus
-step: 1. Compare | count > 0 boolean hai. | focus: 0
-step: 2. And | Us boolean pe && safe hai. | focus: 1
-step: 3. Else | Warna empty text do. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition A boolean left side hai. Jab left side true ya false ho, && right side ko skip karta hai ya use return karta hai. Woh 0 leak nahi karta. Amazon ka fixed path empty ya items:2 print karta hai, akela digit nahi. Boolean(count) is badge ke liye phir bhi galat ho sakta hai, kyunki Boolean(0) false hai aur aap alag sentence chahte ho. count > 0 asli sawal kehta hai. Condition ko shabdon mein kaho: badge tab dikhao jab count zero se bada ho. Bolte waqt comparison ko raw number se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Code count !== 0 && badge use karta hai, aur negative bug phir bhi badge dikhata hai. Not zero mein negatives aate hain. Product ka sawal zero se bada tha. Wahi comparison likho jo us sentence se mile jo aap bolte. Cart ke items ke liye Amazon badge count > 0 use kare. && ki left side woh boolean hai jo sentence se mile, jaise count > 0.
 
 ## 3. Hooks se pehle
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a cart shown as loading, empty, or an item. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Hooks se pehle
-subtitle: Jaise Amazon early return hooks ke baad kyun aata hai dikhaye
-nodes: Hooks | Return | Same
-captions: top | after | count
-pill: ok | focus
-step: 1. Hooks | Hooks function ke top pe hain. | focus: 0
-step: 2. Return | loading return uske baad hai. | focus: 1
-step: 3. Same | Hook count har render same rehti hai. | focus: 2
-:::
-
 ### 3.1 Order
-
-:::steps
-title: Order
-subtitle: Jaise Amazon aur Order
-nodes: Hooks | Return | Same
-captions: top | after | count
-pill: ok | focus
-step: 1. Hooks | Hooks function ke top pe hain. | focus: 0
-step: 2. Return | loading return uske baad hai. | focus: 1
-step: 3. Same | Hook count har render same rehti hai. | focus: 2
-:::
 
 Return after hooks woh idea hai jiska naam pehle lena chahiye. Aap loading ke liye early return kar sakte ho, lekin tab jab har hook call ho chuka ho, taaki order stable rahe. Amazon cart coupon ke liye useState call kar sakta hai, phir loading return kare, aur baad mein items. loading return ke neeche ka hook loading render pe gayab ho jaata hai aur slots khiska deta hai. Yeh rules-of-hooks chapter hai jo conditional UI pe lagta hai. Bolte waqt hooks ko early return se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -211,70 +102,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. useEffect if (loading)
 
 ### 3.2 Ek return
 
-:::steps
-title: Ek return
-subtitle: Jaise Amazon aur Ek return
-nodes: Branch | Null | Text
-captions: one | nothing | word
-pill: ok | focus
-step: 1. Branch | Har branch ek description hai. | focus: 0
-step: 2. Null | null kuch paint nahi karta. | focus: 1
-step: 3. Text | empty ek shabd hai jo user padhe. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam What you return hai. Kuch na paint karne ke liye null return karo. Jab user ko empty samajhna ho to sentence return karo. Nanga 0 return mat karo. Amazon chhupe badge ke liye null return kar sakta hai aur khaali cart page ke liye empty shabd. Jo cart page null return kare woh toota dikhta hai. Jo badge null return kare woh gayab dikhta hai, jo sahi ho sakta hai. Wahi return chuno jo screen ke us hisse ke kaam se mile. Bolte waqt null ko sentence se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Khaali cart null return karta hai, isliye page bina explanation ke blank hai. null ka matlab kuch render mat karo hai. User ko sentence chahiye thi. Page ke liye empty message return karo, aur null sirf decorative badge ke liye. Amazon cart page ko your cart is empty kehna chahiye, white page nahi. null ek hissa chhupata hai. Jo page empty ho use phir bhi words chahiye.
 
 ## 4. Kaise bolein
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a cart shown as loading, empty, or an item. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Kaise bolein
-subtitle: Jaise Amazon status aur zero wale && ko kaise samjhayein dikhaye
-nodes: Cart | Zero | Fix
-captions: states | 0 | compare
-pill: ok | focus
-step: 1. Cart | Cart ki teen lines bolo. | focus: 0
-step: 2. Zero | raw zero 0 dikhata hai. | focus: 1
-step: 3. Fix | Fix comparison use karta hai. | focus: 2
-:::
-
 ### 4.1 Do misaal
-
-:::steps
-title: Do misaal
-subtitle: Jaise Amazon aur Do misaal
-nodes: Cart | Zero | Fix
-captions: states | 0 | compare
-pill: ok | focus
-step: 1. Cart | Cart ki teen lines bolo. | focus: 0
-step: 2. Zero | raw zero 0 dikhata hai. | focus: 1
-step: 3. Fix | Fix comparison use karta hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Two examples kya hai. Ek example loading, empty, aur Kindle hai. Doosra raw 0 aur empty hai. Amazon ki do files interview ke jawab ke liye kaafi hain. Pehle status kaho, phir kaho && ko boolean chahiye. Agar woh hooks poochein, jod do ki returns hook calls ke baad aate hain. Bolte waqt cart ko zero se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab kehta hai hum && har jagah use karte hain kyunki woh chhota hai. Chhota hona goal nahi hai jab 0 dikhne lage. 0 wala print dikhao, phir comparison. Amazon badge ki kahani adhuri hai agar aap zero ka naam na lo. Main status pe branch karta hoon, aur && se pehle count compare karta hoon.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise Amazon aur Model
-nodes: Print | JSX | Comment
-captions: branch | later | model
-pill: ok | focus
-step: 1. Print | Print branch ka naam hai. | focus: 0
-step: 2. JSX | Asli JSX wahi branch return karti hai. | focus: 1
-step: 3. Comment | Comment concept-model kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in branch print karta hai. Woh tags render nahi karta. Idea yeh hai ki aap kaun sa description chunte ho. CartBranch.js aur ZeroAnd.js Amazon lesson files hain. Yeh claim mat karo ki yeh strings private cart API hain. App mein usi if structure se JSX return karo. Bolte waqt print ko JSX se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

@@ -14,38 +14,9 @@ First understand the null-plan edge, then run FareStrategy, then run ShowAlert, 
 
 ## 1. The plan lives outside
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: The plan lives outside
-subtitle: Like Netflix showing the same trip and a different fare
-nodes: Km | Bike | Auto
-captions: 4 | 30 | 52
-pill: ok | focus
-step: 1. Km | The trip is 4 kilometres. | focus: 0
-step: 2. Bike | 10 + 5*4 = 30. | focus: 1
-step: 3. Auto | 20 + 8*4 = 52. | focus: 2
-:::
-
 TripQuote keeps the kilometres and calls a FarePlan. BikePlan and AutoPlan are separate classes. Do not write if bike inside the trip. A new plan is a new class, and the trip is not edited. This is not price-test code from Netflix. It is a small fare lesson. Write the formula before the dry run so 30 and 52 are calculated, not memorised. 4 stays fixed in this chapter.
 
 ### 1.1 The formula
-
-:::steps
-title: The formula
-subtitle: Like Netflix and The formula
-nodes: Km | Bike | Auto
-captions: 4 | 30 | 52
-pill: ok | focus
-step: 1. Km | The trip is 4 kilometres. | focus: 0
-step: 2. Bike | 10 + 5*4 = 30. | focus: 1
-step: 3. Auto | 20 + 8*4 = 52. | focus: 2
-:::
 
 Paper dry run: the kilometres are 4. The bike base is 10 and the per-km part is 5, total 30. The auto base is 20 and the per-km part is 8, total 52. The trip can stay the same object, and setPlan swaps the plan. The edge is a copied formula. If the auto also uses 10 + 5*km, both lines are 30. The pattern is no longer visible. An app like Netflix can have many plans. Here there are two so the gap shows in one subtraction: 52 - 30 = 22.
 
@@ -53,55 +24,15 @@ A null plan crashes. quote() calls plan.cost(km) directly. In the dry run the co
 
 ### 1.2 Remove the if
 
-:::steps
-title: Remove the if
-subtitle: Like Netflix and Remove the if
-nodes: If | Class | Call
-captions: grows | one plan | quote
-pill: ok | focus
-step: 1. If | Each plan becomes an if inside the trip. | focus: 0
-step: 2. Class | Make the plan a class. | focus: 1
-step: 3. Call | The trip only quotes. | focus: 2
-:::
-
 The wrong dry run is an if bike 30, an if auto 52, and an if van 70 inside quote. The third plan edits the trip. The right dry run is a van as its own class, with quote on the trip unchanged. The edge is a string plan. plan.equals(bike) breaks on spelling, and Bike and bike differ. A class lets the compiler catch it. That is why strategy is not a string switch. An A/B test in an app like Netflix can also be a plan swap. Here the swap is setPlan, not a network.
 
 One plan, one question. BikePlan knows only the bike formula. AutoPlan knows the auto formula. The trip knows only the current plan. The dry run of 30 then 52 is the result of that split. The edge is a god class that keeps all three formulas and still uses the strategy name. The name does not create the pattern. In an interview, open the method. If you see if types, it is not strategy yet. If cost() delegates, it is.
 
 ## 2. The strategy program
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: The strategy program
-subtitle: Like Netflix showing bike 30 then auto 52
-nodes: Start | Swap | Quote
-captions: bike | setPlan | auto
-pill: ok | focus
-step: 1. Start | The constructor holds the bike plan. | focus: 0
-step: 2. Swap | setPlan installs the auto. | focus: 1
-step: 3. Quote | Both calls use 4 km, and the numbers are 30 and 52. | focus: 2
-:::
-
 The FareStrategy main builds one TripQuote, starts with a BikePlan, and quote(4) prints bike 30. Then setPlan to AutoPlan, and quote(4) prints auto 52. The kilometres are 4 in both calls. This is not a billing file from Netflix. The output is two lines, each with the plan name, so the number does not stand alone.
 
 ### 2.1 30 then 52
-
-:::steps
-title: 30 then 52
-subtitle: Like Netflix and 30 then 52
-nodes: Start | Swap | Quote
-captions: bike | setPlan | auto
-pill: ok | focus
-step: 1. Start | The constructor holds the bike plan. | focus: 0
-step: 2. Swap | setPlan installs the auto. | focus: 1
-step: 3. Quote | Both calls use 4 km, and the numbers are 30 and 52. | focus: 2
-:::
 
 Read the program dry run from the output. The first line is bike 30. The second is auto 52. setPlan ran in between. A new trip was not created. The edge is thinking the second quote forgot the first plan and that a new object was required. It was not. Same trip, new plan. If you construct a TripQuote again, the numbers can match too, and the point is still the swap. In an interview, say the object identity: one trip, two plans, two lines.
 
@@ -162,55 +93,15 @@ auto 52
 
 ### 2.2 One plan
 
-:::steps
-title: One plan
-subtitle: Like Netflix and One plan
-nodes: Slot | Only | Charge
-captions: one field | not a list | one fare
-pill: ok | focus
-step: 1. Slot | The trip has one FarePlan field. | focus: 0
-step: 2. Only | The second plan replaces the first. | focus: 1
-step: 3. Charge | One quote returns one number. | focus: 2
-:::
-
 Strategy does not keep a list. In the dry run the auto arrives after the bike, and they do not charge together. 30 + 52 = 82 would be the wrong total for this trip. The edge is someone making a list of plans and adding every plan inside quote. That starts to look like an observer, and the customer pays twice. In an interview, say: strategy selects one behaviour. Observer notifies many. If the output shows bike 30 and auto 52 on separate lines, those are two quotes, not one combined bill.
 
 A test should keep two asserts, not one sum. The dry-run lines are separate. The edge is one assert that glues bike 30 and auto 52 into a single string. If the order flips, the whole assert fails and you may think the formula is wrong. Separate lines tell you which plan broke. An app like Netflix would treat those as separate metrics. Here they are two println calls. Do not join them.
 
 ## 3. Observer
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Observer
-subtitle: Like Netflix showing one drop and two fans
-nodes: Sub | Drop | Lines
-captions: two fans | one event | two prints
-pill: ok | focus
-step: 1. Sub | Inbox subscribes first, then the banner. | focus: 0
-step: 2. Drop | drop Show-12 runs once. | focus: 1
-step: 3. Lines | inbox Show-12 then banner Show-12. | focus: 2
-:::
-
 In the observer pattern the subject keeps a list and calls every listener on an event. ShowCatalog drop(Show-12) tells the inbox and the banner. The order is the subscribe order. This is not a push system from Netflix. The fans are in memory, and there is no socket. With zero subscribers the loop does nothing. That is an empty success.
 
 ### 3.1 Show-12
-
-:::steps
-title: Show-12
-subtitle: Like Netflix and Show-12
-nodes: Sub | Drop | Lines
-captions: two fans | one event | two prints
-pill: ok | focus
-step: 1. Sub | Inbox subscribes first, then the banner. | focus: 0
-step: 2. Drop | drop Show-12 runs once. | focus: 1
-step: 3. Lines | inbox Show-12 then banner Show-12. | focus: 2
-:::
 
 The ShowAlert dry run is two lines. The catalog starts empty. subscribe inbox, then subscribe banner. drop(Show-12) runs the loop. InboxNote onDrop prints inbox Show-12 first. BannerNote prints banner Show-12 next. The edge is the reversed order. If the banner subscribes first, the lines flip. The program's order is fixed. In an interview, say notification order follows subscribe order unless you sort. There is no sort here. An app like Netflix might add priority. The lesson does not.
 
@@ -269,72 +160,21 @@ banner Show-12
 
 ### 3.2 Unsubscribe
 
-:::steps
-title: Unsubscribe
-subtitle: Like Netflix and Unsubscribe
-nodes: Add | Remove | Quiet
-captions: list grows | list shrinks | no line
-pill: ok | focus
-step: 1. Add | subscribe adds to the list. | focus: 0
-step: 2. Remove | Without remove, the fan stays. | focus: 1
-step: 3. Quiet | A drop on an empty list stays quiet. | focus: 2
-:::
-
 This program has no unsubscribe method. The dry run adds two fans and performs one drop. The edge is being unable to remove the banner, so a second drop prints banner Show-12 again after the user turned alerts off. Version two would add remove(fan) and take it off the list. Version one only grows the list. Say this gap in an interview. Do not hide it. An app like Netflix needs unsubscribe. The lesson catalog is small and has one drop, so remove is not shown.
 
 Do not change the list inside the loop. In the dry run nobody subscribes during drop, so a failure like a concurrent modification does not appear. The edge is catalog.subscribe inside onDrop. A Java ArrayList can fail if you add during the loop. In version one the fans are added before the drop. In an interview, say mutate the list before the event, not inside the callback. This is not the threading chapter. The edge exists on a single thread too.
 
 ## 4. Which pattern
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Which pattern
-subtitle: Like Netflix showing one plan or many listeners
-nodes: Ask | One | Many
-captions: question | strategy | observer
-pill: ok | focus
-step: 1. Ask | How many results do you need? | focus: 0
-step: 2. One | One fare means strategy. | focus: 1
-step: 3. Many | Many alerts mean observer. | focus: 2
-:::
-
 The question is: do you need one number, or do you need to tell many people? One number is strategy, such as 30 or 52. Many people are an observer, such as the inbox and the banner. State is when the object's mode changes by itself. This is not a pattern catalog from Netflix. The wrong choice gives a double charge or a missed alert. Choose the name from the dry-run output. Do not build the output from the name.
 
 ### 4.1 One or many
-
-:::steps
-title: One or many
-subtitle: Like Netflix and One or many
-nodes: Ask | One | Many
-captions: question | strategy | observer
-pill: ok | focus
-step: 1. Ask | How many results do you need? | focus: 0
-step: 2. One | One fare means strategy. | focus: 1
-step: 3. Many | Many alerts mean observer. | focus: 2
-:::
 
 Decision dry run. The customer wants one price for one trip. 4 km, one plan, one number: 30 or 52. That is strategy. A catalog drops one show and wants two screens to update. That is observer, with lines inbox Show-12 and banner Show-12. The edge is the mix. If you turn both plans into fans and drop an event, the bike charges and the auto charges. 30 + 52. That is wrong. Fans fit when the side effects differ and the bill stays one. For the bill, keep one plan.
 
 Separate state from strategy with this line. Strategy: the caller writes setPlan(auto). State: trip.arrive() changes the plan inside from walking to waiting, and the caller does not know the next class name. The dry run in this chapter shows setPlan, not arrive(). The edge is saying the name state when setPlan is visible in the code. An interviewer will ask for the method. Show it. Player state in an app like Netflix is a different problem. Here we have a fare and an alert.
 
 ### 4.2 The name from the output
-
-:::steps
-title: The name from the output
-subtitle: Like Netflix and The name from the output
-nodes: Read | Name | Edge
-captions: lines | pattern | failure
-pill: ok | focus
-step: 1. Read | Read the lines first. | focus: 0
-step: 2. Name | Then say the pattern name. | focus: 1
-step: 3. Edge | Say the null plan or zero fans separately. | focus: 2
-:::
 
 Output first. bike 30 and auto 52 means strategy. inbox Show-12 and banner Show-12 means observer. That is the dry run. Do not push the null and zero edges into those outputs. They are separate cases. A null plan is an exception. Zero fans are an empty output, not an exception. In an interview, say the happy lines, then one edge. Do not merge them into one breath. Real fan-out from Netflix is not here. Two listeners belong to the lesson.
 

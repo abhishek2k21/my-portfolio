@@ -14,36 +14,7 @@ Pehla program teen frames aur references 1, 2, 3, 1, 4 chalata hai. FIFO, first 
 
 ## 1. Address todna
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Address todna
-subtitle: Jaise Netflix 22 ko page aur offset mein kaat kar dikhaye
-nodes: Addr | Page | Off
-captions: 22 | 2 | 6
-pill: ok | focus
-step: 1. Addr | Addr 22 virtual number hai. | focus: 0
-step: 2. Page | Page 22 ko 8 se bhaag kar 2 hai. | focus: 1
-step: 3. Off | Off bacha hua 6 hai, page ke andar. | focus: 2
-:::
-
 ### 1.1 Page aur offset
-
-:::steps
-title: Page aur offset
-subtitle: Jaise Netflix aur Page aur offset
-nodes: Addr | Page | Off
-captions: 22 | 2 | 6
-pill: ok | focus
-step: 1. Addr | Addr 22 virtual number hai. | focus: 0
-step: 2. Page | Page 22 ko 8 se bhaag kar 2 hai. | focus: 1
-step: 3. Off | Off bacha hua 6 hai, page ke andar. | focus: 2
-:::
 
 AddressSplitDemo virtual=22, page=2, offset=6 print karta hai. Page size 8 hai. Integer divide 22/8 = 2. Remainder 22%8 = 6. Offset yahi remainder hai. Kafka wala offset alag cheez thi, message ki position. Yahan offset bytes hain page ke andar. Naam same, matlab alag. Interview mein bolo kaun sa offset. Dono ko ek definition mat do.
 
@@ -79,53 +50,13 @@ physical=46
 
 ### 1.2 Frame aur physical
 
-:::steps
-title: Frame aur physical
-subtitle: Jaise Netflix aur Frame aur physical
-nodes: Frame | Times | Phys
-captions: 5 | 8 | 46
-pill: ok | focus
-step: 1. Frame | Frame 5 maan liya gaya page 2 ke liye. | focus: 0
-step: 2. Times | Times 5*8 base hai. | focus: 1
-step: 3. Phys | Phys base plus offset 46 hai. | focus: 2
-:::
-
 Physical address frame * page size + offset hai. 5*8+6=46. Process 22 dekhta hai. RAM 46 use karti hai. Page table yeh 2 se 5 ka map hai. Hamne table print nahi ki, seedha frame 5 likha. Asli table mein har page ki entry hoti hai, present bit ke saath. Present 0 ho to fault. Yahan second program fault nahi karta. Woh sirf todta hai. Pehla program fault karta hai.
 
 Do processes same virtual 22 rakh sakte hain aur alag physical. Unki page tables alag hain. Yahi isolation hai, process chapter ki deewar ka mechanism. Bina page table ke dono ek hi RAM jagah par ladte. Table unhe alag karti hai. Shared page bhi ho sakta hai, jaise read-only code, ek frame do tables. Hamne share nahi dikhaya. Ek process, ek map, kaafi hai.
 
 ## 2. Page fault
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Page fault
-subtitle: Jaise Netflix teen frames par FIFO chala kar dikhaye
-nodes: Fill | Hit | Replace
-captions: 1 2 3 | page 1 | 4
-pill: ok | focus
-step: 1. Fill | Fill pehle teen references fault hain. | focus: 0
-step: 2. Hit | Hit page 1 doosri baar frame mein hai. | focus: 1
-step: 3. Replace | Replace page 4 sabse purane frame 0 ko hataata hai. | focus: 2
-:::
-
 ### 2.1 Char faults
-
-:::steps
-title: Char faults
-subtitle: Jaise Netflix aur Char faults
-nodes: Fill | Hit | Replace
-captions: 1 2 3 | page 1 | 4
-pill: ok | focus
-step: 1. Fill | Fill pehle teen references fault hain. | focus: 0
-step: 2. Hit | Hit page 1 doosri baar frame mein hai. | focus: 1
-step: 3. Replace | Replace page 4 sabse purane frame 0 ko hataata hai. | focus: 2
-:::
 
 PageFaultDemo frames teen hain, shuru -1 khali. Reference 1 fault, frames 1,-1,-1. Phir 2, phir 3. Ab frames 1,2,3. Reference 1 hit, kyunki 1 maujood hai. Reference 4 FIFO se frame 0 hataata hai, jo sabse pehle aaya tha, page 1. Frames 4,2,3. Faults 4. Hit ek. Yeh trace yaad rakhne layak hai. FIFO first in first out hai, scheduling wala FCFS jaisa naam, alag cheez. Yahan page ki umar hai, job ka burst nahi.
 
@@ -171,53 +102,13 @@ faults=4
 
 ### 2.2 Doosri policy
 
-:::steps
-title: Doosri policy
-subtitle: Jaise Netflix aur Doosri policy
-nodes: Fifo | Lru | Not
-captions: oldest | cold | same
-pill: ok | focus
-step: 1. Fifo | Fifo sabse purana frame hataata hai. | focus: 0
-step: 2. Lru | Lru sabse kam recently use hua page hataata hai. | focus: 1
-step: 3. Not | Not yahan LRU code nahi, sirf naam. | focus: 2
-:::
-
 LRU cache chapter page replacement jaisa idea tha, keys par. Yahan pages hain. LRU frames mein use woh page hataaye jo sabse pehle chhua gaya. Is trace mein page 1 hit usko recent bana deta. FIFO use nahi dekhta, sirf aane ka time. Isliye FIFO ne page 1 hata diya chahe abhi hit hua tha. LRU use na hataata. Humne FIFO isliye code kiya kyunki queue seedha hai. LRU ka naam bolo, code tab likho jab poochha jaaye.
 
 Optimal policy future dekhti hai, jo page sabse der baad chahiye. Woh exam mein lower bound hai, OS use nahi chala sakti kyunki future nahi pata. Bolo: optimal comparison ke liye hai, implementation ke liye nahi. FIFO aur LRU chalte hain bina future ke. Hamara FIFO chalta hai, aur optimal sirf comparison ke liye reh jaata hai.
 
 ## 3. Process ko RAM poori nahi chahiye
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Process ko RAM poori nahi chahiye
-subtitle: Jaise Netflix sirf chhue hue pages frame mein rakh kar dikhaye
-nodes: Touch | Fault | Rest
-captions: now | bring | disk
-pill: ok | focus
-step: 1. Touch | Touch jis page par ab code hai. | focus: 0
-step: 2. Fault | Fault use frame mein laata hai. | focus: 1
-step: 3. Rest | Rest disk par pada reh sakta hai. | focus: 2
-:::
-
 ### 3.1 Demand paging
-
-:::steps
-title: Demand paging
-subtitle: Jaise Netflix aur Demand paging
-nodes: Touch | Fault | Rest
-captions: now | bring | disk
-pill: ok | focus
-step: 1. Touch | Touch jis page par ab code hai. | focus: 0
-step: 2. Fault | Fault use frame mein laata hai. | focus: 1
-step: 3. Rest | Rest disk par pada reh sakta hai. | focus: 2
-:::
 
 Demand paging ka matlab hai page tab lao jab use chuo, pehle se saari RAM mat bharo. Isse process apni virtual space se badi RAM par bhi chal sakta hai, jab tak ek waqt par kaam ke pages frames mein aa jayein. Working set woh pages hain jo abhi actively use ho rahe hain. Working set frames se bada ho to thrashing. Hamne working set count nahi kiya. Idea: sirf chahiye hue pages.
 
@@ -225,70 +116,19 @@ Swap file disk par woh pages hain jo frame se hat gaye. Wapas fault par wahin se
 
 ### 3.2 Internal fragmentation
 
-:::steps
-title: Internal fragmentation
-subtitle: Jaise Netflix aur Internal fragmentation
-nodes: Size | Waste | Page
-captions: fixed | inside | simple
-pill: ok | focus
-step: 1. Size | Size fixed hai, 8. | focus: 0
-step: 2. Waste | Waste tab hai jab aakhri hisse mein thodi jagah khali rahe. | focus: 1
-step: 3. Page | Page variable holes se simple hai. | focus: 2
-:::
-
 Internal fragmentation page ke andar ki khali jagah hai. 10 bytes ka data page 8 mein nahi aata, do pages, aur doosre mein 6 bytes khali. Woh waste hai. External fragmentation variable size holes ke beech ki khali jagah hai, paging se kam hoti hai. Paging simple replacement deti hai. Waste page size se judi hai. Chhoti page kam waste, zyada table entries. Bada page ulta. 8 hamara compromise nahi, demo hai.
 
 TLB, translation lookaside buffer, page table ka chhota cache hai hardware mein. Bar bar same page ka translation sasta karta hai. TLB miss table padhta hai. Hamne TLB nahi banaya. Naam itna: page table har access par RAM se padhna mehnga hai, isliye cache. LRU wala idea hardware par. Detail chip ka hai.
 
 ## 4. Do programs ka hisaab
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Do programs ka hisaab
-subtitle: Jaise Netflix 22 aur FIFO trace ko alag rakh kar dikhaye
-nodes: Split | Fault | Both
-captions: 22 | four | needed
-pill: ok | focus
-step: 1. Split | Split address ko page aur offset mein kaatna hai. | focus: 0
-step: 2. Fault | Fault page ko frame mein lana hai. | focus: 1
-step: 3. Both | Both interview mein alag sawal hain. | focus: 2
-:::
-
 ### 4.1 Todna aur fault
-
-:::steps
-title: Todna aur fault
-subtitle: Jaise Netflix aur Todna aur fault
-nodes: Split | Fault | Both
-captions: 22 | four | needed
-pill: ok | focus
-step: 1. Split | Split address ko page aur offset mein kaatna hai. | focus: 0
-step: 2. Fault | Fault page ko frame mein lana hai. | focus: 1
-step: 3. Both | Both interview mein alag sawal hain. | focus: 2
-:::
 
 Pehla sawal: 22 kahan hai? Page 2 offset 6, frame 5 par physical 46. Doosra sawal: teen frames par kaun fault hai? 1, 2, 3, 4 fault, 1 hit, FIFO ne 1 hata kar 4 rakha. Dono ko ek number mat banao. 46 faults nahi hai. 4 address nahi hai. Interviewer mix kare to aap alag karo.
 
 MMU, TLB, aur disk time is code mein nahi. Frame array aur integer divide hain. Yeh kaafi hai idea ke liye. Asli OS inhe hardware se karti hai. Aap unka datasheet yahan se mat likho. Netflix jaisa system badi files ko pages mein rakh sakta hai. Hum unki RAM size nahi likh rahe.
 
 ### 4.2 Agla deadlock hai
-
-:::steps
-title: Agla deadlock hai
-subtitle: Jaise Netflix aur Agla deadlock hai
-nodes: Mem | Lock | Go
-captions: pages | two | trace
-pill: ok | focus
-step: 1. Mem | Mem yahan address aur frames hain. | focus: 0
-step: 2. Lock | Lock agle chapter mein do resources hain. | focus: 1
-step: 3. Go | Go trace hang nahi karega. | focus: 2
-:::
 
 Virtual memory ka hisaab: page size 8, address 22, page 2, offset 6, physical 46. FIFO faults 4, hit page 1, replace se frames 4,2,3. Offset yahan bytes hain. Demand paging aur thrashing naam hain, time nahi. Agla chapter deadlock hai. Do threads do locks ulta pakdenge, print mein, bina atke.
 

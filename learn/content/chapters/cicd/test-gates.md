@@ -15,36 +15,7 @@ Jenkins ka junit step, default pe, failed tests pe build ko unstable mark karta 
 
 ## 1. Two different signals
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Two different signals
-subtitle: Jaise IRCTC red aur yellow dikhaye
-nodes: Command | Exit | Red
-captions: command | exit | red
-pill: ok | focus
-step: 1. Command | Command tests chalati hai. | focus: 0
-step: 2. Exit | Exit non-zero fail hai. | focus: 1
-step: 3. Red | Red build rukti hai. | focus: 2
-:::
-
 ### 1.1 Exit code is red
-
-:::steps
-title: Exit code is red
-subtitle: Jaise IRCTC aur Exit code is red
-nodes: Command | Exit | Red
-captions: command | exit | red
-pill: ok | focus
-step: 1. Command | Command tests chalati hai. | focus: 0
-step: 2. Exit | Exit non-zero fail hai. | focus: 1
-step: 3. Red | Red build rukti hai. | focus: 2
-:::
 
 Gradle ya Maven test command jab fail hoti hai to process non-zero exit karti hai. sh step us exit ko build failure maanta hai. Yeh red gate hai. Sirf XML file bana kar command ko zero exit de doge to pipeline aage badh sakti hai, jo galat hai. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
 
@@ -52,53 +23,13 @@ Sample mein echo 'run unit tests' hai, asli gradle nahi, kyunki yeh page tool st
 
 ### 1.2 junit marks unstable
 
-:::steps
-title: junit marks unstable
-subtitle: Jaise IRCTC aur junit marks unstable
-nodes: XML | Unstable | Read
-captions: xml | unstable | read
-pill: ok | focus
-step: 1. XML | XML report publish hoti hai. | focus: 0
-step: 2. Unstable | Unstable yellow signal hai. | focus: 1
-step: 3. Read | Read kaun sa test toota. | focus: 2
-:::
-
 junit 'build/test-results/*.xml' report ko Jenkins UI mein laata hai. Agar report mein ek bhi failure ho to default build unstable hoti hai, jab tak skipMarkingBuildUnstable na laga ho. Unstable ka matlab yellow hai: publish hua, lekin result saaf nahi. Ise red exit code ka replacement mat samajhna. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
 
 Dono signals ek saath rakho. Command red kare, junit detail dikhaye. Sirf unstable pe depend karoge to koi step unstable ko success ki tarah aage badha sakta hai. Shuruat mein default chhod do aur command ka exit code tight rakho. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
 
 ## 2. Empty is not green
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Empty is not green
-subtitle: Jaise IRCTC khali report dikhaye
-nodes: Path | Empty | Fail
-captions: path | empty | fail
-pill: ok | focus
-step: 1. Path | Path XML dhoondhta hai. | focus: 0
-step: 2. Empty | Empty result success nahi. | focus: 1
-step: 3. Fail | Fail default hai. | focus: 2
-:::
-
 ### 2.1 Missing files fail
-
-:::steps
-title: Missing files fail
-subtitle: Jaise IRCTC aur Missing files fail
-nodes: Path | Empty | Fail
-captions: path | empty | fail
-pill: ok | focus
-step: 1. Path | Path XML dhoondhta hai. | focus: 0
-step: 2. Empty | Empty result success nahi. | focus: 1
-step: 3. Fail | Fail default hai. | focus: 2
-:::
 
 allowEmptyResults default false hota hai. Matlab report file missing ho ya result empty ho to build fail hoti hai. Yeh isliye accha hai kyunki test command bhool jaane par bhi pipeline green nahi dikhti. Khali folder ko pass mat kehna. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
 
@@ -106,53 +37,13 @@ Jab aap allowEmptyResults true kar dete ho to misconfigured job chhup jaati hai.
 
 ### 2.2 A skipped suite
 
-:::steps
-title: A skipped suite
-subtitle: Jaise IRCTC aur A skipped suite
-nodes: Skip | Zero | Gate
-captions: skip | zero | gate
-pill: ok | focus
-step: 1. Skip | Skip ka matlab tests nahi chale. | focus: 0
-step: 2. Zero | Zero tests green nahi hota. | focus: 1
-step: 3. Gate | Gate ko count chahiye. | focus: 2
-:::
-
 Agar filter itna sakht ho ki zero tests chalen, to green dekh kar khush mat hona. Gate ko kam se kam ek expected count chahiye, chahe woh aapka apna check ho. Sample number yahan nahi diya gaya kyunki yeh live suite nahi hai. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
 
 Demo order service mein socho ki checkout test file delete ho gayi aur command phir bhi zero ke saath exit ho gayi. XML empty hogi. Default junit us empty result pe fail karega. Us fail ko ignore mat karna, kyunki khali XML success nahi hoti. Test file wapas lao. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
 
 ## 3. Where the report sits
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Where the report sits
-subtitle: Jaise IRCTC xml path dikhaye
-nodes: Tool | XML | Glob
-captions: tool | xml | glob
-pill: ok | focus
-step: 1. Tool | Tool report likhta hai. | focus: 0
-step: 2. XML | XML junit format hai. | focus: 1
-step: 3. Glob | Glob path match karta hai. | focus: 2
-:::
-
 ### 3.1 The glob
-
-:::steps
-title: The glob
-subtitle: Jaise IRCTC aur The glob
-nodes: Tool | XML | Glob
-captions: tool | xml | glob
-pill: ok | focus
-step: 1. Tool | Tool report likhta hai. | focus: 0
-step: 2. XML | XML junit format hai. | focus: 1
-step: 3. Glob | Glob path match karta hai. | focus: 2
-:::
 
 Gradle surefire aksar build/test-results ke neeche XML likhta hai, lekin aapka layout alag ho sakta hai. Glob wahi honi chahiye jahan tool likhta hai. Galat glob missing file jaisa dikhta hai aur default pe build fail hoti hai. Pehle ek local run mein path dekh lo. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
 
@@ -160,53 +51,13 @@ Glob mein non-report files mat daalna. Jenkins docs kehte hain ki pattern sirf r
 
 ### 3.2 Publish after the command
 
-:::steps
-title: Publish after the command
-subtitle: Jaise IRCTC aur Publish after the command
-nodes: Run | Write | Publish
-captions: run | write | publish
-pill: ok | focus
-step: 1. Run | Run command pehle hai. | focus: 0
-step: 2. Write | Write XML command karti hai. | focus: 1
-step: 3. Publish | Publish junit baad mein hai. | focus: 2
-:::
-
 Order yeh hai: tests chalao, XML banne do, phir junit se publish karo. Publish ko pehle rakhoge to file abhi hai hi nahi. Sample mein echo pehle hai aur junit baad mein, taaki yeh order dikhe. Echo XML nahi banata, yeh jaan lo. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
 
 Agar command fail ho kar sh stage ko red kar de, phir bhi aap report publish karna chahte ho to post ya catch ke baare mein baad mein padhna. Shuruat mein seedha order rakho. Pehle red gate, phir report. Dono ko ek step mein mat uljhao. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
 
 ## 4. Read the sample
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Read the sample
-subtitle: Jaise IRCTC junit wali file dikhaye
-nodes: Echo | Path | Option
-captions: echo | path | option
-pill: ok | focus
-step: 1. Echo | Echo placeholder hai. | focus: 0
-step: 2. Path | Path glob hai. | focus: 1
-step: 3. Option | Option default pe chhoda hai. | focus: 2
-:::
-
 ### 4.1 What is real
-
-:::steps
-title: What is real
-subtitle: Jaise IRCTC aur What is real
-nodes: Echo | Path | Option
-captions: echo | path | option
-pill: ok | focus
-step: 1. Echo | Echo placeholder hai. | focus: 0
-step: 2. Path | Path glob hai. | focus: 1
-step: 3. Option | Option default pe chhoda hai. | focus: 2
-:::
 
 File mein agent any, ek Test stage, echo, aur junit glob hai. allowEmptyResults likha nahi hai, isliye default fail-on-empty rehta hai. skipMarkingBuildUnstable bhi nahi hai, isliye failure report unstable mark karegi. Yeh teen facts file se seedhe nikalte hain. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
 
@@ -214,54 +65,15 @@ Example output run unit tests aur junit report published dikhata hai. Yeh tab ka
 
 ### 4.2 What you will change
 
-:::steps
-title: What you will change
-subtitle: Jaise IRCTC aur What you will change
-nodes: Command | Glob | Keep
-captions: command | glob | keep
-pill: ok | focus
-step: 1. Command | Command apni test command hogi. | focus: 0
-step: 2. Glob | Glob apne folder pe hogi. | focus: 1
-step: 3. Keep | Keep empty-results option band. | focus: 2
-:::
-
 Copy ke baad echo hatakar apni test command likho jo fail pe non-zero de. Glob ko us folder se match karo jahan XML banti hai. allowEmptyResults true tab tak mat likho jab tak aap jaan boojh kar optional report na bana rahe ho, aur deploy ko us optional report pe mat taalo. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
 
 Yellow unstable ko green success mat bolna interview mein. Bolo: exit code red gate hai, junit detail aur unstable signal hai, empty report default pe fail hai. Yeh teen line kaafi hain. Sample output ko live IRCTC system ka result mat samajhna. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
 
 ## 5. Commands aur config
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise IRCTC config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise IRCTC config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh Jenkins junit step asli config ka shape hai. Neeche ka output example hai, kyunki yeh site build ke time Jenkins ya GitHub Actions start nahi karti. Demo naam ko apne naam se badal dena, aur secret ko file mein paste mat karna.
 
@@ -288,16 +100,6 @@ Finished: SUCCESS
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise IRCTC ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

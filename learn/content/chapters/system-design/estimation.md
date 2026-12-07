@@ -12,40 +12,17 @@ Back-of-the-envelope estimation assumption likh kar multiply karta hai. Throughp
 
 Lesson assumption 1000 users aur har ek ke 20 actions hai, ek din ke liye. 1000 guna 20 barabar 20000 requests hai. 20000 rows, har ek 500 bytes, aur 2 copies, primary plus ek replica. 20000 guna 500 guna 2 barabar 20000000 bytes hai. Inhe ek dusre mein mat jodna jab units alag hon. bina assumption ke bahut bada QPS bol dena.
 
+:::diagram
+title: Lesson numbers, company traffic nahi
+caption: Yeh lesson assumptions hain. 1 million accounts mein se 10 percent ek din active hon to 100 thousand daily actives. Baaki estimate is number se shuru hoti hai.
+lane: 1 million users | 10 percent active | 100 thousand a day
+:::
+
 ## 1. Pehle assumption
-
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Pehle assumption
-subtitle: Jaise LinkedIn number likhna dashboard dekhne se pehle dikhaye
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Estimate woh assumption hai jise aap dobara nikal sako, yaad kiya hua traffic chart nahi. | focus: 0
-step: 2. Example | Example LinkedIn jaisa system hai, unka private design nahi. | focus: 1
-step: 3. Limit | Lesson numbers ko usi unit mein rakho jis unit mein woh diye gaye hain. | focus: 2
-:::
 
 Back-of-the-envelope estimation assumption likh kar multiply karta hai. Throughput, ek second mein kitni requests finish hoti hain, user count nahi hai. Yahan lesson assumption 1000 users aur har ek ke 20 actions hai, isliye daily requests 20000 hain. Storage rows guna bytes guna copies hai. Replica, data ki copy, isliye copy count 2 hai: primary plus ek replica. Peak alag assumption hai. Yeh lesson average ke andar peak nahi chhupata. Inmein se koi figure kisi company ka private QPS nahi hai. Ek system jaise LinkedIn design ko stated daily action count se shuru kar sakta hai, secret dashboard se nahi. Galat line yeh hai: bina assumption ke bahut bada QPS bol dena.
 
 ### 1.1 Shabd ka matlab
-
-:::steps
-title: Shabd ka matlab
-subtitle: Jaise LinkedIn aur Shabd ka matlab
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Estimate woh assumption hai jise aap dobara nikal sako, yaad kiya hua traffic chart nahi. | focus: 0
-step: 2. Example | Example LinkedIn jaisa system hai, unka private design nahi. | focus: 1
-step: 3. Limit | Lesson numbers ko usi unit mein rakho jis unit mein woh diye gaye hain. | focus: 2
-:::
 
 Back-of-the-envelope estimation assumption likh kar multiply karta hai. Throughput, ek second mein kitni requests finish hoti hain, user count nahi hai. Yahan lesson assumption 1000 users aur har ek ke 20 actions hai, isliye daily requests 20000 hain. Storage rows guna bytes guna copies hai. Replica, data ki copy, isliye copy count 2 hai: primary plus ek replica. Peak alag assumption hai. Yeh lesson average ke andar peak nahi chhupata. Inmein se koi figure kisi company ka private QPS nahi hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne LinkedIn ka dashboard dekh liya. Ek system jaise LinkedIn design ko stated daily action count se shuru kar sakta hai, secret dashboard se nahi.
 
@@ -53,72 +30,21 @@ Boundary yeh hai: bina assumption ke bahut bada QPS bol dena. Agar aap yeh line 
 
 ### 1.2 Ek request ka rasta
 
-:::steps
-title: Ek request ka rasta
-subtitle: Jaise LinkedIn aur Ek request ka rasta
-nodes: Assume | Multiply | Label
-captions: users | actions | lesson
-pill: ok | focus
-step: 1. Assume | Pehle assumption likho, number baad mein aata hai. | focus: 0
-step: 2. Multiply | Users guna actions requests hain. Rows guna bytes guna copies storage hai. | focus: 1
-step: 3. Label | Result ko lesson assumption kaho, private traffic nahi. | focus: 2
-:::
-
 Users likho, actions se multiply karo, phir rows ko bytes aur copies se multiply karo. Is raste ko teen se zyada boxes mein mat todna jab tak pehla rasta saaf na ho. Ek system jaise LinkedIn design ko stated daily action count se shuru kar sakta hai, secret dashboard se nahi. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin user ka result galat hoga. bina assumption ke bahut bada QPS bol dena. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ## 2. Requests
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Requests
-subtitle: Jaise LinkedIn 1000 users guna 20 actions dikhaye
-nodes: Input | Step | Result
-captions: given | rule | 20000
-pill: ok | focus
-step: 1. Input | Input: 1000 users aur 20 actions, isliye yahi focus hai. | focus: 0
-step: 2. Step | Rule: requests = users guna actions. Seconds se divide mat karo jab tak sawal per second na pooche. | focus: 1
-step: 3. Result | Result 20000 hai. | focus: 2
-:::
-
 Pehla program DailyRequests.java output 20000 deta hai. Lesson assumption 1000 users aur har ek ke 20 actions hai, ek din ke liye. 1000 guna 20 barabar 20000 requests hai. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 2.1 Paper pe trace
-
-:::steps
-title: Paper pe trace
-subtitle: Jaise LinkedIn aur Paper pe trace
-nodes: Input | Step | Result
-captions: given | rule | 20000
-pill: ok | focus
-step: 1. Input | Input: 1000 users aur 20 actions, isliye yahi focus hai. | focus: 0
-step: 2. Step | Rule: requests = users guna actions. Seconds se divide mat karo jab tak sawal per second na pooche. | focus: 1
-step: 3. Result | Result 20000 hai. | focus: 2
-:::
 
 Lesson assumption 1000 users aur har ek ke 20 actions hai, ek din ke liye. 1000 guna 20 barabar 20000 requests hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Yeh trace ek back-of-the-envelope estimate ka checkpoint hai. 20000 ko ratta mat banao. Input badlega to result badlega, method nahi. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 2.2 Program
-
-:::steps
-title: Program
-subtitle: Jaise LinkedIn aur Program
-nodes: File | Run | Stdout
-captions: DailyRequests.java | java | 20000
-pill: ok | focus
-step: 1. File | File DailyRequests.java hai, public class ka naam file se milta hai. | focus: 0
-step: 2. Run | Program khud khatam hota hai, kyunki koi scanner wait nahi karta. | focus: 1
-step: 3. Stdout | Stdout 20000 hona chahiye. | focus: 2
-:::
 
 Lesson assumption 1000 users aur har ek ke 20 actions hai, ek din ke liye. 1000 guna 20 barabar 20000 requests hai. Comment padho. Wahan lesson numbers ka matlab likha hai. LinkedIn ka naam wahan claim ki tarah nahi hai. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
@@ -146,55 +72,15 @@ public class DailyRequests {
 
 ## 3. Storage
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Storage
-subtitle: Jaise LinkedIn rows, bytes, aur do copies dikhaye
-nodes: Input | Rule | Out
-captions: given | step | 20000000
-pill: ok | focus
-step: 1. Input | Input: 20000 rows, 500 bytes, 2 copies, isliye yahi focus hai. | focus: 0
-step: 2. Rule | Rule: bytes = rows guna bytesEach guna copies, isliye yahi focus hai. | focus: 1
-step: 3. Out | Output 20000000 hai. | focus: 2
-:::
-
 Doosra program StorageBytes.java output 20000000 deta hai. 20000 rows, har ek 500 bytes, aur 2 copies, primary plus ek replica. 20000 guna 500 guna 2 barabar 20000000 bytes hai. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 3.1 Doosra trace
-
-:::steps
-title: Doosra trace
-subtitle: Jaise LinkedIn aur Doosra trace
-nodes: Input | Rule | Out
-captions: given | step | 20000000
-pill: ok | focus
-step: 1. Input | Input: 20000 rows, 500 bytes, 2 copies, isliye yahi focus hai. | focus: 0
-step: 2. Rule | Rule: bytes = rows guna bytesEach guna copies, isliye yahi focus hai. | focus: 1
-step: 3. Out | Output 20000000 hai. | focus: 2
-:::
 
 20000 rows, har ek 500 bytes, aur 2 copies, primary plus ek replica. 20000 guna 500 guna 2 barabar 20000000 bytes hai. Is trace ko pehle program ke output 20000 se mat jodo jab tak units same na hon. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Edge: Agar replica bhool kar 1 copy lo, storage 10000000 bytes hai, 20000000 ka aadha. Edge ko chhupaoge to interviewer wahi poochhega, isliye use trace ke saath likh kar rakho. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 3.2 Doosra program
-
-:::steps
-title: Doosra program
-subtitle: Jaise LinkedIn aur Doosra program
-nodes: Code | Check | 20000000
-captions: file | paper | stdout
-pill: ok | focus
-step: 1. Code | StorageBytes.java alag sawal hai, pehle file ka substitute nahi. | focus: 0
-step: 2. Check | Pehle paper, phir run, isliye yahi focus hai. | focus: 1
-step: 3. 20000000 | Match 20000000, isliye yahi focus hai. | focus: 2
-:::
 
 20000 rows, har ek 500 bytes, aur 2 copies, primary plus ek replica. 20000 guna 500 guna 2 barabar 20000000 bytes hai. bytes = rows guna bytesEach guna copies. Yahi rule code mein hai. Agar aapka paper alag number de, rule dobara padho, code ko answer key mat banao. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
@@ -222,55 +108,15 @@ public class StorageBytes {
 
 ## 4. Interview mein kaise bolo
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Interview mein kaise bolo
-subtitle: Jaise LinkedIn assumption zor se bolte hue dikhaye
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Estimate woh assumption hai jise aap dobara nikal sako, yaad kiya hua traffic chart nahi. | focus: 0
-step: 2. Number | Numbers 20000 aur 20000000 hain. | focus: 1
-step: 3. Stop | Agla sawal unka hai, naya topic mat kholo. | focus: 2
-:::
-
 Bolo: Main pehle lesson assumption likhta hoon. Ek hazaar users guna bees actions bees hazaar requests hain. Storage do copies rakhta hai, isliye bytes do crore hain. Phir 20000 aur 20000000 ko unke units ke saath bolo. Phir ruko. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 4.1 Order
-
-:::steps
-title: Order
-subtitle: Jaise LinkedIn aur Order
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Estimate woh assumption hai jise aap dobara nikal sako, yaad kiya hua traffic chart nahi. | focus: 0
-step: 2. Number | Numbers 20000 aur 20000000 hain. | focus: 1
-step: 3. Stop | Agla sawal unka hai, naya topic mat kholo. | focus: 2
-:::
 
 Main pehle lesson assumption likhta hoon. Ek hazaar users guna bees actions bees hazaar requests hain. Storage do copies rakhta hai, isliye bytes do crore hain. Is line mein definition aur number dono hain. Back-of-the-envelope estimation assumption likh kar multiply karta hai. Throughput, ek second mein kitni requests finish hoti hain, user count nahi hai. Yahan lesson assumption 1000 users aur har ek ke 20 actions hai, isliye daily requests 20000 hain. Storage rows guna bytes guna copies hai. Replica, data ki copy, isliye copy count 2 hai: primary plus ek replica. Peak alag assumption hai. Yeh lesson average ke andar peak nahi chhupata. Inmein se koi figure kisi company ka private QPS nahi hai.
 
 Rukna hissa hai. Cache, shard, queue, aur microservice ek saans mein mat kholo agar sawal ek back-of-the-envelope estimate ka hai. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 4.2 Assumption
-
-:::steps
-title: Assumption
-subtitle: Jaise LinkedIn aur Assumption
-nodes: Lesson | LinkedIn | Method
-captions: source | example | recompute
-pill: ok | focus
-step: 1. Lesson | Yeh lesson assumption hai, private QPS nahi. | focus: 0
-step: 2. LinkedIn | LinkedIn sirf misaal hai. | focus: 1
-step: 3. Method | Input badlo to method se naya number nikalo, isliye yahi focus hai. | focus: 2
-:::
 
 bina assumption ke bahut bada QPS bol dena. Us galat line ko assumption se replace karo. 2000 users aur 20 actions pe 40000 requests honge, 20000 nahi. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 

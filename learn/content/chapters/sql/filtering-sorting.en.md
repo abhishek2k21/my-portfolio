@@ -16,38 +16,7 @@ The scripts run on SQLite. Ratings and prices are lesson numbers. [SQL CRUD](../
 
 ## 1. WHERE and comparisons
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: sirf Delhi ke veg kitchens dikha hai.
-en: IRCTC shows only the veg kitchens in Delhi. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Keep the true rows
-subtitle: Like IRCTC asking for both Delhi and veg to be true
-nodes: 4 rows | AND | id 1
-captions: start | both true | kept
-pill: ok | one row
-step: 3. City | Delhi is true on id 1 and id 2 | focus: 2
-step: 3. Veg | Only id 1 is also veg 1 | focus: 2
-step: 3. Result | Spice drops out | focus: 2
-step: 1. 4 rows | In "Keep the true rows", 4 rows is the first stop, before AND. The note "start" is what you check on this stop: 4 rows means start at this moment. | focus: 0
-step: 2. AND | In "Keep the true rows", AND sits between 4 rows and id 1. The note "both true" is what you check on this stop: AND means both true at this moment. | focus: 1
-:::
-
 ### 1.1 Operators
-
-:::steps
-title: Operators
-subtitle: Like a worked trace of Operators
-nodes: = | <> | != | <
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. = | Order on text is alphabetical, so do not store numbers as text or '9' can look larger than '10'. | focus: 0
-step: 2. <> | False and unknown both fall away. | focus: 1
-step: 3. != | The sample table holds Anand in Delhi with rating 5 and veg 1, Spice in Delhi with rating 3 and veg 0, Coast in Pune with rating NULL and veg 1, and Anand in Pune with rating 4 and veg 1. | focus: 2
-step: 4. < | Spice is in Delhi but veg is 0. | focus: 3
-:::
 
 `=` means equal. `<>` and `!=` both mean not equal. `<`, `>`, `<=`, and `>=` are order. Order on text is alphabetical, so do not store numbers as text or `'9'` can look larger than `'10'`. `WHERE` keeps only true rows. False and unknown both fall away.
 
@@ -147,37 +116,7 @@ id
 
 ## 2. AND, OR, NOT, and three-valued logic
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek kitchen ko tab chune jab veg true ho aur band ka flag false ho.
-en: Uber keeps a kitchen only when veg is true and the closed flag is false. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Unknown is not false
-subtitle: Like Uber refusing to treat an unknown rating as true
-nodes: true | unknown | false
-captions: keep | drop | drop
-pill: warn | 3 values
-step: 1. AND | Both must be true. Unknown drops the line | focus: 0
-step: 1. OR | One true is enough. Unknown depends on the other side | focus: 0
-step: 2. NOT | NOT unknown is still unknown | focus: 1
-step: 3. false | In "Unknown is not false", false is the last stop, after unknown. The note "drop" is what you check on this stop: false means drop at this moment. | focus: 2
-:::
-
 ### 2.1 Precedence
-
-:::steps
-title: Precedence
-subtitle: Like a worked trace of Precedence
-nodes: AND | OR | means | NOT
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. AND | AND binds before OR, the way multiplication binds before addition. | focus: 0
-step: 2. OR | Without brackets, the reading in your head is often the other one. | focus: 1
-step: 3. means | keeps rows where veg is not 1. | focus: 2
-step: 4. NOT | In this sample that is only id 2. | focus: 3
-:::
 
 `AND` binds before `OR`, the way multiplication binds before addition. `city = 'Delhi' OR city = 'Pune' AND veg = 1` means `city = 'Delhi' OR (city = 'Pune' AND veg = 1)`. Without brackets, the reading in your head is often the other one. Write brackets. `NOT` binds first. `NOT veg = 1` keeps rows where veg is not 1. In this sample that is only id 2.
 
@@ -220,37 +159,7 @@ In the second query `rating = NULL` is never true. The rows that remain came onl
 
 ## 3. IN, BETWEEN, LIKE, and IS NULL
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek size range aur ek naam ke prefix se sku chun hai.
-en: Google Maps picks a sku by a size range and a name prefix. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Four filters
-subtitle: Like Google Maps keeping a range, a list, a prefix, and unknown apart
-nodes: IN | BETWEEN | LIKE | IS NULL
-captions: list | range | pattern | unknown
-pill: ok | named tests
-step: 2. IN and BETWEEN | A list and a closed range. NULL is outside both | focus: 1
-step: 3. LIKE | A% is a prefix. %a% matches in the middle | focus: 2
-step: 4. IS NULL | Only unknown, not an equality test | focus: 3
-step: 1. IN | In "Four filters", IN is the first stop, before BETWEEN. The note "list" is what you check on this stop: IN means list at this moment. | focus: 0
-:::
-
 ### 3.1 Lists and ranges
-
-:::steps
-title: Lists and ranges
-subtitle: Like a worked trace of Lists and ranges
-nodes: city IN ('Delhi','Pune') | IN | NOT IN | rating BETWEEN 4 AND 5
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. city IN ('Delhi','Pune') | means either of those two. | focus: 0
-step: 2. IN | An empty list is an error on some engines and a surprise on others. | focus: 1
-step: 3. NOT IN | can empty a whole query because of NULL. | focus: 2
-step: 4. rating BETWEEN 4 AND 5 | That trap is in the subquery chapter. | focus: 3
-:::
 
 `city IN ('Delhi','Pune')` means either of those two. An empty `IN` list is an error on some engines and a surprise on others. `NOT IN` can empty a whole query because of NULL. That trap is in the subquery chapter. The list here has no NULL. `rating BETWEEN 4 AND 5` means `rating >= 4 AND rating <= 5`. The range is closed: 4 and 5 are both inside. A NULL rating does not fall inside BETWEEN. Coast is out for that reason. Spice's 3 is out too.
 
@@ -309,36 +218,7 @@ id
 
 ## 4. DISTINCT, ORDER BY, LIMIT, OFFSET
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: cities ki unique list banaye aur sabse unche fare wale do trip dikhaye.
-en: Zomato builds a unique city list and show the two highest fares. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Sort, then cut
-subtitle: Like Zomato sorting first and then cutting to two rows
-nodes: DISTINCT | ORDER | LIMIT
-captions: unique | sequence | cut
-pill: ok | top 2
-step: 1. DISTINCT | Anand once | focus: 0
-step: 2. NULLS LAST | The unknown city goes to the end | focus: 1
-step: 3. LIMIT 2 | Only the first two sorted rows | focus: 2
-:::
-
 ### 4.1 Unique names and NULL order
-
-:::steps
-title: Unique names and NULL order
-subtitle: Like a worked trace of Unique names and NULL order
-nodes: DISTINCT name | ORDER BY name | DISTINCT | SELECT DISTINCT city, name
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. DISTINCT name | collapses two Anand rows into one. | focus: 0
-step: 2. ORDER BY name | Without an order, distinct does not promise an order. | focus: 1
-step: 3. DISTINCT | returns Anand, Coast, Spice. | focus: 2
-step: 4. SELECT DISTINCT city, name | applies to the whole selected row. | focus: 3
-:::
 
 `DISTINCT name` collapses two Anand rows into one. Without an order, distinct does not promise an order. `ORDER BY name` returns Anand, Coast, Spice. `DISTINCT` applies to the whole selected row. `SELECT DISTINCT city, name` keeps two Anand rows apart when the city differs. If you only want a unique name, select only the name, or use `GROUP BY` when you also want a count.
 
@@ -430,56 +310,13 @@ id
 
 ## 5. Logical order of a query
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: hle filter kare, phir heading banaye, phir sort kare.
-en: Swiggy filters first, build the heading second, and sort third. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Written order is not run order
-subtitle: Like Swiggy running WHERE before SELECT
-nodes: FROM | WHERE | SELECT | ORDER | LIMIT
-captions: rows | keep | headings | sort | cut
-pill: ok | logical
-step: 2. FROM and WHERE | Rows are chosen. The alias does not exist yet | focus: 1
-step: 3. SELECT | Headings and expressions | focus: 2
-step: 5. ORDER BY then LIMIT | The cut is last | focus: 4
-step: 1. FROM | In "Written order is not run order", FROM is the first stop, before WHERE. The note "rows" is what you check on this stop: FROM means rows at this moment. | focus: 0
-step: 4. ORDER | In "Written order is not run order", ORDER sits between SELECT and LIMIT. The note "sort" is what you check on this stop: ORDER means sort at this moment. | focus: 3
-:::
-
 ### 5.1 The sequence
-
-:::steps
-title: The sequence
-subtitle: Like a worked trace of The sequence
-nodes: FROM | WHERE | GROUP BY | HAVING
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. FROM | The logical order is FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. | focus: 0
-step: 2. WHERE | This chapter has no group, but the order is the same. | focus: 1
-step: 3. GROUP BY | You write the query starting at SELECT. | focus: 2
-step: 4. HAVING | That is why a SELECT alias is often invisible in WHERE. | focus: 3
-:::
 
 The logical order is `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`. This chapter has no group, but the order is the same. You write the query starting at `SELECT`. The engine starts at `FROM`. That is why a `SELECT` alias is often invisible in `WHERE`. `ORDER BY` can see the alias, because it comes after `SELECT`. SQLite accepts an alias in `ORDER BY`. `WHERE rupees > 3` can fail when `rupees` is only an `AS` name. Write the real column name in `WHERE`.
 
 `DISTINCT` happens before `ORDER BY`. You build the unique rows, then you sort them. `LIMIT` cuts last. Sort first, then cut. If you think of it backwards you get "any two", not "the highest two".
 
 ### 5.2 What the optimizer may change
-
-:::steps
-title: What the optimizer may change
-subtitle: Like a worked trace of What the optimizer may change
-nodes: WHERE | LIMIT | EXPLAIN | = NULL
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. WHERE | Logical order is what the result means. | focus: 0
-step: 2. LIMIT | The engine may use an index and do less work inside, as long as the result stays the same. | focus: 1
-step: 3. EXPLAIN | You understand WHERE as happening before LIMIT. | focus: 2
-step: 4. = NULL | The planner may search instead of scan. | focus: 3
-:::
 
 Logical order is what the result means. The engine may use an index and do less work inside, as long as the result stays the same. You understand `WHERE` as happening before `LIMIT`. The planner may search instead of scan. The meaning does not change. The plan does. `EXPLAIN` shows that plan. It is the tool of the indexes chapter and the query optimization chapter.
 

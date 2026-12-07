@@ -15,38 +15,7 @@ Ek fresher SDET ko yeh sawal roz milta hai: testing kab shuru hoti hai? Sahi jaw
 
 ## 1. Do cycles
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Do cycles
-subtitle: Jaise Swiggy ek order ka plan dikhaye dikhaye
-nodes: Ask | Design | Build | Ship
-captions: need | shape | code | live
-pill: ok | focus
-step: 1. Ask | Requirement mein user ka kaam likha hota hai. | focus: 0
-step: 2. Design | Design batati hai data kahan rukega. | focus: 1
-step: 3. Build | Build us design ko code mein laata hai. | focus: 2
-step: 4. Ship | Release tab hota hai jab exit criteria milte hain. | focus: 3
-:::
-
 ### 1.1 SDLC kya cover karta hai
-
-:::steps
-title: SDLC kya cover karta hai
-subtitle: Jaise Swiggy aur SDLC kya cover karta hai
-nodes: Ask | Design | Build | Ship
-captions: need | shape | code | live
-pill: ok | focus
-step: 1. Ask | Requirement mein user ka kaam likha hota hai. | focus: 0
-step: 2. Design | Design batati hai data kahan rukega. | focus: 1
-step: 3. Build | Build us design ko code mein laata hai. | focus: 2
-step: 4. Ship | Release tab hota hai jab exit criteria milte hain. | focus: 3
-:::
 
 SDLC ka kaam product ko ek sochi hui need se lekar users tak pahunchana hota hai. Pehle koi likhta hai ki cart mein item add hona chahiye, price dikhna chahiye, aur payment ke baad order id milni chahiye. Phir design batati hai screen, API, aur database ka role. Build us design ko code, review, aur merge mein todta hai. Release ke baad maintain ka phase bugs aur chhote changes ko sambhalta hai. Aapko har phase ka owner yaad rakhna chahiye, kyunki bug report mein aap phase ka naam likhoge. Yeh Swiggy ka internal chart nahi hai. Yeh lesson ka map hai jisse aap interview mein cycle ko order se bola sakte ho.
 
@@ -54,56 +23,13 @@ Fresher aksar SDLC ko sirf coding samajh leta hai. Coding build ka hissa hai, po
 
 ### 1.2 STLC kya cover karta hai
 
-:::steps
-title: STLC kya cover karta hai
-subtitle: Jaise Swiggy aur STLC kya cover karta hai
-nodes: Analyze | Plan | Design | Close
-captions: rules | scope | cases | report
-pill: ok | focus
-step: 1. Analyze | Analysis testable points nikalta hai. | focus: 0
-step: 2. Plan | Plan scope, risk, entry, aur exit likhta hai. | focus: 1
-step: 3. Design | Design cases aur data ko ek saath rakhta hai. | focus: 2
-step: 4. Close | Closure batata hai kya pass hua aur kya bacha. | focus: 3
-:::
-
 STLC ko pehli baar padhte waqt is line ko yaad rakho: yeh development ka duplicate nahi hai. Yeh checks ka life cycle hai. Analysis mein aap requirement ko testable statements mein todte ho. Planning mein aap likhte ho kya is round mein hai aur kya nahi hai. Design mein steps, data, aur expected result aate hain. Environment setup mein aap wahi build, browser, aur accounts taiyar karte ho jinpe run hoga. Execution mein aap cases chalate ho aur result likhte ho. Closure mein aap report dete ho: pass, fail, blocked, aur open risks. Bina closure ke agla release purani baat bhool jaata hai.
 
 Interview mein agar koi pooche STLC ke phases, to aap unhe ek story se jodo. Socho ek coupon code sirf naye user pe kaam kare. Analysis poochta hai: naya user ka definition kya hai? Planning kehti hai is sprint mein sirf happy path aur ek negative case. Design woh do cases likhta hai. Setup ek fresh account banata hai. Execution dikhata hai code lagaa ya error aaya. Closure likhta hai ki purane user ka case agle sprint mein hai. Yeh story Swiggy ke andar ka data nahi hai. Yeh aapke muh ka rehearsal hai, taaki aap phases ko list ki tarah ratta na maaro.
 
 ## 2. Entry aur exit
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Entry aur exit
-subtitle: Jaise Swiggy round kab shuru ho dekhe dikhaye
-nodes: Build | Data | Access | Start
-captions: ready | rows | login | go
-pill: ok | focus
-step: 1. Build | Sahi build number entry pe likha hota hai. | focus: 0
-step: 2. Data | Test data taiyar hona chahiye. | focus: 1
-step: 3. Access | Accounts aur roles pehle se milne chahiye. | focus: 2
-step: 4. Start | Tab team execution shuru karti hai. | focus: 3
-:::
-
 ### 2.1 Entry ka matlab
-
-:::steps
-title: Entry ka matlab
-subtitle: Jaise Swiggy aur Entry ka matlab
-nodes: Build | Data | Access | Start
-captions: ready | rows | login | go
-pill: ok | focus
-step: 1. Build | Sahi build number entry pe likha hota hai. | focus: 0
-step: 2. Data | Test data taiyar hona chahiye. | focus: 1
-step: 3. Access | Accounts aur roles pehle se milne chahiye. | focus: 2
-step: 4. Start | Tab team execution shuru karti hai. | focus: 3
-:::
 
 Entry criteria woh conditions hain jinpe aap test round shuru karne ki permission dete ho. Typical lesson list mein yeh hota hai: build deploy ho chuki hai, smoke se pehle wala health check pass hai, test accounts ka password pata hai, aur requirement version number likha hai. Agar inme se ek bhi missing hai, to aap execution ko blocked likhte ho, fail nahi. Fail ka matlab product ne rule toda. Blocked ka matlab aap check kar hi nahi paye. Yeh farq bug lifecycle mein kaam aayega. Fresher aksar blocked ko fail bol deta hai aur developer ko galat signal chala jaata hai.
 
@@ -111,56 +37,13 @@ Entry ko ek checklist banao jise aap do minute mein padh sako. Lambi essay entry
 
 ### 2.2 Exit ka matlab
 
-:::steps
-title: Exit ka matlab
-subtitle: Jaise Swiggy aur Exit ka matlab
-nodes: Pass | Fail | Risk | Stop
-captions: green | open | named | decision
-pill: ok | focus
-step: 1. Pass | Pass count exit ki ek line hoti hai. | focus: 0
-step: 2. Fail | Open fails ko chhupaya nahi jaata. | focus: 1
-step: 3. Risk | Jo cover nahi hua woh risk ke naam se likha hota hai. | focus: 2
-step: 4. Stop | Tab hi round band hota hai. | focus: 3
-:::
-
 Exit criteria batate hain ki is testing round ko band karna allowed hai. Lesson example: saare planned cases run ho chuke hain, koi severity-high bug open nahi hai, aur jo cases blocked the unka reason likha hai. Exit yeh promise nahi karta ki product mein zero bugs hain. Exit yeh kehta hai ki is scope ke andar aapne woh checks kar liye jinpe team ne haan ki thi. Agar ek high bug open hai, to exit fail hai aur release decision alag se logon ko karni hai. Aap apne report mein opinion ko fact se alag rakhte ho. Fact yeh hai ki kaun sa case red hai.
 
 Aapka pehla exit draft chhota hoga aur yeh theek hai. Teen lines kaafi hain: scope complete, open defects ki list, aur known gaps. Known gap woh jagah hai jahan aapne jaan boojh kar test nahi kiya, jaise ek rare city ya ek slow network. Use gap ko chhupana baad mein mushkil banata hai, kyunki log sochte hain aapne cover kar liya. Interviewer poochhe to bolo: exit ek decision record hai, victory speech nahi. Main likhta hoon kya chal gaya, kya nahi chala, aur kya maine is round mein haath hi nahi lagaya. Us teesri line se trust badhta hai.
 
 ## 3. Design se report
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Design se report
-subtitle: Jaise Swiggy cases ka report dikhaye dikhaye
-nodes: Title | Data | Steps | Expect
-captions: name | input | how | pass
-pill: ok | focus
-step: 1. Title | Title behaviour bolta hai, method ka naam nahi. | focus: 0
-step: 2. Data | Data alag column mein hota hai. | focus: 1
-step: 3. Steps | Steps utne hi hote hain jitne ek banda follow kar sake. | focus: 2
-step: 4. Expect | Expected result pass ko define karta hai. | focus: 3
-:::
-
 ### 3.1 Cases aur data
-
-:::steps
-title: Cases aur data
-subtitle: Jaise Swiggy aur Cases aur data
-nodes: Title | Data | Steps | Expect
-captions: name | input | how | pass
-pill: ok | focus
-step: 1. Title | Title behaviour bolta hai, method ka naam nahi. | focus: 0
-step: 2. Data | Data alag column mein hota hai. | focus: 1
-step: 3. Steps | Steps utne hi hote hain jitne ek banda follow kar sake. | focus: 2
-step: 4. Expect | Expected result pass ko define karta hai. | focus: 3
-:::
 
 Test design woh phase hai jahan aap soch ko likhit case mein badalte ho. Ek case mein chaar cheezein hoti hain: title, preconditions, steps, aur expected result. Data ko steps ke andar chhupa mat dena. Agar amount 100 hai to use data ki tarah likho, taaki kal koi 101 try kar sake bina step ko dobara likhe. Title mein 'verify login' se behtar hai 'new user sees home after valid demo password'. Doosra title fail hone pe bhi meaning rakhta hai. Design ke time aap environment ko assume karte ho, lekin assumption ko precondition mein likh dete ho, jaise 'demo user exists'.
 
@@ -168,74 +51,19 @@ Data design alag skill hai. Boundary allowed range ka edge hota hai, aur equival
 
 ### 3.2 Run aur closure
 
-:::steps
-title: Run aur closure
-subtitle: Jaise Swiggy aur Run aur closure
-nodes: Run | Log | Bug | Report
-captions: do | write | link | share
-pill: ok | focus
-step: 1. Run | Case ko usi build pe chalao jo entry mein hai. | focus: 0
-step: 2. Log | Actual result ko expected ke bagal mein likho. | focus: 1
-step: 3. Bug | Fail pe bug id jod do. | focus: 2
-step: 4. Report | Closure mein counts aur risks ek saath aate hain. | focus: 3
-:::
-
 Execution ke time aap case ko waisa chalate ho jaisa likha hai, beech mein naya step add karke usi case ko pass nahi karte. Agar naya step zaroori hai, to case ko update karo aur dubara chalao. Actual result ko 'worked' mat likho. Likho kya dikha: home screen, error text, ya blank page. Pass tab hai jab actual expected se match kare. Fail tab hai jab match na kare aur product rule ke against ho. Blocked tab hai jab aap tak pahunch hi na sako. Yeh teen words aapke roz ke notes hain. Inhe mix karoge to metrics jhoothe ho jayenge, chahe tool koi bhi ho.
 
 Closure report ek page ka hota hai. Upar build id, scope ki ek line, aur counts: pass, fail, blocked. Neeche open bugs ki id aur known gaps. Aap opinion ko end mein ek line mein rakh sakte ho, jaise 'checkout happy path is stable on this lesson build'. Us line ko fact mat banao agar aapne sirf paanch cases chalaye. Reader ko pata hona chahiye ki stability kis scope ke andar hai. Fresher report mein screenshot ka naam bhi likh sakta hai, lekin screenshot expected result ki jagah nahi leta. Pehle text, phir picture. Is habit se aapka STLC close hota hai aur agla chapter levels pe jaata hai.
 
 ## 4. Pehla hafta
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Pehla hafta
-subtitle: Jaise Swiggy day one sawal dikhaye dikhaye
-nodes: Scope | Build | Data | Owner
-captions: in | id | rows | who
-pill: ok | focus
-step: 1. Scope | Pooche is sprint mein kya test mein hai. | focus: 0
-step: 2. Build | Build id aur environment ka naam lo. | focus: 1
-step: 3. Data | Demo accounts kahan likhe hain yeh jaano. | focus: 2
-step: 4. Owner | Bug ka pehla reader kaun hai yeh confirm karo. | focus: 3
-:::
-
 ### 4.1 Roz ke sawal
-
-:::steps
-title: Roz ke sawal
-subtitle: Jaise Swiggy aur Roz ke sawal
-nodes: Scope | Build | Data | Owner
-captions: in | id | rows | who
-pill: ok | focus
-step: 1. Scope | Pooche is sprint mein kya test mein hai. | focus: 0
-step: 2. Build | Build id aur environment ka naam lo. | focus: 1
-step: 3. Data | Demo accounts kahan likhe hain yeh jaano. | focus: 2
-step: 4. Owner | Bug ka pehla reader kaun hai yeh confirm karo. | focus: 3
-:::
 
 Pehle hafte mein aap hero suite nahi likhte. Aap sawal likhte ho. Scope kya hai? Kaun si requirement version test ho rahi hai? Build kahan deploy hoti hai? Demo user ka password kis shared note mein hai, aur kya woh note secret manager ki jagah galat jagah to nahi? Aap password ko apne chapter ya chat mein paste nahi karte. Aap sirf yeh kehte ho ki access missing hai. Owner ka naam lo: kaun requirement clear karega, kaun bug fix karega, kaun release haan bolega. Yeh char naam aapke STLC ko zinda rakhte hain. Bina naam ke aapka plan ek akela document reh jaata hai.
 
 Standup mein aapki line chhoti honi chahiye. 'Aaj main checkout ke do cases likhunga aur ek vague requirement pe sawal puchhunga.' Yeh line STLC ke design aur analysis ko ek din mein dikhati hai. Aap yeh nahi kehte ki main poora product test kar raha hoon. Poora product ek din ka scope nahi hota. Agar koi aapse automation tool pooche, to bolo pehle cases, phir tool. Is track mein Selenium aur Playwright baad mein aayenge, aur woh is machine pe jars ki tarah nahi chalenge. Aaj aapko cycle bolni aani chahiye. Kal aap usi cycle ke andar levels choose karoge.
 
 ### 4.2 Jo skip nahi hota
-
-:::steps
-title: Jo skip nahi hota
-subtitle: Jaise Swiggy aur Jo skip nahi hota
-nodes: Risk | Expect | Build | Gap
-captions: name | pass | id | honest
-pill: ok | focus
-step: 1. Risk | Risk ka ek concrete naam hota hai. | focus: 0
-step: 2. Expect | Expected result har case mein hota hai. | focus: 1
-step: 3. Build | Har run ek build id ke saath hota hai. | focus: 2
-step: 4. Gap | Jo nahi dekha woh gap ke roop mein likha hota hai. | focus: 3
-:::
 
 Chaar cheezein aap skip nahi karte, chahe time kam ho. Pehli, risk ka naam: 'payment timeout pe order id missing' jaisi line, sirf 'payment risky' nahi. Doosri, expected result, kyunki bina uske pass ka matlab nahi banta. Teesri, build id, kyunki kal wahi case doosri build pe alag behave kar sakta hai. Chauthi, known gap, taaki coverage ka claim sach rahe. In char ko aap notebook mein ek table bana sakte ho. Tool baad mein aayega. Agar aap in char ko roz likhte ho, to aapka STLC paper pe bhi sahi hai aur baad ki automation usi table se janam legi.
 

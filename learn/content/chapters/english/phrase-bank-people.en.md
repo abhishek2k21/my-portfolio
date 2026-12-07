@@ -15,38 +15,7 @@ Keep this practice order. Say the line. Then look at how it is built. Then say t
 
 ## 1. Say the line first
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Say the line first
-subtitle: Like LinkedIn showing the line a person says first
-nodes: Who | Pick | Swap | Say
-captions: listener | one | name | today
-pill: ok | focus
-step: 1. Who | First, who is listening. | focus: 0
-step: 2. Pick | Pick one line. | focus: 1
-step: 3. Swap | Swap the name. | focus: 2
-step: 4. Say | Say it to someone today. | focus: 3
-:::
-
 ### 1.1 The line in your mouth
-
-:::steps
-title: The line in your mouth
-subtitle: Like LinkedIn and The line in your mouth
-nodes: Who | Pick | Swap | Say
-captions: listener | one | name | today
-pill: ok | focus
-step: 1. Who | First, who is listening. | focus: 0
-step: 2. Pick | Pick one line. | focus: 1
-step: 3. Swap | Swap the name. | focus: 2
-step: 4. Say | Say it to someone today. | focus: 3
-:::
 
 Say this first: "How is your week going?" Ask about the week. Pick one line from the bank. Do not read the whole list aloud.
 
@@ -54,56 +23,13 @@ This bank is for people: hello, names, work, energy, a boundary, and goodbye. Lo
 
 ### 1.2 Walk the flow
 
-:::steps
-title: Walk the flow
-subtitle: Like LinkedIn and Walk the flow
-nodes: Who | Pick | Swap | Say
-captions: listener | one | name | today
-pill: ok | focus
-step: 1. Who | First, who is listening. | focus: 0
-step: 2. Pick | Pick one line. | focus: 1
-step: 3. Swap | Swap the name. | focus: 2
-step: 4. Say | Say it to someone today. | focus: 3
-:::
-
 Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
 
 Who: First, who is listening. Pick: Pick one line. Swap: Swap the name. Say: Say it to someone today. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "How is your week going?" again.
 
 ## 2. How the line is built
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: How the line is built
-subtitle: Like LinkedIn showing the pieces of the line
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
-
 ### 2.1 The pieces
-
-:::steps
-title: The pieces
-subtitle: Like LinkedIn and The pieces
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
 
 You can change the name.
 
@@ -111,56 +37,13 @@ Do not leave Hi Priya in your mouth if Priya is not there. You can change the ti
 
 ### 2.2 The second piece
 
-:::steps
-title: The second piece
-subtitle: Like LinkedIn and The second piece
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | In one sitting, shadow ten lines. Tomorrow say one of them to a real person. Not eighty lines in one day. | focus: 0
-step: 2. Example | Example line: How is your week going? | focus: 1
-step: 3. Slow | Say it slowly first, with each word separate. | focus: 2
-step: 4. Normal | Then say the same line at a normal pace. | focus: 3
-:::
-
 In one sitting, shadow ten lines.
 
 In one sitting, shadow ten lines. Tomorrow say one of them to a real person. Not eighty lines in one day. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "How is your week going?"
 
 ## 3. Three situations, one fact
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Three situations, one fact
-subtitle: Like LinkedIn showing the same fact in three situations
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: How is your week going? | focus: 0
-step: 2. Line 2 | Say this line: I am a software tester. | focus: 1
-step: 3. Line 3 | Say this line: I am free after four. | focus: 2
-step: 4. Line 4 | Say this line: I have to get back. | focus: 3
-:::
-
 ### 3.1 A short turn
-
-:::steps
-title: A short turn
-subtitle: Like LinkedIn and A short turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: How is your week going? | focus: 0
-step: 2. Line 2 | Say this line: I am a software tester. | focus: 1
-step: 3. Line 3 | Say this line: I am free after four. | focus: 2
-step: 4. Line 4 | Say this line: I have to get back. | focus: 3
-:::
 
 A four-line turn is enough. Do not look at notes.
 
@@ -168,74 +51,19 @@ Here is the turn: How is your week going? I am a software tester. I am free afte
 
 ### 3.2 Who is listening
 
-:::steps
-title: Who is listening
-subtitle: Like LinkedIn and Who is listening
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Use this with a teammate or a manager. Say: Do you have a minute? | focus: 0
-step: 2. Street | Use this outside, with a driver, a shop, or a stranger. Say: Nice to meet you. | focus: 1
-step: 3. Home | Use this at home, with family or the people you live with. Say: I am usually home by eight. | focus: 2
-step: 4. Ask | Then ask a return question: Who is listening, and which one line fits? | focus: 3
-:::
-
 The fact can stay, while the line changes with the listener.
 
 Office: "Do you have a minute?" Street: "Nice to meet you." Home: "I am usually home by eight." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
 
 ## 4. The mistake and the repair
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: The mistake and the repair
-subtitle: Like LinkedIn showing a wrong line repaired out loud
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I will read all the lines in order every morning | focus: 0
-step: 2. Why | Reading in order does not give your mouth the line you need right now. | focus: 1
-step: 3. Right | Say this instead: I will pick one line for the person in front of me | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
-
 ### 4.1 The wrong line
-
-:::steps
-title: The wrong line
-subtitle: Like LinkedIn and The wrong line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I will read all the lines in order every morning | focus: 0
-step: 2. Why | Reading in order does not give your mouth the line you need right now. | focus: 1
-step: 3. Right | Say this instead: I will pick one line for the person in front of me | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
 
 Do not keep "I will read all the lines in order every morning". Keep "I will pick one line for the person in front of me".
 
 Reading in order does not give your mouth the line you need right now.  The line comes from translating word for word, and the repair is to keep the right line in your mouth.
 
 ### 4.2 Repair it out loud
-
-:::steps
-title: Repair it out loud
-subtitle: Like LinkedIn and Repair it out loud
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Say the wrong line once, quietly, so your ear can hear it. | focus: 0
-step: 2. Twice | Say the right line twice: I will pick one line for the person in front of me | focus: 1
-step: 3. Pattern | Then the main line: How is your week going? | focus: 2
-step: 4. Stop | After that, stop the recording. | focus: 3
-:::
 
 Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
 

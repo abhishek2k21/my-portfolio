@@ -14,40 +14,11 @@ The chapter walks four stops: What Boot adds, Embedded server, The main class, a
 
 ## 1. What Boot adds
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: What Boot adds
-subtitle: Like Flipkart showing order 12 booting with a starter
-nodes: Need | Starter | Jars
-captions: web app | one dependency | many jars
-pill: ok | focus
-step: 1. Need | A starter is one dependency that brings many jars together, so you do not pick every jar version by hand. | focus: 0
-step: 2. Starter | After the web starter, the app for order 12 can return amount 100 from GET /orders/12. | focus: 1
-step: 3. Jars | An extra starter you do not use can still trigger auto-configuration, so remove unused starters. | focus: 2
-:::
-
 Learn the rule by executing it once. Boot adds this to plain Spring: it looks at the classpath and applies defaults, which is called auto-configuration. The execution is small on purpose: order 12, amount 100. The app for order 12 takes web jars from the starter and prepares a route for amount 100 on port 8080. After that execution, What Boot adds is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. If the starter is missing, auto-configuration will not start a server, and the code can look fine while nothing listens. If you describe only the green case, a reviewer will ask what What Boot adds does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 Starter bundle
-
-:::steps
-title: Starter bundle
-subtitle: Like Flipkart and Starter bundle
-nodes: Need | Starter | Jars
-captions: web app | one dependency | many jars
-pill: ok | focus
-step: 1. Need | A starter is one dependency that brings many jars together, so you do not pick every jar version by hand. | focus: 0
-step: 2. Starter | After the web starter, the app for order 12 can return amount 100 from GET /orders/12. | focus: 1
-step: 3. Jars | An extra starter you do not use can still trigger auto-configuration, so remove unused starters. | focus: 2
-:::
 
 Starter bundle means this in plain words. A starter is one dependency that brings many jars together, so you do not pick every jar version by hand. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. After the web starter, the app for order 12 can return amount 100 from GET /orders/12. If you cannot recompute that by hand, the definition is still foggy.
 
@@ -73,40 +44,11 @@ listen 8080 GET /orders/12 amount 100
 
 ### 1.2 Auto-configuration
 
-:::steps
-title: Auto-configuration
-subtitle: Like Flipkart and Auto-configuration
-nodes: Classpath | Condition | Default
-captions: jars present | class found | bean created
-pill: ok | focus
-step: 1. Classpath | Auto-configuration means Boot creates a default bean only when a certain class is present on the classpath. | focus: 0
-step: 2. Condition | The app for order 12 has the web jar, so a server bean is created and a route for amount 100 can bind. | focus: 1
-step: 3. Default | If you define the same bean yourself, the Boot default can step aside and your bean wins. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. The app for order 12 has the web jar, so a server bean is created and a route for amount 100 can bind. Call this part Auto-configuration. Auto-configuration means Boot creates a default bean only when a certain class is present on the classpath. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. If you define the same bean yourself, the Boot default can step aside and your bean wins. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Auto-configuration unfinished if you skip that line.
 
 ## 2. Embedded server
-
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Embedded server
-subtitle: Like Flipkart showing order 12 heard inside the same process
-nodes: Process | Port | Request
-captions: one jvm | 8080 | order 12
-pill: ok | focus
-step: 1. Process | An embedded server means the HTTP listener lives in the same JVM as your code, with no second install. | focus: 0
-step: 2. Port | Order 12 shows amount 100 when the request reaches port 8080 of that same process. | focus: 1
-step: 3. Request | Killing the process kills the server too. There is no separate server process left behind. | focus: 2
-:::
 
 Hold the helper story to one order. An embedded server is not installed on a separate machine. It listens inside your Java process. Do the arithmetic or the status check out loud. GET for order 12 arrives on port 8080 and the body carries amount 100. That concrete line is the whole point of studying Embedded server with amount 100.
 
@@ -114,33 +56,11 @@ Before you close the page, say the break without looking. If the port is already
 
 ### 2.1 Server inside the process
 
-:::steps
-title: Server inside the process
-subtitle: Like Flipkart and Server inside the process
-nodes: Process | Port | Request
-captions: one jvm | 8080 | order 12
-pill: ok | focus
-step: 1. Process | An embedded server means the HTTP listener lives in the same JVM as your code, with no second install. | focus: 0
-step: 2. Port | Order 12 shows amount 100 when the request reaches port 8080 of that same process. | focus: 1
-step: 3. Request | Killing the process kills the server too. There is no separate server process left behind. | focus: 2
-:::
-
 Read this as a bug you want to prevent. An embedded server means the HTTP listener lives in the same JVM as your code, with no second install. The safe walk uses order 12 and amount 100. Order 12 shows amount 100 when the request reaches port 8080 of that same process. That is Server inside the process with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. Killing the process kills the server too. There is no separate server process left behind. Keep amount 100 as the good input for Server inside the process, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 Path and a 404
-
-:::steps
-title: Path and a 404
-subtitle: Like Flipkart and Path and a 404
-nodes: Path | Match | Status
-captions: /orders/12 | exact | 200 or 404
-pill: ok | focus
-step: 1. Path | A route matches only when both the method and the path agree. A wrong path is 404, which is different from a wrong amount. | focus: 0
-step: 2. Match | GET /orders/12 with amount 100 returns 200, and /orders/99 returns 404. | focus: 1
-step: 3. Status | A trailing slash or a different case can fail the match, so the client path and the server path must be the same. | focus: 2
-:::
 
 Picture a whiteboard. On the left write order 12 and amount 100. GET /orders/12 with amount 100 returns 200, and /orders/99 returns 404. On the right write the name Path and a 404. A route matches only when both the method and the path agree. A wrong path is 404, which is different from a wrong amount. The two sides belong together, or the answer is only a slogan.
 
@@ -169,40 +89,11 @@ public class BootRouteMatch {
 
 ## 3. The main class
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: The main class
-subtitle: Like Flipkart showing order 12 beans found by the scan
-nodes: Config | Auto | Scan
-captions: your beans | defaults | packages
-pill: ok | focus
-step: 1. Config | The main annotation marks a configuration, turns auto-config on, and scans packages below it. | focus: 0
-step: 2. Auto | The controller for order 12 is inside the scan, so the mapping that returns amount 100 is registered at startup. | focus: 1
-step: 3. Scan | If the main class sits in a very deep package, classes above it stay outside the scan. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. The controller for order 12 is found only when it sits in or under the main class package, and the method for amount 100 is mapped. Call this part The main class. SpringBootApplication turns on three things at once: configuration, auto-config, and component scan. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. A class outside the scan does not become a bean, so the route stays 404. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave The main class unfinished if you skip that line.
 
 ### 3.1 Three switches at once
-
-:::steps
-title: Three switches at once
-subtitle: Like Flipkart and Three switches at once
-nodes: Config | Auto | Scan
-captions: your beans | defaults | packages
-pill: ok | focus
-step: 1. Config | The main annotation marks a configuration, turns auto-config on, and scans packages below it. | focus: 0
-step: 2. Auto | The controller for order 12 is inside the scan, so the mapping that returns amount 100 is registered at startup. | focus: 1
-step: 3. Scan | If the main class sits in a very deep package, classes above it stay outside the scan. | focus: 2
-:::
 
 A reviewer asks what Three switches at once changes for a single request. The main annotation marks a configuration, turns auto-config on, and scans packages below it. You answer with the sample, not with a diagram full of arrows. The controller for order 12 is inside the scan, so the mapping that returns amount 100 is registered at startup. Order 12 and amount 100 stay on the page until the result is obvious.
 
@@ -210,40 +101,11 @@ Check the rule twice. First with amount 100 on order 12, which should pass the h
 
 ### 3.2 What runs at startup
 
-:::steps
-title: What runs at startup
-subtitle: Like Flipkart and What runs at startup
-nodes: Main | Refresh | Listen
-captions: entry | beans built | port open
-pill: ok | focus
-step: 1. Main | At startup main refreshes the context: beans are built, and then the server starts to listen. | focus: 0
-step: 2. Refresh | Until refresh finishes, order 12 does not serve amount 100, even if main has already called the run method. | focus: 1
-step: 3. Listen | If bean creation throws, the port does not open. You should not leave a half-started server. | focus: 2
-:::
-
 Learn the rule by executing it once. At startup main refreshes the context: beans are built, and then the server starts to listen. The execution is small on purpose: order 12, amount 100. Until refresh finishes, order 12 does not serve amount 100, even if main has already called the run method. After that execution, What runs at startup is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. If bean creation throws, the port does not open. You should not leave a half-started server. If you describe only the green case, a reviewer will ask what What runs at startup does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ## 4. A first route
-
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: A first route
-subtitle: Like Flipkart showing GET for order 12 returning a body
-nodes: GET | Id | Body
-captions: verb | 12 | 100
-pill: ok | focus
-step: 1. GET | GET is for a read. It shows the amount of an existing order in the body and does not create a new row. | focus: 0
-step: 2. Id | GET for order 12 returns amount 100 and does not write a new database row. | focus: 1
-step: 3. Body | A side effect on GET can charge money again on refresh or retry, so keep GET safe. | focus: 2
-:::
 
 Picture a whiteboard. On the left write order 12 and amount 100. GET /orders/12 returns amount 100 in the body when the id is found. On the right write the name A first route. A first route is a method bound to an HTTP verb and a path, and it returns a body. The two sides belong together, or the answer is only a slogan.
 
@@ -251,33 +113,11 @@ A service that only rehearses the success path will ship the bug. A missing or b
 
 ### 4.1 GET returns a body
 
-:::steps
-title: GET returns a body
-subtitle: Like Flipkart and GET returns a body
-nodes: GET | Id | Body
-captions: verb | 12 | 100
-pill: ok | focus
-step: 1. GET | GET is for a read. It shows the amount of an existing order in the body and does not create a new row. | focus: 0
-step: 2. Id | GET for order 12 returns amount 100 and does not write a new database row. | focus: 1
-step: 3. Body | A side effect on GET can charge money again on refresh or retry, so keep GET safe. | focus: 2
-:::
-
 Separate the word from the effect. The word is GET returns a body. The effect on the sample is next. GET is for a read. It shows the amount of an existing order in the body and does not create a new row. GET for order 12 returns amount 100 and does not write a new database row. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
 
 Put the boundary next to the result. A side effect on GET can charge money again on refresh or retry, so keep GET safe. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that GET returns a body must handle.
 
 ### 4.2 Wrong path
-
-:::steps
-title: Wrong path
-subtitle: Like Flipkart and Wrong path
-nodes: Client | Path | 404
-captions: typed url | no match | not found
-pill: ok | focus
-step: 1. Client | 404 means no route matched. 400 means a route matched but the input was bad. | focus: 0
-step: 2. Path | Order 12 returns amount 100 on the correct path, and a wrong path such as /order/12 returns 404. | focus: 1
-step: 3. 404 | Hiding a missing order behind 200 and an empty body is wrong, because the caller thinks the call succeeded. | focus: 2
-:::
 
 Hold the helper story to one order. 404 means no route matched. 400 means a route matched but the input was bad. Do the arithmetic or the status check out loud. Order 12 returns amount 100 on the correct path, and a wrong path such as /order/12 returns 404. That concrete line is the whole point of studying Wrong path with amount 100.
 

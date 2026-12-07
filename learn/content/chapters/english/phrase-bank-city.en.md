@@ -15,38 +15,7 @@ Keep this practice order. Say the line. Then look at how it is built. Then say t
 
 ## 1. Say the line first
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Say the line first
-subtitle: Like Google Maps showing the line a person says first
-nodes: Place | Landmark | Pay | Stop
-captions: name | see | how | two
-pill: ok | focus
-step: 1. Place | The society or the station. | focus: 0
-step: 2. Landmark | What they can see: metro, board, gate. | focus: 1
-step: 3. Pay | App or cash. | focus: 2
-step: 4. Stop | Two lines, then quiet. | focus: 3
-:::
-
 ### 1.1 The line in your mouth
-
-:::steps
-title: The line in your mouth
-subtitle: Like Google Maps and The line in your mouth
-nodes: Place | Landmark | Pay | Stop
-captions: name | see | how | two
-pill: ok | focus
-step: 1. Place | The society or the station. | focus: 0
-step: 2. Landmark | What they can see: metro, board, gate. | focus: 1
-step: 3. Pay | App or cash. | focus: 2
-step: 4. Stop | Two lines, then quiet. | focus: 3
-:::
 
 Say this first: "Please drop me at the gate, not on the main road". The drop is the gate, not the main road. Change the place name for your own city.
 
@@ -54,56 +23,13 @@ Cab, bus, shop, food, address. Put in your own landmark. Change the blue board t
 
 ### 1.2 Walk the flow
 
-:::steps
-title: Walk the flow
-subtitle: Like Google Maps and Walk the flow
-nodes: Place | Landmark | Pay | Stop
-captions: name | see | how | two
-pill: ok | focus
-step: 1. Place | The society or the station. | focus: 0
-step: 2. Landmark | What they can see: metro, board, gate. | focus: 1
-step: 3. Pay | App or cash. | focus: 2
-step: 4. Stop | Two lines, then quiet. | focus: 3
-:::
-
 Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
 
 Place: The society or the station. Landmark: What they can see: metro, board, gate. Pay: App or cash. Stop: Two lines, then quiet. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "Please drop me at the gate, not on the main road" again.
 
 ## 2. How the line is built
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: How the line is built
-subtitle: Like Google Maps showing the pieces of the line
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
-
 ### 2.1 The pieces
-
-:::steps
-title: The pieces
-subtitle: Like Google Maps and The pieces
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
 
 Place, then landmark, then payment.
 
@@ -111,56 +37,13 @@ Replace Palm Residency with your society. Replace the metro with your stop. Use 
 
 ### 2.2 The second piece
 
-:::steps
-title: The second piece
-subtitle: Like Google Maps and The second piece
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Use the price lines in a shop where the rate is not printed as final. Do not bargain a fixed online price. | focus: 0
-step: 2. Example | Example line: Please drop me at the gate, not on the main road | focus: 1
-step: 3. Slow | Say it slowly first, with each word separate. | focus: 2
-step: 4. Normal | Then say the same line at a normal pace. | focus: 3
-:::
-
 Use the price lines in a shop where the rate is not printed as final.
 
 Use the price lines in a shop where the rate is not printed as final. Do not bargain a fixed online price. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "Please drop me at the gate, not on the main road".
 
 ## 3. Three situations, one fact
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Three situations, one fact
-subtitle: Like Google Maps showing the same fact in three situations
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: Please take a left. | focus: 0
-step: 2. Line 2 | Say this line: Drop me at the gate. | focus: 1
-step: 3. Line 3 | Say this line: How much is this? | focus: 2
-step: 4. Line 4 | Say this line: I need a receipt. | focus: 3
-:::
-
 ### 3.1 A short turn
-
-:::steps
-title: A short turn
-subtitle: Like Google Maps and A short turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: Please take a left. | focus: 0
-step: 2. Line 2 | Say this line: Drop me at the gate. | focus: 1
-step: 3. Line 3 | Say this line: How much is this? | focus: 2
-step: 4. Line 4 | Say this line: I need a receipt. | focus: 3
-:::
 
 A four-line turn is enough. Do not look at notes.
 
@@ -168,74 +51,19 @@ Here is the turn: Please take a left. Drop me at the gate. How much is this? I n
 
 ### 3.2 Who is listening
 
-:::steps
-title: Who is listening
-subtitle: Like Google Maps and Who is listening
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Use this with a teammate or a manager. Say: Visitor parking is on the left. | focus: 0
-step: 2. Street | Use this outside, with a driver, a shop, or a stranger. Say: How much to the station? | focus: 1
-step: 3. Home | Use this at home, with family or the people you live with. Say: Please call when you arrive. | focus: 2
-step: 4. Ask | Then ask a return question: What is the landmark if the phone dies? | focus: 3
-:::
-
 The fact can stay, while the line changes with the listener.
 
 Office: "Visitor parking is on the left." Street: "How much to the station?" Home: "Please call when you arrive." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
 
 ## 4. The mistake and the repair
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: The mistake and the repair
-subtitle: Like Google Maps showing a wrong line repaired out loud
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I will recite every direction line in the cab | focus: 0
-step: 2. Why | A driver needs two lines, not twenty. | focus: 1
-step: 3. Right | Say this instead: Please drop me at the gate. It is near the metro | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
-
 ### 4.1 The wrong line
-
-:::steps
-title: The wrong line
-subtitle: Like Google Maps and The wrong line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I will recite every direction line in the cab | focus: 0
-step: 2. Why | A driver needs two lines, not twenty. | focus: 1
-step: 3. Right | Say this instead: Please drop me at the gate. It is near the metro | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
 
 Do not keep "I will recite every direction line in the cab". Keep "Please drop me at the gate. It is near the metro".
 
 A driver needs two lines, not twenty.  The line comes from translating word for word, and the repair is to keep the right line in your mouth.
 
 ### 4.2 Repair it out loud
-
-:::steps
-title: Repair it out loud
-subtitle: Like Google Maps and Repair it out loud
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Say the wrong line once, quietly, so your ear can hear it. | focus: 0
-step: 2. Twice | Say the right line twice: Please drop me at the gate. It is near the metro | focus: 1
-step: 3. Pattern | Then the main line: Please drop me at the gate, not on the main road | focus: 2
-step: 4. Stop | After that, stop the recording. | focus: 3
-:::
 
 Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
 

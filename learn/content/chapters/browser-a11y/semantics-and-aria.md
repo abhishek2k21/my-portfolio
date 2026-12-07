@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Pay ek div hai jisme r
 
 ## 1. Pehle HTML
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. In this lesson, it handles a pay button kept native, and a payment error made assertive. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Pehle HTML
-subtitle: Jaise Paytm native button aria se pehle kyun hai dikhaye
-nodes: Native | Role | None
-captions: button | aria | reject
-pill: ok | focus
-step: 1. Native | Button native hai. | focus: 0
-step: 2. Role | Role wala div aria hai. | focus: 1
-step: 3. None | Khali div rejected hai. | focus: 2
-:::
-
 ### 1.1 Teen results
-
-:::steps
-title: Teen results
-subtitle: Jaise Paytm aur Teen results
-nodes: Native | Role | None
-captions: button | aria | reject
-pill: ok | focus
-step: 1. Native | Button native hai. | focus: 0
-step: 2. Role | Role wala div aria hai. | focus: 1
-step: 3. None | Khali div rejected hai. | focus: 2
-:::
 
 Native first woh idea hai jiska naam pehle lena chahiye. Woh HTML element use karo jiske paas role aur keys pehle se hon. ARIA tabhi jodo jab woh element ho hi na. Paytm native:button, aria:button, aur rejected print karta hai. aria:button ko Enter, Space, aur visible focus ring ab bhi tumhe likhni hai. Galat role bina role se bura hai, kyunki woh tree se jhooth bolta hai. Bolte waqt native button ko div pe role se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -76,53 +47,13 @@ rejected
 
 ### 1.2 Headings
 
-:::steps
-title: Headings
-subtitle: Jaise Paytm aur Headings
-nodes: One | Next | Size
-captions: h1 | h2 | css
-pill: ok | focus
-step: 1. One | Page ka ek h1 hota hai. | focus: 0
-step: 2. Next | Agla level h2 hai. | focus: 1
-step: 3. Size | Size CSS se aati hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam An outline hai. Headings outline banate hain: ek h1, phir h2, phir h3. Font size ke liye level skip mat karo. Paytm page title ke liye h1 aur Payment method ke liye h2 use kar sakti hai. Bold div heading nahi hai, chahe bada dikhe. Do h1 compete karte hain. Ek chuno. Bolte waqt heading ko bold div se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Amount h4 hai kyunki designer ko chhota chahiye tha, aur h2 hai hi nahi. Outline ne levels skip kar diye. Agla level use karo aur size CSS mein rakho. Paytm section ko h1 se h4 nahi koodna chahiye. Headings levels follow karte hain. Size CSS hai.
 
 ## 2. Live regions
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. In this lesson, it handles a pay button kept native, and a payment error made assertive. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Live regions
-subtitle: Jaise Paytm error aur status alag kyun bolte hain dikhaye
-nodes: Error | Status | Quiet
-captions: now | wait | off
-pill: ok | focus
-step: 1. Error | Error assertive hai. | focus: 0
-step: 2. Status | Status polite hai. | focus: 1
-step: 3. Quiet | Sajaawat off hai. | focus: 2
-:::
-
 ### 2.1 Teen modes
-
-:::steps
-title: Teen modes
-subtitle: Jaise Paytm aur Teen modes
-nodes: Error | Status | Quiet
-captions: now | wait | off
-pill: ok | focus
-step: 1. Error | Error assertive hai. | focus: 0
-step: 2. Status | Status polite hai. | focus: 1
-step: 3. Quiet | Sajaawat off hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki A live region kya hai. Live region change announce karti hai. Assertive beech mein bolta hai. Polite intezar karta hai. Off ka matlab announce mat karo. Paytm assertive, polite, aur off print karta hai. Payment failure assertive hai. Balance refresh polite hai. Decorative icon off hai. Timer pe update hone wale region pe assertive mat lagao. Bolte waqt assertive ko polite se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -154,53 +85,13 @@ off
 
 ### 2.2 Form
 
-:::steps
-title: Form
-subtitle: Jaise Paytm aur Form
-nodes: Label | Error | Place
-captions: stay | text | hint
-pill: ok | focus
-step: 1. Label | Label likhte waqt rehta hai. | focus: 0
-step: 2. Error | Error text field se juda hai. | focus: 1
-step: 3. Place | Placeholder sirf hint hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition A labeled field hai. Visible label ko input se jodo. Error text us field pe rakho. Placeholder gayab ho jaata hai aur naam nahi hai. Paytm Amount ko pehle digit ke baad bhi label rakhna chahiye. Error announce karo, aur laal border pe bharosa mat karo. Do fields ko do labels chahiye. Bolte waqt label ko placeholder se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Sirf placeholder Amount hint hai, isliye user type karte hi woh gayab ho jaata hai. Naam usi waqt chala gaya jab zaroorat thi. Label rakho aur placeholder ko sirf example ki tarah use karo. Paytm amount field ko Amount kehte rehna chahiye. Label rehta hai. Error field pe text hai.
 
 ## 3. Landmarks
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. In this lesson, it handles a pay button kept native, and a payment error made assertive. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Landmarks
-subtitle: Jaise Paytm main aur nav page ko kaise baantte hain dikhaye
-nodes: Main | Nav | Few
-captions: one | links | only
-pill: ok | focus
-step: 1. Main | Ek main hota hai. | focus: 0
-step: 2. Nav | Nav links ka group hai. | focus: 1
-step: 3. Few | Sirf zaroori landmarks rakho. | focus: 2
-:::
-
 ### 3.1 Parts
-
-:::steps
-title: Parts
-subtitle: Jaise Paytm aur Parts
-nodes: Main | Nav | Few
-captions: one | links | only
-pill: ok | focus
-step: 1. Main | Ek main hota hai. | focus: 0
-step: 2. Nav | Nav links ka group hai. | focus: 1
-step: 3. Few | Sirf zaroori landmarks rakho. | focus: 2
-:::
 
 Landmarks woh idea hai jiska naam pehle lena chahiye. Landmarks page ke bade hisson ka naam hain taaki reader kood sake. Ek main, nav agar links hon, aur form agar payment form ho. Paytm pay form ko main kaam aur footer links ko nav mark kar sakta hai. Har card ko landmark mat banao. Bahut jumps shor hain. Agar do nav hon to unka naam rakho, jaise primary aur footer. Bolte waqt main ko har card se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -208,70 +99,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Page pe teen main elem
 
 ### 3.2 Last choice
 
-:::steps
-title: Last choice
-subtitle: Jaise Paytm aur Last choice
-nodes: Find | Gap | Keys
-captions: html | aria | write
-pill: ok | focus
-step: 1. Find | Pehle native element dhoondo. | focus: 0
-step: 2. Gap | ARIA sirf gap bharta hai. | focus: 1
-step: 3. Keys | Role ke saath keys likho. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam ARIA last hai. ARIA us div ko theek nahi karta jo button hona chahiye tha. Use tab use karo jab aap woh banao jo HTML mein hai hi nahi, aur phir keyboard likho. Paytm custom keypad ko arrow keys chahiye agar woh asli buttons na ho. Blog se role copy karna bina keys ke hi toote widgets banata hai. Agar sure na ho, ruko aur native element use karo. Bolte waqt gap ko decoration se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. role application poori page pe lag jaata hai taaki author har key control kare. Woh role browser ki normal reading hata deta hai. Payment page pe woh role mat lagao. Paytm ko browser ko form padhne dena chahiye. ARIA chhota patch hai. Yeh poori page pe layer nahi hai.
 
 ## 4. Kaise bolein
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. In this lesson, it handles a pay button kept native, and a payment error made assertive. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Kaise bolein
-subtitle: Jaise Paytm native aur live region ko kaise bolein dikhaye
-nodes: First | Live | Outline
-captions: html | quiet | one
-pill: ok | focus
-step: 1. First | Pehle native element kaho. | focus: 0
-step: 2. Live | Error assertive hai, status polite. | focus: 1
-step: 3. Outline | Ek main aur sahi headings kaho. | focus: 2
-:::
-
 ### 4.1 Teen points
-
-:::steps
-title: Teen points
-subtitle: Jaise Paytm aur Teen points
-nodes: First | Live | Outline
-captions: html | quiet | one
-pill: ok | focus
-step: 1. First | Pehle native element kaho. | focus: 0
-step: 2. Live | Error assertive hai, status polite. | focus: 1
-step: 3. Outline | Ek main aur sahi headings kaho. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Native HTML prefer karo, live mode chuno, aur outline ka naam lo. Paytm ki do files native versus aria aur teen live modes dikhati hain. Agar woh amount field poochein to label ka zikr karo. Accessibility score quote mat karo. Bolte waqt native HTML ko score se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab ARIA attributes ginata hai usse pehle ki kahe control button hai. Native element hi jawab tha. Button, label, aur heading se shuru karo. ARIA sirf gap ke liye jodo. Paytm pay button ko role nahi chahiye agar woh button hai. Main pehle HTML element kehta hoon. ARIA sirf bacha hua gap hai.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise Paytm aur Model
-nodes: Labels | Reader | Comment
-captions: mode | real | node
-pill: ok | focus
-step: 1. Labels | Model control aur live mode print karta hai. | focus: 0
-step: 2. Reader | Asli reader alag tool hai. | focus: 1
-step: 3. Comment | Comment plain Node kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The model hai. Files native versus aria aur assertive versus polite label karti hain. Yeh bolti nahi. NativeOrAria.js aur LiveMode.js Paytm lesson hain. aria:button warning label hai, recommendation nahi. App mein button use karo aur message pe live mode set karo. Bolte waqt label ko speech se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

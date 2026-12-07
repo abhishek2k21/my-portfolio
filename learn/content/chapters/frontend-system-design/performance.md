@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Chat widget head mein 
 
 ## 1. Pehli cheez
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. In this lesson, it handles a product image shown early, and a checkout script kept off the home page. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Pehli cheez
-subtitle: Jaise Myntra hero aur script paint ko kaise rokte hain dikhaye
-nodes: Late | Block | Ready
-captions: hero | script | both
-pill: ok | focus
-step: 1. Late | Late hero hero:late hai. | focus: 0
-step: 2. Block | Blocking script script:blocking hai. | focus: 1
-step: 3. Ready | Dono ready hone pe ready hai. | focus: 2
-:::
-
 ### 1.1 Hero
-
-:::steps
-title: Hero
-subtitle: Jaise Myntra aur Hero
-nodes: Late | Block | Ready
-captions: hero | script | both
-pill: ok | focus
-step: 1. Late | Late hero hero:late hai. | focus: 0
-step: 2. Block | Blocking script script:blocking hai. | focus: 1
-step: 3. Ready | Dono ready hone pe ready hai. | focus: 2
-:::
 
 The hero woh idea hai jiska naam pehle lena chahiye. Hero woh main image ya block hai jo dekhne user aaya. Agar woh late ho, page khaali lagti hai chahe baaki files aa gayi hon. Myntra hero:late print karta hai jab product photo late ho. Blocking script hero ko delay kar sakta hai chahe image file chhoti ho. Ready ka matlab hai hero available hai aur script blocking nahi hai. Bolte waqt hero ko blocking script se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -75,53 +46,13 @@ ready
 
 ### 1.2 Font
 
-:::steps
-title: Font
-subtitle: Jaise Myntra aur Font
-nodes: Fallback | Swap | Blank
-captions: now | later | avoid
-pill: ok | focus
-step: 1. Fallback | Fallback text turant dikhata hai. | focus: 0
-step: 2. Swap | Custom font baad mein aa sakti hai. | focus: 1
-step: 3. Blank | Hero text ko invisible mat chhodo. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam A fallback font hai. Fallback font text abhi draw karti hai. Custom font baad mein use badal sakti hai. Invisible text khaali first paint hai. Myntra product name brand font khatam hone se pehle padha jaana chahiye. Baad ka swap lines hila sakta hai. Fallback ko size mein kareeb rakho. Font load hote hue price ko mat chhupao. Bolte waqt fallback ko invisible text se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Price tab tak invisible rehti hai jab tak custom font slow phone pe download na ho. Shopper price ke bina faisla nahi kar sakta. Price ko fallback font mein turant dikhao. Myntra price kabhi khaali gap nahi honi chahiye. Main text fallback ke saath dikhata hoon. Custom font ka intezar nahi karta.
 
 ## 2. Bytes
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. In this lesson, it handles a product image shown early, and a checkout script kept off the home page. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Bytes
-subtitle: Jaise Myntra lesson limit badi file ko kaise pakadti hai dikhaye
-nodes: Image | Small | Big
-captions: large | ok | script
-pill: ok | focus
-step: 1. Image | 400000 image large:image hai. | focus: 0
-step: 2. Small | 80000 script ok:script hai. | focus: 1
-step: 3. Big | 200000 script large:script hai. | focus: 2
-:::
-
 ### 2.1 Limits
-
-:::steps
-title: Limits
-subtitle: Jaise Myntra aur Limits
-nodes: Image | Small | Big
-captions: large | ok | script
-pill: ok | focus
-step: 1. Image | 400000 image large:image hai. | focus: 0
-step: 2. Small | 80000 script ok:script hai. | focus: 1
-step: 3. Big | 200000 script large:script hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki A byte budget kya hai. Byte budget us file ko flag karta hai jo chuni hui lesson limit se badi ho. Image limit aur script limit alag hain. Myntra ka sample large:image, ok:script, aur large:script print karta hai. Yeh numbers kisi company ka publish hua budget nahi. Yeh sirf check sikhate hain. Badi image ko chhoti file ya baad ka load chahiye. Bade script ko split ya removal chahiye. Bolte waqt image budget ko script budget se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -152,53 +83,13 @@ large:script
 
 ### 2.2 Split
 
-:::steps
-title: Split
-subtitle: Jaise Myntra aur Split
-nodes: Home | Checkout | Shared
-captions: now | later | small
-pill: ok | focus
-step: 1. Home | Home ka script shuru mein aata hai. | focus: 0
-step: 2. Checkout | Checkout ka script route pe aata hai. | focus: 1
-step: 3. Shared | Shared shell chhota rehna chahiye. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition A route split hai. Route split page ka code tab download karta hai jab woh page khule, taaki home checkout na le jaaye. Myntra home page mein payment form ka script nahi hona chahiye. Shared bundle bhi dekho. Split madad nahi karta agar sab shared ho. Widget ko split ke baad load karo, pehle script ke andar nahi. Bolte waqt home ko checkout se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Har page payment library import karti hai, isliye split use hataati hi nahi. Import shared tha, isliye woh pehle download mein reh gaya. Payment library ko sirf checkout route pe import karo. Myntra home card form ke code ke bina khulna chahiye. Main route se split karta hoon. Shared code sirf woh hai jo har page ko chahiye.
 
 ## 3. Baad ka kaam
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. In this lesson, it handles a product image shown early, and a checkout script kept off the home page. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Baad ka kaam
-subtitle: Jaise Myntra widget aur font ko pehli paint se kaise hatayein dikhaye
-nodes: Product | Widget | Fail
-captions: first | later | ok
-pill: ok | focus
-step: 1. Product | Product pehle dikhta hai. | focus: 0
-step: 2. Widget | Widget baad mein load hota hai. | focus: 1
-step: 3. Fail | Widget fail hone pe product rehta hai. | focus: 2
-:::
-
 ### 3.1 Third party
-
-:::steps
-title: Third party
-subtitle: Jaise Myntra aur Third party
-nodes: Product | Widget | Fail
-captions: first | later | ok
-pill: ok | focus
-step: 1. Product | Product pehle dikhta hai. | focus: 0
-step: 2. Widget | Widget baad mein load hota hai. | focus: 1
-step: 3. Fail | Widget fail hone pe product rehta hai. | focus: 2
-:::
 
 A third party woh idea hai jiska naam pehle lena chahiye. Third-party script woh code hai jo aapka nahi. Woh product ko nahi rokna chahiye, aur failure widget ke andar rehni chahiye. Myntra chat box product photo ke baad load ho sakta hai. Poocho widget kya bhejta hai. Tracker speed choice nahi, privacy choice bhi hai. Use first paint ke baad rakho, head mein nahi. Bolte waqt product ko widget se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -206,70 +97,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Widget parse ke dauran
 
 ### 3.2 Measure
 
-:::steps
-title: Measure
-subtitle: Jaise Myntra aur Measure
-nodes: Trace | Phone | Guess
-captions: real | slow | no
-pill: ok | focus
-step: 1. Trace | Asli trace bytes dikhati hai. | focus: 0
-step: 2. Phone | Phone laptop se slow ho sakta hai. | focus: 1
-step: 3. Guess | Guess ko metric mat kaho. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam A trace hai. Trace dikhati hai kaun si file ne asli device pe paint roka. Guess woh trace nahi hai. Myntra page ke liye main hero image aur pehla script trace karunga, score invent nahi karunga. Slow phone check karo, sirf fast laptop nahi. Public docs mein LCP jaisa target rehta hai. Company pe nakli number mat chipkao. Bolte waqt trace ko guess se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Jawab kehta hai shop ki sabse badi paint 1.2 seconds hai kyunki woh precise lagti hai. Number banaya hua tha. Kaho kya measure karoge aur kya first paint se hataoge. Myntra answer tab mazboot hai jab woh hero aur widget ka naam le. Main trace se measure karta hoon. Company timing invent nahi karta.
 
 ## 4. Kaise bolein
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. In this lesson, it handles a product image shown early, and a checkout script kept off the home page. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Kaise bolein
-subtitle: Jaise Myntra hero budget aur split ko kaise bolein dikhaye
-nodes: Hero | Budget | Split
-captions: first | lesson | route
-pill: ok | focus
-step: 1. Hero | Hero pehle aata hai. | focus: 0
-step: 2. Budget | Budget lesson limit hai. | focus: 1
-step: 3. Split | Alag route alag script hai. | focus: 2
-:::
-
 ### 4.1 Teen points
-
-:::steps
-title: Teen points
-subtitle: Jaise Myntra aur Teen points
-nodes: Hero | Budget | Split
-captions: first | lesson | route
-pill: ok | focus
-step: 1. Hero | Hero pehle aata hai. | focus: 0
-step: 2. Budget | Budget lesson limit hai. | focus: 1
-step: 3. Split | Alag route alag script hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Kaho first paint ko kya chahiye, kaho budget lesson hai, aur kaho kaun sa code apne route ka intezar karta hai. Myntra ki do files paint labels aur byte labels cover karti hain. Agar interviewer pooche aur kya rukta hai, to fallback font aur deferred widget ka zikr karo. Score invent karne se pehle ruk jao. Bolte waqt hero ko score se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab tools ginata hai aur kabhi nahi kehta user ko pehle kya dikhna chahiye. Performance screen ki pehli cheez ke baare mein hai. Product image se shuru karo, phir bytes, phir split. Myntra shopper product ke liye aaya, widget ke liye nahi. Product pehle dikhta hai. Extra scripts aur widgets rukte hain.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise Myntra aur Model
-nodes: Labels | Trace | Comment
-captions: check | real | node
-pill: ok | focus
-step: 1. Labels | Model labels print karta hai. | focus: 0
-step: 2. Trace | Asli trace alag kaam hai. | focus: 1
-step: 3. Comment | Comment plain Node kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The model hai. Files hero aur byte size ko classify karti hain. Yeh browser trace nahi kholti. FirstPaint.js aur ByteBudget.js Myntra lesson hain. 200000 lesson cutoff hai taaki print large keh sake. Asli check mein aap built files aur phone trace dekhenge. Bolte waqt label ko trace se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

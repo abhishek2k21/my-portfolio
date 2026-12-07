@@ -15,38 +15,7 @@ Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir t
 
 ## 1. Pehle line bolo
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Pehle line bolo
-subtitle: Jaise Zomato yeh line timeline ya flow pe dikhaye
-nodes: Scene | A | B | One
-captions: write | today | tomorrow | take
-pill: ok | focus
-step: 1. Scene | Jagah, kaun, kya chahiye. | focus: 0
-step: 2. A | Aaj ek side. | focus: 1
-step: 3. B | Kal doosri side. | focus: 2
-step: 4. One | Ek record. | focus: 3
-:::
-
 ### 1.1 Muh ki line
-
-:::steps
-title: Muh ki line
-subtitle: Jaise Zomato aur Muh ki line
-nodes: Scene | A | B | One
-captions: write | today | tomorrow | take
-pill: ok | focus
-step: 1. Scene | Jagah, kaun, kya chahiye. | focus: 0
-step: 2. A | Aaj ek side. | focus: 1
-step: 3. B | Kal doosri side. | focus: 2
-step: 4. One | Ek record. | focus: 3
-:::
 
 Pehle yeh bolo: "I will say both sides, then swap tomorrow". Dono side bolunga, kal side badal dunga.
 
@@ -54,56 +23,13 @@ Akela practice: ek side aaj, doosri kal. Scene likho: jagah, kaun, kya chahiye. 
 
 ### 1.2 Flow dekho
 
-:::steps
-title: Flow dekho
-subtitle: Jaise Zomato aur Flow dekho
-nodes: Scene | A | B | One
-captions: write | today | tomorrow | take
-pill: ok | focus
-step: 1. Scene | Jagah, kaun, kya chahiye. | focus: 0
-step: 2. A | Aaj ek side. | focus: 1
-step: 3. B | Kal doosri side. | focus: 2
-step: 4. One | Ek record. | focus: 3
-:::
-
 Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
 
 Scene: Jagah, kaun, kya chahiye. A: Aaj ek side. B: Kal doosri side. One: Ek record. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 
 ## 2. Line kaise banti hai
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Line kaise banti hai
-subtitle: Jaise Zomato line ke hisse alag karke dikhaye
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
-
 ### 2.1 Hisse
-
-:::steps
-title: Hisse
-subtitle: Jaise Zomato aur Hisse
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
 
 Scene: restaurant, you and the server, you want a less spicy thali and the bill.
 
@@ -111,56 +37,13 @@ Side A order. Side B server. Kal server ki side zor se, taaki aap unka pressure 
 
 ### 2.2 Doosra hissa
 
-:::steps
-title: Doosra hissa
-subtitle: Jaise Zomato aur Doosra hissa
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Record ek baar. Ek jaldi shabd mark karo. Dus take mat lo. | focus: 0
-step: 2. Example | Example line: I will say both sides, then swap tomorrow | focus: 1
-step: 3. Slow | Pehle dheere bolo, har shabd alag. | focus: 2
-step: 4. Normal | Phir normal raftaar pe wahi line bolo. | focus: 3
-:::
-
 Record ek baar.
 
 Record ek baar. Ek jaldi shabd mark karo. Dus take mat lo. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "I will say both sides, then swap tomorrow" pe wapas aao.
 
 ## 3. Teen jagah, ek fact
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Teen jagah, ek fact
-subtitle: Jaise Zomato wahi baat teen jagah bolte hue dikhaye
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: The scene is a late order. | focus: 0
-step: 2. Line 2 | Yeh line bolo: I am the customer. | focus: 1
-step: 3. Line 3 | Yeh line bolo: Tomorrow I am the agent. | focus: 2
-step: 4. Line 4 | Yeh line bolo: Four lines each. | focus: 3
-:::
-
 ### 3.1 Chhota turn
-
-:::steps
-title: Chhota turn
-subtitle: Jaise Zomato aur Chhota turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: The scene is a late order. | focus: 0
-step: 2. Line 2 | Yeh line bolo: I am the customer. | focus: 1
-step: 3. Line 3 | Yeh line bolo: Tomorrow I am the agent. | focus: 2
-step: 4. Line 4 | Yeh line bolo: Four lines each. | focus: 3
-:::
 
 Char line ka chhota turn kaafi hai. Notes mat dekho.
 
@@ -168,56 +51,13 @@ Scene late order. Aaj customer. Kal agent. Char lines. English mein wahi turn: T
 
 ### 3.2 Kaun sun raha hai
 
-:::steps
-title: Kaun sun raha hai
-subtitle: Jaise Zomato aur Kaun sun raha hai
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Aaj reviewer. Kal pull request ka author. | focus: 0
-step: 2. Street | Aaj passenger. Kal driver jo gate poochta hai. | focus: 1
-step: 3. Home | Aaj din sunata hoon. Kal poochta hoon din kaisa tha. | focus: 2
-step: 4. Ask | Kaun si side chhod raha hoon? | focus: 3
-:::
-
 Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
 
 Office: "Today I am the reviewer. Tomorrow I am the author of the pull request." — Aaj reviewer. Kal pull request ka author. Street: "Today I am the passenger. Tomorrow I am the driver asking for the gate." — Aaj passenger. Kal driver jo gate poochta hai. Home: "Today I tell the day. Tomorrow I ask how was your day." — Aaj din sunata hoon. Kal poochta hoon din kaisa tha. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
 
 ## 4. Galti aur repair
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Galti aur repair
-subtitle: Jaise Zomato galat line pakad kar sahi line bolte hue dikhaye
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I will only practise my side until it is perfect | focus: 0
-step: 2. Why | Sirf apni side se aap unka sawal miss karte ho. | focus: 1
-step: 3. Right | Iski jagah bolo: I will say both sides, then swap tomorrow | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
-
 ### 4.1 Galat line
-
-:::steps
-title: Galat line
-subtitle: Jaise Zomato aur Galat line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I will only practise my side until it is perfect | focus: 0
-step: 2. Why | Sirf apni side se aap unka sawal miss karte ho. | focus: 1
-step: 3. Right | Iski jagah bolo: I will say both sides, then swap tomorrow | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
 
 "I will only practise my side until it is perfect" mat bolo. "I will say both sides, then swap tomorrow" bolo.
 
@@ -225,69 +65,19 @@ Sirf apni side se aap unka sawal miss karte ho.  Yeh character ki galti nahi hai
 
 ### 4.2 Zor se repair
 
-:::steps
-title: Zor se repair
-subtitle: Jaise Zomato aur Zor se repair
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Galat line ek baar dheere bolo, taaki kaan sun le. | focus: 0
-step: 2. Twice | Sahi line do baar bolo: I will say both sides, then swap tomorrow | focus: 1
-step: 3. Pattern | Phir asli line: I will say both sides, then swap tomorrow | focus: 2
-step: 4. Stop | Uske baad record band karo. | focus: 3
-:::
-
 Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
 
 Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "I will say both sides, then swap tomorrow" bolo. Scene ko bachchon wala mat banao. Office, dukaan, cab, ghar.
 
 ## 5. Galtiyan jo chhodni hain
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Galat phir sahi
-subtitle: Jaise Zomato galat line pakde
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | Pehli line woh hai jo log bol dete hain. | focus: 0
-step: 2. Why | Beech wali line batati hai translator kahan atak gaya. | focus: 1
-step: 3. Right | Aakhri line woh hai jo sunne wala seedha samajhta hai. | focus: 2
-:::
-
 Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
 
 ### 5.1 Slip aur fix
 
-:::steps
-title: Slip
-subtitle: Jaise Zomato slip mark kare
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | Purani line yahan hai. | focus: 0
-step: 2. Fix | Nayi line yahan hai. | focus: 1
-:::
-
 Log "I will only practise my side until it is perfect" bol dete hain. Aap "I will say both sides, then swap tomorrow" bolo. Sirf apni side se aap unka sawal miss karte ho.
 
 ### 5.2 Sahi line bolo
-
-:::steps
-title: Say it
-subtitle: Jaise Zomato sahi line sun le
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Pehle sahi line suno. | focus: 0
-step: 2. Repeat | Phir wahi line khud bolo. | focus: 1
-:::
 
 :::speak
 voice: en-US

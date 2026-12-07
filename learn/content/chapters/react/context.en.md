@@ -15,36 +15,7 @@ Say the trap out loud so you can hear it. Every value in the app is placed in on
 
 ## 1. The provider
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a theme and a signed-in name reached by distant components. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: The provider
-subtitle: Like LinkedIn showing why dark shows only inside
-nodes: Out | In | After
-captions: light | dark | light
-pill: ok | focus
-step: 1. Out | Outside, the fallback is light. | focus: 0
-step: 2. In | Inside the provider the value is dark. | focus: 1
-step: 3. After | After the provider it is light again. | focus: 2
-:::
-
 ### 1.1 Inside and outside
-
-:::steps
-title: Inside and outside
-subtitle: Like LinkedIn and Inside and outside
-nodes: Out | In | After
-captions: light | dark | light
-pill: ok | focus
-step: 1. Out | Outside, the fallback is light. | focus: 0
-step: 2. In | Inside the provider the value is dark. | focus: 1
-step: 3. After | After the provider it is light again. | focus: 2
-:::
 
 Provide is the idea to name first. provide sets the current value for the child function, then restores the previous value so the outside is unchanged. LinkedIn prints theme:light, then theme:dark inside provide, then theme:light again. The third line is the proof that provide does not leak. Real React uses a provider component and useContext. The model uses a function so CI can run it. When you speak, keep inside separate from outside.
 
@@ -89,17 +60,6 @@ theme:light
 
 ### 1.2 The fallback
 
-:::steps
-title: The fallback
-subtitle: Like LinkedIn and The fallback
-nodes: None | Name | Empty
-captions: out | Asha | object
-pill: ok | focus
-step: 1. None | Without a provider the result is signed-out. | focus: 0
-step: 2. Name | The name Asha is user:Asha. | focus: 1
-step: 3. Empty | An empty object stays signed-out. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Fallback. The argument to createContext is the fallback used only when no provider is above the reader. LinkedIn prints signed-out, then user:Asha, then signed-out for an empty object. A missing name is not a signed-in user. The badge checks value.name. Do not put a real default user in the fallback and forget the provider. Tests and forgotten trees will look signed in. When you speak, keep the fallback separate from the provider value.
 
 Say the trap out loud so you can hear it. createContext({ name: "Guest" }) is treated as the signed-in user everywhere. That object is only the fallback. A provider should supply the real session. Use null as the fallback and render signed-out when name is missing. A LinkedIn header should not call a visitor Guest just because the provider was forgotten. The createContext argument is the fallback. The real user comes from the provider.
@@ -143,36 +103,7 @@ signed-out
 
 ## 2. When to use it
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a theme and a signed-in name reached by distant components. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: When to use it
-subtitle: Like LinkedIn showing theme is context and pickup is not
-nodes: Many | Middle | Context
-captions: screens | skip | fit
-pill: ok | focus
-step: 1. Many | Many screens read the theme. | focus: 0
-step: 2. Middle | Middle layouts do not read it. | focus: 1
-step: 3. Context | Context removes that drill. | focus: 2
-:::
-
 ### 2.1 Distant readers
-
-:::steps
-title: Distant readers
-subtitle: Like LinkedIn and Distant readers
-nodes: Many | Middle | Context
-captions: screens | skip | fit
-pill: ok | focus
-step: 1. Many | Many screens read the theme. | focus: 0
-step: 2. Middle | Middle layouts do not read it. | focus: 1
-step: 3. Context | Context removes that drill. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Distant readers. Context fits when many components far apart read the same value, and the middles do not care. A LinkedIn theme is read by buttons, cards, and the composer, while layouts only place them. If you can name only two children, prefer props from their parent. The lifting chapter already covered the close-parent case. When you speak, keep many readers separate from two children.
 
@@ -180,53 +111,13 @@ Write the wrong move down, then replace it. A pickup shared by a map and a form 
 
 ### 2.2 Separate values
 
-:::steps
-title: Separate values
-subtitle: Like LinkedIn and Separate values
-nodes: Theme | User | Split
-captions: often | session | two
-pill: ok | focus
-step: 1. Theme | Theme changes on its own. | focus: 0
-step: 2. User | The user session changes on its own. | focus: 1
-step: 3. Split | Two contexts keep them apart. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is Split contexts. Values that change at different times should be different contexts, so a theme toggle does not redo user-only UI. LinkedIn can keep theme and the signed-in name in two providers. If a name badge re-renders on every theme click, it is reading a combined object. You can still compose providers: one wraps the other. When you speak, keep theme separate from the user.
 
 In review, hunt for this pattern first. One context value is { theme, user }, rebuilt every render. Both fields change together in the eyes of every consumer, and the new object always looks new. Split them, and keep each value stable. A LinkedIn avatar should not repaint because the theme string changed, if it only needs the name. I split context values that change for different reasons.
 
 ## 3. The hook
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a theme and a signed-in name reached by distant components. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: The hook
-subtitle: Like LinkedIn showing why useContext stays at the top level
-nodes: Call | If | Order
-captions: always | inside | same
-pill: ok | focus
-step: 1. Call | The hook is called every render. | focus: 0
-step: 2. If | The if sits on the value, not on the call. | focus: 1
-step: 3. Order | The order stays stable with the other hooks. | focus: 2
-:::
-
 ### 3.1 Top level
-
-:::steps
-title: Top level
-subtitle: Like LinkedIn and Top level
-nodes: Call | If | Order
-captions: always | inside | same
-pill: ok | focus
-step: 1. Call | The hook is called every render. | focus: 0
-step: 2. If | The if sits on the value, not on the call. | focus: 1
-step: 3. Order | The order stays stable with the other hooks. | focus: 2
-:::
 
 useContext is the idea to name first. useContext is a hook. Call it unconditionally at the top, then branch on the value it returned. A LinkedIn badge always calls the user hook, then returns signed-out when name is missing. Do not wrap the hook call in if (signedIn). The rules of hooks from the effects chapter apply here too. When you speak, keep the call separate from the value.
 
@@ -234,70 +125,19 @@ Retire this slip before it becomes a habit. useContext is called only after a lo
 
 ### 3.2 An update
 
-:::steps
-title: An update
-subtitle: Like LinkedIn and An update
-nodes: Read | Change | Wake
-captions: value | parent | readers
-pill: ok | focus
-step: 1. Read | The consumer reads the value. | focus: 0
-step: 2. Change | The change comes from the provider's state. | focus: 1
-step: 3. Wake | Readers of that value can render. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Updates. Context does not replace state. The provider holds state and passes the current value down. Consumers render when that value changes. A LinkedIn theme button calls setTheme in the provider, and readers see dark on the next render. A consumer cannot set the context unless you also passed a setter in the value. Passing both theme and setTheme is fine. Keep that pair stable or split the setter if updates are noisy. When you speak, keep provider state separate from the consumer.
 
 Say the trap out loud so you can hear it. A deep button writes a module global instead of calling the provider setter. The global skips render, so some readers never update. Put setTheme in the provider value or in a small custom hook that uses the context. A LinkedIn toggle that changes a global but not the badge missed the provider. I update context by setting state in the provider, not by writing a global.
 
 ## 4. How to say it
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a theme and a signed-in name reached by distant components. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like LinkedIn showing how to say the difference between context and props
-nodes: Far | Near | Split
-captions: readers | props | values
-pill: ok | focus
-step: 1. Far | Context when there are many distant readers. | focus: 0
-step: 2. Near | Props when a close parent exists. | focus: 1
-step: 3. Split | Keep values that change separately apart. | focus: 2
-:::
-
 ### 4.1 One sentence
-
-:::steps
-title: One sentence
-subtitle: Like LinkedIn and One sentence
-nodes: Far | Near | Split
-captions: readers | props | values
-pill: ok | focus
-step: 1. Far | Context when there are many distant readers. | focus: 0
-step: 2. Near | Props when a close parent exists. | focus: 1
-step: 3. Split | Keep values that change separately apart. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand The sentence. Context skips the middle for a value many distant components read. Props are clearer when the parent is close. LinkedIn theme is the context example. A pickup shared by two Uber widgets was the props example. Mention the fallback so you do not confuse it with the provider value. Mention that useContext follows the hook rules. When you speak, keep context separate from props.
 
 Write the wrong move down, then replace it. The answer says context is the modern way to pass every prop. That hides data flow and wakes extra renders. Give the distant-reader test. A LinkedIn button label does not need context if its parent already has the text. I use context for distant shared values. I use props when the parent is right there.
 
 ### 4.2 The model
-
-:::steps
-title: The model
-subtitle: Like LinkedIn and The model
-nodes: Function | React | Comment
-captions: provide | component | model
-pill: ok | focus
-step: 1. Function | The model is a provide function. | focus: 0
-step: 2. React | Real React uses a provider component. | focus: 1
-step: 3. Comment | The comment says concept-model. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in saves and restores a current value around a child function. React re-renders consumers instead. ThemeContext.js and UserContext.js print the LinkedIn cases. Do not copy this let into a real module and call it context. It would be a global. The prints show inside, outside, fallback, and a missing name. When you speak, keep the model separate from React context.
 

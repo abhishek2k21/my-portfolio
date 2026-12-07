@@ -18,36 +18,7 @@ Backend mein pattern tab kaam aata hai jab team same word use karti hai. Pattern
 
 ## 1. Why patterns
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: discount rule aur pizza order ke liye shared pattern naam use kare.
-en: Swiggy uses a shared pattern name for a discount rule and for a pizza order. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: A shared name
-subtitle: Jaise Swiggy rule ko Strategy kahe
-nodes: Name | Shape | Team
-captions: Strategy | interface | same picture
-pill: ok | name only
-step: 1. Naam bolo | Dono log ek hi shape dekhte hain | focus: 0
-step: 2. Force mat karo | Ek hi rule pe extra classes shor hain | focus: 1
-step: 3. Team | "A shared name" mein Team aakhri stop hai, Shape ke baad. Neeche likha "same picture" batata hai ki is stop pe kya dekhna hai: Team ka matlab yahan same picture hai. | focus: 2
-:::
-
 ### 1.1 A shared name
-
-:::steps
-title: A shared name
-subtitle: Jaise A shared name ko chhote example se trace karo
-nodes: build | import | shared | name
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. build | Socho chai ki dukaan mein do cooks hain. | focus: 0
-step: 2. import | Ek kehta hai "stamp wala discount". | focus: 1
-step: 3. shared | Doosra kehta hai "wohi cheez jo price ke aakhir mein lagti hai". | focus: 2
-step: 4. name | Dono ek hi code ki baat kar rahe hain, lekin baat lambi ho jaati hai. | focus: 3
-:::
 
 Socho chai ki dukaan mein do cooks hain. Ek kehta hai "stamp wala discount". Doosra kehta hai "wohi cheez jo price ke aakhir mein lagti hai". Dono ek hi code ki baat kar rahe hain, lekin baat lambi ho jaati hai. Strategy keh do, to dono ko pata hai: ek interface hai, kai classes us rule ko implement karti hain, aur caller ko concrete class ki detail nahi chahiye.
 
@@ -69,36 +40,7 @@ Factory aur Observer bhi isi test se guzarte hain. Ek hi class `new` ho rahi hai
 
 ## 2. Strategy
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: discount ke liye Strategy rakhe, taaki rule badle aur bill wala call same rahe.
-en: Netflix uses Strategy for discounts so the rule changes while the billing call stays the same. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Discount strategy
-subtitle: Jaise Netflix discount rule swap kare
-nodes: Price | Strategy | Bill
-captions: amount | rule object | result
-pill: ok | rule swapped
-step: 1. Flat rule | Sample price se 15 hatt kar 85 banta hai | focus: 0
-step: 2. No discount | Wahi sample price 100 rehti hai | focus: 1
-step: 3. Bill | "Discount strategy" mein Bill aakhri stop hai, Strategy ke baad. Neeche likha "result" batata hai ki is stop pe kya dekhna hai: Bill ka matlab yahan result hai. | focus: 2
-:::
-
 ### 2.1 Swap the rule
-
-:::steps
-title: Swap the rule
-subtitle: Jaise Swap the rule ko chhote example se trace karo
-nodes: 100 | 15 | discount | FlatDiscount
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 100 | Kabhi usme se hatana hai. | focus: 0
-step: 2. 15 | Rule badalta hai, price wala method nahi badalta. | focus: 1
-step: 3. discount | Yahi Strategy ka mauka hai. | focus: 2
-step: 4. FlatDiscount | Aap discount variable mein kabhi FlatDiscount rakhte ho, kabhi NoDiscount. | focus: 3
-:::
 
 Price `100` hai. Kabhi usme se `15` hatana hai. Kabhi kuch nahi hatana. Rule badalta hai, price wala method nahi badalta. Yahi Strategy ka mauka hai. Aap `discount` variable mein kabhi `FlatDiscount` rakhte ho, kabhi `NoDiscount`. Call hamesha `discount.apply(100)` rehti hai. Jo object andar hai, wahi rule chalta hai.
 
@@ -157,36 +99,7 @@ Interface file ke bahar public class nahi hai. `Discount`, `NoDiscount`, aur `Fl
 
 ## 3. Builder and Singleton
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: pizza order ke liye Builder use kare, size aur cheese naam wale steps se.
-en: IRCTC uses a Builder for a pizza order, with named steps for size and cheese. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Pizza builder
-subtitle: Jaise IRCTC pizza order builder se banaye
-nodes: Size | Cheese | Build
-captions: named step | named step | Pizza
-pill: ok | one object
-step: 1. Steps bolo | size aur cheese naam ke saath set hote hain | focus: 0
-step: 3. Build | Asli Pizza tab milta hai jab build chale | focus: 2
-step: 2. Cheese | "Pizza builder" mein Cheese Size aur Build ke beech hai. Neeche likha "named step" batata hai ki is stop pe kya dekhna hai: Cheese ka matlab yahan named step hai. | focus: 1
-:::
-
 ### 3.1 Builder for many fields
-
-:::steps
-title: Builder for many fields
-subtitle: Jaise Builder for many fields ko chhote example se trace karo
-nodes: new Pizza("large", true) | true | size("large") | cheese(true)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. new Pizza("large", true) | Constructor chhota hai aur is file mein samajh aa jaata hai. | focus: 0
-step: 2. true | Jaise hi fields badhti hain, call site pe boolean ki line andhi ho jaati hai. | focus: 1
-step: 3. size("large") | Kaun sa cheese hai, kaun sa sauce, kaun sa extra onion? | focus: 2
-step: 4. cheese(true) | Builder har step ka naam rakhta hai. | focus: 3
-:::
 
 Constructor `new Pizza("large", true)` chhota hai aur is file mein samajh aa jaata hai. Jaise hi fields badhti hain, call site pe boolean ki line andhi ho jaati hai. Kaun sa `true` cheese hai, kaun sa sauce, kaun sa extra onion? Builder har step ka naam rakhta hai. `size("large")` padhte hi size samajh aata hai. `cheese(true)` padhte hi cheese samajh aata hai.
 
@@ -248,18 +161,6 @@ true
 Agar aap sirf `new Pizza.Builder().build()` chalaoge, to size `small` rahega aur cheese `false` rahega, kyunki wahi defaults hain. Defaults dekh kar samajh lo: jo step aap chhodte ho, woh builder ke field initializer pe rehta hai. Isliye default ko soch kar rakho. Galat default chup chap order bana deta hai.
 
 ### 3.2 Eager singleton and its cost
-
-:::steps
-title: Eager singleton and its cost
-subtitle: Jaise Eager singleton and its cost ko chhote example se trace karo
-nodes: getInstance | static final | new | INSTANCE
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. getInstance | Eager Singleton ka matlab hai: object class ke load hote hi ban jaata hai, pehli call ka wait nahi karta. | focus: 0
-step: 2. static final | field us ek object ko pakadti hai. | focus: 1
-step: 3. new | Constructor private hota hai, taaki bahar se doosra na ho. | focus: 2
-step: 4. INSTANCE | wahi ek object lauta deta hai. | focus: 3
-:::
 
 Eager Singleton ka matlab hai: object class ke load hote hi ban jaata hai, pehli `getInstance` call ka wait nahi karta. `static final` field us ek object ko pakadti hai. Constructor private hota hai, taaki bahar se doosra `new` na ho. `getInstance` wahi ek object lauta deta hai.
 

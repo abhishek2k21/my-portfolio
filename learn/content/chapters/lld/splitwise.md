@@ -14,38 +14,9 @@ Class GroupBill settle total aur people se share ya uneven return karti hai. 300
 
 ## 1. Kaun ne pay kiya
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Kaun ne pay kiya
-subtitle: Jaise PhonePe A ne 300 diye dikhaye
-nodes: Total | People | Share
-captions: 300 | 3 | 100
-pill: ok | focus
-step: 1. Total | Bill 300 hai. | focus: 0
-step: 2. People | Teen log hain, A ne pay kiya. | focus: 1
-step: 3. Share | 300 / 3 = 100. | focus: 2
-:::
-
 Requirement: three friends share one bill equally, and one of them paid the shop. Data total 300, payer A, people 3. Class bill, method share. Yeh PhonePe ka group API nahi hai. Payer ka naam isliye zaroori hai kyunki share akela yeh nahi batata kisne paisa diya. Bina payer ke 100 sirf ek number hai, debt nahi.
 
 ### 1.1 Share 100
-
-:::steps
-title: Share 100
-subtitle: Jaise PhonePe aur Share 100
-nodes: Total | People | Share
-captions: 300 | 3 | 100
-pill: ok | focus
-step: 1. Total | Bill 300 hai. | focus: 0
-step: 2. People | Teen log hain, A ne pay kiya. | focus: 1
-step: 3. Share | 300 / 3 = 100. | focus: 2
-:::
 
 Dry run arithmetic: 300 divided by 3 is 100, remainder 0. Har insaan ka hissa 100 hai, chahe usne shop ko kitna diya ho. A ne 300 diye, isliye uska net plus 200 hai: 300 minus 100. B ne 0 diye, net minus 100. C wahi. Edge yeh hai ki share ko hi debt bol do. B owes A 100, A does not owe A 100. Apna hissa debt nahi hota. PhonePe jaisi app net dikhati hai. Lesson net ko lines mein likhta hai.
 
@@ -53,55 +24,15 @@ Plus aur minus balance hain. Dry run A plus 200, B minus 100, C minus 100. Sum 2
 
 ### 1.2 Debt ki line
 
-:::steps
-title: Debt ki line
-subtitle: Jaise PhonePe aur Debt ki line
-nodes: Payer | Owe | Stop
-captions: A paid | B and C | no loop
-pill: ok | focus
-step: 1. Payer | A paid 300 print hota hai. | focus: 0
-step: 2. Owe | B owes A 100 aur C owes A 100. | focus: 1
-step: 3. Stop | A owes A nahi likhte. | focus: 2
-:::
-
 Lines ka dry run seedha hai. Pehle share 100, phir A paid 300, phir do owes. Teen logon ki list mein payer ko owes line nahi milti. Edge A owes A 100 likh dena. Woh net ko tod dega, kyunki A phir minus bhi hai aur plus bhi. Program woh line nahi deta. Interview mein sirf do debts bolo. PhonePe jaisi app self transfer nahi dikhati. Lesson bhi nahi.
 
 Simplify baad mein hai. Dry run already simple hai: do equal debts to A. Edge B owes C aur C owes B jaisa cycle banana jab ek payer ho. Zarurat nahi. Version one min transfers nahi dhundta, seedha payer ko pay karta hai. Jab kai logon ne alag amounts diye hon tab simplify version two hai. Abhi ek payer hai. Use complex mat banana.
 
 ## 2. Program 300
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Program 300
-subtitle: Jaise PhonePe share 100 aur do owes dikhaye
-nodes: Share | Paid | Owe
-captions: 100 | A paid 300 | B and C
-pill: ok | focus
-step: 1. Share | settle share 100 deta hai. | focus: 0
-step: 2. Paid | A paid 300 alag line hai. | focus: 1
-step: 3. Owe | B aur C 100 likhte hain. | focus: 2
-:::
-
 SplitBill char lines print karta hai: share 100, A paid 300, B owes A 100, C owes A 100. settle(300, 3) share return karta hai kyunki 300 % 3 == 0. Yeh PhonePe ka receipt nahi hai. Char lines poora equal split hain. Remainder is file mein nahi, agle program mein hai.
 
 ### 2.1 Char lines
-
-:::steps
-title: Char lines
-subtitle: Jaise PhonePe aur Char lines
-nodes: Share | Paid | Owe
-captions: 100 | A paid 300 | B and C
-pill: ok | focus
-step: 1. Share | settle share 100 deta hai. | focus: 0
-step: 2. Paid | A paid 300 alag line hai. | focus: 1
-step: 3. Owe | B aur C 100 likhte hain. | focus: 2
-:::
 
 Dry run output ko order mein padho. share 100 batata hai divide hua. A paid 300 batata hai payer. B owes A 100 aur C owes A 100 debts hain. Sum of debts 200, jo A ke extra 200 se match karta hai. Edge ek line mein sab chipka dena: A paid 300 B 100 C 100. Fail ka reason gayab ho jayega. Alag lines rakho. PhonePe jaisi app rows dikhati hai. Lesson println rows hain.
 
@@ -145,55 +76,15 @@ C owes A 100
 
 ### 2.2 Net 200
 
-:::steps
-title: Net 200
-subtitle: Jaise PhonePe aur Net 200
-nodes: Paid | Share | Net
-captions: 300 | 100 | plus 200
-pill: ok | focus
-step: 1. Paid | A ne 300 diye. | focus: 0
-step: 2. Share | A ka hissa bhi 100 hai. | focus: 1
-step: 3. Net | 300 minus 100 = 200. | focus: 2
-:::
-
 Net ka dry run paper pe hai, program plus 200 print nahi karta. Woh do owes se dikhta hai. Edge A ka net 300 bol dena, share subtract kiye bina. Phir sum 300 - 100 - 100 = 100, zero nahi. Galat. Hamesha apna share ghatao. PhonePe jaisi app net balance dikhati hai. Lesson owes lines se net nikalta hai. Dono tarike same hone chahiye.
 
 Do payers version two hain. Dry run ek payer A hai. Edge B ne bhi 50 de diye hon aur aap phir bhi B owes A 100 likho. Galat, B ka net minus 50 hoga: paid 50 minus share 100. Program yeh case nahi chalata. Interview mein bolo version one has one payer. Multiple payers need a paid map. Abhi map nahi hai. Lines fixed hain.
 
 ## 3. Remainder
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Remainder
-subtitle: Jaise PhonePe 100 teen pe 1 bachta hai dikhaye
-nodes: Clean | Dirty | Show
-captions: 300 | 100 | remainder
-pill: ok | focus
-step: 1. Clean | 300 % 3 = 0. | focus: 0
-step: 2. Dirty | 100 % 3 = 1. | focus: 1
-step: 3. Show | Dono lines remainder ke saath hain. | focus: 2
-:::
-
 ShareMath do lines print karta hai: share 100 remainder 0, aur share 33 remainder 1. 300 clean hai kyunki teen se poora katta hai. 100 nahi katta, ek rupaya bachta hai. Yeh PhonePe ka rounding rule nahi hai. Remainder dikhana chhupane se better hai. Equal split ka naam tabhi use karo jab remainder 0 ho.
 
 ### 3.1 0 aur 1
-
-:::steps
-title: 0 aur 1
-subtitle: Jaise PhonePe aur 0 aur 1
-nodes: Clean | Dirty | Show
-captions: 300 | 100 | remainder
-pill: ok | focus
-step: 1. Clean | 300 % 3 = 0. | focus: 0
-step: 2. Dirty | 100 % 3 = 1. | focus: 1
-step: 3. Show | Dono lines remainder ke saath hain. | focus: 2
-:::
 
 Dry run: 300 / 3 = 100 aur 300 % 3 = 0, line share 100 remainder 0. 100 / 3 = 33 aur 100 % 3 = 1, line share 33 remainder 1. 33 * 3 = 99, ek rupaya bacha. Edge 33 ko hi share bolkar 1 drop kar dena. Teen log 33 dein to 99 jama honge, bill 100 tha. Ek rupaya short. Program remainder print karta hai taaki short dikhe. PhonePe jaisi app is paise ko kisi rule se baant sakti hai. Lesson rule abhi show hai, assign nahi.
 
@@ -229,72 +120,21 @@ share 33 remainder 1
 
 ### 3.2 Kaun lega 1
 
-:::steps
-title: Kaun lega 1
-subtitle: Jaise PhonePe aur Kaun lega 1
-nodes: Left | Rule | Wait
-captions: 1 rupee | not yet | version two
-pill: ok | focus
-step: 1. Left | 1 rupaya bacha hai. | focus: 0
-step: 2. Rule | Abhi koi assign rule nahi. | focus: 1
-step: 3. Wait | Version two usse naam degi. | focus: 2
-:::
-
 Teen possible rules paper pe hain. Extra 1 payer A ko mile, to A ne 34 effectively pay kiye share ke hisaab se. Ya pehla friend B extra 1 de. Ya last friend C. Dry run koi rule nahi chunta. Edge chup chap A ko 1 de dena bina bole. Phir numbers match karenge aur interviewer ko rule nahi dikhega. Bolo the remainder is visible and unassigned. PhonePe jaisi app ek default rakhti hogi. Lesson default guess nahi karta.
 
 Paise aur rupaya. Dry run integers hain. Edge 100.5 jaisa double. Floating share 33.333 chhup jayega print mein. Version one int hai taaki remainder exact ho. Interview mein bolo money in this lesson is whole rupees. Paise aayein to remainder phir se dikhana, drop nahi. PhonePe real paise use karti hai. Yahan 1 ek poora rupee hai.
 
 ## 4. Group baad mein
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Group baad mein
-subtitle: Jaise PhonePe map version two dikhaye
-nodes: Now | Next | Keep
-captions: 300 | later | lines
-pill: ok | focus
-step: 1. Now | Sirf 300 hai. | focus: 0
-step: 2. Next | Doosra bill version two hai. | focus: 1
-step: 3. Keep | Purani lines mat mitao. | focus: 2
-:::
-
 Kai bills aur kai payers ek map maangte hain: naam se paid. Version one char fixed lines hain. Dry run unhi se poora hai. Map abhi mat likho. PhonePe jaisi app history rakhti hai. Lesson ek bill rakhta hai. Map tab jab doosra bill 200 aaye aur purana 300 na mitao.
 
 ### 4.1 Ek bill
-
-:::steps
-title: Ek bill
-subtitle: Jaise PhonePe aur Ek bill
-nodes: Now | Next | Keep
-captions: 300 | later | lines
-pill: ok | focus
-step: 1. Now | Sirf 300 hai. | focus: 0
-step: 2. Next | Doosra bill version two hai. | focus: 1
-step: 3. Keep | Purani lines mat mitao. | focus: 2
-:::
 
 Doosra bill paper pe 200 ho sakta hai, phir bhi teen log, share alag. Dry run use jodta nahi. Edge 300 + 200 = 500 ko ek share bana dena bina bole ki do events the. History gayab. Version one ek event hai. Interview mein bolo one bill, one trace. PhonePe jaisi app feed dikhati hai. Lesson feed nahi hai. Ek event perfect rakho.
 
 Tax version two hai. Dry run 300 tax ke bina hai. Edge 18 percent chup chap jodkar 354 kar dena hai. Source nahi hai. Bolo tax is a later line, not a silent multiply. 300 hi bill hai jab tak requirement tax na kahe. PhonePe ka GST yahan guess nahi hai.
 
 ### 4.2 Close
-
-:::steps
-title: Close
-subtitle: Jaise PhonePe aur Close
-nodes: Equal | Debt | Left
-captions: 100 | two owes | remainder 1
-pill: ok | focus
-step: 1. Equal | 300 / 3 = 100 bolo. | focus: 0
-step: 2. Debt | B aur C A ko 100 dete hain. | focus: 1
-step: 3. Left | 100 pe remainder 1 dikhao. | focus: 2
-:::
 
 Close script. share 100. A paid 300. B owes A 100. C owes A 100. share 100 remainder 0. share 33 remainder 1. Dry run yahi hai. Edge self debt, zero people, aur dropped rupee. Tax aur second bill version two. PhonePe ka private group mat describe karo. Balances zero tak sum hote hain.
 

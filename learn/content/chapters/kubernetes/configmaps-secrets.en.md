@@ -15,36 +15,7 @@ Base64 is encoding, not encryption. Anyone who can get the Secret can decode it.
 
 ## 1. ConfigMap
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Ek team jaise Razorpay config ko ConfigMap mein aur token ko Secret mein rakh sakti hai. Yeh Razorpay ka asli token nahi hai, sirf object ka idea hai.
-en: A team like Razorpay can keep config in a ConfigMap and a token in a Secret. This is not a real token from Razorpay. It is the object idea.
-:::
-
-:::steps
-title: ConfigMap
-subtitle: Like Razorpay showing ConfigMap
-nodes: Data | Env | File
-captions: text | start | mount
-pill: ok | focus
-step: 1. Data | data holds plain text keys. | focus: 0
-step: 2. Env | An env var is set at start. | focus: 1
-step: 3. File | A volume file can update later. | focus: 2
-:::
-
 ### 1.1 Keys
-
-:::steps
-title: Keys
-subtitle: Like Razorpay and Keys
-nodes: Data | Env | File
-captions: text | start | mount
-pill: ok | focus
-step: 1. Data | data holds plain text keys. | focus: 0
-step: 2. Env | An env var is set at start. | focus: 1
-step: 3. File | A volume file can update later. | focus: 2
-:::
 
 The ConfigMap name is app-config. In the pod spec, envFrom configMapRef turns every key into an env var. For one key, env valueFrom configMapKeyRef. A wrong key means the pod does not start, CreateContainerConfigError. describe shows key not found in the event. So keep the name exact. Optional true lets the start succeed on a missing key, but the app can see an empty value. The sample does not set optional. Fail loudly on missing config.
 
@@ -52,53 +23,13 @@ A volume mount at a place like /etc/config makes each key a file. The app reads 
 
 ### 1.2 What you do not keep
 
-:::steps
-title: What you do not keep
-subtitle: Like Razorpay and What you do not keep
-nodes: Big | Bin | Sec
-captions: no | no | no
-pill: ok | focus
-step: 1. Big | A very large file does not belong in a ConfigMap. | focus: 0
-step: 2. Bin | A binary belongs in a Secret or a volume. | focus: 1
-step: 3. Sec | A token does not belong in a ConfigMap. | focus: 2
-:::
-
 A ConfigMap lives in etcd. A file of megabytes makes the cluster heavy. The limit is around 1 MiB. Use object storage or an image for a large file. Config should stay small: flags, urls, feature names. Do not hide a password inside a URL. It is still plain text and it shows up in logs. APP_MODE demo is fine. A DATABASE_URL with a password belongs in a Secret, not in a ConfigMap.
 
 Immutable true locks the ConfigMap. A change needs a new name and a pod template update. This stops an accidental edit and can remove the kubelet watch. The sample is not immutable so you can see an edit. In production, immutable is useful when you change config with a rollout. The old and new names can both exist for a while. Then delete the old one. This pattern is advanced. Understand the mutable sample first.
 
 ## 2. Secret
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Ek team jaise Razorpay config ko ConfigMap mein aur token ko Secret mein rakh sakti hai. Yeh Razorpay ka asli token nahi hai, sirf object ka idea hai.
-en: A team like Razorpay can keep config in a ConfigMap and a token in a Secret. This is not a real token from Razorpay. It is the object idea.
-:::
-
-:::steps
-title: Secret
-subtitle: Like Razorpay showing Secret
-nodes: Enc | Data | Str
-captions: no | b64 | plain
-pill: ok | focus
-step: 1. Enc | This is not encryption. | focus: 0
-step: 2. Data | The data field holds base64. | focus: 1
-step: 3. Str | stringData is plain when you write it. | focus: 2
-:::
-
 ### 2.1 Base64
-
-:::steps
-title: Base64
-subtitle: Like Razorpay and Base64
-nodes: Enc | Data | Str
-captions: no | b64 | plain
-pill: ok | focus
-step: 1. Enc | This is not encryption. | focus: 0
-step: 2. Data | The data field holds base64. | focus: 1
-step: 3. Str | stringData is plain when you write it. | focus: 2
-:::
 
 echo -n demo | base64 gives ZGVtbw==. Do not add a newline, which is why -n is there. echo without -n makes a different string. data.token is that value. kubectl get secret app-secret -o jsonpath pulls the token, then base64 -d shows demo. Anyone who can run that command knows the secret. So restrict get secrets with RBAC. The sample command is only to show this. Do not decode a production token in a chat.
 
@@ -106,53 +37,13 @@ stringData is plain text in the YAML. After apply, the API converts it to data. 
 
 ### 2.2 Giving it to the pod
 
-:::steps
-title: Giving it to the pod
-subtitle: Like Razorpay and Giving it to the pod
-nodes: Env | Vol | Log
-captions: var | file | no
-pill: ok | focus
-step: 1. Env | env valueFrom secretKeyRef. | focus: 0
-step: 2. Vol | A volume file can take a mode like 0400. | focus: 1
-step: 3. Log | Do not write the value into a log. | focus: 2
-:::
-
 secretKeyRef takes a name and a key. The wrong key is the same CreateContainerConfigError. If a secret lands in env, a crash log can print it when the app dumps env. A volume file is better because you can tighten permissions with defaultMode and the app reads a file. The value will still be in process memory. There is no perfect hiding. At least keep plain text away from etcd screenshots and git. In a demo you can learn both env and file. Prefer a file in production.
 
 kubectl describe pod does not show the env value, only the secret reference. That is good. get -o yaml of the pod also does not show the value in the env source. The Secret object itself does. So describe pod feels safe and get secret does not. Teach the team that. If a log prints it by mistake, rotate the secret. Treat the old value as leaked. Make a new token. The sample demo does not need a rotation. It is a public word.
 
 ## 3. Change
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Ek team jaise Razorpay config ko ConfigMap mein aur token ko Secret mein rakh sakti hai. Yeh Razorpay ka asli token nahi hai, sirf object ka idea hai.
-en: A team like Razorpay can keep config in a ConfigMap and a token in a Secret. This is not a real token from Razorpay. It is the object idea.
-:::
-
-:::steps
-title: Change
-subtitle: Like Razorpay showing Change
-nodes: Env | File | Roll
-captions: stale | maybe | new
-pill: ok | focus
-step: 1. Env | Env stays old. | focus: 0
-step: 2. File | The file can update, the app may not. | focus: 1
-step: 3. Roll | rollout restart creates a new pod. | focus: 2
-:::
-
 ### 3.1 Restart
-
-:::steps
-title: Restart
-subtitle: Like Razorpay and Restart
-nodes: Env | File | Roll
-captions: stale | maybe | new
-pill: ok | focus
-step: 1. Env | Env stays old. | focus: 0
-step: 2. File | The file can update, the app may not. | focus: 1
-step: 3. Roll | rollout restart creates a new pod. | focus: 2
-:::
 
 The safe way to change config is a new pod. rollout restart gives the Deployment a new roll without changing the image. Pods come up with the new env. Editing only the ConfigMap and thinking the live app changed is wrong when env is used. Even on a file mount the app needs reload code. Many apps do not have that code. Assume a restart. For zero downtime, the pattern from the rolling chapter will be used.
 
@@ -160,53 +51,13 @@ Helm or Kustomize can build config from a template. That is a later chapter. Pla
 
 ### 3.2 Git
 
-:::steps
-title: Git
-subtitle: Like Razorpay and Git
-nodes: Demo | Real | Ex
-captions: ok | no | file
-pill: ok | focus
-step: 1. Demo | The word demo can be committed. | focus: 0
-step: 2. Real | A real token is not committed. | focus: 1
-step: 3. Ex | Keep an example file apart. | focus: 2
-:::
-
 configmap.yaml in the repo with APP_MODE demo is fine. secret.yaml with ZGVtbw== is also fine because it is a public word. Committing real base64 in the same file is a leak. Use .gitignore to keep a real secret file out. Sealed Secrets or an external secret operator can give git an encrypted form in production. Know their names. This chapter has no operator. The rule is short: only demo in git.
 
 Do not leave kubectl get secret in CI logs. Mask it. A decode command also stays in local terminal history. Read the sample command. Do not run it on a production value. In an interview, do not call base64 encryption. Say RBAC and encryption at rest apart. Say encryption is on only when you know it is. There is no such claim about the sample cluster.
 
 ## 4. A pod snippet
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Ek team jaise Razorpay config ko ConfigMap mein aur token ko Secret mein rakh sakti hai. Yeh Razorpay ka asli token nahi hai, sirf object ka idea hai.
-en: A team like Razorpay can keep config in a ConfigMap and a token in a Secret. This is not a real token from Razorpay. It is the object idea.
-:::
-
-:::steps
-title: A pod snippet
-subtitle: Like Razorpay showing A pod snippet
-nodes: Name | Key | Err
-captions: obj | tok | start
-pill: ok | focus
-step: 1. Name | The secret name is the object name. | focus: 0
-step: 2. Key | key is the key inside it. | focus: 1
-step: 3. Err | The wrong key stops the start. | focus: 2
-:::
-
 ### 4.1 The reference
-
-:::steps
-title: The reference
-subtitle: Like Razorpay and The reference
-nodes: Name | Key | Err
-captions: obj | tok | start
-pill: ok | focus
-step: 1. Name | The secret name is the object name. | focus: 0
-step: 2. Key | key is the key inside it. | focus: 1
-step: 3. Err | The wrong key stops the start. | focus: 2
-:::
 
 In the pod YAML, valueFrom sits under env. secretKeyRef.name is app-secret. key is token. For a ConfigMap, configMapKeyRef. Both can exist together. These values are not in the image. This is the twelve-factor style: config outside. Like Docker -e, but here the object is shared by many pods. One ConfigMap, three replicas. One change, three restarts. That is the benefit and also why the restart is required.
 
@@ -214,54 +65,15 @@ Keep optional keys and default values in app code when they are safe. Do not kee
 
 ### 4.2 Rotate
 
-:::steps
-title: Rotate
-subtitle: Like Razorpay and Rotate
-nodes: New | Roll | Old
-captions: key | pods | dead
-pill: ok | focus
-step: 1. New | A new token is a new Secret value. | focus: 0
-step: 2. Roll | Without a pod restart the old env remains. | focus: 1
-step: 3. Old | Treat the old value as a leak if it was printed. | focus: 2
-:::
-
 The rotation order: new value in the Secret, then a rollout, then revoke the old token. If you revoke first, the old pods fail before the new ones exist. Keeping both versions valid for a short time depends on the provider. The sample has no provider. Remember the idea. A Kubernetes Secret does not rotate itself. You or an operator does. An external operator is the name of that automation, not magic.
 
 For an audit, see who can get secrets. A check like kubectl auth can-i get secrets --as a user. The sample user is not real. Run can-i as yourself. If the answer is yes, you can decode. In production, do not give developers get secrets if they do not need the value. A mounted file is enough. This is a small part of RBAC. Full RBAC is a separate topic. Here, only keep secret get tight.
 
 ## 5. Commands and config
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Ek team jaise Razorpay config ko ConfigMap mein aur token ko Secret mein rakh sakti hai. Yeh Razorpay ka asli token nahi hai, sirf object ka idea hai.
-en: A team like Razorpay can keep config in a ConfigMap and a token in a Secret. This is not a real token from Razorpay. It is the object idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like Razorpay reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Razorpay keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 APP_MODE demo is plain text. This is not a Secret. Do not put a token here.
 
@@ -300,16 +112,6 @@ secret/app-secret created
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Razorpay running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

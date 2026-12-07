@@ -18,37 +18,7 @@ Backend job mein sort har list pe aata hai. Products price se, users naam se, ti
 
 ## 1. Comparable
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: hle price se sort kare, phir wahi items naam se.
-en: IRCTC sorts items by price, then by name. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Cheapest first
-subtitle: Jaise IRCTC saste se mehenge ki taraf rakhe
-nodes: Book | Pen | Apple
-captions: 10 | 20 | 30
-pill: ok | compareTo
-step: 1. Natural order price hai | Chhoti price pehle aati hai | focus: 0
-step: 1. Book index zero pe | 10 sabse chhoti price hai | focus: 0
-step: 2. Pen | "Cheapest first" mein Pen Book aur Apple ke beech hai. Neeche likha "20" batata hai ki is stop pe kya dekhna hai: Pen ka matlab yahan 20 hai. | focus: 1
-step: 3. Apple | "Cheapest first" mein Apple aakhri stop hai, Pen ke baad. Neeche likha "30" batata hai ki is stop pe kya dekhna hai: Apple ka matlab yahan 30 hai. | focus: 2
-:::
-
 ### 1.1 compareTo contract
-
-:::steps
-title: compareTo contract
-subtitle: Jaise compareTo contract ko chhote example se trace karo
-nodes: Comparable<Product> | compareTo | Product | int
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Comparable<Product> | ka matlab hai: is class ka ek natural order hai, aur woh mein likha hai. | focus: 0
-step: 2. compareTo | Method doosra leta hai aur ek deta hai. | focus: 1
-step: 3. Product | Number ka sign order batata hai. | focus: 2
-step: 4. int | - Negative number: yeh wala pehle aaye, doosra baad mein. | focus: 3
-:::
 
 `Comparable<Product>` ka matlab hai: is class ka ek natural order hai, aur woh `compareTo` mein likha hai. Method doosra `Product` leta hai aur ek `int` deta hai. Number ka sign order batata hai.
 
@@ -78,37 +48,7 @@ Class `public` nahi hai, file ka public type `SortProducts` hai. `Product` usi f
 
 ## 2. Comparator
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: hle price se sort kare, phir wahi items naam se.
-en: Uber sorts items by price, then by name. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Then by name
-subtitle: Jaise Uber wahi items naam se dubara rakhe
-nodes: Apple | Book | Pen
-captions: name | a | order
-pill: ok | comparator
-step: 1. Class wahi rehti hai | compareTo price pe hi hai | focus: 0
-step: 1. Bahar ka rule naam hai | Apple pehle aata hai | focus: 0
-step: 2. Book | "Then by name" mein Book Apple aur Pen ke beech hai. Neeche likha "a" batata hai ki is stop pe kya dekhna hai: Book ka matlab yahan a hai. | focus: 1
-step: 3. Pen | "Then by name" mein Pen aakhri stop hai, Book ke baad. Neeche likha "order" batata hai ki is stop pe kya dekhna hai: Pen ka matlab yahan order hai. | focus: 2
-:::
-
 ### 2.1 Another order without changing the class
-
-:::steps
-title: Another order without changing the class
-subtitle: Jaise Another order without changing the class ko chhote example se trace karo
-nodes: Product | Comparator | compareTo | items.sort(...)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Product | Price wala order class ke andar hai. | focus: 0
-step: 2. Comparator | Naam wala order class ke andar nahi hai. | focus: 1
-step: 3. compareTo | ko chhedne ki zaroorat nahi. | focus: 2
-step: 4. items.sort(...) | Aap use sort ke waqt dete ho. | focus: 3
-:::
 
 Price wala order class ke andar hai. Naam wala order class ke andar nahi hai. `Product` ko chhedne ki zaroorat nahi. `Comparator` bahar ka rule hai. Aap use sort ke waqt dete ho. Kal teesra screen weight se sort maange, to teesra comparator likhoge. `compareTo` ek hi rehta hai.
 
@@ -178,36 +118,7 @@ Agar aap price badal kar 5 kar do apple ki, to pehli line apple ho sakti hai. Ph
 
 ## 3. Sorted sets
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: hle price se sort kare, phir wahi items naam se.
-en: Google Maps sorts items by price, then by name. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: One copy when equal
-subtitle: Jaise Google Maps same price wali doosri copy na gine
-nodes: Price | Compare | Shelf
-captions: 40 | zero | once
-pill: ok | TreeSet
-step: 1. Zero compare duplicate hai | Doosri same value set mein nahi jaati | focus: 0
-step: 2. First aur last | Chhoti value pehle, badi ant mein | focus: 1
-step: 3. Shelf | "One copy when equal" mein Shelf aakhri stop hai, Compare ke baad. Neeche likha "once" batata hai ki is stop pe kya dekhna hai: Shelf ka matlab yahan once hai. | focus: 2
-:::
-
 ### 3.1 TreeSet
-
-:::steps
-title: TreeSet
-subtitle: Jaise TreeSet ko chhote example se trace karo
-nodes: TreeSet | HashSet | compareTo | add(40)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. TreeSet | ek set hai jo items ko sorted rakhta hai. | focus: 0
-step: 2. HashSet | unique rakhta hai, order ka wada nahi karta. | focus: 1
-step: 3. compareTo | unique bhi rakhta hai aur order bhi. | focus: 2
-step: 4. add(40) | Uniqueness uske compare se aati hai. | focus: 3
-:::
 
 `TreeSet` ek set hai jo items ko sorted rakhta hai. `HashSet` unique rakhta hai, order ka wada nahi karta. `TreeSet` unique bhi rakhta hai aur order bhi. Uniqueness uske compare se aati hai. `compareTo` ya comparator zero de, to doosra item set mein nahi jaata.
 
@@ -243,18 +154,6 @@ Daalne ka order 40, phir 10, phir 40 tha. Set us order mein nahi chhapta. Woh so
 Scores ki list chahiye ho jisme 40 do baar dikhe, to `TreeSet` galat dabba hai. List lo. Set tab lo jab doosri 40 ka koi matlab nahi. Exam ka highest aur lowest nikalna ho, aur duplicate roll na ho, to `TreeSet` seedha `first` aur `last` de deta hai.
 
 ### 3.2 The comparator must agree with equals
-
-:::steps
-title: The comparator must agree with equals
-subtitle: Jaise The comparator must agree with equals ko chhote example se trace karo
-nodes: equals | compare | compareTo | Product
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. equals | Yeh baat lightly rakho, lekin jano. | focus: 0
-step: 2. compare | Sorted set "same" ka faisla compare se karta hai, se nahi. | focus: 1
-step: 3. compareTo | Agar ya zero deta hai aur false deta hai, to set ek aise object ko duplicate maan leta hai jise aap alag samajhte ho. | focus: 2
-step: 4. Product | Ulta bhi bura hai: true ho aur compare zero na ho, to set do copies rakh sakta hai jinhe aap ek maante ho. | focus: 3
-:::
 
 Yeh baat lightly rakho, lekin jano. Sorted set "same" ka faisla compare se karta hai, `equals` se nahi. Agar `compare` ya `compareTo` zero deta hai aur `equals` false deta hai, to set ek aise object ko duplicate maan leta hai jise aap alag samajhte ho. Ulta bhi bura hai: `equals` true ho aur compare zero na ho, to set do copies rakh sakta hai jinhe aap ek maante ho.
 

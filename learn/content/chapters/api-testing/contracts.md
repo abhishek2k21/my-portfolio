@@ -14,38 +14,7 @@ Fresher response ko dekh kar assert likhta hai, list pehle nahi. Kal producer ke
 
 ## 1. Keys
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Keys
-subtitle: Jaise Zerodha id state amount dikhaye
-nodes: All | One | Two | Order
-captions: pass | amount | id | fixed
-pill: ok | focus
-step: 1. All | Teeno keys pass contract hain. | focus: 0
-step: 2. One | Sirf amount gayab hai to wahi naam. | focus: 1
-step: 3. Two | id aur amount comma se judte hain. | focus: 2
-step: 4. Order | Naam list ke order mein hain. | focus: 3
-:::
-
 ### 1.1 List
-
-:::steps
-title: List
-subtitle: Jaise Zerodha aur List
-nodes: All | One | Two | Order
-captions: pass | amount | id | fixed
-pill: ok | focus
-step: 1. All | Teeno keys pass contract hain. | focus: 0
-step: 2. One | Sirf amount gayab hai to wahi naam. | focus: 1
-step: 3. Two | id aur amount comma se judte hain. | focus: 2
-step: 4. Order | Naam list ke order mein hain. | focus: 3
-:::
 
 ContractCheck array need mein id, state, amount rakhta hai. Jo key body mein key= ke roop mein na ho, uska naam judta hai. Khaali list pass contract. Ek naam fail missing amount. Do naam fail missing id,amount. Order array ka order hai, body ka nahi. Zerodha jaisi response keys kisi order mein aa sakti hain. Aapka fail order stable hai. Stable order se output match hota hai aur log padhte hain. Body mein state=PLACED hai teesre sample mein, isliye state naam mein nahi aata. id aur amount aate hain. Aap dekh sakte ho ki maujood key chhupti nahi, gayab dikhti hai.
 
@@ -91,18 +60,6 @@ fail missing id,amount
 
 ### 1.2 Allowed states
 
-:::steps
-title: Allowed states
-subtitle: Jaise Zerodha aur Allowed states
-nodes: Placed | Paid | Unknown | List
-captions: pass | pass | fail | short
-pill: ok | focus
-step: 1. Placed | PLACED pass hai. | focus: 0
-step: 2. Paid | PAID pass hai. | focus: 1
-step: 3. Unknown | UNKNOWN fail hai. | focus: 2
-step: 4. List | Allow list chhoti hai. | focus: 3
-:::
-
 ConsumerExpect do states allow karta hai. PLACED aur PAID pass. UNKNOWN fail. Naya state aaye to fail, jab tak aap use list mein na daalo. Zerodha jaisa order CANCELLED ho sakta hai. Aap use allow nahi karte jab tak lesson na kahe. Chup chap pass karna consumer ko todega. Fail better hai. Aap list chhoti rakhte ho. Sample teen lines hain. CANCELLED nayi class mein fail hona chahiye. Purani file mein use pass mat bana dena.
 
 State key maujood ho aur value UNKNOWN ho to contract presence pass aur value fail. Do lines. Zerodha consumer dono chahta hai. Aap ek program mein dono mat ghusaao is sample mein. ContractCheck presence. ConsumerExpect value. Milakar poora contract. Interview mein bolo: presence first, allowed values second. UNKNOWN ko missing mat kaho. Key hai. Value galat hai. Shabd alag rakho.
@@ -137,38 +94,7 @@ fail state UNKNOWN
 
 ## 2. Consumer
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Consumer
-subtitle: Jaise Zerodha jo bharosa karta hai dikhaye
-nodes: Producer | Consumer | Test | Both
-captions: sends | reads | list | agree
-pill: ok | focus
-step: 1. Producer | Producer keys bhejta hai. | focus: 0
-step: 2. Consumer | Consumer unpe bharosa karta hai. | focus: 1
-step: 3. Test | Test list rakhta hai. | focus: 2
-step: 4. Both | Dono ko list dikhni chahiye. | focus: 3
-:::
-
 ### 2.1 Kaun todta hai
-
-:::steps
-title: Kaun todta hai
-subtitle: Jaise Zerodha aur Kaun todta hai
-nodes: Producer | Consumer | Test | Both
-captions: sends | reads | list | agree
-pill: ok | focus
-step: 1. Producer | Producer keys bhejta hai. | focus: 0
-step: 2. Consumer | Consumer unpe bharosa karta hai. | focus: 1
-step: 3. Test | Test list rakhta hai. | focus: 2
-step: 4. Both | Dono ko list dikhni chahiye. | focus: 3
-:::
 
 Consumer woh code hai jo id se order kholta hai aur state se agla kaam karta hai. Producer woh hai jo JSON bhejta hai. Contract beech mein hai. Test consumer ki list ko code mein rakhta hai. Zerodha jaisa app producer aur consumer alag teams ho sakte hain. Aap unki teams claim nahi karte. Aap classroom mein ek list rakhte ho jo dono padh sakein. List change ho to dono ke tests ek saath badlen. Sirf consumer ka test badlega to producer ko pata nahi chalega. Version likho. lesson-contract-1. Agle change pe lesson-contract-2.
 
@@ -176,56 +102,13 @@ Breaking change woh hai jo purani key hata de ya state ka matlab badal de. Nayi 
 
 ### 2.2 Schema ka naam
 
-:::steps
-title: Schema ka naam
-subtitle: Jaise Zerodha aur Schema ka naam
-nodes: List | File | Server | Now
-captions: keys | later | no | code
-pill: ok | focus
-step: 1. List | Abhi list array hai. | focus: 0
-step: 2. File | File baad mein ho sakti hai. | focus: 1
-step: 3. Server | Schema server nahi hai. | focus: 2
-step: 4. Now | Code hi contract hai. | focus: 3
-:::
-
 Schema ek formal file ho sakti hai. Yahan array hai. Zerodha ka OpenAPI file claim nahi karte. Aap teen strings se shuru karte ho. Jab file aaye, test usi file ko padhe, copy na kare. Do copies judna bhool jaati hain. Abhi ek array, ek sach. Server jo schema serve kare, yahan nahi hai. Call mana hai. Aap local list chalate ho. Local list samajh aaye to remote schema baad mein aasan hai. Ulta mushkil hai.
 
 Consumer test producer ke unit test ki jagah nahi hai. Producer apni list apne tests mein rakhe. Consumer apni. Dono same file share karte hain to better. Zerodha jaisi monorepo mein yeh hota hoga. Aap claim nahi karte. Aap classroom mein ek class ContractCheck rakhte ho jo dono padh sakein. Duplicate list mat likho ConsumerExpect ke andar keys ki. State list alag hai. Key list alag hai. Do lists, do sawal. Milao mat.
 
 ## 3. Fail ka naam
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Fail ka naam
-subtitle: Jaise Zerodha kaun si key gayi dikhaye
-nodes: Word | Keys | State | Ver
-captions: fail | names | UNKNOWN | v1
-pill: ok | focus
-step: 1. Word | fail missing plus names. | focus: 0
-step: 2. Keys | Comma se judi keys. | focus: 1
-step: 3. State | fail state UNKNOWN alag hai. | focus: 2
-step: 4. Ver | Version note mein hai. | focus: 3
-:::
-
 ### 3.1 Line
-
-:::steps
-title: Line
-subtitle: Jaise Zerodha aur Line
-nodes: Word | Keys | State | Ver
-captions: fail | names | UNKNOWN | v1
-pill: ok | focus
-step: 1. Word | fail missing plus names. | focus: 0
-step: 2. Keys | Comma se judi keys. | focus: 1
-step: 3. State | fail state UNKNOWN alag hai. | focus: 2
-step: 4. Ver | Version note mein hai. | focus: 3
-:::
 
 Line itni honi chahiye ki producer jaane kaun si key gayi. fail missing id,amount theek hai. fail contract kharab hai. State ka fail alag line hai. Zerodha producer ko dono chahiye. Aap ek paragraph mein mat likho. Do lines. Version lesson-contract-1 note mein. Program version print nahi karta taaki output keys pe rahe. Aap note jodte ho. Jab list badle, version badlo aur purana output nayi class mein rakho. Purani class purana contract hai. History hai.
 
@@ -233,74 +116,19 @@ Extra key contract ko nahi todti jab tak list use required na kahe. Body mein no
 
 ### 3.2 Track close
 
-:::steps
-title: Track close
-subtitle: Jaise Zerodha aur Track close
-nodes: Http | Tool | Body | List
-captions: family | model | keys | states
-pill: ok | focus
-step: 1. Http | Family aur exact code. | focus: 0
-step: 2. Tool | Postman aur REST Assured model. | focus: 1
-step: 3. Body | Key se padha. | focus: 2
-step: 4. List | Contract ki list. | focus: 3
-:::
-
 API track ka close. Aapne status family seekhi, collection model kiya, Postman test model kiya, REST Assured ka naam if se dikhaya, body key se padhi, header demo-token se check kiya, negative teen reasons alag kiye, aur ab contract ki missing keys. Zerodha ka server nahi chhua. Kisi ka nahi. Agla track JUnit aur TestNG ka model hai. Wahan annotation ka naam aayega aur jar nahi aayega. Checks wahi rahenge. Naam badlega.
 
 Aakhri sentence: a contract names the keys and the allowed values before the user breaks. I print the missing names. I fail unknown states. I do not call the network. Zerodha is the story. Yeh sentence interview ke liye kaafi hai. Programs ki lines iske peeche hain. Aap unhe chala chuke ho jab emit ne Java check kiya hoga, ya aap khud chalaoge. Output exact hai. List chhoti hai. Chhoti list sach bolti hai.
 
 ## 4. Version
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Version
-subtitle: Jaise Zerodha purana contract mat mitao dikhaye
-nodes: Old | New | Note | Both
-captions: v1 | v2 | why | tests
-pill: ok | focus
-step: 1. Old | Purani class purani list hai. | focus: 0
-step: 2. New | Nayi class nayi list hai. | focus: 1
-step: 3. Note | Note batati hai kya badla. | focus: 2
-step: 4. Both | Dono tests ek release mein. | focus: 3
-:::
-
 ### 4.1 Do files
-
-:::steps
-title: Do files
-subtitle: Jaise Zerodha aur Do files
-nodes: Old | New | Note | Both
-captions: v1 | v2 | why | tests
-pill: ok | focus
-step: 1. Old | Purani class purani list hai. | focus: 0
-step: 2. New | Nayi class nayi list hai. | focus: 1
-step: 3. Note | Note batati hai kya badla. | focus: 2
-step: 4. Both | Dono tests ek release mein. | focus: 3
-:::
 
 Contract badle to purana test mat todo. Nayi class banao. Zerodha jaisa client purana app abhi bhi purana response padhta hai. Aap lesson-contract-1 ko ContractCheck rehne do. lesson-contract-2 nayi class mein amount optional hata kar required rakhe, ya naya state allow kare. Note likho. Bina note ke doosra insaan soochega aapne bug fix kiya. Aapne agreement badla. Agreement ka change alag commit hai. Bug fix alag.
 
 Dono versions ek saath chal sakte hain jab tak purana client hai. Test bhi dono chalaye. Zerodha ka versioning scheme claim nahi karte. Aap -1 aur -2 se kaam chalate ho. Jab purana client khatam ho, tab purana test hatao, note ke saath. Chup chap hataana history khoti hai. Sample ka ContractCheck tab tak rehta hai jab tak yeh page hai. Aap use homework se mat overwrite karo.
 
 ### 4.2 Assignment
-
-:::steps
-title: Assignment
-subtitle: Jaise Zerodha aur Assignment
-nodes: Add | Fail | Note | Old
-captions: key | state | text | lock
-pill: ok | focus
-step: 1. Add | Nayi key note optional nahi, required. | focus: 0
-step: 2. Fail | CANCELLED fail state. | focus: 1
-step: 3. Note | Ek line kya badla. | focus: 2
-step: 4. Old | Purani class mat chhedo. | focus: 3
-:::
 
 Assignment: nayi class jisme need array id, state, amount, note ho. Body bina note ke fail missing note. Consumer side CANCELLED fail state CANCELLED. Concept-model nahi, seedha Java. Zerodha URL nahi. ContractCheck.java mat badalna. Note mein likho lesson-contract-2 adds note and still rejects CANCELLED. Output do ya teen lines. Real order id nahi.
 

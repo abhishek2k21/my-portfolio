@@ -15,36 +15,7 @@ Rebase is the right tool when the commits exist only on your local branch and no
 
 ## 1. What a replay does
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart apni local commits ko rebase se seedhi kar sakti hai. Yeh Flipkart ka private rule nahi hai, sirf rebase ka idea hai.
-en: A team like Flipkart can straighten local commits with rebase. This is not a private rule from Flipkart. It is the ordinary rebase idea.
-:::
-
-:::steps
-title: What a replay does
-subtitle: Like Flipkart showing What a replay does
-nodes: Base | Range | New
-captions: onto | only | id
-pill: ok | focus
-step: 1. Base | The new base is the tip you want to sit on. | focus: 0
-step: 2. Range | Only commits that are not already on the base are replayed. | focus: 1
-step: 3. New | Each replay has a new id. | focus: 2
-:::
-
 ### 1.1 Unique commits
-
-:::steps
-title: Unique commits
-subtitle: Like Flipkart and Unique commits
-nodes: Base | Range | New
-captions: onto | only | id
-pill: ok | focus
-step: 1. Base | The new base is the tip you want to sit on. | focus: 0
-step: 2. Range | Only commits that are not already on the base are replayed. | focus: 1
-step: 3. New | Each replay has a new id. | focus: 2
-:::
 
 git rebase origin/main finds the commits on your current branch that are not reachable from origin/main. It applies those patches onto the new base, one by one, in the old order. If a patch applies cleanly, Git writes a new commit. The author name often stays the same. You become the committer, and the committer date can be now. That is why the time order in the log can look odd. The parent pointer is the tip of origin/main for the first new commit, then the new commits chain together. The old ids are not visible from HEAD, but the reflog still knows them.
 
@@ -52,53 +23,13 @@ Run git fetch origin before a rebase. Without a fetch, origin/main is your old c
 
 ### 1.2 Why the id changes
 
-:::steps
-title: Why the id changes
-subtitle: Like Flipkart and Why the id changes
-nodes: Parent | Hash | Old
-captions: field | content | reflog
-pill: ok | focus
-step: 1. Parent | The parent is a field of the commit object. | focus: 0
-step: 2. Hash | A changed field changes the hash. | focus: 1
-step: 3. Old | The old id can remain in the reflog. | focus: 2
-:::
-
 A commit id is built from the tree, the parents, the author, the committer, and the message. Rebase changes the parent, so the id must change, even when the diff looks the same. The tree can change too if the base has new lines and the patch combines with them. Do not say that rebase only slides a label. A fast-forward slides a label. Rebase writes new objects. git range-diff is the tool that compares the old commits with the new ones, but for an interview it is enough that the ids are new and the old objects remain until they become unreachable.
 
 If you pass --abort during a rebase, Git moves the branch back to the tip from before the rebase. That is reliable when you left the working tree clean before starting. Do not insert extra manual commits in the middle. --continue works after conflicts are resolved and added to the index. --skip drops the current commit. Skip is dangerous when you think the patch is useless but it actually holds a necessary line. Read the patch before you skip.
 
 ## 2. Rebase and merge
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart apni local commits ko rebase se seedhi kar sakti hai. Yeh Flipkart ka private rule nahi hai, sirf rebase ka idea hai.
-en: A team like Flipkart can straighten local commits with rebase. This is not a private rule from Flipkart. It is the ordinary rebase idea.
-:::
-
-:::steps
-title: Rebase and merge
-subtitle: Like Flipkart showing Rebase and merge
-nodes: Merge | Rebase | Truth
-captions: join | line | both
-pill: ok | focus
-step: 1. Merge | A merge keeps a join commit. | focus: 0
-step: 2. Rebase | A rebase makes a straight line. | focus: 1
-step: 3. Truth | Both are valid. A team picks one. | focus: 2
-:::
-
 ### 2.1 Different shape, often the same result
-
-:::steps
-title: Different shape, often the same result
-subtitle: Like Flipkart and Different shape, often the same result
-nodes: Merge | Rebase | Truth
-captions: join | line | both
-pill: ok | focus
-step: 1. Merge | A merge keeps a join commit. | focus: 0
-step: 2. Rebase | A rebase makes a straight line. | focus: 1
-step: 3. Truth | Both are valid. A team picks one. | focus: 2
-:::
 
 A merge does not rewrite published history. It adds a new commit with two parents. You can see when the feature split and when it joined. Rebase straightens that story, as if the feature had always started from the latest main. A straight line is easier to read in review. Later it is harder to see which commits were reviewed together, unless a merge commit or the pull request record remains. The host stores the pull request separately. Git itself has no pull-request object.
 
@@ -106,53 +37,13 @@ Rebasing local commits before a push is common. You test your work on top of the
 
 ### 2.2 Interactive rebase
 
-:::steps
-title: Interactive rebase
-subtitle: Like Flipkart and Interactive rebase
-nodes: Squash | Reword | Drop
-captions: one | message | remove
-pill: ok | focus
-step: 1. Squash | Squash joins several commits into one. | focus: 0
-step: 2. Reword | Reword changes the message, and the id still changes. | focus: 1
-step: 3. Drop | Drop removes a commit from the new history. | focus: 2
-:::
-
 git rebase -i origin/main opens a todo list in an editor. pick keeps the commit. reword changes the message. squash and fixup fold a commit into the previous one. fixup throws the message away. drop removes the commit. edit stops in the middle so you can change the content. Every choice creates new ids. Do this while the commits are not yet final for review. An interactive rebase on a public branch breaks the same golden rule. Squashing small local commits into one clean commit helps review, because the reviewer does not have to read the typo-fix commits.
 
 Autosquash can fold fixup! commits by itself during rebase -i --autosquash. That is an advanced habit. Understand a normal squash first. If you run git commit during a rebase without --continue, you can create an extra commit that was not in the todo list. Status shows that a rebase is in progress. Read that message. A .git/rebase-merge directory, or a similar one, means the operation is unfinished. Do not delete it by hand. Use --abort. Removing the directory by hand can leave the repository stuck in the middle.
 
 ## 3. Shared commits
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart apni local commits ko rebase se seedhi kar sakti hai. Yeh Flipkart ka private rule nahi hai, sirf rebase ka idea hai.
-en: A team like Flipkart can straighten local commits with rebase. This is not a private rule from Flipkart. It is the ordinary rebase idea.
-:::
-
-:::steps
-title: Shared commits
-subtitle: Like Flipkart showing Shared commits
-nodes: Force | Lease | Main
-captions: overwrite | check | never
-pill: ok | focus
-step: 1. Force | --force writes the remote ref to your id. | focus: 0
-step: 2. Lease | --force-with-lease first checks the expected remote id. | focus: 1
-step: 3. Main | Do not run this command on main. | focus: 2
-:::
-
 ### 3.1 Force and lease
-
-:::steps
-title: Force and lease
-subtitle: Like Flipkart and Force and lease
-nodes: Force | Lease | Main
-captions: overwrite | check | never
-pill: ok | focus
-step: 1. Force | --force writes the remote ref to your id. | focus: 0
-step: 2. Lease | --force-with-lease first checks the expected remote id. | focus: 1
-step: 3. Main | Do not run this command on main. | focus: 2
-:::
 
 A normal git push is rejected when the remote has commits you do not have. That is the fast-forward rule on remote refs. After a rebase, your branch is no longer a descendant of the old remote tip, so a normal push fails. --force removes that check and writes the remote label to your new tip. Commits that existed only on the remote disappear from that branch. --force-with-lease pushes only when the remote is still on the id you saw at the last fetch. If someone else pushed, the command stops. Fetch and look at their work.
 
@@ -160,53 +51,13 @@ A lease is not magic safety either. If you fetch and then force-with-lease witho
 
 ### 3.2 When not to rebase
 
-:::steps
-title: When not to rebase
-subtitle: Like Flipkart and When not to rebase
-nodes: Pulled | Release | Talk
-captions: shared | tag | team
-pill: ok | focus
-step: 1. Pulled | Do not rewrite a commit other people have already pulled. | focus: 0
-step: 2. Release | Do not rebase a release that already has a tag. | focus: 1
-step: 3. Talk | If the branch is shared, talk to the team first. | focus: 2
-:::
-
 A tag sits on a commit. If you rebase that commit, the tag stays on the old id unless you move the tag too. Moving a release tag can break consumers, because they already downloaded that id. After a release, a fix is a new commit, not a rewrite of the old one. Signed commits also break on rebase, because the signature covers the old bytes. The new commit has to be signed again. That matters when a team checks signatures.
 
 If you rebase a shared branch by mistake, do not force-push immediately. Tell the team. The reflog can still find the old tip. Do not assume a normal push means everything is fine while the remote is still old. People who are on the old ids have to sync with the new history, often by rebasing their own local commits too. That coordination is expensive. Keep the rule clear in advance: a feature branch is either personal or shared. Rebase is fine on a personal branch. A merge is fine on a shared branch.
 
 ## 4. Stop or continue
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart apni local commits ko rebase se seedhi kar sakti hai. Yeh Flipkart ka private rule nahi hai, sirf rebase ka idea hai.
-en: A team like Flipkart can straighten local commits with rebase. This is not a private rule from Flipkart. It is the ordinary rebase idea.
-:::
-
-:::steps
-title: Stop or continue
-subtitle: Like Flipkart showing Stop or continue
-nodes: Stop | Add | Continue
-captions: patch | index | next
-pill: ok | focus
-step: 1. Stop | Rebase stops on the patch that did not apply cleanly. | focus: 0
-step: 2. Add | git add puts the resolved file into the index. | focus: 1
-step: 3. Continue | --continue applies the next patch. | focus: 2
-:::
-
 ### 4.1 Continue after a conflict
-
-:::steps
-title: Continue after a conflict
-subtitle: Like Flipkart and Continue after a conflict
-nodes: Stop | Add | Continue
-captions: patch | index | next
-pill: ok | focus
-step: 1. Stop | Rebase stops on the patch that did not apply cleanly. | focus: 0
-step: 2. Add | git add puts the resolved file into the index. | focus: 1
-step: 3. Continue | --continue applies the next patch. | focus: 2
-:::
 
 Conflict markers during a rebase are the same markers you see in a merge. The difference is that the names ours and theirs feel reversed. During a rebase, Git first checks out the onto branch and cherry-picks your commit. So --ours means the branch you are rebasing onto, and --theirs means the commit being replayed. Thinking of your own feature line as theirs is odd, but that is what the command does. Read the file. Do not run a blind --theirs. Remove the markers, test, git add, then git rebase --continue.
 
@@ -214,54 +65,15 @@ git status says a rebase is in progress and lists unmerged paths. --continue fai
 
 ### 4.2 Abort puts it back
 
-:::steps
-title: Abort puts it back
-subtitle: Like Flipkart and Abort puts it back
-nodes: Abort | Clean | Dir
-captions: back | start | hands
-pill: ok | focus
-step: 1. Abort | --abort moves the branch back to the old tip. | focus: 0
-step: 2. Clean | The working tree should be clean when you start. | focus: 1
-step: 3. Dir | Do not delete the rebase directory by hand. | focus: 2
-:::
-
 If the conflict does not make sense, --abort is the right choice. You return to the branch tip from before the rebase. You can then choose a merge, or start the rebase again after you understand the base. Abort does not keep edits you typed into the conflict file and did not add, so decide first. Do not --abort another person's rebase on a shared machine. Read status first. If the message names another operation, such as a merge or a cherry-pick, use that operation's abort. git merge --abort will not stop a rebase.
 
 Cherry-pick copies one commit onto the current branch. A rebase is a series of cherry-picks. A cherry-pick conflict also ends with --continue or --abort. Revert applies the inverse patch of a commit. Revert can conflict too if later commits touched the same lines. Keep ids and parents in mind for all three. Cherry-pick creates a new id. Revert creates a new id. Rebase creates many new ids. None of them edits an old object in place. Git always writes a new object.
 
 ## 5. Commands and config
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart apni local commits ko rebase se seedhi kar sakti hai. Yeh Flipkart ka private rule nahi hai, sirf rebase ka idea hai.
-en: A team like Flipkart can straighten local commits with rebase. This is not a private rule from Flipkart. It is the ordinary rebase idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like Flipkart reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Flipkart keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 Fetch first so origin/main is current. This output is for patches that apply cleanly. On a conflict the command stops and status looks different.
 
@@ -292,16 +104,6 @@ To origin
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Flipkart running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

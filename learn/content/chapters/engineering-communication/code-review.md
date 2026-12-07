@@ -15,38 +15,7 @@ Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir t
 
 ## 1. Pehle line bolo
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Pehle line bolo
-subtitle: Jaise Google yeh line timeline ya flow pe dikhaye
-nodes: Bug | Ask | Nit | Approve
-captions: break | how | few | risk
-pill: ok | focus
-step: 1. Bug | Kya toota. | focus: 0
-step: 2. Ask | Kaise theek karein. | focus: 1
-step: 3. Nit | Kam nits. | focus: 2
-step: 4. Approve | Risk clear ho to approve. | focus: 3
-:::
-
 ### 1.1 Muh ki line
-
-:::steps
-title: Muh ki line
-subtitle: Jaise Google aur Muh ki line
-nodes: Bug | Ask | Nit | Approve
-captions: break | how | few | risk
-pill: ok | focus
-step: 1. Bug | Kya toota. | focus: 0
-step: 2. Ask | Kaise theek karein. | focus: 1
-step: 3. Nit | Kam nits. | focus: 2
-step: 4. Approve | Risk clear ho to approve. | focus: 3
-:::
 
 Pehle yeh bolo: "This will double charge on retry. Can we store the key first?" Retry pe double charge hoga. Kya key pehle store kar sakte hain? Sawal, attack nahi.
 
@@ -54,56 +23,13 @@ Review code ka hai, insaan ka nahi. Bug, risk, aur sawal. Style tab jab team ki 
 
 ### 1.2 Flow dekho
 
-:::steps
-title: Flow dekho
-subtitle: Jaise Google aur Flow dekho
-nodes: Bug | Ask | Nit | Approve
-captions: break | how | few | risk
-pill: ok | focus
-step: 1. Bug | Kya toota. | focus: 0
-step: 2. Ask | Kaise theek karein. | focus: 1
-step: 3. Nit | Kam nits. | focus: 2
-step: 4. Approve | Risk clear ho to approve. | focus: 3
-:::
-
 Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
 
 Bug: Kya toota. Ask: Kaise theek karein. Nit: Kam nits. Approve: Risk clear ho to approve. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 
 ## 2. Line kaise banti hai
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Line kaise banti hai
-subtitle: Jaise Google line ke hisse alag karke dikhaye
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
-
 ### 2.1 Hisse
-
-:::steps
-title: Hisse
-subtitle: Jaise Google aur Hisse
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
 
 Nit: naam.
 
@@ -111,56 +37,13 @@ Bug: kya toota. Question: kyun yeh tareeka. Approve tab jab risk clear ho, perfe
 
 ### 2.2 Doosra hissa
 
-:::steps
-title: Doosra hissa
-subtitle: Jaise Google aur Doosra hissa
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | You always likhte ho galat hai. This line will double charge sahi hai. | focus: 0
-step: 2. Example | Example line: This will double charge on retry. Can we store the key first? | focus: 1
-step: 3. Slow | Pehle dheere bolo, har shabd alag. | focus: 2
-step: 4. Normal | Phir normal raftaar pe wahi line bolo. | focus: 3
-:::
-
 You always likhte ho galat hai.
 
 You always likhte ho galat hai. This line will double charge sahi hai. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "This will double charge on retry. Can we store the key first?" pe wapas aao.
 
 ## 3. Teen jagah, ek fact
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Teen jagah, ek fact
-subtitle: Jaise Google wahi baat teen jagah bolte hue dikhaye
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: This will double charge on retry. | focus: 0
-step: 2. Line 2 | Yeh line bolo: Can we store the key first? | focus: 1
-step: 3. Line 3 | Yeh line bolo: Nit: rename the flag. | focus: 2
-step: 4. Line 4 | Yeh line bolo: I can approve after the retry test is in. | focus: 3
-:::
-
 ### 3.1 Chhota turn
-
-:::steps
-title: Chhota turn
-subtitle: Jaise Google aur Chhota turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: This will double charge on retry. | focus: 0
-step: 2. Line 2 | Yeh line bolo: Can we store the key first? | focus: 1
-step: 3. Line 3 | Yeh line bolo: Nit: rename the flag. | focus: 2
-step: 4. Line 4 | Yeh line bolo: I can approve after the retry test is in. | focus: 3
-:::
 
 Char line ka chhota turn kaafi hai. Notes mat dekho.
 
@@ -168,56 +51,13 @@ Retry pe double charge, key pehle store karo, flag ka naam, retry test ke baad a
 
 ### 3.2 Kaun sun raha hai
 
-:::steps
-title: Kaun sun raha hai
-subtitle: Jaise Google aur Kaun sun raha hai
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Ek bug, ek sawal. Das nit nahi. | focus: 0
-step: 2. Street | Gussa ho to ek ghanta ruko, phir review bhejo. | focus: 1
-step: 3. Home | Ek tez comment ko sawal banaunga. | focus: 2
-step: 4. Ask | Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye. | focus: 3
-:::
-
 Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
 
 Office: "I left one bug and one question. I did not leave ten nits." — Ek bug, ek sawal. Das nit nahi. Street: "If I am angry, I wait an hour before I send the review." — Gussa ho to ek ghanta ruko, phir review bhejo. Home: "I will rewrite one sharp comment into a question." — Ek tez comment ko sawal banaunga. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
 
 ## 4. Galti aur repair
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Galti aur repair
-subtitle: Jaise Google galat line pakad kar sahi line bolte hue dikhaye
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: This is bad code. Did you even test it? | focus: 0
-step: 2. Why | Bad code insaan pe hai. Double charge kaam pe hai. | focus: 1
-step: 3. Right | Iski jagah bolo: This will double charge on retry. Can we store the key first? | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
-
 ### 4.1 Galat line
-
-:::steps
-title: Galat line
-subtitle: Jaise Google aur Galat line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: This is bad code. Did you even test it? | focus: 0
-step: 2. Why | Bad code insaan pe hai. Double charge kaam pe hai. | focus: 1
-step: 3. Right | Iski jagah bolo: This will double charge on retry. Can we store the key first? | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
 
 "This is bad code. Did you even test it?" mat bolo. "This will double charge on retry. Can we store the key first?" bolo.
 
@@ -225,69 +65,19 @@ Bad code insaan pe hai. Double charge kaam pe hai.  Yeh character ki galti nahi 
 
 ### 4.2 Zor se repair
 
-:::steps
-title: Zor se repair
-subtitle: Jaise Google aur Zor se repair
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Galat line ek baar dheere bolo, taaki kaan sun le. | focus: 0
-step: 2. Twice | Sahi line do baar bolo: This will double charge on retry. Can we store the key first? | focus: 1
-step: 3. Pattern | Phir asli line: This will double charge on retry. Can we store the key first? | focus: 2
-step: 4. Stop | Uske baad record band karo. | focus: 3
-:::
-
 Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
 
 Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "This will double charge on retry. Can we store the key first?" bolo. Author ka time bhi team ka time hai. Nit ka dump unhe thaka deta hai.
 
 ## 5. Galtiyan jo chhodni hain
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Galat phir sahi
-subtitle: Jaise Google galat line pakde
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | Pehli line woh hai jo log bol dete hain. | focus: 0
-step: 2. Why | Beech wali line batati hai translator kahan atak gaya. | focus: 1
-step: 3. Right | Aakhri line woh hai jo sunne wala seedha samajhta hai. | focus: 2
-:::
-
 Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
 
 ### 5.1 Slip aur fix
 
-:::steps
-title: Slip
-subtitle: Jaise Google slip mark kare
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | Purani line yahan hai. | focus: 0
-step: 2. Fix | Nayi line yahan hai. | focus: 1
-:::
-
 Log "This is bad code. Did you even test it?" bol dete hain. Aap "This will double charge on retry. Can we store the key first?" bolo. Bad code insaan pe hai. Double charge kaam pe hai.
 
 ### 5.2 Sahi line bolo
-
-:::steps
-title: Say it
-subtitle: Jaise Google sahi line sun le
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Pehle sahi line suno. | focus: 0
-step: 2. Repeat | Phir wahi line khud bolo. | focus: 1
-:::
 
 :::speak
 voice: en-US

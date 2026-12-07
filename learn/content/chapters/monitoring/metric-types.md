@@ -15,36 +15,7 @@ Sample text mein http_requests_total 3 aur checkout_queue 4 hai. Yeh lines humne
 
 ## 1. Counter
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Counter
-subtitle: Jaise Zerodha ek badhta hua number dikhaye
-nodes: Name | Inc | Reset
-captions: name | inc | reset
-pill: ok | focus
-step: 1. Name | Name total se khatam hota hai. | focus: 0
-step: 2. Inc | Inc ek se badhta hai. | focus: 1
-step: 3. Reset | Reset process restart pe ho sakta hai. | focus: 2
-:::
-
 ### 1.1 Only up
-
-:::steps
-title: Only up
-subtitle: Jaise Zerodha aur Only up
-nodes: Name | Inc | Reset
-captions: name | inc | reset
-pill: ok | focus
-step: 1. Name | Name total se khatam hota hai. | focus: 0
-step: 2. Inc | Inc ek se badhta hai. | focus: 1
-step: 3. Reset | Reset process restart pe ho sakta hai. | focus: 2
-:::
 
 Counter ko reset karke neeche nahi girate, application code se. Woh badhta rehta hai. Restart pe process naya start karta hai aur counter 0 se shuru ho sakta hai. Prometheus is jump ko samajh kar rate nikalta hai. Sample mein rate nahi hai, sirf total 3 hai. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti.
 
@@ -52,53 +23,13 @@ Naam http_requests_total isliye total kehta hai taaki koi use gauge na samjhe. U
 
 ### 1.2 Rate later
 
-:::steps
-title: Rate later
-subtitle: Jaise Zerodha aur Rate later
-nodes: Total | Rate | Window
-captions: total | rate | window
-pill: ok | focus
-step: 1. Total | Total badhta hai. | focus: 0
-step: 2. Rate | Rate window pe nikalta hai. | focus: 1
-step: 3. Window | Window lesson choice hai. | focus: 2
-:::
-
 Log mein total dekh kar '3 requests per second' mat bolna. 3 total hai, rate nahi. rate() function baad mein Prometheus chapter mein aayega. 5m jaisa window aap choose karte ho. Yahan woh function chala nahi. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Counter se average nikalne ka galat tarika last value ko time se divide kar dena hai bina restart ke. Isliye type pehle samjho. Galat type galat graph banati hai. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 2. Gauge and histogram
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Gauge and histogram
-subtitle: Jaise Zerodha queue aur time dikhaye
-nodes: Up | Down | Now
-captions: up | down | now
-pill: ok | focus
-step: 1. Up | Up queue badhti hai. | focus: 0
-step: 2. Down | Down queue ghat-ti hai. | focus: 1
-step: 3. Now | Now current value hai. | focus: 2
-:::
-
 ### 2.1 Gauge
-
-:::steps
-title: Gauge
-subtitle: Jaise Zerodha aur Gauge
-nodes: Up | Down | Now
-captions: up | down | now
-pill: ok | focus
-step: 1. Up | Up queue badhti hai. | focus: 0
-step: 2. Down | Down queue ghat-ti hai. | focus: 1
-step: 3. Now | Now current value hai. | focus: 2
-:::
 
 checkout_queue 4 ka matlab abhi 4 kaam wait kar rahe hain, is lesson line mein. Agli scrape pe 2 ho sakta hai. Gauge current value hai. Use total mat bolo. 4 live broker queue nahi hai. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -106,53 +37,13 @@ Gauge kabhi kabhi neeche zero ke paas aa sakta hai, jaise temperature, lekin que
 
 ### 2.2 Histogram
 
-:::steps
-title: Histogram
-subtitle: Jaise Zerodha aur Histogram
-nodes: Bucket | Count | Sum
-captions: bucket | count | sum
-pill: ok | focus
-step: 1. Bucket | Bucket range hai. | focus: 0
-step: 2. Count | Count kitni observations. | focus: 1
-step: 3. Sum | Sum total time. | focus: 2
-:::
-
 Histogram request duration ko buckets mein rakhta hai, jaise 0.1 second se kam, 0.5 se kam. Isse aap percentile ka idea nikal sakte ho. Sample text mein histogram ka TYPE comment hai, lekin bucket lines nahi, taaki aap pehle counter aur gauge dekho. Koi p99 number yahan nahi hai. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua.
 
 Average duration aksar dhoka hai, kyunki ek lambi request average ko kheench leti hai. Histogram us lambi request ko alag bucket mein dikhata hai. Percentile tab nikalna jab data ho. Abhi data nahi hai. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 3. Exposition text
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Exposition text
-subtitle: Jaise Zerodha ek text page dikhaye
-nodes: Help | Type | Sample
-captions: help | type | sample
-pill: ok | focus
-step: 1. Help | Help optional hai. | focus: 0
-step: 2. Type | Type zaroori hai. | focus: 1
-step: 3. Sample | Sample value line hai. | focus: 2
-:::
-
 ### 3.1 TYPE line
-
-:::steps
-title: TYPE line
-subtitle: Jaise Zerodha aur TYPE line
-nodes: Help | Type | Sample
-captions: help | type | sample
-pill: ok | focus
-step: 1. Help | Help optional hai. | focus: 0
-step: 2. Type | Type zaroori hai. | focus: 1
-step: 3. Sample | Sample value line hai. | focus: 2
-:::
 
 Prometheus text format mein # TYPE naam aur type hota hai, phir naam value. Sample mein counter aur gauge dono hain. Yeh format [exposition formats](https://prometheus.io/docs/instrumenting/exposition_formats/) pe likha hai. Humne chhoti lines likhi hain. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ Labels, jaise code ya path, baad mein aate hain. Unme user id ya email mat daaln
 
 ### 3.2 Lesson numbers
 
-:::steps
-title: Lesson numbers
-subtitle: Jaise Zerodha aur Lesson numbers
-nodes: Three | Four | NotLive
-captions: three | four | notlive
-pill: ok | focus
-step: 1. Three | Three counter sample hai. | focus: 0
-step: 2. Four | Four gauge sample hai. | focus: 1
-step: 3. NotLive | NotLive matlab scrape nahi. | focus: 2
-:::
-
 3 aur 4 ko graph ka last point mat samajhna. Woh text file ke andar likhe numbers hain. Jab aap apna app scrape karoge tab number badlega. Use yahan wapas mat likhna. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Zerodha box unke trading latency ka number nahi hai. Homepage hai. Metric idea share kar sakte hain, private series nahi. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 4. Read the text
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Read the text
-subtitle: Jaise Zerodha do lines dikhaye
-nodes: Type | Value | Stop
-captions: type | value | stop
-pill: ok | focus
-step: 1. Type | Type pehle comment hai. | focus: 0
-step: 2. Value | Value line baad mein. | focus: 1
-step: 3. Stop | Stop yahi sample hai. | focus: 2
-:::
-
 ### 4.1 Order
-
-:::steps
-title: Order
-subtitle: Jaise Zerodha aur Order
-nodes: Type | Value | Stop
-captions: type | value | stop
-pill: ok | focus
-step: 1. Type | Type pehle comment hai. | focus: 0
-step: 2. Value | Value line baad mein. | focus: 1
-step: 3. Stop | Stop yahi sample hai. | focus: 2
-:::
 
 File padho: do TYPE comments, phir do value lines. http_requests_total counter hai. checkout_queue gauge hai. Example output wahi do numbers kehta hai aur lesson line likhta hai. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ Histogram TYPE comment signals file mein bhi hai, buckets ke bina. Use yeh samaj
 
 ### 4.2 Names
 
-:::steps
-title: Names
-subtitle: Jaise Zerodha aur Names
-nodes: Unit | Suffix | Keep
-captions: unit | suffix | keep
-pill: ok | focus
-step: 1. Unit | Unit naam mein rakho. | focus: 0
-step: 2. Suffix | Suffix total counter ke liye. | focus: 1
-step: 3. Keep | Keep gauge ko total mat bolo. | focus: 2
-:::
-
 Achha naam batata hai kya measure ho raha hai aur unit kya hai. requests_total count hai. seconds time hai. Queue ko seconds mat bolo. Galat unit galat alert banati hai. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Naam badalna purani series chhod deta hai. Pehle naam soch kar rakho. Sample names lesson ke liye hain. Apne app mein prefix laga sakte ho, jaise demo_http_requests_total. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 5. Commands aur config
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Zerodha config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Zerodha config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh Prometheus text exposition asli config ya exposition ka shape hai. Jo number dikhe use lesson line samajhna, live dashboard nahi. Yeh site Prometheus ya Grafana start nahi karti.
 
@@ -281,16 +93,6 @@ no scrape
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Zerodha ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

@@ -62,7 +62,6 @@ function walkCode(blocks, bucket) {
 
 for (const section of sections) {
   for (const spec of section.chapters) {
-    const legacy = section.id === "java-core" || section.id === "dsa" || section.id === "sql";
     const chapterDir = path.join(ROOT, "content", "chapters", section.id);
     const hiName = fs.existsSync(chapterDir)
       ? fs.readdirSync(chapterDir).find((name) => name.endsWith(".md") && !name.endsWith(".en.md") && name.replace(/\.md$/, "").replace(/^\d+-/, "") === spec.slug)
@@ -81,9 +80,12 @@ for (const section of sections) {
     if (/\bFIXME\b|this is a stub/i.test(hiRaw) || /\bFIXME\b|this is a stub/i.test(enRaw)) {
       gaps.push(`${section.id}/${spec.slug}: contains TODO or stub`);
     }
-    const banned = /Look at [^|]+\. This is the step|role in the picture|a system like [^.\n]+ could/i;
-    if (!legacy && (banned.test(hiRaw) || banned.test(enRaw))) {
-      gaps.push(`${section.id}/${spec.slug}: filler diagram step or vague company line`);
+    if (/^:::steps$/m.test(hiRaw) || /^:::steps$/m.test(enRaw)) {
+      gaps.push(`${section.id}/${spec.slug}: circle step diagram`);
+    }
+    const generic = /start \| check \| result \| edge|shuru \| check \| result \| edge/i;
+    if (generic.test(hiRaw) || generic.test(enRaw)) {
+      gaps.push(`${section.id}/${spec.slug}: generic start | check | result | edge diagram`);
     }
     const hi = parseFrontMatter(hiRaw);
     const en = parseFrontMatter(enRaw);
@@ -112,10 +114,10 @@ for (const section of sections) {
         if (sub) sub.visual = true;
       } else if (current && block.type === "company") current.company = true;
     }
-    const subsMissingVisual = numbered.flatMap((section) => section.subs.filter((sub) => !sub.visual).map((sub) => sub.text));
-    const sectionMissingVisual = numbered.filter((item) => item.visuals < 1);
-    if (!legacy && subsMissingVisual.length) gaps.push(`${section.id}/${spec.slug}: subsection without diagram: ${subsMissingVisual.join("; ")}`);
-    if (legacy && sectionMissingVisual.length) gaps.push(`${section.id}/${spec.slug}: numbered section without diagram`);
+    const diagramCount = hiBlocks.filter((block) => block.type === "diagram").length;
+    const stepCount = hiBlocks.filter((block) => block.type === "steps").length;
+    if (stepCount) gaps.push(`${section.id}/${spec.slug}: ${stepCount} circle step diagrams`);
+    if (diagramCount > 3) gaps.push(`${section.id}/${spec.slug}: ${diagramCount} diagrams, maximum is 3`);
     const practice = (hiBlocks.find((block) => block.type === "heading" && block.level === 2 && block.text.toLowerCase() === "practice questions") &&
       hiBlocks) || [];
     const practiceCount = (() => {
@@ -166,14 +168,13 @@ for (const section of sections) {
     }
     const companyLinks = hiBlocks.filter((block) => block.type === "company" && block.url && block.url.startsWith("https://")).length;
     const companyBlocks = hiBlocks.filter((block) => block.type === "company").length;
-    if (!legacy && companyBlocks !== companyLinks) gaps.push(`${section.id}/${spec.slug}: company box missing https url`);
+    if (companyBlocks > 1) gaps.push(`${section.id}/${spec.slug}: ${companyBlocks} company cards, maximum is 1`);
+    if (companyBlocks && companyBlocks !== companyLinks) gaps.push(`${section.id}/${spec.slug}: company card missing https url`);
     if (hiProblems.length) gaps.push(`${section.id}/${spec.slug} hi: ${hiProblems.join("; ")}`);
     if (enProblems.length) gaps.push(`${section.id}/${spec.slug} en: ${enProblems.join("; ")}`);
     if (!englishOk) gaps.push(`${section.id}/${spec.slug}: English Hinglish markers ${markerHits}`);
     const subTopics = numbered.map((section) => `${section.text} (${section.subs.length} subs, visual ${section.visuals}, company ${section.company ? "yes" : "no"})`).join("<br>");
-    const diagramCell = legacy
-      ? (sectionMissingVisual.length ? "GAP" : "section visual")
-      : (subsMissingVisual.length ? "GAP" : "yes");
+    const diagramCell = stepCount ? "OLD STEPS" : `${diagramCount} static`;
     rows.push(`| ${section.title} / ${spec.slug} | yes / yes | ${hiWords} / ${enWords} | ${practiceCount} / ${answerCount} | ${qaCount} | ${companyLinks} https | ${diagramCell} | ${englishOk ? "pass" : "FAIL"} ${markerHits} | ${speakLineCount} | ${subTopics} |`);
   }
 }
@@ -203,7 +204,7 @@ lines.push("Every syllabus row is listed below. A missing file is a gap. Nothing
 lines.push("");
 lines.push("## 2. Per-chapter checks");
 lines.push("");
-lines.push("| Chapter | .md / .en.md | Words hi / en | Practice / handwritten answers | Interview Q&A | Company https links | Every subsection has a focused diagram | English Hinglish check | Speak lines | Sub-topics |");
+lines.push("| Chapter | .md / .en.md | Words hi / en | Practice / handwritten answers | Interview Q&A | Company https links | Static diagrams (max 3) | English Hinglish check | Speak lines | Sub-topics |");
 lines.push("| --- | --- | ---: | ---: | ---: | ---: | --- | --- | ---: | --- |");
 lines.push(...rows);
 lines.push("");
@@ -228,7 +229,7 @@ lines.push(`- Zero-chapter courses in this track: ${zeroCourses.length ? zeroCou
 lines.push("- Search index is rebuilt by the same command, so new chapter titles are in `learn/search-index.json`.");
 lines.push("- Screenshots (desktop and 390px, light and dark) are pull request artifacts, not files in git.");
 lines.push("- Browser check: Play, Prev, Next, the language toggle, the theme toggle, and the speak button must be present, and the page must log no console errors. Record the headless result in this section when the check runs.");
-lines.push("- Banned in new chapters: diagram steps that only say a node is in the picture, and company lines that say a system like a company could do something. Company lines name a public page and a visible action.");
+lines.push("- Circle step diagrams and generic start | check | result | edge labels are rejected. A chapter has at most 3 static diagrams, and at most one company card, which needs a public engineering-post link.");
 if (trackId === "career") {
   lines.push(`- English chapters with a speak block: ${speakChapters}.`);
   lines.push(`- Phrase-bank speak lines: ${phraseLines}. The target is 300 or more.`);
@@ -237,7 +238,7 @@ if (trackId === "career") {
 lines.push("");
 lines.push("## 5. Self-review");
 lines.push("");
-lines.push("Re-read as a fresher: each chapter opens with a definition, walks a small example, names an edge case, and answers the practice in steps. Company boxes use a public https link and do not claim a private metric.");
+lines.push("Re-read as a fresher: each chapter opens with a definition, walks a small example, names an edge case, and answers the practice in steps. A company card is optional, and it cites a public engineering post instead of claiming an internal design.");
 lines.push("");
 if (!gaps.length) {
   lines.push("Gaps found during the scan: none. The scan checks structure, English markers, diagrams, company links, and missing files. A human pass should still read one chapter per course for tone.");
@@ -249,10 +250,10 @@ if (!gaps.length) {
 lines.push("");
 lines.push("Limitations:");
 lines.push("");
-lines.push("- Java Core, DSA, and SQL were already on the site. Their company boxes name a public company and follow the build rule of one diagram per numbered section. Later courses also put a diagram on every subsection and an https link on the company box.");
+lines.push("- Diagrams are static box-and-arrow pictures, and only on chapters where the shape is hard to follow in prose. Most chapters have none.");
 lines.push("- Docker, Kubernetes, Jenkins, AWS, Kibana, browsers, and phone speech hardware are not started in CI. Their samples are syntax-checked or shown as example output.");
 lines.push("- Framework jars (Spring, Selenium, JUnit, React) are not on the classpath. Those lessons use JDK or Node programs, and simulated ones are marked concept-model.");
-lines.push("- Company boxes name a public page and a visible action. The numbers in the lesson are practice values, not private company data.");
+lines.push("- Company cards are limited to one per chapter and need a public engineering source. Lesson numbers are practice values.");
 lines.push("");
 
 const outDir = path.join(ROOT, "audits");

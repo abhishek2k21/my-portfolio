@@ -18,36 +18,7 @@ Backend mein export, log, aur config file yahi se aate hain. Chhoti file seedhi 
 
 ## 1. Path and Files
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: trade note ka path alag rakhe aur bytes tab likhe jab save sach mein ho.
-en: Swiggy keeps a trade-note path separate from the bytes and write those bytes only when the save succeeds. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Path then bytes
-subtitle: Jaise Swiggy trade note ka pata alag rakhe
-nodes: Path | Write | Bytes
-captions: note.txt | save | text on disk
-pill: ok | path is not the file
-step: 1. Naam banao | Path.of file khud nahi banata | focus: 0
-step: 3. Bytes likho | Write ke baad hi note disk pe hota hai | focus: 2
-step: 2. Write | "Path then bytes" mein Write Path aur Bytes ke beech hai. Neeche likha "save" batata hai ki is stop pe kya dekhna hai: Write ka matlab yahan save hai. | focus: 1
-:::
-
 ### 1.1 Modern NIO.2
-
-:::steps
-title: Modern NIO.2
-subtitle: Jaise Modern NIO.2 ko chhote example se trace karo
-nodes: java.nio.file | Path | Files | java.io.File
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. java.nio.file | wala package NIO.2 kehte hain. | focus: 0
-step: 2. Path | us location pe kaam karne wale static methods hain: likho, padho, hai ya nahi. | focus: 1
-step: 3. Files | Purani ab bhi language mein hai. | focus: 2
-step: 4. java.io.File | Purana code usse milta rahega. | focus: 3
-:::
 
 `java.nio.file` wala package NIO.2 kehte hain. `Path` location hai. `Files` us location pe kaam karne wale static methods hain: likho, padho, hai ya nahi. Purani `java.io.File` ab bhi language mein hai. Purana code usse milta rahega. Naya code `Path` aur `Files` se likho. `File` ek hi type mein naam aur kai operations mila deti thi. Naya design naam ko `Path` rakhta hai aur kaam ko `Files` pe.
 
@@ -69,36 +40,7 @@ Text ka encoding `writeString` aur `readString` mein UTF-8 hai, jab tak aap alag
 
 ## 2. Write and read
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: chhota trade note writeString se likhe aur wahi text readString se wapas padhe.
-en: Netflix writes a short trade note with writeString and read the same text back with readString. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Save a trade note
-subtitle: Jaise Netflix ek note file mein likhe
-nodes: Note | File | Read
-captions: two lines | note.txt | same text
-pill: ok | written
-step: 1. Note likho | java aur sql disk pe chale jaate hain | focus: 0
-step: 2. Wapas padho | Screen wahi text dikhati hai aur exists true hai | focus: 1
-step: 3. Read | "Save a trade note" mein Read aakhri stop hai, File ke baad. Neeche likha "same text" batata hai ki is stop pe kya dekhna hai: Read ka matlab yahan same text hai. | focus: 2
-:::
-
 ### 2.1 writeString and readString
-
-:::steps
-title: writeString and readString
-subtitle: Jaise writeString and readString ko chhote example se trace karo
-nodes: Files.writeString(path, "jav | \n | java | sql
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Files.writeString(path, "jav | poori string disk pe likh deta hai. | focus: 0
-step: 2. \n | File na ho to banata hai. | focus: 1
-step: 3. java | File pehle se ho to uska purana text hata kar yeh naya text rakh deta hai. | focus: 2
-step: 4. sql | Andar do lines hain kyunki newline hai. | focus: 3
-:::
 
 `Files.writeString(path, "java\nsql\n")` poori string disk pe likh deta hai. File na ho to banata hai. File pehle se ho to uska purana text hata kar yeh naya text rakh deta hai. Andar do lines hain kyunki `\n` newline hai. Pehle `java`, phir line khatam, phir `sql`, phir line khatam. Ant ki newline string ka hissa hai.
 
@@ -159,36 +101,7 @@ try (BufferedReader reader = Files.newBufferedReader(path)) {
 
 ## 3. Missing files
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: missing trade note pe exists se false dekhe aur IOException ko chhupaye nahi.
-en: IRCTC treats a missing trade note as exists false and still surface an IOException instead of hiding it. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Missing note
-subtitle: Jaise IRCTC gayab note ko false maane
-nodes: Name | Exists | Result
-captions: never written | check | false
-pill: warn | file missing
-step: 1. Naam poochho | Path ban sakta hai bina file ke | focus: 0
-step: 2. Jawab false | exists exception nahi deta | focus: 1
-step: 3. Result | "Missing note" mein Result aakhri stop hai, Exists ke baad. Neeche likha "false" batata hai ki is stop pe kya dekhna hai: Result ka matlab yahan false hai. | focus: 2
-:::
-
 ### 3.1 exists
-
-:::steps
-title: exists
-subtitle: Jaise exists ko chhote example se trace karo
-nodes: Files.exists(path) | no-such-note.txt | false | MissingFile
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Files.exists(path) | poochta hai ki yeh path is waqt ek maujood file hai ya nahi. | focus: 0
-step: 2. no-such-note.txt | is program ne kabhi likha nahi. | focus: 1
-step: 3. false | Yeh method missing ko normal jawab maanta hai, error nahi. | focus: 2
-step: 4. MissingFile | missing file pe checked exception nahi phenkta. | focus: 3
-:::
 
 `Files.exists(path)` poochta hai ki yeh path is waqt ek maujood file hai ya nahi. `no-such-note.txt` is program ne kabhi likha nahi. Jawab `false` hai. Exception nahi aati. Yeh method missing ko normal jawab maanta hai, error nahi. Isliye `MissingFile` ke `main` pe `throws` nahi hai. `exists` missing file pe checked exception nahi phenkta.
 
@@ -218,18 +131,6 @@ Agar aap pehle se us naam ki file bana chuke ho usi folder mein, to yeh line `tr
 `NoteFile` write ke baad `exists` isliye `true` hai kyunki write usi path pe ho chuka hai. `MissingFile` write karta hi nahi. Dono programs ka farak yahi hai.
 
 ### 3.2 Do not hide IOException
-
-:::steps
-title: Do not hide IOException
-subtitle: Jaise Do not hide IOException ko chhote example se trace karo
-nodes: writeString | readString | IOException | catch
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. writeString | Disk full ho, folder permission na de, path ek directory ho file ki jagah, ya file beech mein gayab ho jaaye. | focus: 0
-step: 2. readString | Use khaali mein mat daalo. | focus: 1
-step: 3. IOException | Khaali catch ka matlab hai: humne error dekha aur chup ho gaye. | focus: 2
-step: 4. catch | Caller sochta hai note save ho gaya. | focus: 3
-:::
 
 `writeString` aur `readString` fail ho sakte hain. Disk full ho, folder permission na de, path ek directory ho file ki jagah, ya file beech mein gayab ho jaaye. Tab `IOException` aati hai. Use khaali `catch` mein mat daalo. Khaali catch ka matlab hai: humne error dekha aur chup ho gaye. Caller sochta hai note save ho gaya. Disk pe kuch nahi hai. Yeh bug shant rehta hai aur baad mein bada hota hai.
 

@@ -20,36 +20,7 @@ LinkedIn uses records and virtual threads in a Java service. The samples show th
 
 ## 1. Java 8 in one sitting
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: java service lambda, stream, aur Optional use kare.
-en: Google Maps uses lambdas, streams, and Optional in a Java service. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Java 8 tools
-subtitle: Like Google Maps using a lambda in a Java service
-nodes: Lambda | Stream | Optional
-captions: small behaviour | pipeline | missing value
-pill: ok | since Java 8
-step: 1. Pass the behaviour | A lambda is a small function | focus: 0
-step: 3. A missing value | Optional shows a value or an empty box | focus: 2
-step: 2. Stream | In "Java 8 tools", Stream sits between Lambda and Optional. The note "pipeline" is what you check on this stop: Stream means pipeline at this moment. | focus: 1
-:::
-
 ### 1.1 Lambda, stream, and Optional
-
-:::steps
-title: Lambda, stream, and Optional
-subtitle: Like a worked trace of Lambda, stream, and Optional
-nodes: Optional | () -> 21 | PoolDemo | null
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. Optional | Lambda, stream, and already have their own chapters. | focus: 0
-step: 2. () -> 21 | You do not learn them again here. | focus: 1
-step: 3. PoolDemo | Only place them on the timeline. | focus: 2
-step: 4. null | Before Java 8, passing a small behaviour meant writing a whole anonymous class. | focus: 3
-:::
 
 Lambda, stream, and `Optional` already have their own chapters. You do not learn them again here. Only place them on the timeline. Before Java 8, passing a small behaviour meant writing a whole anonymous class. A lambda turned that behaviour into something like a short function. `() -> 21` in `PoolDemo` is that shape. The detail lives in the chapter about functional interfaces.
 
@@ -84,36 +55,7 @@ A default method can give an interface a small utility. Do not turn it into a wh
 
 ## 2. Java 11 to 17
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: java service record se chhota data packet rakhe.
-en: Zomato uses a record for a small data packet in a Java service. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Record as data
-subtitle: Like Zomato using a record in a Java service
-nodes: Fields | Record | Switch
-captions: id and total | value object | band
-pill: ok | data held
-step: 1. Build the record | The constructor holds the data from the components | focus: 0
-step: 2. Choose with switch | The total maps to one band number | focus: 1
-step: 3. Switch | In "Record as data", Switch is the last stop, after Record. The note "band" is what you check on this stop: Switch means band at this moment. | focus: 2
-:::
-
 ### 2.1 var, text blocks, switch
-
-:::steps
-title: var, text blocks, switch
-subtitle: Like a worked trace of var, text blocks, switch
-nodes: var | var city = "Bengaluru" | String | new ArrayList<String>()
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. var | arrived in Java 10, and people picked it up on the Java 11 LTS. | focus: 0
-step: 2. var city = "Bengaluru" | It is for a local variable. | focus: 1
-step: 3. String | The compiler looks at the right side and works out the type. | focus: 2
-step: 4. new ArrayList<String>() | You cannot later put a number into that same variable. | focus: 3
-:::
 
 `var` arrived in Java 10, and people picked it up on the Java 11 LTS. It is for a local variable. The compiler looks at the right side and works out the type. `var city = "Bengaluru"` is a `String`. You cannot later put a number into that same variable. `var` is not dynamic typing. Java still knows the type at compile time. You simply did not write the name twice on the left.
 
@@ -228,36 +170,7 @@ If you remove `strip`, the newline at the end of the text block can meet the new
 
 ## 3. Java 21
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: java service virtual threads use kare jab kaam network ka wait kare.
-en: Swiggy uses virtual threads in a Java service when work waits on the network. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Virtual threads
-subtitle: Like Swiggy using a virtual thread in a Java service
-nodes: Task | Virtual | Carrier
-captions: waiting work | light thread | platform thread
-pill: ok | for waiting work
-step: 1. A light thread | ofVirtual starts one virtual thread | focus: 0
-step: 2. Join waits | main moves on after the worker prints | focus: 1
-step: 3. Carrier | In "Virtual threads", Carrier is the last stop, after Virtual. The note "platform thread" is what you check on this stop: Carrier means platform thread at this moment. | focus: 2
-:::
-
 ### 3.1 Virtual threads
-
-:::steps
-title: Virtual threads
-subtitle: Like a worked trace of Virtual threads
-nodes: Thread | main | join | virtual
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. Thread | Before Java 21 every was a platform thread, tied to an operating-system thread. | focus: 0
-step: 2. main | Many requests that wait on the network ask for that many OS threads. | focus: 1
-step: 3. join | An OS thread is expensive. | focus: 2
-step: 4. virtual | A virtual thread is a light thread of the JVM. | focus: 3
-:::
 
 Before Java 21 every `Thread` was a platform thread, tied to an operating-system thread. Many requests that wait on the network ask for that many OS threads. An OS thread is expensive. A virtual thread is a light thread of the JVM. Many virtual threads run on top of a few platform threads. When a virtual thread waits on the network, the JVM can take that thread off the carrier and run other work on the same carrier.
 
@@ -290,18 +203,6 @@ Read `Executors.newVirtualThreadPerTaskExecutor()` later. Each task gets a virtu
 LinkedIn uses virtual threads in a Java service when work waits on the network. `VirtualDemo` only prints two words. It is not LinkedIn's private thread pool, and it is not a load test.
 
 ### 3.2 What a beginner should actually use
-
-:::steps
-title: What a beginner should actually use
-subtitle: Like a worked trace of What a beginner should actually use
-nodes: Order | Optional | join | var city = "Bengaluru"
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. Order | It is an LTS, and the programs on this site run on it. | focus: 0
-step: 2. Optional | In code, first use the things you can explain on a whiteboard in a minute. | focus: 1
-step: 3. join | - Use a record for small packets of data, such as Order. | focus: 2
-step: 4. var city = "Bengaluru" | Keep an ordinary class for a large mutable entity. | focus: 3
-:::
 
 For a new project, keep the JDK on Java 25. It has been the current LTS since September 2025. The programs on this site were checked on Java 21, which is still an LTS. In code, first use the things you can explain on a whiteboard in a minute.
 

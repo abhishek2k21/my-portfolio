@@ -15,36 +15,7 @@ The file in this chapter runs on both push and pull_request for the main branch.
 
 ## 1. Workflow, job, step
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Workflow, job, step
-subtitle: Like Razorpay showing three layers
-nodes: Workflow | Job | Step
-captions: workflow | job | step
-pill: ok | focus
-step: 1. Workflow | The workflow is the whole file. | focus: 0
-step: 2. Job | A job runs on one runner. | focus: 1
-step: 3. Step | A step is one action or command. | focus: 2
-:::
-
 ### 1.1 Three names
-
-:::steps
-title: Three names
-subtitle: Like Razorpay and Three names
-nodes: Workflow | Job | Step
-captions: workflow | job | step
-pill: ok | focus
-step: 1. Workflow | The workflow is the whole file. | focus: 0
-step: 2. Job | A job runs on one runner. | focus: 1
-step: 3. Step | A step is one action or command. | focus: 2
-:::
 
 The workflow file is named order-service-ci. Inside it there is one job, build. The job has a list of steps. Do not mix those three layers. In Jenkins you had pipeline, stage, and step. Here you have workflow, job, and step. The names differ. The idea is close. If a step can fail, write down that the next step does nothing until that failure is fixed.
 
@@ -52,53 +23,13 @@ One job runs on one runner. A second job can run in parallel, but this sample ha
 
 ### 1.2 The runner
 
-:::steps
-title: The runner
-subtitle: Like Razorpay and The runner
-nodes: GitHub | Runner | Tool
-captions: github | runner | tool
-pill: ok | focus
-step: 1. GitHub | GitHub schedules. | focus: 0
-step: 2. Runner | The runner is the machine. | focus: 1
-step: 3. Tool | The tool must exist on the runner. | focus: 2
-:::
-
 runs-on ubuntu-latest asks for a GitHub-hosted runner. That is not your laptop. The command here runs on that fresh machine, not on the tools you installed at home. That is why the JDK step is separate. Java on a laptop is not enough. A green line with a skipped check is not a success, so name the check that must actually run.
 
 ubuntu-latest is a moving label. GitHub ties it to a current Ubuntu image, and the image changes over time. That is fine at the start. Later you can think about a pinned image if an update breaks the build. Reading the label is enough for now. When you retell this to a friend, use the demo order service and do not invent a private company story.
 
 ## 2. Triggers
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Triggers
-subtitle: Like Razorpay showing push and pull request
-nodes: Push | PR | Main
-captions: push | pr | main
-pill: ok | focus
-step: 1. Push | Push is a branch update. | focus: 0
-step: 2. PR | A pull request is the review event. | focus: 1
-step: 3. Main | Main is the filter. | focus: 2
-:::
-
 ### 2.1 push and pull_request
-
-:::steps
-title: push and pull_request
-subtitle: Like Razorpay and push and pull_request
-nodes: Push | PR | Main
-captions: push | pr | main
-pill: ok | focus
-step: 1. Push | Push is a branch update. | focus: 0
-step: 2. PR | A pull request is the review event. | focus: 1
-step: 3. Main | Main is the filter. | focus: 2
-:::
 
 Under on, both push and pull_request are present, and both branch lists contain only main. Push means a branch update. A pull request means the review event. Tests should run on both. If you test only on push, a bug hides on the pull request. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
 
@@ -106,53 +37,13 @@ A feature-branch pull request that targets main is caught by this filter. It is 
 
 ### 2.2 permissions
 
-:::steps
-title: permissions
-subtitle: Like Razorpay and permissions
-nodes: Token | Read | Write
-captions: token | read | write
-pill: ok | focus
-step: 1. Token | The job receives a token. | focus: 0
-step: 2. Read | Read is enough for contents. | focus: 1
-step: 3. Write | Grant write only when you truly need it. | focus: 2
-:::
-
 permissions contents read means the default token can read the repo and cannot write it. Read is enough for checkout and tests. Grant extra write only when you truly need to create a release. A small permission does less damage at the start. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
 
 Do not print the token in the log. The rule is the same as a Jenkins secret. There is no password in the YAML. If a step needs a secret, use the GitHub secret store. Do not write the value in the file. The sample has no such step. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
 
 ## 3. The three steps
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: The three steps
-subtitle: Like Razorpay showing checkout, JDK, and test
-nodes: Checkout | JDK | Pin
-captions: checkout | jdk | pin
-pill: ok | focus
-step: 1. Checkout | Checkout fetches the repo. | focus: 0
-step: 2. JDK | JDK 21 is set up. | focus: 1
-step: 3. Pin | The pin is a major version. | focus: 2
-:::
-
 ### 3.1 checkout and setup-java
-
-:::steps
-title: checkout and setup-java
-subtitle: Like Razorpay and checkout and setup-java
-nodes: Checkout | JDK | Pin
-captions: checkout | jdk | pin
-pill: ok | focus
-step: 1. Checkout | Checkout fetches the repo. | focus: 0
-step: 2. JDK | JDK 21 is set up. | focus: 1
-step: 3. Pin | The pin is a major version. | focus: 2
-:::
 
 actions/checkout@v4 fetches the repo onto the runner. Without that step, later commands will not see the code. actions/setup-java@v4 installs Java 21 from the Temurin distribution. java-version 21 matches the JDK used on this site. It is not an account id. If a step can fail, write down that the next step does nothing until that failure is fixed.
 
@@ -160,53 +51,13 @@ actions/checkout@v4 fetches the repo onto the runner. Without that step, later c
 
 ### 3.2 The test placeholder
 
-:::steps
-title: The test placeholder
-subtitle: Like Razorpay and The test placeholder
-nodes: Echo | Command | Fail
-captions: echo | command | fail
-pill: ok | focus
-step: 1. Echo | Echo is only a message for now. | focus: 0
-step: 2. Command | A command comes later. | focus: 1
-step: 3. Fail | The job should go red on failure. | focus: 2
-:::
-
 The last step is run echo unit tests passed. That is not a real test. It shows where a command step sits. In your repo, write the command that exits non-zero on failure, such as gradle test. A zero exit is green. A non-zero exit turns the job red. A green line with a skipped check is not a success, so name the check that must actually run.
 
 Echo always exits zero, so this step cannot become a gate. Read it as a placeholder. When you change the command, first watch a known failing test go red. Do not decide the suite passed because an echo stayed green. When you retell this to a friend, use the demo order service and do not invent a private company story.
 
 ## 4. What this page does not run
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: What this page does not run
-subtitle: Like Razorpay showing an example log
-nodes: File | Log | Order
-captions: file | log | order
-pill: ok | focus
-step: 1. File | The file is YAML. | focus: 0
-step: 2. Log | The log is an example. | focus: 1
-step: 3. Order | The order matches the steps. | focus: 2
-:::
-
 ### 4.1 Example lines
-
-:::steps
-title: Example lines
-subtitle: Like Razorpay and Example lines
-nodes: File | Log | Order
-captions: file | log | order
-pill: ok | focus
-step: 1. File | The file is YAML. | focus: 0
-step: 2. Log | The log is an example. | focus: 1
-step: 3. Order | The order matches the steps. | focus: 2
-:::
 
 The example output shows three lines: checkout, JDK 21, and unit tests passed. That is the order of the steps. This site did not call GitHub. A live log will include the action's own timestamps and download lines. Match the order, not every extra line. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
 
@@ -214,54 +65,15 @@ The YAML should contain no tabs, the indent is two spaces, and there is no ancho
 
 ### 4.2 Jenkins beside Actions
 
-:::steps
-title: Jenkins beside Actions
-subtitle: Like Razorpay and Jenkins beside Actions
-nodes: Jenkins | Actions | Same
-captions: jenkins | actions | same
-pill: ok | focus
-step: 1. Jenkins | The Jenkins file is Groovy. | focus: 0
-step: 2. Actions | The Actions file is YAML. | focus: 1
-step: 3. Same | The same idea is the gate. | focus: 2
-:::
-
 The idea of both tools is the same: a fixed order, a stop on failure, a secret kept out of the file, and the same tests on every change. Jenkins has an agent. Actions has a runner. Jenkins has a stage. Actions has a job and a step. In an interview, change the tool name and keep the gate the same. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
 
 This course did not start Jenkins or Actions. You read files. When you have the tool, run the hello workflow on a small repo, then replace echo with a real test. Before that, do not put a password in the YAML. Leave the demo names in place while you are only learning. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
 
 ## 5. Commands and config
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Config
-subtitle: Like Razorpay reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Razorpay keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This GitHub Actions workflow is real config syntax. The output under it is an example, because this site does not start Jenkins or GitHub Actions while it builds. Replace demo names with your own, and do not paste a secret into the file.
 
@@ -300,16 +112,6 @@ unit tests passed
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Razorpay running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

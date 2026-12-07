@@ -15,38 +15,7 @@ Keep this practice order. Say the line. Then look at how it is built. Then say t
 
 ## 1. Say the line first
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Say the line first
-subtitle: Like Flipkart showing the line a person says first
-nodes: Claim | Reason | Example | Ask
-captions: should | because | yesterday | day
-pill: ok | focus
-step: 1. Claim | We should pause the release. | focus: 0
-step: 2. Reason | Because the refund test is red. | focus: 1
-step: 3. Example | Yesterday it failed on two banks. | focus: 2
-step: 4. Ask | One more day. Decide by 4. | focus: 3
-:::
-
 ### 1.1 The line in your mouth
-
-:::steps
-title: The line in your mouth
-subtitle: Like Flipkart and The line in your mouth
-nodes: Claim | Reason | Example | Ask
-captions: should | because | yesterday | day
-pill: ok | focus
-step: 1. Claim | We should pause the release. | focus: 0
-step: 2. Reason | Because the refund test is red. | focus: 1
-step: 3. Example | Yesterday it failed on two banks. | focus: 2
-step: 4. Ask | One more day. Decide by 4. | focus: 3
-:::
 
 Say this first: "We should pause the release because the refund test is red". Pause the release. The reason is the red refund test.
 
@@ -54,56 +23,13 @@ Claim, reason, example, ask. Four lines. The feeling does not lead. The fact sit
 
 ### 1.2 Walk the flow
 
-:::steps
-title: Walk the flow
-subtitle: Like Flipkart and Walk the flow
-nodes: Claim | Reason | Example | Ask
-captions: should | because | yesterday | day
-pill: ok | focus
-step: 1. Claim | We should pause the release. | focus: 0
-step: 2. Reason | Because the refund test is red. | focus: 1
-step: 3. Example | Yesterday it failed on two banks. | focus: 2
-step: 4. Ask | One more day. Decide by 4. | focus: 3
-:::
-
 Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
 
 Claim: We should pause the release. Reason: Because the refund test is red. Example: Yesterday it failed on two banks. Ask: One more day. Decide by 4. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "We should pause the release because the refund test is red" again.
 
 ## 2. How the line is built
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: How the line is built
-subtitle: Like Flipkart showing the pieces of the line
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
-
 ### 2.1 The pieces
-
-:::steps
-title: The pieces
-subtitle: Like Flipkart and The pieces
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
 
 We should pause the release because the refund test is red.
 
@@ -111,56 +37,13 @@ Yesterday it failed on two banks. I am asking for one more day. Please decide by
 
 ### 2.2 The second piece
 
-:::steps
-title: The second piece
-subtitle: Like Flipkart and The second piece
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | The line should stand without I feel. Feelings are allowed, and the reason should still stand without them. | focus: 0
-step: 2. Example | Example line: We should pause the release because the refund test is red | focus: 1
-step: 3. Slow | Say it slowly first, with each word separate. | focus: 2
-step: 4. Normal | Then say the same line at a normal pace. | focus: 3
-:::
-
 The line should stand without I feel.
 
 The line should stand without I feel. Feelings are allowed, and the reason should still stand without them. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "We should pause the release because the refund test is red".
 
 ## 3. Three situations, one fact
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Three situations, one fact
-subtitle: Like Flipkart showing the same fact in three situations
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: We should pause the release. | focus: 0
-step: 2. Line 2 | Say this line: The refund test is red. | focus: 1
-step: 3. Line 3 | Say this line: It failed on two banks yesterday. | focus: 2
-step: 4. Line 4 | Say this line: I am asking for one more day. | focus: 3
-:::
-
 ### 3.1 A short turn
-
-:::steps
-title: A short turn
-subtitle: Like Flipkart and A short turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: We should pause the release. | focus: 0
-step: 2. Line 2 | Say this line: The refund test is red. | focus: 1
-step: 3. Line 3 | Say this line: It failed on two banks yesterday. | focus: 2
-step: 4. Line 4 | Say this line: I am asking for one more day. | focus: 3
-:::
 
 A four-line turn is enough. Do not look at notes.
 
@@ -168,56 +51,13 @@ Here is the turn: We should pause the release. The refund test is red. It failed
 
 ### 3.2 Who is listening
 
-:::steps
-title: Who is listening
-subtitle: Like Flipkart and Who is listening
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Use this with a teammate or a manager. Say: Please decide by 4 so the team can plan the night. | focus: 0
-step: 2. Street | Use this outside, with a driver, a shop, or a stranger. Say: We should take the metro because the cab has not moved for ten minutes. | focus: 1
-step: 3. Home | Use this at home, with family or the people you live with. Say: We should order in because the milk is finished and it is already 9. | focus: 2
-step: 4. Ask | Then ask a return question: Can you decide by 4? | focus: 3
-:::
-
 The fact can stay, while the line changes with the listener.
 
 Office: "Please decide by 4 so the team can plan the night." Street: "We should take the metro because the cab has not moved for ten minutes." Home: "We should order in because the milk is finished and it is already 9." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
 
 ## 4. The mistake and the repair
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: The mistake and the repair
-subtitle: Like Flipkart showing a wrong line repaired out loud
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I feel like maybe we should kind of not ship, I guess | focus: 0
-step: 2. Why | Maybe and I guess weaken the claim. The reason is already there. | focus: 1
-step: 3. Right | Say this instead: We should pause the release because the refund test is red. I am asking for one more day | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
-
 ### 4.1 The wrong line
-
-:::steps
-title: The wrong line
-subtitle: Like Flipkart and The wrong line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I feel like maybe we should kind of not ship, I guess | focus: 0
-step: 2. Why | Maybe and I guess weaken the claim. The reason is already there. | focus: 1
-step: 3. Right | Say this instead: We should pause the release because the refund test is red. I am asking for one more day | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
 
 Do not keep "I feel like maybe we should kind of not ship, I guess". Keep "We should pause the release because the refund test is red. I am asking for one more day".
 
@@ -225,69 +65,19 @@ Maybe and I guess weaken the claim. The reason is already there.  The line comes
 
 ### 4.2 Repair it out loud
 
-:::steps
-title: Repair it out loud
-subtitle: Like Flipkart and Repair it out loud
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Say the wrong line once, quietly, so your ear can hear it. | focus: 0
-step: 2. Twice | Say the right line twice: We should pause the release because the refund test is red. I am asking for one more day | focus: 1
-step: 3. Pattern | Then the main line: We should pause the release because the refund test is red | focus: 2
-step: 4. Stop | After that, stop the recording. | focus: 3
-:::
-
 Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
 
 If you stall on the repair, say "Let me think." and then "We should pause the release because the refund test is red". Do not give two reasons if one is enough. A second reason can make the first look weak.
 
 ## 5. Mistakes to drop
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Wrong then right
-subtitle: Like Flipkart catching a wrong phrase
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | The first line is the one people say by habit. | focus: 0
-step: 2. Why | The middle line shows where a word-for-word translation stuck. | focus: 1
-step: 3. Right | The last line is the one a listener understands at once. | focus: 2
-:::
-
 Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.
 
 ### 5.1 The slip and the fix
 
-:::steps
-title: Slip
-subtitle: Like Flipkart marking a slip
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | The old line is here. | focus: 0
-step: 2. Fix | The new line is here. | focus: 1
-:::
-
 People say "I feel like maybe we should kind of not ship, I guess". Say "We should pause the release because the refund test is red. I am asking for one more day" instead. Maybe and I guess weaken the claim. The reason is already there.
 
 ### 5.2 Say the right line
-
-:::steps
-title: Say it
-subtitle: Like Flipkart hearing the right line
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Hear the right line first. | focus: 0
-step: 2. Repeat | Then say that same line yourself. | focus: 1
-:::
 
 :::speak
 voice: en-US

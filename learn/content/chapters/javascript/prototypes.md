@@ -15,36 +15,7 @@ Apni property usi naam ko prototype pe chhupa deti hai. child.plan = "pro" ke ba
 
 ## 1. Link
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon jaisa account plan parent object se free le sakta hai aur child pe pro likh kar chhupa sakta hai. Yeh Amazon ka private object nahi hai, sirf seekhne ka example hai.
-en: An account like Amazon can take a free plan from a parent object and hide it by writing pro on the child. This is a teaching example, not a private object from Amazon.
-:::
-
-:::steps
-title: Link
-subtitle: Jaise Amazon ek city dikhaye
-nodes: parent | create | child
-captions: city | link | name
-pill: ok | focus
-step: 1. Parent | parent ke paas city hai. | focus: 0
-step: 2. Create | Object.create link lagata hai. | focus: 1
-step: 3. Child | child apna name rakhta hai. | focus: 2
-:::
-
 ### 1.1 Object.create
-
-:::steps
-title: Object.create
-subtitle: Jaise Amazon aur Object.create
-nodes: parent | create | child
-captions: city | link | name
-pill: ok | focus
-step: 1. Parent | parent ke paas city hai. | focus: 0
-step: 2. Create | Object.create link lagata hai. | focus: 1
-step: 3. Child | child apna name rakhta hai. | focus: 2
-:::
 
 Object.create(parent) empty object nahi deta jo kahin se juda na ho. Woh object deta hai jiska prototype parent hai. {} ka prototype Object.prototype hota hai, jahan toString jaise methods hain. Object.create(null) ka koi prototype nahi hota. Woh dictionary ke liye safe hai, kyunki koi inherited key nahi aati. Sample parent { city: "Pune" } hai. child usse banta hai. child.name = "Asha" own key hai. Reads: Asha, phir Pune. Pune child pe stored nahi.
 
@@ -74,53 +45,13 @@ true
 
 ### 1.2 hasOwn
 
-:::steps
-title: hasOwn
-subtitle: Jaise Amazon aur hasOwn
-nodes: Read | hasOwn | in
-captions: walks | own only | chain
-pill: ok | focus
-step: 1. Read | child.city walk karke Pune deti hai. | focus: 0
-step: 2. hasOwn | hasOwn city pe false hai. | focus: 1
-step: 3. in | in operator chain dekhta hai. | focus: 2
-:::
-
 Object.hasOwn(child, "city") false hai, chahe child.city Pune de. Read aur ownership alag hain. Object.hasOwn(child, "name") true hai. Purana child.hasOwnProperty("name") bhi chalega, lekin agar kisi ne hasOwnProperty key rakh di ho to woh toot sakta hai. Object.hasOwn safe hai. in operator chain dekhta hai: "city" in child true hai. Sample hasOwn ki do lines false aur true hain. in sample mein nahi hai. Assignment mein dono print karo.
 
 for...in inherited keys bhi la sakta hai. Object.keys sirf own enumerable keys deta hai. city child.keys mein nahi aayegi. name aayegi. Isliye copy karte waqt Object.keys use karo, for...in nahi, jab aap sirf apni fields chahte ho. Sample keys print nahi karti. Aap Object.keys(child) se ["name"] dekh sakte ho. Parent ki keys alag hain. Dono objects ki identity alag hai. child === parent false hai.
 
 ## 2. Shadow
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon jaisa account plan parent object se free le sakta hai aur child pe pro likh kar chhupa sakta hai. Yeh Amazon ka private object nahi hai, sirf seekhne ka example hai.
-en: An account like Amazon can take a free plan from a parent object and hide it by writing pro on the child. This is a teaching example, not a private object from Amazon.
-:::
-
-:::steps
-title: Shadow
-subtitle: Jaise Amazon ek plan dikhaye
-nodes: Read free | Assign | Parent
-captions: from parent | pro | still free
-pill: ok | focus
-step: 1. Read free | Pehle plan parent se aata hai. | focus: 0
-step: 2. Assign | child.plan = pro own key banati hai. | focus: 1
-step: 3. Parent stays | parent.plan free rehta hai. | focus: 2
-:::
-
 ### 2.1 Own property jeetti hai
-
-:::steps
-title: Own property jeetti hai
-subtitle: Jaise Amazon aur Own property jeetti hai
-nodes: Read free | Assign | Parent
-captions: from parent | pro | still free
-pill: ok | focus
-step: 1. Read free | Pehle plan parent se aata hai. | focus: 0
-step: 2. Assign | child.plan = pro own key banati hai. | focus: 1
-step: 3. Parent stays | parent.plan free rehta hai. | focus: 2
-:::
 
 Jab key missing ho, assignment own key bana deti hai. Woh prototype ko update nahi karti. Shadow.js pehle free print karti hai, phir pro, phir parent ka free. Teen lines yaad rakho. Agar aap parent.plan = "pro" karo, to saare children jinpe own plan nahi, pro dikhayenge. Jinke paas own plan hai, woh nahi badlenge. Shared prototype isliye methods ke liye achha hai aur per-user data ke liye kharab. Data child pe rakho. Method prototype pe.
 
@@ -148,53 +79,13 @@ free
 
 ### 2.2 Method share
 
-:::steps
-title: Method share
-subtitle: Jaise Amazon aur Method share
-nodes: One function | Many | this
-captions: on parent | children | the child
-pill: ok | focus
-step: 1. One function | Method parent pe ek baar rakho. | focus: 0
-step: 2. Many | Kai children usi function ko dhoondhte hain. | focus: 1
-step: 3. this | Call child.method() mein this child hai. | focus: 2
-:::
-
 parent.total = function () { return this.qty * this.price; } ek function hai. child.total() lookup se function milti hai, lekin this child hai, kyunki dot child pe thi. Yahi objects chapter ka this hai, ab prototype ke saath. Har child apni copy of function nahi rakhta. Memory ek function ki hai. Data qty aur price child pe hon to total sahi number deta hai. Agar qty parent pe ho aur child pe na ho, total parent ki qty use karega. Data ko child pe rakho taaki share na ho.
 
 Arrow function prototype pe method mat banao. Arrow this call se nahi leti. Normal function lo. class baad mein yahi normal method prototype pe rakhegi. Aap class ke bina bhi yahi pattern likh sakte ho. Sample Shadow method nahi dikhati, sirf data shadow. Assignment mein total parent pe rakho, do children alag qty do, aur do alag totals print karo. parent.total ek hi function rehni chahiye. child.total === parent.total true hoga jab tak child pe own total na ho.
 
 ## 3. Function.prototype
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon jaisa account plan parent object se free le sakta hai aur child pe pro likh kar chhupa sakta hai. Yeh Amazon ka private object nahi hai, sirf seekhne ka example hai.
-en: An account like Amazon can take a free plan from a parent object and hide it by writing pro on the child. This is a teaching example, not a private object from Amazon.
-:::
-
-:::steps
-title: Function.prototype
-subtitle: Jaise Amazon ek constructor dikhaye
-nodes: function | prototype | new
-captions: Cart | object | instance
-pill: ok | focus
-step: 1. Function | function Cart ek function hai. | focus: 0
-step: 2. prototype | Cart.prototype ek object hai. | focus: 1
-step: 3. new | new Cart us object ko link karta hai. | focus: 2
-:::
-
 ### 3.1 new aur prototype property
-
-:::steps
-title: new aur prototype property
-subtitle: Jaise Amazon aur new aur prototype property
-nodes: function | prototype | new
-captions: Cart | object | instance
-pill: ok | focus
-step: 1. Function | function Cart ek function hai. | focus: 0
-step: 2. prototype | Cart.prototype ek object hai. | focus: 1
-step: 3. new | new Cart us object ko link karta hai. | focus: 2
-:::
 
 Function ka prototype property aur object ka internal prototype alag naam hain. Cart.prototype woh object hai jo new Cart() ke instance ka internal prototype banega. Aap Cart.prototype.total = function () {} likhte ho. Instance pe total own nahi hota. Lookup Cart.prototype pe jati hai. new pehle naya object banata hai, this uspe set karta hai, aur agar constructor object return na kare to woh naya object return hota hai. class yahi steps chhupati hai. Sample is chapter mein new use nahi karti. Object.create seedha hai.
 
@@ -202,70 +93,19 @@ Agar aap Cart.prototype = { total() {} } se poora object replace kar do, purane 
 
 ### 3.2 instanceof
 
-:::steps
-title: instanceof
-subtitle: Jaise Amazon aur instanceof
-nodes: Chain | Yes | Object.create
-captions: walk | match | not a class
-pill: ok | focus
-step: 1. Chain | instanceof prototype chain dekhta hai. | focus: 0
-step: 2. Yes | Link mile to true. | focus: 1
-step: 3. Object.create | Object.create class nahi banata. | focus: 2
-:::
-
 value instanceof Cart true hai jab value ki chain mein Cart.prototype mile. Yeh type ka naam nahi, link hai. Aapka object dusri file se aaya ho aur chain na ho, to false hoga chahe fields same hon. Object.create(parent) instanceof se class check nahi hai. Sample class use nahi karti. hasOwn aur read kaafi hain. instanceof tab useful hai jab new ya class se objects bante hon. Null pe instanceof false hota hai, throw nahi. Pehle value check karo.
 
 Prototype chain lambi mat banao. Teen links ke baad lookup mushkil ho jati hai padhne mein. Child, parent, Object.prototype kaafi hai. Methods ek level pe rakho. Data child pe. Yeh design class ke extends se pehle samajh lo. Agle chapter mein class Cart extends Rider jaisa code isi chain ko likhega, bina Object.create dikhaye. Aap phir bhi jaanoge ki method own nahi, shared hai. Sample outputs: Asha, Pune, false, true aur free, pro, free.
 
 ## 4. Galat expectation
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon jaisa account plan parent object se free le sakta hai aur child pe pro likh kar chhupa sakta hai. Yeh Amazon ka private object nahi hai, sirf seekhne ka example hai.
-en: An account like Amazon can take a free plan from a parent object and hide it by writing pro on the child. This is a teaching example, not a private object from Amazon.
-:::
-
-:::steps
-title: Galat expectation
-subtitle: Jaise Amazon ek shared plan dikhaye
-nodes: Shared | Own | Check
-captions: follows | hides | hasOwn
-pill: ok | focus
-step: 1. Shared | Bina own key ke child parent ko follow karta hai. | focus: 0
-step: 2. Own | Own key follow karna band karti hai. | focus: 1
-step: 3. Check | hasOwn se pata karo. | focus: 2
-:::
-
 ### 4.1 Parent badlega to bachche
-
-:::steps
-title: Parent badlega to bachche
-subtitle: Jaise Amazon aur Parent badlega to bachche
-nodes: Shared | Own | Check
-captions: follows | hides | hasOwn
-pill: ok | focus
-step: 1. Shared | Bina own key ke child parent ko follow karta hai. | focus: 0
-step: 2. Own | Own key follow karna band karti hai. | focus: 1
-step: 3. Check | hasOwn se pata karo. | focus: 2
-:::
 
 Log sochte hain Object.create ne city copy kar di. Nahi. Woh link hai. parent.city = "Mumbai" ke baad child.city Mumbai ho jayegi jab tak child.city assign na hui ho. Yeh live lookup hai, snapshot nahi. Closure array ko bhi snapshot nahi maanti thi. Yahan bhi reference hai. Copy chahiye ho to { ...parent } spread own keys copy karta hai, prototype link nahi. Spread ke baad parent.city badalne se child nahi badlega. Sample link dikhati hai, spread nahi.
 
 Array ka prototype Array.prototype hai, isliye map aur push sab arrays pe milte hain. Woh own methods nahi. Object.prototype methods objects pe milte hain. Agar aap Object.prototype.foo = 1 kar do, har object foo dikhayega. Yeh global pollution hai. Mat karo. Sample parent alag object hai, Object.prototype nahi. Aapka experiment usi parent tak rehta hai. Built-in prototype ko homework mein mat chhedo.
 
 ### 4.2 Read aur write alag hain
-
-:::steps
-title: Read aur write alag hain
-subtitle: Jaise Amazon aur Read aur write alag hain
-nodes: Read | Write | Delete
-captions: walks | own key | unhide
-pill: ok | focus
-step: 1. Read | Read chain chalati hai. | focus: 0
-step: 2. Write | Write own key banati hai. | focus: 1
-step: 3. Delete | Delete own key hata kar chain wapas laati hai. | focus: 2
-:::
 
 Yeh teen rules poora chapter hain. Read missing key pe upar jati hai. Write missing key pe own key banati hai, parent ko nahi chhedti. Delete own key hataati hai, parent ki key nahi, jab tak aap parent pe delete na karo. Shadow.js teeno ka pehla hissa dikhati hai: read free, write pro, parent free. Delete assignment mein karo aur phir se free dikhao. hasOwn beech mein false, phir true, phir false hoga. Yeh teen prints concept ko lock karte hain.
 

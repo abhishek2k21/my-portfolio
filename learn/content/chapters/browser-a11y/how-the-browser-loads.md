@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Bada script head mein 
 
 ## 1. Naam se HTML
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. In this lesson, it handles a search page moving from the name to HTML, and defer keeping parse open. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Naam se HTML
-subtitle: Jaise Google request HTML tak kaise pahunchti hai dikhaye
-nodes: Name | Doc | Later
-captions: dns | html | paint
-pill: ok | focus
-step: 1. Name | DNS pehla step hai. | focus: 0
-step: 2. Doc | HTML chaarva step hai. | focus: 1
-step: 3. Later | Paint is list mein nahi hai. | focus: 2
-:::
-
 ### 1.1 Order
-
-:::steps
-title: Order
-subtitle: Jaise Google aur Order
-nodes: Name | Doc | Later
-captions: dns | html | paint
-pill: ok | focus
-step: 1. Name | DNS pehla step hai. | focus: 0
-step: 2. Doc | HTML chaarva step hai. | focus: 1
-step: 3. Later | Paint is list mein nahi hai. | focus: 2
-:::
 
 Four steps woh idea hai jiska naam pehle lena chahiye. DNS address dhundhta hai, connect socket kholta hai, request URL maangti hai, aur HTML woh document hai jo wapas aata hai. Google step:1:dns, step:4:html, aur rejected print karta hai. Cache DNS ya body skip kar sakta hai. Kahani phir bhi naam, phir document, phir paint hai. Paint yahan rejected hai kyunki woh network step nahi hai. Bolte waqt request ko paint se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -76,53 +47,13 @@ rejected
 
 ### 1.2 Redirect aur cache
 
-:::steps
-title: Redirect aur cache
-subtitle: Jaise Google aur Redirect aur cache
-nodes: Hop | Fresh | Private
-captions: again | skip | out
-pill: ok | focus
-step: 1. Hop | Redirect naya request maangta hai. | focus: 0
-step: 2. Fresh | Fresh cache network skip kar sakta hai. | focus: 1
-step: 3. Private | Private HTML shared cache mein nahi jaati. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Hops and cache hai. Har redirect HTML se pehle ek aur trip hai. Cache trip skip kar sakta hai, aur shared cache private page nahi rakh sakta. Google results URL extra hops se nahi ghoomna chahiye, aur signed-in page shared file nahi honi chahiye. Stale HTML ko revalidate chahiye warna user kal ka page dekhta hai. Logout private cached document hata de. Bolte waqt redirect ko fresh cache se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Signed-in results page shared cache mein store ho jaati hai. Agla insaan pehle insaan ka page paa sakta hai. Private HTML ko shared cache se bahar rakho. Google ko ek insaan ka results HTML share nahi karna chahiye. Public files cache ho sakti hain. Private HTML share nahi ho sakti.
 
 ## 2. Rokne wali files
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. In this lesson, it handles a search page moving from the name to HTML, and defer keeping parse open. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Rokne wali files
-subtitle: Jaise Google css script aur defer alag kya karte hain dikhaye
-nodes: CSS | Script | Defer
-captions: paint | parse | later
-pill: ok | focus
-step: 1. CSS | CSS paint rok sakta hai. | focus: 0
-step: 2. Script | Script parse rok sakta hai. | focus: 1
-step: 3. Defer | Defer baad mein chalta hai. | focus: 2
-:::
-
 ### 2.1 Teen kinds
-
-:::steps
-title: Teen kinds
-subtitle: Jaise Google aur Teen kinds
-nodes: CSS | Script | Defer
-captions: paint | parse | later
-pill: ok | focus
-step: 1. CSS | CSS paint rok sakta hai. | focus: 0
-step: 2. Script | Script parse rok sakta hai. | focus: 1
-step: 3. Defer | Defer baad mein chalta hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Blocking kya hai. CSS sahi paint se pehle chahiye. Classic script parser ko pause karta hai. Defer parser ko khatam karne deta hai aur script baad mein chalata hai. Google blocks:paint, blocks:parse, aur later print karta hai. Async aate hi chal sakta hai, document khatam hone se pehle bhi. Defer order rakhta hai. Jo script beech mein document.write kare woh mehangi kind hai. Bolte waqt defer ko blocking script se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -154,53 +85,13 @@ later
 
 ### 2.2 Preload
 
-:::steps
-title: Preload
-subtitle: Jaise Google aur Preload
-nodes: Hero | One | Steal
-captions: early | only | bad
-pill: ok | focus
-step: 1. Hero | Hero jaldi discover hota hai. | focus: 0
-step: 2. One | Sirf zaroori file preload hoti hai. | focus: 1
-step: 3. Steal | Galat preload CSS se bandwidth leti hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Preload hai. Preload us file ka naam hai jo browser jaldi laaye, jaise hero image, der se discover karne ki jagah. Google page pehli result image preload kar sakti hai, har icon nahi. Preload ek hint hai. Bahut hints CSS se compete karte hain. Woh file preload mat karo jo route use nahi karega. Bolte waqt ek preload ko har file se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Har script aur image preload hai, isliye CSS rukti hai. Hint ab yeh nahi keh raha tha ki pehle kya hai. Sirf hero preload karo. Google results hero ko darjan preloads se compete nahi karna chahiye. Main ek early file preload karta hoon. Sab preload nahi karta.
 
 ## 3. Document ke baad
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. In this lesson, it handles a search page moving from the name to HTML, and defer keeping parse open. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Document ke baad
-subtitle: Jaise Google dom aur cssom paint se pehle kaise bante hain dikhaye
-nodes: DOM | CSSOM | Both
-captions: html | css | tree
-pill: ok | focus
-step: 1. DOM | HTML se DOM banta hai. | focus: 0
-step: 2. CSSOM | CSS se CSSOM banta hai. | focus: 1
-step: 3. Both | Dono mil kar render tree banate hain. | focus: 2
-:::
-
 ### 3.1 Do trees
-
-:::steps
-title: Do trees
-subtitle: Jaise Google aur Do trees
-nodes: DOM | CSSOM | Both
-captions: html | css | tree
-pill: ok | focus
-step: 1. DOM | HTML se DOM banta hai. | focus: 0
-step: 2. CSSOM | CSS se CSSOM banta hai. | focus: 1
-step: 3. Both | Dono mil kar render tree banate hain. | focus: 2
-:::
 
 DOM and CSSOM woh idea hai jiska naam pehle lena chahiye. DOM document ka tree hai. CSSOM style ka tree hai. Render tree woh hai jise layout aur paint kiya ja sake. Google page title ko sahi paint nahi kar sakti jab tak dono trees na hon. Display none node ko render tree se bahar rakh sakta hai chahe woh DOM mein ho. Yeh chapter bytes aur trees pe rukta hai. Agle chapter mein paint tak ka critical path hai. Bolte waqt DOM ko CSSOM se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -208,70 +99,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Badi CSS file neeche d
 
 ### 3.2 Kaun sa step
 
-:::steps
-title: Kaun sa step
-subtitle: Jaise Google aur Kaun sa step
-nodes: Net | Tree | Paint
-captions: first | next | last
-pill: ok | focus
-step: 1. Net | Network steps HTML tak hain. | focus: 0
-step: 2. Tree | Trees HTML ke baad bante hain. | focus: 1
-step: 3. Paint | Paint trees ke baad hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Where you look hai. Agar HTML late ho, DNS, redirects, aur server dekho. Agar HTML jaldi ho aur paint late ho, CSS aur blocking scripts dekho. Slow Google page ya to HTML ka intezar kar rahi hai ya use paint karne ka. Colour tweak se shuru mat karo jab document aaya hi na ho. Kaho kaun sa step measure karoge. Company time invent mat karo. Bolte waqt HTML ka wait ko paint ka wait se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Jawab kehta hai site 1.2 seconds slow hai bina yeh kahe ki kaun sa step. Number banaya hua tha aur step gayab tha. DNS, HTML, CSS, ya blocking script ka naam lo. Google explanation nakli millisecond ke bina useful ho sakti hai. Main us step ka naam leta hoon jo rukta hai. Timing invent nahi karta.
 
 ## 4. Kaise bolein
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. In this lesson, it handles a search page moving from the name to HTML, and defer keeping parse open. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Kaise bolein
-subtitle: Jaise Google load order ko kaise bolein dikhaye
-nodes: Order | Block | After
-captions: html | kind | trees
-pill: ok | focus
-step: 1. Order | Naam se HTML tak ka order kaho. | focus: 0
-step: 2. Block | CSS aur script alag rokte hain. | focus: 1
-step: 3. After | Trees paint se pehle aate hain. | focus: 2
-:::
-
 ### 4.1 Teen points
-
-:::steps
-title: Teen points
-subtitle: Jaise Google aur Teen points
-nodes: Order | Block | After
-captions: html | kind | trees
-pill: ok | focus
-step: 1. Order | Naam se HTML tak ka order kaho. | focus: 0
-step: 2. Block | CSS aur script alag rokte hain. | focus: 1
-step: 3. After | Trees paint se pehle aate hain. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Chaar network steps kaho, kaho CSS aur script kya rokte hain, aur kaho paint trees ke baad aata hai. Google ki do files step labels aur block labels dikhati hain. Agar woh poochein widget script kahan jaaye, defer ka zikr karo. Load time quote mat karo. Bolte waqt step ko timing se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab framework pe kud jaata hai usse pehle ki kahe browser HTML kaise laata hai. Browser ka path hi sawaal hai. DNS se HTML tak shuru karo, phir blocking files. Google answer browser pe reh kar complete ho sakta hai. Main naam se HTML tak chalta hoon, phir kehta hoon paint ko kya rokta hai.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise Google aur Model
-nodes: Labels | Browser | Comment
-captions: step | real | node
-pill: ok | focus
-step: 1. Labels | Model step aur block print karta hai. | focus: 0
-step: 2. Browser | Asli browser alag program hai. | focus: 1
-step: 3. Comment | Comment plain Node kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The model hai. Files order aur blocking kind label karti hain. Yeh network nahi kholti. LoadOrder.js aur ParserBlock.js Google lesson hain. step:1:dns lesson label hai. Asli trace mein yahi order asli times ke saath dikhega. Bolte waqt label ko trace se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

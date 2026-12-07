@@ -15,53 +15,13 @@ In review, hunt for this pattern first. useState is described as a variable that
 
 ## 1. A hook
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. In this lesson, it handles a dish quantity the screen remembers. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: A hook
-subtitle: Like Zomato showing how useState remembers a quantity
-nodes: use | Order | Memory
-captions: name | top | list
-pill: ok | focus
-step: 1. use | The name starts with use. | focus: 0
-step: 2. Order | The call stays at the top level. | focus: 1
-step: 3. Memory | React ties memory to that order. | focus: 2
-:::
-
 ### 1.1 A name that starts with use
-
-:::steps
-title: A name that starts with use
-subtitle: Like Zomato and A name that starts with use
-nodes: use | Order | Memory
-captions: name | top | list
-pill: ok | focus
-step: 1. use | The name starts with use. | focus: 0
-step: 2. Order | The call stays at the top level. | focus: 1
-step: 3. Memory | React ties memory to that order. | focus: 2
-:::
 
 Hook order is the idea to name first. React stores hook data in a list that follows the order of hook calls, so the first useState is always the same slot. A Zomato card that always calls useState for quantity first can trust that slot to be the count. If a hook moves inside an if, the list shifts and the next hook reads the wrong slot. That is why the rule is simple: call hooks at the top level, every render, in the same order. Details continue in the effects chapter. When you speak, keep the call order separate from the memory slot.
 
 Retire this slip before it becomes a habit. useState is skipped when quantity is hidden, so a later hook slides into the quantity slot. React does not name the slots in the model of hooks. It uses position. Call the hook every time, and use the value to decide what to show. A Zomato card can hide the quantity text and still call useState so the count is not forgotten. I call hooks at the top level in the same order every render.
 
 ### 1.2 Value and setter
-
-:::steps
-title: Value and setter
-subtitle: Like Zomato and Value and setter
-nodes: Start | Set | Plus
-captions: 1 | 2 | 3
-pill: ok | focus
-step: 1. Start | The first value is 1. | focus: 0
-step: 2. Set | The setter writes 2. | focus: 1
-step: 3. Plus | The function form builds 3. | focus: 2
-:::
 
 Give the picture a name before you touch the tools. The name is useState. useState returns the current value and a setter. Calling the setter asks React to remember the next value and render again. The Zomato sample prints 1, then 2 after setQty(2), then 3 after the function updater. The model keeps a box so you can see the pair. Real React also re-runs the component, which this file does not do. The concept-model comment is there so you do not confuse the box with React's renderer. When you speak, keep the value separate from the setter.
 
@@ -99,36 +59,7 @@ console.log(getQty());
 
 ## 2. Two values
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. In this lesson, it handles a dish quantity the screen remembers. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Two values
-subtitle: Like Zomato showing how quantity and spice stay apart
-nodes: Qty | Spice | Hot
-captions: 2 | mild | later
-pill: ok | focus
-step: 1. Qty | Quantity becomes 2. | focus: 0
-step: 2. Spice | Spice is still mild. | focus: 1
-step: 3. Hot | Later the spice becomes hot. | focus: 2
-:::
-
 ### 2.1 Separate slots
-
-:::steps
-title: Separate slots
-subtitle: Like Zomato and Separate slots
-nodes: Qty | Spice | Hot
-captions: 2 | mild | later
-pill: ok | focus
-step: 1. Qty | Quantity becomes 2. | focus: 0
-step: 2. Spice | Spice is still mild. | focus: 1
-step: 3. Hot | Later the spice becomes hot. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Two hooks. Two useState calls are two slots. Updating one does not rewrite the other. The Zomato sample prints 2:mild and then 2:hot, so quantity stayed 2 while spice changed. If both numbers changed together, you stored them in one object and replaced the whole object. One object is fine when the fields always change together. Separate hooks are clearer when they do not. When you speak, keep quantity separate from spice.
 
@@ -163,53 +94,13 @@ console.log(qtyState.get() + ":" + spice.get());
 
 ### 2.2 A function setter
 
-:::steps
-title: A function setter
-subtitle: Like Zomato and A function setter
-nodes: Old | Next | Stale
-captions: value | plus | avoid
-pill: ok | focus
-step: 1. Old | The setter receives the previous value. | focus: 0
-step: 2. Next | The function returns the next number. | focus: 1
-step: 3. Stale | Adding from an outside stale copy can be wrong. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is Updater function. If you pass a function to the setter, React calls it with the latest state and uses the return value as the next state. The quantity sample goes from 2 to 3 with setQty((n) => n + 1), which does not close over an old n. Use this form when the next value depends on the previous one, such as plus or minus. setQty(qty + 1) can be fine in a simple click if qty is from this render. The function form is the safe habit for rapid updates. When you speak, keep the latest value separate from a stale copy.
 
 In review, hunt for this pattern first. Two plus clicks both compute from the same qty they saw at render, so two clicks add only one. Each handler closed over the same number, and neither saw the other's update. Pass n => n + 1 so each update reads the latest value. A Zomato stepper that lags by one after a double tap was adding a stale quantity. When the next state depends on the previous state, I pass a function to the setter.
 
 ## 3. Props and state
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. In this lesson, it handles a dish quantity the screen remembers. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Props and state
-subtitle: Like Zomato showing the name is a prop and the quantity is state
-nodes: Props | State | Render
-captions: parent | self | again
-pill: ok | focus
-step: 1. Props | The parent gives the name. | focus: 0
-step: 2. State | This component keeps the quantity. | focus: 1
-step: 3. Render | The setter asks for a new render. | focus: 2
-:::
-
 ### 3.1 Who remembers
-
-:::steps
-title: Who remembers
-subtitle: Like Zomato and Who remembers
-nodes: Props | State | Render
-captions: parent | self | again
-pill: ok | focus
-step: 1. Props | The parent gives the name. | focus: 0
-step: 2. State | This component keeps the quantity. | focus: 1
-step: 3. Render | The setter asks for a new render. | focus: 2
-:::
 
 Ownership is the idea to name first. Props are owned by the parent for this render. State is owned by this component across renders. A Zomato dish name can be a prop from the menu, while the quantity the guest picks is state. If the value should reset whenever the parent passes a new dish, it might be better as a prop or a key, not as forgotten state. Lifting state, a later chapter, is what you do when a parent must own the quantity too. When you speak, keep props separate from state.
 
@@ -217,70 +108,19 @@ Retire this slip before it becomes a habit. The dish name is copied into state o
 
 ### 3.2 The first value
 
-:::steps
-title: The first value
-subtitle: Like Zomato and The first value
-nodes: First | Later | Lazy
-captions: once | kept | function
-pill: ok | focus
-step: 1. First | The initial value applies only the first time. | focus: 0
-step: 2. Later | A later render keeps the old value. | focus: 1
-step: 3. Lazy | An expensive initial value can be built once with a function. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Initial state. The argument to useState is the initial state. React uses it when the slot is created, not as a reset on every render. A Zomato quantity that starts at 1 stays at 3 after plus clicks, even though the source still says useState(1). If you need a reset when the dish id changes, set a key on the component or call the setter when the id changes. Do not expect the initial argument to rerun the memory. Passing a function, useState(() => expensive()), means React calls it only for the initial value. When you speak, keep the initial argument separate from the remembered value.
 
 Say the trap out loud so you can hear it. useState(props.qty) is used as a live binding, and a parent update never appears. The prop is read for the initial value only. If the parent owns the quantity, do not copy it. Take it as a prop and a change callback. A Zomato cart that owns quantity should pass the number down, which is lifting state, not a one-time useState. useState(initial) uses initial once. Later values come from the setter.
 
 ## 4. The screen update
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. In this lesson, it handles a dish quantity the screen remembers. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: The screen update
-subtitle: Like Zomato showing how the setter asks for a render
-nodes: Set | Remember | Run
-captions: call | slot | again
-pill: ok | focus
-step: 1. Set | The button calls the setter. | focus: 0
-step: 2. Remember | React stores the new value in the slot. | focus: 1
-step: 3. Run | The component runs again. | focus: 2
-:::
-
 ### 4.1 A new render
-
-:::steps
-title: A new render
-subtitle: Like Zomato and A new render
-nodes: Set | Remember | Run
-captions: call | slot | again
-pill: ok | focus
-step: 1. Set | The button calls the setter. | focus: 0
-step: 2. Remember | React stores the new value in the slot. | focus: 1
-step: 3. Run | The component runs again. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Re-render. After setState, React renders the component again so the description uses the new value. A Zomato quantity label shows the number from this render. The next render shows the number the setter stored. The Node model updates a box without re-running a component body. Say that out loud so the limit is clear. You do not push the number into the DOM yourself. You return it in the description on the next render. When you speak, keep the setter separate from the next description.
 
 Write the wrong move down, then replace it. The setter is called during render to keep the value corrected, which loops. A set during render schedules another render, and doing it unconditionally never stops. Call the setter from an event, which is the next chapter, or from an effect when you are syncing outside data. A Zomato plus button's onClick is the right place for setQty, not the body of the component. The setter schedules a render. I call it from an event, not from the render body.
 
 ### 4.2 Limit of the model
-
-:::steps
-title: Limit of the model
-subtitle: Like Zomato and Limit of the model
-nodes: Box | React | Comment
-captions: local | list | mark
-pill: ok | focus
-step: 1. Box | The model is a local box. | focus: 0
-step: 2. React | React keeps an ordered list. | focus: 1
-step: 3. Comment | The comment says concept-model. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in shows the pair and the updates. It does not implement React's list, batching, or re-render. A Zomato lesson can still learn 1 then 2 then 3 from QtyState.js without a browser. Read the concept-model comment before you copy the box into an app. In a real component you call useState from React and return JSX that reads the value. When you speak, keep the model separate from React.
 

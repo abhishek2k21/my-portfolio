@@ -18,37 +18,7 @@ There are two programs. The first is a box with two types. The second is a metho
 
 ## 1. Why generics
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: ek box mein kabhi String aur kabhi Integer rakhta hai, type ke saath.
-en: IRCTC keeps a typed box of items. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: A typed box
-subtitle: Like IRCTC locking a box so it only holds books
-nodes: Box | Book | Count
-captions: T | String | Integer
-pill: ok | type safe
-step: 1. Box of books | The wrong kind of item stays out | focus: 0
-step: 1. Box of counts | An integer lives in a different box | focus: 0
-step: 2. Book | In "A typed box", Book sits between Box and Count. The note "String" is what you check on this stop: Book means String at this moment. | focus: 1
-step: 3. Count | In "A typed box", Count is the last stop, after Book. The note "Integer" is what you check on this stop: Count means Integer at this moment. | focus: 2
-:::
-
 ### 1.1 Raw types lose the type
-
-:::steps
-title: Raw types lose the type
-subtitle: Like a worked trace of Raw types lose the type
-nodes: Object | String | ClassCastException | Box
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. Object | Before generics, collections held Object. | focus: 0
-step: 2. String | You put a in, took an out, and cast it yourself. | focus: 1
-step: 3. ClassCastException | A wrong cast throws at runtime. | focus: 2
-step: 4. Box | The program had already compiled. | focus: 3
-:::
 
 Before generics, collections held `Object`. You put a `String` in, took an `Object` out, and cast it yourself. A correct cast runs. A wrong cast throws `ClassCastException` at runtime. The program had already compiled. It fell over on a customer request.
 
@@ -78,36 +48,7 @@ Ignore the warning and mix a raw type with a generic, and the compiler says "unc
 
 ## 2. A generic class
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek box mein kabhi String aur kabhi Integer rakhta hai, type ke saath.
-en: Uber keeps a typed box of items. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Store, do not construct
-subtitle: Like Uber receiving the value from the caller instead of building T
-nodes: Caller | Box | Field
-captions: value | T | final
-pill: ok | stored
-step: 1. The caller supplies the value | The string and the integer already exist | focus: 0
-step: 2. The box keeps a reference | new T() does not compile | focus: 1
-step: 3. Field | In "Store, do not construct", Field is the last stop, after Box. The note "final" is what you check on this stop: Field means final at this moment. | focus: 2
-:::
-
 ### 2.1 Box of T
-
-:::steps
-title: Box of T
-subtitle: Like a worked trace of Box of T
-nodes: T | <T> | Box | String
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. T | Write after the class name and, inside the class, behaves as a type. | focus: 0
-step: 2. <T> | Box stores it, returns it, and does not know whether T is String or Integer. | focus: 1
-step: 3. Box | Whoever writes will say which one. | focus: 2
-step: 4. String | The constructor receives the value, for example a String. | focus: 3
-:::
 
 `T` is a type parameter. Write `<T>` after the class name and, inside the class, `T` behaves as a type. `Box` stores it, returns it, and does not know whether `T` is `String` or `Integer`. Whoever writes `new` will say which one.
 
@@ -168,36 +109,7 @@ An array also cannot be built with `new T[10]`. Erasure needs the array's runtim
 
 ## 3. Bounds
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek box mein kabhi String aur kabhi Integer rakhta hai, type ke saath.
-en: Google Maps keeps a typed box of items. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: The bigger value
-subtitle: Like Google Maps choosing the larger of two prices with a bound
-nodes: Left | Bound | Right
-captions: compare | extends | winner
-pill: ok | bounded
-step: 1. The bound opens compare | Only a Comparable type can enter | focus: 0
-step: 2. The larger result comes back | 8 and jdk are the winners | focus: 1
-step: 3. Right | In "The bigger value", Right is the last stop, after Bound. The note "winner" is what you check on this stop: Right means winner at this moment. | focus: 2
-:::
-
 ### 3.1 extends Comparable
-
-:::steps
-title: extends Comparable
-subtitle: Like a worked trace of extends Comparable
-nodes: <T extends Comparable<T>> | T | Comparable | extends
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. <T extends Comparable<T>> | A bound puts a limit on the type parameter. | focus: 0
-step: 2. T | means: is a type that can be compared with its own kind. | focus: 1
-step: 3. Comparable | In a generic bound you still write extends, and you do not write implements. | focus: 2
-step: 4. extends | returns a negative number when the left side is smaller, zero when the two are equal, and a positive number when the left side is larger. | focus: 3
-:::
 
 A bound puts a limit on the type parameter. `<T extends Comparable<T>>` means: `T` is a type that can be compared with its own kind. `Comparable` is an interface. In a generic bound you still write `extends`, and you do not write `implements`. That is a spelling rule. `implements` will not compile here.
 
@@ -236,18 +148,6 @@ Without the bound, `compareTo` is not available on `T`. The compiler only knows 
 `compareTo` will fall over on `null`. `bigger` does not check for null. Ask the caller for non-null values, or write the check inside the method. Two card fees can be passed to this method as `Integer`. Two UPI ids that are text can take the `String` path. `"java"` and `"jdk"` are a small demo of that text comparison. A different case produces a different order, because `compareTo` looks at character codes.
 
 ### 3.2 A one-line note on wildcards
-
-:::steps
-title: A one-line note on wildcards
-subtitle: Like a worked trace of A one-line note on wildcards
-nodes: ? | List<?> | String | ? extends Number
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. ? | The wildcard means "some type, and I am not naming it." is a list whose item type is unknown. | focus: 0
-step: 2. List<?> | You can ask for the size. | focus: 1
-step: 3. String | You cannot put a in, because the compiler does not know whether is legal in that place. | focus: 2
-step: 4. ? extends Number | extends Number means the list is of some subtype of Number, such as Integer or Double. | focus: 3
-:::
 
 The wildcard `?` means "some type, and I am not naming it." `List<?>` is a list whose item type is unknown. You can ask for the size. You cannot put a `String` in, because the compiler does not know whether `String` is legal in that place.
 

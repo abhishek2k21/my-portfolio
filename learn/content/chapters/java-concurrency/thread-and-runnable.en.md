@@ -14,40 +14,11 @@ The chapter walks four stops: Runnable, Thread, join, and start returns immediat
 
 ## 1. Runnable
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Runnable
-subtitle: Like Ola showing a task setting the amount for order 12
-nodes: Task | Run | Box
-captions: runnable | writes | 100
-pill: ok | focus
-step: 1. Task | The task is the lambda or class that says what to do. It does not schedule itself. | focus: 0
-step: 2. Run | The task for order 12 stores amount 100 in the box. | focus: 1
-step: 3. Box | You can start the same task on two threads. If one task object is shared, its fields can race. | focus: 2
-:::
-
 Learn the rule by executing it once. Runnable is an interface with a run method. That method does not return a value. The execution is small on purpose: order 12, amount 100. The task writes amount 100 into the box for order 12. After that execution, Runnable is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. A Runnable does not hand a result back. If you need a result, use a shared box or a Future. If you describe only the green case, a reviewer will ask what Runnable does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 The task
-
-:::steps
-title: The task
-subtitle: Like Ola and The task
-nodes: Task | Run | Box
-captions: runnable | writes | 100
-pill: ok | focus
-step: 1. Task | The task is the lambda or class that says what to do. It does not schedule itself. | focus: 0
-step: 2. Run | The task for order 12 stores amount 100 in the box. | focus: 1
-step: 3. Box | You can start the same task on two threads. If one task object is shared, its fields can race. | focus: 2
-:::
 
 The task means this in plain words. The task is the lambda or class that says what to do. It does not schedule itself. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The task for order 12 stores amount 100 in the box. If you cannot recompute that by hand, the definition is still foggy.
 
@@ -77,40 +48,11 @@ order 12 amount 100
 
 ### 1.2 No return value
 
-:::steps
-title: No return value
-subtitle: Like Ola and No return value
-nodes: Run | Void | Box
-captions: method | no result | side write
-pill: ok | focus
-step: 1. Run | run is void. You cannot return a result. To publish a number you need a box on the heap. | focus: 0
-step: 2. Void | Amount 100 for order 12 is written into a box, not into a return value. | focus: 1
-step: 3. Box | Without a box, main will not know what the task did, even after join. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. Amount 100 for order 12 is written into a box, not into a return value. Call this part No return value. run is void. You cannot return a result. To publish a number you need a box on the heap. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. Without a box, main will not know what the task did, even after join. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave No return value unfinished if you skip that line.
 
 ## 2. Thread
-
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Thread
-subtitle: Like Ola showing a worker for order 12 being started
-nodes: Thread | Start | Task
-captions: worker | schedule | run
-pill: ok | focus
-step: 1. Thread | The worker tells the OS to run this task on a separate stack. | focus: 0
-step: 2. Start | After start, the worker for order 12 writes amount 100. | focus: 1
-step: 3. Task | Constructing a Thread object is not start. Forgetting start after new Thread is a common bug. | focus: 2
-:::
 
 Hold the helper story to one order. Thread is the worker. start schedules a new thread. run executes the task on the current thread. Do the arithmetic or the status check out loud. Amount 100 for order 12 is written on the worker only when start is called. That concrete line is the whole point of studying Thread with amount 100.
 
@@ -118,33 +60,11 @@ Before you close the page, say the break without looking. Calling start twice on
 
 ### 2.1 The worker
 
-:::steps
-title: The worker
-subtitle: Like Ola and The worker
-nodes: Thread | Start | Task
-captions: worker | schedule | run
-pill: ok | focus
-step: 1. Thread | The worker tells the OS to run this task on a separate stack. | focus: 0
-step: 2. Start | After start, the worker for order 12 writes amount 100. | focus: 1
-step: 3. Task | Constructing a Thread object is not start. Forgetting start after new Thread is a common bug. | focus: 2
-:::
-
 Read this as a bug you want to prevent. The worker tells the OS to run this task on a separate stack. The safe walk uses order 12 and amount 100. After start, the worker for order 12 writes amount 100. That is The worker with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. Constructing a Thread object is not start. Forgetting start after new Thread is a common bug. Keep amount 100 as the good input for The worker, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 start, not run
-
-:::steps
-title: start, not run
-subtitle: Like Ola and start, not run
-nodes: start | run | Where
-captions: new thread | same thread | different
-pill: ok | focus
-step: 1. start | start asks for a new thread. If you call run yourself, it runs on the current thread. | focus: 0
-step: 2. run | With start, amount 100 for order 12 is written on the worker. With run, that write happens on main. | focus: 1
-step: 3. Where | A test can pass with run and never show the concurrency you will have in production. | focus: 2
-:::
 
 Picture a whiteboard. On the left write order 12 and amount 100. With start, amount 100 for order 12 is written on the worker. With run, that write happens on main. On the right write the name start, not run. start asks for a new thread. If you call run yourself, it runs on the current thread. The two sides belong together, or the answer is only a slogan.
 
@@ -152,57 +72,17 @@ A service that only rehearses the success path will ship the bug. A test can pas
 
 ## 3. join
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: join
-subtitle: Like Ola showing first then second for order 12
-nodes: Start | Join | Print
-captions: go | wait | then see
-pill: ok | focus
-step: 1. Start | join is a wait. It is not a lock. It only waits for that thread to end. | focus: 0
-step: 2. Join | Print order 12 and amount 100 only after join returns. | focus: 1
-step: 3. Print | A timed join can return while the work is partial. Check whether the thread is still alive. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. The first thread writes first, then after join the second writes second, and then order 12 is printed. Keep order 12 and amount 100 as the sample beside this case. Call this part join. join waits until that thread has finished. Printing immediately after start is a race. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. Without join the log order can change. Do not promise that output in an exam. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave join unfinished if you skip that line.
 
 ### 3.1 Wait until done
 
-:::steps
-title: Wait until done
-subtitle: Like Ola and Wait until done
-nodes: Start | Join | Print
-captions: go | wait | then see
-pill: ok | focus
-step: 1. Start | join is a wait. It is not a lock. It only waits for that thread to end. | focus: 0
-step: 2. Join | Print order 12 and amount 100 only after join returns. | focus: 1
-step: 3. Print | A timed join can return while the work is partial. Check whether the thread is still alive. | focus: 2
-:::
-
 A reviewer asks what Wait until done changes for a single request. join is a wait. It is not a lock. It only waits for that thread to end. You answer with the sample, not with a diagram full of arrows. Print order 12 and amount 100 only after join returns. Order 12 and amount 100 stay on the page until the result is obvious.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Wait until done. Then apply this break: A timed join can return while the work is partial. Check whether the thread is still alive. Both checks belong in the spoken answer. Keep the name Wait until done tied to order 12 and amount 100 so the revision stays concrete.
 
 ### 3.2 Order of two tasks
-
-:::steps
-title: Order of two tasks
-subtitle: Like Ola and Order of two tasks
-nodes: First | Join | Second
-captions: write | wait | then next
-pill: ok | focus
-step: 1. First | If you start the second only after the first join, the order becomes fixed. | focus: 0
-step: 2. Join | First is written, then second, and then the line is printed with order 12. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Second | Starting both together and expecting an order is wrong. The scheduler does not promise an order. | focus: 2
-:::
 
 Learn the rule by executing it once. If you start the second only after the first join, the order becomes fixed. The execution is small on purpose: order 12, amount 100. First is written, then second, and then the line is printed with order 12. Keep order 12 and amount 100 as the sample beside this case. After that execution, Order of two tasks is a thing you did, not a heading you memorised.
 
@@ -234,57 +114,17 @@ first second order 12
 
 ## 4. start returns immediately
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: start returns immediately
-subtitle: Like Ola showing order 12 not finished at the moment start returns
-nodes: start | Return | Maybe
-captions: ask | now | work later
-pill: ok | focus
-step: 1. start | start gives control back to the caller at once. The worker can run in parallel. | focus: 0
-step: 2. Return | Read amount 100 for order 12 after join, not in the next line after start. | focus: 1
-step: 3. Maybe | If the CPU is busy, the worker can run long after start. Do not depend on timing. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. Amount 100 for order 12 might be written before start returns or after it. Join is what makes it certain. On the right write the name start returns immediately. start returning does not mean the work is done. It means the work has been scheduled. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. Sleep does not make the order certain. Sleep and hope hides a race. It does not remove it. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain start returns immediately.
 
 ### 4.1 Scheduled, not finished
 
-:::steps
-title: Scheduled, not finished
-subtitle: Like Ola and Scheduled, not finished
-nodes: start | Return | Maybe
-captions: ask | now | work later
-pill: ok | focus
-step: 1. start | start gives control back to the caller at once. The worker can run in parallel. | focus: 0
-step: 2. Return | Read amount 100 for order 12 after join, not in the next line after start. | focus: 1
-step: 3. Maybe | If the CPU is busy, the worker can run long after start. Do not depend on timing. | focus: 2
-:::
-
 Separate the word from the effect. The word is Scheduled, not finished. The effect on the sample is next. start gives control back to the caller at once. The worker can run in parallel. Read amount 100 for order 12 after join, not in the next line after start. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
 
 Put the boundary next to the result. If the CPU is busy, the worker can run long after start. Do not depend on timing. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Scheduled, not finished must handle.
 
 ### 4.2 sleep does not order the work
-
-:::steps
-title: sleep does not order the work
-subtitle: Like Ola and sleep does not order the work
-nodes: Hope | Sleep | Race
-captions: still there | hides it | not a fix
-pill: ok | focus
-step: 1. Hope | sleep pauses the current thread. It does not promise that another thread finishes first. | focus: 0
-step: 2. Sleep | Putting a short sleep before reading amount 100 for order 12 makes a test that sometimes passes and sometimes fails. | focus: 1
-step: 3. Race | In an interview, do not call sleep synchronization. Say join or a lock. | focus: 2
-:::
 
 Hold the helper story to one order. sleep pauses the current thread. It does not promise that another thread finishes first. Do the arithmetic or the status check out loud. Putting a short sleep before reading amount 100 for order 12 makes a test that sometimes passes and sometimes fails. That concrete line is the whole point of studying sleep does not order the work with amount 100.
 

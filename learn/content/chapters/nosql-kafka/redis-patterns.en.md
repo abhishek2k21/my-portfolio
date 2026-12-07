@@ -12,38 +12,16 @@ After Redis types, three patterns show up every day. Cache-aside means the app l
 
 The first program misses menu:1 the first time and fills idli from the store. The second time is hit menu:1=idli. The second program takes a lock on seat:A1 for req-1, req-2 hears busy, then unlock. After that, allowed 1/2, allowed 2/2, and rate limited. It is a fixed window, not a sliding window. It is one process map, not a shared Redis across machines. Say this limit first.
 
+:::diagram
+title: Cache-aside: the app fills the cache
+caption: In cache-aside the cache does not write the database. The app looks in the cache first. On a miss it reads the database and then gives that value to the cache.
+lane: app | cache | miss
+lane: app | database | write cache | return value
+:::
+
 ## 1. Cache-aside
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Cache-aside
-subtitle: Like Razorpay showing menu:1 becoming a hit after a miss
-nodes: Look | Miss | Fill
-captions: cache | store | put
-pill: ok | focus
-step: 1. Look | Look searches the cache for the key. | focus: 0
-step: 2. Miss | On a miss, idli comes from the store. | focus: 1
-step: 3. Fill | Fill puts that value into the cache. | focus: 2
-:::
-
 ### 1.1 Cache first, then the store
-
-:::steps
-title: Cache first, then the store
-subtitle: Like Razorpay and Cache first, then the store
-nodes: Look | Miss | Fill
-captions: cache | store | put
-pill: ok | focus
-step: 1. Look | Look searches the cache for the key. | focus: 0
-step: 2. Miss | On a miss, idli comes from the store. | focus: 1
-step: 3. Fill | Fill puts that value into the cache. | focus: 2
-:::
 
 In cache-aside the cache itself does not know the store. The application does. That is why the name is aside, the app beside the cache. The LRU chapter's get only looked inside and did not insert on a miss. Here a miss fills from the store. They differ. LRU decides who leaves. Cache-aside decides what happens on a miss. One class can hold both. Understand them apart first. The first print line is miss menu:1 fill=idli.
 
@@ -80,53 +58,13 @@ hit menu:1=idli
 
 ### 1.2 Write is not cache-aside
 
-:::steps
-title: Write is not cache-aside
-subtitle: Like Razorpay and Write is not cache-aside
-nodes: Read | Write | Delete
-captions: fill | store first | drop key
-pill: ok | focus
-step: 1. Read | A read fills aside on a miss. | focus: 0
-step: 2. Write | A write should hit the store first. | focus: 1
-step: 3. Delete | Delete the cache key so the next read brings the new truth. | focus: 2
-:::
-
 If you write the cache and forget the store, a restart loses the data. The cache-aside rule for a write is the opposite of a read: store first, then delete the cache key, or update the cache after the store. Delete is safe because the next read will fill from the store. If you update the cache yourself, two writers can write two values. There is no write in this program. Only a read. Say this limit. Write-through is a different pattern where the cache itself writes the store. We are not showing that.
 
 A stampede happens when many requests miss together and all go to the store. A lock or a single flight stops it. We have one thread, so a stampede will not show. Remember the name. When there is load, only one reader should touch the store on a miss. The rest should wait. This connects to the lock in the next section, on the menu key. There is no code yet.
 
 ## 2. Lock
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Lock
-subtitle: Like Razorpay showing seat:A1 given to one owner
-nodes: First | Second | Free
-captions: req-1 | busy | unlock
-pill: ok | focus
-step: 1. First | First, req-1 takes the lock. | focus: 0
-step: 2. Second | Second, req-2 hears busy. | focus: 1
-step: 3. Free | Free unlocks only when the owner matches. | focus: 2
-:::
-
 ### 2.1 One owner
-
-:::steps
-title: One owner
-subtitle: Like Razorpay and One owner
-nodes: First | Second | Free
-captions: req-1 | busy | unlock
-pill: ok | focus
-step: 1. First | First, req-1 takes the lock. | focus: 0
-step: 2. Second | Second, req-2 hears busy. | focus: 1
-step: 3. Free | Free unlocks only when the owner matches. | focus: 2
-:::
 
 A lock is a key whose value is the owner. On seat:A1, req-1 is ok the first time. The second time the key exists, so busy. Unlock deletes the key only when the owner is req-1. Someone else unlocking is denied, in our code. The print is lock ok, lock busy, unlock. This stops the seat-booking race inside one process. Across two machines this map is not enough, because the other machine has another map. Shared Redis becomes the lock when everyone looks at the same key. Here there is one map. Say that.
 
@@ -134,53 +72,13 @@ A lock needs a TTL when the owner crashes and never unlocks. Without a TTL the s
 
 ### 2.2 Compare and delete
 
-:::steps
-title: Compare and delete
-subtitle: Like Razorpay and Compare and delete
-nodes: Check | Owner | Deny
-captions: same | req-1 | other
-pill: ok | focus
-step: 1. Check | Check reads the owner before unlock. | focus: 0
-step: 2. Owner | Delete the key only when the owner matches. | focus: 1
-step: 3. Deny | Deny when someone else tries to delete. | focus: 2
-:::
-
 A wrong unlock happens when you DEL without looking at the owner. The first lock expired, a second owner arrived, and the first process wakes and DELs, dropping the second lock. So the value should be the owner and the delete should compare. Our unlock does this. In Redis this is a Lua script or an atomic command so nobody runs in the middle. In our one thread there is no middle. The compare is still there so the rule shows. Atomic means together, with no middle state visible outside.
 
 Do not mix a business lock and a thread lock. synchronized stays inside one process. A Redis lock is for many processes. Here we show the shape of a Redis lock with one map. There are not many processes. Say the name: this is a model of a distributed lock, not a distributed system. Two JVMs did not run. One class ran. In an interview, draw two boxes only when you are really talking about two processes.
 
 ## 3. Rate limit
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Rate limit
-subtitle: Like Razorpay showing a third request stopped after two allows
-nodes: One | Two | Stop
-captions: 1/2 | 2/2 | limited
-pill: ok | focus
-step: 1. One | One, the first request is allowed. | focus: 0
-step: 2. Two | Two, the second is allowed too. | focus: 1
-step: 3. Stop | Stop, the third is rate limited. | focus: 2
-:::
-
 ### 3.1 A fixed window of 2
-
-:::steps
-title: A fixed window of 2
-subtitle: Like Razorpay and A fixed window of 2
-nodes: One | Two | Stop
-captions: 1/2 | 2/2 | limited
-pill: ok | focus
-step: 1. One | One, the first request is allowed. | focus: 0
-step: 2. Two | Two, the second is allowed too. | focus: 1
-step: 3. Stop | Stop, the third is rate limited. | focus: 2
-:::
 
 A fixed window is a count that is zero at the start of the window and grows up to the limit. The limit is 2. The first hit is allowed 1/2, the second is allowed 2/2, and the third is rate limited and the count does not grow. That is the print, after the lock. The window's time is not in this program. We only show the count. A real window is one second or one minute and then the count resets. There is no clock here. Say: this is the count, not a simulation of the time window.
 
@@ -239,70 +137,19 @@ rate limited
 
 ### 3.2 Which key
 
-:::steps
-title: Which key
-subtitle: Like Razorpay and Which key
-nodes: User | Route | Share
-captions: who | what | one counter
-pill: ok | focus
-step: 1. User | A different user means a different counter. | focus: 0
-step: 2. Route | A different route means a different counter, if the rule differs. | focus: 1
-step: 3. Share | Share one counter when one limit covers everyone. | focus: 2
-:::
-
 Build the rate key on purpose. user:7 is different from user:8. Otherwise one user limits another. The routes /pay and /menu can differ if their limits differ. Our demo is one counter, with no user id. It is small. In an interview, say the key format: rate:user:7:pay. A window id can also sit in the key, such as the minute number, so a reset is a new key. The old key disappears by TTL. TTL is a clock again, and it is not in the code.
 
 What to do when the limit is crossed is a separate decision. A response like 429, or a queue, or a drop. Our print says rate limited. It is not an HTTP status. If the client needs a retry time, you need the seconds left in the window. That does not come out without a clock. So we only give the word. The algorithm is a fixed window. The behavior, what the client should do, belongs to the product. Do not stir both into one function.
 
 ## 4. Three patterns, one process
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Three patterns, one process
-subtitle: Like Razorpay showing the map not called a cluster
-nodes: Aside | Lock | Rate
-captions: hit | busy | 2
-pill: ok | focus
-step: 1. Aside | Aside does not touch the store on the second read. | focus: 0
-step: 2. Lock | The lock tells the second owner busy. | focus: 1
-step: 3. Rate | The rate stops the third request. | focus: 2
-:::
-
 ### 4.1 What is true
-
-:::steps
-title: What is true
-subtitle: Like Razorpay and What is true
-nodes: Aside | Lock | Rate
-captions: hit | busy | 2
-pill: ok | focus
-step: 1. Aside | Aside does not touch the store on the second read. | focus: 0
-step: 2. Lock | The lock tells the second owner busy. | focus: 1
-step: 3. Rate | The rate stops the third request. | focus: 2
-:::
 
 Remember three results. menu:1 miss then hit. seat:A1 ok then busy then unlock. allowed twice then limited. Behind them is one Java map. Not Redis across many servers. No stampede code. No sliding window code. No TTL code. Do not turn these names into a lie. Say the name and say what is in the code. That is what an interviewer wants.
 
 Do not make the cache the source of truth. The store is the source. The cache is a copy. A lock is not the source of a booking. It is mutual exclusion. A rate is not the source of a payment. It is a count. All three are helpers. The business row lives somewhere else. We are not writing their traffic number. 2 is a study limit.
 
 ### 4.2 Next is a log
-
-:::steps
-title: Next is a log
-subtitle: Like Razorpay and Next is a log
-nodes: Topic | Keep | Go
-captions: append | three | kafka
-pill: ok | focus
-step: 1. Topic | A topic in the next chapter is a list that only grows forward. | focus: 0
-step: 2. Keep | Keep the three pattern numbers in mind. | focus: 1
-step: 3. Go | Go with the shapes even without a Redis server. | focus: 2
-:::
 
 Redis patterns end here. Cache-aside is a read. A lock is one owner. A rate is a count. The next part is Kafka, which is a log, not a cache. A topic is append-only. A Redis list pops. A topic does not pop for consumers in that same way. That difference opens in the next chapter. Do not call a pop or a hit a topic here.
 

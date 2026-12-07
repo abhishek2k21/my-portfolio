@@ -15,38 +15,7 @@ Keep this practice order. Say the line. Then look at how it is built. Then say t
 
 ## 1. Say the pattern first
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Say the pattern first
-subtitle: Like IRCTC showing the line on a timeline
-nodes: Before | Finished | Now | Did
-captions: time | ed | after | ask
-pill: ok | focus
-step: 1. Before | Yesterday, last night, last week. | focus: 0
-step: 2. Finished | I booked the ticket. The action is finished. | focus: 1
-step: 3. Now | That day is over now. | focus: 2
-step: 4. Did | The question uses Did, and the verb stays base. | focus: 3
-:::
-
 ### 1.1 The line in your mouth
-
-:::steps
-title: The line in your mouth
-subtitle: Like IRCTC and The line in your mouth
-nodes: Before | Finished | Now | Did
-captions: time | ed | after | ask
-pill: ok | focus
-step: 1. Before | Yesterday, last night, last week. | focus: 0
-step: 2. Finished | I booked the ticket. The action is finished. | focus: 1
-step: 3. Now | That day is over now. | focus: 2
-step: 4. Did | The question uses Did, and the verb stays base. | focus: 3
-:::
 
 Say this first: "I booked the ticket yesterday". The ticket was booked yesterday. That day is finished.
 
@@ -54,56 +23,13 @@ Use it for a finished action with a clear time: yesterday, last week, in 2022, o
 
 ### 1.2 Walk the timeline
 
-:::steps
-title: Walk the timeline
-subtitle: Like IRCTC and Walk the timeline
-nodes: Before | Finished | Now | Did
-captions: time | ed | after | ask
-pill: ok | focus
-step: 1. Before | Yesterday, last night, last week. | focus: 0
-step: 2. Finished | I booked the ticket. The action is finished. | focus: 1
-step: 3. Now | That day is over now. | focus: 2
-step: 4. Did | The question uses Did, and the verb stays base. | focus: 3
-:::
-
 Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
 
 Before: Yesterday, last night, last week. Finished: I booked the ticket. The action is finished. Now: That day is over now. Did: The question uses Did, and the verb stays base. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "I booked the ticket yesterday" again.
 
 ## 2. How the line is built
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: How the line is built
-subtitle: Like IRCTC showing the pieces of the line
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
-
 ### 2.1 The pieces
-
-:::steps
-title: The pieces
-subtitle: Like IRCTC and The pieces
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
 
 Regular verbs take ed: booked, tested, shipped.
 
@@ -111,56 +37,13 @@ Irregular: went, saw, sent, bought. Question: Did you book it? Negative: I did n
 
 ### 2.2 Five shapes
 
-:::steps
-title: Five shapes
-subtitle: Like IRCTC and Five shapes
-nodes: I | She | They | Question
-captions: self | one person | group | ask
-pill: ok | focus
-step: 1. I | For yourself: I booked the ticket yesterday. | focus: 0
-step: 2. She | For one woman: She booked the ticket yesterday. | focus: 1
-step: 3. They | For a group: They booked the tickets yesterday. | focus: 2
-step: 4. Question | Question: Did you book the ticket? Negative: I did not book the ticket. | focus: 3
-:::
-
 Change the person, not the fact.
 
 Keep the fact and change the person. For yourself: I booked the ticket yesterday. For she: She booked the ticket yesterday. For they: They booked the tickets yesterday. As a question: Did you book the ticket? As a negative: I did not book the ticket. Say all five out loud. If the she-line loses its ending, say that line two more times. That ending is the one speakers drop when they are nervous.
 
 ## 3. Three situations, one fact
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Three situations, one fact
-subtitle: Like IRCTC showing the same fact in three situations
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: I booked the ticket yesterday. | focus: 0
-step: 2. Line 2 | Say this line: The train left at 6. | focus: 1
-step: 3. Line 3 | Say this line: I reached the station early. | focus: 2
-step: 4. Line 4 | Say this line: I did not miss it. | focus: 3
-:::
-
 ### 3.1 A short turn
-
-:::steps
-title: A short turn
-subtitle: Like IRCTC and A short turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: I booked the ticket yesterday. | focus: 0
-step: 2. Line 2 | Say this line: The train left at 6. | focus: 1
-step: 3. Line 3 | Say this line: I reached the station early. | focus: 2
-step: 4. Line 4 | Say this line: I did not miss it. | focus: 3
-:::
 
 A four-line turn is enough. Do not look at notes.
 
@@ -168,56 +51,13 @@ Here is the turn: I booked the ticket yesterday. The train left at 6. I reached 
 
 ### 3.2 Who is listening
 
-:::steps
-title: Who is listening
-subtitle: Like IRCTC and Who is listening
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Use this with a teammate or a manager. Say: I shipped the fix yesterday. | focus: 0
-step: 2. Street | Use this outside, with a driver, a shop, or a stranger. Say: I took a cab home last night. | focus: 1
-step: 3. Home | Use this at home, with family or the people you live with. Say: I cooked dinner and slept by eleven. | focus: 2
-step: 4. Ask | Then ask a return question: Did you book the return ticket? | focus: 3
-:::
-
 The fact can stay, while the line changes with the listener.
 
 Office: "I shipped the fix yesterday." Street: "I took a cab home last night." Home: "I cooked dinner and slept by eleven." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
 
 ## 4. The mistake and the repair
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: The mistake and the repair
-subtitle: Like IRCTC showing a wrong line repaired out loud
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I have booked the ticket yesterday | focus: 0
-step: 2. Why | Yesterday is a finished day. Have does not sit with that day. | focus: 1
-step: 3. Right | Say this instead: I booked the ticket yesterday | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
-
 ### 4.1 The wrong line
-
-:::steps
-title: The wrong line
-subtitle: Like IRCTC and The wrong line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I have booked the ticket yesterday | focus: 0
-step: 2. Why | Yesterday is a finished day. Have does not sit with that day. | focus: 1
-step: 3. Right | Say this instead: I booked the ticket yesterday | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
 
 Do not keep "I have booked the ticket yesterday". Keep "I booked the ticket yesterday".
 
@@ -225,69 +65,19 @@ Yesterday is a finished day. Have does not sit with that day.  The line comes fr
 
 ### 4.2 Repair it out loud
 
-:::steps
-title: Repair it out loud
-subtitle: Like IRCTC and Repair it out loud
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Say the wrong line once, quietly, so your ear can hear it. | focus: 0
-step: 2. Twice | Say the right line twice: I booked the ticket yesterday | focus: 1
-step: 3. Pattern | Then the main line: I booked the ticket yesterday | focus: 2
-step: 4. Stop | After that, stop the recording. | focus: 3
-:::
-
 Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
 
 If you stall on the repair, say "Let me think." and then "I booked the ticket yesterday". After did, do not make the verb past again. Did you book, not Did you booked.
 
 ## 5. Mistakes to drop
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Wrong then right
-subtitle: Like IRCTC catching a wrong phrase
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | The first line is the one people say by habit. | focus: 0
-step: 2. Why | The middle line shows where a word-for-word translation stuck. | focus: 1
-step: 3. Right | The last line is the one a listener understands at once. | focus: 2
-:::
-
 Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.
 
 ### 5.1 The slip and the fix
 
-:::steps
-title: Slip
-subtitle: Like IRCTC marking a slip
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | The old line is here. | focus: 0
-step: 2. Fix | The new line is here. | focus: 1
-:::
-
 People say "I have booked the ticket yesterday". Say "I booked the ticket yesterday" instead. Yesterday is a finished day. Have does not sit with that day.
 
 ### 5.2 Say the right line
-
-:::steps
-title: Say it
-subtitle: Like IRCTC hearing the right line
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Hear the right line first. | focus: 0
-step: 2. Repeat | Then say that same line yourself. | focus: 1
-:::
 
 :::speak
 voice: en-US

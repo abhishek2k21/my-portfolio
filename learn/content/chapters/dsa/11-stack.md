@@ -16,40 +16,19 @@ Pehli string `(())` hai. Har open ka close milta hai, aur end pe stack khali hai
 
 Java mein stack ke liye yeh files `ArrayDeque` use karti hain. Purani `Stack` class yahan nahi hai. `ArrayDeque` ek deque hai, lekin `push` aur `pop` use ek side se stack bana dete hain. `push` upar rakhta hai. `pop` upar se hataata hai. Agla chapter isi class ko queue ki tarah chalayega, doosre method names se. Yahan method names last in first out pakadte hain. Khali deque pe `pop` karna crash hai. Dono programs pehle yeh dekhte hain ki stack khali to nahi.
 
+:::diagram
+title: Jo aakhir mein aaya, pehle nikalta hai
+caption: Pehle 1 push hota hai, phir 2, phir 3. Top 3 hai. pop 3 lautata hai, aur 2 naya top ban jaata hai. 1 abhi bhi neeche hai.
+lane: top 3
+lane: 2
+lane: bottom 1
+:::
+
 ## 1. Last in first out
-
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: last action pehle undo kare, aur nested offers ko parentheses ki tarah stack pe rakhe.
-en: IRCTC undoes the last action first, the same way nested offers close the latest open offer before the outer one. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Undo the latest nested offer
-subtitle: Jaise IRCTC last action pehle undo kare
-nodes: push ( | push ( | pop
-captions: first open | latest open | close one
-pill: ok | empty at end
-step: 1. Do open | (()) ke do ( stack pe hain, upar wala naya hai | focus: 0
-step: 2. Do close | har ) upar wala ( hatata hai, end pe stack khali, true | focus: 1
-step: 3. pop | "Undo the latest nested offer" mein pop aakhri stop hai, push ( ke baad. Neeche likha "close one" batata hai ki is stop pe kya dekhna hai: pop ka matlab yahan close one hai. | focus: 2
-:::
 
 Upar wali cheez pehle nikalti hai. Parentheses is rule pe baithe hain, kyunki sabse baad wala open sabse pehle close hona chahiye.
 
 ### 1.1 Push and pop
-
-:::steps
-title: Push and pop
-subtitle: Jaise Push and pop ko chhote example se trace karo
-nodes: Deque<Character> | stack.push(c) | ( | stack.pop()
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Deque<Character> | parentheses wale program mein characters rakhta hai. | focus: 0
-step: 2. stack.push(c) | current ko upar rakh deta hai. | focus: 1
-step: 3. ( | upar wala character hata deta hai aur use return bhi karta hai. | focus: 2
-step: 4. stack.pop() | Is file mein return value use nahi hoti, kyunki sample mein sirf ek type ka close hai, ). | focus: 3
-:::
 
 `Deque<Character>` parentheses wale program mein characters rakhta hai. `stack.push(c)` current `(` ko upar rakh deta hai. `stack.pop()` upar wala character hata deta hai aur use return bhi karta hai. Is file mein return value use nahi hoti, kyunki sample mein sirf ek type ka close hai, `)`. Pop ka matlab hai "ek open ka hisaab chukta ho gaya". `peek` is program mein nahi hai. Next greater wala program `peek` use karega, kyunki use upar wala number dekhna hai bina hataye, jab tak woh number kaam ka ho.
 
@@ -104,39 +83,9 @@ Pehli line `(())` hai, `true`. Doosri line `(()` hai, `false`. `(())` valid hai 
 
 ## 2. Next greater
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: amounts ko right se scan kare aur agla bada amount stack pe rakhe, chhota candidate hata de.
-en: Uber scans amounts from the right and keep the next greater amount on a stack while smaller candidates drop. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Next greater amount
-subtitle: Jaise Uber right se agla bada amount
-nodes: 3 | 1 | 2
-captions: ans -1 | ans 3 | pop 1 keep 3
-pill: ok | right to left
-step: 1. Rightmost | 3 ke right mein kuch nahi, answer -1, phir 3 push | focus: 0
-step: 1. Chhota girta hai | 2 aate hi upar ka 1 pop hota hai, 3 reh kar answer banta hai | focus: 0
-step: 2. 1 | "Next greater amount" mein 1 3 aur 2 ke beech hai. Neeche likha "ans 3" batata hai ki is stop pe kya dekhna hai: 1 ka matlab yahan ans 3 hai. | focus: 1
-step: 3. 2 | "Next greater amount" mein 2 aakhri stop hai, 1 ke baad. Neeche likha "pop 1 keep 3" batata hai ki is stop pe kya dekhna hai: 2 ka matlab yahan pop 1 keep 3 hai. | focus: 2
-:::
-
 Agle sawal mein stack characters nahi, numbers rakhta hai. Har index ke liye right side pe pehla strictly bada number chahiye. Na mile to `-1`.
 
 ### 2.1 Scan from the right
-
-:::steps
-title: Scan from the right
-subtitle: Jaise Scan from the right ko chhote example se trace karo
-nodes: 2, 1, 3 | 2 | 3 | 1
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 2, 1, 3 | Left se dekho to ka next greater hai, chahe beech mein pada ho, kyunki se bada nahi hai. | focus: 0
-step: 2. 2 | 3 ke right mein koi index nahi, isliye -1. | focus: 1
-step: 3. 3 | Yeh teen jawab array mein likhe jaate hain, phir teen unhe order mein dikhate hain. | focus: 2
-step: 4. 1 | Right se isliye, kyunki "next" ka matlab right side hai. | focus: 3
-:::
 
 Array `2, 1, 3` hai. Left se dekho to `2` ka next greater `3` hai, chahe beech mein `1` pada ho, kyunki `1` `2` se bada nahi hai. `1` ka next greater bhi `3` hai. `3` ke right mein koi index nahi, isliye `-1`. Yeh teen jawab `ans` array mein likhe jaate hain, phir teen `println` unhe order mein dikhate hain.
 
@@ -189,38 +138,9 @@ public class NextGreater {
 
 ## 3. Empty stack
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: khali undo stack ko end pe success maane, aur next greater mein use -1 samjhe.
-en: Google Maps treats an empty undo stack as success at the end of nested offers, and as -1 when no greater amount remains. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Empty stack, two meanings
-subtitle: Jaise Google Maps ki khali undo stack
-nodes: empty | true | -1
-captions: no plate | offers done | no greater
-pill: warn | check before pop
-step: 2. Nested offers | string khatam aur stack khali ho to har open close ho chuka, true | focus: 1
-step: 3. Amounts | chhote hatne ke baad stack khali ho to us index ka answer -1 hai | focus: 2
-step: 1. empty | "Empty stack, two meanings" mein empty pehla stop hai, true se pehle. Neeche likha "no plate" batata hai ki is stop pe kya dekhna hai: empty ka matlab yahan no plate hai. | focus: 0
-:::
-
 Khali stack dono programs mein aata hai. Matlab same shabd se mat jod dena. Pehle dekho sawal kya poochh raha hai.
 
 ### 3.1 No match
-
-:::steps
-title: No match
-subtitle: Jaise No match ko chhote example se trace karo
-nodes: false | true | isEmpty | stack.isEmpty() ? -1 : stack
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. false | Parentheses mein khali stack do jagah dikhta hai. | focus: 0
-step: 2. true | Close aaya aur stack khali hai, to us close ka open nahi mila. | focus: 1
-step: 3. isEmpty | String khatam hui aur stack khali hai, to koi open bacha nahi. | focus: 2
-step: 4. stack.isEmpty() ? -1 : stack | Waqt bataata hai ki khali hona achha hai ya bura. | focus: 3
-:::
 
 Parentheses mein khali stack do jagah dikhta hai. Close aaya aur stack khali hai, to us close ka open nahi mila. Yeh failure hai. Method turant `false` deta hai. String khatam hui aur stack khali hai, to koi open bacha nahi. Yeh success hai. Method `true` deta hai. Ek hi `isEmpty`, do waqt. Waqt bataata hai ki khali hona achha hai ya bura.
 
@@ -231,18 +151,6 @@ Dono mein khali pe `pop` ya andha `peek` nahi karte. Parentheses `pop` se pehle 
 `(())` end pe khali hai, isliye match poora hai. `(()` end pe khali nahi hai, isliye ek open ka match bacha hai. `2, 1, 3` mein index `2` pe stack shuru se khali hai, isliye `3` ka match nahi hai. Index `0` aur `1` pe stack khali nahi rehta, `3` wahan pada milta hai. Khali hona kabhi poori string ka faisla hai, kabhi ek index ka faisla. Program alag hain, isliye dono ko ek `if` mein mat mila dena.
 
 ### 3.2 -1 means none
-
-:::steps
-title: -1 means none
-subtitle: Jaise -1 means none ko chhote example se trace karo
-nodes: -1 | 2 | 1 | 3
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. -1 | Iska matlab hai is index ka next greater maujood nahi. | focus: 0
-step: 2. 2 | Yeh array ki value ki tarah mat padhna. | focus: 1
-step: 3. 1 | Agar array mein khud hota, to sentinel aur value ulajh sakte the. | focus: 2
-step: 4. 3 | Is sample ki values 2, 1, aur 3 hain. | focus: 3
-:::
 
 `-1` ek sentinel hai. Iska matlab hai is index ka next greater maujood nahi. Yeh array ki value ki tarah mat padhna. Agar array mein khud `-1` hota, to sentinel aur value ulajh sakte the. Is sample ki values `2`, `1`, aur `3` hain. `-1` unme se koi nahi hai. Woh sirf `ans` mein aata hai, aur sirf us index pe jiske right mein bada number nahi mila. Yahan woh index `2` hai.
 

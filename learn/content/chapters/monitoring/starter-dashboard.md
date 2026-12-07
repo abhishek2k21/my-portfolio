@@ -15,36 +15,7 @@ Pehle khali dashboard structure thi. Ab ek query hai, phir bhi result nahi. Graf
 
 ## 1. One query
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: One query
-subtitle: Jaise Amazon ek expr dikhaye
-nodes: Sum | Rate | Window
-captions: sum | rate | window
-pill: ok | focus
-step: 1. Sum | Sum series jodta hai. | focus: 0
-step: 2. Rate | Rate counter se hai. | focus: 1
-step: 3. Window | Window 5m choice hai. | focus: 2
-:::
-
 ### 1.1 Expr
-
-:::steps
-title: Expr
-subtitle: Jaise Amazon aur Expr
-nodes: Sum | Rate | Window
-captions: sum | rate | window
-pill: ok | focus
-step: 1. Sum | Sum series jodta hai. | focus: 0
-step: 2. Rate | Rate counter se hai. | focus: 1
-step: 3. Window | Window 5m choice hai. | focus: 2
-:::
 
 rate counter pe lagta hai, gauge pe nahi. http_requests_total counter tha. sum kai instances ko jodta hai. Dono ke bina ek instance ka rate reh jaata hai. Sample ek expr hai, kai series nahi. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -52,53 +23,13 @@ rate counter pe lagta hai, gauge pe nahi. http_requests_total counter tha. sum k
 
 ### 1.2 No datapoints
 
-:::steps
-title: No datapoints
-subtitle: Jaise Amazon aur No datapoints
-nodes: Query | Value | Later
-captions: query | value | later
-pill: ok | focus
-step: 1. Query | Query likhi hai. | focus: 0
-step: 2. Value | Value nahi hai. | focus: 1
-step: 3. Later | Later aapka scrape dega. | focus: 2
-:::
-
 Grafana panel JSON mein targets array hai, refId A, expr string. snapshotData ya values key nahi hai. Isliye koi live rate claim nahi. Example output query only kehta hai. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Agar aap screenshot lo to usme number hoga. Woh aapka data hoga. Course us number ko repeat nahi karega. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 2. Four panels later
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Four panels later
-subtitle: Jaise Amazon char signals dikhaye
-nodes: Traffic | Next | Stop
-captions: traffic | next | stop
-pill: ok | focus
-step: 1. Traffic | Traffic pehli query hai. | focus: 0
-step: 2. Next | Next errors aur latency. | focus: 1
-step: 3. Stop | Stop saturation ticket. | focus: 2
-:::
-
 ### 2.1 One now
-
-:::steps
-title: One now
-subtitle: Jaise Amazon aur One now
-nodes: Traffic | Next | Stop
-captions: traffic | next | stop
-pill: ok | focus
-step: 1. Traffic | Traffic pehli query hai. | focus: 0
-step: 2. Next | Next errors aur latency. | focus: 1
-step: 3. Stop | Stop saturation ticket. | focus: 2
-:::
 
 Pehla panel traffic hai kyunki rate sabse seedha counter hai. Doosra errors ka ratio hona chahiye, lekin ratio ke liye do series chahiye aur yahan data nahi. Teesra latency histogram. Chautha queue gauge. Abhi sirf pehla hai. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -106,53 +37,13 @@ Char panels ek saath mat bana dena khali queries se. Ek ko samajh lo. Phir agla.
 
 ### 2.2 Title
 
-:::steps
-title: Title
-subtitle: Jaise Amazon aur Title
-nodes: Name | Ask | Unit
-captions: name | ask | unit
-pill: ok | focus
-step: 1. Name | Name Request rate lesson hai. | focus: 0
-step: 2. Ask | Ask kya sawal hai. | focus: 1
-step: 3. Unit | Unit per second hogi. | focus: 2
-:::
-
 Title Request rate lesson kehta hai ki yeh lesson hai, production board nahi. Title mein unit likhna useful hai, jaise per second, lekin number title mein mat likhna. Number badalta hai. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Amazon box unke store traffic ka chart nahi hai. Homepage hai. demo names hi rakho jab tak team ka board na ho. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 3. When it breaks
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: When it breaks
-subtitle: Jaise Amazon khali panel dikhaye
-nodes: Name | Scrape | Type
-captions: name | scrape | type
-pill: ok | focus
-step: 1. Name | Name match hona chahiye. | focus: 0
-step: 2. Scrape | Scrape chalna chahiye. | focus: 1
-step: 3. Type | Type counter hona chahiye. | focus: 2
-:::
-
 ### 3.1 No data
-
-:::steps
-title: No data
-subtitle: Jaise Amazon aur No data
-nodes: Name | Scrape | Type
-captions: name | scrape | type
-pill: ok | focus
-step: 1. Name | Name match hona chahiye. | focus: 0
-step: 2. Scrape | Scrape chalna chahiye. | focus: 1
-step: 3. Type | Type counter hona chahiye. | focus: 2
-:::
 
 Agar panel khali hai to teen check: metric naam same hai, Prometheus target up hai, aur series counter hai. Khali ko zero traffic mat bolo. Yahan teeno check hue hi nahi, kyunki process nahi chala. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ rate gauge pe lagoge to query error ya bekaar graph aayega. Type chapter wapas d
 
 ### 3.2 Labels
 
-:::steps
-title: Labels
-subtitle: Jaise Amazon aur Labels
-nodes: Sum | Job | NoUser
-captions: sum | job | nouser
-pill: ok | focus
-step: 1. Sum | Sum instances jodta hai. | focus: 0
-step: 2. Job | Job label scrape se aata hai. | focus: 1
-step: 3. NoUser | NoUser matlab user id nahi. | focus: 2
-:::
-
 sum bina by ke sab series jod deta hai. by (job) baad mein seekhna. User id se sum mat karna. Woh series phod deta hai. Sample mein by clause nahi hai. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Ek job demo-app thi scrape chapter mein. Yahan expr us naam ko filter nahi karta, taaki query chhoti rahe. Jab kai jobs hon tab filter lagana. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 4. Read the panel
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Read the panel
-subtitle: Jaise Amazon targets array dikhaye
-nodes: Title | Type | Expr
-captions: title | type | expr
-pill: ok | focus
-step: 1. Title | Title lesson hai. | focus: 0
-step: 2. Type | Type timeseries hai. | focus: 1
-step: 3. Expr | Expr rate hai. | focus: 2
-:::
-
 ### 4.1 JSON
-
-:::steps
-title: JSON
-subtitle: Jaise Amazon aur JSON
-nodes: Title | Type | Expr
-captions: title | type | expr
-pill: ok | focus
-step: 1. Title | Title lesson hai. | focus: 0
-step: 2. Type | Type timeseries hai. | focus: 1
-step: 3. Expr | Expr rate hai. | focus: 2
-:::
 
 JSON title, type timeseries, aur ek target refId A. Datasource uid nahi hai, taaki PROM jaisa fake uid na ho. Example output query only, no datapoint. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ timeseries ka matlab line chart. Table bhi ho sakti thi. Line chart number ke bi
 
 ### 4.2 Next step
 
-:::steps
-title: Next step
-subtitle: Jaise Amazon aur Next step
-nodes: Connect | Look | Write
-captions: connect | look | write
-pill: ok | focus
-step: 1. Connect | Connect apna Prometheus. | focus: 0
-step: 2. Look | Look number aapka. | focus: 1
-step: 3. Write | Write use yahan mat laao. | focus: 2
-:::
-
 Agle step aapke machine pe hain: app /metrics, Prometheus scrape, Grafana datasource, phir yeh expr. Har step pe empty ka matlab alag hai. Course sirf expr tak hai. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Jab number aaye, use SLI se compare karna, is panel ko SLO mat bana dena. 5m window choice hai. Success ratio alag formula hai. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 5. Commands aur config
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Amazon config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Amazon config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh Grafana panel query asli config ya exposition ka shape hai. Jo number dikhe use lesson line samajhna, live dashboard nahi. Yeh site Prometheus ya Grafana start nahi karti.
 
@@ -285,16 +97,6 @@ no datapoint
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Amazon ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

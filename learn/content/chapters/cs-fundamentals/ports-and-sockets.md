@@ -14,36 +14,7 @@ Socket ek kinara hai: IP address, port, aur protocol. Protocol TCP ya UDP hota h
 
 ## 1. Well-known ports
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Well-known ports
-subtitle: Jaise Zerodha 53, 80, aur 443 ka naam likh kar dikhaye
-nodes: Dns | Http | Https
-captions: 53 | 80 | 443
-pill: ok | focus
-step: 1. Dns | Dns port 53 hai. | focus: 0
-step: 2. Http | Http port 80 hai. | focus: 1
-step: 3. Https | Https port 443 hai. | focus: 2
-:::
-
 ### 1.1 Teen darwaze
-
-:::steps
-title: Teen darwaze
-subtitle: Jaise Zerodha aur Teen darwaze
-nodes: Dns | Http | Https
-captions: 53 | 80 | 443
-pill: ok | focus
-step: 1. Dns | Dns port 53 hai. | focus: 0
-step: 2. Http | Http port 80 hai. | focus: 1
-step: 3. Https | Https port 443 hai. | focus: 2
-:::
 
 PortMapDemo char line print karta hai: port 53 DNS, port 80 HTTP, port 443 HTTPS, ephemeral client port 51515. Yeh program server ka natak nahi karta. Comment kehta hai yeh in ports ko kholta nahi. 53 par DNS sawal aata hai, aksar UDP, kabhi TCP. 80 par plain HTTP. 443 par HTTPS, matlab TLS ke baad HTTP. Scheme ne URL chapter mein port choose kiya tha. Yahan wahi number akela khada hai, taaki aap use yaad rakho. Zerodha in teen ko use kar sakta hai publicly. Unka extra port hum nahi jaante aur likh nahi rahe.
 
@@ -74,53 +45,13 @@ ephemeral client port 51515
 
 ### 1.2 Client ka port
 
-:::steps
-title: Client ka port
-subtitle: Jaise Zerodha aur Client ka port
-nodes: High | Fixed | Real
-captions: 51515 | lesson | OS picks
-pill: ok | focus
-step: 1. High | High ephemeral number ooncha hota hai. | focus: 0
-step: 2. Fixed | Fixed lesson mein 51515 hai. | focus: 1
-step: 3. Real | Real OS har run naya free port chun sakta hai. | focus: 2
-:::
-
 Client jab server se baat karta hai, uska apna port hota hai. Server 443 sunta hai. Client 51515 se bhejta hai is print mein. Dono milkar connection alag pehchaan dete hain. Do browsers same server 443 par alag client ports se ja sakte hain. Tab server unhe alag rakhta hai. Agar dono ka client port bhi same ho aur IP bhi same, woh ek hi connection hai. Lesson ne 51515 isliye likha kyunki random se print badal jaata. Bolo: number frozen hai, OS frozen nahi hai.
 
 Ephemeral ka matlab chhota jeewan. Connection band hote hi woh number wapas pool mein ja sakta hai, TIME_WAIT ke baad, jo TCP chapter ka naam tha. Yahan wait print nahi hota. 51515 ko hamesha ka client port mat samajh lena. Agli connection 51516 ho sakti hai asli machine par. Interview mein farq bolo: well-known server ka hai, ephemeral client ka hai.
 
 ## 2. Socket
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Socket
-subtitle: Jaise Zerodha IP aur port ko ek kinare par likh kar dikhaye
-nodes: Server | Client | Pair
-captions: 203.0.113.10:443 | 198.51.100.20:51515 | connection
-pill: ok | focus
-step: 1. Server | Server socket 203.0.113.10 port 443 hai. | focus: 0
-step: 2. Client | Client socket 198.51.100.20 port 51515 hai. | focus: 1
-step: 3. Pair | Pair in dono ka connection hai. | focus: 2
-:::
-
 ### 2.1 Do kinare
-
-:::steps
-title: Do kinare
-subtitle: Jaise Zerodha aur Do kinare
-nodes: Server | Client | Pair
-captions: 203.0.113.10:443 | 198.51.100.20:51515 | connection
-pill: ok | focus
-step: 1. Server | Server socket 203.0.113.10 port 443 hai. | focus: 0
-step: 2. Client | Client socket 198.51.100.20 port 51515 hai. | focus: 1
-step: 3. Pair | Pair in dono ka connection hai. | focus: 2
-:::
 
 SocketTraceDemo pehli do line yeh hain: server socket 203.0.113.10:443 listen, client socket 198.51.100.20:51515. Colon IP aur port ko jodta hai. 203.0.113.10 wahi documentation server hai jo URL walk mein tha. 198.51.100.20 doosri documentation range hai, client ke liye. Dono asli Zerodha machines nahi hain. Protocol is line mein TCP maan lo, kyunki baad mein GET padha jaata hai. UDP socket bhi ho sakta hai, par woh is trace mein nahi. Char cheezen pehchaan hain: do IP, do port. Protocol paanchvi hai.
 
@@ -153,53 +84,13 @@ write 200
 
 ### 2.2 Listen aur accept
 
-:::steps
-title: Listen aur accept
-subtitle: Jaise Zerodha aur Listen aur accept
-nodes: Listen | Accept | Io
-captions: wait | one connection | GET then 200
-pill: ok | focus
-step: 1. Listen | Listen server wait karta hai. | focus: 0
-step: 2. Accept | Accept ek connection pakadta hai. | focus: 1
-step: 3. Io | Io read GET /menu aur write 200 hai. | focus: 2
-:::
-
 Aakhri teen line: accept connection, read GET /menu, write 200. Listen socket wahi rehta hai, aur accept naya connected socket deta hai is picture mein. Kai clients hon to listen socket baar baar accept karta hai. Hamne ek client dikhaya. Backlog un connections ki line hai jo accept ka wait kar rahi hain. Backlog ka number print nahi hua, kyunki koi queue nahi hai. Bolo: listen darwaza hai, accept ek mehmaan hai. Dono ko ek object mat samjho.
 
 Read aur write connected socket par hote hain, listen socket par nahi. GET /menu wahi request hai jo URL walk ki line 5 thi. 200 wahi success status hai. Body idli is trace mein nahi likhi, taaki socket ka sawal alag rahe. Poora page chahiye to URL wala program dekho. Yahan sawal hai kaun sa IP aur kaun sa port. Data ka swad pehle aa chuka hai.
 
 ## 3. Kya bind nahi hua
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Kya bind nahi hua
-subtitle: Jaise Zerodha string ko socket class se alag rakh kar dikhaye
-nodes: Name | Class | Risk
-captions: print | not used | block
-pill: ok | focus
-step: 1. Name | Name string mein IP aur port hain. | focus: 0
-step: 2. Class | Class ServerSocket use nahi hui. | focus: 1
-step: 3. Risk | Risk bind se program atak sakta hai. | focus: 2
-:::
-
 ### 3.1 Concept model
-
-:::steps
-title: Concept model
-subtitle: Jaise Zerodha aur Concept model
-nodes: Name | Class | Risk
-captions: print | not used | block
-pill: ok | focus
-step: 1. Name | Name string mein IP aur port hain. | focus: 0
-step: 2. Class | Class ServerSocket use nahi hui. | focus: 1
-step: 3. Risk | Risk bind se program atak sakta hai. | focus: 2
-:::
 
 Concept-model isliye likha hai kyunki print server jaisa dikhta hai aur server nahi hai. Koi thread accept par soya nahi. Koi firewall rule nahi badla. Koi port conflict nahi, kyunki port liya hi nahi. Agar do students same machine par sachcha 443 bind karen, doosra fail hoga. Lesson mein dono ka print same rehna chahiye. String woh guarantee hai. Zerodha ke 443 par yeh program nahi jaata. Address documentation hai.
 
@@ -207,70 +98,19 @@ localhost, 127.0.0.1, aapki apni machine hai. Humne use bhi nahi chuna, taaki ko
 
 ### 3.2 UDP socket alag hai
 
-:::steps
-title: UDP socket alag hai
-subtitle: Jaise Zerodha aur UDP socket alag hai
-nodes: Tcp | Udp | Same
-captions: listen accept | send | port number
-pill: ok | focus
-step: 1. Tcp | Tcp listen aur accept dikhata hai. | focus: 0
-step: 2. Udp | Udp connection ke bina datagram bhej sakta hai. | focus: 1
-step: 3. Same | Same port number dono protocols par alag socket ho sakta hai. | focus: 2
-:::
-
 TCP socket connection ka kinara hai. UDP socket ek number hai jahan datagram aata hai, bina handshake ke. Port 53 aksar UDP hai. Port 443 is trace mein TCP hai, kyunki HTTPS connection maangta hai. Same number 53 TCP par bhi DNS ke liye khul sakta hai, bade jawab ke liye. Protocol ke bina port adhura hai. Interview mein paanch cheez bolo: client IP, client port, server IP, server port, protocol.
 
 NAT, network address translation, ghar ke router par private address ko ek public address mein badal deta hai aur port bhi badal sakta hai. Hamne NAT print nahi kiya. Documentation addresses already public-looking test numbers hain, private 10.x nahi. Bolo: NAT asli path par hota hai, is string mein nahi. Use socket ke definition mein mat ghusa dena.
 
 ## 4. Interview
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Interview
-subtitle: Jaise Zerodha darwaza, kinara, aur bind ko alag bol kar dikhaye
-nodes: Port | Socket | Bind
-captions: number | pair | not done
-pill: ok | focus
-step: 1. Port | Port program chunta hai. | focus: 0
-step: 2. Socket | Socket IP plus port plus protocol hai. | focus: 1
-step: 3. Bind | Bind is lesson mein hua hi nahi. | focus: 2
-:::
-
 ### 4.1 Tees second
-
-:::steps
-title: Tees second
-subtitle: Jaise Zerodha aur Tees second
-nodes: Port | Socket | Bind
-captions: number | pair | not done
-pill: ok | focus
-step: 1. Port | Port program chunta hai. | focus: 0
-step: 2. Socket | Socket IP plus port plus protocol hai. | focus: 1
-step: 3. Bind | Bind is lesson mein hua hi nahi. | focus: 2
-:::
 
 Bolne ka order: port 16-bit number hai. 53, 80, 443 well-known hain. 51515 ephemeral lesson number hai. Socket ek kinara hai. Connection do sockets hain. Listen wait hai. Accept ek client hai. Read aur write connected socket par hain. Phir kaho print string hai, ServerSocket class nahi, concept-model wahan hai jahan server jaisa dikhta hai. Zerodha ka host nahi chhua. Itna pachaas second se kam hai agar aap examples na badlo.
 
 Galat jawab yeh hai ki socket sirf port hai, ya 443 hamesha khula hai aapki machine par, ya 51515 har client ka permanent number hai. Teeno galat hain. Port akela socket nahi. 443 tabhi khula hai jab koi bind kare. 51515 lesson ki choice hai. Yeh teen corrections yaad rakho. Unke bina diagram adhura lagta hai.
 
 ### 4.2 Poori journey
-
-:::steps
-title: Poori journey
-subtitle: Jaise Zerodha aur Poori journey
-nodes: Url | Port | Stop
-captions: seven lines | two sockets | no packet
-pill: ok | focus
-step: 1. Url | Url chapter saat line ka order tha. | focus: 0
-step: 2. Port | Port chapter un darwazon ka number hai. | focus: 1
-step: 3. Stop | Stop packet bahar nahi gaya. | focus: 2
-:::
 
 URL walk ne browser se response tak order diya. DNS ne naam ko 203.0.113.10 diya. TCP ne teen messages diye. HTTP ne GET aur 200 diye. Yeh chapter unhe socket par baithata hai: server 203.0.113.10:443, client 198.51.100.20:51515, accept, GET, 200. Ek kahani, alag sawal. Sawal mat mila dena. Jo poochha jaaye wahi print dikhao.
 

@@ -15,36 +15,7 @@ Say the trap out loud so you can hear it. Every function and the raw array are e
 
 ## 1. A file is a module
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a private cart list and an exported add function. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: A file is a module
-subtitle: Like Amazon showing how a cart list stays inside the file
-nodes: Inside | Export | Count
-captions: list | add | number
-pill: ok | focus
-step: 1. Inside | The list stays inside the module. | focus: 0
-step: 2. Export | add is an exported name. | focus: 1
-step: 3. Count | count returns only a number. | focus: 2
-:::
-
 ### 1.1 Hiding names
-
-:::steps
-title: Hiding names
-subtitle: Like Amazon and Hiding names
-nodes: Inside | Export | Count
-captions: list | add | number
-pill: ok | focus
-step: 1. Inside | The list stays inside the module. | focus: 0
-step: 2. Export | add is an exported name. | focus: 1
-step: 3. Count | count returns only a number. | focus: 2
-:::
 
 Privacy is the idea to name first. Names that are not exported stay in the file, so a caller cannot reach the array and change it behind add. The Amazon sample adds rice then dal and prints narrowed:1, narrowed:2, and count:2 without ever showing the array. Search the return value. If it is the array itself, the privacy is already gone. This privacy is a runtime fact of the closure. The exported type of add is still a compile-time annotation on that function. When you speak, keep the closure separate from the exported function.
 
@@ -83,53 +54,13 @@ count:2
 
 ### 1.2 A named export
 
-:::steps
-title: A named export
-subtitle: Like Amazon and A named export
-nodes: export | import | Same
-captions: name | braces | spelling
-pill: ok | focus
-step: 1. export | The export keyword sends a name out. | focus: 0
-step: 2. import | A named import sits in curly braces. | focus: 1
-step: 3. Same | The spelling stays the same in both files. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is A named export. A named export publishes one binding under a spelling both files share, such as add or count. An Amazon checkout file can import add and count from the cart file and cannot invent a third name that was never exported. If the import spelling differs from the export spelling, the module loader will not find the name. A default export is one unnamed slot. It is easy to rename at the import, which is handy for a single component and muddy for two functions. When you speak, keep a named export separate from a default export.
 
 Say the trap out loud so you can hear it. Both functions are default-exported from different versions of the file, so the import name becomes a local nickname. A nickname hides which file the value came from when you read the call site. Use named exports for add and count so the call site says the real names. checkout.add(rice) is clearer than cartThing(rice) when the Amazon file is reviewed later. I use named exports when a file has several operations. I reserve default for a single main value.
 
 ## 2. Boundaries
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a private cart list and an exported add function. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Boundaries
-subtitle: Like Amazon showing how to keep cart and pay out of a cycle
-nodes: Cart | Pay | Call
-captions: items | money | one way
-pill: ok | focus
-step: 1. Cart | The cart keeps items. | focus: 0
-step: 2. Pay | Pay talks about money. | focus: 1
-step: 3. Call | The call should go one way. | focus: 2
-:::
-
 ### 2.1 Two modules
-
-:::steps
-title: Two modules
-subtitle: Like Amazon and Two modules
-nodes: Cart | Pay | Call
-captions: items | money | one way
-pill: ok | focus
-step: 1. Cart | The cart keeps items. | focus: 0
-step: 2. Pay | Pay talks about money. | focus: 1
-step: 3. Call | The call should go one way. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand One direction. Cart should not import pay if pay already imports cart. One direction keeps the graph readable. An Amazon pay module can receive a total number from the cart, and the cart does not need to know how the charge is sent. Draw an arrow for each import. If two arrows form a loop, the boundary is tangled. A third file can hold a shared type alias. Both modules import that file, and neither imports the other. When you speak, keep one direction separate from a loop.
 
@@ -137,53 +68,13 @@ Write the wrong move down, then replace it. Pay imports the cart to read items, 
 
 ### 2.2 A cycle is a smell
 
-:::steps
-title: A cycle is a smell
-subtitle: Like Amazon and A cycle is a smell
-nodes: Loop | Half | Split
-captions: two files | init | third
-pill: ok | focus
-step: 1. Loop | Two files import each other. | focus: 0
-step: 2. Half | One export is not initialised yet. | focus: 1
-step: 3. Split | A third file breaks the cycle. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is A cycle. A cycle is a loop of imports. It is a smell because one module is asked for a value before it has finished starting. An Amazon cart that calls pay while pay's first line reads the cart can see an export that is still undefined. If a bug appears only when the real app starts, and a direct test of one file passes, look for a cycle. The fix is structural. Move the shared piece out so the arrows point the same way. When you speak, keep a loop separate from a third file.
 
 In review, hunt for this pattern first. The cycle is left in place because a lucky order of imports works on one machine. Another bundler or a small edit can change which file evaluates first. Break the cycle even if today's run looks fine. An Amazon checkout that works in one dev server and fails in the production bundle is a classic cycle story. A cycle that works today is still a smell. I split the shared import into its own file.
 
 ## 3. Types across files
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a private cart list and an exported add function. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Types across files
-subtitle: Like Amazon showing a type import is erased and a function remains
-nodes: Alias | Guard | Print
-captions: erased | string | A1
-pill: ok | focus
-step: 1. Alias | A type alias is not a runtime value. | focus: 0
-step: 2. Guard | The function rejects an empty string. | focus: 1
-step: 3. Print | A1 prints as narrowed. | focus: 2
-:::
-
 ### 3.1 Export a type
-
-:::steps
-title: Export a type
-subtitle: Like Amazon and Export a type
-nodes: Alias | Guard | Print
-captions: erased | string | A1
-pill: ok | focus
-step: 1. Alias | A type alias is not a runtime value. | focus: 0
-step: 2. Guard | The function rejects an empty string. | focus: 1
-step: 3. Print | A1 prints as narrowed. | focus: 2
-:::
 
 Exporting a type is the idea to name first. You can export a type alias so other files share a shape, and that alias is erased from the JavaScript that runs. The Amazon sample prints alias:erased, then narrowed:A1 for a real SKU string, and rejected for an empty one. Look in the bundle for the type name. Absence is erasure, not a missing file. The function readSku is a value, so it stays. The guard inside it is the runtime narrow. When you speak, keep a type export separate from a value export.
 
@@ -214,70 +105,19 @@ alias:erased
 
 ### 3.2 A type-only import
 
-:::steps
-title: A type-only import
-subtitle: Like Amazon and A type-only import
-nodes: import | Erase | Value
-captions: type | bundle | separate
-pill: ok | focus
-step: 1. import | import type is only for the checker. | focus: 0
-step: 2. Erase | That import does not remain in the bundle. | focus: 1
-step: 3. Value | A value import stays on a separate line. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is import type. import type tells the compiler the name is erased, so the bundle will not try to load it as a runtime value. An Amazon file can import type Sku from the types module and import readSku as a value from the cart module. If you only use a name in annotations, import type is the honest import. Mixing them on one line is legal in newer TypeScript, and beginners can still split the lines so the erasure is obvious. When you speak, keep import type separate from a value import.
 
 Say the trap out loud so you can hear it. A type-only import is later used as a function because the name looked callable. The checker may allow a mistake if the import was not actually type-only, and the bundle then crashes. Keep value names and type names visually separate, and never call a type-only name. readSku(A1) is a call. Sku in an annotation is not a call, and the sample shows the value path with narrowed:A1. import type is erased. A function import runs. I do not mix those two jobs.
 
 ## 4. An everyday habit
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a private cart list and an exported add function. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: An everyday habit
-subtitle: Like Amazon showing a small surface and a straight dependency
-nodes: Need | Hide | Change
-captions: count | array | inside
-pill: ok | focus
-step: 1. Need | The caller often needs only a count. | focus: 0
-step: 2. Hide | Do not export the array. | focus: 1
-step: 3. Change | An inside change does not break the outside call. | focus: 2
-:::
-
 ### 4.1 A small surface
-
-:::steps
-title: A small surface
-subtitle: Like Amazon and A small surface
-nodes: Need | Hide | Change
-captions: count | array | inside
-pill: ok | focus
-step: 1. Need | The caller often needs only a count. | focus: 0
-step: 2. Hide | Do not export the array. | focus: 1
-step: 3. Change | An inside change does not break the outside call. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand A small surface. A small surface is the shortest list of exports that lets callers do their job without seeing storage. An Amazon product page can ask the cart for a count and never import the array that stores rice and dal. Delete an export in your head. If no caller breaks, the export was not part of the real surface. A smaller surface also makes the compile-time types easier, because there are fewer shapes to import. When you speak, keep operations separate from storage.
 
 Write the wrong move down, then replace it. A barrel file re-exports the whole folder, so one import pulls every module. The page then depends on code it does not call, and a cycle can hide inside the barrel. Import the file you use. Add a barrel only when the folder is a deliberate public package. An Amazon page that only needs the cart should import the cart file, not a folder index that also loads payments. I import the file I call. A barrel is optional, not the default.
 
 ### 4.2 Narrow at the boundary
-
-:::steps
-title: Narrow at the boundary
-subtitle: Like Amazon and Narrow at the boundary
-nodes: In | Test | Out
-captions: unknown | string | sku
-pill: ok | focus
-step: 1. In | A value from outside can be unknown. | focus: 0
-step: 2. Test | An empty string is rejected. | focus: 1
-step: 3. Out | Only a clean SKU goes forward. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is Boundary narrow. The module boundary is the right place to narrow outside data, so the inside of the module can trust a clean value. readSku prints narrowed:A1 and rejected for an empty string, which is the Amazon door of the module. If the inside of the module still checks the same string again and again, the boundary guard is missing or ignored. The type of the inner function can then be string. The unknown stays at the door, which is both a compile-time and a runtime story. When you speak, keep the door separate from the inside.
 

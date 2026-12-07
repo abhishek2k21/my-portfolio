@@ -18,38 +18,9 @@ In a backend service there is often a list that holds several roles. Each object
 
 ## 1. extends
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: bike ko Vehicle se extend karke parent behaviour rakhta hai.
-en: IRCTC lets a bike extend a vehicle and keep the parent behavior. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Child keeps parent
-subtitle: Like IRCTC keeping a bike inside the vehicle family
-nodes: Vehicle | Bike | fuel
-captions: parent | child | shared method
-pill: ok | inherited
-step: 1. Bike extends Vehicle | The child keeps the parent fuel method | focus: 0
-step: 2. No override yet | The call can still return unknown | focus: 1
-step: 3. fuel | In "Child keeps parent", fuel is the last stop, after Bike. The note "shared method" is what you check on this stop: fuel means shared method at this moment. | focus: 2
-:::
-
 Read `class Bike extends Vehicle`: Bike is a child of Vehicle. A method that Vehicle has, Bike keeps, until Bike itself writes a new body under that name. This relationship is called is-a. A bike is a vehicle. If that sentence feels false, do not use `extends`. Do not build a family only to reuse code.
 
 ### 1.1 Child keeps parent behaviour
-
-:::steps
-title: Child keeps parent behaviour
-subtitle: Like a worked trace of Child keeps parent behaviour
-nodes: Vehicle | fuel | "unknown" | Bike
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. Vehicle | Bike has written its own fuel, so a call on a Bike returns "petrol". | focus: 0
-step: 2. fuel | Suppose Bike never writes fuel. | focus: 1
-step: 3. "unknown" | Then Bike receives Vehicle's method. | focus: 2
-step: 4. Bike | The parent's behaviour is already there. | focus: 3
-:::
 
 `Vehicle`'s `fuel` method returns `"unknown"`. `Bike` has written its own `fuel`, so a call on a Bike returns `"petrol"`. Suppose Bike never writes `fuel`. Then Bike receives Vehicle's method. `parked.fuel()` prints `"unknown"`. The child is not empty. The parent's behaviour is already there.
 
@@ -82,38 +53,9 @@ In this sketch, `fuel` still returns the parent's `"unknown"`, because the body 
 
 ## 2. Overriding
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: har vehicle type ko apna fuel rule deta hai, naam same rakh ke.
-en: Uber gives each vehicle type its own fuel rule while keeping the same method name. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Same method, new body
-subtitle: Like Uber giving a bike a fuel rule different from a car
-nodes: Vehicle | Bike | @Override
-captions: old body | new body | compiler check
-pill: ok | overridden
-step: 2. The signature stays the same | Bike changes the fuel body to petrol | focus: 1
-step: 3. @Override catches a typo | A wrong name fails at compile time | focus: 2
-step: 1. Vehicle | In "Same method, new body", Vehicle is the first stop, before Bike. The note "old body" is what you check on this stop: Vehicle means old body at this moment. | focus: 0
-:::
-
 A child can give the same method a new meaning. The name stays, the parameters stay, the body is new. That is overriding. Overloading shares the sound of the name. The work is different. Keep both in mind together, and do not mix them.
 
 ### 2.1 Same method new body
-
-:::steps
-title: Same method new body
-subtitle: Like a worked trace of Same method new body
-nodes: Vehicle.fuel() | String | Bike.fuel() | "unknown"
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. Vehicle.fuel() | The signature of Vehicle.fuel() is: no parameters, return type String. | focus: 0
-step: 2. String | The signature of is the same. | focus: 1
-step: 3. Bike.fuel() | Because the signature is the same, Bike did not add a new method. | focus: 2
-step: 4. "unknown" | It replaced the body of the parent method, for calls that land on a Bike. | focus: 3
-:::
 
 The signature of `Vehicle.fuel()` is: no parameters, return type `String`. The signature of `Bike.fuel()` is the same. The body is different. Vehicle returns `"unknown"`. Bike returns `"petrol"`. Because the signature is the same, Bike did not add a new method. It replaced the body of the parent method, for calls that land on a Bike.
 
@@ -133,38 +75,9 @@ Both programs put this annotation on the method. On `Bike.fuel`, and on `Manager
 
 ## 3. Polymorphism
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: alag vehicle types ko ek parent type se chalata hai.
-en: Google Maps treats bikes and cars as one vehicle type. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Parent reference
-subtitle: Like Google Maps treating a cab or a bike as one Vehicle
-nodes: Vehicle | Bike | Car
-captions: parent | child | child
-pill: ok | dispatched
-step: 1. The type is Vehicle | The caller only needs a ride | focus: 0
-step: 2. The real object is a Bike | The bike fuel method runs | focus: 1
-step: 3. Car | In "Parent reference", Car is the last stop, after Bike. The note "child" is what you check on this stop: Car means child at this moment. | focus: 2
-:::
-
 The plain meaning of polymorphism here is this: one reference type, many object shapes. The variable is `Vehicle`. The object can be a `Bike`, and later some other child. The call `fuel()` stays written the same way. The body changes according to the object.
 
 ### 3.1 Parent reference
-
-:::steps
-title: Parent reference
-subtitle: Like a worked trace of Parent reference
-nodes: Vehicle parked = new Bike(); | parked | Vehicle | fuel()
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. Vehicle parked = new Bike(); | puts two types on one line. | focus: 0
-step: 2. parked | The left side is the reference type. | focus: 1
-step: 3. Vehicle | That is the compile-time contract. | focus: 2
-step: 4. fuel() | On you can write only the methods that has. | focus: 3
-:::
 
 `Vehicle parked = new Bike();` puts two types on one line. The left side is the reference type. That is the compile-time contract. On `parked` you can write only the methods that `Vehicle` has. `fuel()` is on Vehicle, so the call compiles. Suppose Bike has another method, `ringBell()`, which is not on Vehicle. `parked.ringBell()` will not compile. The reference type gives permission. Even if the object has an extra method, that method is not visible through the parent variable.
 
@@ -206,18 +119,6 @@ true
 `petrol` is the body of the override. `true` is the class of the object. `unknown` does not appear in this run, because Java did not choose Vehicle's body. That choice is the topic of the next subsection.
 
 ### 3.2 The real method that runs
-
-:::steps
-title: The real method that runs
-subtitle: Like a worked trace of The real method that runs
-nodes: parked.fuel() | fuel() | Bike | "petrol"
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. parked.fuel() | Dynamic dispatch has a simple meaning. | focus: 0
-step: 2. fuel() | From the variable's type, Java accepts that is allowed. | focus: 1
-step: 3. Bike | When it chooses the body, it does not look at the variable. | focus: 2
-step: 4. "petrol" | It looks at the object the reference points to. | focus: 3
-:::
 
 Dynamic dispatch has a simple meaning. The call `parked.fuel()` arrives. From the variable's type, Java accepts that `fuel()` is allowed. When it chooses the body, it does not look at the variable. It looks at the object the reference points to. The object is a `Bike`. Bike has overridden `fuel()`. Bike's body runs. The result is `"petrol"`.
 

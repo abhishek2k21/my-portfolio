@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Map aur list dono apna
 
 ## 1. Kaun rakhe
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a pickup shared between the map and the list, and a fare kept on the server. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Kaun rakhe
-subtitle: Jaise Uber local lifted aur context ka farak dikhaye
-nodes: Local | Lifted | Context
-captions: open | pickup | theme
-pill: ok | focus
-step: 1. Local | Open panel local hai. | focus: 0
-step: 2. Lifted | Pickup lifted hai. | focus: 1
-step: 3. Context | Theme context hai. | focus: 2
-:::
-
 ### 1.1 Teen owners
-
-:::steps
-title: Teen owners
-subtitle: Jaise Uber aur Teen owners
-nodes: Local | Lifted | Context
-captions: open | pickup | theme
-pill: ok | focus
-step: 1. Local | Open panel local hai. | focus: 0
-step: 2. Lifted | Pickup lifted hai. | focus: 1
-step: 3. Context | Theme context hai. | focus: 2
-:::
 
 Where it lives woh idea hai jiska naam pehle lena chahiye. Local state ek jagah padhi jaati hai. Lifted state siblings padhte hain. Context us rare value ke liye hai jo kai jagah padhi jaaye. Uber local, lifted, aur context print karta hai. Pickup ko context mein sirf props se bachne ke liye mat daalo. Do screens ke liye props saaf hain. Jo value har map move pe badle woh context ke liye kamzor hai. Bolte waqt lifted state ko context se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -76,53 +47,13 @@ context
 
 ### 1.2 URL
 
-:::steps
-title: URL
-subtitle: Jaise Uber aur URL
-nodes: City | Refresh | Noise
-captions: link | keep | panel
-pill: ok | focus
-step: 1. City | City URL mein share ho sakti hai. | focus: 0
-step: 2. Refresh | Refresh city wapas laata hai. | focus: 1
-step: 3. Noise | Open panel URL mein nahi hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam URL state hai. URL state us value ke liye hai jise share karna ho ya refresh ke baad rakhna ho, jaise city. Yeh panel ya secret ke liye nahi. Uber city link wahi area dubara khol sakta hai. Query history aur logs mein dikhti hai. Token wahan mat daalo. Pickup id URL mein ho sakti hai agar support ko link chahiye. Fare phir bhi server se aati hai. Bolte waqt URL ko memory se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Access token query mein store ho jaata hai taaki refresh session rakhe. Query logs, chats, aur history mein copy ho jaati hai. Session ko safe cookie ya memory mein rakho. URL mein sirf public city rakho. Uber link city ka naam le sakta hai aur token nahi le jaana chahiye. URL shareable facts rakhta hai. Secrets nahi rakhta.
 
 ## 2. Server ya client
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a pickup shared between the map and the list, and a fare kept on the server. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Server ya client
-subtitle: Jaise Uber fare aur draft alag owners kyun hain dikhaye
-nodes: Fare | Draft | Secret
-captions: server | client | reject
-pill: ok | focus
-step: 1. Fare | Fare server hai. | focus: 0
-step: 2. Draft | Draft client hai. | focus: 1
-step: 3. Secret | Secret rejected hai. | focus: 2
-:::
-
 ### 2.1 Source
-
-:::steps
-title: Source
-subtitle: Jaise Uber aur Source
-nodes: Fare | Draft | Secret
-captions: server | client | reject
-pill: ok | focus
-step: 1. Fare | Fare server hai. | focus: 0
-step: 2. Draft | Draft client hai. | focus: 1
-step: 3. Secret | Secret rejected hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Server state kya hai. Server state woh fact hai jo server decide karta hai, jaise fare. Client state woh draft hai jise server ne accept nahi kiya. Uber server, client, aur rejected print karta hai. Server reply ke baad client guess ko us reply se replace karo. Secret woh state field nahi hai jise aap render karo. Bolte waqt server state ko draft se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -153,53 +84,13 @@ rejected
 
 ### 2.2 Optimistic
 
-:::steps
-title: Optimistic
-subtitle: Jaise Uber aur Optimistic
-nodes: Guess | Reply | Fail
-captions: now | true | back
-pill: ok | focus
-step: 1. Guess | UI turant guess dikha sakti hai. | focus: 0
-step: 2. Reply | Server reply us guess ko replace karti hai. | focus: 1
-step: 3. Fail | Fail pe purani value laut aati hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition An optimistic update hai. Optimistic update abhi guess dikhata hai aur server reply pe use theek karta hai. Failure rollback karta hai. Uber selected car turant dikha sakta hai aur fare ko server ke jawab pe theek kar sakta hai. Payment ko success bankar optimistic update mat karo. Request id rakho taaki late reply naye guess ko overwrite na kare. Bolte waqt guess ko server reply se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Purane pin ki late fare naye pin ko overwrite kar deti hai. Reply latest request se match nahi hui. Jis reply ki id current pin se purani ho use ignore karo. Uber map ko latest pin rakhna chahiye, pichhle pin ki late fare nahi. Main guess dikhata hoon, phir matching server reply pe bharosa karta hoon.
 
 ## 3. Ek owner
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a pickup shared between the map and the list, and a fare kept on the server. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Ek owner
-subtitle: Jaise Uber do copies kaise disagree karti hain dikhaye
-nodes: One | Read | Write
-captions: owner | others | same
-pill: ok | focus
-step: 1. One | Ek value ka ek owner hota hai. | focus: 0
-step: 2. Read | Baaki jagah sirf padhti hain. | focus: 1
-step: 3. Write | Write usi owner pe jaati hai. | focus: 2
-:::
-
 ### 3.1 Disagree
-
-:::steps
-title: Disagree
-subtitle: Jaise Uber aur Disagree
-nodes: One | Read | Write
-captions: owner | others | same
-pill: ok | focus
-step: 1. One | Ek value ka ek owner hota hai. | focus: 0
-step: 2. Read | Baaki jagah sirf padhti hain. | focus: 1
-step: 3. Write | Write usi owner pe jaati hai. | focus: 2
-:::
 
 One owner woh idea hai jiska naam pehle lena chahiye. Agar do jagah copy badal sakein, woh disagree karenge. Ek owner chuno aur baaki sab ko padhne do. Uber ka map aur list dono lifted pickup padhein. Derived label, jaise formatted fare, doosra owner nahi hai. Use compute karo. Jab owner na pata ho, design ready nahi hai. Bolte waqt owner ko copy se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -207,70 +98,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. List apna pickup edit 
 
 ### 3.2 Derived
 
-:::steps
-title: Derived
-subtitle: Jaise Uber aur Derived
-nodes: Store | Label | Drift
-captions: fact | compute | avoid
-pill: ok | focus
-step: 1. Store | Sirf fact store karo. | focus: 0
-step: 2. Label | Label compute karo. | focus: 1
-step: 3. Drift | Doosri stored label drift karti hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Derived data hai. Fact store karo, jaise fare number. Label, jaise formatted string, render pe compute karo. Uber server se fare store kar sakta hai aur view mein format kar sakta hai. Agar number aur string dono store hon, ek stale ho jaayegi. Yahi rule stops ke count pe hai. Stops store karo, count compute karo. Bolte waqt fact ko label se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Formatted fare store ho jaati hai, phir number badalta hai aur label purana rehta hai. Do fields ek fact bata rahe the. Number store karo. Render pe format karo. Uber price label latest server number se aani chahiye. Main facts store karta hoon. Labels compute karta hoon.
 
 ## 4. Kaise bolein
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. In this lesson, it handles a pickup shared between the map and the list, and a fare kept on the server. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Kaise bolein
-subtitle: Jaise Uber owner aur source ko kaise bolein dikhaye
-nodes: Owner | Source | URL
-captions: one | server | share
-pill: ok | focus
-step: 1. Owner | Ek value ka ek owner hota hai. | focus: 0
-step: 2. Source | Fare server ki hai. | focus: 1
-step: 3. URL | URL sirf shareable fact rakhta hai. | focus: 2
-:::
-
 ### 4.1 Teen points
-
-:::steps
-title: Teen points
-subtitle: Jaise Uber aur Teen points
-nodes: Owner | Source | URL
-captions: one | server | share
-pill: ok | focus
-step: 1. Owner | Ek value ka ek owner hota hai. | focus: 0
-step: 2. Source | Fare server ki hai. | focus: 1
-step: 3. URL | URL sirf shareable fact rakhta hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Owner ka naam lo, server fact ka naam lo, aur kaho URL mein kya allowed hai. Uber ki do files owner aur source cover karti hain. Kaho theme context kyun hai aur pickup kyun nahi. Agar woh moving pin poochein to late reply ka zikr karo. Bolte waqt owner ko source se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab library ka naam leta hai usse pehle ki owner ka naam le. Library yeh decide nahi karti ki pickup ka owner kaun hai. Local, lifted, context, ya server se shuru karo. Uber answer library ke naam ke bina complete ho sakta hai. Main pehle owner ka naam leta hoon. Library optional hai.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise Uber aur Model
-nodes: Labels | App | Comment
-captions: owner | real | node
-pill: ok | focus
-step: 1. Labels | Model owner aur source print karta hai. | focus: 0
-step: 2. App | Asli screen alag hai. | focus: 1
-step: 3. Comment | Comment plain Node kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The model hai. Files yeh label karti hain ki value kahan rehti hai. Yeh map render nahi karti. StateOwner.js aur StateSource.js Uber lesson hain. local lesson shabd hai, framework API call nahi. App mein yahi choice component state, parent, context, ya server response ban jaati hai. Bolte waqt label ko map se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

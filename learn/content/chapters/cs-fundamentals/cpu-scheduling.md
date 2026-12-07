@@ -14,36 +14,7 @@ Pehla program teen jobs chalata hai, burst 3, 1, aur 2. Start 0 end 3, phir 3 se
 
 ## 1. FCFS
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: FCFS
-subtitle: Jaise Amazon teen jobs ko arrival order mein chala kar dikhaye
-nodes: J1 | J2 | J3
-captions: 3 | 1 | 2
-pill: ok | focus
-step: 1. J1 | J1 time 0 se 3 tak chalta hai. | focus: 0
-step: 2. J2 | J2 time 3 se 4 tak chalta hai. | focus: 1
-step: 3. J3 | J3 time 4 se 6 tak chalta hai. | focus: 2
-:::
-
 ### 1.1 Poora burst
-
-:::steps
-title: Poora burst
-subtitle: Jaise Amazon aur Poora burst
-nodes: J1 | J2 | J3
-captions: 3 | 1 | 2
-pill: ok | focus
-step: 1. J1 | J1 time 0 se 3 tak chalta hai. | focus: 0
-step: 2. J2 | J2 time 3 se 4 tak chalta hai. | focus: 1
-step: 3. J3 | J3 time 4 se 6 tak chalta hai. | focus: 2
-:::
 
 FcfsScheduleDemo burst array 3, 1, 2 hai. Time 0 se shuru. Har job apna poora burst leta hai, phir agla. Print job 1 start=0 end=3, job 2 start=3 end=4, job 3 start=4 end=6, total=6. Chhota job 2 lamba job 1 ke peeche atka raha, chahe use sirf 1 time chahiye tha. Yeh FCFS ka nuksan hai, convoy. Fayda yeh hai ki samajhna aasaan hai aur switch kam hain. Preemption nahi, isliye beech mein koi naya chhota job purane lambe ko nahi hatata.
 
@@ -78,53 +49,13 @@ total=6
 
 ### 1.2 Wait time
 
-:::steps
-title: Wait time
-subtitle: Jaise Amazon aur Wait time
-nodes: Wait | Run | Sum
-captions: before | burst | average
-pill: ok | focus
-step: 1. Wait | Wait start time hai, jab job ready tha. | focus: 0
-step: 2. Run | Run end minus start burst hai. | focus: 1
-step: 3. Sum | Sum teeno waits ka average nikal sakte ho. | focus: 2
-:::
-
 Agar sab time 0 par ready hon, to wait start ke barabar hai. Job 1 wait 0, job 2 wait 3, job 3 wait 4. Average 7/3. Turnaround end time hai is assumption par, 3, 4, aur 6. Average 13/3. Yeh numbers print mein start aur end se nikal aate hain. Program average nahi likhta. Aap jod sakte ho. FCFS mein pehla job khush, aakhri wait karta hai. Convoy yahi average ko bada karta hai.
 
 Response time pehli baar CPU milne ka time hai. FCFS mein woh wait jaisa hi hai, kyunki job ek baar mein khatam hota hai. Round robin mein response chhota ho sakta hai aur turnaround bada, kyunki job beech mein rukta hai. Dono metrics alag hain. Interview mein ek metric choose karke uska number nikalo. Teeno ka naam ek saath mat uljhao bina hisaab ke.
 
 ## 2. Round robin
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Round robin
-subtitle: Jaise Amazon quantum 2 se lamba job rok kar dikhaye
-nodes: Q | J1 | J2
-captions: 2 | burst 4 | burst 3
-pill: ok | focus
-step: 1. Q | Q quantum 2 hai. | focus: 0
-step: 2. J1 | J1 pehle 2 chalta hai, 2 bachta hai. | focus: 1
-step: 3. J2 | J2 phir 2 chalta hai, 1 bachta hai. | focus: 2
-:::
-
 ### 2.1 Slice 2
-
-:::steps
-title: Slice 2
-subtitle: Jaise Amazon aur Slice 2
-nodes: Q | J1 | J2
-captions: 2 | burst 4 | burst 3
-pill: ok | focus
-step: 1. Q | Q quantum 2 hai. | focus: 0
-step: 2. J1 | J1 pehle 2 chalta hai, 2 bachta hai. | focus: 1
-step: 3. J2 | J2 phir 2 chalta hai, 1 bachta hai. | focus: 2
-:::
 
 RoundRobinDemo left array 4 aur 3 hai, quantum 2. Pehla slice job 1, time 0 se 2, left 2. Phir job 2, 2 se 4, left 1. Phir job 1, 4 se 6, left 0, khatam. Phir job 2, 6 se 7, left 0, kyunki bacha 1 quantum se chhota tha. Slice min(quantum, left) hai. Isliye aakhri tukda 2 nahi, 1 hai. Total time 7 hai, bursts 4+3. Koi time gayab nahi, sirf order badla.
 
@@ -167,53 +98,13 @@ job 2 6->7 left=0
 
 ### 2.2 Preemption
 
-:::steps
-title: Preemption
-subtitle: Jaise Amazon aur Preemption
-nodes: Take | Save | Give
-captions: cpu | left | other
-pill: ok | focus
-step: 1. Take | Take CPU job ke khatam hone se pehle chhin lo. | focus: 0
-step: 2. Save | Save bacha hua burst left mein rakho. | focus: 1
-step: 3. Give | Give doosre ready job ko do. | focus: 2
-:::
-
 Preemption FCFS mein nahi hoti. Round robin mein hoti hai jab left quantum se bada ho. Job 1 pehli baar left 2 rakhta hai, matlab 2 aur chahiye. Woh terminated nahi, runnable hai. State chapter ka shabd yahan kaam aata hai. Running se hat kar runnable, doosra running. Switch ki cost is program mein time mein nahi judi. Hum maan ke chalte hain switch 0 time. Asli machine par switch thoda leta hai. Bolo yeh assumption.
 
 Starvation tab hoti hai jab koi job kabhi CPU na paaye. FCFS mein nahi, sabki baari aati hai, der se. Round robin mein bhi nahi, quantum milta rehta hai. Priority scheduling mein ho sakti hai agar oonchi priority aati rahe. Hamne priority nahi likhi. Naam itna: priority ek number hai, ooncha pehle. Bina aging ke neecha job bhooka reh sakta hai. Aging priority ko dheere badhata hai. Woh code nahi hai.
 
 ## 3. Kaun sa metric
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Kaun sa metric
-subtitle: Jaise Amazon response aur turnaround ko alag rakh kar dikhaye
-nodes: Response | Turn | Pick
-captions: first cpu | end | goal
-pill: ok | focus
-step: 1. Response | Response pehli baar CPU milna hai. | focus: 0
-step: 2. Turn | Turn poora khatam hone ka time hai. | focus: 1
-step: 3. Pick | Pick goal ke hisaab se scheduler. | focus: 2
-:::
-
 ### 3.1 Pehli baar aur khatam
-
-:::steps
-title: Pehli baar aur khatam
-subtitle: Jaise Amazon aur Pehli baar aur khatam
-nodes: Response | Turn | Pick
-captions: first cpu | end | goal
-pill: ok | focus
-step: 1. Response | Response pehli baar CPU milna hai. | focus: 0
-step: 2. Turn | Turn poora khatam hone ka time hai. | focus: 1
-step: 3. Pick | Pick goal ke hisaab se scheduler. | focus: 2
-:::
 
 Round robin mein job 2 ko CPU time 2 par milta hai, response 2, chahe woh time 7 par khatam ho. FCFS mein agar job 2 teesra hota to response bada hota. Interactive screen response chhoti chahti hai. Batch report turnaround chahti hai, total jaldi khatam. Isliye ek scheduler har jagah sahi nahi. Screen ke liye chhota quantum. Lamba hisaab ke liye FCFS ya lamba quantum. Amazon jaisa system alag queues rakh sakta hai. Hum unki queue nahi likh rahe.
 
@@ -221,70 +112,19 @@ Throughput kitne jobs per time khatam hue. Total 6 time mein FCFS ne 3 jobs khat
 
 ### 3.2 Multi core ek line
 
-:::steps
-title: Multi core ek line
-subtitle: Jaise Amazon aur Multi core ek line
-nodes: One | Many | Model
-captions: this demo | real cpu | still one
-pill: ok | focus
-step: 1. One | One CPU is demo mein hai. | focus: 0
-step: 2. Many | Many cores asli machine par ek saath chala sakte hain. | focus: 1
-step: 3. Model | Model phir bhi har core par ek job hai. | focus: 2
-:::
-
 Do cores hon to do jobs ek saath chal sakte hain. FCFS ka total 6 ek core par hai. Do cores par time kam ho sakta hai agar jobs alag hon. Hamne ek core rakha taaki timeline ek line mein dikhe. Interview mein bolo: yeh uniprocessor trace hai. Multiprocessor par ready queue kai ho sakti hai aur cache bhi matter karti hai. Woh detail yahan nahi. Pehle ek line sahi.
 
 I/O wait alag hai. Job disk ka intezaar kare to CPU khali ho sakti hai aur doosra job chal sakta hai. Hamare bursts sirf CPU hain, koi disk nahi. Agar disk hota to FCFS bhi beech mein doosre ko de sakta hai, I/O ke dauran. Yeh preemption nahi, block hai. State waiting. Trace mein nahi. Naam kaafi hai.
 
 ## 4. Numbers yaad rakho
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Numbers yaad rakho
-subtitle: Jaise Amazon 6 aur 7 ko same jobs mat keh kar dikhaye
-nodes: Fcfs | Rr | Same
-captions: total 6 | until 7 | not comparable
-pill: ok | focus
-step: 1. Fcfs | Fcfs teen jobs, total 6. | focus: 0
-step: 2. Rr | Rr do jobs, time 7 tak. | focus: 1
-step: 3. Same | Same jobs nahi hain, isliye behtar mat chuno in prints se. | focus: 2
-:::
-
 ### 4.1 Do timelines
-
-:::steps
-title: Do timelines
-subtitle: Jaise Amazon aur Do timelines
-nodes: Fcfs | Rr | Same
-captions: total 6 | until 7 | not comparable
-pill: ok | focus
-step: 1. Fcfs | Fcfs teen jobs, total 6. | focus: 0
-step: 2. Rr | Rr do jobs, time 7 tak. | focus: 1
-step: 3. Same | Same jobs nahi hain, isliye behtar mat chuno in prints se. | focus: 2
-:::
 
 Log total 6 aur 7 dekh kar FCFS ko tez keh dete hain. Jobs alag hain. 3+1+2=6 aur 4+3=7. Scheduler ne time banaya nahi, bursts ne. Comparison tab jab same bursts dono policies par chalain. Woh assignment ho sakta hai. Yahan do alag sawal hain: convoy kya hai, aur quantum slice kya hai. Unhe ek race mat banao.
 
 Output deterministic hai kyunki arrival aur burst fixed hain. Random priority nahi hai. Test har run same rahega. Jab aap OS ka asli scheduler dekhoge, numbers badlenge. Idea same rahega: ready queue, ek CPU is model mein, preemption ya nahi. Amazon jaisa system kai machines par alag scheduler rakh sakta hai. Yeh ek queue ka trace hai.
 
 ### 4.2 Agla memory hai
-
-:::steps
-title: Agla memory hai
-subtitle: Jaise Amazon aur Agla memory hai
-nodes: Time | Page | Go
-captions: done | address | vm
-pill: ok | focus
-step: 1. Time | Time yahan CPU ka hai. | focus: 0
-step: 2. Page | Page agle chapter mein address ka tukda hai. | focus: 1
-step: 3. Go | Go virtual memory par, scheduler ke baad. | focus: 2
-:::
 
 Scheduling chapter ka hisaab: FCFS 0-3, 3-4, 4-6, total 6. Round robin quantum 2, left 4 aur 3, last slice 1, time 7. Preemption sirf round robin mein. Switch cost 0 maani gayi. Ek core. Agla chapter virtual memory hai: page, frame, aur page fault. Wahan bhi chhote numbers honge, 22 aur page size 8.
 

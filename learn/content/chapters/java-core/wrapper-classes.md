@@ -18,36 +18,7 @@ Abhishek, payment code mein yeh trap seedha nuksaan karta hai. Do `Integer` obje
 
 ## 1. Why wrappers
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: form age ko Integer object bana hai jab list object maange.
-en: IRCTC turns a form age into an Integer object when a list needs an object. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Why a wrapper
-subtitle: Jaise IRCTC age ko list ke liye Integer banaye
-nodes: int | Integer | List
-captions: primitive | object | tickets
-pill: ok | boxed
-step: 1. int null nahi ho sakta | Khali age ke liye Integer null rakh sakta hai | focus: 0
-step: 3. List int nahi leti | Form ki age Integer ban kar baithti hai | focus: 2
-step: 2. Integer | "Why a wrapper" mein Integer int aur List ke beech hai. Neeche likha "object" batata hai ki is stop pe kya dekhna hai: Integer ka matlab yahan object hai. | focus: 1
-:::
-
 ### 1.1 Object form of a primitive
-
-:::steps
-title: Object form of a primitive
-subtitle: Jaise Object form of a primitive ko chhote example se trace karo
-nodes: int age = 24 | Integer age = Integer.valueO | Integer.parseInt | Integer.valueOf
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. int age = 24 | usi number ka object hai. | focus: 0
-step: 2. Integer age = Integer.valueO | Object ke paas methods hain. | focus: 1
-step: 3. Integer.parseInt | aur class ke static methods hain. | focus: 2
-step: 4. Integer.valueOf | pe aap nahi likh sakte, kyunki class nahi hai. | focus: 3
-:::
 
 `int age = 24` ek primitive hai. `Integer age = Integer.valueOf(24)` usi number ka object hai. Object ke paas methods hain. Primitive ke paas nahi. `Integer.parseInt` aur `Integer.valueOf` class ke static methods hain. `int` pe aap `parseInt` nahi likh sakte, kyunki `int` class nahi hai.
 
@@ -71,36 +42,7 @@ Map ki key bhi object hoti hai. `int` ko key banana ho to woh `Integer` ban kar 
 
 ## 2. Boxing
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: typed age ko box karke baad mein wapas int mein khol hai.
-en: Uber boxes a typed age and later unbox it back into an int. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Box and unbox
-subtitle: Jaise Uber age 24 ko box kare aur null pe ruk jaye
-nodes: age | boxed | null
-captions: int 24 | Integer | crash
-pill: warn | unbox
-step: 1. Autobox valueOf lagaye | int again unbox se 24 ban jaata hai | focus: 0
-step: 3. null ko int mein daalo | intValue NullPointerException deta hai | focus: 2
-step: 2. boxed | "Box and unbox" mein boxed age aur null ke beech hai. Neeche likha "Integer" batata hai ki is stop pe kya dekhna hai: boxed ka matlab yahan Integer hai. | focus: 1
-:::
-
 ### 2.1 Autobox and unbox
-
-:::steps
-title: Autobox and unbox
-subtitle: Jaise Autobox and unbox ko chhote example se trace karo
-nodes: Integer boxed = age | age | int | Integer.valueOf(age)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Integer boxed = age | Autoboxing woh conversion hai jisme compiler primitive ko wrapper bana deta hai. | focus: 0
-step: 2. age | Unboxing ulta hai: wrapper se primitive. | focus: 1
-step: 3. int | jab ek hai, to compiler laga deta hai. | focus: 2
-step: 4. Integer.valueOf(age) | pe compiler laga deta hai. | focus: 3
-:::
 
 Autoboxing woh conversion hai jisme compiler primitive ko wrapper bana deta hai. Unboxing ulta hai: wrapper se primitive. `Integer boxed = age` jab `age` ek `int` hai, to compiler `Integer.valueOf(age)` laga deta hai. `int again = boxed` pe compiler `boxed.intValue()` laga deta hai. Aapki line chhoti dikhti hai. Bytecode mein method call hoti hai.
 
@@ -174,36 +116,7 @@ List mein `null` add ho sakta hai jab type `Integer` ho. Baad mein loop `int x =
 
 ## 3. Parsing and cache
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: form text "24" ko parseInt se int bana hai.
-en: Google Maps parses form text such as "24" into an int. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Parse the form text
-subtitle: Jaise Google Maps form text "24" ko int mein parse kare
-nodes: "24" | parseInt | equals
-captions: form text | int 24 | safe compare
-pill: ok | parsed
-step: 2. parseInt "24" ko 24 de | valueOf object de aur cache chhue | focus: 1
-step: 3. 200 cache ke bahar hai | == false ho sakta hai, equals true rahe | focus: 2
-step: 1. "24" | "Parse the form text" mein "24" pehla stop hai, parseInt se pehle. Neeche likha "form text" batata hai ki is stop pe kya dekhna hai: "24" ka matlab yahan form text hai. | focus: 0
-:::
-
 ### 3.1 parseInt and valueOf
-
-:::steps
-title: parseInt and valueOf
-subtitle: Jaise parseInt and valueOf ko chhote example se trace karo
-nodes: Integer.parseInt(String) | int | NumberFormatException | "24"
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Integer.parseInt(String) | Text number na ho to aati hai, jo unchecked hai. | focus: 0
-step: 2. int | nahi chalta, jaise exception chapter ne se dikhaya tha. | focus: 1
-step: 3. NumberFormatException | bhi nahi chalta, kyunki point integer format nahi hai. | focus: 2
-step: 4. "24" | Aage peeche space bhi is method ko pasand nahi. | focus: 3
-:::
 
 `Integer.parseInt(String)` primitive `int` deta hai. Text number na ho to `NumberFormatException` aati hai, jo unchecked hai. `"24"` chal jaata hai. `"ab"` nahi chalta, jaise exception chapter ne `-1` se dikhaya tha. `"24.0"` bhi nahi chalta, kyunki point integer format nahi hai. Aage peeche space bhi is method ko pasand nahi. Form ki string ko trim karke do, phir parse karo.
 
@@ -216,18 +129,6 @@ step: 4. "24" | Aage peeche space bhi is method ko pasand nahi. | focus: 3
 Boolean ka parse `Boolean.parseBoolean` hai. Woh sirf `"true"` ko true maanta hai, case ko thoda narmi se, aur baaki text pe false de deta hai, exception nahi. `Integer.parseInt` itna narm nahi. Kharab text pe throw karta hai. Dono wrappers ko ek hi aadat se mat padho. Jo method exception deta hai, uske aas paas soch ke catch ya validation rakho. Khaali catch se `NumberFormatException` mat nigalna.
 
 ### 3.2 Integer cache from -128 to 127
-
-:::steps
-title: Integer cache from -128 to 127
-subtitle: Jaise Integer cache from -128 to 127 ko chhote example se trace karo
-nodes: Integer.valueOf | -128 | 127 | valueOf(127)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Integer.valueOf | Java se se tak ke values ke liye same cached objects lauta sakta hai. | focus: 0
-step: 2. -128 | Yeh range language ka wada hai. | focus: 1
-step: 3. 127 | isi mein hai, isliye do ek hi object hain aur true hai. | focus: 2
-step: 4. valueOf(127) | Do calls do objects bana sakte hain, isliye false hai. | focus: 3
-:::
 
 Java `Integer.valueOf` se `-128` se `127` tak ke values ke liye same cached objects lauta sakta hai. Yeh range language ka wada hai. `127` isi mein hai, isliye do `valueOf(127)` ek hi object hain aur `==` true hai. `200` is range ke bahar hai. Do calls do objects bana sakte hain, isliye `==` false hai. `FormAge` ki aakhri do lines yahi hain: true, phir false.
 

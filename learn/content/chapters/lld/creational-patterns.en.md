@@ -14,38 +14,9 @@ Keep this order. First see why new on every screen is a weak idea. Then run Meal
 
 ## 1. Where new lives
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Where new lives
-subtitle: Like Swiggy showing a screen that does not know the class name
-nodes: Kind | Maker | Plate
-captions: veg or egg | one class | thali
-pill: ok | focus
-step: 1. Kind | The caller says veg or egg. | focus: 0
-step: 2. Maker | MealMaker does new here. | focus: 1
-step: 3. Plate | The plate name prints as a thali. | focus: 2
-:::
-
 When every screen writes new VegPlate, a new plate type forces every screen to change. A factory keeps new in one place. The caller only passes the string veg or egg. This is not a live class list from a Swiggy kitchen. Before the dry run, ask one question: how many places write the class name? One place is sound. The same if on five screens is not. A builder arrives when parts are optional and a long constructor list makes the order easy to mix up.
 
 ### 1.1 new in one place
-
-:::steps
-title: new in one place
-subtitle: Like Swiggy and new in one place
-nodes: Kind | Maker | Plate
-captions: veg or egg | one class | thali
-pill: ok | focus
-step: 1. Kind | The caller says veg or egg. | focus: 0
-step: 2. Maker | MealMaker does new here. | focus: 1
-step: 3. Plate | The plate name prints as a thali. | focus: 2
-:::
 
 The dry run is in words for now, and the program is in the next section. The caller passes kind veg. The maker builds a VegPlate. plate() returns veg thali. A second call on egg returns egg thali. The screen does not write the name VegPlate. The edge is a copy-paste if. If three screens keep their own if on kind egg and one screen is not updated, egg becomes a veg thali there too. The factory stops that drift inside one method. An app like Swiggy can have many kitchens, and here there are only two kinds.
 
@@ -53,55 +24,15 @@ A constructor is fine when there is one class and two parts, such as a name and 
 
 ### 1.2 Optional parts
 
-:::steps
-title: Optional parts
-subtitle: Like Swiggy and Optional parts
-nodes: List | Call | Blank
-captions: three parts | chain | none
-pill: ok | focus
-step: 1. List | Bun, patty, and sauce are separate. | focus: 0
-step: 2. Call | Each part is one call. | focus: 1
-step: 3. Blank | A missing call stays none. | focus: 2
-:::
-
 The builder idea, before the program, is this. A burger has three parts. You set bun sesame, patty bean, and sauce mint in separate calls. build() returns one object whose describe is sesame bean mint. If the sauce call is skipped, sauce stays none, not null. The edge is a long constructor list: new Burger(sesame, bean, mint) can swap arguments, and the compiler will not stop a string from sitting where another string was expected. Named calls reduce that swap. This is not a copy of a combo builder from Swiggy.
 
 A default value is a design choice too. plain bun, missing patty, and none sauce are the lesson defaults. In the dry run we set the patty to bean so missing does not show. The edge is build() still returning an object when the patty is missing. A kitchen should not receive that as a confirmed burger. This program does not refuse inside build. It prints none or missing so you can see which part was skipped. A version two can refuse a missing patty inside build(). Version one shows the gap. It does not hide it.
 
 ## 2. Factory
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Factory
-subtitle: Like Swiggy showing veg, egg, and a refused soup
-nodes: Veg | Egg | Soup
-captions: veg thali | egg thali | refused
-pill: ok | focus
-step: 1. Veg | make veg, and the plate is veg thali. | focus: 0
-step: 2. Egg | make egg, and the plate is egg thali. | focus: 1
-step: 3. Soup | make soup is null, and the line is refused soup. | focus: 2
-:::
-
 The factory method here is MealMaker.make. The string veg returns a VegPlate, egg returns an EggPlate, and any other string returns null. The desk prints refused soup for that null. This is not a menu API from Swiggy. Adding a second class changes a branch inside make, not the screens. O shows up here, and not fully, because make itself is edited. A map is better when the kinds grow. With two kinds, the if is fine.
 
 ### 2.1 Veg and egg
-
-:::steps
-title: Veg and egg
-subtitle: Like Swiggy and Veg and egg
-nodes: Veg | Egg | Soup
-captions: veg thali | egg thali | refused
-pill: ok | focus
-step: 1. Veg | make veg, and the plate is veg thali. | focus: 0
-step: 2. Egg | make egg, and the plate is egg thali. | focus: 1
-step: 3. Soup | make soup is null, and the line is refused soup. | focus: 2
-:::
 
 The MealDesk dry run is three lines. MealMaker.make(veg).plate() prints veg thali. make(egg).plate() prints egg thali. make(soup) is null, so the desk does not call plate() and prints refused soup. Calling plate() on null would crash, and that is the edge the program avoids. If soup became a veg thali, the third line would be veg thali and the bug would hide. The refusal line shows the bug. The caller learns that the kind is wrong.
 
@@ -159,55 +90,15 @@ refused soup
 
 ### 2.2 When a map fits
 
-:::steps
-title: When a map fits
-subtitle: Like Swiggy and When a map fits
-nodes: If | Map | Grow
-captions: two kinds | many kinds | one edit
-pill: ok | focus
-step: 1. If | An if is easy to read for two kinds. | focus: 0
-step: 2. Map | A map stays clearer for ten kinds. | focus: 1
-step: 3. Grow | A new class is one entry, not the screens. | focus: 2
-:::
-
 The dry run for two kinds already works with an if: veg thali, egg thali, refused soup. At ten kinds that if becomes long and one branch will return the wrong plate. A map can hold kind to class. That growth is the edge. In an interview, do not say an if is always wrong. Say: an if for two, a map for more, and never new on the screens. A menu in an app like Swiggy can be long. The lesson has three inputs so you can see the refusal. The map's code is not in this file. The idea is.
 
 Do not turn the factory into a database. The dry run is three strings in memory. The edge is reading the kind from SQL, then returning a veg thali when the connection fails. That hides the failure. The lesson factory is pure: an input string, and a plate or null. There is no network. If you later read kinds from a file, unknown should still be refused, not defaulted to veg. The refusal is the expected result of the test. Do not turn soup into veg just to look green.
 
 ## 3. Builder
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Builder
-subtitle: Like Swiggy showing bun, patty, and sauce as separate calls
-nodes: Bun | Patty | Sauce
-captions: sesame | bean | mint or none
-pill: ok | focus
-step: 1. Bun | bun is set to sesame. | focus: 0
-step: 2. Patty | patty is set to bean. | focus: 1
-step: 3. Sauce | sauce is mint or none. | focus: 2
-:::
-
 A builder makes one object in steps. BurgerMaker methods for bun, patty, and sauce return this, so the calls can chain. build() returns that same object. The full dry run is sesame bean mint. The partial dry run is sesame bean none. This is not code for a burger SKU at Swiggy. The chain helps because the argument's role is in the method name. none without sauce is clear. null would look strange on a slip.
 
 ### 3.1 Chain and build
-
-:::steps
-title: Chain and build
-subtitle: Like Swiggy and Chain and build
-nodes: Bun | Patty | Sauce
-captions: sesame | bean | mint or none
-pill: ok | focus
-step: 1. Bun | bun is set to sesame. | focus: 0
-step: 2. Patty | patty is set to bean. | focus: 1
-step: 3. Sauce | sauce is mint or none. | focus: 2
-:::
 
 BurgerOrder runs two builders. The first sets bun sesame, patty bean, sauce mint, then build. describe() prints sesame bean mint. The second sets bun sesame, patty bean, skips sauce, then build. describe() prints sesame bean none, because the default sauce is none. Read both dry-run lines together. The edge is calling build() twice on one builder and changing sauce in between. You get the same object both times, and the earlier line changes too. A new burger needs a new BurgerMaker.
 
@@ -269,72 +160,21 @@ sesame bean none
 
 ### 3.2 A missing patty
 
-:::steps
-title: A missing patty
-subtitle: Like Swiggy and A missing patty
-nodes: Default | See | Refuse
-captions: missing | print | later
-pill: ok | focus
-step: 1. Default | The patty starts as missing. | focus: 0
-step: 2. See | build prints it and does not hide it. | focus: 1
-step: 3. Refuse | Version two can refuse a missing patty. | focus: 2
-:::
-
 If someone sets only bun sesame and calls build, describe is not a finished burger. It is sesame missing none. The bun was set, the patty stayed at the default missing, and the sauce stayed at the default none. This dry run is not the program's second line, because the program does set the patty. You can still run it on paper. The kitchen edge is that a ticket with a missing patty should not reach a cook. Version one shows the string so the bug is visible. Version two can make build() return no object when the patty is missing. Say the difference.
 
 Keep validation in the builder or in the caller, in one place. The dry run sesame bean none shows the caller a missing sauce, not a missing patty. The edge is checking in two places. If the maker refuses and the desk also refuses, the error arrives twice and the messages can differ. Choose one rule. In this lesson the maker fills defaults and prints. The desk refuses soup on its own, not the burger. Do not mix one pattern's error with the other pattern's error.
 
 ## 4. When plain new is enough
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: When plain new is enough
-subtitle: Like Swiggy showing one class that does not need a factory
-nodes: Name | Price | New
-captions: idli | 40 | constructor
-pill: ok | focus
-step: 1. Name | The name is idli. | focus: 0
-step: 2. Price | The price 40 is a lesson number. | focus: 1
-step: 3. New | A direct new is enough. | focus: 2
-:::
-
 Not every object comes from a factory. A name and a price, as on a PlateItem, can come from a constructor directly. A factory is for choosing a subclass. A builder is for optional parts. This is not a request to put a pattern on every DTO in an app like Swiggy. A dry run of idli 40 can use a constructor, with no MealMaker. The edge is saying a pattern name without showing where new lives. An interviewer will ask for the place.
 
 ### 4.1 Two fields
-
-:::steps
-title: Two fields
-subtitle: Like Swiggy and Two fields
-nodes: Name | Price | New
-captions: idli | 40 | constructor
-pill: ok | focus
-step: 1. Name | The name is idli. | focus: 0
-step: 2. Price | The price 40 is a lesson number. | focus: 1
-step: 3. New | A direct new is enough. | focus: 2
-:::
 
 Dry run: new PlateItem(idli, 40). There are two fields and no subclass. A factory would not choose anything here. Picture the output order 12 idli 40, which is close to a later program, and the point here is creation. The edge is creating IdliItem and DosaItem as separate classes when the only difference is a string. That is a wrong use of a factory. One class, one name field. A separate class belongs when the behaviour differs, such as veg thali and egg thali returning different text from plate().
 
 Tests stay small with the same rule. A constructor test: name idli, price 40. A factory test: veg, egg, refused soup. A builder test: sesame bean mint and sesame bean none. Three tests, three questions. The edge is proving all three patterns in one test. On failure you will not know which new was wrong. Keep them apart. That split helps a review in a delivery app like Swiggy. The names here belong to the lesson.
 
 ### 4.2 A caution about singleton
-
-:::steps
-title: A caution about singleton
-subtitle: Like Swiggy and A caution about singleton
-nodes: Global | Share | Test
-captions: one maker | shared | hard to reset
-pill: ok | focus
-step: 1. Global | One MealMaker for the whole app. | focus: 0
-step: 2. Share | Two orders see the same state. | focus: 1
-step: 3. Test | A test can forget to reset it. | focus: 2
-:::
 
 A singleton means one object and global access. Picture a dry run: the first order builds a veg thali and the maker keeps last kind as veg. The second order reads last kind without passing a kind and gets a veg thali again, even though it asked for egg. That shared state is the edge. MealMaker in this chapter is a static method and does not store last kind, so it is not a singleton. Each call sees its own input. It becomes global when you keep the last result.
 

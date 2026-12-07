@@ -15,36 +15,7 @@ Numbers are the easy way to remember this. r is 4, w is 2, and x is 1. The numbe
 
 ## 1. Three slots
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Ek team jaise Razorpay key files ko tight permissions se lock kar sakti hai. Yeh Razorpay ka private secret nahi hai, sirf Linux mode bits ka idea hai.
-en: A team like Razorpay can lock key files with tight permissions. This is not a private secret from Razorpay. It is the ordinary Linux mode-bit idea.
-:::
-
-:::steps
-title: Three slots
-subtitle: Like Razorpay showing Three slots
-nodes: User | Group | Other
-captions: owner | file-group | rest
-pill: ok | focus
-step: 1. User | The first slot is the owner. | focus: 0
-step: 2. Group | The second slot is the file group. | focus: 1
-step: 3. Other | The third slot is everyone else. | focus: 2
-:::
-
 ### 1.1 The order of rwx
-
-:::steps
-title: The order of rwx
-subtitle: Like Razorpay and The order of rwx
-nodes: User | Group | Other
-captions: owner | file-group | rest
-pill: ok | focus
-step: 1. User | The first slot is the owner. | focus: 0
-step: 2. Group | The second slot is the file group. | focus: 1
-step: 3. Other | The third slot is everyone else. | focus: 2
-:::
 
 The first string in ls -l looks like ten characters. The first is the type. The next three are the user, the next three are the group, and the last three are other. -rw-r--r-- means a regular file, owner read and write, group read, other read. There is no execute anywhere. rwxr-xr-x means the owner can do all three, and the group and other can read and execute. A missing bit shows as a minus in that place. That minus is different from the type minus. The type is first. The bits come after it. In an interview, read the string from the left, not from the middle.
 
@@ -52,53 +23,13 @@ The kernel compares the process effective user with the file owner. On a match, 
 
 ### 1.2 Numbers and symbols
 
-:::steps
-title: Numbers and symbols
-subtitle: Like Razorpay and Numbers and symbols
-nodes: Four | Two | One
-captions: read | write | exec
-pill: ok | focus
-step: 1. Four | 4 is read. | focus: 0
-step: 2. Two | 2 is write. | focus: 1
-step: 3. One | 1 is execute. | focus: 2
-:::
-
 chmod 644 file sets all three slots at once. 6 for the owner is 4 plus 2, read and write. 4 for the group is read only. 4 for other is read only. chmod 755 is for a directory or a program: 7 for the owner and 5 for the rest, which is read and execute. chmod 600 file gives read and write only to the owner. A private key or a token file should be close to that. chmod u+x file adds execute only for the owner and does not touch the other bits. u is user, g is group, o is other, and a is all. Plus adds, minus removes, and equals sets the exact bits. The symbolic form is better when you want to change one bit.
 
 Sometimes a fourth digit sits in front of the three, such as 1755. Those are the special bits: setuid, setgid, and sticky. You do not need to memorize 1755 yet. Make the three-digit mode solid first. chmod -R walks a folder and changes everything. A wrong -R can make a whole tree world-readable. Try one file without -R first. Read the result with ls -l. In the sample, 754 is rwxr-xr--: the owner has all three, the group has read and execute, and other has read only. A script runs only when it has x and you invoke it.
 
 ## 2. Directory bits
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Ek team jaise Razorpay key files ko tight permissions se lock kar sakti hai. Yeh Razorpay ka private secret nahi hai, sirf Linux mode bits ka idea hai.
-en: A team like Razorpay can lock key files with tight permissions. This is not a private secret from Razorpay. It is the ordinary Linux mode-bit idea.
-:::
-
-:::steps
-title: Directory bits
-subtitle: Like Razorpay showing Directory bits
-nodes: List | Enter | Change
-captions: read | exec | write
-pill: ok | focus
-step: 1. List | On a directory, r lists names. | focus: 0
-step: 2. Enter | On a directory, x lets you enter. | focus: 1
-step: 3. Change | On a directory, w creates or deletes names. | focus: 2
-:::
-
 ### 2.1 x means traverse
-
-:::steps
-title: x means traverse
-subtitle: Like Razorpay and x means traverse
-nodes: List | Enter | Change
-captions: read | exec | write
-pill: ok | focus
-step: 1. List | On a directory, r lists names. | focus: 0
-step: 2. Enter | On a directory, x lets you enter. | focus: 1
-step: 3. Change | On a directory, w creates or deletes names. | focus: 2
-:::
 
 A directory is not the file content. It is a table of names. r means you can ls. x means you can use the directory as part of a path, so you can cd or open a known file inside. w means you can add or remove a name in that table. With only r and no x, you can see names but cannot open the files. With only x and no r, you can open a file by a known name but cannot run ls. This is a classic interview question. x on a file is for running a program. x on a directory is a gate.
 
@@ -106,53 +37,13 @@ Write on a directory lets you delete a file inside it, even when you do not own 
 
 ### 2.2 Execute on a file
 
-:::steps
-title: Execute on a file
-subtitle: Like Razorpay and Execute on a file
-nodes: Bit | Shebang | Path
-captions: run | interp | invoke
-pill: ok | focus
-step: 1. Bit | Without x, the kernel does not start the script or binary. | focus: 0
-step: 2. Shebang | The first line of a script names the interpreter. | focus: 1
-step: 3. Path | You invoke the file by its path. | focus: 2
-:::
-
 chmod u+x deploy.sh gives the owner execute. ./deploy.sh still runs only when you invoke it as a command. bash deploy.sh sometimes runs even without x, because bash reads the file and interprets it. The kernel does not execute it directly. Remember the difference. The kernel exec bit is one thing. Reading through an interpreter is another. A shebang, such as #!/bin/sh, tells the kernel which program should read this file. A wrong shebang fails the command even when the permission is correct. Look at ls -l first, then the first line.
 
 PATH is the list of directories where the shell looks for a command. The current directory should not be on PATH. That is why you write ./deploy.sh, not only deploy.sh. Dot-slash means the file in this folder. Without dot-slash, the shell searches PATH and does not run your local file. This is a security choice, so a file in the current folder cannot steal the name of a system command. In an interview, say that you need both the x bit and PATH when you want to run a program by name.
 
 ## 3. Owner and umask
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Ek team jaise Razorpay key files ko tight permissions se lock kar sakti hai. Yeh Razorpay ka private secret nahi hai, sirf Linux mode bits ka idea hai.
-en: A team like Razorpay can lock key files with tight permissions. This is not a private secret from Razorpay. It is the ordinary Linux mode-bit idea.
-:::
-
-:::steps
-title: Owner and umask
-subtitle: Like Razorpay showing Owner and umask
-nodes: Owner | Group | Root
-captions: user | colon | give
-pill: ok | focus
-step: 1. Owner | chown user file changes the owner. | focus: 0
-step: 2. Group | chown user:group can change both. | focus: 1
-step: 3. Root | A normal user cannot give a file to someone else. | focus: 2
-:::
-
 ### 3.1 chown
-
-:::steps
-title: chown
-subtitle: Like Razorpay and chown
-nodes: Owner | Group | Root
-captions: user | colon | give
-pill: ok | focus
-step: 1. Owner | chown user file changes the owner. | focus: 0
-step: 2. Group | chown user:group can change both. | focus: 1
-step: 3. Root | A normal user cannot give a file to someone else. | focus: 2
-:::
 
 chown dev:dev file sets both the owner and the group to dev. Changing only the group is chgrp, or chown :dev. A normal user can change a file's group to a group they belong to, but cannot set the owner to another user. That is root's job. So on a shared server, do not run sudo chown casually. A wrong owner can lock you out of the file later if the mode is tight. First run id to see your user and groups. Then read the file owner with ls -l. Match the two.
 
@@ -160,53 +51,13 @@ When a process creates a file, the owner is the process user, and the group is o
 
 ### 3.2 umask subtracts
 
-:::steps
-title: umask subtracts
-subtitle: Like Razorpay and umask subtracts
-nodes: Base | Mask | 022
-captions: start | remove | common
-pill: ok | focus
-step: 1. Base | A file starts from 666 and a directory from 777. | focus: 0
-step: 2. Mask | umask removes those bits. | focus: 1
-step: 3. 022 | 022 makes files 644 and directories 755. | focus: 2
-:::
-
 A program often asks to create a file as 666 and a directory as 777. The kernel removes the umask and stores the final mode. umask 022 means remove the write bit for group and other. 666 without write for group and other becomes 644. 777 without that same write becomes 755. That is why a new file does not get execute by itself. The base 666 has no x at all. You chmod +x separately. umask 077 makes files 600 and directories 700. That is a tighter default when you are doing private work. The umask command shows the current value.
 
 umask is a property of the process, not of the file. If you change umask in a shell, new files from that shell change. Another shell keeps the old value. A cron job can have a different umask, so the same script can create a file with a different mode in two places. Set umask explicitly in the script when the mode matters. Afterward, use chmod for an exact mode if you want to be sure. Do not think of umask as the reverse of chmod. chmod sets an existing file. umask shapes a future create.
 
 ## 4. What a wrong mode does
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Ek team jaise Razorpay key files ko tight permissions se lock kar sakti hai. Yeh Razorpay ka private secret nahi hai, sirf Linux mode bits ka idea hai.
-en: A team like Razorpay can lock key files with tight permissions. This is not a private secret from Razorpay. It is the ordinary Linux mode-bit idea.
-:::
-
-:::steps
-title: What a wrong mode does
-subtitle: Like Razorpay showing What a wrong mode does
-nodes: Wide | Tight | Dir
-captions: read | 600 | 700
-pill: ok | focus
-step: 1. Wide | 644 gives other read. | focus: 0
-step: 2. Tight | 600 lets only the owner read. | focus: 1
-step: 3. Dir | A private directory is often 700. | focus: 2
-:::
-
 ### 4.1 A secret and 644
-
-:::steps
-title: A secret and 644
-subtitle: Like Razorpay and A secret and 644
-nodes: Wide | Tight | Dir
-captions: read | 600 | 700
-pill: ok | focus
-step: 1. Wide | 644 gives other read. | focus: 0
-step: 2. Tight | 600 lets only the owner read. | focus: 1
-step: 3. Dir | A private directory is often 700. | focus: 2
-:::
 
 Leaving a token or a private key at 644 is a common mistake. Other users on that machine can read the file. In the later SSH chapter, a private key must be 600, and SSH rejects a key with a loose mode. Apply the same idea to every secret file, whether or not it is SSH. If a directory is 755, the names can be listed. The name of a secret is information too. Keep a private folder at 700, so other can neither list nor enter. This is demo advice. Nobody measured the mode of a real company token here.
 
@@ -214,54 +65,15 @@ A world-writable file, 666 or 777, is worse. Any user can change the content. If
 
 ### 4.2 How you check
 
-:::steps
-title: How you check
-subtitle: Like Razorpay and How you check
-nodes: Look | Name | Fix
-captions: ls | stat | chmod
-pill: ok | focus
-step: 1. Look | ls -l shows the mode. | focus: 0
-step: 2. Name | stat shows a little more detail. | focus: 1
-step: 3. Fix | chmod sets the exact mode. | focus: 2
-:::
-
 ls -l is the first look. stat file can show the numeric mode and the owner together. namei -l also shows the symbolic form along a path. In an interview you need the meaning of the bits more than the tool name. In one minute, say 644, 755, and 600, then separate r, w, and x on a directory from r, w, and x on a file. Then give the /tmp example of the sticky bit. Then say the result of umask 022. That is what an SDE or SDET is expected to know when they look at a log or a script on a server. You do not need to memorize kernel source.
 
 The fix for a wrong mode is chmod, not rm. First think who should read it. Then write the number. Then confirm with ls -l. Before a recursive change, look at the list with find. Do not experiment on a production server. On demo-notes in your home, go from 644 to 754 and read the bits yourself. The company box shows the idea, not the mode of their real file. If you need to remember the mode of an SSH key, the related chapter is ssh. There, a 700 directory and a 600 key come back.
 
 ## 5. Commands and config
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Ek team jaise Razorpay key files ko tight permissions se lock kar sakti hai. Yeh Razorpay ka private secret nahi hai, sirf Linux mode bits ka idea hai.
-en: A team like Razorpay can lock key files with tight permissions. This is not a private secret from Razorpay. It is the ordinary Linux mode-bit idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like Razorpay reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Razorpay keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 754 means rwxr-xr--. You will see 644 first. The owner and the time will differ on your machine. This is not the mode of a key file.
 
@@ -294,16 +106,6 @@ Example output, not run in CI:
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Razorpay running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

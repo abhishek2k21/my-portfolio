@@ -14,36 +14,7 @@ Doosra faisla embed aur reference ka hai. Embed ka matlab hai chhoti cheez docum
 
 ## 1. Collection aur document
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Collection aur document
-subtitle: Jaise Zomato Annapurna ko ek id ke saath rakh kar dikhaye
-nodes: Collection | Id | Name
-captions: restaurants | r1 | Annapurna
-pill: ok | focus
-step: 1. Collection | Collection ka naam restaurants hai. | focus: 0
-step: 2. Id | Id r1 us ek document ko dhoondhti hai. | focus: 1
-step: 3. Name | Name Annapurna field hai, id nahi. | focus: 2
-:::
-
 ### 1.1 Id aur fields
-
-:::steps
-title: Id aur fields
-subtitle: Jaise Zomato aur Id aur fields
-nodes: Collection | Id | Name
-captions: restaurants | r1 | Annapurna
-pill: ok | focus
-step: 1. Collection | Collection ka naam restaurants hai. | focus: 0
-step: 2. Id | Id r1 us ek document ko dhoondhti hai. | focus: 1
-step: 3. Name | Name Annapurna field hai, id nahi. | focus: 2
-:::
 
 Collection ko folder samjho aur document ko us folder ki ek file. File ka naam id hai, r1. Andar name aur menu hain. Id ko name mat banao. Annapurna ka spelling badal sakta hai, id nahi. Do restaurants ka naam same ho sakta hai, id nahi. Yeh primary key jaisa hai, bina SQL ke shabd ke. Print collection restaurants aur doc id=r1 name=Annapurna yahi batata hai. Koi index file nahi bani. Hum sirf padh rahe hain ki id alag hai.
 
@@ -51,53 +22,13 @@ Document ka size ek limit ke andar rehna chahiye. Bahut bada menu, hazaar items,
 
 ### 1.2 Array andar
 
-:::steps
-title: Array andar
-subtitle: Jaise Zomato aur Array andar
-nodes: Menu | Idli | Dosa
-captions: embed | 40 | 70
-pill: ok | focus
-step: 1. Menu | Menu array document ke andar hai. | focus: 0
-step: 2. Idli | Idli pehla item hai, price 40. | focus: 1
-step: 3. Dosa | Dosa doosra hai, price 70. | focus: 2
-:::
-
 Embedded array ka matlab hai items restaurant ke bina is read mein nahi aate. Aap restaurant kholo, menu mil gaya. Doosri query nahi. Print embedded menu[0] idli 40 aur menu[1] dosa 70 yahi hai. Index 0 pehla hai. Price number hai, string nahi. Agar koi document price ko 40 string rakh de, sum tootega. Application check yahin aati hai. Database is model mein check nahi karti. Concept-model sirf print karta hai.
 
 Array ke andar item ko bhi id do jab aap use baad mein update karna chahte ho, jaise dosa ki price. Index se update karna bhatakta hai agar order badle. Item id d1 rakho. Hamare print mein index hai, kyunki list do ki hai aur order fixed hai. Interview mein bolo: chhoti fixed list index se chal sakti hai, badalti list item id se. Dono ko ek rule mat banao.
 
 ## 2. Ek read
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Ek read
-subtitle: Jaise Zomato dosa ki price document ke andar se nikal kar dikhaye
-nodes: Open | Scan | Price
-captions: doc | menu | 70
-pill: ok | focus
-step: 1. Open | Open restaurant r1 kholta hai. | focus: 0
-step: 2. Scan | Scan menu array dosa dhoondhti hai. | focus: 1
-step: 3. Price | Price 70 return hoti hai. | focus: 2
-:::
-
 ### 2.1 70 seedha milta hai
-
-:::steps
-title: 70 seedha milta hai
-subtitle: Jaise Zomato aur 70 seedha milta hai
-nodes: Open | Scan | Price
-captions: doc | menu | 70
-pill: ok | focus
-step: 1. Open | Open restaurant r1 kholta hai. | focus: 0
-step: 2. Scan | Scan menu array dosa dhoondhti hai. | focus: 1
-step: 3. Price | Price 70 return hoti hai. | focus: 2
-:::
 
 MenuDocumentDemo aakhri line read dosa price=70 print karta hai. Woh array ke doosre item se aati hai. Koi network round nahi. Ek object, ek loop. Asli Mongo mein yeh ek find hogi aur projection ho sakti hai. Yahan loop hi find hai. Point yeh hai ki price restaurant ke bahar kisi table mein nahi hai. Jo log har dish ko alag row rakhte hain, unhe do reads chahiye. Embed ek read kaafi karti hai jab list chhoti ho.
 
@@ -130,53 +61,13 @@ read dosa price=70
 
 ### 2.2 Update ek document par
 
-:::steps
-title: Update ek document par
-subtitle: Jaise Zomato aur Update ek document par
-nodes: Find | Set | Save
-captions: r1 | price | one write
-pill: ok | focus
-step: 1. Find | Find id se document laata hai. | focus: 0
-step: 2. Set | Set dosa ki price badalta hai. | focus: 1
-step: 3. Save | Save wahi document wapas likhta hai. | focus: 2
-:::
-
 Is program mein update nahi hai, par rule yeh hai. Dosa ki price 80 karni ho to aap poora document padho, array mein dosa dhoondo, number badlo, document likho. Do log ek saath likhen to ek ki price mit sakti hai. Yeh lost update hai. Asli database version ya lock rakhti hai. Hamare paas woh nahi hai. Interview mein bolo: embed update poore document ka write hai, ek column ka nahi. Do writers hon to version rakho. Abhi ek writer hai.
 
 Menu ko har restaurant mein copy karna tab theek hai jab menu us restaurant ka ho. Ek global dish catalog, jise sau restaurants share karen, embed mat karo. Price ek jagah badlegi aur sau copies purani reh jaayengi. Woh reference ya alag collection ka kaam hai. Annapurna ka menu uska apna hai, isliye embed. Catalog hota to id se reference. Sentence alag, shape alag.
 
 ## 3. Embed ya reference
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Embed ya reference
-subtitle: Jaise Zomato menu andar aur city bahar rakh kar dikhaye
-nodes: Embed | Ref | Read
-captions: menu | c9 | Pune
-pill: ok | focus
-step: 1. Embed | Embed menu ko restaurant ke andar rakhta hai. | focus: 0
-step: 2. Ref | Ref city id c9 rakhta hai, naam nahi. | focus: 1
-step: 3. Read | Read doosri jagah se Pune laata hai. | focus: 2
-:::
-
 ### 3.1 City shared hai
-
-:::steps
-title: City shared hai
-subtitle: Jaise Zomato aur City shared hai
-nodes: Embed | Ref | Read
-captions: menu | c9 | Pune
-pill: ok | focus
-step: 1. Embed | Embed menu ko restaurant ke andar rakhta hai. | focus: 0
-step: 2. Ref | Ref city id c9 rakhta hai, naam nahi. | focus: 1
-step: 3. Read | Read doosri jagah se Pune laata hai. | focus: 2
-:::
 
 EmbedVsRefDemo chaar lines deta hai. Menu embed hai kyunki woh restaurant ke saath padha jaata hai. City id c9 reference hai kyunki kai restaurants Pune share karte hain. Ek read menu laati hai, idli 40 aur dosa 70. Doosri read city name Pune laati hai. Do reads ka cost tab theek hai jab city kam badalti hai aur kai log use karte hain. Ek read mein city copy karoge to Pune ka naam badalne par har restaurant likhna padega.
 
@@ -207,70 +98,19 @@ second read returns city name=Pune
 
 ### 3.2 Kab copy theek hai
 
-:::steps
-title: Kab copy theek hai
-subtitle: Jaise Zomato aur Kab copy theek hai
-nodes: Own | Share | Pick
-captions: menu | city | rule
-pill: ok | focus
-step: 1. Own | Own data, jo sirf is document ka ho, embed karo. | focus: 0
-step: 2. Share | Share data, jo kai documents ka ho, reference karo. | focus: 1
-step: 3. Pick | Pick size bhi dekho: bahut badi list embed mat karo. | focus: 2
-:::
-
 Rule do sawal hai. Kya yeh cheez is document ki hai? Menu haan, embed. Kya yeh kai documents ki hai? City haan, reference. Teesra sawal size ka hai. Apna menu bhi hazaar lines ka ho to embed bhaari hai. Tab apna hone ke baad bhi alag collection. Rule ko ek line mein mat sameto. Do sawal hain: owner aur size. Interview mein dono bolo. Sirf owner bolo to bada menu phans jaayega.
 
 Denormalize ka matlab jaan bujh kar copy rakhna hai, taaki read tez ho. City ka naam restaurant par copy kar sakte ho agar rename saal mein ek baar ho aur aap purani copy se guzara kar sako. Yeh reference nahi, copy hai. Cost yeh hai ki naam galat reh sakta hai. Agar menu screen purana naam dikha sakti hai, copy theek hai. Agar bill par sahi shehar zaroori hai, reference ya ek hi source rakho. Sahi data aur tez read ka yeh trade hai. Chhupao mat.
 
 ## 4. Jo server nahi karta
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Jo server nahi karta
-subtitle: Jaise Zomato print ko query engine mat samajh kar dikhaye
-nodes: Print | No | Next
-captions: lines | port | filter
-pill: ok | focus
-step: 1. Print | Print shape dikhata hai. | focus: 0
-step: 2. No | No ka matlab hai koi Mongo port nahi khula. | focus: 1
-step: 3. Next | Next chapter filter aur projection hai. | focus: 2
-:::
-
 ### 4.1 Concept model
-
-:::steps
-title: Concept model
-subtitle: Jaise Zomato aur Concept model
-nodes: Print | No | Next
-captions: lines | port | filter
-pill: ok | focus
-step: 1. Print | Print shape dikhata hai. | focus: 0
-step: 2. No | No ka matlab hai koi Mongo port nahi khula. | focus: 1
-step: 3. Next | Next chapter filter aur projection hai. | focus: 2
-:::
 
 Dono programs comment mein concept-model likhte hain. Page isse jaan jaati hai ki yeh verified production driver nahi hai. Aap seekh rahe ho embed aur reference. Aap Mongo shell nahi chala rahe. Jab aap apni machine par Mongo lagao, tab yahi faisla documents par lagana. Tab tak print hi syllabus hai. Galat claim, jaise humne cluster join kiya, mat likhna.
 
 Index, replica, aur shard is chapter mein nahi hain. Unke bina bhi embed ka faisla ho jaata hai. Unhe baad mein jodna, jab read slow ho. Pehle shape. Agla chapter queries hai: Asha ke orders ka filter aur sirf name aur price ki projection. Wahan bhi server nahi chalega. Loop hi query hai. Filter ka matlab hai kaun se documents, projection ka matlab hai kaun se fields.
 
 ### 4.2 Ek line ka faisla
-
-:::steps
-title: Ek line ka faisla
-subtitle: Jaise Zomato aur Ek line ka faisla
-nodes: Menu | City | Size
-captions: embed | ref | watch
-pill: ok | focus
-step: 1. Menu | Menu chhota aur apna hai, embed. | focus: 0
-step: 2. City | City shared hai, reference. | focus: 1
-step: 3. Size | Size badi ho to apna hone par bhi alag rakho. | focus: 2
-:::
 
 Yaad rakho: r1 Annapurna, menu idli 40 dosa 70, dosa ki price ek read mein 70. City c9 doosri read mein Pune. Embed composition jaisa hai. Reference association jaisi hai aur toot sakti hai. Update poore document ka hai. Do writers par version ki baat karo, code abhi nahi. Zomato jaisa system aisa menu rakh sakta hai. Hum unka schema nahi likh rahe, sirf yeh do sawal likh rahe hain.
 

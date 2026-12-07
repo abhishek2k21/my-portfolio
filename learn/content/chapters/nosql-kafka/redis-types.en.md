@@ -12,55 +12,23 @@ Redis is a key-value store whose value is not only a blob. The value has a type.
 
 The second program shows INCR and a list. Visits grows from 0 twice and becomes 2. The list pushes a first, then b, from the left. LPOP removes b, because b arrived later and sits on the left. What remains is a. These are Redis command names, without a server. A Java ArrayDeque pushes on the left. When you run a real redis-cli, the names stay the same. Here the output is fixed.
 
+:::diagram
+title: Three keys, three types
+caption: user:7 holds one string. cart:7 holds a list, milk then bread. seen:7 holds a set, a and b. The key name is the lookup.
+lane: user:7 | string Ria
+lane: cart:7 | milk | bread
+lane: seen:7 | a | b
+:::
+
 ## 1. String and list
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: String and list
-subtitle: Like PhonePe showing visits and a queue kept as different types
-nodes: Key | Value | Incr
-captions: visits | 3 | plus one
-pill: ok | focus
-step: 1. Key | The key is visits. | focus: 0
-step: 2. Value | The value 3 can be stored as text. | focus: 1
-step: 3. Incr | Incr treats it as a number and adds one. | focus: 2
-:::
-
 ### 1.1 A string is one value
-
-:::steps
-title: A string is one value
-subtitle: Like PhonePe and A string is one value
-nodes: Key | Value | Incr
-captions: visits | 3 | plus one
-pill: ok | focus
-step: 1. Key | The key is visits. | focus: 0
-step: 2. Value | The value 3 can be stored as text. | focus: 1
-step: 3. Incr | Incr treats it as a number and adds one. | focus: 2
-:::
 
 A Redis string works with GET and SET. INCR works when the value is an integer. On visits 3, INCR would make 4. In the first print, visits is set straight to 3. In the second program INCR reaches 2. Do not mix the two. A string is right when you want the whole value at once. A field inside is not a query. That key-value cost is here too. You can keep a whole session value in a string. For ten fields of a user, a hash is better.
 
 A TTL, time to live, can sit on a string. The key disappears after some seconds. That is useful for a session. This program has no TTL, because a clock moves the test, as in the hold chapter. When you write a TTL, pass the expiry as an argument. Do not read the system clock inside. For now the value stays while the process runs. The process ends, the map ends. Redis can also keep data on disk. Not here.
 
 ### 1.2 List left and right
-
-:::steps
-title: List left and right
-subtitle: Like PhonePe and List left and right
-nodes: Push | Pop | Left
-captions: b on left | lpop | a
-pill: ok | focus
-step: 1. Push | Push puts b on the left, after a. | focus: 0
-step: 2. Pop | Pop removes b from the left. | focus: 1
-step: 3. Left | a remains on the left. | focus: 2
-:::
 
 A Redis list pushes and pops at both ends. LPUSH adds on the left. LPOP removes from the left. RPUSH and RPOP are for the right. Our deque pushes left with addFirst. First a, then b. b is on the left. LPOP returns b. Peek shows a. The print is incr visits=2, lpop=b, left=a. This can be a queue or a stack, depending on which end you use. Use both ends the same way and it is a stack. Push one end and pop the other and it is a queue. Say the name.
 
@@ -96,36 +64,7 @@ left=a
 
 ## 2. Hash and set
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Hash and set
-subtitle: Like PhonePe showing user fields and a unique tag
-nodes: Key | Field | Get
-captions: user | name | Asha
-pill: ok | focus
-step: 1. Key | The key is the user, like one Redis key. | focus: 0
-step: 2. Field | Fields name and city are inside. | focus: 1
-step: 3. Get | Get of name returns Asha, not the whole value. | focus: 2
-:::
-
 ### 2.1 A hash is a small map
-
-:::steps
-title: A hash is a small map
-subtitle: Like PhonePe and A hash is a small map
-nodes: Key | Field | Get
-captions: user | name | Asha
-pill: ok | focus
-step: 1. Key | The key is the user, like one Redis key. | focus: 0
-step: 2. Field | Fields name and city are inside. | focus: 1
-step: 3. Get | Get of name returns Asha, not the whole value. | focus: 2
-:::
 
 A hash keeps many fields under one key. HGET of name brings only Asha, without touching city. HSET of city changes it and the name stays. In a string you replace the whole JSON. In a hash you replace one field. This is better when fields update separately. The print hash name=Asha city=Pune shows this. The difference from a document: hash fields are flat, not a nested array. A menu list is not a hash's job. That is a document or a JSON string.
 
@@ -133,70 +72,19 @@ You do not get a query of one hash field across users. Finding every city Pune w
 
 ### 2.2 A set is unique
 
-:::steps
-title: A set is unique
-subtitle: Like PhonePe and A set is unique
-nodes: Add | Again | Size
-captions: veg | veg | 1
-pill: ok | focus
-step: 1. Add | Add puts veg into the set the first time. | focus: 0
-step: 2. Again | Again ignores the same veg the second time. | focus: 1
-step: 3. Size | The size stays 1. | focus: 2
-:::
-
 A set does not keep duplicates. Add veg twice and the size is 1. Tags, unique visitors, and processed ids sit here. A list keeps duplicates. A set does not. A simple set does not promise order. Our LinkedHashSet can keep print order. A Redis set does not give order. In an interview, do not promise order. Ask membership: is veg present? Yes or no. That is the question.
 
 SADD, SISMEMBER, and SREM are command names. An intersection finds what two sets share. There is no intersection in our program. The idea is the common part of veg and spicy. When you need order, take a sorted set, not a set. When you need a history of duplicates, take a list. If the type is wrong you migrate all the data later. First the question: do you need unique, or order, or fields?
 
 ## 3. Sorted set
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Sorted set
-subtitle: Like PhonePe showing idli kept with score 10
-nodes: Member | Score | Rank
-captions: idli | 10 | by score
-pill: ok | focus
-step: 1. Member | The member is idli. | focus: 0
-step: 2. Score | Score 10 is that member's number. | focus: 1
-step: 3. Rank | Rank comes from the score, not from insert order. | focus: 2
-:::
-
 ### 3.1 The score gives order
-
-:::steps
-title: The score gives order
-subtitle: Like PhonePe and The score gives order
-nodes: Member | Score | Rank
-captions: idli | 10 | by score
-pill: ok | focus
-step: 1. Member | The member is idli. | focus: 0
-step: 2. Score | Score 10 is that member's number. | focus: 1
-step: 3. Rank | Rank comes from the score, not from insert order. | focus: 2
-:::
 
 A zset keeps a member with one score. ZADD idli 10. The same member again updates the score. It does not become a second copy. A leaderboard, a delay queue by time, and top items sit here. The print zset idli score=10 shows one member. With two members the smaller score or the larger comes first, depending on how you ask ZRANGE. We did not run a range. The name is enough: a set is unique without order, and a zset is unique with score order.
 
 You can treat the score as time, in milliseconds. A smaller score fires first. That is the delay idea. There is no clock here. The score 10 is fixed. Do not use a random score. The test will move. When two members share a score, Redis can give lexicographic order. We have one member, so there is no tie. Read the tie guarantee when two scores are equal. One line is enough now.
 
 ### 3.2 Five types in one print
-
-:::steps
-title: Five types in one print
-subtitle: Like PhonePe and Five types in one print
-nodes: String | List | Hash
-captions: visits | queue | user
-pill: ok | focus
-step: 1. String | The string visits is 3. | focus: 0
-step: 2. List | The list queue is order-9. | focus: 1
-step: 3. Hash | The hash shows name and city together. | focus: 2
-:::
 
 RedisTypesDemo prints five lines. The set size is 1 because veg was added twice. The zset line shows the score. These are five common Redis types. Streams and bitmaps also exist. They are not in this chapter. Take them when the question is an ordered log of events or bits. Five are enough for one interview. Choosing the wrong type is a migration later. Write the question first, then the type.
 
@@ -239,53 +127,13 @@ zset idli score=10
 
 ## 4. There is no server
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: There is no server
-subtitle: Like PhonePe showing collections not started as a Redis server
-nodes: Map | Port | Name
-captions: java | closed | commands
-pill: ok | focus
-step: 1. Map | The map is Java. | focus: 0
-step: 2. Port | A Redis port did not open. | focus: 1
-step: 3. Name | The names are the commands a cli would use. | focus: 2
-:::
-
 ### 4.1 Concept model
-
-:::steps
-title: Concept model
-subtitle: Like PhonePe and Concept model
-nodes: Map | Port | Name
-captions: java | closed | commands
-pill: ok | focus
-step: 1. Map | The map is Java. | focus: 0
-step: 2. Port | A Redis port did not open. | focus: 1
-step: 3. Name | The names are the commands a cli would use. | focus: 2
-:::
 
 The comment says concept-model. The page will not claim that redis-server ran. You are recognizing types. When you run Redis locally, INCR and LPUSH will do the same work these numbers show, if you give the same order. Persistence, a cluster, and a password are not in this file. Read them when you need the data after the process. For now the map is inside the process.
 
 When memory runs out, Redis can evict keys, by a maxmemory policy. That can be like LRU. We did not set a capacity. The types chapter is not the eviction chapter. LRU already appeared, in its own cache. Redis policy is a separate setting. Do not turn them into one number. There is no eviction print here.
 
 ### 4.2 Next is a pattern
-
-:::steps
-title: Next is a pattern
-subtitle: Like PhonePe and Next is a pattern
-nodes: Aside | Lock | Limit
-captions: miss fill | seat | two
-pill: ok | focus
-step: 1. Aside | Aside fills from the store on a cache miss. | focus: 0
-step: 2. Lock | A lock gives one seat to one owner. | focus: 1
-step: 3. Limit | A limit stops after two allows. | focus: 2
-:::
 
 After types, patterns arrive. Cache-aside, a lock, and a rate limit will be code in the next chapter, still without a Redis server. There menu:1 will miss the first time and hit the second. A seat lock will tell the second request busy. After 2 the rate will say limited. Types end here. String, list, hash, set, zset. INCR 2. LPOP b.
 

@@ -15,36 +15,7 @@ A mapping says the type of each field. In the sample, cid, level, and service ar
 
 ## 1. Index and document
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Index and document
-subtitle: Like Amazon showing one JSON collection
-nodes: Index | Document | Field
-captions: index | document | field
-pill: ok | focus
-step: 1. Index | An index is the collection. | focus: 0
-step: 2. Document | A document is one JSON object. | focus: 1
-step: 3. Field | A field is its key. | focus: 2
-:::
-
 ### 1.1 Two nouns
-
-:::steps
-title: Two nouns
-subtitle: Like Amazon and Two nouns
-nodes: Index | Document | Field
-captions: index | document | field
-pill: ok | focus
-step: 1. Index | An index is the collection. | focus: 0
-step: 2. Document | A document is one JSON object. | focus: 1
-step: 3. Field | A field is its key. | focus: 2
-:::
 
 An index name can be app-logs, for the lesson. A document is the JSON that holds cid and msg. The field cid is a key in that document. Do not mix those three words. An index is not a folder you open over SSH. The docs link is there so you can check a field name yourself.
 
@@ -52,53 +23,13 @@ Many documents can live in one index. This page does not say how many. Your clus
 
 ### 1.2 Keyword versus text
 
-:::steps
-title: Keyword versus text
-subtitle: Like Amazon and Keyword versus text
-nodes: Keyword | Text | Date
-captions: keyword | text | date
-pill: ok | focus
-step: 1. Keyword | Keyword is exact. | focus: 0
-step: 2. Text | Text is words. | focus: 1
-step: 3. Date | Date is time. | focus: 2
-:::
-
 Keep cid as keyword so ord-1042 matches whole, not cut into pieces. level and service are keywords too, because you want ERROR or checkout exact. msg is text so order and placed can be found as separate words. Move on when you can say the level order without looking back at the file.
 
 If you make cid text, an exact id search can get strange. Changing a type later is hard, so write the first mapping with care. The sample shows that choice. Read the line out loud and point at the level and the message separately, because they do different jobs. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 2. Health words, not a reading
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Health words, not a reading
-subtitle: Like Amazon showing names of status
-nodes: Green | Yellow | Red
-captions: green | yellow | red
-pill: ok | focus
-step: 1. Green | Green is a name, not a reading. | focus: 0
-step: 2. Yellow | Yellow talks about replicas. | focus: 1
-step: 3. Red | Red talks about primaries. | focus: 2
-:::
-
 ### 2.1 Three colors as names
-
-:::steps
-title: Three colors as names
-subtitle: Like Amazon and Three colors as names
-nodes: Green | Yellow | Red
-captions: green | yellow | red
-pill: ok | focus
-step: 1. Green | Green is a name, not a reading. | focus: 0
-step: 2. Yellow | Yellow talks about replicas. | focus: 1
-step: 3. Red | Red talks about primaries. | focus: 2
-:::
 
 Elasticsearch health has names: green, yellow, and red. Green means assigned shards are treated as fine. Yellow means the primary exists but a replica is not assigned. Red means a primary is missing. Those are words. This page did not ping a cluster, so we claim no color. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
 
@@ -106,53 +37,13 @@ A shard is a piece of an index. A replica is a copy. How many shards you should 
 
 ### 2.2 No invented stats
 
-:::steps
-title: No invented stats
-subtitle: Like Amazon and No invented stats
-nodes: Count | Time | Avoid
-captions: count | time | avoid
-pill: ok | focus
-step: 1. Count | There is no count here. | focus: 0
-step: 2. Time | There is no time here. | focus: 1
-step: 3. Avoid | Avoid a number that looks live. | focus: 2
-:::
-
 A document count, a search latency, or a disk percent is not in this chapter. Those appear when a cluster runs. We are not running one. If a slide shows such a number, treat it as a lesson assumption, not a measurement. Read a query as a filter, not as a result count.
 
 The Amazon box does not mean their search cluster is described here. The idea is only that a large site could keep logs as documents. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 3. Write path
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Write path
-subtitle: Like Amazon showing one mapping
-nodes: Map | Write | Search
-captions: map | write | search
-pill: ok | focus
-step: 1. Map | The map comes first. | focus: 0
-step: 2. Write | A document write comes later. | focus: 1
-step: 3. Search | Search comes after that. | focus: 2
-:::
-
 ### 3.1 Create empty
-
-:::steps
-title: Create empty
-subtitle: Like Amazon and Create empty
-nodes: Map | Write | Search
-captions: map | write | search
-pill: ok | focus
-step: 1. Map | The map comes first. | focus: 0
-step: 2. Write | A document write comes later. | focus: 1
-step: 3. Search | Search comes after that. | focus: 2
-:::
 
 First think of the index with a mapping, then write documents. Without a mapping, Elasticsearch guesses, and cid might become text. The sample does not leave it to a guess. It writes the types. The docs link is there so you can check a field name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -160,53 +51,13 @@ Bulk write is a later topic. The shape of one document is in the previous chapte
 
 ### 3.2 Localhost later
 
-:::steps
-title: Localhost later
-subtitle: Like Amazon and Localhost later
-nodes: Host | Local | NotHere
-captions: host | local | nothere
-pill: ok | focus
-step: 1. Host | The host is in a later file. | focus: 0
-step: 2. Local | Local will mean an example. | focus: 1
-step: 3. NotHere | NotHere means not now. | focus: 2
-:::
-
 This mapping has no URL. The cluster address in the next chapter's Filebeat sample is localhost, which might be your laptop, not production. Here there are only types. Move on when you can say the level order without looking back at the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 The index name app-logs is a lesson name. Add your own prefix, such as demo-app-logs, so the name does not collide on a shared cluster. There is no cluster here anyway. Read the line out loud and point at the level and the message separately, because they do different jobs. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 4. Read the mapping
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Read the mapping
-subtitle: Like Amazon showing a properties block
-nodes: Cid | Level | Msg
-captions: cid | level | msg
-pill: ok | focus
-step: 1. Cid | Cid is keyword. | focus: 0
-step: 2. Level | Level is keyword. | focus: 1
-step: 3. Msg | Msg is text. | focus: 2
-:::
-
 ### 4.1 Five fields
-
-:::steps
-title: Five fields
-subtitle: Like Amazon and Five fields
-nodes: Cid | Level | Msg
-captions: cid | level | msg
-pill: ok | focus
-step: 1. Cid | Cid is keyword. | focus: 0
-step: 2. Level | Level is keyword. | focus: 1
-step: 3. Msg | Msg is text. | focus: 2
-:::
 
 Inside properties there are five fields: cid, level, service, msg, and @timestamp. The first three are keywords, msg is text, and the timestamp is a date. The example output repeats those types. There is no live acknowledged response, because no API call was made. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
 
@@ -214,54 +65,15 @@ The JSON is strict. @timestamp is in quotes because the name contains @. Do not 
 
 ### 4.2 What you change
 
-:::steps
-title: What you change
-subtitle: Like Amazon and What you change
-nodes: Name | Type | Keep
-captions: name | type | keep
-pill: ok | focus
-step: 1. Name | Keep your own index name. | focus: 0
-step: 2. Type | Leave cid as keyword. | focus: 1
-step: 3. Keep | Keep msg as text. | focus: 2
-:::
-
 Changing the index name is easy. Changing the cid type later is expensive. So do not turn keyword into text just as an experiment after you have put data in that index. The sample is an empty mapping. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 There is no custom analyzer name here. Default text is enough at the start. When search looks strange, read the docs. Do not write a custom analyzer on day one. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 5. Commands and config
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Config
-subtitle: Like Amazon reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Amazon keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This index mapping is the shape of real config. No cluster stat was invented. The output below is an example, because this site does not start Elasticsearch, Logstash, or Kibana.
 
@@ -291,16 +103,6 @@ msg text
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Amazon running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

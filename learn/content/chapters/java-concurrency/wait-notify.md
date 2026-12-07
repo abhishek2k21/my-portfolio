@@ -14,40 +14,11 @@ Is chapter mein char stops hain: Condition, Flag, while loop, notify aur notifyA
 
 ## 1. Condition
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Condition
-subtitle: Jaise IRCTC order 12 ka amount ready ho dikhaye
-nodes: Wait | Set | Go
-captions: sleep | 100 | print
-pill: ok | focus
-step: 1. Wait | Order 12 aur amount 100 is node Wait pe rakho. Aap wait isliye karte ho kyunki abhi condition false hai. True hone pe aage badhte ho. | focus: 0
-step: 2. Set | Ab Set pe jao aur sample chalao. Order 12 tab print hota hai jab amount 100 box mein aa chuka ho. | focus: 1
-step: 3. Go | Akhiri node Go pe boundary check karo. Condition ko comment mein mat chhodna. Use variable banao taaki dono threads wahi padhein. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Condition woh haqeeqat hai jiska wait kar rahe ho, jaise amount set ho chuka hai. Execution chhoti hai: order 12, amount 100. Worker amount 100 likhta hai, ready true karta hai, phir main order 12 print karta hai. Uske baad Condition woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. wait ko synchronized ke bahar call karna IllegalMonitorStateException hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Condition kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi. Naam Condition ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 1.1 Jab tak amount na ho
-
-:::steps
-title: Jab tak amount na ho
-subtitle: Jaise IRCTC aur Jab tak amount na ho
-nodes: Wait | Set | Go
-captions: sleep | 100 | print
-pill: ok | focus
-step: 1. Wait | Order 12 aur amount 100 is node Wait pe rakho. Aap wait isliye karte ho kyunki abhi condition false hai. True hone pe aage badhte ho. | focus: 0
-step: 2. Set | Ab Set pe jao aur sample chalao. Order 12 tab print hota hai jab amount 100 box mein aa chuka ho. | focus: 1
-step: 3. Go | Akhiri node Go pe boundary check karo. Condition ko comment mein mat chhodna. Use variable banao taaki dono threads wahi padhein. | focus: 2
-:::
 
 Jab tak amount na ho ka matlab yeh hai. Aap wait isliye karte ho kyunki abhi condition false hai. True hone pe aage badhte ho. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 tab print hota hai jab amount 100 box mein aa chuka ho. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
@@ -89,57 +60,17 @@ order 12 amount 100
 
 ### 1.2 Lock ke andar
 
-:::steps
-title: Lock ke andar
-subtitle: Jaise IRCTC aur Lock ke andar
-nodes: Sync | Wait | Release
-captions: hold lock | sleep | others enter
-pill: ok | focus
-step: 1. Sync | Order 12 aur amount 100 is node Sync pe rakho. wait lock chhod deta hai, warna notifier kabhi andar nahi aa payega aur dono hamesha rukenge. | focus: 0
-step: 2. Wait | Ab Wait pe jao aur sample chalao. Order 12 ka worker amount 100 tabhi likh pata hai jab main wait pe lock chhod de. | focus: 1
-step: 3. Release | Akhiri node Release pe boundary check karo. notify lock turant nahi chhodta. Woh synchronized block ke end pe chhodta hai. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ka worker amount 100 tabhi likh pata hai jab main wait pe lock chhod de. Is walk ka naam Lock ke andar hai. wait lock chhod deta hai, warna notifier kabhi andar nahi aa payega aur dono hamesha rukenge. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. notify lock turant nahi chhodta. Woh synchronized block ke end pe chhodta hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Lock ke andar ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Flag
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Flag
-subtitle: Jaise IRCTC order 12 ka signal pehle aa jaye dikhaye
-nodes: Set | Notify | Flag
-captions: true | shout | still true
-pill: ok | focus
-step: 1. Set | Order 12 aur amount 100 is node Set pe rakho. Flag heap pe hota hai. notify ke baad bhi jo thread baad mein aaye woh flag padh sakta hai. | focus: 0
-step: 2. Notify | Ab Notify pe jao aur sample chalao. Order 12 ka sender amount style signal true kar deta hai, isliye baad wala wait call hi nahi karta. Is case ke saath sample order 12 aur amount 100 bhi rakho. | focus: 1
-step: 3. Flag | Akhiri node Flag pe boundary check karo. Flag ko lock ke bahar padhna aur likhna visibility ka bug la sakta hai. Dono ko lock mein rakho. | focus: 2
-:::
-
 Ek hi order ki kahani rakho. Flag condition ko yaad rakhta hai. Awaz chali gayi aur koi sun nahi raha tha, to flag phir bhi true rehta hai. Hisaab ya status check zor se bolo. Sender pehle ready karta hai, join ho jata hai, phir main dekhta hai signal mil chuka hai, order 12. Is case ke saath sample order 12 aur amount 100 bhi rakho. Amount 100 wala yeh concrete line hi Flag padhne ka matlab hai.
 
 Page band karne se pehle break bina dekhe bolo. Sirf notify pe bharosa karke flag na ho to late waiter hamesha so sakta hai. Phir success sample dobara bolo: order 12, amount 100, naam Flag. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ### 2.1 Signal yaad rahe
-
-:::steps
-title: Signal yaad rahe
-subtitle: Jaise IRCTC aur Signal yaad rahe
-nodes: Set | Notify | Flag
-captions: true | shout | still true
-pill: ok | focus
-step: 1. Set | Order 12 aur amount 100 is node Set pe rakho. Flag heap pe hota hai. notify ke baad bhi jo thread baad mein aaye woh flag padh sakta hai. | focus: 0
-step: 2. Notify | Ab Notify pe jao aur sample chalao. Order 12 ka sender amount style signal true kar deta hai, isliye baad wala wait call hi nahi karta. Is case ke saath sample order 12 aur amount 100 bhi rakho. | focus: 1
-step: 3. Flag | Akhiri node Flag pe boundary check karo. Flag ko lock ke bahar padhna aur likhna visibility ka bug la sakta hai. Dono ko lock mein rakho. | focus: 2
-:::
 
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Flag heap pe hota hai. notify ke baad bhi jo thread baad mein aaye woh flag padh sakta hai. Safe walk mein order 12 aur amount 100 hai. Order 12 ka sender amount style signal true kar deta hai, isliye baad wala wait call hi nahi karta. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi Signal yaad rahe hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
@@ -177,40 +108,11 @@ order 12 got signal
 
 ### 2.2 Missed signal
 
-:::steps
-title: Missed signal
-subtitle: Jaise IRCTC aur Missed signal
-nodes: Notify | Nobody | Lost
-captions: too early | not waiting | gone
-pill: ok | focus
-step: 1. Notify | Order 12 aur amount 100 is node Notify pe rakho. Missed signal tab hota hai jab notify us waqt ho jab koi wait pe nahi hai, aur flag bhi nahi hai. | focus: 0
-step: 2. Nobody | Ab Nobody pe jao aur sample chalao. Order 12 amount 100 set ho chuka ho aur aap phir bhi wait pe chale jao bina flag dekhe, to so jaoge. | focus: 1
-step: 3. Lost | Akhiri node Lost pe boundary check karo. Is bug ko timeout se chhupana test ko dheema banata hai. Flag sahi fix hai. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 set ho chuka ho aur aap phir bhi wait pe chale jao bina flag dekhe, to so jaoge. Right side pe naam Missed signal likho. Missed signal tab hota hai jab notify us waqt ho jab koi wait pe nahi hai, aur flag bhi nahi hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Is bug ko timeout se chhupana test ko dheema banata hai. Flag sahi fix hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Missed signal samjha rahe ho.
 
 ## 3. while loop
-
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: while loop
-subtitle: Jaise IRCTC order 12 ready na ho to phir wait dikhaye
-nodes: Wake | Check | Maybe wait
-captions: up | still false | sleep again
-pill: ok | focus
-step: 1. Wake | Order 12 aur amount 100 is node Wake pe rakho. Loop isliye hai kyunki jagna condition true hone ki guarantee nahi hai. | focus: 0
-step: 2. Check | Ab Check pe jao aur sample chalao. Order 12 amount 100 ke bagair jagne pe phir wait karo. | focus: 1
-step: 3. Maybe wait | Akhiri node Maybe wait pe boundary check karo. Loop ke andar wait bhool gaye to ready false pe CPU jal jayegi. Woh wait nahi, spin hai. | focus: 2
-:::
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Jab tak ready false hai, order 12 wala main wait karta rehta hai. Amount 100 aane ke baad loop khatam hota hai. Is walk ka naam while loop hai. wait ke baad condition dubara check karo. Spurious wakeup ya galat notify aapko jaldi jaga sakte hain. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
@@ -218,33 +120,11 @@ Ab sample ko jaan boojh kar todo. if lagakar ek baar wait karna galat hai, kyunk
 
 ### 3.1 Jagne ke baad check
 
-:::steps
-title: Jagne ke baad check
-subtitle: Jaise IRCTC aur Jagne ke baad check
-nodes: Wake | Check | Maybe wait
-captions: up | still false | sleep again
-pill: ok | focus
-step: 1. Wake | Order 12 aur amount 100 is node Wake pe rakho. Loop isliye hai kyunki jagna condition true hone ki guarantee nahi hai. | focus: 0
-step: 2. Check | Ab Check pe jao aur sample chalao. Order 12 amount 100 ke bagair jagne pe phir wait karo. | focus: 1
-step: 3. Maybe wait | Akhiri node Maybe wait pe boundary check karo. Loop ke andar wait bhool gaye to ready false pe CPU jal jayegi. Woh wait nahi, spin hai. | focus: 2
-:::
-
 Reviewer poochta hai ki Jagne ke baad check ek request pe kya badalta hai. Loop isliye hai kyunki jagna condition true hone ki guarantee nahi hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ke bagair jagne pe phir wait karo. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
 Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Jagne ke baad check ka happy path hai. Phir yeh break lagao: Loop ke andar wait bhool gaye to ready false pe CPU jal jayegi. Woh wait nahi, spin hai. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 if kaafi nahi
-
-:::steps
-title: if kaafi nahi
-subtitle: Jaise IRCTC aur if kaafi nahi
-nodes: if | Wake | Wrong
-captions: once | early | continue
-pill: ok | focus
-step: 1. if | Order 12 aur amount 100 is node if pe rakho. if ek baar check karta hai. Doosri baar condition false ho to aap galat aage badh jaoge. | focus: 0
-step: 2. Wake | Ab Wake pe jao aur sample chalao. Order 12 pe amount 100 se pehle aage badhna galat total print karega. | focus: 1
-step: 3. Wrong | Akhiri node Wrong pe boundary check karo. while (true) bina condition ke hamesha nahi rukta. Condition flag honi chahiye. | focus: 2
-:::
 
 Rule ko ek baar chala kar seekho. if ek baar check karta hai. Doosri baar condition false ho to aap galat aage badh jaoge. Execution chhoti hai: order 12, amount 100. Order 12 pe amount 100 se pehle aage badhna galat total print karega. Uske baad if kaafi nahi woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
@@ -252,57 +132,17 @@ Failure mode feature ka hissa hai. while (true) bina condition ke hamesha nahi r
 
 ## 4. notify aur notifyAll
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: notify aur notifyAll
-subtitle: Jaise IRCTC order 12 ke kai waiters dikhaye
-nodes: One | Notify | Awake
-captions: single | enough | that one
-pill: ok | focus
-step: 1. One | Order 12 aur amount 100 is node One pe rakho. Jab pata ho sirf ek thread wait kar raha hai, notify kaafi ho sakta hai. | focus: 0
-step: 2. Notify | Ab Notify pe jao aur sample chalao. Order 12 amount 100 ka ek main wait kar raha ho to ek notify use jaga deta hai. | focus: 1
-step: 3. Awake | Akhiri node Awake pe boundary check karo. Baad mein doosra waiter jod doge aur notify chhod doge to woh bug chhup kar aayega. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 ready ho to notifyAll sab readers ko mauka deta hai condition check karne ka. Right side pe naam notify aur notifyAll likho. notify ek waiter ko jagata hai, kaun sa, yeh guarantee nahi. notifyAll sab ko jagata hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. notify galat waiter ko jaga de aur woh phir wait na kare, to sahi waiter soya reh jata hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap notify aur notifyAll samjha rahe ho.
 
 ### 4.1 Ek waiter
 
-:::steps
-title: Ek waiter
-subtitle: Jaise IRCTC aur Ek waiter
-nodes: One | Notify | Awake
-captions: single | enough | that one
-pill: ok | focus
-step: 1. One | Order 12 aur amount 100 is node One pe rakho. Jab pata ho sirf ek thread wait kar raha hai, notify kaafi ho sakta hai. | focus: 0
-step: 2. Notify | Ab Notify pe jao aur sample chalao. Order 12 amount 100 ka ek main wait kar raha ho to ek notify use jaga deta hai. | focus: 1
-step: 3. Awake | Akhiri node Awake pe boundary check karo. Baad mein doosra waiter jod doge aur notify chhod doge to woh bug chhup kar aayega. | focus: 2
-:::
-
 Shabd aur asar alag karo. Shabd Ek waiter hai. Jab pata ho sirf ek thread wait kar raha hai, notify kaafi ho sakta hai. Order 12 amount 100 ka ek main wait kar raha ho to ek notify use jaga deta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
 Result ke bagal mein boundary rakho. Baad mein doosra waiter jod doge aur notify chhod doge to woh bug chhup kar aayega. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Ek waiter ko handle karna hai. Naam Ek waiter ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 4.2 Kai waiters
-
-:::steps
-title: Kai waiters
-subtitle: Jaise IRCTC aur Kai waiters
-nodes: All | Wake | Recheck
-captions: notifyAll | everyone | while loop
-pill: ok | focus
-step: 1. All | Order 12 aur amount 100 is node All pe rakho. notifyAll sab ko jagata hai. Har waiter while loop mein apni condition dubara dekhta hai. | focus: 0
-step: 2. Wake | Ab Wake pe jao aur sample chalao. Order 12 amount 100 pe kai readers jagte hain, jo condition pass kare wahi aage badhta hai. | focus: 1
-step: 3. Recheck | Akhiri node Recheck pe boundary check karo. notifyAll mehnga lagta hai lekin galat waiter ke bug se sasta hai. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. notifyAll sab ko jagata hai. Har waiter while loop mein apni condition dubara dekhta hai. Hisaab ya status check zor se bolo. Order 12 amount 100 pe kai readers jagte hain, jo condition pass kare wahi aage badhta hai. Amount 100 wala yeh concrete line hi Kai waiters padhne ka matlab hai.
 

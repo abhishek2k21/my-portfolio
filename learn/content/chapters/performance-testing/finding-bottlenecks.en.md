@@ -15,38 +15,7 @@ A fresher blames the network first. The network might be the cause, but first lo
 
 ## 1. Four places
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Four places
-subtitle: Like Razorpay showing error, db, pool, lock
-nodes: Error | DB | Stop | Ask
-captions: rate | slow | no more load | which query
-pill: ok | focus
-step: 1. Error | Look at the error rate first. | focus: 0
-step: 2. DB | Then a slow database. | focus: 1
-step: 3. Stop | No more load on errors. | focus: 2
-step: 4. Ask | Which query, not a guess. | focus: 3
-:::
-
 ### 1.1 Error and database
-
-:::steps
-title: Error and database
-subtitle: Like Razorpay and Error and database
-nodes: Error | DB | Stop | Ask
-captions: rate | slow | no more load | which query
-pill: ok | focus
-step: 1. Error | Look at the error rate first. | focus: 0
-step: 2. DB | Then a slow database. | focus: 1
-step: 3. Stop | No more load on errors. | focus: 2
-step: 4. Ask | Which query, not a guess. | focus: 3
-:::
 
 If errors are rising, do not add users. That rule is from the first chapter, and it still holds. Even in a classroom you do not give a Razorpay checkout more load while errors are running. A slow database means a query or an index, which you did not measure in this file. You keep slow_db on the list so you remember where to look. You do not write that their query is bad. You write: look at the database next, if the error rate is calm and time is high. This file has no time number. Do not fill in 450.
 
@@ -54,56 +23,13 @@ A high error rate and a high time can be different stories. On errors, first the
 
 ### 1.2 Pool and lock
 
-:::steps
-title: Pool and lock
-subtitle: Like Razorpay and Pool and lock
-nodes: Pool | Lock | Wait | Cap
-captions: connections | held | queue | limit
-pill: ok | focus
-step: 1. Pool | Connections can run out. | focus: 0
-step: 2. Lock | A lock can add wait. | focus: 1
-step: 3. Wait | Both can raise time. | focus: 2
-step: 4. Cap | The cap is not in the file. | focus: 3
-:::
-
 A connection pool is the limit on how many database connections can be open at once. If the pool is empty, new requests wait. A lock means one transaction holds a row and another waits. Either can be a bottleneck. This file has no pool size and no lock name. Do not guess a Razorpay pool size. Write pool size not in file and lock name not in file. Still keep them in look_first, because you need to remember the place.
 
 A soak can eat a pool slowly. A spike can show a lock suddenly. Both scenarios live in another file, 30 and 5 to 200. Do not turn them into a result here. The sentence that Razorpay ran a soak is forbidden. You only say: if a long run and a jump exist, look at pool and lock. They do not exist as runs here. The tool is off. incident is false.
 
 ## 2. What you do not say
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: What you do not say
-subtitle: Like Razorpay showing no root cause yet
-nodes: Guess | Cause | File | Word
-captions: maybe | not yet | signals | not in file
-pill: ok | focus
-step: 1. Guess | A guess is a start. | focus: 0
-step: 2. Cause | A root cause is a measurement. | focus: 1
-step: 3. File | The file only has a list. | focus: 2
-step: 4. Word | Write not in file. | focus: 3
-:::
-
 ### 2.1 A guess
-
-:::steps
-title: A guess
-subtitle: Like Razorpay and A guess
-nodes: Guess | Cause | File | Word
-captions: maybe | not yet | signals | not in file
-pill: ok | focus
-step: 1. Guess | A guess is a start. | focus: 0
-step: 2. Cause | A root cause is a measurement. | focus: 1
-step: 3. File | The file only has a list. | focus: 2
-step: 4. Word | Write not in file. | focus: 3
-:::
 
 A guess is useful when you call it a guess. A root cause exists when you measured a signal. There is no measurement on this page. Writing a Razorpay root cause is a lie. A safe line: the lesson list says look at error rate, database, pool, and lock, and incident is false. The network is not on the list, so do not put it first. If a team adds the network later, the list will change. Not now.
 
@@ -111,56 +37,13 @@ Assignment: a new yaml whose path is search, with look_first containing only err
 
 ### 2.2 What you hand over
 
-:::steps
-title: What you hand over
-subtitle: Like Razorpay and What you hand over
-nodes: Path | List | Missing | Label
-captions: checkout | four | sizes | assumption
-pill: ok | focus
-step: 1. Path | The path is checkout. | focus: 0
-step: 2. List | There are four places. | focus: 1
-step: 3. Missing | Size and name are absent. | focus: 2
-step: 4. Label | Write the assumption. | focus: 3
-:::
-
 Give a developer one paragraph, not a graph. Path checkout. Look first at error rate, then the database, then the pool, then the lock. Pool size not in file. Lock name not in file. incident false. label lesson assumption. Razorpay is the story, not the source. The source is bottleneck-lesson.yml. That packet is enough. Do not add a CPU percent, because that key is absent. CPU can be the slow part, but it is not on this list, so write not on this list.
 
 If a developer asks for a CPU percent, say not in file. If they ask which query, say not in file. If they ask when the outage happened, say incident false, no date. Those three answers protect a fresher. Do not send a screenshot of a Razorpay status page. You did not see one. Send the file.
 
 ## 3. Track close
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Track close
-subtitle: Like Razorpay showing shape, then method
-nodes: Kind | Shape | Table | Place
-captions: four | two tools | columns | four
-pill: ok | focus
-step: 1. Kind | Load, stress, soak, spike. | focus: 0
-step: 2. Shape | The shape of JMeter and k6. | focus: 1
-step: 3. Table | Rate and p95 differ. | focus: 2
-step: 4. Place | A bottleneck is one part. | focus: 3
-:::
-
 ### 3.1 What you learned
-
-:::steps
-title: What you learned
-subtitle: Like Razorpay and What you learned
-nodes: Kind | Shape | Table | Place
-captions: four | two tools | columns | four
-pill: ok | focus
-step: 1. Kind | Load, stress, soak, spike. | focus: 0
-step: 2. Shape | The shape of JMeter and k6. | focus: 1
-step: 3. Table | Rate and p95 differ. | focus: 2
-step: 4. Place | A bottleneck is one part. | focus: 3
-:::
 
 The performance track closes here. You saw four kinds, the shape of two tools without starting them, five scenario counts, one result table, and now a method for a bottleneck. Every number carried a lesson assumption. Flipkart, Amazon, Swiggy, IRCTC, PhonePe, and Razorpay were stories, not traffic. JMeter and k6 did not start. The next track is CI. There you will see Jenkins and GitHub Actions as text, not as a process.
 
@@ -168,56 +51,13 @@ A quality gate will be defined on that track: a pipeline rule that stops a relea
 
 ### 3.2 Remember
 
-:::steps
-title: Remember
-subtitle: Like Razorpay and Remember
-nodes: Define | Four | False | No
-captions: slow part | places | incident | cause
-pill: ok | focus
-step: 1. Define | A bottleneck limits the whole path. | focus: 0
-step: 2. Four | Error, db, pool, lock. | focus: 1
-step: 3. False | incident is false. | focus: 2
-step: 4. No | You do not write a root cause. | focus: 3
-:::
-
 Four lines. A bottleneck is the slowest part that limits the whole path. Four places: error rate, database, pool, lock. incident is false. No root cause, because there is no measurement. Razorpay is the story. 450 ms is not in this file. Pool size is not in the file. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
 
 You can explain performance without starting a tool. That was the aim of this track. On the next track the process stays off too, but pipeline text will show. The test command will be mvn -B test, not a load command. Do not merge them. Load ends here. CI is next. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
 
 ## 4. What you say
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: What you say
-subtitle: Like Razorpay showing method only
-nodes: Word | List | Flag | Gap
-captions: bottleneck | four | false | not in file
-pill: ok | focus
-step: 1. Word | The slow part limits the whole path. | focus: 0
-step: 2. List | Look in four places. | focus: 1
-step: 3. Flag | There is no incident. | focus: 2
-step: 4. Gap | The size is not in the file. | focus: 3
-:::
-
 ### 4.1 One minute
-
-:::steps
-title: One minute
-subtitle: Like Razorpay and One minute
-nodes: Word | List | Flag | Gap
-captions: bottleneck | four | false | not in file
-pill: ok | focus
-step: 1. Word | The slow part limits the whole path. | focus: 0
-step: 2. List | Look in four places. | focus: 1
-step: 3. Flag | There is no incident. | focus: 2
-step: 4. Gap | The size is not in the file. | focus: 3
-:::
 
 One minute: a bottleneck is the slow part that limits the whole checkout path. You look at error rate, the database, the pool, and the lock. This is not a Razorpay incident. The pool size is not in the file. You do not write a root cause. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
 
@@ -225,55 +65,15 @@ If they ask about the network, say it is not on this list, so the four places in
 
 ### 4.2 Close
 
-:::steps
-title: Close
-subtitle: Like Razorpay and Close
-nodes: Story | Source | Next | Apart
-captions: Razorpay | yaml | CI | gate
-pill: ok | focus
-step: 1. Story | Razorpay is the story. | focus: 0
-step: 2. Source | The source is the yaml. | focus: 1
-step: 3. Next | CI is the next track. | focus: 2
-step: 4. Apart | A gate is a different word. | focus: 3
-:::
-
 Razorpay is the story, not the source. The source is the bottleneck lesson yaml. The next track will have pipeline text. A quality gate will be defined there, not here. A load command and a test command will stay apart. You know the difference. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
 
 The performance track is done. The numbers were assumptions. The tools were off. A bottleneck is a method, not an outage. That is enough for an interview until a real run exists. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
 
 ## 5. Commands and config
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Config
-subtitle: Like Razorpay reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Razorpay keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This list names places to look. Not a Razorpay incident. There is no measurement.
 
@@ -301,16 +101,6 @@ tool not started
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Razorpay running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

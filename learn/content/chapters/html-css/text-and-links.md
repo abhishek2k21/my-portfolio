@@ -15,36 +15,7 @@ Yeh chapter zero se likhta hai, isliye har tag ka kaam alag se bola jayega. Scre
 
 ## 1. Headings aur paragraphs
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato jaisa list page headings, links, aur images se banta hai. Yeh Zomato ka private page nahi hai, sirf seekhne ka example hai.
-en: A list page like Zomato is built from headings, links, and images. This is a teaching example, not a private page from Zomato.
-:::
-
-:::steps
-title: Headings aur paragraphs
-subtitle: Jaise Zomato ek restaurant ka title dikhaye
-nodes: h1 | h2 | h3
-captions: page | section | detail
-pill: ok | focus
-step: 1. One page title | h1 poore page ka mukhya title hota hai. | focus: 0
-step: 2. A section title | h2 us page ke ek hisse ka title hota hai. | focus: 1
-step: 3. A smaller title | h3 us hisse ke andar ka chhota title hota hai. | focus: 2
-:::
-
 ### 1.1 Heading levels
-
-:::steps
-title: Heading levels
-subtitle: Jaise Zomato aur Heading levels
-nodes: h1 | h2 | h3
-captions: page | section | detail
-pill: ok | focus
-step: 1. One page title | h1 poore page ka mukhya title hota hai. | focus: 0
-step: 2. A section title | h2 us page ke ek hisse ka title hota hai. | focus: 1
-step: 3. A smaller title | h3 us hisse ke andar ka chhota title hota hai. | focus: 2
-:::
 
 Heading elements h1 se h6 tak hote hain. Number level hai, size nahi. h1 page ka sabse upar wala topic hota hai. Ek page pe ek h1 rakhna saaf hota hai, taaki screen reader ko pata ho ki document kis baare mein hai. h2 us topic ke bade hisse hain, jaise cuisine ka naam. h3 us hisse ke andar ka subtopic hai, jaise ek restaurant. Level skip mat karo. h1 ke baad seedha h3 likhoge to outline mein ek step gayab ho jata hai. CSS baad mein size badal sakti hai, lekin level ka matlab wahi rehta hai.
 
@@ -75,53 +46,13 @@ Is file mein headings, paragraphs, ek list, ek link, aur ek image hai. Yeh run n
 
 ### 1.2 Paragraph aur line break
 
-:::steps
-title: Paragraph aur line break
-subtitle: Jaise Zomato aur Paragraph aur line break
-nodes: p | Space | br
-captions: thought | collapse | rare
-pill: ok | focus
-step: 1. One thought | p ek vichaar ko alag element banata hai. | focus: 0
-step: 2. Spaces collapse | Source ki kai spaces screen pe ek space ban jati hain. | focus: 1
-step: 3. Break rarely | br sirf tab jab line break hi content ho. | focus: 2
-:::
-
 p element ek paragraph hai. Naya vichaar naya p hota hai. Source file mein aap jo blank line chhodte ho, woh browser ke liye naya paragraph nahi banti jab tak aap naya p na likho. HTML text mein kai spaces aur nayi lines collapse ho kar ek space ban jati hain. Isi liye aap file ko indent kar sakte ho aur visitor ko woh indent nahi dikhta. Agar aap pre tag use karo to spaces reh jaati hain, lekin pre code ya poem ke liye hai, normal menu text ke liye nahi.
 
 br ek void element hai jo line todta hai. Address ke andar alag lines ke liye woh theek ho sakta hai. Do dishes ke beech das br lagana galat hai. Woh list ya do paragraphs hone chahiye. CSS margin se paragraphs ke beech ka gap control hota hai, br se nahi. Jab aap br se gap banate ho, to screen reader ko bekaar breaks sunai dete hain aur CSS se gap badalna mushkil ho jata hai. Paragraph ko paragraph rehne do.
 
 ## 2. Lists
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato jaisa list page headings, links, aur images se banta hai. Yeh Zomato ka private page nahi hai, sirf seekhne ka example hai.
-en: A list page like Zomato is built from headings, links, and images. This is a teaching example, not a private page from Zomato.
-:::
-
-:::steps
-title: Lists
-subtitle: Jaise Zomato ek dish list dikhaye
-nodes: ul | ol | li
-captions: bullets | numbers | item
-pill: ok | focus
-step: 1. Unordered | ul tab jab order matter na kare. | focus: 0
-step: 2. Ordered | ol tab jab pehla, doosra, teesra matter kare. | focus: 1
-step: 3. Each item | li ek item hai, list khud nahi. | focus: 2
-:::
-
 ### 2.1 ul aur ol
-
-:::steps
-title: ul aur ol
-subtitle: Jaise Zomato aur ul aur ol
-nodes: ul | ol | li
-captions: bullets | numbers | item
-pill: ok | focus
-step: 1. Unordered | ul tab jab order matter na kare. | focus: 0
-step: 2. Ordered | ol tab jab pehla, doosra, teesra matter kare. | focus: 1
-step: 3. Each item | li ek item hai, list khud nahi. | focus: 2
-:::
 
 ul unordered list hai. Isme items ka order matlab nahi rakhta, jaise ek thali ke sides. ol ordered list hai. Isme order matlab rakhta hai, jaise recipe ke steps. Dono ke bacche li hote hain, list item. Seedha text ul ke andar mat likho. Har item apne li mein hona chahiye. Browser ul ko bullets deta hai aur ol ko numbers, user agent stylesheet se. Woh numbers aapke content ka hissa nahi hote. CSS unhe hata sakti hai, lekin list phir bhi list rehti hai assistive tech ke liye.
 
@@ -129,53 +60,13 @@ Nested list ka matlab hai ek li ke andar doosri list. Pehle item ka text likho, 
 
 ### 2.2 Description list
 
-:::steps
-title: Description list
-subtitle: Jaise Zomato aur Description list
-nodes: dl | dt | dd
-captions: pairs | name | detail
-pill: ok | focus
-step: 1. The pair list | dl naam aur uski detail ka group hai. | focus: 0
-step: 2. The name | dt term hai, jaise dish ka naam. | focus: 1
-step: 3. The detail | dd us term ki explanation hai. | focus: 2
-:::
-
 dl description list hai. Yeh bullets ke liye nahi hai. Yeh naam aur uske matlab ke pairs ke liye hai. dt description term hai, jaise 'Idli'. dd description detail hai, jaise 'Steamed rice cakes'. Ek dt ke baad ek ya zyada dd ho sakte hain. Restaurant page pe timing, price, aur address isi shape mein ho sakte hain jab woh ek term ki details hon. Agar aapke paas sirf ek column of names hai, ul kaafi hai. dl tab chuno jab har naam ke saath ek explanation ho.
 
 dl ko table mat banao. Table rows aur columns ke data ke liye hota hai, jab header cells hon. Do words ko side by side dikhana CSS ka kaam ho sakta hai, lekin HTML mein unka relation dt aur dd se clear hota hai. Screen reader description list ko announce kar sakta hai. Agar aap divs se fake definition banaoge, woh relation gayab ho jata hai. Shuruat mein teen tags yaad rakho: dl group hai, dt naam hai, dd detail hai.
 
 ## 3. Links
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato jaisa list page headings, links, aur images se banta hai. Yeh Zomato ka private page nahi hai, sirf seekhne ka example hai.
-en: A list page like Zomato is built from headings, links, and images. This is a teaching example, not a private page from Zomato.
-:::
-
-:::steps
-title: Links
-subtitle: Jaise Zomato ek restaurant link dikhaye
-nodes: a | href | Text
-captions: element | address | label
-pill: ok | focus
-step: 1. The anchor | a element link hai jab uspe href ho. | focus: 0
-step: 2. The address | href absolute ya relative address hota hai. | focus: 1
-step: 3. The visible words | Link ka text bataye ki click kahan le jayega. | focus: 2
-:::
-
 ### 3.1 href
-
-:::steps
-title: href
-subtitle: Jaise Zomato aur href
-nodes: a | href | Text
-captions: element | address | label
-pill: ok | focus
-step: 1. The anchor | a element link hai jab uspe href ho. | focus: 0
-step: 2. The address | href absolute ya relative address hota hai. | focus: 1
-step: 3. The visible words | Link ka text bataye ki click kahan le jayega. | focus: 2
-:::
 
 a anchor element hai. Jab uspe href attribute hota hai, to woh link ban jata hai. href ka value address hai. Absolute address `https://` se shuru hota hai aur poori jagah batata hai. Relative address isi site ki doosri file ho sakti hai, jaise `menu.html` ya `places/pune.html`. `#lunch` same page ke ek id pe le jata hai, jab ek element ka id lunch ho. Bina href ke a kahin navigate nahi karta. Link ka visible text 'click here' mat likho. 'Full list' ya 'Pune restaurants' likho, taaki text akela bhi samajh aaye.
 
@@ -183,70 +74,19 @@ Link ke text ko surrounding sentence se alag padh kar check karo. Screen reader 
 
 ### 3.2 Nayi tab aur rel
 
-:::steps
-title: Nayi tab aur rel
-subtitle: Jaise Zomato aur Nayi tab aur rel
-nodes: Same tab | target | rel
-captions: default | blank | noopener
-pill: ok | focus
-step: 1. Stay by default | Bina target ke link isi tab mein khulta hai. | focus: 0
-step: 2. New tab is a choice | target _blank nayi tab maangta hai. | focus: 1
-step: 3. Add rel | rel noopener us nayi tab ko safe rakhta hai. | focus: 2
-:::
-
 Default yeh hai ki link isi tab mein khule. Visitor back button se laut sakta hai. `target="_blank"` nayi tab maangta hai. Yeh har link pe mat lagao. Nayi tab tab theek hai jab visitor ko current page khona nahi chahiye, jaise ek payment step ke beech external help. Jab aap _blank use karo, `rel="noopener"` bhi likho. Nopener nayi page ko `window.opener` se purani page pe control pane se rokta hai. Modern browsers aksar yeh protection _blank pe khud laga dete hain, phir bhi rel likhna clear hai.
 
 rel attribute relation batata hai. Stylesheet link pe rel="stylesheet" hota hai, jo anchor se alag hai. Anchor pe noreferrer bhi ho sakta hai, jo referrer header hata deta hai. Shuruat ke liye same-tab links rakho jab tak nayi tab ki wajah clear na ho. Link ko button mat samajhna. Agar click se koi naya address nahi khulta aur sirf page pe action hota hai, woh baad ke semantic chapter ka button hai. Yahan a sirf navigation hai.
 
 ## 4. Emphasis aur images
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato jaisa list page headings, links, aur images se banta hai. Yeh Zomato ka private page nahi hai, sirf seekhne ka example hai.
-en: A list page like Zomato is built from headings, links, and images. This is a teaching example, not a private page from Zomato.
-:::
-
-:::steps
-title: Emphasis aur images
-subtitle: Jaise Zomato ek plate ki image dikhaye
-nodes: strong | em | Not style
-captions: important | stress | css
-pill: ok | focus
-step: 1. Importance | strong ka matlab importance hai. | focus: 0
-step: 2. Stress | em ka matlab stress hai, jaise bolte waqt zor. | focus: 1
-step: 3. Style is separate | Bold dikhana CSS ka kaam hai. | focus: 2
-:::
-
 ### 4.1 strong aur em
-
-:::steps
-title: strong aur em
-subtitle: Jaise Zomato aur strong aur em
-nodes: strong | em | Not style
-captions: important | stress | css
-pill: ok | focus
-step: 1. Importance | strong ka matlab importance hai. | focus: 0
-step: 2. Stress | em ka matlab stress hai, jaise bolte waqt zor. | focus: 1
-step: 3. Style is separate | Bold dikhana CSS ka kaam hai. | focus: 2
-:::
 
 strong element strong importance batata hai. 'Kitchen closed' jaise warning isi mein ho sakti hai. em element stress batata hai, jaise sentence ka woh hissa jispe aap bolte waqt zor doge. Browser strong ko aksar bold dikhata hai aur em ko italic, lekin yeh default style hai, matlab nahi. b element sirf bold style ke liye purana hai, bina importance ke. i element italic ke liye hai, jaise ek taxanomic name, bina stress ke. Jab matlab importance ho, strong likho. Jab sirf rang ya weight chahiye, CSS likho.
 
 Emphasis ko poore paragraph pe mat lagao. Agar sab strong hai to kuch strong nahi hai. Ek do shabd kaafi hote hain. Heading already importance rakhti hai, uske andar strong aksar extra hota hai. Screen reader strong aur em ko alag voice de sakta hai. Agar aap span ko CSS se bold karoge, to dikhne mein farak nahi padega, lekin importance announce nahi hogi. Isliye pehle socho: kya yeh matlab hai ya sirf dikhawa. Matlab ho to strong ya em. Dikhawa ho to CSS.
 
 ### 4.2 img aur alt
-
-:::steps
-title: img aur alt
-subtitle: Jaise Zomato aur img aur alt
-nodes: src | alt | Empty alt
-captions: file | words | decorative
-pill: ok | focus
-step: 1. Point at the file | src image file ka address hai. | focus: 0
-step: 2. Write the alternative | alt woh text hai jo image ki jagah kaam aaye. | focus: 1
-step: 3. Decorative is empty | Sirf decoration ho to alt khali string ho. | focus: 2
-:::
 
 img ek void element hai. src attribute file ka address hai, relative ya absolute. alt attribute text alternative hai. Yeh caption nahi hai. Caption alag p ya figure aur figcaption mein hota hai. alt woh words hain jo image load na ho to dikhte hain, aur jo screen reader bolta hai. 'A plate of idli with chutney' achha alt hai jab picture mein yahi dikh raha ho. 'image', 'photo', ya file ka naam kharab alt hai, kyunki woh jaankari nahi deta. Alt ko surrounding text se mat dohrao agar wahi baat paragraph mein hai.
 

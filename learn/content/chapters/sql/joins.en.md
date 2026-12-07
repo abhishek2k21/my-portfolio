@@ -16,36 +16,7 @@ The scripts run on SQLite. The names and items belong to the lesson. They are no
 
 ## 1. INNER JOIN
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: sirf un users ko rakhe jinka order match kare.
-en: IRCTC keeps only the users whose orders match. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Keep only matches
-subtitle: Like IRCTC keeping only the orders that match
-nodes: Asha | Rahul | order 12
-captions: two rows | drop | drop
-pill: ok | inner
-step: 1. Asha | Orders 10 and 11 both use id 1 | focus: 0
-step: 2. Rahul and Neha | No order, so the row drops | focus: 1
-step: 3. Idli | uid 4 matches no user | focus: 2
-:::
-
 ### 1.1 The match, row by row
-
-:::steps
-title: The match, row by row
-subtitle: Like a worked trace of The match, row by row
-nodes: INNER JOIN | ON u.id = o.uid | uid | ord
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. INNER JOIN | Inner means both sides exist. | focus: 0
-step: 2. ON u.id = o.uid | ON u.id = o.uid means the user's id equals the order's uid. | focus: 1
-step: 3. uid | When they are not equal, the row is absent from the result. | focus: 2
-step: 4. ord | The lesson users are id 1 Asha, id 2 Rahul, and id 3 Neha. | focus: 3
-:::
 
 `INNER JOIN` keeps only matches. Inner means both sides exist. `ON u.id = o.uid` means the user's id equals the order's `uid`. When they are not equal, the row is absent from the result.
 
@@ -118,36 +89,7 @@ Asha
 
 ## 2. LEFT JOIN and the WHERE trap
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: har user ko rakhe, chahe order na ho, aur WHERE se us NULL ko na kaate.
-en: Uber keeps every user even with no order, and avoid cutting that NULL with WHERE. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Keep the left side
-subtitle: Like Uber keeping a user even with a NULL order
-nodes: LEFT | NULL pad | WHERE cut
-captions: all users | Rahul Neha | trap
-pill: bad | WHERE trap
-step: 1. LEFT | Rahul and Neha stay with a NULL id | focus: 0
-step: 2. WHERE | o.id IS NOT NULL cuts those pads | focus: 1
-step: 3. ON | An item test in ON can still keep the user | focus: 2
-:::
-
 ### 2.1 Left keeps every user
-
-:::steps
-title: Left keeps every user
-subtitle: Like a worked trace of Left keeps every user
-nodes: LEFT JOIN | FROM usr u LEFT JOIN ord o | usr | ORDER BY u.name, o.id
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. LEFT JOIN | keeps every row of the left table. | focus: 0
-step: 2. FROM usr u LEFT JOIN ord o | The left table is the one written before LEFT JOIN. | focus: 1
-step: 3. usr | A user with no order gets NULL in the order columns. | focus: 2
-step: 4. ORDER BY u.name, o.id | That NULL is called a pad. | focus: 3
-:::
 
 `LEFT JOIN` keeps every row of the left table. The left table is the one written before `LEFT JOIN`. In `FROM usr u LEFT JOIN ord o`, the left table is `usr`. A user with no order gets NULL in the order columns. That NULL is called a pad. A pad means "no match, and the left row still has to stay".
 
@@ -243,36 +185,7 @@ Rahul|NULL
 
 ## 3. RIGHT JOIN and FULL OUTER JOIN
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: unmatched user aur unmatched order dono ko result mein rakhe.
-en: Google Maps keeps both an unmatched user and an unmatched order in the result. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: The other leftovers
-subtitle: Like Google Maps keeping leftover rows from both sides
-nodes: RIGHT | FULL | NULL name
-captions: users | both | sort first
-pill: warn | NULL first
-step: 1. RIGHT | In this sample the result matches the left join | focus: 0
-step: 2. FULL | Order 12 stays with a NULL name | focus: 1
-step: 3. Sort | SQLite places the NULL name first | focus: 2
-:::
-
 ### 3.1 RIGHT JOIN is the mirror
-
-:::steps
-title: RIGHT JOIN is the mirror
-subtitle: Like a worked trace of RIGHT JOIN is the mirror
-nodes: RIGHT JOIN | FROM ord o RIGHT JOIN usr u | usr | LEFT JOIN
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. RIGHT JOIN | keeps every row of the right table. | focus: 0
-step: 2. FROM ord o RIGHT JOIN usr u | The right table is usr, because it is written after RIGHT JOIN. | focus: 1
-step: 3. usr | The unmatched order drops. | focus: 2
-step: 4. LEFT JOIN | In this sample the result matches the left join: Asha 10, Asha 11, Neha NULL, Rahul NULL. | focus: 3
-:::
 
 `RIGHT JOIN` keeps every row of the right table. The script writes `FROM ord o RIGHT JOIN usr u`. The right table is `usr`, because it is written after `RIGHT JOIN`. Every user stays. The unmatched order drops. In this sample the result matches the left join: Asha 10, Asha 11, Neha NULL, Rahul NULL.
 
@@ -335,36 +248,7 @@ pairs
 
 ## 4. Self join, CROSS JOIN, and the old comma
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: ek employee table ko usi table se jod kar boss ka naam nikaale.
-en: Zomato joins an employee table to itself to read a boss name. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Same table, two names
-subtitle: Like Zomato reading a boss name from the same table
-nodes: self | cross | comma
-captions: boss | 9 pairs | old risk
-pill: warn | comma
-step: 1. Self | Asha's boss is NULL, and Rahul's boss is Asha | focus: 0
-step: 2. CROSS | 3 times 3 is 9, with no match | focus: 1
-step: 3. Comma | The same 9 without WHERE, and an inner join once WHERE is added | focus: 2
-:::
-
 ### 4.1 A table joined to itself
-
-:::steps
-title: A table joined to itself
-subtitle: Like a worked trace of A table joined to itself
-nodes: emp e | emp b | ON e.boss_id = b.id | LEFT JOIN
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. emp e | A self join means using one table twice in one query. | focus: 0
-step: 2. emp b | Two aliases are required, or the two roles share one name. | focus: 1
-step: 3. ON e.boss_id = b.id | matches the employee's boss id to the boss's id. | focus: 2
-step: 4. LEFT JOIN | The lesson rows are Asha id 1 with boss id NULL, Rahul id 2 with boss id 1, Neha id 3 with boss id 1, and Kabir id 4 with boss id 2. | focus: 3
-:::
 
 A self join means using one table twice in one query. Two aliases are required, or the two roles share one name. `emp e` is the employee. `emp b` is the boss. `ON e.boss_id = b.id` matches the employee's boss id to the boss's id.
 
@@ -420,37 +304,7 @@ Write a cross join only when every combination is the question, such as every ci
 
 ## 5. Row multiplication
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: ek sku ko kai sizes se jod kar teen rows bana de.
-en: Swiggy joins one sku to many sizes and turn one row into three. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: One parent, many children
-subtitle: Like Swiggy multiplying one sku by three sizes
-nodes: id 1 | id 2 | count 3
-captions: three children | no match | not 1
-pill: warn | fan-out
-step: 2. Inner | id 2 is absent, because it has no child | focus: 1
-step: 2. COUNT star | Three child rows, not a count of one parent | focus: 1
-step: 3. LEFT count | The pad shows 1, and COUNT of the child id shows 0 | focus: 2
-step: 1. id 1 | In "One parent, many children", id 1 is the first stop, before id 2. The note "three children" is what you check on this stop: id 1 means three children at this moment. | focus: 0
-:::
-
 ### 5.1 The inner count is 3
-
-:::steps
-title: The inner count is 3
-subtitle: Like a worked trace of The inner count is 3
-nodes: a | b | aid | JOIN
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. a | Table holds id 1 and id 2. | focus: 0
-step: 2. b | Table holds three rows, and each has 1. | focus: 1
-step: 3. aid | Id 1 matches three times. | focus: 2
-step: 4. JOIN | Id 2 matches zero times, so the inner join drops it. | focus: 3
-:::
 
 Table `a` holds id 1 and id 2. Table `b` holds three rows, and each has `aid` 1. Id 2 has no child.
 
@@ -474,18 +328,6 @@ id|n
 ```
 
 ### 5.2 COUNT star on a left join counts the pad
-
-:::steps
-title: COUNT star on a left join counts the pad
-subtitle: Like a worked trace of COUNT star on a left join counts the pad
-nodes: LEFT JOIN | COUNT(*) | star_n | COUNT(b.id)
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. LEFT JOIN | brings id 2 back with a pad. | focus: 0
-step: 2. COUNT(*) | treats that pad as one row, so id 2 has 1. | focus: 1
-step: 3. star_n | That is not three children, and it is not zero children. | focus: 2
-step: 4. COUNT(b.id) | skips a NULL id, so id 2 has 0. | focus: 3
-:::
 
 `LEFT JOIN` brings id 2 back with a pad. `COUNT(*)` treats that pad as one row, so id 2 has `star_n` 1. That is not three children, and it is not zero children. It is the pad. `COUNT(b.id)` skips a NULL id, so id 2 has `child_n` 0. Id 1 has three real child ids, so both counts are 3.
 

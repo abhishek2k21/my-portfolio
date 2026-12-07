@@ -15,36 +15,7 @@ Do not use liveness in place of readiness. If the app is not ready yet but the p
 
 ## 1. Three checks
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Ek team jaise Paytm readiness probe se traffic tab tak rok sakti hai jab tak app ready na ho. Yeh Paytm ka private health URL nahi hai, sirf probe ka idea hai.
-en: A team like Paytm can hold traffic with a readiness probe until the app is ready. This is not a private health URL from Paytm. It is the probe idea.
-:::
-
-:::steps
-title: Three checks
-subtitle: Like Paytm showing Three checks
-nodes: Dead | Restart | Care
-captions: kill | new | loop
-pill: ok | focus
-step: 1. Dead | A failure means the process is treated as stuck. | focus: 0
-step: 2. Restart | The kubelet restarts the container. | focus: 1
-step: 3. Care | A wrong check is a restart loop. | focus: 2
-:::
-
 ### 1.1 Liveness
-
-:::steps
-title: Liveness
-subtitle: Like Paytm and Liveness
-nodes: Dead | Restart | Care
-captions: kill | new | loop
-pill: ok | focus
-step: 1. Dead | A failure means the process is treated as stuck. | focus: 0
-step: 2. Restart | The kubelet restarts the container. | focus: 1
-step: 3. Care | A wrong check is a restart loop. | focus: 2
-:::
 
 Liveness is for when the process is deadlocked and will not exit on its own. You can treat HTTP 500 or a timeout as failure. Only 200 is success. Do not tie /health to dependencies if you use it for liveness. If the database is down, restarting the process does not fix the database, and every pod restarts together. That makes the outage bigger. Liveness is only the health of this process. Dependencies belong to readiness.
 
@@ -52,53 +23,13 @@ initialDelaySeconds is the wait before the first check. After a startup probe th
 
 ### 1.2 Readiness
 
-:::steps
-title: Readiness
-subtitle: Like Paytm and Readiness
-nodes: Out | Live | Dep
-captions: svc | stay | ok
-pill: ok | focus
-step: 1. Out | A failure removes it from the endpoints. | focus: 0
-step: 2. Live | The process keeps running. | focus: 1
-step: 3. Dep | A dependency can be checked here. | focus: 2
-:::
-
 When readiness fails, the Service sends no traffic. The pod can show Running and READY 0/1. This is not CrashLoop. This is the right design when the cache is not warm or the database is not reachable yet. When the probe passes later, it returns to the endpoints. Clients see fewer errors. If you put liveness here, the kubelet restarts and the warm cache is gone again. In an interview, say this difference in one sentence.
 
 Do not make readiness always pass. Then the pod takes traffic when it cannot answer. And do not leave it always failing, or the endpoints stay empty. Make /ready a real check: listener up, required config loaded. Not every outside dependency, or one slow remote removes you and builds a cascade. Judgment is required. The sample /ready is a different path from /health.
 
 ## 2. Startup
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Ek team jaise Paytm readiness probe se traffic tab tak rok sakti hai jab tak app ready na ho. Yeh Paytm ka private health URL nahi hai, sirf probe ka idea hai.
-en: A team like Paytm can hold traffic with a readiness probe until the app is ready. This is not a private health URL from Paytm. It is the probe idea.
-:::
-
-:::steps
-title: Startup
-subtitle: Like Paytm showing Startup
-nodes: Hold | Fail | Once
-captions: wait | kill | done
-pill: ok | focus
-step: 1. Hold | The other probes wait until startup succeeds. | focus: 0
-step: 2. Fail | If startup itself fails, the container restarts. | focus: 1
-step: 3. Once | After success, startup steps aside. | focus: 2
-:::
-
 ### 2.1 A slow boot
-
-:::steps
-title: A slow boot
-subtitle: Like Paytm and A slow boot
-nodes: Hold | Fail | Once
-captions: wait | kill | done
-pill: ok | focus
-step: 1. Hold | The other probes wait until startup succeeds. | focus: 0
-step: 2. Fail | If startup itself fails, the container restarts. | focus: 1
-step: 3. Once | After success, startup steps aside. | focus: 2
-:::
 
 A Java app can take 40 seconds. If liveness period is 10 and failureThreshold is 3, it restarts in 30 seconds. The app never becomes ready. A startup failureThreshold of 30 and a period of 2 seconds gives 60 seconds. After that, liveness uses its normal period. The numbers are examples. Measure your app's start time, not a company's. Take the time from a local container. Then set the threshold a little above it.
 
@@ -106,53 +37,13 @@ A startup probe can also be a command, such as a file that exists. httpGet is fo
 
 ### 2.2 The port
 
-:::steps
-title: The port
-subtitle: Like Paytm and The port
-nodes: Same | Name | Local
-captions: app | ok | in
-pill: ok | focus
-step: 1. Same | The probe port should match containerPort. | focus: 0
-step: 2. Name | A named port can work too. | focus: 1
-step: 3. Local | The probe comes from inside the pod network. | focus: 2
-:::
-
 The httpGet port 8080 is the container port, not the Service's 80. The kubelet checks the pod IP. The wrong port makes the probe fail forever, then liveness becomes a restart loop. describe events show Liveness probe failed. Connection refused means the wrong port or the server is not up yet. Timeout means the process is stuck or a network policy. Match the port first. Then the path.
 
 Host header and scheme can be set too. The sample is http. https is for when the container listens with TLS. The wrong scheme fails. Keep HTTP for now. Build path /health in the app. A 404 is a probe failure. The nginx default page returns 200 only on /. /health is 404 until you create the route. That is why the sample assumes a pay-api image that serves those routes. Probe nginx on / if that is the image.
 
 ## 3. Loops
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Ek team jaise Paytm readiness probe se traffic tab tak rok sakti hai jab tak app ready na ho. Yeh Paytm ka private health URL nahi hai, sirf probe ka idea hai.
-en: A team like Paytm can hold traffic with a readiness probe until the app is ready. This is not a private health URL from Paytm. It is the probe idea.
-:::
-
-:::steps
-title: Loops
-subtitle: Like Paytm showing Loops
-nodes: Dep | Ready | See
-captions: no | yes | event
-pill: ok | focus
-step: 1. Dep | Do not make a dependency into liveness. | focus: 0
-step: 2. Ready | Make it readiness. | focus: 1
-step: 3. See | Events will show probe failed. | focus: 2
-:::
-
 ### 3.1 A bad liveness
-
-:::steps
-title: A bad liveness
-subtitle: Like Paytm and A bad liveness
-nodes: Dep | Ready | See
-captions: no | yes | event
-pill: ok | focus
-step: 1. Dep | Do not make a dependency into liveness. | focus: 0
-step: 2. Ready | Make it readiness. | focus: 1
-step: 3. See | Events will show probe failed. | focus: 2
-:::
 
 A classic outage: the database blinks, liveness fails, every pod restarts, and a new storm of connections hits the database. With readiness, pods leave the endpoints and the process stays alive. When the database returns, they become ready again. Liveness is only for deadlock. If you are not sure, remove liveness. Kubernetes runs without it. A wrong liveness does more harm. This is senior advice and it sounds strong in an interview.
 
@@ -160,53 +51,13 @@ restartPolicy Always is the default for Deployment pods. A probe restart joins t
 
 ### 3.2 Debug
 
-:::steps
-title: Debug
-subtitle: Like Paytm and Debug
-nodes: Desc | Ready | Log
-captions: ev | col | app
-pill: ok | focus
-step: 1. Desc | describe events show the probe line. | focus: 0
-step: 2. Ready | READY 0/1 can be a readiness failure. | focus: 1
-step: 3. Log | The app log says why the check failed. | focus: 2
-:::
-
 Events in kubectl describe pod pay-api show Warning Unhealthy and HTTP probe failed. The message has the path and the status code. A 404 is different from connection refused. Look at the app line in the logs. If events say probe failed and the logs are empty, the path is wrong or the server did not bind. The READY column 0/1 is readiness or startup. If RESTARTS are rising, it is liveness or startup. Read the two columns apart.
 
 kubectl get pod -o yaml shows the probes the cluster stored. Compare them to the file. If the file has readiness and the object does not, apply did not happen. The context can be wrong. Check current-context again. Probe debug also wastes time on the wrong cluster. Start with one pod locally.
 
 ## 4. Numbers
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Ek team jaise Paytm readiness probe se traffic tab tak rok sakti hai jab tak app ready na ho. Yeh Paytm ka private health URL nahi hai, sirf probe ka idea hai.
-en: A team like Paytm can hold traffic with a readiness probe until the app is ready. This is not a private health URL from Paytm. It is the probe idea.
-:::
-
-:::steps
-title: Numbers
-subtitle: Like Paytm showing Numbers
-nodes: Per | Fail | Time
-captions: gap | n | prod
-pill: ok | focus
-step: 1. Per | periodSeconds is the gap. | focus: 0
-step: 2. Fail | failureThreshold is the count. | focus: 1
-step: 3. Time | Total time is the product of the two. | focus: 2
-:::
-
 ### 4.1 Threshold
-
-:::steps
-title: Threshold
-subtitle: Like Paytm and Threshold
-nodes: Per | Fail | Time
-captions: gap | n | prod
-pill: ok | focus
-step: 1. Per | periodSeconds is the gap. | focus: 0
-step: 2. Fail | failureThreshold is the count. | focus: 1
-step: 3. Time | Total time is the product of the two. | focus: 2
-:::
 
 30 failures times 2 seconds is about 60 seconds, plus a little overhead. Give startup as long as your slowest normal start, plus a margin. 3 failures times 10 seconds gives liveness 30 seconds to catch a stuck process. This mental math is enough in an interview. The kubelet can add a little jitter. Do not turn the number into a promise. Measure your app.
 
@@ -214,54 +65,15 @@ timeoutSeconds is how long one check waits. The default of 1 second is fine on a
 
 ### 4.2 Review
 
-:::steps
-title: Review
-subtitle: Like Paytm and Review
-nodes: Split | No | Port
-captions: two | dep | box
-pill: ok | focus
-step: 1. Split | health and ready are different paths. | focus: 0
-step: 2. No | No database inside liveness. | focus: 1
-step: 3. Port | The port is the container's. | focus: 2
-:::
-
 As soon as you see a probe in a pull request, three questions. Is liveness a dependency? Is there a startup probe on a slow app? Does the port match containerPort? Three yes answers, then merge. If one is no, write the restart-loop risk. These review comments are useful. Valid YAML is not enough. Valid YAML can still take production down. A probe is in that category.
 
 The sample assumes pay-api:1.4 has those routes. If you do not have that image, change the probe to nginx on / for a local test. The concept stays the same. Do not copy a company health URL. /health and /ready are generic enough. If your app's real path differs, write that. Do not force the sample.
 
 ## 5. Commands and config
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Ek team jaise Paytm readiness probe se traffic tab tak rok sakti hai jab tak app ready na ho. Yeh Paytm ka private health URL nahi hai, sirf probe ka idea hai.
-en: A team like Paytm can hold traffic with a readiness probe until the app is ready. This is not a private health URL from Paytm. It is the probe idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like Paytm reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Paytm keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 Startup gives about a minute: 30 times 2 seconds. Liveness is not a dependency check. The port is the container's 8080.
 
@@ -317,16 +129,6 @@ Warning  Unhealthy  Liveness probe failed: HTTP probe failed with statuscode: 40
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Paytm running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

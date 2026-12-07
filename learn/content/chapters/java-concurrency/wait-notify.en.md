@@ -14,40 +14,11 @@ The chapter walks four stops: The condition, The flag, The while loop, and notif
 
 ## 1. The condition
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: The condition
-subtitle: Like IRCTC showing the amount for order 12 becoming ready
-nodes: Wait | Set | Go
-captions: sleep | 100 | print
-pill: ok | focus
-step: 1. Wait | You wait because the condition is false right now. You move on when it becomes true. | focus: 0
-step: 2. Set | Order 12 is printed only after amount 100 is in the box. | focus: 1
-step: 3. Go | Do not leave the condition only in a comment. Make it a variable so both threads read the same fact. | focus: 2
-:::
-
 Learn the rule by executing it once. The condition is the fact you are waiting for, such as the amount already being set. The execution is small on purpose: order 12, amount 100. The worker writes amount 100, sets ready to true, and then main prints order 12. After that execution, The condition is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. Calling wait outside synchronized throws IllegalMonitorStateException. If you describe only the green case, a reviewer will ask what The condition does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise. Keep the name The condition tied to order 12 and amount 100 so the revision stays concrete.
 
 ### 1.1 Until the amount is set
-
-:::steps
-title: Until the amount is set
-subtitle: Like IRCTC and Until the amount is set
-nodes: Wait | Set | Go
-captions: sleep | 100 | print
-pill: ok | focus
-step: 1. Wait | You wait because the condition is false right now. You move on when it becomes true. | focus: 0
-step: 2. Set | Order 12 is printed only after amount 100 is in the box. | focus: 1
-step: 3. Go | Do not leave the condition only in a comment. Make it a variable so both threads read the same fact. | focus: 2
-:::
 
 Until the amount is set means this in plain words. You wait because the condition is false right now. You move on when it becomes true. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 is printed only after amount 100 is in the box. If you cannot recompute that by hand, the definition is still foggy.
 
@@ -89,57 +60,17 @@ order 12 amount 100
 
 ### 1.2 Inside the lock
 
-:::steps
-title: Inside the lock
-subtitle: Like IRCTC and Inside the lock
-nodes: Sync | Wait | Release
-captions: hold lock | sleep | others enter
-pill: ok | focus
-step: 1. Sync | wait releases the lock, or the notifier can never enter and both sides stop forever. | focus: 0
-step: 2. Wait | The worker for order 12 can write amount 100 only if main releases the lock by waiting. | focus: 1
-step: 3. Release | notify does not release the lock immediately. It releases the lock at the end of the synchronized block. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. The worker for order 12 can write amount 100 only if main releases the lock by waiting. Call this part Inside the lock. wait releases the lock, or the notifier can never enter and both sides stop forever. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. notify does not release the lock immediately. It releases the lock at the end of the synchronized block. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Inside the lock unfinished if you skip that line.
 
 ## 2. The flag
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: The flag
-subtitle: Like IRCTC showing the signal for order 12 arriving first
-nodes: Set | Notify | Flag
-captions: true | shout | still true
-pill: ok | focus
-step: 1. Set | The flag lives on the heap. A thread that arrives after notify can still read the flag. | focus: 0
-step: 2. Notify | The sender for order 12 sets the signal true, so the later side does not call wait at all. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Flag | Reading and writing the flag outside the lock can bring a visibility bug. Keep both inside the lock. | focus: 2
-:::
-
 Hold the helper story to one order. A flag remembers the condition. If the shout happened while nobody was listening, the flag is still true. Do the arithmetic or the status check out loud. The sender sets ready first and is joined, then main sees the signal already arrived for order 12. Keep order 12 and amount 100 as the sample beside this case. That concrete line is the whole point of studying The flag with amount 100.
 
 Before you close the page, say the break without looking. Trusting only notify with no flag lets a late waiter sleep forever. Then say the success sample again: order 12, amount 100, under the name The flag. If either sentence is missing, the revision is not done. Keep the name The flag tied to order 12 and amount 100 so the revision stays concrete.
 
 ### 2.1 Remember the signal
-
-:::steps
-title: Remember the signal
-subtitle: Like IRCTC and Remember the signal
-nodes: Set | Notify | Flag
-captions: true | shout | still true
-pill: ok | focus
-step: 1. Set | The flag lives on the heap. A thread that arrives after notify can still read the flag. | focus: 0
-step: 2. Notify | The sender for order 12 sets the signal true, so the later side does not call wait at all. Keep order 12 and amount 100 as the sample beside this case. | focus: 1
-step: 3. Flag | Reading and writing the flag outside the lock can bring a visibility bug. Keep both inside the lock. | focus: 2
-:::
 
 Read this as a bug you want to prevent. The flag lives on the heap. A thread that arrives after notify can still read the flag. The safe walk uses order 12 and amount 100. The sender for order 12 sets the signal true, so the later side does not call wait at all. Keep order 12 and amount 100 as the sample beside this case. That is Remember the signal with the numbers still visible, not a definition floating alone.
 
@@ -177,40 +108,11 @@ order 12 got signal
 
 ### 2.2 A missed signal
 
-:::steps
-title: A missed signal
-subtitle: Like IRCTC and A missed signal
-nodes: Notify | Nobody | Lost
-captions: too early | not waiting | gone
-pill: ok | focus
-step: 1. Notify | A missed signal happens when notify runs while nobody is in wait, and there is no flag. | focus: 0
-step: 2. Nobody | If amount 100 for order 12 is already set and you still enter wait without reading a flag, you can sleep. | focus: 1
-step: 3. Lost | Hiding this bug with a timeout only makes the test slow. The flag is the real fix. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. If amount 100 for order 12 is already set and you still enter wait without reading a flag, you can sleep. On the right write the name A missed signal. A missed signal happens when notify runs while nobody is in wait, and there is no flag. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. Hiding this bug with a timeout only makes the test slow. The flag is the real fix. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain A missed signal.
 
 ## 3. The while loop
-
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: The while loop
-subtitle: Like IRCTC showing waiting again until order 12 is ready
-nodes: Wake | Check | Maybe wait
-captions: up | still false | sleep again
-pill: ok | focus
-step: 1. Wake | The loop exists because waking up is not a guarantee that the condition is true. | focus: 0
-step: 2. Check | If you wake without amount 100 for order 12, wait again. | focus: 1
-step: 3. Maybe wait | Forgetting wait inside the loop burns CPU while ready is false. That is a spin, not a wait. | focus: 2
-:::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. While ready is false, main for order 12 keeps waiting. The loop ends after amount 100 arrives. Call this part The while loop. After wait, check the condition again. A spurious wakeup or the wrong notify can wake you too early. A fresher should be able to repeat those two sentences without a slide.
 
@@ -218,33 +120,11 @@ Now break the sample on purpose. Using if and waiting once is wrong, because the
 
 ### 3.1 Check after waking
 
-:::steps
-title: Check after waking
-subtitle: Like IRCTC and Check after waking
-nodes: Wake | Check | Maybe wait
-captions: up | still false | sleep again
-pill: ok | focus
-step: 1. Wake | The loop exists because waking up is not a guarantee that the condition is true. | focus: 0
-step: 2. Check | If you wake without amount 100 for order 12, wait again. | focus: 1
-step: 3. Maybe wait | Forgetting wait inside the loop burns CPU while ready is false. That is a spin, not a wait. | focus: 2
-:::
-
 A reviewer asks what Check after waking changes for a single request. The loop exists because waking up is not a guarantee that the condition is true. You answer with the sample, not with a diagram full of arrows. If you wake without amount 100 for order 12, wait again. Order 12 and amount 100 stay on the page until the result is obvious.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Check after waking. Then apply this break: Forgetting wait inside the loop burns CPU while ready is false. That is a spin, not a wait. Both checks belong in the spoken answer.
 
 ### 3.2 if is not enough
-
-:::steps
-title: if is not enough
-subtitle: Like IRCTC and if is not enough
-nodes: if | Wake | Wrong
-captions: once | early | continue
-pill: ok | focus
-step: 1. if | if checks once. If the condition is false the next time, you move forward by mistake. | focus: 0
-step: 2. Wake | Moving on before amount 100 for order 12 prints the wrong total. | focus: 1
-step: 3. Wrong | while true with no condition never has to stop. The condition must be the flag. | focus: 2
-:::
 
 Learn the rule by executing it once. if checks once. If the condition is false the next time, you move forward by mistake. The execution is small on purpose: order 12, amount 100. Moving on before amount 100 for order 12 prints the wrong total. After that execution, if is not enough is a thing you did, not a heading you memorised.
 
@@ -252,57 +132,17 @@ The failure mode is part of the feature. while true with no condition never has 
 
 ## 4. notify and notifyAll
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in/
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: notify and notifyAll
-subtitle: Like IRCTC showing several waiters for order 12
-nodes: One | Notify | Awake
-captions: single | enough | that one
-pill: ok | focus
-step: 1. One | When you know only one thread is waiting, notify can be enough. | focus: 0
-step: 2. Notify | If only main is waiting for amount 100 on order 12, one notify wakes it. | focus: 1
-step: 3. Awake | If you add a second waiter later and keep notify, the bug arrives quietly. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. When amount 100 for order 12 is ready, notifyAll gives every reader a chance to check the condition. On the right write the name notify and notifyAll. notify wakes one waiter, and which one is not guaranteed. notifyAll wakes every waiter. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. If notify wakes the wrong waiter and that waiter does not wait again, the right waiter stays asleep. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain notify and notifyAll.
 
 ### 4.1 One waiter
 
-:::steps
-title: One waiter
-subtitle: Like IRCTC and One waiter
-nodes: One | Notify | Awake
-captions: single | enough | that one
-pill: ok | focus
-step: 1. One | When you know only one thread is waiting, notify can be enough. | focus: 0
-step: 2. Notify | If only main is waiting for amount 100 on order 12, one notify wakes it. | focus: 1
-step: 3. Awake | If you add a second waiter later and keep notify, the bug arrives quietly. | focus: 2
-:::
-
 Separate the word from the effect. The word is One waiter. The effect on the sample is next. When you know only one thread is waiting, notify can be enough. If only main is waiting for amount 100 on order 12, one notify wakes it. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
 
 Put the boundary next to the result. If you add a second waiter later and keep notify, the bug arrives quietly. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that One waiter must handle.
 
 ### 4.2 Many waiters
-
-:::steps
-title: Many waiters
-subtitle: Like IRCTC and Many waiters
-nodes: All | Wake | Recheck
-captions: notifyAll | everyone | while loop
-pill: ok | focus
-step: 1. All | notifyAll wakes everyone. Each waiter looks at its own condition again inside the while loop. | focus: 0
-step: 2. Wake | On amount 100 for order 12 several readers wake, and only the one whose condition passes moves on. | focus: 1
-step: 3. Recheck | notifyAll looks expensive and is cheaper than the bug of waking the wrong waiter. | focus: 2
-:::
 
 Hold the helper story to one order. notifyAll wakes everyone. Each waiter looks at its own condition again inside the while loop. Do the arithmetic or the status check out loud. On amount 100 for order 12 several readers wake, and only the one whose condition passes moves on. That concrete line is the whole point of studying Many waiters with amount 100.
 

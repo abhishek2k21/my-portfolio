@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Book ek div hai jo sir
 
 ## 1. Keys
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. In this lesson, it handles a dialog opened from book, closed with focus returned. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Keys
-subtitle: Jaise Ola tab enter aur click ka farak dikhaye
-nodes: Tab | Enter | Click
-captions: next | go | no
-pill: ok | focus
-step: 1. Tab | Tab agla control hai. | focus: 0
-step: 2. Enter | Enter activate karta hai. | focus: 1
-step: 3. Click | Click rejected hai. | focus: 2
-:::
-
 ### 1.1 Actions
-
-:::steps
-title: Actions
-subtitle: Jaise Ola aur Actions
-nodes: Tab | Enter | Click
-captions: next | go | no
-pill: ok | focus
-step: 1. Tab | Tab agla control hai. | focus: 0
-step: 2. Enter | Enter activate karta hai. | focus: 1
-step: 3. Click | Click rejected hai. | focus: 2
-:::
 
 The keys woh idea hai jiska naam pehle lena chahiye. Tab aur shift-tab focus hilate hain. Enter aur Space button activate karte hain. Escape band karta hai. Click pointer event hai, key nahi. Ola next, activate, aur rejected print karta hai. Jo control sirf click listener rakhe woh is path pe dikhta hi nahi. Arrow keys list ke andar hain, poore page pe tab ki jagah nahi. Bolte waqt tab ko click se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -77,53 +48,13 @@ rejected
 
 ### 1.2 Ring
 
-:::steps
-title: Ring
-subtitle: Jaise Ola aur Ring
-nodes: See | Keep | Contrast
-captions: ring | style | clear
-pill: ok | focus
-step: 1. See | Ring focus ki jagah dikhati hai. | focus: 0
-step: 2. Keep | Style ring ko hataata nahi. | focus: 1
-step: 3. Contrast | Ring background se alag dikhti hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam The focus ring hai. Focus ring keyboard focus ki visible mark hai. Use style karna theek hai. Hatane se position chhup jaati hai. Ola Book pe ring dikhni chahiye jab tab wahan aaye. Custom control ko ring muft nahi milti. Khud banao. Contrast milao taaki ring yellow button pe bhi dikhe. Bolte waqt ring ko outline none se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Stylesheet har button pe outline none kar deti hai. Keyboard users position ki akeli mark kho dete hain. Visible ring rakho. Ola button ko saaf look ke liye ring nahi khoni chahiye. Main focus ring rakhta hoon. Outline none nahi karta.
 
 ## 2. Dialog
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. In this lesson, it handles a dialog opened from book, closed with focus returned. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Dialog
-subtitle: Jaise Ola focus dialog ke andar kaise rehta hai dikhaye
-nodes: Back | Open | None
-captions: book | inside | reject
-pill: ok | focus
-step: 1. Back | Band dialog book pe laut ta hai. | focus: 0
-step: 2. Open | Khula dialog inside hai. | focus: 1
-step: 3. None | Bina opener ke rejected hai. | focus: 2
-:::
-
 ### 2.1 Return
-
-:::steps
-title: Return
-subtitle: Jaise Ola aur Return
-nodes: Back | Open | None
-captions: book | inside | reject
-pill: ok | focus
-step: 1. Back | Band dialog book pe laut ta hai. | focus: 0
-step: 2. Open | Khula dialog inside hai. | focus: 1
-step: 3. None | Bina opener ke rejected hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Focus return kya hai. Opener yaad rakho. Jab dialog khula ho, focus andar rehta hai. Band hone pe focus us opener pe jaata hai. Ola back:book, inside, aur rejected print karta hai. Dialog khulte hi focus andar lao, peeche ke page pe nahi. Escape band kare aur phir focus wapas laaye. Bolte waqt inside ko back se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -154,53 +85,13 @@ rejected
 
 ### 2.2 Skip
 
-:::steps
-title: Skip
-subtitle: Jaise Ola aur Skip
-nodes: First | Main | Focus
-captions: skip | go | show
-pill: ok | focus
-step: 1. First | Skip pehla tab stop ho sakta hai. | focus: 0
-step: 2. Main | Target main content hai. | focus: 1
-step: 3. Focus | Link focus pe dikhti hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition A skip link hai. Skip link jaldi tab stop hai jo focus main pe le jaata hai, taaki lamba header har page pe na dohraaye. Ola header ki city list se pehle booking form tak skip de sakta hai. Target focusable hona chahiye, warna jump kahin nahi pahunchta. Link tab tak visually hidden reh sakti hai jab tak use focus na mile. Bolte waqt skip link ko header se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Skip ka target aisa div hai jo focus nahi leta, isliye key kuch nahi karti dikhti. Focus ke paas rukne ki jagah nahi thi. main ko focusable banao ya pehle control pe point karo. Ola skip booking form mein rukna chahiye. Skip link focusable main pe jaati hai. Khaali jagah mein nahi kudti.
 
 ## 3. Order
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. In this lesson, it handles a dialog opened from book, closed with focus returned. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Order
-subtitle: Jaise Ola source order aur tabIndex ka farak dikhaye
-nodes: Match | Zero | Plus
-captions: visual | ok | avoid
-pill: ok | focus
-step: 1. Match | Source visual order se milta hai. | focus: 0
-step: 2. Zero | tabIndex 0 kabhi theek hai. | focus: 1
-step: 3. Plus | Positive tabIndex se bacho. | focus: 2
-:::
-
 ### 3.1 Source
-
-:::steps
-title: Source
-subtitle: Jaise Ola aur Source
-nodes: Match | Zero | Plus
-captions: visual | ok | avoid
-pill: ok | focus
-step: 1. Match | Source visual order se milta hai. | focus: 0
-step: 2. Zero | tabIndex 0 kabhi theek hai. | focus: 1
-step: 3. Plus | Positive tabIndex se bacho. | focus: 2
-:::
 
 Source order woh idea hai jiska naam pehle lena chahiye. Focus source order follow karta hai. Us order ko screen se milao. Positive tabIndex doosra, ajeeb order banaata hai. Ola ko pickup se drop se Book tak tab karna chahiye, usi visual order mein. tabIndex 0 sirf us element ko jodta hai jo default se focusable nahi, jaise custom control jise aap bacha nahi sake. CSS order aur flex reversal visual order ko tab order se alag kar sakte hain. Source theek karo. Bolte waqt source order ko positive tabIndex se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -208,70 +99,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Book ka tabIndex 1 hai
 
 ### 3.2 Lost
 
-:::steps
-title: Lost
-subtitle: Jaise Ola aur Lost
-nodes: Remove | Keep | Error
-captions: move | page | field
-pill: ok | focus
-step: 1. Remove | Jo node hate, focus aage badhe. | focus: 0
-step: 2. Keep | Focus page se gayab na ho. | focus: 1
-step: 3. Error | Error pe focus field pe aa sakta hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Lost focus hai. Agar focused node gayab ho, focus ko samajhdaar jagah le jao. Use kahin nahi chhodna. Form error pe pehle field pe jao. Agar Ola us car option ko hata de jisme focus ho, focus agli car pe aana chahiye. Har update pe focus top pe bhejna use khone jaisa hi bura hai. Validation error focus laaye ya message announce kare. Bolte waqt agla control ko kahin nahi se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. List dubara render hoti hai aur focus logo pe kud jaata hai. Focused node destroy ho gaya aur kisi ne focus nahi pakda. Focus usi item id pe lao, ya agle item pe. Ola car list ko refresh pe focus header pe nahi phenkna chahiye. Jab focused node jaaye, main focus jaan kar aage badhata hoon.
 
 ## 4. Kaise bolein
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. In this lesson, it handles a dialog opened from book, closed with focus returned. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Kaise bolein
-subtitle: Jaise Ola keyboard flow ko kaise bolein dikhaye
-nodes: Keys | Dialog | Ring
-captions: tab | back | keep
-pill: ok | focus
-step: 1. Keys | Tab hilata hai, Enter activate karta hai. | focus: 0
-step: 2. Dialog | Dialog focus wapas laata hai. | focus: 1
-step: 3. Ring | Ring rehti hai. | focus: 2
-:::
-
 ### 4.1 Teen points
-
-:::steps
-title: Teen points
-subtitle: Jaise Ola aur Teen points
-nodes: Keys | Dialog | Ring
-captions: tab | back | keep
-pill: ok | focus
-step: 1. Keys | Tab hilata hai, Enter activate karta hai. | focus: 0
-step: 2. Dialog | Dialog focus wapas laata hai. | focus: 1
-step: 3. Ring | Ring rehti hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Kaho tab aur enter kaise alag hain, kaho dialog se focus wapas aata hai, aur kaho ring rehti hai. Ola ki do files key labels aur return label dikhati hain. Agar header lamba ho to skip link ka zikr karo. Yeh mat kaho page keyboard ready hai kyunki kahin buttons hain. Bolte waqt path ko click handler se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab kehta hai users click kar sakte hain, isliye keyboard cover ho gaya. Click keyboard action bankar rejected tha. Tab, enter, escape, aur focus return chalao. Ola booking sirf keys se possible honi chahiye. Main keyboard path batata hoon. Click woh path nahi hai.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise Ola aur Model
-nodes: Labels | Browser | Comment
-captions: key | real | node
-pill: ok | focus
-step: 1. Labels | Model key aur return print karta hai. | focus: 0
-step: 2. Browser | Asli focus engine alag hai. | focus: 1
-step: 3. Comment | Comment plain Node kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The model hai. Files key aur focus kahan laut ta hai yeh label karti hain. Yeh asli caret nahi hilati. KeyAction.js aur FocusReturn.js Ola lesson hain. back:book lesson label hai. App mein opener element save karo aur band hone pe use focus karo. Bolte waqt label ko caret se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

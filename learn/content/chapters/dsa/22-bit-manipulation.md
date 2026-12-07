@@ -18,36 +18,7 @@ Pehle bits ko paper pe upar neeche likho, phir operator chalao. Decimal yaad kar
 
 ## 1. Bitwise ops
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: payment flags rakhta hai, jaise paid aur refunded.
-en: Swiggy keeps flags on a payment, such as paid and refunded. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Payment flags
-subtitle: Jaise Swiggy paid aur refunded flags rakhe
-nodes: Paid | Refunded | Result
-captions: bit | bit | combine
-pill: ok | ready
-step: 1. Dono on | AND tab 1 hai jab us column mein dono flags on hon | focus: 0
-step: 2. Farak | XOR tab 1 hai jab ek flag on ho aur doosra off ho | focus: 1
-step: 3. Result | "Payment flags" mein Result aakhri stop hai, Refunded ke baad. Neeche likha "combine" batata hai ki is stop pe kya dekhna hai: Result ka matlab yahan combine hai. | focus: 2
-:::
-
 ### 1.1 AND OR XOR on 5 and 3
-
-:::steps
-title: AND OR XOR on 5 and 3
-subtitle: Jaise AND OR XOR on 5 and 3 ko chhote example se trace karo
-nodes: 5 | 4 + 1 = 5 | 4 | 100
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 5 | bit value hai, bit value hai. | focus: 0
-step: 2. 4 + 1 = 5 | Beech ka bit, jiski value hai, mein band hai. | focus: 1
-step: 3. 4 | Left wala bit, value 4, 3 mein band hai. | focus: 2
-step: 4. 100 | Teen columns socho, left se right, values 4, 2, aur 1. | focus: 3
-:::
 
 `5` ko tod lo. `4 + 1 = 5`. `4` bit value `100` hai, `1` bit value `001` hai. Saath likho to `101`. Beech ka bit, jiski value `2` hai, `5` mein band hai. `3` hai `2 + 1`, yaani `011`. Left wala bit, value `4`, `3` mein band hai.
 
@@ -100,36 +71,7 @@ Agar aap `5 & 3` ko calculator pe decimal `AND` dhundhoge to atak jaoge. Paper p
 
 ## 2. Count set bits
 
-:::company
-name: Netflix
-hi: Netflix ka payment kitne flags on hain, yeh ginti nikal hai. Paid aur refunded dono on hon to ginti badhti hai. Yeh khule mein dikhta hai: viewer play dabata hai aur woh title stream hona shuru hota hai.
-en: Netflix counts how many flags are on for a payment, such as paid and refunded. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Count flags that are on
-subtitle: Jaise Netflix on flags ki ginti kare
-nodes: Last | Shift | Count
-captions: bit | right | total
-pill: ok | ready
-step: 1. Aakhri flag | n and 1 batata hai ki yeh bit on hai ya nahi | focus: 0
-step: 2. Aage badho | Right shift agla flag aakhri jagah pe lata hai | focus: 1
-step: 3. Count | "Count flags that are on" mein Count aakhri stop hai, Shift ke baad. Neeche likha "total" batata hai ki is stop pe kya dekhna hai: Count ka matlab yahan total hai. | focus: 2
-:::
-
 ### 2.1 The last bit
-
-:::steps
-title: The last bit
-subtitle: Jaise The last bit ko chhote example se trace karo
-nodes: 1 | 13 | 8 + 4 + 1 = 13 | 2
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 1 | Set bit woh jagah hai jahan pada hai. | focus: 0
-step: 2. 13 | Left se: on, on, off, on. | focus: 1
-step: 3. 8 + 4 + 1 = 13 | Aakhri bit padhne ka tarika hai. | focus: 2
-step: 4. 2 | sirf us column ko zinda rakhta hai jahan dono hon. | focus: 3
-:::
 
 Set bit woh jagah hai jahan `1` pada hai. `13` ko todo. `8 + 4 + 1 = 13`. `2` wala hissa nahi hai. Bits `1101` hain. Left se: `8` on, `4` on, `2` off, `1` on. Teen `1` hain. Ginti `3` honi chahiye.
 
@@ -163,36 +105,7 @@ Zero pe loop chalti hi nahi, count `0` rehta hai. Zero mein koi set bit nahi. Ne
 
 ## 3. Power of two
 
-:::company
-name: IRCTC
-hi: IRCTC ka payment ek hi flag on rakhta hai, jaise sirf paid. Do flags on hon to yeh single-flag test fail hota hai. Yeh khule mein dikhta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai.
-en: IRCTC tests that only one flag is on, such as paid and not also refunded. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: One flag on
-subtitle: Jaise IRCTC ek hi payment flag check kare
-nodes: Flag | Minus | Zero
-captions: one bit | n minus 1 | AND
-pill: ok | ready
-step: 1. Sirf paid | Ek hi bit 1 hai, jaise number 8 ki bits 1000 | focus: 0
-step: 2. Test | n and (n minus 1) zero hai to woh single-flag shape hai | focus: 1
-step: 3. Zero | "One flag on" mein Zero aakhri stop hai, Minus ke baad. Neeche likha "AND" batata hai ki is stop pe kya dekhna hai: Zero ka matlab yahan AND hai. | focus: 2
-:::
-
 ### 3.1 One bit is on
-
-:::steps
-title: One bit is on
-subtitle: Jaise One bit is on ko chhote example se trace karo
-nodes: 1 | 2 | 4 | 8
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 1 | Power of two woh positive number hai jise aap se double karte hue bana sako. | focus: 0
-step: 2. 2 | Bits mein yeh saaf dikhta hai. | focus: 1
-step: 3. 4 | Har baar ek hi hai, aur woh ek jagah left ho jaata hai. | focus: 2
-step: 4. 8 | Sirf value wala bit on hai. | focus: 3
-:::
 
 Power of two woh positive number hai jise aap `1` se double karte hue bana sako. `1`, `2`, `4`, `8`, `16`. Bits mein yeh saaf dikhta hai. `1` hai `1`. `2` hai `10`. `4` hai `100`. `8` hai `1000`. `16` hai `10000`. Har baar ek hi `1` hai, aur woh ek jagah left ho jaata hai. Baaki bits `0` hain.
 
@@ -203,18 +116,6 @@ Power of two woh positive number hai jise aap `1` se double karte hue bana sako.
 Demo do calls print karta hai. `powerOfTwo(8)` true hai. `powerOfTwo(6)` false hai. Pehli line alag se `bits(13)` ki `3` hai. Teen lines isi order mein aati hain.
 
 ### 3.2 n and n-1
-
-:::steps
-title: n and n-1
-subtitle: Jaise n and n-1 ko chhote example se trace karo
-nodes: 1 | n & (n - 1) | 0 | n
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 1 | Ek hi ko test karne ka chhota hisaab hai. | focus: 0
-step: 2. n & (n - 1) | Result ho, aur positive ho, to number power of two hai. | focus: 1
-step: 3. 0 | pe yeh kaise chalta hai, columns se dekho. | focus: 2
-step: 4. n | AND column by column: 1 aur 0 se 0, phir teen baar 0 aur 1 se 0. | focus: 3
-:::
 
 Ek hi `1` ko test karne ka chhota hisaab `n & (n - 1)` hai. Result `0` ho, aur `n` positive ho, to number power of two hai. `8` pe yeh kaise chalta hai, columns se dekho.
 

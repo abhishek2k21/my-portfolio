@@ -15,36 +15,7 @@ Illustration: maan lo control 10 percent convert kare aur variant 11 percent. Ye
 
 ## 1. Control and variant
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Control and variant
-subtitle: Jaise Flipkart do options dikhaye
-nodes: Split | Fair | Sticky
-captions: split | fair | sticky
-pill: ok | focus
-step: 1. Split | Split random hai. | focus: 0
-step: 2. Fair | Fair matlab bias nahi. | focus: 1
-step: 3. Sticky | Sticky same user same arm. | focus: 2
-:::
-
 ### 1.1 Random
-
-:::steps
-title: Random
-subtitle: Jaise Flipkart aur Random
-nodes: Split | Fair | Sticky
-captions: split | fair | sticky
-pill: ok | focus
-step: 1. Split | Split random hai. | focus: 0
-step: 2. Fair | Fair matlab bias nahi. | focus: 1
-step: 3. Sticky | Sticky same user same arm. | focus: 2
-:::
 
 Random split isliye hai taaki dono groups similar hon. Agar sirf naye users ko variant do to comparison bias ho jaati hai. Sticky assignment ka matlab same user har visit pe same arm dekhe. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -52,53 +23,13 @@ Random split isliye hai taaki dono groups similar hon. Agar sirf naye users ko v
 
 ### 1.2 One metric
 
-:::steps
-title: One metric
-subtitle: Jaise Flipkart aur One metric
-nodes: Before | Pay | Guard
-captions: before | pay | guard
-pill: ok | focus
-step: 1. Before | Before test shuru ho. | focus: 0
-step: 2. Pay | Pay ek metric. | focus: 1
-step: 3. Guard | Guard doosra nahi. | focus: 2
-:::
-
 Metric pehle likho, jaise pay conversion. Test ke baad metric badalna cheating jaisa hai. Guardrail, jaise error rate, alag se dekh sakte ho, lekin winner usse nahi chunte. Yeh number lesson assumption hai, kisi dashboard ki live reading nahi, isliye use fact mat banana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Funnel ka pay step is metric ka example ho sakta hai. Funnel ke 80 ko yahan mat laana. Woh doosri assumption thi. Experiment ka apna assumption 10 aur 11 hai. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 2. 10 and 11 are not a win
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: 10 and 11 are not a win
-subtitle: Jaise Flipkart chhota farak dikhaye
-nodes: Ten | Eleven | Gap
-captions: ten | eleven | gap
-pill: ok | focus
-step: 1. Ten | Ten control assumption. | focus: 0
-step: 2. Eleven | Eleven variant assumption. | focus: 1
-step: 3. Gap | Gap chhota hai. | focus: 2
-:::
-
 ### 2.1 Illustration
-
-:::steps
-title: Illustration
-subtitle: Jaise Flipkart aur Illustration
-nodes: Ten | Eleven | Gap
-captions: ten | eleven | gap
-pill: ok | focus
-step: 1. Ten | Ten control assumption. | focus: 0
-step: 2. Eleven | Eleven variant assumption. | focus: 1
-step: 3. Gap | Gap chhota hai. | focus: 2
-:::
 
 10 percent aur 11 percent sirf yeh dikhane ke liye hain ki chhota farak bhi badi sample maangta hai. Inhe measured rates mat kaho. Koi test chala hi nahi. Koi confidence interval nahi diya gaya. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe.
 
@@ -106,53 +37,13 @@ Agar aap 100 logon pe 10 aur 11 dekho to woh noise ho sakta hai. Kitni sample ch
 
 ### 2.2 Do not peek
 
-:::steps
-title: Do not peek
-subtitle: Jaise Flipkart aur Do not peek
-nodes: Stop | Early | Plan
-captions: stop | early | plan
-pill: ok | focus
-step: 1. Stop | Stop rule pehle likho. | focus: 0
-step: 2. Early | Early winner mat banao. | focus: 1
-step: 3. Plan | Plan sample size. | focus: 2
-:::
-
 Beech mein jhaank kar winner declare karna galat hai. Kabhi kabhi variant aage dikhega sirf luck se. Stop rule pehle likho: itni sample ya itna time. Sample yahan woh number nahi deta. Neeche ka output example shape hai. Mixpanel ya GA yahan start nahi hote. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Multiple metrics pe sabse accha chun lena bhi peeking jaisa hai. Ek primary metric. Baaki notes hain. Docs link isliye hai taaki tool ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 3. Ship or not
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Ship or not
-subtitle: Jaise Flipkart decision dikhaye
-nodes: Enough | Guard | Ship
-captions: enough | guard | ship
-pill: ok | focus
-step: 1. Enough | Enough sample ke baad. | focus: 0
-step: 2. Guard | Guard theek ho. | focus: 1
-step: 3. Ship | Ship ya nahi. | focus: 2
-:::
-
 ### 3.1 After
-
-:::steps
-title: After
-subtitle: Jaise Flipkart aur After
-nodes: Enough | Guard | Ship
-captions: enough | guard | ship
-pill: ok | focus
-step: 1. Enough | Enough sample ke baad. | focus: 0
-step: 2. Guard | Guard theek ho. | focus: 1
-step: 3. Ship | Ship ya nahi. | focus: 2
-:::
 
 Jab sample poori ho aur primary metric better ho aur guardrail na toote, tab ship socho. Is page pe woh condition true nahi hui, kyunki test hua hi nahi. Winner line nahi hai. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ Ship ke baad bhi watch karo. Experiment ka lift hamesha production mein same nah
 
 ### 3.2 Ethics
 
-:::steps
-title: Ethics
-subtitle: Jaise Flipkart aur Ethics
-nodes: Harm | Stop | Tell
-captions: harm | stop | tell
-pill: ok | focus
-step: 1. Harm | Harm ho to stop. | focus: 0
-step: 2. Stop | Stop variant band. | focus: 1
-step: 3. Tell | Tell team ko. | focus: 2
-:::
-
 Agar variant errors badha de to test rok do. User ko experiment ka nuksan mat do. Yeh ethics hai, legal advice nahi. Sample mein error count nahi hai. Yeh number lesson assumption hai, kisi dashboard ki live reading nahi, isliye use fact mat banana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Flipkart ke checkout test ka result yahan nahi hai. 10 aur 11 generic illustration hain. Apna test apne metric se chalao. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 4. Read the note
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Read the note
-subtitle: Jaise Flipkart illustration dikhaye
-nodes: Control | Variant | Label
-captions: control | variant | label
-pill: ok | focus
-step: 1. Control | Control 10 assumption. | focus: 0
-step: 2. Variant | Variant 11 assumption. | focus: 1
-step: 3. Label | Label result nahi. | focus: 2
-:::
-
 ### 4.1 File
-
-:::steps
-title: File
-subtitle: Jaise Flipkart aur File
-nodes: Control | Variant | Label
-captions: control | variant | label
-pill: ok | focus
-step: 1. Control | Control 10 assumption. | focus: 0
-step: 2. Variant | Variant 11 assumption. | focus: 1
-step: 3. Label | Label result nahi. | focus: 2
-:::
 
 Text file control, variant, aur label rakhegi: illustration, not a measured result, no winner. Example output wahi kehta hai. Koi p-value nahi. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ Agar aap apna calculator chalao to output aapka hai. Use is lesson mein winner k
 
 ### 4.2 Tools next
 
-:::steps
-title: Tools next
-subtitle: Jaise Flipkart aur Tools next
-nodes: Plan | Tool | Same
-captions: plan | tool | same
-pill: ok | focus
-step: 1. Plan | Plan pehle hai. | focus: 0
-step: 2. Tool | Tool event store karta hai. | focus: 1
-step: 3. Same | Same assumptions wahan bhi. | focus: 2
-:::
-
 Agle chapter mein Mixpanel aur Google Analytics concept hain. Woh A/B khud prove nahi karte is page pe. Experiment phir bhi aapka design hai. Neeche ka output example shape hai. Mixpanel ya GA yahan start nahi hote. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Tracking plan ke bina A/B ka metric event missing ho sakta hai. Pehle naam, phir test. Yahi order poore course ka hai. Docs link isliye hai taaki tool ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 5. Commands aur config
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Flipkart config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Flipkart config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh A/B illustration lesson ka shape hai. Jo count dikhe use assumption samajhna, live Mixpanel ya Google Analytics dashboard nahi. Yeh site un tools ko start nahi karti.
 
@@ -282,16 +94,6 @@ not a Flipkart experiment
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Flipkart ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

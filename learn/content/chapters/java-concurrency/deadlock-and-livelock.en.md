@@ -14,40 +14,11 @@ The chapter walks four stops: The deadlock circle, Lock order, Livelock, and How
 
 ## 1. The deadlock circle
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: The deadlock circle
-subtitle: Like Swiggy showing a circle of two locks around order 12
-nodes: Hold | Want | Wait
-captions: A | B | forever
-pill: ok | focus
-step: 1. Hold | Each thread holds one lock and wants the other. Both are in wait. | focus: 0
-step: 2. Want | This circle can form before amount 100 for order 12 is written. | focus: 1
-step: 3. Wait | A circle can also form with three locks. Two is only the smallest example. | focus: 2
-:::
-
 Learn the rule by executing it once. A circle forms when one thread holds a lock and asks for the second, while the other thread does the opposite. The execution is small on purpose: order 12, amount 100. Work for order 12 and amount 100 stalls when one side takes A then B and the other side takes B then A. After that execution, The deadlock circle is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. In a circle the CPU is not busy. The threads are asleep. Load can look small while the request still hangs. If you describe only the green case, a reviewer will ask what The deadlock circle does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 Two locks in opposite order
-
-:::steps
-title: Two locks in opposite order
-subtitle: Like Swiggy and Two locks in opposite order
-nodes: Hold | Want | Wait
-captions: A | B | forever
-pill: ok | focus
-step: 1. Hold | Each thread holds one lock and wants the other. Both are in wait. | focus: 0
-step: 2. Want | This circle can form before amount 100 for order 12 is written. | focus: 1
-step: 3. Wait | A circle can also form with three locks. Two is only the smallest example. | focus: 2
-:::
 
 Two locks in opposite order means this in plain words. Each thread holds one lock and wants the other. Both are in wait. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. This circle can form before amount 100 for order 12 is written. If you cannot recompute that by hand, the definition is still foggy.
 
@@ -55,40 +26,11 @@ The boundary for Two locks in opposite order is the case people skip. A circle c
 
 ### 1.2 Nobody moves forward
 
-:::steps
-title: Nobody moves forward
-subtitle: Like Swiggy and Nobody moves forward
-nodes: A waits | B waits | Stuck
-captions: for B | for A | no print
-pill: ok | focus
-step: 1. A waits | Until someone releases a lock, the print is never reached. | focus: 0
-step: 2. B waits | The println of amount 100 for order 12 never runs inside the circle. | focus: 1
-step: 3. Stuck | That is why this page does not run the circle. That program would not return. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. The println of amount 100 for order 12 never runs inside the circle. Call this part Nobody moves forward. Until someone releases a lock, the print is never reached. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. That is why this page does not run the circle. That program would not return. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Nobody moves forward unfinished if you skip that line.
 
 ## 2. Lock order
-
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Lock order
-subtitle: Like Swiggy showing both sides taking A then B for order 12
-nodes: A | B | Same
-captions: first | second | both sides
-pill: ok | focus
-step: 1. A | The same order makes a line, not a circle. The second thread waits on A and does not grab B early. | focus: 0
-step: 2. B | Amount 100 for order 12 is written only after both locks are taken in that order. | focus: 1
-step: 3. Same | If one place still takes B first, the circle comes back. | focus: 2
-:::
 
 Hold the helper story to one order. One shared order means every thread takes the smaller lock first, then the larger one. Nobody takes the opposite. Do the arithmetic or the status check out loud. When both sides take A then B, order 12 with amount 100 is called safe. That concrete line is the whole point of studying Lock order with amount 100.
 
@@ -96,33 +38,11 @@ Before you close the page, say the break without looking. Writing the order in a
 
 ### 2.1 A then B
 
-:::steps
-title: A then B
-subtitle: Like Swiggy and A then B
-nodes: A | B | Same
-captions: first | second | both sides
-pill: ok | focus
-step: 1. A | The same order makes a line, not a circle. The second thread waits on A and does not grab B early. | focus: 0
-step: 2. B | Amount 100 for order 12 is written only after both locks are taken in that order. | focus: 1
-step: 3. Same | If one place still takes B first, the circle comes back. | focus: 2
-:::
-
 Read this as a bug you want to prevent. The same order makes a line, not a circle. The second thread waits on A and does not grab B early. The safe walk uses order 12 and amount 100. Amount 100 for order 12 is written only after both locks are taken in that order. That is A then B with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. If one place still takes B first, the circle comes back. Keep amount 100 as the good input for A then B, then show the input that must not follow the same branch. That pair is the answer. Keep the name A then B tied to order 12 and amount 100 so the revision stays concrete.
 
 ### 2.2 A check that says safe
-
-:::steps
-title: A check that says safe
-subtitle: Like Swiggy and A check that says safe
-nodes: Left | Right | Safe
-captions: A then B | A then B | yes
-pill: ok | focus
-step: 1. Left | The check compares both sequences. If they are equal, it says safe. | focus: 0
-step: 2. Right | The output says safe with order 12 and amount 100 when both sides are A then B. | focus: 1
-step: 3. Safe | This check does not break a circle that is already running. It stops new code from using the wrong order. | focus: 2
-:::
 
 Picture a whiteboard. On the left write order 12 and amount 100. The output says safe with order 12 and amount 100 when both sides are A then B. On the right write the name A check that says safe. The check compares both sequences. If they are equal, it says safe. The two sides belong together, or the answer is only a slogan.
 
@@ -152,40 +72,11 @@ safe order 12 amount 100
 
 ## 3. Livelock
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Livelock
-subtitle: Like Swiggy showing order 12 stuck in a polite loop
-nodes: Want | Yield | Again
-captions: both | step back | still want
-pill: ok | focus
-step: 1. Want | Yield means I dropped the lock so you can take it, and you did the same thing. | focus: 0
-step: 2. Yield | The work for order 12 and amount 100 does not start because both sides keep stepping aside. | focus: 1
-step: 3. Again | The CPU looks busy in livelock. In deadlock the CPU looks asleep. That difference helps in logs. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. After two polite passes the simulation for order 12 and amount 100 stops. Call this part Livelock. In livelock the threads do not stop. They keep giving way to each other and make no progress. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. A real livelock does not stop. The limit here exists so the program returns. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Livelock unfinished if you skip that line.
 
 ### 3.1 Both sides step aside
-
-:::steps
-title: Both sides step aside
-subtitle: Like Swiggy and Both sides step aside
-nodes: Want | Yield | Again
-captions: both | step back | still want
-pill: ok | focus
-step: 1. Want | Yield means I dropped the lock so you can take it, and you did the same thing. | focus: 0
-step: 2. Yield | The work for order 12 and amount 100 does not start because both sides keep stepping aside. | focus: 1
-step: 3. Again | The CPU looks busy in livelock. In deadlock the CPU looks asleep. That difference helps in logs. | focus: 2
-:::
 
 A reviewer asks what Both sides step aside changes for a single request. Yield means I dropped the lock so you can take it, and you did the same thing. You answer with the sample, not with a diagram full of arrows. The work for order 12 and amount 100 does not start because both sides keep stepping aside. Order 12 and amount 100 stay on the page until the result is obvious.
 
@@ -193,57 +84,17 @@ Check the rule twice. First with amount 100 on order 12, which should pass the h
 
 ### 3.2 No progress
 
-:::steps
-title: No progress
-subtitle: Like Swiggy and No progress
-nodes: Try | Back | Zero
-captions: enter | leave | no write
-pill: ok | focus
-step: 1. Try | Progress means the amount was written. Trying is not progress. | focus: 0
-step: 2. Back | Amount 100 for order 12 is not written until one side stays and keeps the lock. | focus: 1
-step: 3. Zero | Retry without a limit turns livelock into a long race. | focus: 2
-:::
-
 Learn the rule by executing it once. Progress means the amount was written. Trying is not progress. The execution is small on purpose: order 12, amount 100. Amount 100 for order 12 is not written until one side stays and keeps the lock. After that execution, No progress is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. Retry without a limit turns livelock into a long race. If you describe only the green case, a reviewer will ask what No progress does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ## 4. How to stop the bow
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: How to stop the bow
-subtitle: Like Swiggy showing order 12 stopping after two bows
-nodes: Bow | Bow | Stop
-captions: 1 | 2 | done
-pill: ok | focus
-step: 1. Bow | The limit exists so the example finishes. In production a real rule should sit beside any limit. | focus: 0
-step: 2. Bow | The print for order 12 and amount 100 says bows 2 stopped. | focus: 1
-step: 3. Stop | If the limit is 0 the loop never runs and you will not see the livelock shape. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. After two bows the loop ends and it prints stopped with order 12 and amount 100. On the right write the name How to stop the bow. The way to stop is a limit, or giving one side the right to go first, so the polite loop breaks. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. Random backoff sometimes helps and is not a guarantee. Lock order is closer to a guarantee. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain How to stop the bow.
 
 ### 4.1 Two passes then stop
-
-:::steps
-title: Two passes then stop
-subtitle: Like Swiggy and Two passes then stop
-nodes: Bow | Bow | Stop
-captions: 1 | 2 | done
-pill: ok | focus
-step: 1. Bow | The limit exists so the example finishes. In production a real rule should sit beside any limit. | focus: 0
-step: 2. Bow | The print for order 12 and amount 100 says bows 2 stopped. | focus: 1
-step: 3. Stop | If the limit is 0 the loop never runs and you will not see the livelock shape. | focus: 2
-:::
 
 Separate the word from the effect. The word is Two passes then stop. The effect on the sample is next. The limit exists so the example finishes. In production a real rule should sit beside any limit. The print for order 12 and amount 100 says bows 2 stopped. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
 
@@ -273,17 +124,6 @@ bows 2 stopped order 12 amount 100
 ```
 
 ### 4.2 Give one side the first right
-
-:::steps
-title: Give one side the first right
-subtitle: Like Swiggy and Give one side the first right
-nodes: Rule | One | Other
-captions: order | keeps lock | waits
-pill: ok | focus
-step: 1. Rule | Giving one side the first right is like a lock order. The other waits. They do not both step aside. | focus: 0
-step: 2. One | Amount 100 for order 12 is written when one thread keeps the lock and the other stays in line. | focus: 1
-step: 3. Other | Making both equally polite feels kind and eats the progress. | focus: 2
-:::
 
 Hold the helper story to one order. Giving one side the first right is like a lock order. The other waits. They do not both step aside. Do the arithmetic or the status check out loud. Amount 100 for order 12 is written when one thread keeps the lock and the other stays in line. That concrete line is the whole point of studying Give one side the first right with amount 100.
 

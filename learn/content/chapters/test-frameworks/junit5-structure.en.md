@@ -14,38 +14,7 @@ A fresher treats the whole class as one test. The class is a folder. The method 
 
 ## 1. The method
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: The method
-subtitle: Like Google showing one behaviour one method
-nodes: Add | Zero | Name | Call
-captions: 4 | 0 | words | main
-pill: ok | focus
-step: 1. Add | 2 plus 2 is pass adds to 4. | focus: 0
-step: 2. Zero | 2 plus 0 is pass adds zero. | focus: 1
-step: 3. Name | The name states the result. | focus: 2
-step: 4. Call | main calls both. | focus: 3
-:::
-
 ### 1.1 Two checks
-
-:::steps
-title: Two checks
-subtitle: Like Google and Two checks
-nodes: Add | Zero | Name | Call
-captions: 4 | 0 | words | main
-pill: ok | focus
-step: 1. Add | 2 plus 2 is pass adds to 4. | focus: 0
-step: 2. Zero | 2 plus 0 is pass adds zero. | focus: 1
-step: 3. Name | The name states the result. | focus: 2
-step: 4. Call | main calls both. | focus: 3
-:::
 
 testAdd expects actual 4. testZero expects actual 2. They are separate methods because the questions differ. Put both ifs in one method and a fail will not say which one broke. A library like Google keeps tests small. You keep them small in the classroom too. main only calls. The logic lives in the methods. That is the runner's job: find and run. Here you are the finder, with a direct call. An annotation will find them later. For now you write the call.
 
@@ -88,18 +57,6 @@ pass adds zero
 
 ### 1.2 The order
 
-:::steps
-title: The order
-subtitle: Like Google and The order
-nodes: First | Second | Fixed | Real
-captions: add | zero | array | runner
-pill: ok | focus
-step: 1. First | method 1 is adds to 4. | focus: 0
-step: 2. Second | method 2 is adds zero. | focus: 1
-step: 3. Fixed | The array order is locked. | focus: 2
-step: 4. Real | A real runner does not promise order. | focus: 3
-:::
-
 JunitOrder numbers the array from 1. First adds to 4, then adds zero. That is the model's order, not a JUnit promise. Real JUnit 5 can run methods in any order unless you ask for order. Ask for order only when the second test uses the first test's data, and that is a smell. A suite like Google keeps tests independent. You should too. The model order is fixed because the output must match. Independence means the result does not depend on order. Both ideas sit together.
 
 If you reverse the array, the output breaks. The sample stays locked. You can change order in a new class and write a new expected result. There is no Google test-order document here. You have a classroom array. The comment says concept-model because @Test is missing. Without the comment someone will think this is a real runner. The comment tells the truth. The output is still useful: two names, fixed lines.
@@ -127,38 +84,7 @@ method 2 adds zero
 
 ## 2. What the class does
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: What the class does
-subtitle: Like Google showing one group
-nodes: Class | Methods | Helper | Main
-captions: name | two | none | calls
-pill: ok | focus
-step: 1. Class | The class is the group of calculator tests. | focus: 0
-step: 2. Methods | Two methods are two questions. | focus: 1
-step: 3. Helper | A helper waits until both use it. | focus: 2
-step: 4. Main | main is the model of the runner. | focus: 3
-:::
-
 ### 2.1 One subject
-
-:::steps
-title: One subject
-subtitle: Like Google and One subject
-nodes: Class | Methods | Helper | Main
-captions: name | two | none | calls
-pill: ok | focus
-step: 1. Class | The class is the group of calculator tests. | focus: 0
-step: 2. Methods | Two methods are two questions. | focus: 1
-step: 3. Helper | A helper waits until both use it. | focus: 2
-step: 4. Main | main is the model of the runner. | focus: 3
-:::
 
 The class name should state the subject. JunitShape is fine for this page. PriceMathTest would be better if this were production. A repo like Google finds tests by package and class together. In the classroom you keep one class. Do not put two subjects in one class, login and math. Split. It is like a page object: one thing, one home. Make a helper only when both tests use it. There is no helper yet. Both methods are direct. Direct is fine.
 
@@ -166,56 +92,13 @@ The methods are static in this model so main can call them without an object. Re
 
 ### 2.2 What you do not import
 
-:::steps
-title: What you do not import
-subtitle: Like Google and What you do not import
-nodes: Jar | Anno | If | Comment
-captions: missing | none | works | model
-pill: ok | focus
-step: 1. Jar | The junit-jupiter jar is absent. | focus: 0
-step: 2. Anno | @Test will break the compile. | focus: 1
-step: 3. If | The if does pass and fail. | focus: 2
-step: 4. Comment | concept-model is written. | focus: 3
-:::
-
 Do not import org.junit.jupiter.api.Test. The class will not be found. A Google monorepo would have the jar. This machine does not. You write an if. The comment says an annotation would be here. The reader knows this is not a tutorial copy that cannot run. It can run, with javac. The output matches. That is the course rule. When you build a Maven project, take the dependency from the docs. Do not invent a version.
 
 Display name and tags come later. For now the method name is the display. A report like Google would be long. You work from two lines. Tags such as smoke and nightly arrive as a model in the TestNG chapter. JUnit 5 has tags too. Grab the structure once. Then tags. Then a separate chapter for assertions, because assertEquals is a different question. Structure first: method, class, call.
 
 ## 3. Independent
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Independent
-subtitle: Like Google showing do not live on order
-nodes: Alone | Suite | Share | Fix
-captions: pass | same | no | own
-pill: ok | focus
-step: 1. Alone | Each test should run alone. | focus: 0
-step: 2. Suite | The suite should show the same result. | focus: 1
-step: 3. Share | A shared field is a smell. | focus: 2
-step: 4. Fix | Own data inside the method. | focus: 3
-:::
-
 ### 3.1 Why
-
-:::steps
-title: Why
-subtitle: Like Google and Why
-nodes: Alone | Suite | Share | Fix
-captions: pass | same | no | own
-pill: ok | focus
-step: 1. Alone | Each test should run alone. | focus: 0
-step: 2. Suite | The suite should show the same result. | focus: 1
-step: 3. Share | A shared field is a smell. | focus: 2
-step: 4. Fix | Own data inside the method. | focus: 3
-:::
 
 testAdd does not need testZero. Each builds its own actual value. A parallel suite like Google is safe only when that is true. You are not running parallel yet. You are building the habit. If testZero depended on a static total from testAdd, a new order would fail it. The model has nothing like that. You can see the numbers live inside each method, not outside. That is independence. Show that in an interview.
 
@@ -223,74 +106,19 @@ A setup method comes later, before each test. Shared setup is fine when it build
 
 ### 3.2 One method fails
 
-:::steps
-title: One method fails
-subtitle: Like Google and One method fails
-nodes: Red | Green | Name | Next
-captions: one | other | read | fix
-pill: ok | focus
-step: 1. Red | If one method fails, the other can still run. | focus: 0
-step: 2. Green | The other can stay pass. | focus: 1
-step: 3. Name | The name says which one. | focus: 2
-step: 4. Next | The fix is in that method. | focus: 3
-:::
-
 If testAdd fails and testZero passes, you look only at the add rule. The whole class is not red. A report like Google shows the method name. Your println does too. That is why there are two calls, not one combined call. In the assignment you can give testAdd a wrong expected result and show a fail, in a new class. Leave the old file passing. Two pass lines are this page's lock. A fail sample lives in the assertions chapter, 90 versus 100.
 
 Two asserts inside one method are fine when they are two parts of one behaviour. 2 plus 2 and a name check are different questions. Do not merge them. A Google style often says one assert per test. Take that as a smell, not a law. If there are two asserts, ask whether they are one question. If not, split. Here each method is one assert. It is clear.
 
 ## 4. Assert next
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Assert next
-subtitle: Like Google showing expected and actual
-nodes: Eq | Throw | Name | Model
-captions: 100 | qty | total | if
-pill: ok | focus
-step: 1. Eq | 100 passes, 90 fails. | focus: 0
-step: 2. Throw | bad will throw. | focus: 1
-step: 3. Name | total is the name. | focus: 2
-step: 4. Model | Still no jar. | focus: 3
-:::
-
 ### 4.1 What comes next
-
-:::steps
-title: What comes next
-subtitle: Like Google and What comes next
-nodes: Eq | Throw | Name | Model
-captions: 100 | qty | total | if
-pill: ok | focus
-step: 1. Eq | 100 passes, 90 fails. | focus: 0
-step: 2. Throw | bad will throw. | focus: 1
-step: 3. Name | total is the name. | focus: 2
-step: 4. Model | Still no jar. | focus: 3
-:::
 
 The next chapter models assertEquals and assertThrows. Expected total 100 passes. 90 fails with the numbers. A bad qty throws and the catch says pass. Tests at Google would use these two assertions a lot. You do not see their code. You see an if and a catch. Structure is this chapter. The message is the next one. Together they make a test. Without structure the message is a script. Without a message the structure is an empty method.
 
 Assignment: in a new class, run 3 plus 1 like pass adds to 4, and produce a fail line from a wrong expected result. concept-model. Do not edit JunitShape.java. Do not copy a Google test class. Two lines. The name is the behaviour. No import. When that runs, you can say the difference between a method and a class. That is this chapter's exam.
 
 ### 4.2 What you say
-
-:::steps
-title: What you say
-subtitle: Like Google and What you say
-nodes: Method | Class | Order | Jar
-captions: one | group | fixed | none
-pill: ok | focus
-step: 1. Method | One test is one method. | focus: 0
-step: 2. Class | The class is the group. | focus: 1
-step: 3. Order | The model is fixed. The runner is not. | focus: 2
-step: 4. Jar | No jar. An if. | focus: 3
-:::
 
 One minute: a JUnit test is a method. The class groups them. You ran two methods from main because the jar is not here. The names are adds to 4 and adds zero. A real runner may reorder them, so you keep tests independent. Google is the story. Then show the two pass lines. That is enough. Do not write the @Test import on the whiteboard. It will not run.
 

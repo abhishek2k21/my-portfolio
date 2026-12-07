@@ -12,40 +12,17 @@ Design the API as resources, nouns such as /orders/12, and use the HTTP method a
 
 Codes 200, 201, 400, 404, 500, and 200. Three are 2xx, two are 4xx, and one is 5xx. The print is 3 2 1. Paths /orders/12 and /orders/12/items both carry the numeric id 12. /health does not. The count is 2. Do not add them together when the units differ. putting the verb in the path, such as /getOrder, and then guessing the status from a 200 with an error string.
 
+:::diagram
+title: GET reads one order
+caption: The path names one order, 12. The verb is GET, so the call reads. The body is JSON for order 12, not a list of every order.
+lane: client | GET /orders/12 | order service | 200 JSON
+:::
+
 ## 1. Resource and method
-
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Resource and method
-subtitle: Like Myntra showing an order as a noun, not a verb in the path
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: A resource is a noun the client can point at. The status code says what to do next. | focus: 0
-step: 2. Example | The example is a system like Myntra, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 Design the API as resources, nouns such as /orders/12, and use the HTTP method as the verb. GET reads, POST creates, PUT replaces. 200 and 201 are success. 400 is bad input. 404 means the resource is missing. 409 is a conflict. 429 means too many calls. 500 is the server's fault. The error body should say what the client can do next. Do not put a secret in the URL, because logs keep it. Lists need a page size. Idempotency, meaning a retry does not do the work twice, belongs on writes that the client may repeat.  The wrong line is: putting the verb in the path, such as /getOrder, and then guessing the status from a 200 with an error string.
 
 ### 1.1 What the word means
-
-:::steps
-title: What the word means
-subtitle: Like Myntra and What the word means
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: A resource is a noun the client can point at. The status code says what to do next. | focus: 0
-step: 2. Example | The example is a system like Myntra, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 Design the API as resources, nouns such as /orders/12, and use the HTTP method as the verb. GET reads, POST creates, PUT replaces. 200 and 201 are success. 400 is bad input. 404 means the resource is missing. 409 is a conflict. 429 means too many calls. 500 is the server's fault. The error body should say what the client can do next. Do not put a secret in the URL, because logs keep it. Lists need a page size. Idempotency, meaning a retry does not do the work twice, belongs on writes that the client may repeat. Say this definition before the number, or the listener thinks you saw a Myntra dashboard. 
 
@@ -53,72 +30,21 @@ The boundary is: putting the verb in the path, such as /getOrder, and then guess
 
 ### 1.2 The path of one request
 
-:::steps
-title: The path of one request
-subtitle: Like Myntra and The path of one request
-nodes: Path | Status | Next
-captions: noun | class | action
-pill: ok | focus
-step: 1. Path | The path is a noun, such as /orders/12, not a verb. | focus: 0
-step: 2. Status | 2xx is success, 4xx is the client, 5xx is the server. | focus: 1
-step: 3. Next | The body names the next step, not a stack trace. | focus: 2
-:::
-
 The client calls a noun path, the server picks a status class, and the body names the next step. Do not break this path into more than three boxes until the first path is clear.  This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. putting the verb in the path, such as /getOrder, and then guessing the status from a 200 with an error string. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ## 2. Status class
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Status class
-subtitle: Like Myntra showing 2xx, 4xx, and 5xx inside six codes
-nodes: Input | Step | Result
-captions: given | rule | 3 2 1
-pill: ok | focus
-step: 1. Input | Input: codes 200 201 400 404 500 200 | focus: 0
-step: 2. Step | Rule: Count 200-299 as success, 400-499 as client, and 500 and above as server. | focus: 1
-step: 3. Result | The result is 3 2 1. | focus: 2
-:::
-
 The first program StatusClass.java prints 3 2 1. Codes 200, 201, 400, 404, 500, and 200. Three are 2xx, two are 4xx, and one is 5xx. The print is 3 2 1. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 2.1 Trace on paper
-
-:::steps
-title: Trace on paper
-subtitle: Like Myntra and Trace on paper
-nodes: Input | Step | Result
-captions: given | rule | 3 2 1
-pill: ok | focus
-step: 1. Input | Input: codes 200 201 400 404 500 200 | focus: 0
-step: 2. Step | Rule: Count 200-299 as success, 400-499 as client, and 500 and above as server. | focus: 1
-step: 3. Result | The result is 3 2 1. | focus: 2
-:::
 
 Codes 200, 201, 400, 404, 500, and 200. Three are 2xx, two are 4xx, and one is 5xx. The print is 3 2 1. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 This trace is the checkpoint for resources and status codes. Do not memorize 3 2 1. When the input changes, the result changes, and the method does not. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 2.2 The program
-
-:::steps
-title: The program
-subtitle: Like Myntra and The program
-nodes: File | Run | Stdout
-captions: StatusClass.java | java | 3 2 1
-pill: ok | focus
-step: 1. File | The file is StatusClass.java, and the public class name matches the file. | focus: 0
-step: 2. Run | The program ends by itself, because nothing waits on typed input. | focus: 1
-step: 3. Stdout | Stdout should be 3 2 1. | focus: 2
-:::
 
 Codes 200, 201, 400, 404, 500, and 200. Three are 2xx, two are 4xx, and one is 5xx. The print is 3 2 1. Read the comment. It states what the lesson numbers mean. The name Myntra is not a claim in that comment. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -152,55 +78,15 @@ public class StatusClass {
 
 ## 3. Paths that carry an id
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Paths that carry an id
-subtitle: Like Myntra showing a number in two of three paths
-nodes: Input | Rule | Out
-captions: given | step | 2
-pill: ok | focus
-step: 1. Input | Input: /orders/12, /orders/12/items, /health | focus: 0
-step: 2. Rule | Rule: Split on slash and treat the path as having an id when the third piece is all digits. | focus: 1
-step: 3. Out | The output is 2. | focus: 2
-:::
-
 The second program ResourceIds.java prints 2. Paths /orders/12 and /orders/12/items both carry the numeric id 12. /health does not. The count is 2. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.1 The second trace
-
-:::steps
-title: The second trace
-subtitle: Like Myntra and The second trace
-nodes: Input | Rule | Out
-captions: given | step | 2
-pill: ok | focus
-step: 1. Input | Input: /orders/12, /orders/12/items, /health | focus: 0
-step: 2. Rule | Rule: Split on slash and treat the path as having an id when the third piece is all digits. | focus: 1
-step: 3. Out | The output is 2. | focus: 2
-:::
 
 Paths /orders/12 and /orders/12/items both carry the numeric id 12. /health does not. The count is 2. Do not add this trace to the first output 3 2 1 unless the units match. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 Edge: A code 301 is not counted, because it is not 2xx, 4xx, or 5xx in this program. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.2 The second program
-
-:::steps
-title: The second program
-subtitle: Like Myntra and The second program
-nodes: Code | Check | 2
-captions: file | paper | stdout
-pill: ok | focus
-step: 1. Code | ResourceIds.java is a different question, not a substitute for the first file. | focus: 0
-step: 2. Check | Paper first, then the run. | focus: 1
-step: 3. 2 | Match 2. | focus: 2
-:::
 
 Paths /orders/12 and /orders/12/items both carry the numeric id 12. /health does not. The count is 2. Split on slash and treat the path as having an id when the third piece is all digits. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
 
@@ -231,55 +117,15 @@ public class ResourceIds {
 
 ## 4. How to say it
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Myntra showing the code and the next step
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | A resource is a noun the client can point at. The status code says what to do next. | focus: 0
-step: 2. Number | The numbers are 3 2 1 and 2. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
-
 Say: Resources are nouns. 2xx means success, 4xx means the client, 5xx means the server. Two of these three paths carry a numeric id. Then say 3 2 1 and 2 with their units. Then stop. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.1 The order
-
-:::steps
-title: The order
-subtitle: Like Myntra and The order
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | A resource is a noun the client can point at. The status code says what to do next. | focus: 0
-step: 2. Number | The numbers are 3 2 1 and 2. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
 
 Resources are nouns. 2xx means success, 4xx means the client, 5xx means the server. Two of these three paths carry a numeric id. That line has both the definition and the room for the number. Design the API as resources, nouns such as /orders/12, and use the HTTP method as the verb. GET reads, POST creates, PUT replaces. 200 and 201 are success. 400 is bad input. 404 means the resource is missing. 409 is a conflict. 429 means too many calls. 500 is the server's fault. The error body should say what the client can do next. Do not put a secret in the URL, because logs keep it. Lists need a page size. Idempotency, meaning a retry does not do the work twice, belongs on writes that the client may repeat.
 
 Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about resources and status codes. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.2 The assumption
-
-:::steps
-title: The assumption
-subtitle: Like Myntra and The assumption
-nodes: Lesson | Myntra | Method
-captions: source | example | recompute
-pill: ok | focus
-step: 1. Lesson | This is a lesson assumption, not a private QPS. | focus: 0
-step: 2. Myntra | Myntra is only the example. | focus: 1
-step: 3. Method | When the input changes, compute a new number from the method. | focus: 2
-:::
 
 putting the verb in the path, such as /getOrder, and then guessing the status from a 200 with an error string. Replace that wrong line with the assumption. adding another 500 would change 3 2 1 into 3 2 2. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 

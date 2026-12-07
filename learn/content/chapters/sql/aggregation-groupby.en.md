@@ -16,36 +16,7 @@ The scripts run on SQLite. The amounts are lesson numbers. They are not a compan
 
 ## 1. COUNT, SUM, AVG, MIN, and MAX
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek din ki payments gin sake aur NULL amount ko total se bahar rakhe.
-en: Google Maps counts a day's payments and leave a NULL amount out of the total. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: NULL is not zero
-subtitle: Like Google Maps leaving a NULL amount out of the sum
-nodes: 4 rows | NULL skip | 200
-captions: all rows | amount only | sum
-pill: warn | NULL skip
-step: 1. COUNT star | Four rows, and Rahul is included | focus: 0
-step: 2. COUNT amount | Three, and NULL stays out | focus: 1
-step: 3. SUM and AVG | The sum is 200, divided by 3 | focus: 2
-:::
-
 ### 1.1 Three counts
-
-:::steps
-title: Three counts
-subtitle: Like a worked trace of Three counts
-nodes: COUNT | COUNT(*) | COUNT(amount) | amount
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. COUNT | It has three shapes, and the three shapes mean different things. | focus: 0
-step: 2. COUNT(*) | The star means the row itself, not one column. | focus: 1
-step: 3. COUNT(amount) | The row stays in the count even when amount is NULL. | focus: 2
-step: 4. amount | counts only rows where is not NULL. | focus: 3
-:::
 
 `COUNT` is an aggregate. It has three shapes, and the three shapes mean different things.
 
@@ -169,37 +140,7 @@ total
 
 ## 2. GROUP BY
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: har city ka alag total nikaal sake, ek hi lambi list ke bajay.
-en: Zomato totals each city on its own instead of one long list. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: One bucket per city
-subtitle: Like Zomato building a separate group for Delhi and for Pune
-nodes: Delhi | Pune | two sums
-captions: 100 | 100 | groups
-pill: ok | two groups
-step: 1. Delhi | Two rows, paid 1, sum 100 | focus: 0
-step: 2. Pune | Two rows, paid 2, sum 100 | focus: 1
-step: 1. ORDER BY | Delhi first, then Pune | focus: 0
-step: 3. two sums | In "One bucket per city", two sums is the last stop, after Pune. The note "groups" is what you check on this stop: two sums means groups at this moment. | focus: 2
-:::
-
 ### 2.1 Buckets
-
-:::steps
-title: Buckets
-subtitle: Like a worked trace of Buckets
-nodes: GROUP BY | GROUP BY city | COUNT(*) | COUNT(amount)
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. GROUP BY | A group is a bucket of rows that share a key. | focus: 0
-step: 2. GROUP BY city | means one bucket for each distinct city value. | focus: 1
-step: 3. COUNT(*) | The aggregate then runs inside each bucket. | focus: 2
-step: 4. COUNT(amount) | Without GROUP BY, the whole table is one bucket. | focus: 3
-:::
 
 `GROUP BY` splits rows into groups. A group is a bucket of rows that share a key. `GROUP BY city` means one bucket for each distinct city value. The aggregate then runs inside each bucket. Without `GROUP BY`, the whole table is one bucket. Section 1 was that single bucket.
 
@@ -223,36 +164,7 @@ The first result set in the next section is those two lines: Delhi 2, 1, 100 and
 
 ## 3. WHERE before the group, HAVING after
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: hle chhoti payments hata sake, phir city total par HAVING laga sake.
-en: Swiggy drops small payments first and then keep city totals with HAVING. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Cut rows, then cut groups
-subtitle: Like Swiggy running WHERE before the group
-nodes: WHERE | GROUP BY | HAVING
-captions: rows | buckets | groups
-pill: warn | order
-step: 1. WHERE | NULL >= 50 is unknown, so Rahul drops | focus: 0
-step: 2. GROUP BY | Delhi's count is left at 1 | focus: 1
-step: 3. HAVING | Both city sums are 100 | focus: 2
-:::
-
 ### 3.1 WHERE drops rows before buckets exist
-
-:::steps
-title: WHERE drops rows before buckets exist
-subtitle: Like a worked trace of WHERE drops rows before buckets exist
-nodes: WHERE | GROUP BY | SUM | WHERE amount >= 50
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. WHERE | A row that drops here never enters a bucket, and its amount never enters a SUM. | focus: 0
-step: 2. GROUP BY | The second query is WHERE amount >= 50, then GROUP BY city, then COUNT(*). | focus: 1
-step: 3. SUM | Row 1 is Asha, Delhi, 100. | focus: 2
-step: 4. WHERE amount >= 50 | Row 2 is Rahul, Delhi, NULL. | focus: 3
-:::
 
 `WHERE` is a row filter. It runs before `GROUP BY`. A row that drops here never enters a bucket, and its amount never enters a `SUM`.
 
@@ -360,36 +272,7 @@ delhi_paid
 
 ## 4. What the SELECT list may hold
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: har city ki line par sirf city aur uske totals dikha sake, koi random naam nahi.
-en: Netflix shows only the city and its totals on each city line, not a random name. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Grouped column or aggregate
-subtitle: Like Netflix keeping a random name off the city line
-nodes: city | SUM | illegal name
-captions: grouped | aggregate | not grouped
-pill: bad | one name
-step: 1. Allowed | city is in the GROUP BY | focus: 0
-step: 2. Allowed | SUM is an aggregate | focus: 1
-step: 3. Not allowed | user_name appears twice inside one group | focus: 2
-:::
-
 ### 4.1 Grouped columns or aggregates
-
-:::steps
-title: Grouped columns or aggregates
-subtitle: Like a worked trace of Grouped columns or aggregates
-nodes: SELECT | GROUP BY | SELECT city, COUNT(*), SUM(a | city
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. SELECT | When GROUP BY is present, the list may hold only columns that appear in GROUP BY, or aggregates. | focus: 0
-step: 2. GROUP BY | The other items are functions. | focus: 1
-step: 3. SELECT city, COUNT(*), SUM(a | breaks the standard rule. | focus: 2
-step: 4. city | is not grouped, and it is not an aggregate. | focus: 3
-:::
 
 The `SELECT` list rule is short. When `GROUP BY` is present, the list may hold only columns that appear in `GROUP BY`, or aggregates. `SELECT city, COUNT(*), SUM(amount)` is valid. `city` is grouped. The other items are functions.
 
@@ -411,38 +294,7 @@ An empty group is not emitted. If `WHERE` cuts both Delhi rows, Delhi is absent 
 
 ## 5. Logical order of a grouped query
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: hle rows kaate, phir groups banaye, phir group filter kare.
-en: IRCTC cuts rows first, build groups second, and filter groups third. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Written order is not run order
-subtitle: Like IRCTC running WHERE before GROUP BY
-nodes: FROM | WHERE | GROUP | HAVING | SELECT
-captions: rows | keep | buckets | groups | headings
-pill: ok | logical
-step: 2. FROM and WHERE | Rows are chosen. SUM does not exist yet | focus: 1
-step: 4. GROUP BY then HAVING | The bucket comes first, then the group filter | focus: 3
-step: 5. SELECT, ORDER BY, LIMIT | Headings, then the sort, then the cut | focus: 4
-step: 1. FROM | In "Written order is not run order", FROM is the first stop, before WHERE. The note "rows" is what you check on this stop: FROM means rows at this moment. | focus: 0
-step: 3. GROUP | In "Written order is not run order", GROUP sits between WHERE and HAVING. The note "buckets" is what you check on this stop: GROUP means buckets at this moment. | focus: 2
-:::
-
 ### 5.1 The sequence
-
-:::steps
-title: The sequence
-subtitle: Like a worked trace of The sequence
-nodes: FROM | WHERE | GROUP BY | HAVING
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. FROM | The logical order is FROM, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. | focus: 0
-step: 2. WHERE | You write the query starting at SELECT. | focus: 1
-step: 3. GROUP BY | That is why inside is a misuse. | focus: 2
-step: 4. HAVING | The group does not exist yet. | focus: 3
-:::
 
 The logical order is `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`. You write the query starting at `SELECT`. The meaning starts at `FROM`. That is why `SUM` inside `WHERE` is a misuse. The group does not exist yet.
 
@@ -453,18 +305,6 @@ In the second query, `WHERE amount >= 50` leaves two rows before `GROUP BY`. The
 `LIMIT` cuts last. "The one city with the largest total" means `ORDER BY SUM(amount) DESC LIMIT 1`. Groups first, then the sort, then one row. Without `ORDER BY`, `LIMIT 1` can return any group. [Filtering & Sorting](../filtering-sorting/) shows the same `LIMIT` rule without a group. Here the group is built first, and the cut comes after.
 
 ### 5.2 How to read a wrong number
-
-:::steps
-title: How to read a wrong number
-subtitle: Like a worked trace of How to read a wrong number
-nodes: COUNT(*) | COUNT(amount) | SUM | WHERE
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. COUNT(*) | When a number looks wrong, do not read the query in the order it was typed. | focus: 0
-step: 2. COUNT(amount) | When the two differ, a NULL is in between. | focus: 1
-step: 3. SUM | When looks small, check whether cut rows first. | focus: 2
-step: 4. WHERE | When looks odd, check whether the division is by 4 or by 3. | focus: 3
-:::
 
 When a number looks wrong, do not read the query in the order it was typed. Read it in engine order.
 

@@ -15,36 +15,7 @@ In the same namespace the short name menu-api is enough. The full name is menu-a
 
 ## 1. A stable address
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato Service se pods ko ek stable address de sakti hai. Yeh Zomato ka private IP nahi hai, sirf Service ka idea hai.
-en: A team like Zomato can give pods a stable address with a Service. This is not a private IP from Zomato. It is the Service idea.
-:::
-
-:::steps
-title: A stable address
-subtitle: Like Zomato showing A stable address
-nodes: Port | Target | Name
-captions: front | pod | http
-pill: ok | focus
-step: 1. Port | port is the client's number. | focus: 0
-step: 2. Target | targetPort is the container's number. | focus: 1
-step: 3. Name | The port name can be used later by an Ingress. | focus: 2
-:::
-
 ### 1.1 port and targetPort
-
-:::steps
-title: port and targetPort
-subtitle: Like Zomato and port and targetPort
-nodes: Port | Target | Name
-captions: front | pod | http
-pill: ok | focus
-step: 1. Port | port is the client's number. | focus: 0
-step: 2. Target | targetPort is the container's number. | focus: 1
-step: 3. Name | The port name can be used later by an Ingress. | focus: 2
-:::
 
 The app listens on 8080, as in the Docker chapter for non-root. The Service shows 80 so the client does not have to remember the container port. They can also be the same. Keeping them apart is useful because you can change the container port without changing the client URL. targetPort can be a number or a name. The sample is a number. A wrong targetPort feels like connection refused: the Service was found, and nobody is listening on the pod. If endpoints are empty, the selector or readiness is wrong. Look at endpoints first, then the app.
 
@@ -52,53 +23,13 @@ kubectl get endpoints menu-api shows pod IPs. Newer clusters also have an Endpoi
 
 ### 1.2 DNS
 
-:::steps
-title: DNS
-subtitle: Like Zomato and DNS
-nodes: Short | Full | Head
-captions: ns | fqdn | none
-pill: ok | focus
-step: 1. Short | The short name works in the same namespace. | focus: 0
-step: 2. Full | The full name includes the namespace. | focus: 1
-step: 3. Head | Headless None gives pod names directly. | focus: 2
-:::
-
 From a pod, curl http://menu-api goes to port 80 on the Service, then to 8080 on some ready pod. You do not write a pod IP. DNS is inside the cluster. The laptop does not know that name, unless you port-forward. port-forward is for debug, not a production path. kubectl port-forward svc/menu-api 8080:80 joins the laptop's 8080 to the Service's 80. This is not an Ingress. It is your local tunnel. When you close it, the URL dies.
 
 clusterIP: None is headless. There is no virtual IP. DNS returns pod IPs. Stateful apps sometimes want this. The sample uses ClusterIP, because the menu API wants one address. Do not mix the two. If you write None, a client that expected one IP can break. get svc will show CLUSTER-IP None. That is not a bug if you wrote it on purpose. The sample omits the field, so the default is ClusterIP.
 
 ## 2. Types
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato Service se pods ko ek stable address de sakti hai. Yeh Zomato ka private IP nahi hai, sirf Service ka idea hai.
-en: A team like Zomato can give pods a stable address with a Service. This is not a private IP from Zomato. It is the Service idea.
-:::
-
-:::steps
-title: Types
-subtitle: Like Zomato showing Types
-nodes: In | Vip | Ready
-captions: only | fake | only
-pill: ok | focus
-step: 1. In | ClusterIP is only inside the cluster. | focus: 0
-step: 2. Vip | The IP is virtual, not one pod's. | focus: 1
-step: 3. Ready | It goes only to ready pods. | focus: 2
-:::
-
 ### 2.1 ClusterIP
-
-:::steps
-title: ClusterIP
-subtitle: Like Zomato and ClusterIP
-nodes: In | Vip | Ready
-captions: only | fake | only
-pill: ok | focus
-step: 1. In | ClusterIP is only inside the cluster. | focus: 0
-step: 2. Vip | The IP is virtual, not one pod's. | focus: 1
-step: 3. Ready | It goes only to ready pods. | focus: 2
-:::
 
 An address like 10.96.0.12 comes from the cluster service range. It is not your laptop's address. Ping to it often fails, because it is a kube-proxy rule, not always a real interface. curl from inside the cluster. Do not curl it directly from the laptop and say the Service is broken. Use port-forward. The sample IP is an example. Your cluster can give another range. Do not treat it as a company network map.
 
@@ -106,53 +37,13 @@ Session affinity ClientIP can stick one client to one pod. The default is None, 
 
 ### 2.2 NodePort and LoadBalancer
 
-:::steps
-title: NodePort and LoadBalancer
-subtitle: Like Zomato and NodePort and LoadBalancer
-nodes: Node | Lb | Pend
-captions: high | cloud | lap
-pill: ok | focus
-step: 1. Node | NodePort opens a high port on every node. | focus: 0
-step: 2. Lb | LoadBalancer asks the cloud for an address. | focus: 1
-step: 3. Pend | Without a provider it stays Pending. | focus: 2
-:::
-
 type: NodePort gives a nodePort in 30000-32767 along with the CLUSTER-IP. You can hit that port on any node, and kube-proxy reaches a pod. This is useful in dev or on bare metal. Opening a port on every node should be a deliberate security choice. On a laptop, kind does not reach the node IP without extra setup. The sample stays ClusterIP so you learn inside DNS first. Use NodePort when you want to test from outside without an Ingress.
 
 type: LoadBalancer asks a cloud controller for an EXTERNAL-IP. On minikube or kind it can stay <pending> forever. That is not a bug. There is no provider. An extra tool such as minikube tunnel can give an IP. Do not make that part of the sample. In an interview, say: LoadBalancer when you want TCP from outside the cluster and you have a cloud. HTTP host routing is the job of an Ingress, the next chapter. A Service is L4. An Ingress is L7.
 
 ## 3. Selector bugs
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato Service se pods ko ek stable address de sakti hai. Yeh Zomato ka private IP nahi hai, sirf Service ka idea hai.
-en: A team like Zomato can give pods a stable address with a Service. This is not a private IP from Zomato. It is the Service idea.
-:::
-
-:::steps
-title: Selector bugs
-subtitle: Like Zomato showing Selector bugs
-nodes: Lab | Ready | Ns
-captions: same | in | same
-pill: ok | focus
-step: 1. Lab | The selector and the pod label must be the same. | focus: 0
-step: 2. Ready | The pod must be ready. | focus: 1
-step: 3. Ns | The namespace must be the same. | focus: 2
-:::
-
 ### 3.1 Empty endpoints
-
-:::steps
-title: Empty endpoints
-subtitle: Like Zomato and Empty endpoints
-nodes: Lab | Ready | Ns
-captions: same | in | same
-pill: ok | focus
-step: 1. Lab | The selector and the pod label must be the same. | focus: 0
-step: 2. Ready | The pod must be ready. | focus: 1
-step: 3. Ns | The namespace must be the same. | focus: 2
-:::
 
 The most common bug is a label typo. The Service says app: menu and the pod says app: menu-api. Endpoints are empty. get pods -l app=menu is empty. get pods -l app=menu-api shows three pods. Make the selector match the pod label, or the reverse. The Deployment template labels must be the same too, from the previous chapter. One string in three places: the template, the deploy selector, and the service selector. One wrong place means no traffic while the pods look running. That feels very confusing. Catch it from the endpoints.
 
@@ -160,53 +51,13 @@ If it is not ready, it does not enter the endpoints, even with the right label. 
 
 ### 3.2 The wrong port
 
-:::steps
-title: The wrong port
-subtitle: Like Zomato and The wrong port
-nodes: 80 | 8080 | Name
-captions: svc | pod | dns
-pill: ok | focus
-step: 1. 80 | The client uses the Service port. | focus: 0
-step: 2. 8080 | The pod listens on targetPort. | focus: 1
-step: 3. Name | Do not write the ClusterIP in the URL. | focus: 2
-:::
-
 If the client writes http://menu-api:8080 and the Service port is 80, the connection fails. Inside, the target is 8080. Outside, it is 80. Remember left and right from Docker -p. Here port is like the left side and targetPort is like the right side. Document it so the team uses one number. The port name http lets an Ingress join by name instead of by number. The sample name is http. With two ports the name becomes necessary. With one port the name is still good.
 
 An ExternalName Service gives a cluster name to an outside DNS name, without a selector. It is like a CNAME. It is not in the sample. Use it when you want to name a service outside the cluster from the inside. Better than a hard-coded IP, and it is still a dependency. In an interview, remember three types: ClusterIP, NodePort, LoadBalancer, and headless separately. ExternalName is a fourth, used less. Make ClusterIP solid first.
 
 ## 4. Daily use
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato Service se pods ko ek stable address de sakti hai. Yeh Zomato ka private IP nahi hai, sirf Service ka idea hai.
-en: A team like Zomato can give pods a stable address with a Service. This is not a private IP from Zomato. It is the Service idea.
-:::
-
-:::steps
-title: Daily use
-subtitle: Like Zomato showing Daily use
-nodes: File | Get | Ep
-captions: svc | ip | pods
-pill: ok | focus
-step: 1. File | service.yaml is a separate file. | focus: 0
-step: 2. Get | get svc shows the CLUSTER-IP. | focus: 1
-step: 3. Ep | get endpoints shows the pods. | focus: 2
-:::
-
 ### 4.1 Apply
-
-:::steps
-title: Apply
-subtitle: Like Zomato and Apply
-nodes: File | Get | Ep
-captions: svc | ip | pods
-pill: ok | focus
-step: 1. File | service.yaml is a separate file. | focus: 0
-step: 2. Get | get svc shows the CLUSTER-IP. | focus: 1
-step: 3. Ep | get endpoints shows the pods. | focus: 2
-:::
 
 kubectl apply -f service.yaml creates the Service even if the pods are not there yet. Endpoints fill in later when pods are ready. Order: Deployment first or Service first, both work. Empty endpoints at the start are normal. Empty forever is a label bug. get svc shows TYPE and PORT. CLUSTER-IP should not be None. External-IP is empty on type ClusterIP. That is not a missing cloud. The type itself is inside-only.
 
@@ -214,54 +65,15 @@ Deleting the Service does not kill the pods. It only removes the address. The po
 
 ### 4.2 What it is not
 
-:::steps
-title: What it is not
-subtitle: Like Zomato and What it is not
-nodes: Ing | Pod | Pub
-captions: later | ip | care
-pill: ok | focus
-step: 1. Ing | HTTP host routing is an Ingress. | focus: 0
-step: 2. Pod | A pod IP is not a Service. | focus: 1
-step: 3. Pub | Do not open every Service to the outside. | focus: 2
-:::
-
 A Service takes TCP or UDP to pods. It does not understand the URL path /api. The path is the job of an Ingress or of the app. That is why the next chapter is Ingress. Turning a Service into LoadBalancer can open everything to the internet when a cloud is present. Keep an inside API as ClusterIP. Outside, only what really must be outside. Do not give a demo-password database a NodePort. That is the same rule as in Docker.
 
 The exact kube-proxy mode can be iptables or IPVS. You do not need to memorize the mode. You need the result: a virtual address, ready pods, rules on the node. A newer dataplane gives the same result. In an interview, say the behavior more than the tool name. The CLUSTER-IP in the sample output is an example. Your cluster's IP will differ. Do not call it a company network in a screenshot.
 
 ## 5. Commands and config
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato Service se pods ko ek stable address de sakti hai. Yeh Zomato ka private IP nahi hai, sirf Service ka idea hai.
-en: A team like Zomato can give pods a stable address with a Service. This is not a private IP from Zomato. It is the Service idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like Zomato reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Zomato keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 port 80 is the client's. targetPort 8080 is the container's. The type is ClusterIP, not an outside IP. The selector matches the Deployment label.
 
@@ -305,16 +117,6 @@ menu-api   10.0.0.21:8080,10.0.0.22:8080,10.0.0.23:8080
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Zomato running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

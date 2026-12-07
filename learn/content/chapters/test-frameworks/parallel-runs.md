@@ -14,38 +14,7 @@ Fresher parallel lagate hi suite ko tez samajhta hai aur flaky ko nahi dekhta. S
 
 ## 1. Store phir print
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Store phir print
-subtitle: Jaise Uber do results dikhaye
-nodes: First | Second | Line | Same
-captions: checkout | search | joined | always
-pill: ok | focus
-step: 1. First | 1 checkout passed. | focus: 0
-step: 2. Second | 2 search passed. | focus: 1
-step: 3. Line | joined, then, ek line hai. | focus: 2
-step: 4. Same | Har run yahi order. | focus: 3
-:::
-
 ### 1.1 Join
-
-:::steps
-title: Join
-subtitle: Jaise Uber aur Join
-nodes: First | Second | Line | Same
-captions: checkout | search | joined | always
-pill: ok | focus
-step: 1. First | 1 checkout passed. | focus: 0
-step: 2. Second | 2 search passed. | focus: 1
-step: 3. Line | joined, then, ek line hai. | focus: 2
-step: 4. Same | Har run yahi order. | focus: 3
-:::
 
 ParallelJoin pehle dono strings banata hai, phir print. Print ke dauran koi doosra thread nahi likhta. Isliye 1 hamesha checkout hai aur 2 hamesha search. Joined line unhe then se jodti hai, pipe se nahi, taaki padhna seedha ho. Uber ki do checks, checkout aur search, classroom hain. Aap unhe ek saath soch sakte ho. Print ek saath nahi hota. Store ek saath jaisa hai, phir ek thread print karta hai. Yahi model hai. Asli parallel mein print mix ho sakta hai. Aap use yahan nahi karte.
 
@@ -76,18 +45,6 @@ joined checkout passed then search passed
 
 ### 1.2 Array
 
-:::steps
-title: Array
-subtitle: Jaise Uber aur Array
-nodes: Zero | One | Word | Lock
-captions: search | checkout | fixed | index
-pill: ok | focus
-step: 1. Zero | Index 0 search passed hai. | focus: 0
-step: 2. One | Index 1 checkout passed hai. | focus: 1
-step: 3. Word | order fixed aakhri line hai. | focus: 2
-step: 4. Lock | Index mat badlo. | focus: 3
-:::
-
 ParallelFixed array ko 0 phir 1 print karta hai. search hamesha pehle, checkout baad. order fixed batata hai ki yeh race nahi tha. Uber ki do services ka result aap array mein rakh sakte ho, phir ek jagah se padh sakte ho. Concurrent write nahi. Sirf read. Yahi safe pattern ka chhota roop hai. Asli code mein concurrent list chahiye jab sachchi threads hon. Yahan threads nahi hain, isliye normal array kaafi hai. Jhooth mein concurrent class mat likho. Simple sach hai.
 
 Index swap karoge to output badlega. Sample locked hai. Nayi class mein alag order, naya expected. Uber ka real timing nahi hai. Aap 0 aur 1 jaante ho. Parallel ka fayda speed hai. Yahan speed nahi maap rahe. Aap order maap rahe ho. Speed tab jab aap project mein threads chalao aur flaky na ho. Pehle independent. Phir parallel. Phir speed. Ulta flaky hai.
@@ -116,38 +73,7 @@ order fixed
 
 ## 2. Kya share nahi
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Kya share nahi
-subtitle: Jaise Uber cart coupon field dikhaye
-nodes: Cart | Static | Coupon | Own
-captions: no | no | no | yes
-pill: ok | focus
-step: 1. Cart | Do tests ek cart nahi. | focus: 0
-step: 2. Static | Static counter khatra hai. | focus: 1
-step: 3. Coupon | Ek coupon do tests nahi. | focus: 2
-step: 4. Own | Har test apna data. | focus: 3
-:::
-
 ### 2.1 Teen cheezein
-
-:::steps
-title: Teen cheezein
-subtitle: Jaise Uber aur Teen cheezein
-nodes: Cart | Static | Coupon | Own
-captions: no | no | no | yes
-pill: ok | focus
-step: 1. Cart | Do tests ek cart nahi. | focus: 0
-step: 2. Static | Static counter khatra hai. | focus: 1
-step: 3. Coupon | Ek coupon do tests nahi. | focus: 2
-step: 4. Own | Har test apna data. | focus: 3
-:::
 
 Parallel mein shared cart yeh karega ki kabhi checkout pehle item hataye kabhi search. Result badlega. Uber ride ka driver object share mat karo. Har test apna ride id laye. Static int sends Mockito chapter mein hai, aur woh bhi ek test ke andar hai, do tests ke beech nahi. Agar do tests ek static badlen to parallel flaky hai. Coupon SAVE10 pehle chapter ka hai. Parallel mein woh aur tez fail hoga. Fresh code har test. Yahi teen rules hain.
 
@@ -155,56 +81,13 @@ Data-driven rows bhi share nahi karti. Har row apna expected. Parallel un rows k
 
 ### 2.2 Runner setting
 
-:::steps
-title: Runner setting
-subtitle: Jaise Uber aur Runner setting
-nodes: Off | On | Class | Method
-captions: safe | later | maybe | care
-pill: ok | focus
-step: 1. Off | Pehle parallel off. | focus: 0
-step: 2. On | Jab tests independent hon tab on. | focus: 1
-step: 3. Class | Class level alag object de sakta hai. | focus: 2
-step: 4. Method | Method level aur tez hai aur zyada share todta hai. | focus: 3
-:::
-
 JUnit parallel mode class ya method level pe hota hai. Method level har test method ko alag thread de sakta hai. Zyada tez, zyada khatra. Class level ek class ek thread. Uber jaisi suite pehle class level try karti hogi. Aap unka config claim nahi karte. Aap jaante ho ki static field method level pe tutega. Is page pe mode print nahi hota. Aap notebook mein likho: parallel off until independent. Phir on. Config file baad mein. Abhi rule.
 
 TestNG mein bhi parallel attribute hota hai. Agle chapter mein groups hain, threads nahi. Uber checkout ko smoke group mein rakh sakte ho. Parallel aur group alag hain. Group kaun se tests. Parallel kitne threads. Dono ek saath on karna tab jab share na ho. Aap pehle group samjho, phir threads. Is page pe threads zero hain. Group baad mein. Order fixed hai. Yahi abhi ka sample hai.
 
 ## 3. Report order
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Report order
-subtitle: Jaise Uber hamesha same dikhaye
-nodes: Ci | Diff | Read | Trust
-captions: same | noise | easy | model
-pill: ok | focus
-step: 1. Ci | CI same lines maangta hai. | focus: 0
-step: 2. Diff | Hilta order diff ko shor banata hai. | focus: 1
-step: 3. Read | Padhna seedha rehta hai. | focus: 2
-step: 4. Trust | Model race nahi karta. | focus: 3
-:::
-
 ### 3.1 Kyun fixed
-
-:::steps
-title: Kyun fixed
-subtitle: Jaise Uber aur Kyun fixed
-nodes: Ci | Diff | Read | Trust
-captions: same | noise | easy | model
-pill: ok | focus
-step: 1. Ci | CI same lines maangta hai. | focus: 0
-step: 2. Diff | Hilta order diff ko shor banata hai. | focus: 1
-step: 3. Read | Padhna seedha rehta hai. | focus: 2
-step: 4. Trust | Model race nahi karta. | focus: 3
-:::
 
 Agar har run ka order badle to aap sochoge test flaky hai jabki sirf print mila. Uber ke logs mein yeh hota hai. Aap classroom mein use nahi karte. Fixed order se diff sirf sachche fail pe laal hota hai. ParallelJoin ki joined line bhi fixed hai. then ka order checkout phir search hai, array wale se alag. Dono programs alag order dikhate hain taaki aap samjho order aap choose karte ho, race nahi. Choose karke lock karo. Expected likho.
 
@@ -212,74 +95,19 @@ Sort karke print karna bhi fixed hai. Naam se sort: checkout phir search, alphab
 
 ### 3.2 Kya nahi karte
 
-:::steps
-title: Kya nahi karte
-subtitle: Jaise Uber aur Kya nahi karte
-nodes: Sleep | Thread | Random | Time
-captions: no | no | no | no
-pill: ok | focus
-step: 1. Sleep | Sleep order nahi banata. | focus: 0
-step: 2. Thread | Thread start nahi. | focus: 1
-step: 3. Random | Random order nahi. | focus: 2
-step: 4. Time | Time print nahi. | focus: 3
-:::
-
 Sleep se order banana bhi race hai, dheeli race. Kabhi kaam karega kabhi nahi. Uber ke tests mein sleep parallel ka fix nahi hai. Fresh data fix hai. Aap sleep mat lagana. Random.nextInt order ko har run badlega. Mana hai. Current time print karoge to output match nahi karega. Mana hai. Sirf strings. Sirf fixed index. Yahi allowed hai. Assignment mein bhi yahi.
 
 Agar aap sach mein do threads dikhana chahein to is course ke bahar karo aur output ko sort karke assert karo, raw stdout se nahi. Yahan hum raw stdout match karte hain. Isliye threads nahi. Uber ka interview yeh sun sakta hai. Aap bolo: I can explain parallel, and this sample joins in a fixed order so the lesson output stays stable. Sach aur sample dono hain.
 
 ## 4. Bolna
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Bolna
-subtitle: Jaise Uber fixed join dikhaye
-nodes: Idea | Risk | Sample | No
-captions: fast | share | order | thread
-pill: ok | focus
-step: 1. Idea | Parallel suite tez karta hai. | focus: 0
-step: 2. Risk | Share flaky banata hai. | focus: 1
-step: 3. Sample | Sample fixed order join hai. | focus: 2
-step: 4. No | Thread start nahi hua. | focus: 3
-:::
-
 ### 4.1 Minute
-
-:::steps
-title: Minute
-subtitle: Jaise Uber aur Minute
-nodes: Idea | Risk | Sample | No
-captions: fast | share | order | thread
-pill: ok | focus
-step: 1. Idea | Parallel suite tez karta hai. | focus: 0
-step: 2. Risk | Share flaky banata hai. | focus: 1
-step: 3. Sample | Sample fixed order join hai. | focus: 2
-step: 4. No | Thread start nahi hua. | focus: 3
-:::
 
 Ek minute: parallel runs tests together for speed. Shared cart, static fields, and one coupon make it flaky. This lesson stores two results and prints them in a fixed order. checkout then search on one sample, search then checkout on the other. I did not start a thread. Uber is the story. Phir ParallelJoin ki joined line dikhao. Itna kaafi hai. Thread.sleep se order mat sikhao.
 
 Assignment: nayi class jo teen results ko array mein rakhe aur hamesha login, search, checkout print kare, phir joined login then search then checkout. concept-model. Koi thread nahi, koi sleep nahi, koi random nahi. ParallelJoin.java mat badalna. Uber ride id mat likhna. Char lines. Order comment mein why likho taaki koi sort chupke na laga de.
 
 ### 4.2 Aage groups
-
-:::steps
-title: Aage groups
-subtitle: Jaise Uber aur Aage groups
-nodes: Smoke | Night | Order | Still
-captions: login | search | priority | no thread
-pill: ok | focus
-step: 1. Smoke | smoke login chalayega. | focus: 0
-step: 2. Night | nightly search chalayega. | focus: 1
-step: 3. Order | priority 0 1 2 dikhega. | focus: 2
-step: 4. Still | Threads phir bhi nahi. | focus: 3
-:::
 
 TestNG chapter groups aur priority dikhayega. smoke login pass. nightly search pass. priority 0 login, 1 search, 2 logout. Woh bhi concept-model hai. Parallel se alag. Uber checkout smoke mein ho sakta hai. Aap group choose karte ho speed se pehle. Group kaun. Parallel kitne. Is page ne kitne ko zero rakha aur order dikhaya. Agle page kaun dikhayega. Dono padhoge to config samajh aayegi.
 

@@ -15,38 +15,7 @@ The plan is the output of the planning phase in STLC. Analysis produces testable
 
 ## 1. Scope
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Scope
-subtitle: Like Zerodha showing what is in this round
-nodes: Buy | Qty | Price | Id
-captions: in | in | in | see
-pill: ok | focus
-step: 1. Buy | The buy button is in this round. | focus: 0
-step: 2. Qty | Quantity 1 to 10 is the lesson range. | focus: 1
-step: 3. Price | The price should match the sheet. | focus: 2
-step: 4. Id | Seeing an order id is in scope. | focus: 3
-:::
-
 ### 1.1 What is in
-
-:::steps
-title: What is in
-subtitle: Like Zerodha and What is in
-nodes: Buy | Qty | Price | Id
-captions: in | in | in | see
-pill: ok | focus
-step: 1. Buy | The buy button is in this round. | focus: 0
-step: 2. Qty | Quantity 1 to 10 is the lesson range. | focus: 1
-step: 3. Price | The price should match the sheet. | focus: 2
-step: 4. Id | Seeing an order id is in scope. | focus: 3
-:::
 
 Write in-scope as verbs, not as a vague feature name. The lesson in-scope is: place a buy for quantity 1 to 10, see the lesson price before confirm, and read an order id after confirm. Three sentences. Anyone can turn them into cases. The quantity boundary comes from here: 0 excluded and 1 included, 10 included and 11 excluded, a classroom range. The expected price comes from the sheet, not from a live tick. The expected order id is that it is not empty and does not repeat inside this lesson session. You leave market depth and options out of this round.
 
@@ -54,56 +23,13 @@ Saying the scope in one line is an interview question. 'I will test buy quantity
 
 ### 1.2 What is out
 
-:::steps
-title: What is out
-subtitle: Like Zerodha and What is out
-nodes: Depth | Options | Mobile | Live
-captions: later | later | later | never here
-pill: ok | focus
-step: 1. Depth | Market depth is outside this round. | focus: 0
-step: 2. Options | Options are outside this round. | focus: 1
-step: 3. Mobile | The mobile build is a separate round. | focus: 2
-step: 4. Live | Live market numbers are not in this plan. | focus: 3
-:::
-
 Do not hide out of scope out of embarrassment. It can be the most useful part of the plan. The lesson out-of-scope is market depth, options, the mobile app, and live prices. You write why: the sprint is short, and live prices are not deterministic. Deterministic means the expected result is the same tomorrow. A live tick changes every second, so it cannot be the expected result of a classroom case. You use a sheet price. This is not a Zerodha strategy. It is your lesson boundary so a pass or a fail stays stable.
 
 Join out of scope to the known gaps. The same lines appear in the closure report. If the plan says options are out and the report shows options as covered, the plan has gone false. Match the two documents. A fresher writes phase 2 with no owner. Phase 2 means something when a name and a next round exist. Otherwise write deferred, owner missing. The deferred columns from the decision table sit here. The plan remembers the columns you did not run in this sprint.
 
 ## 2. Risk and environment
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Risk and environment
-subtitle: Like Zerodha showing what can break and where
-nodes: Name | Why | Check | Owner
-captions: line | harm | case | who
-pill: ok | focus
-step: 1. Name | A risk is one concrete line. | focus: 0
-step: 2. Why | The harm fits in one sentence. | focus: 1
-step: 3. Check | Each risk has one case. | focus: 2
-step: 4. Owner | Without an owner, a risk is a feeling. | focus: 3
-:::
-
 ### 2.1 A named risk
-
-:::steps
-title: A named risk
-subtitle: Like Zerodha and A named risk
-nodes: Name | Why | Check | Owner
-captions: line | harm | case | who
-pill: ok | focus
-step: 1. Name | A risk is one concrete line. | focus: 0
-step: 2. Why | The harm fits in one sentence. | focus: 1
-step: 3. Check | Each risk has one case. | focus: 2
-step: 4. Owner | Without an owner, a risk is a feeling. | focus: 3
-:::
 
 Do not write trading is risky. Write: a duplicate click can place two lesson orders. Harm: the user sees the quantity twice. Check: a double submit on confirm expects one order id. Owner: the person who owns the confirm action. Those four lines are one risk card. A second risk: quantity 0 is accepted. Check: boundary 0 is excluded. A third: the price on the screen disagrees with the sheet. Check: a system-level compare. Three risks are enough for this page. Do not attach them to a real Zerodha incident. You are writing classroom harm so the case has a reason.
 
@@ -111,56 +37,13 @@ Think of at least one risk for every in-scope sentence. If no risk appears, eith
 
 ### 2.2 Where it will run
 
-:::steps
-title: Where it will run
-subtitle: Like Zerodha and Where it will run
-nodes: Build | Data | Account | Stub
-captions: id | sheet | demo | lesson
-pill: ok | focus
-step: 1. Build | The build id is written in the plan. | focus: 0
-step: 2. Data | The sheet price and the quantity range are written. | focus: 1
-step: 3. Account | The demo user name, not the password. | focus: 2
-step: 4. Stub | A lesson sheet stands in for a live market. | focus: 3
-:::
-
 The environment section says three things: which build, which data, and which account. Lesson build id lesson-42. Data: sheet price 100, quantity 1 to 10. Account: demo-buyer, with the password in the team note and not in the plan. Stub: the price screen reads the sheet, not a live socket. You may write a URL if it is a public lesson host. Do not make a production URL the default in the test plan. Placing a live order by mistake is not the goal of this course. A real Zerodha terminal is not the target here. Your target is an environment clear enough that another person opens the same place.
 
 If the environment is not ready, entry fails. Write in the plan who will build the stub and by when. Without an owner, the words env TBD are a risk you are hiding. Make it a risk card: lesson sheet missing, harm: the price check is blocked, owner: the person who owns test data. Then it is allowed to keep execution blocked. This is the entry criteria from the first chapter in one place. The plan writes it once so you do not send a new email every morning. A fresher should be able to show this page in standup.
 
 ## 3. Schedule and exit
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Schedule and exit
-subtitle: Like Zerodha showing when to start and when to stop
-nodes: Day | Order | Smoke | Stop
-captions: one | cheap | door | exit
-pill: ok | focus
-step: 1. Day | One sprint can be one round. | focus: 0
-step: 2. Order | Boundary first, then the happy path. | focus: 1
-step: 3. Smoke | A small smoke on every build. | focus: 2
-step: 4. Stop | Exit is the rule at the end of the day. | focus: 3
-:::
-
 ### 3.1 Time
-
-:::steps
-title: Time
-subtitle: Like Zerodha and Time
-nodes: Day | Order | Smoke | Stop
-captions: one | cheap | door | exit
-pill: ok | focus
-step: 1. Day | One sprint can be one round. | focus: 0
-step: 2. Order | Boundary first, then the happy path. | focus: 1
-step: 3. Smoke | A small smoke on every build. | focus: 2
-step: 4. Stop | Exit is the rule at the end of the day. | focus: 3
-:::
 
 Do not turn the schedule into a fantasy of hours. The lesson schedule is: day one analysis questions, day two cases for quantity and price, day three a run on lesson-42, day four retest and closure. This is not a Zerodha team calendar. It is your practice calendar. Write the order of work in the plan: boundary before the middle, smoke before deep cases, retest before Closed. If a day slips, you cut scope. You do not skip cases quietly. The cut piece moves to the out-of-scope line, with an owner. The point of a schedule is that a slip is visible.
 
@@ -168,74 +51,19 @@ Join the exit to the schedule. The lesson exit is: the planned cases for the thr
 
 ### 3.2 One page
 
-:::steps
-title: One page
-subtitle: Like Zerodha and One page
-nodes: Head | In | Risk | Exit
-captions: build | verbs | cards | stop
-pill: ok | focus
-step: 1. Head | Build id and owner sit at the top. | focus: 0
-step: 2. In | In scope is three verbs. | focus: 1
-step: 3. Risk | There are three risk cards. | focus: 2
-step: 4. Exit | Exit is three lines. | focus: 3
-:::
-
 Remember a one-page layout. At the top: title, build, environment, author. Then in scope and out of scope. Then three risk cards. Then yes or no entry lines. Then three exit lines. Then four schedule days. Write more only when a risk needs an explanation. Keep the default short. A long plan goes unread and unupdated. An old plan lies on a new build. Change the build id on every build, and change the rest when the scope changes. Write a version, plan-1, plan-2. Do not copy an internal template from Zerodha. This layout is yours.
 
 Do not merge the plan with the case document. The plan is scope. Cases are steps. The link is the check on the risk card. You can write 'see case QTY-0' in the plan. Do not paste the whole case into the plan, or the page splits. If an interviewer asks the difference between a plan and a strategy, one line is enough: the plan is for this round, and the strategy is the way you choose cases, such as boundary and equivalence. Strategy lasts across rounds. The plan stays on one build. Do not mix the two words.
 
 ## 4. The fresher's page
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: The fresher's page
-subtitle: Like Zerodha showing show this in standup
-nodes: Scope | Risk | Block | Next
-captions: verbs | one | if | tomorrow
-pill: ok | focus
-step: 1. Scope | Say the three verbs. | focus: 0
-step: 2. Risk | Say the top risk. | focus: 1
-step: 3. Block | If entry fails, say blocked. | focus: 2
-step: 4. Next | Say one job for tomorrow. | focus: 3
-:::
-
 ### 4.1 The line you say
-
-:::steps
-title: The line you say
-subtitle: Like Zerodha and The line you say
-nodes: Scope | Risk | Block | Next
-captions: verbs | one | if | tomorrow
-pill: ok | focus
-step: 1. Scope | Say the three verbs. | focus: 0
-step: 2. Risk | Say the top risk. | focus: 1
-step: 3. Block | If entry fails, say blocked. | focus: 2
-step: 4. Next | Say one job for tomorrow. | focus: 3
-:::
 
 The standup line comes from the plan, not from memory. 'Today I run quantity boundaries on lesson-42. The top risk is a double submit. Entry is open because the sheet is ready. Tomorrow I retest.' Four sentences. If the sheet is missing, say entry is blocked and name the owner. You do not say that testing is happening. You say which verb, which build, and which risk. A team like Zerodha may listen to a longer update. Your practice stays short so you can put the plan in your mouth. Without the page, the line does not hold.
 
 If scope changes in the middle of the round, write plan-2. Do not erase the old plan. The diff should show: options are now in scope, so the exit changed too. Adding cases quietly breaks the plan. You change the version and you say that in standup. The audit helps later when someone asks why options were left out. Plan-1 is the answer. A fresher does not need git for this exercise. Two files, plan-1 and plan-2, are enough. Later those same files can live in a repo.
 
 ### 4.2 Review questions
-
-:::steps
-title: Review questions
-subtitle: Like Zerodha and Review questions
-nodes: Verb | Out | Owner | Exit
-captions: in | gap | name | stop
-pill: ok | focus
-step: 1. Verb | Are the in-scope lines verbs? | focus: 0
-step: 2. Out | Is the outside written? | focus: 1
-step: 3. Owner | Does every risk have a name? | focus: 2
-step: 4. Exit | Is there a rule for stopping? | focus: 3
-:::
 
 Review your plan with four questions. Are there verbs or a pile of nouns? Is the outside written or only the inside? Does every risk have an owner? Is the meaning of a missed exit written? Do not start execution without four yes answers. This can become part of entry: plan-1 reviewed. Without the review you will run deep cases in the wrong place. Here, ask a classmate to read the page. If they cannot say one risk, the name is weak. If they can, the plan is doing its job.
 

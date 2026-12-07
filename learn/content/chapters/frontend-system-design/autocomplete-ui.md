@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. del ki response tab aa
 
 ## 1. Requirements
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. In this lesson, it handles the latest hits for a place query, and an older city ignored. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Requirements
-subtitle: Jaise Google Maps suggest box ko kaun se cases chahiye dikhaye
-nodes: Type | Late | Keys
-captions: query | stale | move
-pill: ok | focus
-step: 1. Type | Trimmed query hi jaati hai. | focus: 0
-step: 2. Late | Purani response stale hai. | focus: 1
-step: 3. Keys | Arrows aur escape list chalaate hain. | focus: 2
-:::
-
 ### 1.1 Cases
-
-:::steps
-title: Cases
-subtitle: Jaise Google Maps aur Cases
-nodes: Type | Late | Keys
-captions: query | stale | move
-pill: ok | focus
-step: 1. Type | Trimmed query hi jaati hai. | focus: 0
-step: 2. Late | Purani response stale hai. | focus: 1
-step: 3. Keys | Arrows aur escape list chalaate hain. | focus: 2
-:::
 
 The requirements woh idea hai jiska naam pehle lena chahiye. Typing, debounce, stale responses, empty query, empty hits, error, aur keyboard cover karo. Bina pause har key pe mat bhejo. Google Maps place search picture hai: kuch letters, phir chhoti list. Component library ka naam lene se pehle cases kaho. Highlight commit nahi hai. Enter active hit commit karta hai. Bolte waqt highlight ko commit se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -52,53 +23,13 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Design sirf input ke n
 
 ### 1.2 Debounce
 
-:::steps
-title: Debounce
-subtitle: Jaise Google Maps aur Debounce
-nodes: Pause | New | Skip
-captions: wait | id | blank
-pill: ok | focus
-step: 1. Pause | Chhoti pause ke baad request jaati hai. | focus: 0
-step: 2. New | Nayi query nayi id leti hai. | focus: 1
-step: 3. Skip | Khaali query request nahi bhejti. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Debounce hai. Debounce type ke baad chhoti pause ka intezar karta hai phir bhejta hai. Har send ko nayi id milti hai. Khaali query kabhi nahi bhejti. Google Maps ko Delhi ke har letter pe server nahi bulana chahiye. Pause lesson choice hai. Use company setting mat banao. Agar user pause ke dauran Enter dabaye, turant bhej sakte ho. Bolte waqt pause ko har key se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Har keystroke bhejta hai, aur sabse slow response aakhir mein paint hoti hai. Pause nahi thi aur latest id nahi thi. Debounce karo, phir latest id rakho. Google Maps list last letters ke saath chale, sabse slow request ke saath nahi. Main query debounce karta hoon aur latest id rakhta hoon.
 
 ## 2. API aur state
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. In this lesson, it handles the latest hits for a place query, and an older city ignored. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: API aur state
-subtitle: Jaise Google Maps query hits aur id kaise rehte hain dikhaye
-nodes: Old | Hit | Blank
-captions: stale | Delhi | query
-pill: ok | focus
-step: 1. Old | Pehli id stale hai. | focus: 0
-step: 2. Hit | Latest id ok:Delhi hai. | focus: 1
-step: 3. Blank | Spaces empty-query hain. | focus: 2
-:::
-
 ### 2.1 Response
-
-:::steps
-title: Response
-subtitle: Jaise Google Maps aur Response
-nodes: Old | Hit | Blank
-captions: stale | Delhi | query
-pill: ok | focus
-step: 1. Old | Pehli id stale hai. | focus: 0
-step: 2. Hit | Latest id ok:Delhi hai. | focus: 1
-step: 3. Blank | Spaces empty-query hain. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki The response kya hai. Hit list pehle label ke saath ok return karti hai. Khaali list empty hai. Null error hai. Blank query search nahi banti. Google Maps stale, ok:Delhi, aur empty-query print karta hai. Khaali list ko network error mat maano. Server order rakho. Pehla hit server ka pehla hit hai. Bolte waqt empty hits ko error se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -136,53 +67,13 @@ empty-query
 
 ### 2.2 Fields
 
-:::steps
-title: Fields
-subtitle: Jaise Google Maps aur Fields
-nodes: Query | Hits | Index
-captions: text | list | keys
-pill: ok | focus
-step: 1. Query | Query input ka text hai. | focus: 0
-step: 2. Hits | Hits latest response hain. | focus: 1
-step: 3. Index | Active index keyboard ka hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Five fields hai. Query, hits, active index, status, aur latest id rakho. Input query badalta hai. Enter active hit ko query mein likhta hai. Google Maps Delhi highlight kar sakta hai aur use sirf Enter pe commit kar sakta hai. Nayi hit list aane pe active index 0 karo. Error status user ke type ki hui query nahi mitati. Bolte waqt query ko active hit se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Highlight move har arrow pe input rewrite karta hai, isliye user nahi dekh pata kya type kiya. Highlight aur commit same write the. Arrows pe index badlo. Enter pe input likho. Google Maps arrow ko pehle se type hue letters nahi mitane chahiye. Arrows highlight chalate hain. Enter commit karta hai.
 
 ## 3. Keyboard
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. In this lesson, it handles the latest hits for a place query, and an older city ignored. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Keyboard
-subtitle: Jaise Google Maps arrows list ko input se alag kaise chalate hain dikhaye
-nodes: Down | Up | Esc
-captions: next | stop | close
-pill: ok | focus
-step: 1. Down | Down active:1 hai. | focus: 0
-step: 2. Up | Up zero pe active:0 rukta hai. | focus: 1
-step: 3. Esc | Escape closed hai. | focus: 2
-:::
-
 ### 3.1 Keys
-
-:::steps
-title: Keys
-subtitle: Jaise Google Maps aur Keys
-nodes: Down | Up | Esc
-captions: next | stop | close
-pill: ok | focus
-step: 1. Down | Down active:1 hai. | focus: 0
-step: 2. Up | Up zero pe active:0 rukta hai. | focus: 1
-step: 3. Esc | Escape closed hai. | focus: 2
-:::
 
 The keys woh idea hai jiska naam pehle lena chahiye. Down aage badhta hai aur last item pe rukta hai. Up zero pe rukta hai. Escape list band karta hai aur query waise hi chhodta hai jaise type hui. Google Maps active:1, active:0, aur closed print karta hai. Khaali list kisi bhi arrow pe empty return karti hai. Band list pe Enter raw query submit kar sakta hai. Khuli list pe Enter active hit commit karta hai. Bolte waqt escape ko enter se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -215,70 +106,19 @@ closed
 
 ### 3.2 Announce
 
-:::steps
-title: Announce
-subtitle: Jaise Google Maps aur Announce
-nodes: Count | Active | Busy
-captions: say | name | wait
-pill: ok | focus
-step: 1. Count | List khulne pe count bataya ja sakta hai. | focus: 0
-step: 2. Active | Active item ka naam bataya ja sakta hai. | focus: 1
-step: 3. Busy | Loading ko results mat kaho. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam A status hai. Assistive tech ko batao kitni hits aayi aur kaun active hai. Loading result nahi hai. Google Maps teen places announce kar sakta hai, phir arrows pe active naam. Listbox role aur active option saath rehte hain. Plain div list kaafi nahi. Jab tak list khuli na ho, input se arrow keys mat chheeno. Bolte waqt count ko loading se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. List clicks ka div hai, isliye arrows kuch nahi karte aur naam nahi hai. Control aisi list nahi thi jise keyboard use kar sake. Names wali list use karo, active index ke saath, aur escape se band karo. Google Maps suggestion pointer ke bina pahunchne layak honi chahiye. List ke naam hain aur keyboard path hai. Loading hit nahi hai.
 
 ## 4. Edges
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. In this lesson, it handles the latest hits for a place query, and an older city ignored. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Edges
-subtitle: Jaise Google Maps stale empty aur error suggest mein kaise alag hain dikhaye
-nodes: Id | Drop | Keep
-captions: new | old | type
-pill: ok | focus
-step: 1. Id | Har send nayi id hai. | focus: 0
-step: 2. Drop | Purani id drop hoti hai. | focus: 1
-step: 3. Keep | Error query ko nahi mitata. | focus: 2
-:::
-
 ### 4.1 Stale
-
-:::steps
-title: Stale
-subtitle: Jaise Google Maps aur Stale
-nodes: Id | Drop | Keep
-captions: new | old | type
-pill: ok | focus
-step: 1. Id | Har send nayi id hai. | focus: 0
-step: 2. Drop | Purani id drop hoti hai. | focus: 1
-step: 3. Keep | Error query ko nahi mitata. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Stale hits kya hai. Sirf latest id hits replace kar sakti hai. Purani error nayi list clear nahi karti, aur nayi error typed query delete nahi karti. Google Maps del ko drop kar deta hai jab Delhi ki request latest ho. Ids compare karo, yeh nahi ki kaun si response aakhir mein aayi. Agar user box clear kare, latest aage badha kar purani ids ka matlab hatao aur empty-query dikhao. Bolte waqt latest id ko arrival order se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jo packet aakhir mein aaye woh jeetega, isliye slow del Delhi ko overwrite kar deta hai. Arrival order query order nahi hai. Request ke saath id store karo aur mismatch ignore karo. Google Maps ko del ki cities nahi dikhani chahiye jab user Delhi likh chuka ho. Main response ko latest id se match karta hoon. Arrival time decide nahi karti.
 
 ### 4.2 Empty aur error
-
-:::steps
-title: Empty aur error
-subtitle: Jaise Google Maps aur Empty aur error
-nodes: Blank | Zero | Fail
-captions: close | quiet | retry
-pill: ok | focus
-step: 1. Blank | Empty query list band karti hai. | focus: 0
-step: 2. Zero | Zero hits shaant empty hain. | focus: 1
-step: 3. Fail | Error retry deta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Three empties hai. Empty query ka matlab search mat karo. Empty hits ka matlab kuch match nahi hua. Error ka matlab request fail hui aur retry theek hai. Google Maps spaces pe band hota hai, khaali list pe kehta hai kuch match nahi hua, aur null pe retry karta hai. Empty ya error ke baad spinner up mat chhodo. Retry nayi id aur wahi trimmed query use karta hai. Bolte waqt empty-query ko empty hits se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

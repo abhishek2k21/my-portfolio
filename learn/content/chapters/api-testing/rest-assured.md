@@ -14,38 +14,7 @@ Fresher given when then ko magic samajhta hai. Woh teen sentences hain. Given me
 
 ## 1. Teen shabd
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Teen shabd
-subtitle: Jaise Amazon setup call check dikhaye
-nodes: Given | When | Then | Print
-captions: body | name | if | pass
-pill: ok | focus
-step: 1. Given | Body id=10;state=PLACED given hai. | focus: 0
-step: 2. When | When ka naam POST hai, call nahi. | focus: 1
-step: 3. Then | Then if se check karta hai. | focus: 2
-step: 4. Print | Pass ek line mein dono shart hai. | focus: 3
-:::
-
 ### 1.1 Given when then
-
-:::steps
-title: Given when then
-subtitle: Jaise Amazon aur Given when then
-nodes: Given | When | Then | Print
-captions: body | name | if | pass
-pill: ok | focus
-step: 1. Given | Body id=10;state=PLACED given hai. | focus: 0
-step: 2. When | When ka naam POST hai, call nahi. | focus: 1
-step: 3. Then | Then if se check karta hai. | focus: 2
-step: 4. Print | Pass ek line mein dono shart hai. | focus: 3
-:::
 
 RestAssuredModel ek hi happy path print karta hai. Status 200 hai aur body mein state=PLACED hai, isliye pass. Agar koi ek shart toote to else fail print hota, is sample mein nahi hota. Aap dono shart ek if mein dekh sakte ho. Yeh atomic nahi hai. Yeh jaan boojh kar mila hua hai taaki aap dekho library ek chain mein kai checks likhti hai. Amazon jaisa order response state rakhta hoga. Aap PLACED ko classroom state rakhte ho. Fail wala split RestField mein hai, taaki aap alag checks bhi dekh sako. Dono programs ek chapter mein hain.
 
@@ -75,18 +44,6 @@ pass status 200 and state PLACED
 ```
 
 ### 1.2 Alag fails
-
-:::steps
-title: Alag fails
-subtitle: Jaise Amazon aur Alag fails
-nodes: Created | Status | Field | Word
-captions: 201 | 200 | name | clear
-pill: ok | focus
-step: 1. Created | 201 aur id pass created id hai. | focus: 0
-step: 2. Status | 200 fail status 200 hai. | focus: 1
-step: 3. Field | name fail missing id hai. | focus: 2
-step: 4. Word | Har line ka apna reason hai. | focus: 3
-:::
 
 RestField pehle status dekhta hai. 201 nahi to fail status aur actual number. 201 hai aur field id nahi to fail missing id. Dono theek hon to pass created id. Teen calls, teen lines. 200 is sample mein fail hai kyunki expected create 201 hai. Family success hone ke baad bhi exact code fail ho sakta hai. HTTP chapter yahi kehta tha. Amazon jaisa create 201 de sakta hai. Aap unka code lock nahi karte. Aap lesson 201 lock karte ho. Program concept-model hai kyunki yeh then ka natak hai, real client nahi.
 
@@ -125,38 +82,7 @@ fail missing id
 
 ## 2. Library kyun nahi
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Library kyun nahi
-subtitle: Jaise Amazon import mat likho dikhaye
-nodes: Jar | Import | If | Comment
-captions: missing | break | works | mark
-pill: ok | focus
-step: 1. Jar | REST Assured jar nahi hai. | focus: 0
-step: 2. Import | Import compile tod dega. | focus: 1
-step: 3. If | if bina jar ke chalta hai. | focus: 2
-step: 4. Comment | concept-model likha hai. | focus: 3
-:::
-
 ### 2.1 Compile
-
-:::steps
-title: Compile
-subtitle: Jaise Amazon aur Compile
-nodes: Jar | Import | If | Comment
-captions: missing | break | works | mark
-pill: ok | focus
-step: 1. Jar | REST Assured jar nahi hai. | focus: 0
-step: 2. Import | Import compile tod dega. | focus: 1
-step: 3. If | if bina jar ke chalta hai. | focus: 2
-step: 4. Comment | concept-model likha hai. | focus: 3
-:::
 
 Course ka CI Selenium, Postman, aur REST Assured ko start nahi karta. Isliye import mat likho. Amazon ke internal test jar ka naam bhi mat likho. Aap if likhte ho jo same decision print kare. Jab aap apna Maven project banao, tab official dependency version docs se lo. Yahan version invent karna jhooth hai. Concept-model comment reader ko batata hai ki yeh natak hai. Natak ka output phir bhi exact hai. Aap use match karte ho. Match hi aapka test hai, library nahi.
 
@@ -164,56 +90,13 @@ given when then ko comments mein likh sakte ho, code ke upar. Given body. When P
 
 ### 2.2 Chain aur split
 
-:::steps
-title: Chain aur split
-subtitle: Jaise Amazon aur Chain aur split
-nodes: Happy | Debug | Pick | Lock
-captions: one | three | style | sample
-pill: ok | focus
-step: 1. Happy | Ek line happy path dikhati hai. | focus: 0
-step: 2. Debug | Teen lines reason dikhati hain. | focus: 1
-step: 3. Pick | Debug ke time split rakho. | focus: 2
-step: 4. Lock | Sample ke outputs mat milao. | focus: 3
-:::
-
 Aap style choose karte ho. Demo ke liye ek line. Debug ke liye alag fails. Amazon jaisi review mein debug style tez madad karta hai. Aap unki review claim nahi karte. Aap classroom mein RestField ko roz ka style banao. RestAssuredModel ko whiteboard ka style. Dono ko ek file mein mat mila dena assignment mein. Do sawal, do classes. Purane outputs locked hain. Nayi class ka naya output aap likho. Concept-model dono mein hoga jab tak aap library ka naam lete ho.
 
 JUnit agle track mein aayega. Then wahan assertEquals ban sakta hai, phir bhi concept-model, kyunki JUnit jar bhi yahan nahi hai jab tak aap use alag se na laao. Amazon ka surefire report nahi hai is page pe. Aap println ko assert ki tarah padhte ho. pass aur fail shabd wahi kaam karte hain. Jab jar aaye, shabd same rakhna, body badal dena. Naam stable, tool replace. Yahi poora SDET track ka design hai.
 
 ## 3. Body parser alag hai
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Body parser alag hai
-subtitle: Jaise Amazon key value bina library dikhaye
-nodes: Key | Value | Miss | Real
-captions: id | 10 | name | java
-pill: ok | focus
-step: 1. Key | id aur state milenge. | focus: 0
-step: 2. Value | 10 aur PLACED values hain. | focus: 1
-step: 3. Miss | name missing hoga. | focus: 2
-step: 4. Real | Woh concept-model nahi hai. | focus: 3
-:::
-
 ### 3.1 Agle program
-
-:::steps
-title: Agle program
-subtitle: Jaise Amazon aur Agle program
-nodes: Key | Value | Miss | Real
-captions: id | 10 | name | java
-pill: ok | focus
-step: 1. Key | id aur state milenge. | focus: 0
-step: 2. Value | 10 aur PLACED values hain. | focus: 1
-step: 3. Miss | name missing hoga. | focus: 2
-step: 4. Real | Woh concept-model nahi hai. | focus: 3
-:::
 
 Agla chapter body ko key se padhega, library ka natak kiye bina. BodyCheck concept-model nahi hai kyunki woh sirf string todta hai. REST Assured then us string ko chhupa leta. Aap pehle string khud todna seekho. Amazon ki JSON lambi ho sakti hai. Aap semicolon lesson se shuru karte ho. Jab aap JSON library lao, tab bhi key ka naam same rahega: id, state, amount. Parser badlega. Keys nahi. Isliye abhi keys yaad karo.
 
@@ -221,74 +104,19 @@ StatusMatch bhi agle chapter mein hai aur woh bhi real Java hai. Actual aur expe
 
 ### 3.2 Headers baad mein
 
-:::steps
-title: Headers baad mein
-subtitle: Jaise Amazon aur Headers baad mein
-nodes: Auth | Demo | 401 | No
-captions: name | token | missing | call
-pill: ok | focus
-step: 1. Auth | Header ka naam Authorization hoga. | focus: 0
-step: 2. Demo | Value demo-token hogi. | focus: 1
-step: 3. 401 | Missing pe fail 401 hoga. | focus: 2
-step: 4. No | Request phir bhi nahi jayegi. | focus: 3
-:::
-
 given mein header bhi aata hai. Use is chapter mein nahi ghusaaya kyunki secret ka rule alag chapter maangta hai. Amazon ki signed request yahan nahi hai. Aap demo-token baad mein dekhenge. Abhi given ka matlab body string hai. Itna kaafi hai. Header aane pe bhi call nahi hogi. Sirf naam aur value ka if. 401 ek status naam hoga, socket ka jawab nahi. Yeh line har API chapter mein dohrao. Call nahi.
 
 Negative cases bhi alag chapter hain. given when then unhe bhi likh sakta hai: given empty amount, when POST, then 400. Aap unhe happy path ki chain mein mat daalo. Amazon jaisa order form kai galat inputs rakhta hoga. Aap teen classroom negatives baad mein likhoge. Abhi happy path aur field split kaafi hain. Ek chapter ek skill. Chain samajh aayi. Split samajh aaya. Parser agla hai.
 
 ## 4. Sach bolna
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Sach bolna
-subtitle: Jaise Amazon modeled not ran dikhaye
-nodes: Words | If | Jar | Story
-captions: three | check | absent | Amazon
-pill: ok | focus
-step: 1. Words | given when then teen kaam hain. | focus: 0
-step: 2. If | Maine if se check kiya. | focus: 1
-step: 3. Jar | Library is machine pe nahi thi. | focus: 2
-step: 4. Story | Amazon story hai, API nahi. | focus: 3
-:::
-
 ### 4.1 Interview
-
-:::steps
-title: Interview
-subtitle: Jaise Amazon aur Interview
-nodes: Words | If | Jar | Story
-captions: three | check | absent | Amazon
-pill: ok | focus
-step: 1. Words | given when then teen kaam hain. | focus: 0
-step: 2. If | Maine if se check kiya. | focus: 1
-step: 3. Jar | Library is machine pe nahi thi. | focus: 2
-step: 4. Story | Amazon story hai, API nahi. | focus: 3
-:::
 
 Interview line: given is the body, when is the name of the call I did not make, then is the assert. I printed pass when status was 200 and state was PLACED. I also split fails for 201 versus the wrong status and the wrong field. I did not import REST Assured. Amazon is the story. Phir RestField ki teen lines dikhao. Itna kaafi hai. Tutorial ka code mat likho jo compile na ho. Woh aapko pakad lega.
 
 Agar woh project maangein jahan library sach mein chali ho, to kaho is course ne model sikhaya aur project abhi alag se banana hai. Amazon ka interview bhi yeh sun sakta hai. Jhooth se behtar yeh plan hai. Aap Maven mein dependency tab add karoge jab aap test key aur local stub rakh sako. Stub bhi network nahi, local rule. Yahan stub bhi nahi, seedha data. Seedha data se aap rule dekhte ho. Rule dekhna library chalane se pehle aata hai.
 
 ### 4.2 Assignment
-
-:::steps
-title: Assignment
-subtitle: Jaise Amazon aur Assignment
-nodes: New | Split | Comment | No
-captions: class | fails | model | import
-pill: ok | focus
-step: 1. New | Nayi class likho. | focus: 0
-step: 2. Split | Do alag fails do lines. | focus: 1
-step: 3. Comment | concept-model likho. | focus: 2
-step: 4. No | Import aur URL nahi. | focus: 3
-:::
 
 Assignment: nayi class jo 200 aur state=CANCELLED pe fail state print kare, aur 200 aur state=PLACED pe pass. Alag se status 500 pe fail status 500. Concept-model. RestAssuredModel.java mat badalna. Amazon ka order id mat banayo. Teen lines. Aap dekhoge ki state PLACED ke alawa koi state fail hai jab tak aap use allow na karo. Allow list chhoti rakho. UNKNOWN ko chup chap pass mat karo.
 

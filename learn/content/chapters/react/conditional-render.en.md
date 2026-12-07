@@ -15,36 +15,7 @@ Write the wrong move down, then replace it. The screen uses count && <Badge /> a
 
 ## 1. Three branches
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a cart shown as loading, empty, or an item. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Three branches
-subtitle: Like Amazon showing how a cart chooses loading, empty, or an item
-nodes: Loading | Empty | Item
-captions: wait | none | Kindle
-pill: ok | focus
-step: 1. Loading | loading stays loading even when the item is null. | focus: 0
-step: 2. Empty | ready and null is empty. | focus: 1
-step: 3. Item | Kindle prints as ready. | focus: 2
-:::
-
 ### 1.1 Status first
-
-:::steps
-title: Status first
-subtitle: Like Amazon and Status first
-nodes: Loading | Empty | Item
-captions: wait | none | Kindle
-pill: ok | focus
-step: 1. Loading | loading stays loading even when the item is null. | focus: 0
-step: 2. Empty | ready and null is empty. | focus: 1
-step: 3. Item | Kindle prints as ready. | focus: 2
-:::
 
 Status then item is the idea to name first. Branch on status first. Only a ready state with no item is empty. A present item is ready plus the name. Amazon prints loading, empty, and ready:Kindle in that order for the three objects. If the first line were empty, the loading check was skipped. This matches the data-fetching chapter. Conditional render is how those states become UI. When you speak, keep status separate from the item.
 
@@ -75,53 +46,13 @@ ready:Kindle
 
 ### 1.2 if or ternary
 
-:::steps
-title: if or ternary
-subtitle: Like Amazon and if or ternary
-nodes: Two | Three | Return
-captions: short | if | one
-pill: ok | focus
-step: 1. Two | Two short branches can be a ternary. | focus: 0
-step: 2. Three | Three states want if. | focus: 1
-step: 3. Return | Each branch returns one description. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Pick a shape. A ternary is readable for two outcomes. Three or more outcomes belong in if statements with early returns. Amazon can show Sign in or the account name with a ternary, and use if for loading, empty, and the cart. If you need a comment to parse the ternary, it is too nested. Each return is still one description, the same rule as one parent in JSX. When you speak, keep a ternary separate from if returns.
 
 Say the trap out loud so you can hear it. A nested ternary handles loading, error, empty, and the item in one line. The question marks pile up and a missing colon changes the wrong branch. Use early returns, one state per block. An Amazon cart function that returns loading, then empty, then the item is easier to test. Two branches can be a ternary. Three branches are if returns.
 
 ## 2. Zero and &&
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a cart shown as loading, empty, or an item. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Zero and &&
-subtitle: Like Amazon showing why an empty count shows as 0
-nodes: Zero | Two | Fix
-captions: 0 | items | empty
-pill: ok | focus
-step: 1. Zero | raw(0) prints 0. | focus: 0
-step: 2. Two | raw(2) prints items:2. | focus: 1
-step: 3. Fix | fixed(0) prints empty. | focus: 2
-:::
-
 ### 2.1 A falsy left side
-
-:::steps
-title: A falsy left side
-subtitle: Like Amazon and A falsy left side
-nodes: Zero | Two | Fix
-captions: 0 | items | empty
-pill: ok | focus
-step: 1. Zero | raw(0) prints 0. | focus: 0
-step: 2. Two | raw(2) prints items:2. | focus: 1
-step: 3. Fix | fixed(0) prints empty. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand && returns a value. && does not always return true or false. If the left side is falsy, it returns that left value. Amazon's raw(0) is 0, which React can paint. fixed(0) is the word empty. 0, an empty string, and NaN are the usual surprises. null and undefined render nothing, which hides the bug. The sample prints the raw value so you can see the 0 before it reaches a screen. When you speak, keep the left value separate from a boolean.
 
@@ -157,53 +88,13 @@ items:2
 
 ### 2.2 Make a boolean
 
-:::steps
-title: Make a boolean
-subtitle: Like Amazon and Make a boolean
-nodes: Compare | And | Else
-captions: > 0 | safe | empty
-pill: ok | focus
-step: 1. Compare | count > 0 is a boolean. | focus: 0
-step: 2. And | && on that boolean is safe. | focus: 1
-step: 3. Else | Otherwise give the empty text. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is A boolean left side. When the left side is true or false, && either skips the right side or returns it. It does not leak 0. Amazon's fixed path prints empty or items:2, never the digit alone. Boolean(count) is still wrong for this badge, because Boolean(0) is false and you may have wanted a different sentence. count > 0 says the real question. Say the condition in words: show the badge when the count is greater than zero. When you speak, keep a comparison separate from a raw number.
 
 In review, hunt for this pattern first. The code uses count !== 0 && badge, and a negative bug still shows a badge. Not zero includes negatives. The product question was greater than zero. Write the comparison that matches the sentence you would say. An Amazon badge for items in the cart should use count > 0. The left side of && is a boolean that matches the sentence, such as count > 0.
 
 ## 3. Before the hooks
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a cart shown as loading, empty, or an item. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Before the hooks
-subtitle: Like Amazon showing why an early return comes after the hooks
-nodes: Hooks | Return | Same
-captions: top | after | count
-pill: ok | focus
-step: 1. Hooks | Hooks are at the top of the function. | focus: 0
-step: 2. Return | The loading return comes after them. | focus: 1
-step: 3. Same | The hook count stays the same every render. | focus: 2
-:::
-
 ### 3.1 Order
-
-:::steps
-title: Order
-subtitle: Like Amazon and Order
-nodes: Hooks | Return | Same
-captions: top | after | count
-pill: ok | focus
-step: 1. Hooks | Hooks are at the top of the function. | focus: 0
-step: 2. Return | The loading return comes after them. | focus: 1
-step: 3. Same | The hook count stays the same every render. | focus: 2
-:::
 
 Return after hooks is the idea to name first. You may return early for loading, but only after every hook has been called, so the order stays stable. An Amazon cart can call useState for a coupon, then return loading, then later return the items. A hook below the loading return disappears on the loading render and shifts the slots. This is the rules-of-hooks chapter applied to conditional UI. When you speak, keep hooks separate from the early return.
 
@@ -211,70 +102,19 @@ Retire this slip before it becomes a habit. useEffect is placed after if (loadin
 
 ### 3.2 One return
 
-:::steps
-title: One return
-subtitle: Like Amazon and One return
-nodes: Branch | Null | Text
-captions: one | nothing | word
-pill: ok | focus
-step: 1. Branch | Each branch is one description. | focus: 0
-step: 2. Null | null paints nothing. | focus: 1
-step: 3. Text | empty is a word the user can read. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is What you return. Return null to paint nothing. Return a sentence when the user needs to understand empty. Do not return a bare 0. Amazon can return null for a hidden badge and the word empty for an empty cart page. A cart page that returns null looks broken. A badge that returns null looks absent, which may be right. Pick the return that matches the job of that region of the screen. When you speak, keep null separate from a sentence.
 
 Say the trap out loud so you can hear it. The empty cart returns null, so the page is blank with no explanation. null means render nothing. The user needed a sentence. Return the empty message for the page, and null only for a decorative badge. An Amazon cart page should say your cart is empty, not show a white page. null hides a region. A page that is empty still needs words.
 
 ## 4. How to say it
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a cart shown as loading, empty, or an item. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Amazon showing how to explain status and the zero &&
-nodes: Cart | Zero | Fix
-captions: states | 0 | compare
-pill: ok | focus
-step: 1. Cart | Say the cart's three lines. | focus: 0
-step: 2. Zero | raw zero shows 0. | focus: 1
-step: 3. Fix | The fix uses a comparison. | focus: 2
-:::
-
 ### 4.1 Two examples
-
-:::steps
-title: Two examples
-subtitle: Like Amazon and Two examples
-nodes: Cart | Zero | Fix
-captions: states | 0 | compare
-pill: ok | focus
-step: 1. Cart | Say the cart's three lines. | focus: 0
-step: 2. Zero | raw zero shows 0. | focus: 1
-step: 3. Fix | The fix uses a comparison. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Two examples. One example is loading versus empty versus Kindle. The other is raw 0 versus empty. Amazon's two files are enough for the interview answer. Say status first, then say && needs a boolean. If they ask about hooks, add that returns come after the hook calls. When you speak, keep the cart separate from the zero.
 
 Write the wrong move down, then replace it. The answer says we use && everywhere because it is shorter. Short is not the goal when 0 becomes visible. Show the 0 print, then the comparison. An Amazon badge story is incomplete if you never mention zero. I branch on status, and I compare a count before I use &&.
 
 ### 4.2 The model
-
-:::steps
-title: The model
-subtitle: Like Amazon and The model
-nodes: Print | JSX | Comment
-captions: branch | later | model
-pill: ok | focus
-step: 1. Print | The print is the branch name. | focus: 0
-step: 2. JSX | Real JSX returns that same branch. | focus: 1
-step: 3. Comment | The comment says concept-model. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in prints the branch. It does not render tags. The idea is which description you choose. CartBranch.js and ZeroAnd.js are the Amazon lesson files. Do not claim these strings are a private cart API. In the app, return JSX from the same if structure. When you speak, keep the print separate from the JSX.
 

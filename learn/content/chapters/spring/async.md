@@ -14,40 +14,11 @@ Is chapter mein char stops hain: Async ka idea, Pool, Result, Kya async na karei
 
 ## 1. Async ka idea
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com/
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Async ka idea
-subtitle: Jaise WhatsApp order 12 ki mail alag worker pe jaye dikhaye
-nodes: Call | Queue | Return
-captions: submit | worker later | caller free
-pill: ok | focus
-step: 1. Call | Order 12 aur amount 100 is node Call pe rakho. Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta. | focus: 0
-step: 2. Queue | Ab Queue pe jao aur sample chalao. Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai. | focus: 1
-step: 3. Return | Akhiri node Return pe boundary check karo. Agar caller phir bhi future.get kare, to woh sync ban jata hai aur async ka fayda khatam. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Async annotation method ko worker pe bhejti hai. Caller return kar chuka hota hai jab kaam abhi chal raha ho. Execution chhoti hai: order 12, amount 100. Order 12 ki mail amount 100 worker pe jaati hai, aur caller ko turant 202 mil sakta hai. Uske baad Async ka idea woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Exception worker pe aaye to caller use apne try catch mein nahi dekhega jab tak future na ho. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Async ka idea kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 Caller ko wapas
-
-:::steps
-title: Caller ko wapas
-subtitle: Jaise WhatsApp aur Caller ko wapas
-nodes: Call | Queue | Return
-captions: submit | worker later | caller free
-pill: ok | focus
-step: 1. Call | Order 12 aur amount 100 is node Call pe rakho. Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta. | focus: 0
-step: 2. Queue | Ab Queue pe jao aur sample chalao. Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai. | focus: 1
-step: 3. Return | Akhiri node Return pe boundary check karo. Agar caller phir bhi future.get kare, to woh sync ban jata hai aur async ka fayda khatam. | focus: 2
-:::
 
 Caller ko wapas ka matlab yeh hai. Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
@@ -55,40 +26,11 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Agar caller phir 
 
 ### 1.2 Doosre thread pe kaam
 
-:::steps
-title: Doosre thread pe kaam
-subtitle: Jaise WhatsApp aur Doosre thread pe kaam
-nodes: Worker | Mail | Done
-captions: pool thread | sends | later
-pill: ok | focus
-step: 1. Worker | Order 12 aur amount 100 is node Worker pe rakho. Kaam doosre thread pe hota hai. Shared mutable data us thread tak safe nahi hai jab tak aap use protect na karo. | focus: 0
-step: 2. Mail | Ab Mail pe jao aur sample chalao. Order 12 ki mail amount 100 worker ke andar print karti hai, main thread usse pehle return kar sakta hai. | focus: 1
-step: 3. Done | Akhiri node Done pe boundary check karo. Request scope wala bean worker pe nahi milega, kyunki woh scope caller thread se judi hoti hai. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki mail amount 100 worker ke andar print karti hai, main thread usse pehle return kar sakta hai. Is walk ka naam Doosre thread pe kaam hai. Kaam doosre thread pe hota hai. Shared mutable data us thread tak safe nahi hai jab tak aap use protect na karo. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Request scope wala bean worker pe nahi milega, kyunki woh scope caller thread se judi hoti hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Doosre thread pe kaam ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Pool
-
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com/
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Pool
-subtitle: Jaise WhatsApp order 12 ek bounded worker use kare dikhaye
-nodes: Size | Queue | Reject
-captions: fixed workers | wait | or fail fast
-pill: ok | focus
-step: 1. Size | Order 12 aur amount 100 is node Size pe rakho. Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai. | focus: 0
-step: 2. Queue | Ab Queue pe jao aur sample chalao. Order 12 amount 100 ek worker pe chalta hai, doosra task usi worker ke free hone ka wait karta hai. | focus: 1
-step: 3. Reject | Akhiri node Reject pe boundary check karo. Queue unlimited ho to memory phir bhi khatam ho sakti hai. Queue ka size bhi cap karo. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Pool pehle se bane workers hain. Unbounded default har task pe naya thread bana sakta hai. Hisaab ya status check zor se bolo. Order 12 ki mail ek single worker pe amount 100 ke saath chalti hai aur shutdown ke baad program rukta hai. Amount 100 wala yeh concrete line hi Pool padhne ka matlab hai.
 
@@ -96,33 +38,11 @@ Page band karne se pehle break bina dekhe bolo. Pool full ho to naya task reject
 
 ### 2.1 Bounded pool
 
-:::steps
-title: Bounded pool
-subtitle: Jaise WhatsApp aur Bounded pool
-nodes: Size | Queue | Reject
-captions: fixed workers | wait | or fail fast
-pill: ok | focus
-step: 1. Size | Order 12 aur amount 100 is node Size pe rakho. Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai. | focus: 0
-step: 2. Queue | Ab Queue pe jao aur sample chalao. Order 12 amount 100 ek worker pe chalta hai, doosra task usi worker ke free hone ka wait karta hai. | focus: 1
-step: 3. Reject | Akhiri node Reject pe boundary check karo. Queue unlimited ho to memory phir bhi khatam ho sakti hai. Queue ka size bhi cap karo. | focus: 2
-:::
-
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 ek worker pe chalta hai, doosra task usi worker ke free hone ka wait karta hai. Yahi Bounded pool hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Queue unlimited ho to memory phir bhi khatam ho sakti hai. Queue ka size bhi cap karo. Amount 100 ko Bounded pool ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
 ### 2.2 Naam wala pool
-
-:::steps
-title: Naam wala pool
-subtitle: Jaise WhatsApp aur Naam wala pool
-nodes: Name | Mail | Pay
-captions: separate | slow ok | do not share
-pill: ok | focus
-step: 1. Name | Order 12 aur amount 100 is node Name pe rakho. Naam wala pool alag kaam ko alag workers deta hai, taaki mail ki bheed payment ko na roke. | focus: 0
-step: 2. Mail | Ab Mail pe jao aur sample chalao. Order 12 ki mail apne pool pe amount 100 ke saath jaati hai, payment ka pool alag rehta hai. | focus: 1
-step: 3. Pay | Akhiri node Pay pe boundary check karo. Ek hi common pool pe mail aur payment rakhoge to dheemi mail payment ko late kar degi. | focus: 2
-:::
 
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ki mail apne pool pe amount 100 ke saath jaati hai, payment ka pool alag rehta hai. Right side pe naam Naam wala pool likho. Naam wala pool alag kaam ko alag workers deta hai, taaki mail ki bheed payment ko na roke. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
@@ -151,40 +71,11 @@ order 12 mailed amount 100
 
 ## 3. Result
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com/
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Result
-subtitle: Jaise WhatsApp order 12 ko 202 mile dikhaye
-nodes: Accept | 202 | Later
-captions: queued | response | mail runs
-pill: ok | focus
-step: 1. Accept | Order 12 aur amount 100 is node Accept pe rakho. 202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai. | focus: 0
-step: 2. 202 | Ab 202 pe jao aur sample chalao. Order 12 amount 100 ke liye 202 tab aata hai jab mail baad mein bhejni ho. | focus: 1
-step: 3. Later | Akhiri node Later pe boundary check karo. 201 aur 202 ko mix mat karo. 201 resource ban gaya. 202 kaam baad mein hoga. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 accept hote hi 202 milta hai, mail amount 100 baad mein jaati hai. Is walk ka naam Result hai. 202 ka matlab kaam accept ho gaya, complete nahi hua. Baad ki failure alag se batani padti hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. 202 ke baad failure chhup jaye to user sochta hai mail chali gayi. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Result ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 202 accepted
-
-:::steps
-title: 202 accepted
-subtitle: Jaise WhatsApp aur 202 accepted
-nodes: Accept | 202 | Later
-captions: queued | response | mail runs
-pill: ok | focus
-step: 1. Accept | Order 12 aur amount 100 is node Accept pe rakho. 202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai. | focus: 0
-step: 2. 202 | Ab 202 pe jao aur sample chalao. Order 12 amount 100 ke liye 202 tab aata hai jab mail baad mein bhejni ho. | focus: 1
-step: 3. Later | Akhiri node Later pe boundary check karo. 201 aur 202 ko mix mat karo. 201 resource ban gaya. 202 kaam baad mein hoga. | focus: 2
-:::
 
 Reviewer poochta hai ki 202 accepted ek request pe kya badalta hai. 202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ke liye 202 tab aata hai jab mail baad mein bhejni ho. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
@@ -210,40 +101,11 @@ public class AsyncAccepted {
 
 ### 3.2 Baad mein failure
 
-:::steps
-title: Baad mein failure
-subtitle: Jaise WhatsApp aur Baad mein failure
-nodes: Worker | Error | Visible
-captions: throws | not in http | need a place
-pill: ok | focus
-step: 1. Worker | Order 12 aur amount 100 is node Worker pe rakho. Baad ki failure HTTP response mein nahi aati kyunki response ja chuka hota hai. | focus: 0
-step: 2. Error | Ab Error pe jao aur sample chalao. Order 12 amount 100 ki mail fail ho to 202 pehle hi ja chuka hota hai. Status kahin aur likho. | focus: 1
-step: 3. Visible | Akhiri node Visible pe boundary check karo. Sirf log likh kar bhool jana user ko andha rakhata hai. Ek status row ya retry queue rakho. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Baad ki failure HTTP response mein nahi aati kyunki response ja chuka hota hai. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 ki mail fail ho to 202 pehle hi ja chuka hota hai. Status kahin aur likho. Uske baad Baad mein failure woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Sirf log likh kar bhool jana user ko andha rakhata hai. Ek status row ya retry queue rakho. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Baad mein failure kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ## 4. Kya async na karein
-
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com/
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Kya async na karein
-subtitle: Jaise WhatsApp order 12 ka payment sync rahe dikhaye
-nodes: User | Wait | Result
-captions: on screen | need answer | paid or not
-pill: ok | focus
-step: 1. User | Order 12 aur amount 100 is node User pe rakho. User jis result ka wait kar raha hai woh sync rehna chahiye, taaki screen sach bole. | focus: 0
-step: 2. Wait | Ab Wait pe jao aur sample chalao. Order 12 amount 100 ki payment ka jawab abhi chahiye, 202 se kaam nahi chalega. | focus: 1
-step: 3. Result | Akhiri node Result pe boundary check karo. Timeout phir bhi lagao. Sync ka matlab hamesha ke liye wait karna nahi hai. | focus: 2
-:::
 
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ki payment amount 100 ka result abhi chahiye. Mail baad mein ho sakti hai. Right side pe naam Kya async na karein likho. Jo jawab user abhi screen pe dekh raha hai, use async mat banao. Jo baad mein ho sakta hai, use banao. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
@@ -251,33 +113,11 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Async p
 
 ### 4.1 Payment jo user dekh raha hai
 
-:::steps
-title: Payment jo user dekh raha hai
-subtitle: Jaise WhatsApp aur Payment jo user dekh raha hai
-nodes: User | Wait | Result
-captions: on screen | need answer | paid or not
-pill: ok | focus
-step: 1. User | Order 12 aur amount 100 is node User pe rakho. User jis result ka wait kar raha hai woh sync rehna chahiye, taaki screen sach bole. | focus: 0
-step: 2. Wait | Ab Wait pe jao aur sample chalao. Order 12 amount 100 ki payment ka jawab abhi chahiye, 202 se kaam nahi chalega. | focus: 1
-step: 3. Result | Akhiri node Result pe boundary check karo. Timeout phir bhi lagao. Sync ka matlab hamesha ke liye wait karna nahi hai. | focus: 2
-:::
-
 Shabd aur asar alag karo. Shabd Payment jo user dekh raha hai hai. User jis result ka wait kar raha hai woh sync rehna chahiye, taaki screen sach bole. Order 12 amount 100 ki payment ka jawab abhi chahiye, 202 se kaam nahi chalega. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
 Result ke bagal mein boundary rakho. Timeout phir bhi lagao. Sync ka matlab hamesha ke liye wait karna nahi hai. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Payment jo user dekh raha hai ko handle karna hai.
 
 ### 4.2 Mail jo wait kar sakti hai
-
-:::steps
-title: Mail jo wait kar sakti hai
-subtitle: Jaise WhatsApp aur Mail jo wait kar sakti hai
-nodes: Mail | Later | Ok
-captions: not on screen | worker | 202 fine
-pill: ok | focus
-step: 1. Mail | Order 12 aur amount 100 is node Mail pe rakho. Mail, receipt copy, ya analytics baad mein ho sakte hain. User ka next click unpe rukta nahi. | focus: 0
-step: 2. Later | Ab Later pe jao aur sample chalao. Order 12 amount 100 confirm hone ke baad mail async chal sakti hai. | focus: 1
-step: 3. Ok | Akhiri node Ok pe boundary check karo. Mail ko itna late mat karo ki user do baar order kar de. Status dikhana phir bhi zaroori hai. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Mail, receipt copy, ya analytics baad mein ho sakte hain. User ka next click unpe rukta nahi. Hisaab ya status check zor se bolo. Order 12 amount 100 confirm hone ke baad mail async chal sakti hai. Amount 100 wala yeh concrete line hi Mail jo wait kar sakti hai padhne ka matlab hai.
 

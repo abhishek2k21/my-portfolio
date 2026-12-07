@@ -15,36 +15,7 @@ Server pe recycle bin nahi hota. rm file ko trash mein nahi bhejta. Woh naam hat
 
 ## 1. Paths
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon server pe files ko paths se dhoondh sakti hai. Yeh Amazon ka private disk layout nahi hai, sirf Linux files ka idea hai.
-en: A team like Amazon can find files on a server by their paths. This is not a private disk layout from Amazon. It is the ordinary Linux file idea.
-:::
-
-:::steps
-title: Paths
-subtitle: Jaise Amazon Paths dikhaye
-nodes: Root | Absolute | Relative
-captions: slash | from-root | from-here
-pill: ok | focus
-step: 1. Root | Root / hai, koi drive letter nahi. | focus: 0
-step: 2. Absolute | Absolute path / se shuru hota hai. | focus: 1
-step: 3. Relative | Relative path current directory se chalta hai. | focus: 2
-:::
-
 ### 1.1 Absolute aur relative
-
-:::steps
-title: Absolute aur relative
-subtitle: Jaise Amazon aur Absolute aur relative
-nodes: Root | Absolute | Relative
-captions: slash | from-root | from-here
-pill: ok | focus
-step: 1. Root | Root / hai, koi drive letter nahi. | focus: 0
-step: 2. Absolute | Absolute path / se shuru hota hai. | focus: 1
-step: 3. Relative | Relative path current directory se chalta hai. | focus: 2
-:::
 
 pwd current directory ka absolute path print karta hai. cd us directory mein le jaata hai. cd bina argument ke home pe le jaata hai. cd - pichhli directory pe wapas jaata hai. Path ke beech / separator hai. Aakhir mein extra / aksar directory ke liye optional hota hai, lekin rm jaise command mein khali variable ke saath yeh khatarnak ho sakta hai. Spaces wale naam ko quotes mein rakho, jaise "my notes". Bina quotes ke shell use do arguments samajhti hai. Tab completion seekho, lekin exam mein path ko khud likhna aana chahiye.
 
@@ -52,53 +23,13 @@ Kuch directories convention se fixed hain. /etc config rakhta hai. /var badalne 
 
 ### 1.2 Dot aur tilde
 
-:::steps
-title: Dot aur tilde
-subtitle: Jaise Amazon aur Dot aur tilde
-nodes: Dot | Parent | Tilde
-captions: here | up | home
-pill: ok | focus
-step: 1. Dot | . current directory hai. | focus: 0
-step: 2. Parent | .. parent directory hai. | focus: 1
-step: 3. Tilde | ~ shell ke liye home hai. | focus: 2
-:::
-
 Hidden file ka naam dot se shuru hota hai, jaise .gitignore. ls use nahi dikhata. ls -la dikhata hai. -l long format hai, owner, size, aur time ke saath. -a all hai, hidden samet. . aur .. har directory ki entries hain. .gitignore Git ka file hai, Linux ka hidden rule nahi. Dono ko mix mat karo. Sirf dot se shuru hone se file secret nahi hoti. Permissions alag chapter mein hain. Koi bhi user jise directory read hai, naam dekh sakta hai. Secret ke liye mode aur jagah dono matter karte hain.
 
 Tilde ko shell expand karti hai, cron ya koi program jo shell se nahi chalta, use expand nahi karega. Script mein $HOME use karo. Woh variable hai. ~ shortcut hai. find aur kuch tools ko absolute path do jab aap sure hona chahte ho. Relative path tab badal jaati hai jab aap cd karte ho. Script ke andar pehle cd karo ya absolute path likho, warna aap galat folder mein file bana doge. Yeh bug tab dikhta hai jab wahi script do directories se chalao. Output alag hota hai. pwd se confirm karo.
 
 ## 2. Copy, move, remove
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon server pe files ko paths se dhoondh sakti hai. Yeh Amazon ka private disk layout nahi hai, sirf Linux files ka idea hai.
-en: A team like Amazon can find files on a server by their paths. This is not a private disk layout from Amazon. It is the ordinary Linux file idea.
-:::
-
-:::steps
-title: Copy, move, remove
-subtitle: Jaise Amazon Copy, move, remove dikhaye
-nodes: Copy | Move | Make
-captions: new | name | parents
-pill: ok | focus
-step: 1. Copy | cp naya file banata hai, purana rehta hai. | focus: 0
-step: 2. Move | mv naam ya directory badalta hai. | focus: 1
-step: 3. Make | mkdir -p missing parents bhi bana deta hai. | focus: 2
-:::
-
 ### 2.1 cp, mv, mkdir
-
-:::steps
-title: cp, mv, mkdir
-subtitle: Jaise Amazon aur cp, mv, mkdir
-nodes: Copy | Move | Make
-captions: new | name | parents
-pill: ok | focus
-step: 1. Copy | cp naya file banata hai, purana rehta hai. | focus: 0
-step: 2. Move | mv naam ya directory badalta hai. | focus: 1
-step: 3. Make | mkdir -p missing parents bhi bana deta hai. | focus: 2
-:::
 
 cp source dest file ki nayi copy banata hai. Alag inode, alag bytes, jab tak aap hard link na banao. cp -r directory ko recursive copy karta hai. mv same filesystem pe aksar sirf naam badalta hai, data copy nahi karta. Doosre filesystem pe mv copy karke purana naam hata deta hai. Isliye badi file ka mv same disk pe sasta hai. mkdir -p tmp/demo/notes beech ke folders bana deta hai aur error nahi deta agar woh pehle se hon. Bina -p ke missing parent pe mkdir fail hota hai. Yeh flags roz ke kaam hain.
 
@@ -106,53 +37,13 @@ Overwrite se pehle socho. cp aur mv dest ko replace kar sakte hain. cp -i aur mv
 
 ### 2.2 rm aur trash nahi
 
-:::steps
-title: rm aur trash nahi
-subtitle: Jaise Amazon aur rm aur trash nahi
-nodes: Name | Recursive | Empty
-captions: unlink | tree | danger
-pill: ok | focus
-step: 1. Name | rm naam hataata hai, trash nahi bharta. | focus: 0
-step: 2. Recursive | rm -r directory ke andar jaata hai. | focus: 1
-step: 3. Empty | Khali variable ke saath rm -rf root tak ja sakta hai. | focus: 2
-:::
-
 rm file naam unlink karta hai. Agar link count zero ho jaaye aur koi process file open na rakhe, to blocks free ho sakte hain. rm -r directory tree hatata hai. rm -f force hai, missing file pe error nahi. rm -rf dono ko jodta hai aur bahut khatarnak hai. Classic bug yeh hai: dir khali hai aur aap rm -rf "$dir/" chala dete ho. Khali dir plus slash / ban jaata hai, yaani root. Poori disk hat sakti hai agar aapke paas permission ho. Variable ko pehle check karo. Demo folder ka poora path likho. Kabhi bhi root pe practice mat karo.
 
 rm -i har file pe poochta hai. Badi directory mein yeh slow hai, lekin pehli baar safe hai. Pehle find se list nikalo ki kya hate ga. Phir command chalao. sudo rm aur bhi khatarnak hai kyunki woh root ke rights se chalta hai. sudo ko is chapter ka habit mat banao. Apne home ke demo folder mein kaam karo. Agar file busy hai, process use open rakhe ho sakta hai. Tab naam hat jaaye lekin disk tab tak free na ho jab tak process band na ho. Woh inode wala idea agle section mein khulega.
 
 ## 3. Read aur search
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon server pe files ko paths se dhoondh sakti hai. Yeh Amazon ka private disk layout nahi hai, sirf Linux files ka idea hai.
-en: A team like Amazon can find files on a server by their paths. This is not a private disk layout from Amazon. It is the ordinary Linux file idea.
-:::
-
-:::steps
-title: Read aur search
-subtitle: Jaise Amazon Read aur search dikhaye
-nodes: Cat | Less | Tail
-captions: short | page | end
-pill: ok | focus
-step: 1. Cat | cat chhoti file poori dikhata hai. | focus: 0
-step: 2. Less | less lambi file ko page karke dikhata hai. | focus: 1
-step: 3. Tail | tail -f badhti hui file ke end pe rehta hai. | focus: 2
-:::
-
 ### 3.1 cat, less, tail
-
-:::steps
-title: cat, less, tail
-subtitle: Jaise Amazon aur cat, less, tail
-nodes: Cat | Less | Tail
-captions: short | page | end
-pill: ok | focus
-step: 1. Cat | cat chhoti file poori dikhata hai. | focus: 0
-step: 2. Less | less lambi file ko page karke dikhata hai. | focus: 1
-step: 3. Tail | tail -f badhti hui file ke end pe rehta hai. | focus: 2
-:::
 
 cat file poori file stdout pe likhta hai. Chhoti config ke liye theek hai. Lambi log pe terminal beh jaata hai. less file page karta hai. Space aage badhta hai, q quit karta hai. head -n 20 pehli lines dikhata hai. tail -n 20 aakhri lines. tail -f file ko follow karta hai jab koi process use likh raha ho. Ctrl-C use rokta hai. Yeh log dekhne ka roz ka tareeka hai. Binary file ko cat mat karo. Terminal par control characters aa sakte hain. file command pehle batati hai ki yeh text hai ya binary.
 
@@ -160,53 +51,13 @@ Output ko file mein bhejna redirection hai. command > out.txt stdout replace kar
 
 ### 3.2 find aur grep
 
-:::steps
-title: find aur grep
-subtitle: Jaise Amazon aur find aur grep
-nodes: Find | Grep | Both
-captions: names | text | pipe
-pill: ok | focus
-step: 1. Find | find naam, type, aur time se files dhundhta hai. | focus: 0
-step: 2. Grep | grep file ke andar text dhundhta hai. | focus: 1
-step: 3. Both | Dono ko alag rakho. Ek path dhundhta hai, doosra text. | focus: 2
-:::
-
 find . -name '*.txt' current tree mein txt files dhundhta hai. -type f sirf files, -type d sirf directories. -mtime -1 last ek din mein badli files. Quotes isliye hain taaki shell star ko pehle expand na kare. find khud pattern dekhe. grep -R 'dal' . current tree ki files mein dal dhundhta hai. -n line number dikhata hai. -i case ignore karta hai. grep binary mein bhi ja sakta hai, isliye -I ya --binary-files=without-match useful hai. Dono tools search hain. find path choose karta hai. grep content choose karta hai.
 
 ls ko script mein parse mat karo. Naam mein space aur newline ho sakte hain. find -print0 aur xargs -0 safe combination hai, lekin woh agle shell chapter ke baad aata hai. Abhi itna yaad rakho ki ls insaan ke liye hai. Machine ke liye find ya glob use karo. locate naam ka index use karta hai jo purana ho sakta hai. updatedb ke bina locate aaj ki file nahi dikhata. Interview mein find aur grep ka farq bolo. Dono ko ek command mat bana dena.
 
 ## 4. Inodes
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon server pe files ko paths se dhoondh sakti hai. Yeh Amazon ka private disk layout nahi hai, sirf Linux files ka idea hai.
-en: A team like Amazon can find files on a server by their paths. This is not a private disk layout from Amazon. It is the ordinary Linux file idea.
-:::
-
-:::steps
-title: Inodes
-subtitle: Jaise Amazon Inodes dikhaye
-nodes: Dir | Inode | Data
-captions: map | meta | blocks
-pill: ok | focus
-step: 1. Dir | Directory naam ko inode number se jodti hai. | focus: 0
-step: 2. Inode | Inode mode, owner, size, aur data pointers rakhta hai. | focus: 1
-step: 3. Data | Bytes data blocks mein rehte hain. | focus: 2
-:::
-
 ### 4.1 Naam aur inode
-
-:::steps
-title: Naam aur inode
-subtitle: Jaise Amazon aur Naam aur inode
-nodes: Dir | Inode | Data
-captions: map | meta | blocks
-pill: ok | focus
-step: 1. Dir | Directory naam ko inode number se jodti hai. | focus: 0
-step: 2. Inode | Inode mode, owner, size, aur data pointers rakhta hai. | focus: 1
-step: 3. Data | Bytes data blocks mein rehte hain. | focus: 2
-:::
 
 File ka naam directory ke andar ek entry hai. Asli metadata inode mein hai: mode, owner, group, size, timestamps, aur pointers jo data blocks tak jaate hain. ls -i inode number dikhata hai. Do alag naam same inode ko point kar sakte hain. Use hard link kehte hain. ln existing newlink hard link banata hai. Dono naam equal hain. Koi original nahi. rm ek naam hatata hai aur link count kam karta hai. Data tab jaata hai jab count zero ho aur koi open file handle na bache. Isliye delete karne ke baad bhi process file padh sakta hai.
 
@@ -214,54 +65,15 @@ Hard link directory pe normally allowed nahi hota, cycles se bachne ke liye. Har
 
 ### 4.2 Symlink
 
-:::steps
-title: Symlink
-subtitle: Jaise Amazon aur Symlink
-nodes: Link | Broken | Mode
-captions: path | miss | type
-pill: ok | focus
-step: 1. Link | Symlink ek path ko text ki tarah store karta hai. | focus: 0
-step: 2. Broken | Agar target na ho to link toot jaata hai. | focus: 1
-step: 3. Mode | ls mein type character l hota hai. | focus: 2
-:::
-
 ln -s target link symbolic link banata hai. Woh inode alag hota hai. Uske data mein target path ka text hota hai. Jab aap link kholte ho, kernel us path ko follow karta hai. Agar target delete ho jaaye to link broken reh jaata hai. ls -l arrow se target dikhata hai. Relative symlink us directory ke hisaab se resolve hota hai jahan link khud baitha hai, aapke current directory ke hisaab se nahi. Yeh bug tab aata hai jab aap link ko doosri jagah move kar do. Absolute symlink stable rehta hai jab tak target ka absolute path na badle.
 
 cp aur ls ke flags follow ya no-follow choose karte hain. cp -a archive mode hai jo links aur modes ko jitna ho sake preserve karta hai. Bina soche cp se aap link ki jagah target ki copy bana sakte ho, ya link ki copy. man page dekho jab doubt ho. Interview mein hard link aur symlink ka farq ek sentence mein bolo. Hard link doosra naam hai, same inode. Symlink ek path string hai, alag inode, jo toot sakta hai. Dono ko shortcut mat kaho. Shortcut sirf symlink ke kareeb hai.
 
 ## 5. Commands aur config
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Ek team jaise Amazon server pe files ko paths se dhoondh sakti hai. Yeh Amazon ka private disk layout nahi hai, sirf Linux files ka idea hai.
-en: A team like Amazon can find files on a server by their paths. This is not a private disk layout from Amazon. It is the ordinary Linux file idea.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Amazon config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Amazon config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Folder apne home mein banao. Output ka owner, size, aur time example hain. Aapki machine pe yeh numbers alag honge.
 
@@ -293,16 +105,6 @@ Example output, CI mein nahi chalta:
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Amazon ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

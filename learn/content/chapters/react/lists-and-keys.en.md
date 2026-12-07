@@ -15,36 +15,7 @@ Write the wrong move down, then replace it. The key is the array index, and a so
 
 ## 1. map
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles product rows remembered by a stable id. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: map
-subtitle: Like Flipkart showing how each product becomes a row
-nodes: Item | Map | Order
-captions: id | row | same
-pill: ok | focus
-step: 1. Item | Each item has an id and a name. | focus: 0
-step: 2. Map | map builds a line for each item. | focus: 1
-step: 3. Order | In the reversed list the id stays with the name. | focus: 2
-:::
-
 ### 1.1 One array
-
-:::steps
-title: One array
-subtitle: Like Flipkart and One array
-nodes: Item | Map | Order
-captions: id | row | same
-pill: ok | focus
-step: 1. Item | Each item has an id and a name. | focus: 0
-step: 2. Map | map builds a line for each item. | focus: 1
-step: 3. Order | In the reversed list the id stays with the name. | focus: 2
-:::
 
 map is the idea to name first. map walks the array and returns a new array of descriptions, one per item, which React uses as children. Flipkart prints a:Idli,b:Dosa and then b:Dosa,a:Idli, so the identity moved with the product. The parent is one element. The children are the mapped array. You still need one parent around the list. This file is a concept-model. Real JSX looks like `items.map((item) => <Row key={item.id} name={item.name} />)`. When you speak, keep the data array separate from the element array.
 
@@ -72,70 +43,19 @@ b:Dosa,a:Idli
 
 ### 1.2 No hook inside map
 
-:::steps
-title: No hook inside map
-subtitle: Like Flipkart and No hook inside map
-nodes: Top | Map | Row
-captions: once | data | own
-pill: ok | focus
-step: 1. Top | Hooks are at the top of the parent. | focus: 0
-step: 2. Map | map only walks data. | focus: 1
-step: 3. Row | A row component can have its own hooks. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Hooks and lists. A hook inside map changes how many hooks run when the list length changes, which breaks the rules of hooks. A Flipkart page should call useState for a filter at the top, then map products without calling useState in the callback. If each row needs quantity state, make a Row component and let each Row call useState once. That works because each component instance has its own hook list. The map callback is not a component. When you speak, keep the parent hooks separate from a row component.
 
 Say the trap out loud so you can hear it. useState is called inside the map so each product remembers a quantity in the parent function. Adding a product changes the number of hook calls, and React cannot match the old slots. Move the state into a child component that is rendered once per item. A Flipkart cart row component can keep its own quantity. The parent only maps rows. I do not call hooks inside map. A child component can call them.
 
 ## 2. A stable key
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles product rows remembered by a stable id. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: A stable key
-subtitle: Like Flipkart showing how an id stays with the name after a reorder
-nodes: Id | Move | Same
-captions: a | front | name
-pill: ok | focus
-step: 1. Id | Id a belongs with Idli. | focus: 0
-step: 2. Move | After reverse, b comes first. | focus: 1
-step: 3. Same | b is still Dosa. | focus: 2
-:::
-
 ### 2.1 An id key
-
-:::steps
-title: An id key
-subtitle: Like Flipkart and An id key
-nodes: Id | Move | Same
-captions: a | front | name
-pill: ok | focus
-step: 1. Id | Id a belongs with Idli. | focus: 0
-step: 2. Move | After reverse, b comes first. | focus: 1
-step: 3. Same | b is still Dosa. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand A stable key. A stable key is an id that does not change when the item moves, so React can keep that row's state. Flipkart's stable print moves b:Dosa to the front and the id is still b. The key should come from the data, like item.id, not from the loop counter. Keys must be unique among siblings, not unique in the whole app. Two lists can both use their own ids. When you speak, keep item.id separate from the index.
 
 Write the wrong move down, then replace it. The key is item.name, and two Dosas collide. Names repeat. React warns and may reuse the wrong row. Use an id that is unique among the siblings. Two Flipkart rows both named Case need different sku keys. The key is a stable unique id among siblings, usually the data id.
 
 ### 2.2 An index key
-
-:::steps
-title: An index key
-subtitle: Like Flipkart and An index key
-nodes: Before | After | State
-captions: 0 Idli | 0 Dosa | stuck
-pill: ok | focus
-step: 1. Before | Index 0 is Idli. | focus: 0
-step: 2. After | After reverse, index 0 is Dosa. | focus: 1
-step: 3. State | State for a position can stick to the old index. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is Index as key. Using the index as the key tells React that the item at position 0 is the same item after the data moves. The Flipkart index sample prints 0:Idli,1:Dosa and then 0:Dosa,1:Idli. Position 0 changed product. If a quantity typed on the first row stays on the first row after a sort, the key was the index. An index is acceptable only when the list is static or append-only and rows have no state. When you speak, keep position separate from identity.
 
@@ -163,36 +83,7 @@ console.log(line([items[1], items[0]]));
 
 ## 3. Bad keys
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles product rows remembered by a stable id. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Bad keys
-subtitle: Like Flipkart showing how a random key wipes state
-nodes: New | New item | Wipe
-captions: every | looks | state
-pill: ok | focus
-step: 1. New | Every render builds a new random key. | focus: 0
-step: 2. New item | React thinks the item is new. | focus: 1
-step: 3. Wipe | The row's state is wiped. | focus: 2
-:::
-
 ### 3.1 Random
-
-:::steps
-title: Random
-subtitle: Like Flipkart and Random
-nodes: New | New item | Wipe
-captions: every | looks | state
-pill: ok | focus
-step: 1. New | Every render builds a new random key. | focus: 0
-step: 2. New item | React thinks the item is new. | focus: 1
-step: 3. Wipe | The row's state is wiped. | focus: 2
-:::
 
 Unstable key is the idea to name first. An unstable key changes even when the item did not, so React destroys the row and creates another. A Flipkart search box inside a row would lose its typed text if the key were Math.random(). A key should be the same string for the same item on the next render. Math.random and Date.now are unstable. An id from the API is stable. When you speak, keep a stable id separate from a random key.
 
@@ -200,70 +91,19 @@ Retire this slip before it becomes a habit. key={Math.random()} is added to sile
 
 ### 3.2 key is not a prop
 
-:::steps
-title: key is not a prop
-subtitle: Like Flipkart and key is not a prop
-nodes: Hint | Prop | Both
-captions: react | id | same
-pill: ok | focus
-step: 1. Hint | The key is a hint for React. | focus: 0
-step: 2. Prop | Pass an id prop when you need to show it. | focus: 1
-step: 3. Both | Both values can be the same. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is key versus prop. React uses key for matching and does not pass it into the component as props.key. A Flipkart row that must show the sku should receive sku={item.id} and key={item.id}. Reading props.key inside the row gives undefined. Read props.sku or props.id. The key still has to be on the element in the map, on the outermost element returned from the callback. When you speak, keep the key separate from a visible prop.
 
 Say the trap out loud so you can hear it. The key is placed on a div inside Row, while Row itself has no key in the map. React looks at the key on the element in the array, not on a tag buried inside. Put key on <Row key={item.id} /> in the map. A Flipkart list warning stays until the key is on the mapped component, not on an inner div. I put the key on the element in the map. I pass a separate prop if the child must display the id.
 
 ## 4. An empty list
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles product rows remembered by a stable id. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: An empty list
-subtitle: Like Flipkart showing how zero items is called empty
-nodes: Load | Empty | Error
-captions: wait | zero | fail
-pill: ok | focus
-step: 1. Load | Loading means the data is still arriving. | focus: 0
-step: 2. Empty | Empty means loading finished and length is zero. | focus: 1
-step: 3. Error | An error is a separate failure. | focus: 2
-:::
-
 ### 4.1 Empty is separate
-
-:::steps
-title: Empty is separate
-subtitle: Like Flipkart and Empty is separate
-nodes: Load | Empty | Error
-captions: wait | zero | fail
-pill: ok | focus
-step: 1. Load | Loading means the data is still arriving. | focus: 0
-step: 2. Empty | Empty means loading finished and length is zero. | focus: 1
-step: 3. Error | An error is a separate failure. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Empty. An empty list is a successful response with zero items. It is not the loading state and not an error. A Flipkart filter that matches nothing should say no products, not keep a spinner, and not say the network failed. Check status first. If status is loading, do not look at length. If status is ready and length is 0, show empty. map of an empty array renders nothing. You add the message with a condition around it. When you speak, keep loading separate from empty.
 
 Write the wrong move down, then replace it. The code treats items === null and items.length === 0 as the same branch. null may mean not loaded yet. An empty array means loaded and none. Use a status field, or treat null as loading and [] as empty. A Flipkart page that says no products while the request is still out is mixing loading and empty. Empty means a finished request with zero items. Loading and error are different.
 
 ### 4.2 How to say it
-
-:::steps
-title: How to say it
-subtitle: Like Flipkart and How to say it
-nodes: Map | Key | Index
-captions: rows | id | careful
-pill: ok | focus
-step: 1. Map | map builds the rows. | focus: 0
-step: 2. Key | The key is a stable id. | focus: 1
-step: 3. Index | The index is only for a static list. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The sentence. I map items to elements and key them with a stable id so state stays on the item when the list reorders. Flipkart's two prints, stable and index, are the picture you can draw on a whiteboard. Mention that key is not props.key, and that hooks are not inside the map. If they ask about empty, separate loading, empty, and error in one extra sentence. When you speak, keep map separate from the key.
 

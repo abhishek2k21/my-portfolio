@@ -18,36 +18,7 @@ The programs are small. Think first, then run them, then match the output. Do no
 
 ## 1. Encapsulation
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: pIN ko private rakhta hai aur bahar se sirf haan ya na deta hai.
-en: IRCTC keeps a PIN private and answer only yes or no from the outside. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Private PIN
-subtitle: Like IRCTC keeping a PIN behind an open method
-nodes: PIN | open | Caller
-captions: private field | gate | outside
-pill: ok | hidden
-step: 1. The PIN stays inside the class | main cannot read the field with a dot | focus: 0
-step: 2. open checks the try | 1234 returns true and 1111 returns false | focus: 1
-step: 3. Caller | In "Private PIN", Caller is the last stop, after open. The note "outside" is what you check on this stop: Caller means outside at this moment. | focus: 2
-:::
-
 ### 1.1 private fields
-
-:::steps
-title: private fields
-subtitle: Like a worked trace of private fields
-nodes: private | main | pin | open
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. private | A field is visible only to code in that same class. | focus: 0
-step: 2. main | Another class, even in the same file, cannot read that field with a dot and cannot write it. | focus: 1
-step: 3. pin | The locker's is private for this reason. | focus: 2
-step: 4. open | The program does not print the PIN. | focus: 3
-:::
 
 `private` is an access modifier. A `private` field is visible only to code in that same class. Another class, even `main` in the same file, cannot read that field with a dot and cannot write it. The locker's `pin` is private for this reason. The program does not print the PIN. It only prints the result of `open`.
 
@@ -120,37 +91,7 @@ If `main` wants to read the PIN directly, it cannot. The gate is `open`. For the
 
 ## 2. static
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: order count sab orders ke beech ek shared static number rakhta hai.
-en: Uber keeps one shared static order count across orders. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Shared order count
-subtitle: Like Uber raising one class count for every new order
-nodes: Order | count | Class
-captions: new object | static field | one number
-pill: ok | shared
-step: 2. A new order is created | The static count grows by one | focus: 1
-step: 2. The next order sees the same number | The count is not one order's PIN | focus: 1
-step: 1. Order | In "Shared order count", Order is the first stop, before count. The note "new object" is what you check on this stop: Order means new object at this moment. | focus: 0
-step: 3. Class | In "Shared order count", Class is the last stop, after count. The note "one number" is what you check on this stop: Class means one number at this moment. | focus: 2
-:::
-
 ### 2.1 Class level not object level
-
-:::steps
-title: Class level not object level
-subtitle: Like a worked trace of Class level not object level
-nodes: static | new Locker | pin | lockers
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. static | A field lives once with the class. | focus: 0
-step: 2. new Locker | Every does not create a new copy of it. | focus: 1
-step: 3. pin | is not static, so each locker can have a different PIN. | focus: 2
-step: 4. lockers | is static, so all lockers see one count. | focus: 3
-:::
 
 A `static` field lives once with the class. Every `new Locker` does not create a new copy of it. `pin` is not static, so each locker can have a different PIN. `lockers` is static, so all lockers see one count. The program has only one `new`, so the count prints as 1.
 
@@ -174,36 +115,7 @@ Another smell: a static method that quietly creates many objects inside itself a
 
 ## 3. final
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: tax percent ko static final rakhta hai taaki beech request mein woh na badle.
-en: Google Maps keeps a tax percent static and final so a request cannot change it. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Final tax percent
-subtitle: Like Google Maps locking a GST percent after one assignment
-nodes: GST_PERCENT | 18 | withTax
-captions: constant name | final value | helper
-pill: ok | locked
-step: 1. The value is set once | The compiler blocks a second assignment | focus: 0
-step: 3. withTax uses that 18 | 100 becomes 118 | focus: 2
-step: 2. 18 | In "Final tax percent", 18 sits between GST_PERCENT and withTax. The note "final value" is what you check on this stop: 18 means final value at this moment. | focus: 1
-:::
-
 ### 3.1 final variable
-
-:::steps
-title: final variable
-subtitle: Like a worked trace of final variable
-nodes: final | MAX_TRIES | GST_PERCENT | static final
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. final | A variable receives a value once. | focus: 0
-step: 2. MAX_TRIES | After that, the compiler blocks assignment. | focus: 1
-step: 3. GST_PERCENT | Static, because this is the class's constant. | focus: 2
-step: 4. static final | Final, because no method should change it in the middle. | focus: 3
-:::
 
 A `final` variable receives a value once. After that, the compiler blocks assignment. `MAX_TRIES` is 3 and stays 3. `GST_PERCENT` is 18 and stays 18. Both are `static final`. Static, because this is the class's constant. Final, because no method should change it in the middle.
 
@@ -243,18 +155,6 @@ This method is static and it reads a final constant. It does not touch any objec
 A local variable can be `final` too. After `final int fee = 10` inside a method, `fee = 12` does not compile. A parameter can also be final, so the method does not change that argument in the middle. At the start, recognise the field-level `static final`. That is the constant of this program.
 
 ### 3.2 final method and class
-
-:::steps
-title: final method and class
-subtitle: Like a worked trace of final method and class
-nodes: final | open | class Loose extends Locker | final class Locker
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. final | A child class cannot override a method. | focus: 0
-step: 2. open | If the locker's were final, no could write its own and remove the PIN check. | focus: 1
-step: 3. class Loose extends Locker | This lock is useful on security checks. | focus: 2
-step: 4. final class Locker | You may want the child class to add extra logs, but you do not want the body of the real check to change. | focus: 3
-:::
 
 A child class cannot override a `final` method. If the locker's `open` were final, no `class Loose extends Locker` could write its own `open` and remove the PIN check. This lock is useful on security checks. You may want the child class to add extra logs, but you do not want the body of the real check to change.
 

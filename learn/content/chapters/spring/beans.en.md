@@ -14,40 +14,11 @@ The chapter walks four stops: Singleton scope, Prototype and request scope, Life
 
 ## 1. Singleton scope
 
-:::company
-name: Zomato
-url: https://www.zomato.com/
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Singleton scope
-subtitle: Like Zomato showing order 12 seeing the same shared bean
-nodes: Ask | Same | Count
-captions: first call | same object | hits grow
-pill: ok | focus
-step: 1. Ask | A singleton means one instance for the whole app, unless you deliberately construct a separate object. | focus: 0
-step: 2. Same | The first call for order 12 records hit 1, and the second call with amount 100 records hit 2, both on the same object. | focus: 1
-step: 3. Count | If you construct a fresh object, the counter starts at 1 and does not continue the shared counter. | focus: 2
-:::
-
 Learn the rule by executing it once. Singleton scope means the container builds one object of that type and hands the same object out on every request. The execution is small on purpose: order 12, amount 100. Order 12 moves the counter to 1 on the first call, and the next call after amount 100 shows 2, because the object is the same. After that execution, Singleton scope is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. If a list or a counter on the singleton is mutated, the next request sees the old data. If you describe only the green case, a reviewer will ask what Singleton scope does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 One shared instance
-
-:::steps
-title: One shared instance
-subtitle: Like Zomato and One shared instance
-nodes: Ask | Same | Count
-captions: first call | same object | hits grow
-pill: ok | focus
-step: 1. Ask | A singleton means one instance for the whole app, unless you deliberately construct a separate object. | focus: 0
-step: 2. Same | The first call for order 12 records hit 1, and the second call with amount 100 records hit 2, both on the same object. | focus: 1
-step: 3. Count | If you construct a fresh object, the counter starts at 1 and does not continue the shared counter. | focus: 2
-:::
 
 One shared instance means this in plain words. A singleton means one instance for the whole app, unless you deliberately construct a separate object. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The first call for order 12 records hit 1, and the second call with amount 100 records hit 2, both on the same object. If you cannot recompute that by hand, the definition is still foggy.
 
@@ -81,40 +52,11 @@ shared 1 2 fresh 1 order 12
 
 ### 1.2 A mutable singleton
 
-:::steps
-title: A mutable singleton
-subtitle: Like Zomato and A mutable singleton
-nodes: State | Request | Leak
-captions: field changes | next caller | stale data
-pill: ok | focus
-step: 1. State | A mutable singleton is a shared bean whose field changes during a request, so the next caller sees that change. | focus: 0
-step: 2. Request | If order 12 writes amount 100 onto a shared field, the next order can read 100 even when its own amount is different. | focus: 1
-step: 3. Leak | Keep request data in a local variable, not in a singleton field, unless that data is truly global. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. If order 12 writes amount 100 onto a shared field, the next order can read 100 even when its own amount is different. Call this part A mutable singleton. A mutable singleton is a shared bean whose field changes during a request, so the next caller sees that change. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. Keep request data in a local variable, not in a singleton field, unless that data is truly global. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave A mutable singleton unfinished if you skip that line.
 
 ## 2. Prototype and request scope
-
-:::company
-name: Zomato
-url: https://www.zomato.com/
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Prototype and request scope
-subtitle: Like Zomato showing order 12 getting a new object
-nodes: Lookup | New | Again
-captions: ask once | fresh object | ask again
-pill: ok | focus
-step: 1. Lookup | Prototype scope means each lookup, such as a getBean style call, returns a new object and does not share the previous one. | focus: 0
-step: 2. New | The first lookup for order 12 stores amount 100 on its own object, and the second lookup stores 100 on a different object. | focus: 1
-step: 3. Again | If you inject a prototype into a singleton only through the constructor, it is created once and stays that one object. | focus: 2
-:::
 
 Hold the helper story to one order. Prototype gives a new object on every lookup, and request scope keeps one object for the duration of one HTTP request. Do the arithmetic or the status check out loud. Two lookups for order 12 return two different objects, and each keeps its own tally of amount 100. That concrete line is the whole point of studying Prototype and request scope with amount 100.
 
@@ -122,33 +64,11 @@ Before you close the page, say the break without looking. Asking for request sco
 
 ### 2.1 Prototype on each lookup
 
-:::steps
-title: Prototype on each lookup
-subtitle: Like Zomato and Prototype on each lookup
-nodes: Lookup | New | Again
-captions: ask once | fresh object | ask again
-pill: ok | focus
-step: 1. Lookup | Prototype scope means each lookup, such as a getBean style call, returns a new object and does not share the previous one. | focus: 0
-step: 2. New | The first lookup for order 12 stores amount 100 on its own object, and the second lookup stores 100 on a different object. | focus: 1
-step: 3. Again | If you inject a prototype into a singleton only through the constructor, it is created once and stays that one object. | focus: 2
-:::
-
 Read this as a bug you want to prevent. Prototype scope means each lookup, such as a getBean style call, returns a new object and does not share the previous one. The safe walk uses order 12 and amount 100. The first lookup for order 12 stores amount 100 on its own object, and the second lookup stores 100 on a different object. That is Prototype on each lookup with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. If you inject a prototype into a singleton only through the constructor, it is created once and stays that one object. Keep amount 100 as the good input for Prototype on each lookup, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 Request scope
-
-:::steps
-title: Request scope
-subtitle: Like Zomato and Request scope
-nodes: Request | Bean | End
-captions: one http call | one object | then gone
-pill: ok | focus
-step: 1. Request | Request scope means every lookup inside one HTTP request returns the same object, and the next request builds a new one. | focus: 0
-step: 2. Bean | The request for order 12 keeps amount 100 on that bean until the response is finished. | focus: 1
-step: 3. End | Asking for request scope on a background thread fails, because that thread has no current request bound to it. | focus: 2
-:::
 
 Picture a whiteboard. On the left write order 12 and amount 100. The request for order 12 keeps amount 100 on that bean until the response is finished. On the right write the name Request scope. Request scope means every lookup inside one HTTP request returns the same object, and the next request builds a new one. The two sides belong together, or the answer is only a slogan.
 
@@ -156,57 +76,17 @@ A service that only rehearses the success path will ship the bug. Asking for req
 
 ## 3. Lifecycle callbacks
 
-:::company
-name: Zomato
-url: https://www.zomato.com/
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Lifecycle callbacks
-subtitle: Like Zomato showing order 12 seeing construct, use, then close
-nodes: Construct | Ready | Use
-captions: object born | callback | amount 100
-pill: ok | focus
-step: 1. Construct | After construction an init callback runs to make the bean ready, and amount should not be used before that callback. | focus: 0
-step: 2. Ready | The bean for order 12 is constructed, init loads the rate, and only then is tax computed on amount 100. | focus: 1
-step: 3. Use | If init fails and you still call the method, amount 100 is calculated with an unfinished rate. | focus: 2
-:::
-
 Start from the sample, then attach the name. Order 12 carries amount 100. The bean for order 12 logs construct, then use 100, then close. Call this part Lifecycle callbacks. The lifecycle has three big stops: construct, use, and close. Close is where a resource must be released. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. If the close method is skipped when an exception fires, a connection pool leaks. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Lifecycle callbacks unfinished if you skip that line.
 
 ### 3.1 Construct then use
 
-:::steps
-title: Construct then use
-subtitle: Like Zomato and Construct then use
-nodes: Construct | Ready | Use
-captions: object born | callback | amount 100
-pill: ok | focus
-step: 1. Construct | After construction an init callback runs to make the bean ready, and amount should not be used before that callback. | focus: 0
-step: 2. Ready | The bean for order 12 is constructed, init loads the rate, and only then is tax computed on amount 100. | focus: 1
-step: 3. Use | If init fails and you still call the method, amount 100 is calculated with an unfinished rate. | focus: 2
-:::
-
 A reviewer asks what Construct then use changes for a single request. After construction an init callback runs to make the bean ready, and amount should not be used before that callback. You answer with the sample, not with a diagram full of arrows. The bean for order 12 is constructed, init loads the rate, and only then is tax computed on amount 100. Order 12 and amount 100 stay on the page until the result is obvious.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Construct then use. Then apply this break: If init fails and you still call the method, amount 100 is calculated with an unfinished rate. Both checks belong in the spoken answer. Keep the name Construct then use tied to order 12 and amount 100 so the revision stays concrete.
 
 ### 3.2 Close and release
-
-:::steps
-title: Close and release
-subtitle: Like Zomato and Close and release
-nodes: Use | Close | Free
-captions: work done | callback | resource gone
-pill: ok | focus
-step: 1. Use | The close callback runs when the container is shutting down, and that is the place to close a file or a client. | focus: 0
-step: 2. Close | After order 12 uses amount 100, the log says close, which means the resource has been given back. | focus: 1
-step: 3. Free | Setting the object to null is not close. A pool keeps the connection until close is actually called. | focus: 2
-:::
 
 Learn the rule by executing it once. The close callback runs when the container is shutting down, and that is the place to close a file or a client. The execution is small on purpose: order 12, amount 100. After order 12 uses amount 100, the log says close, which means the resource has been given back. After that execution, Close and release is a thing you did, not a heading you memorised.
 
@@ -236,57 +116,17 @@ construct use 100 close order 12
 
 ## 4. Creation order
 
-:::company
-name: Zomato
-url: https://www.zomato.com/
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Creation order
-subtitle: Like Zomato showing dependencies built before order 12
-nodes: Tax | Billing | Call
-captions: built first | needs tax | then 100
-pill: ok | focus
-step: 1. Tax | Creation order follows dependencies: a bean nobody needs yet can wait, and a bean that is required is built first. | focus: 0
-step: 2. Billing | Before order 12, the tax bean is built, then billing, and then the method runs with amount 100. | focus: 1
-step: 3. Call | If two beans depend on each other with no clear order, startup reports a circular error. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. Billing for order 12 is created only after the tax bean exists, so amount 100 has a rate. On the right write the name Creation order. The container builds the beans that others depend on first, and only then builds the beans that need them. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. A lazy bean is not created until the first request, so startup looks fast and the first call can be slow. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Creation order.
 
 ### 4.1 Dependencies first
 
-:::steps
-title: Dependencies first
-subtitle: Like Zomato and Dependencies first
-nodes: Tax | Billing | Call
-captions: built first | needs tax | then 100
-pill: ok | focus
-step: 1. Tax | Creation order follows dependencies: a bean nobody needs yet can wait, and a bean that is required is built first. | focus: 0
-step: 2. Billing | Before order 12, the tax bean is built, then billing, and then the method runs with amount 100. | focus: 1
-step: 3. Call | If two beans depend on each other with no clear order, startup reports a circular error. | focus: 2
-:::
-
 Separate the word from the effect. The word is Dependencies first. The effect on the sample is next. Creation order follows dependencies: a bean nobody needs yet can wait, and a bean that is required is built first. Before order 12, the tax bean is built, then billing, and then the method runs with amount 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
 
 Put the boundary next to the result. If two beans depend on each other with no clear order, startup reports a circular error. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Dependencies first must handle.
 
 ### 4.2 Lazy bean
-
-:::steps
-title: Lazy bean
-subtitle: Like Zomato and Lazy bean
-nodes: Startup | First | Later
-captions: skipped | order 12 | then cached
-pill: ok | focus
-step: 1. Startup | A lazy bean is not created at startup. The container builds it the first time someone asks for it. | focus: 0
-step: 2. First | The first request, order 12 with amount 100, creates the lazy tax bean, and later calls reuse that object when the scope is singleton. | focus: 1
-step: 3. Later | Lazy hides a configuration error from startup, so a bad config explodes on the first production request. | focus: 2
-:::
 
 Hold the helper story to one order. A lazy bean is not created at startup. The container builds it the first time someone asks for it. Do the arithmetic or the status check out loud. The first request, order 12 with amount 100, creates the lazy tax bean, and later calls reuse that object when the scope is singleton. That concrete line is the whole point of studying Lazy bean with amount 100.
 

@@ -15,36 +15,7 @@ AMI means Amazon Machine Image, a disk template that can hold an operating syste
 
 ## 1. Instance, image, type
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Instance, image, type
-subtitle: Like Amazon showing one virtual computer
-nodes: Image | Type | Count
-captions: image | type | count
-pill: ok | focus
-step: 1. Image | The image is the disk template. | focus: 0
-step: 2. Type | The type is the CPU and memory size. | focus: 1
-step: 3. Count | Count is how many machines. | focus: 2
-:::
-
 ### 1.1 Three choices
-
-:::steps
-title: Three choices
-subtitle: Like Amazon and Three choices
-nodes: Image | Type | Count
-captions: image | type | count
-pill: ok | focus
-step: 1. Image | The image is the disk template. | focus: 0
-step: 2. Type | The type is the CPU and memory size. | focus: 1
-step: 3. Count | Count is how many machines. | focus: 2
-:::
 
 ImageId says which disk the instance boots from. The type, such as t3.micro, is the CPU and memory size. MinCount and MaxCount are 1 in this sample because we are talking about one demo machine. Those numbers are lesson choices, not a count from a live fleet. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.
 
@@ -52,53 +23,13 @@ t3.micro is a real instance type name, but that does not mean you must pick it. 
 
 ### 1.2 Name tag
 
-:::steps
-title: Name tag
-subtitle: Like Amazon and Name tag
-nodes: Tag | Demo | Find
-captions: tag | demo | find
-pill: ok | focus
-step: 1. Tag | A tag adds a name. | focus: 0
-step: 2. Demo | The demo name is fake. | focus: 1
-step: 3. Find | You find it in the console by that name. | focus: 2
-:::
-
 TagSpecifications puts the Name demo-web on the instance so you can find it in the console. demo-web is not a machine name from a company. When you create your own instance, change the name, but learn the JSON shape first. The output below is an example. This site did not call a cloud API.
 
 Tags are not security. They are labels. Think about a security group or a public IP separately. This sample leaves the security group id out on purpose, because that id is created inside an account and I will not invent one. The docs link is there so you can check the field names yourself instead of inventing them.
 
 ## 2. What you do not copy
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: What you do not copy
-subtitle: Like Amazon showing a placeholder AMI
-nodes: Catalog | Region | Replace
-captions: catalog | region | replace
-pill: ok | focus
-step: 1. Catalog | The real id is in the catalog. | focus: 0
-step: 2. Region | The id changes by region. | focus: 1
-step: 3. Replace | Replace it when you have an account. | focus: 2
-:::
-
 ### 2.1 AMI id
-
-:::steps
-title: AMI id
-subtitle: Like Amazon and AMI id
-nodes: Catalog | Region | Replace
-captions: catalog | region | replace
-pill: ok | focus
-step: 1. Catalog | The real id is in the catalog. | focus: 0
-step: 2. Region | The id changes by region. | focus: 1
-step: 3. Replace | Replace it when you have an account. | focus: 2
-:::
 
 Real ids start with ami-, but ami-placeholder is not one of them. I wrote it that way so nobody copies this page and starts the wrong image. When the region changes, the AMI id changes too. Read the catalog. Do not treat this page as the source. Least privilege means the policy allows only the action you named on purpose.
 
@@ -106,53 +37,13 @@ An account id is a 12 digit number. It is not written here. If you ever see that
 
 ### 2.2 Keys and passwords
 
-:::steps
-title: Keys and passwords
-subtitle: Like Amazon and Keys and passwords
-nodes: Key | File | Store
-captions: key | file | store
-pill: ok | focus
-step: 1. Key | A key pair is created separately. | focus: 0
-step: 2. File | The file has no private key. | focus: 1
-step: 3. Store | A store keeps the secret outside. | focus: 2
-:::
-
 An SSH key pair is for login to the instance, but the private key is not in this JSON. Once the private key downloads, it stays with you. Do not commit it to git. The sample omits KeyName so a fake key name does not look official. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
 
 Do not make a password the default way to log in to EC2. A key is the better default, and the key is still not written in the file. If you add a user data script later, do not put a secret in it. User data can show up in logs. If a sample contains a number, treat it as a lesson choice, not a metric from a live account.
 
 ## 3. Stop and cost
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Stop and cost
-subtitle: Like Amazon showing one small machine
-nodes: Start | Bill | Stop
-captions: start | bill | stop
-pill: ok | focus
-step: 1. Start | Start turns the machine on. | focus: 0
-step: 2. Bill | The bill follows time. | focus: 1
-step: 3. Stop | Stop after practice. | focus: 2
-:::
-
 ### 3.1 Running costs money
-
-:::steps
-title: Running costs money
-subtitle: Like Amazon and Running costs money
-nodes: Start | Bill | Stop
-captions: start | bill | stop
-pill: ok | focus
-step: 1. Start | Start turns the machine on. | focus: 0
-step: 2. Bill | The bill follows time. | focus: 1
-step: 3. Stop | Stop after practice. | focus: 2
-:::
 
 An instance costs money while it is running, even if you are not using it. This course does not save you a bill, because no instance starts from here. When you try it yourself, stop or terminate after practice. Forgetting is the most common bill. Do not paste an account id, a password, or a real bucket name into the file. This page does not call AWS.
 
@@ -160,53 +51,13 @@ Stop and terminate are different. Stop turns the machine off and the disk often 
 
 ### 3.2 One instance is not a fleet
 
-:::steps
-title: One instance is not a fleet
-subtitle: Like Amazon and One instance is not a fleet
-nodes: One | Fail | Later
-captions: one | fail | later
-pill: ok | focus
-step: 1. One | One is for a demo. | focus: 0
-step: 2. Fail | A failure can take the site down. | focus: 1
-step: 3. Later | A load balancer comes later. | focus: 2
-:::
-
 One instance is a single point of failure. That is fine for a demo. For users, you will read about a load balancer and autoscaling later. For now it is enough not to treat one machine as the whole world. The output below is an example. This site did not call a cloud API.
 
 The company box in this chapter uses the Amazon homepage, because AWS is not a separate name on the company list. This is not a claim about Amazon's private server count. It only says Amazon's public site is a storefront, while this lesson is about a virtual machine. The docs link is there so you can check the field names yourself instead of inventing them.
 
 ## 4. Read the JSON
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Read the JSON
-subtitle: Like Amazon showing a start request
-nodes: Image | Type | Tag
-captions: image | type | tag
-pill: ok | focus
-step: 1. Image | Image is the first field. | focus: 0
-step: 2. Type | Type is the size. | focus: 1
-step: 3. Tag | Tag is the name. | focus: 2
-:::
-
 ### 4.1 Field by field
-
-:::steps
-title: Field by field
-subtitle: Like Amazon and Field by field
-nodes: Image | Type | Tag
-captions: image | type | tag
-pill: ok | focus
-step: 1. Image | Image is the first field. | focus: 0
-step: 2. Type | Type is the size. | focus: 1
-step: 3. Tag | Tag is the name. | focus: 2
-:::
 
 The JSON is strict: double quotes, and no trailing comma. ImageId, InstanceType, MinCount, MaxCount, then the tag. The example output only says the request shape is valid. It has no instance id, because I did not invent an instance id. Least privilege means the policy allows only the action you named on purpose.
 
@@ -214,54 +65,15 @@ The first field you will change is ImageId, and it will come from the catalog. I
 
 ### 4.2 Region is not an account
 
-:::steps
-title: Region is not an account
-subtitle: Like Amazon and Region is not an account
-nodes: Region | Account | Keep
-captions: region | account | keep
-pill: ok | focus
-step: 1. Region | A region is a place name. | focus: 0
-step: 2. Account | An account id is separate. | focus: 1
-step: 3. Keep | Keep the id out of the file. | focus: 2
-:::
-
 A region such as ap-south-1 is a place name, not an account id. This JSON has no region field, because many calls take the region from the URL. Do not read the sample as tied to one region. The catalog belongs to the region where you are working. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
 
 When you run a CLI, the output will include an instance id, starting with i-. That id will be yours, not this page's. Do not paste it back here. The example output only says the shape was accepted. If a sample contains a number, treat it as a lesson choice, not a metric from a live account.
 
 ## 5. Commands and config
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Config
-subtitle: Like Amazon reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Amazon keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This EC2 run-instances shape is the shape of a real request. If you see a bucket name, it is a placeholder, not a bucket that exists. An account id is left out on purpose. The output below is an example, because this site does not start AWS.
 
@@ -292,16 +104,6 @@ no account id in file
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Amazon running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

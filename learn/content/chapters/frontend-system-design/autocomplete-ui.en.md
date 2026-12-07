@@ -15,36 +15,7 @@ Retire this slip before it becomes a habit. The response for del arrives after t
 
 ## 1. Requirements
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. In this lesson, it handles the latest hits for a place query, and an older city ignored. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Requirements
-subtitle: Like Google Maps showing which cases a suggest box needs
-nodes: Type | Late | Keys
-captions: query | stale | move
-pill: ok | focus
-step: 1. Type | Only a trimmed query goes out. | focus: 0
-step: 2. Late | An older response is stale. | focus: 1
-step: 3. Keys | Arrows and escape run the list. | focus: 2
-:::
-
 ### 1.1 Cases
-
-:::steps
-title: Cases
-subtitle: Like Google Maps and Cases
-nodes: Type | Late | Keys
-captions: query | stale | move
-pill: ok | focus
-step: 1. Type | Only a trimmed query goes out. | focus: 0
-step: 2. Late | An older response is stale. | focus: 1
-step: 3. Keys | Arrows and escape run the list. | focus: 2
-:::
 
 The requirements is the idea to name first. Cover typing, debounce, stale responses, empty query, empty hits, error, and keyboard. Do not fire on every key without a pause. Google Maps place search is the picture: a few letters, then a short list. Say the cases before you name a component library. A highlight is not a commit. Enter commits the active hit. When you speak, keep a highlight separate from a commit.
 
@@ -52,53 +23,13 @@ Retire this slip before it becomes a habit. The design only shows a happy list u
 
 ### 1.2 Debounce
 
-:::steps
-title: Debounce
-subtitle: Like Google Maps and Debounce
-nodes: Pause | New | Skip
-captions: wait | id | blank
-pill: ok | focus
-step: 1. Pause | The request goes after a short pause. | focus: 0
-step: 2. New | A new query takes a new id. | focus: 1
-step: 3. Skip | An empty query sends no request. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Debounce. Debounce waits a short pause after typing before it sends. Each send gets a new id. An empty query never sends. Google Maps should not call the server on every letter of Delhi. The pause is a lesson choice. Do not quote it as a company setting. If the user hits Enter during the pause, you may send immediately. When you speak, keep a pause separate from every key.
 
 Say the trap out loud so you can hear it. Every keystroke sends, and the slowest response paints last. There was no pause and no latest id. Debounce, then keep the latest id. A Google Maps list should follow the last letters, not the slowest request. I debounce the query and I keep the latest id.
 
 ## 2. API and state
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. In this lesson, it handles the latest hits for a place query, and an older city ignored. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: API and state
-subtitle: Like Google Maps showing how the query, the hits, and the id stay together
-nodes: Old | Hit | Blank
-captions: stale | Delhi | query
-pill: ok | focus
-step: 1. Old | The first id is stale. | focus: 0
-step: 2. Hit | The latest id is ok:Delhi. | focus: 1
-step: 3. Blank | Spaces are empty-query. | focus: 2
-:::
-
 ### 2.1 The response
-
-:::steps
-title: The response
-subtitle: Like Google Maps and The response
-nodes: Old | Hit | Blank
-captions: stale | Delhi | query
-pill: ok | focus
-step: 1. Old | The first id is stale. | focus: 0
-step: 2. Hit | The latest id is ok:Delhi. | focus: 1
-step: 3. Blank | Spaces are empty-query. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand The response. A hit list returns ok with the first label. An empty list is empty. Null is an error. A blank query never becomes a search. Google Maps prints stale, ok:Delhi, and empty-query. Do not treat an empty list as a network error. Keep the server order. The first hit is the server's first hit. When you speak, keep empty hits separate from an error.
 
@@ -136,53 +67,13 @@ empty-query
 
 ### 2.2 The fields
 
-:::steps
-title: The fields
-subtitle: Like Google Maps and The fields
-nodes: Query | Hits | Index
-captions: text | list | keys
-pill: ok | focus
-step: 1. Query | The query is the input text. | focus: 0
-step: 2. Hits | Hits are the latest response. | focus: 1
-step: 3. Index | The active index belongs to the keyboard. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is Five fields. Keep query, hits, active index, status, and latest id. The input changes the query. Enter writes the active hit back into the query. Google Maps can highlight Delhi and commit it only on Enter. Reset the active index to 0 when a new hit list arrives. A status of error does not clear the query the user typed. When you speak, keep the query separate from the active hit.
 
 In review, hunt for this pattern first. Moving the highlight rewrites the input on every arrow, so the user cannot see what they typed. Highlight and commit were the same write. Change the index on arrows. Write the input on Enter. A Google Maps arrow should not erase the letters already typed. Arrows move the highlight. Enter commits it.
 
 ## 3. Keyboard
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. In this lesson, it handles the latest hits for a place query, and an older city ignored. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Keyboard
-subtitle: Like Google Maps showing how arrows move the list apart from the input
-nodes: Down | Up | Esc
-captions: next | stop | close
-pill: ok | focus
-step: 1. Down | Down is active:1. | focus: 0
-step: 2. Up | Up stops at active:0. | focus: 1
-step: 3. Esc | Escape is closed. | focus: 2
-:::
-
 ### 3.1 Keys
-
-:::steps
-title: Keys
-subtitle: Like Google Maps and Keys
-nodes: Down | Up | Esc
-captions: next | stop | close
-pill: ok | focus
-step: 1. Down | Down is active:1. | focus: 0
-step: 2. Up | Up stops at active:0. | focus: 1
-step: 3. Esc | Escape is closed. | focus: 2
-:::
 
 The keys is the idea to name first. Down moves forward and stops at the last item. Up stops at zero. Escape closes the list and leaves the query as typed. Google Maps prints active:1, active:0, and closed. An empty list returns empty for any arrow. Enter on a closed list can submit the raw query. Enter on an open list commits the active hit. When you speak, keep escape separate from enter.
 
@@ -215,70 +106,19 @@ closed
 
 ### 3.2 Announce
 
-:::steps
-title: Announce
-subtitle: Like Google Maps and Announce
-nodes: Count | Active | Busy
-captions: say | name | wait
-pill: ok | focus
-step: 1. Count | The count can be announced when the list opens. | focus: 0
-step: 2. Active | The active item's name can be announced. | focus: 1
-step: 3. Busy | Do not call loading a result. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is A status. Tell assistive tech how many hits arrived and which one is active. Loading is not a result. Google Maps can announce three places, then the active name as arrows move. The listbox role and the active option belong together. A plain div list is not enough. Do not steal arrow keys from the input until the list is open. When you speak, keep the count separate from loading.
 
 Say the trap out loud so you can hear it. The list is a div of clicks, so arrows do nothing and there is no name. The control was not a list the keyboard could use. Use a list with names, an active index, and escape to close. A Google Maps suggestion should be reachable without a pointer. The list has names and a keyboard path. Loading is not a hit.
 
 ## 4. Edges
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. In this lesson, it handles the latest hits for a place query, and an older city ignored. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Edges
-subtitle: Like Google Maps showing how stale, empty, and error differ in suggest
-nodes: Id | Drop | Keep
-captions: new | old | type
-pill: ok | focus
-step: 1. Id | Each send is a new id. | focus: 0
-step: 2. Drop | The older id is dropped. | focus: 1
-step: 3. Keep | An error does not erase the query. | focus: 2
-:::
-
 ### 4.1 Stale
-
-:::steps
-title: Stale
-subtitle: Like Google Maps and Stale
-nodes: Id | Drop | Keep
-captions: new | old | type
-pill: ok | focus
-step: 1. Id | Each send is a new id. | focus: 0
-step: 2. Drop | The older id is dropped. | focus: 1
-step: 3. Keep | An error does not erase the query. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Stale hits. Only the latest id may replace hits. An older error must not clear a newer list, and a newer error must not delete the typed query. Google Maps drops del once Delhi's request is latest. Compare ids, not which response happened to arrive last. If the user clears the box, cancel the meaning of older ids by moving latest forward and showing empty-query. When you speak, keep the latest id separate from arrival order.
 
 Write the wrong move down, then replace it. The last packet to arrive wins, so a slow del overwrites Delhi. Arrival order is not query order. Store the id with the request and ignore mismatches. Google Maps must not show del's cities after the user finished Delhi. I match the response to the latest id. Arrival time does not decide.
 
 ### 4.2 Empty and error
-
-:::steps
-title: Empty and error
-subtitle: Like Google Maps and Empty and error
-nodes: Blank | Zero | Fail
-captions: close | quiet | retry
-pill: ok | focus
-step: 1. Blank | An empty query closes the list. | focus: 0
-step: 2. Zero | Zero hits are a quiet empty. | focus: 1
-step: 3. Fail | An error offers retry. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is Three empties. Empty query means do not search. Empty hits mean nothing matched. Error means the request failed and retry is fair. Google Maps closes on spaces, says nothing matched for an empty list, and retries on null. Do not leave a spinner up after empty or error. Retry uses a new id and the same trimmed query. When you speak, keep empty-query separate from empty hits.
 

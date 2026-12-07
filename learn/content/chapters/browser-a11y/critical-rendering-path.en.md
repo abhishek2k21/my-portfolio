@@ -15,36 +15,7 @@ Retire this slip before it becomes a habit. A huge stylesheet and a blocking scr
 
 ## 1. Up to paint
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a product page painted after CSS arrives, and a hidden node kept out of the tree. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Up to paint
-subtitle: Like Amazon showing how css and the dom unlock paint
-nodes: Ready | Wait | None
-captions: paint | css | dom
-pill: ok | focus
-step: 1. Ready | When both exist the result is paint. | focus: 0
-step: 2. Wait | Without CSS it is blocked. | focus: 1
-step: 3. None | Without the DOM it is rejected. | focus: 2
-:::
-
 ### 1.1 The gate
-
-:::steps
-title: The gate
-subtitle: Like Amazon and The gate
-nodes: Ready | Wait | None
-captions: paint | css | dom
-pill: ok | focus
-step: 1. Ready | When both exist the result is paint. | focus: 0
-step: 2. Wait | Without CSS it is blocked. | focus: 1
-step: 3. None | Without the DOM it is rejected. | focus: 2
-:::
 
 The gate is the idea to name first. Paint needs a DOM and CSS. Missing CSS is blocked. Missing DOM is rejected because there is nothing to show. Amazon prints paint, blocked, and rejected. The browser waits on CSS so it does not paint a broken page and then jump. Critical CSS is the part of that wait you can shrink. When you speak, keep blocked separate from paint.
 
@@ -75,53 +46,13 @@ rejected
 
 ### 1.2 A shorter path
 
-:::steps
-title: A shorter path
-subtitle: Like Amazon and A shorter path
-nodes: CSS | Script | Hero
-captions: small | defer | early
-pill: ok | focus
-step: 1. CSS | Critical CSS stays small. | focus: 0
-step: 2. Script | An extra script is deferred. | focus: 1
-step: 3. Hero | The hero arrives early. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is A shorter path. Shrink the files that sit before paint. Defer what is not on the first screen. Send the hero early. Amazon can paint the product with a small stylesheet and a deferred reviews script. Calling every file critical makes the path longer, not safer. One preload for the hero is enough. When you speak, keep critical CSS separate from a deferred script.
 
 Say the trap out loud so you can hear it. The reviews widget is in the critical CSS and a blocking script. The first paint waited on a section below the product. Move that widget off the path. An Amazon product title should not wait on reviews. The path is only what the first paint needs.
 
 ## 2. The render tree
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a product page painted after CSS arrives, and a hidden node kept out of the tree. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: The render tree
-subtitle: Like Amazon showing how a hidden node stays out of the tree
-nodes: Show | Hide | Image
-captions: h1 | none | img
-pill: ok | focus
-step: 1. Show | h1 stays in the tree. | focus: 0
-step: 2. Hide | display-none is outside. | focus: 1
-step: 3. Image | img can be in the tree. | focus: 2
-:::
-
 ### 2.1 Visible
-
-:::steps
-title: Visible
-subtitle: Like Amazon and Visible
-nodes: Show | Hide | Image
-captions: h1 | none | img
-pill: ok | focus
-step: 1. Show | h1 stays in the tree. | focus: 0
-step: 2. Hide | display-none is outside. | focus: 1
-step: 3. Image | img can be in the tree. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand The render tree. The render tree keeps nodes that can be shown. display-none is removed. An empty visible list is empty. Amazon prints html>body>h1, empty, and html>body>img. visibility hidden is still in the tree and still takes space. display none does not. The accessibility tree is a different tree. This one is about pixels. When you speak, keep the render tree separate from the DOM.
 
@@ -152,53 +83,13 @@ html>body>img
 
 ### 2.2 An image
 
-:::steps
-title: An image
-subtitle: Like Amazon and An image
-nodes: In | Box | Jump
-captions: tree | ratio | layout
-pill: ok | focus
-step: 1. In | An image can be part of the tree. | focus: 0
-step: 2. Box | A ratio reserves space first. | focus: 1
-step: 3. Jump | Without a size, layout runs again. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is An image box. An image in the render tree still needs a box size. Without it, the file's arrival runs layout again and moves the text. An Amazon price should stay still while the product photo loads. A late hero can mean paint already happened and the photo is still missing. Give the ratio in the box, not after the download. When you speak, keep the box separate from the file.
 
 In review, hunt for this pattern first. The buy button slides down the page when the product photo finally arrives. Layout did not know the height of the image box ahead of time. Reserve the aspect ratio on the box before the file downloads. Amazon checkout should not jump because a photo had no size. I reserve the image box so layout does not run again when the file arrives.
 
 ## 3. Layout and paint
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a product page painted after CSS arrives, and a hidden node kept out of the tree. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Layout and paint
-subtitle: Like Amazon showing why size and colour are different work
-nodes: Layout | Paint | Cheap
-captions: size | pixels | colour
-pill: ok | focus
-step: 1. Layout | Layout finds size and place. | focus: 0
-step: 2. Paint | Paint fills pixels. | focus: 1
-step: 3. Cheap | Colour is often only paint. | focus: 2
-:::
-
 ### 3.1 Two phases
-
-:::steps
-title: Two phases
-subtitle: Like Amazon and Two phases
-nodes: Layout | Paint | Cheap
-captions: size | pixels | colour
-pill: ok | focus
-step: 1. Layout | Layout finds size and place. | focus: 0
-step: 2. Paint | Paint fills pixels. | focus: 1
-step: 3. Cheap | Colour is often only paint. | focus: 2
-:::
 
 Layout and paint is the idea to name first. Layout computes boxes. Paint fills them. Changing width runs layout. Changing colour often does not. Amazon can recolour a badge without moving the product title. Reading layout in a loop, such as offsetWidth during scroll, forces extra layout. Prefer transform for motion so the boxes stay put. When you speak, keep layout separate from paint.
 
@@ -206,70 +97,19 @@ Retire this slip before it becomes a habit. A scroll handler reads the box size 
 
 ### 3.2 Measure
 
-:::steps
-title: Measure
-subtitle: Like Amazon and Measure
-nodes: Step | Trace | Guess
-captions: name | real | no
-pill: ok | focus
-step: 1. Step | Name the step first. | focus: 0
-step: 2. Trace | A real time comes from a trace. | focus: 1
-step: 3. Guess | A guess is not a metric. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is A trace. A trace shows whether you waited on HTML, CSS, layout, or the hero. A guessed millisecond is not a trace. For an Amazon page I would trace the stylesheet and the hero, not invent a paint time. Public docs describe the path. They do not give this shop a private number. Say blocked versus paint, then what you would remove from the path. When you speak, keep a trace separate from a guess.
 
 Say the trap out loud so you can hear it. The answer says the product paints in 90 milliseconds. That number was not measured here. Name the gate: DOM, CSS, tree, layout, paint. An Amazon explanation is clearer as blocked versus paint. I name the phase. I do not invent a paint time.
 
 ## 4. How to say it
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. In this lesson, it handles a product page painted after CSS arrives, and a hidden node kept out of the tree. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Amazon showing how to say the path in three points
-nodes: Gate | Tree | Phase
-captions: css | hide | two
-pill: ok | focus
-step: 1. Gate | Paint needs the DOM and CSS. | focus: 0
-step: 2. Tree | display none is outside the tree. | focus: 1
-step: 3. Phase | Layout and paint are different. | focus: 2
-:::
-
 ### 4.1 Three points
-
-:::steps
-title: Three points
-subtitle: Like Amazon and Three points
-nodes: Gate | Tree | Phase
-captions: css | hide | two
-pill: ok | focus
-step: 1. Gate | Paint needs the DOM and CSS. | focus: 0
-step: 2. Tree | display none is outside the tree. | focus: 1
-step: 3. Phase | Layout and paint are different. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Three points. Say the gate, say what leaves the render tree, and say layout versus paint. Amazon's two files show the gate and the visible path. Mention a reserved image box if they ask about jump. Do not quote a millisecond. When you speak, keep the path separate from a number.
 
 Write the wrong move down, then replace it. The answer names a tool and never says why CSS blocks paint. The reason is the unstyled jump. Say blocked until CSS, then a small critical file. An Amazon answer should mention the product title waiting on CSS. Paint waits for CSS. I keep that CSS small. Layout is not the same as paint.
 
 ### 4.2 The model
-
-:::steps
-title: The model
-subtitle: Like Amazon and The model
-nodes: Labels | Browser | Comment
-captions: gate | real | node
-pill: ok | focus
-step: 1. Labels | The model prints the gate and the tree. | focus: 0
-step: 2. Browser | A real layout engine is separate. | focus: 1
-step: 3. Comment | The comment says plain Node. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The model. The files print paint or blocked, and which nodes stay visible. They do not lay out pixels. PaintGate.js and RenderTree.js are the Amazon lesson. html>body>h1 is a lesson path, not a real DOM dump. In a browser the same rules decide the first paint. When you speak, keep the label separate from a pixel.
 

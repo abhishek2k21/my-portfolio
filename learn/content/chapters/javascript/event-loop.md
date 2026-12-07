@@ -15,36 +15,7 @@ JavaScript aapka code ek hi call stack pe chalata hai. Doosri line tab start hot
 
 ## 1. Call stack
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps jaisa pan pehle screen ka sync update dikha sakta hai aur baad mein ek resolved promise ka result. Yeh Google Maps ka private scheduler nahi hai, sirf seekhne ka example hai.
-en: A map like Google Maps can show a sync update first and a resolved promise result after. This is a teaching example, not a private scheduler from Google Maps.
-:::
-
-:::steps
-title: Call stack
-subtitle: Jaise Google Maps ek sync log dikhaye
-nodes: Push | Run | Pop
-captions: call | top | return
-pill: ok | focus
-step: 1. Push | Call function ko stack pe rakhti hai. | focus: 0
-step: 2. Run | Upar wali execute hoti hai. | focus: 1
-step: 3. Pop | Return use hata deta hai. | focus: 2
-:::
-
 ### 1.1 Upar wali function
-
-:::steps
-title: Upar wali function
-subtitle: Jaise Google Maps aur Upar wali function
-nodes: Push | Run | Pop
-captions: call | top | return
-pill: ok | focus
-step: 1. Push | Call function ko stack pe rakhti hai. | focus: 0
-step: 2. Run | Upar wali execute hoti hai. | focus: 1
-step: 3. Pop | Return use hata deta hai. | focus: 2
-:::
 
 Jab main() call hoti hai, main stack pe aati hai. console.log("sync") bhi stack pe aata hai, print karta hai, return karta hai. Phir await Promise.resolve() milta hai. Promise pehle se fulfilled hai, phir bhi await function ko yahin rok kar baaki body ko microtask bana deta hai. main stack se hat jati hai. Sample Order.js mein main() ke baad koi sync line nahi, isliye agla kaam microtask hi hai. Output sync, microtask. Do lines, do phases.
 
@@ -71,53 +42,13 @@ microtask
 
 ### 1.2 Ek stack
 
-:::steps
-title: Ek stack
-subtitle: Jaise Google Maps aur Ek stack
-nodes: One | Block | Later
-captions: your code | long loop | queue
-pill: ok | focus
-step: 1. One | Aapka JS code ek stack pe hai. | focus: 0
-step: 2. Block | Lamba loop doosre kaam ko rokta hai. | focus: 1
-step: 3. Later | Microtask tab tak wait karti hai. | focus: 2
-:::
-
 Browser UI bhi isi rule se judi hai: jab tak stack khali na ho, click handler shuru nahi hota. Lamba for loop page ko atka deta hai. Microtask bhi us loop ke beech mein nahi ghus-ti. Sample chhoti hai, isliye atakti nahi. Design mein lamba kaam chhote tukdon mein rakho. Yahan sirf order dikhana hai. Ek stack ka matlab yeh nahi ki poori duniya ek thread hai. Network aur timer bahar chal sakte hain. Aapka JS unke result ko baad mein stack pe leta hai.
 
 Node bhi aapka script ek stack pe chalata hai. Isliye sample ka order browser aur Node mein same hai, jab tak koi timer na ho. Hum timer nahi lagate. Output compare karna easy hai. Agar aap while (true) laga do, microtask kabhi nahi chalegi aur process atak jayega. Kill karke loop hatao. Call stack khali honi chahiye. Yahi Around.js mein after ke baad later aane ka reason hai.
 
 ## 2. Microtask
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps jaisa pan pehle screen ka sync update dikha sakta hai aur baad mein ek resolved promise ka result. Yeh Google Maps ka private scheduler nahi hai, sirf seekhne ka example hai.
-en: A map like Google Maps can show a sync update first and a resolved promise result after. This is a teaching example, not a private scheduler from Google Maps.
-:::
-
-:::steps
-title: Microtask
-subtitle: Jaise Google Maps ek later log dikhaye
-nodes: await | leave | resume
-captions: pause | stack empty | microtask
-pill: ok | focus
-step: 1. await | await function ko rokta hai. | focus: 0
-step: 2. Leave | Function stack chhodti hai. | focus: 1
-step: 3. Resume | Baaki hissa microtask mein chalta hai. | focus: 2
-:::
-
 ### 2.1 await ke baad
-
-:::steps
-title: await ke baad
-subtitle: Jaise Google Maps aur await ke baad
-nodes: await | leave | resume
-captions: pause | stack empty | microtask
-pill: ok | focus
-step: 1. await | await function ko rokta hai. | focus: 0
-step: 2. Leave | Function stack chhodti hai. | focus: 1
-step: 3. Resume | Baaki hissa microtask mein chalta hai. | focus: 2
-:::
 
 await Promise.resolve() already fulfilled promise pe bhi microtask schedule karta hai. Yeh optimization nahi, spec hai, taaki order hamesha same rahe. Chahe promise pehle se ready ho, await ke baad ka code sync nahi rehta. Order.js isliye sync aur microtask do alag lines hain. Agar await na hota, dono logs sync hote aur koi queue na hoti. Ek await kaafi hai is farak ke liye. Doosra await aur ek microtask aur jodta hai, pehle wale ke baad.
 
@@ -125,53 +56,13 @@ then ka callback bhi microtask hai. Promise chapter mein placed phir paid yahi r
 
 ### 2.2 Timer baad mein
 
-:::steps
-title: Timer baad mein
-subtitle: Jaise Google Maps aur Timer baad mein
-nodes: Stack | Micro | Timer
-captions: first | second | third
-pill: ok | focus
-step: 1. Stack | Sync pehle. | focus: 0
-step: 2. Micro | Microtasks uske baad, saari. | focus: 1
-step: 3. Timer | setTimeout uske baad. | focus: 2
-:::
-
 setTimeout(fn, 0) timer queue mein jata hai. Woh microtask ke baad chalta hai, chahe delay 0 ho. Sample use nahi karti, kyunki do queues ka output lamba ho jata hai aur 0 ms phir bhi environment pe depend kar sakta hai. Rule yaad rakho: stack, phir saari microtasks, phir ek timer. Microtask ke andar agar nayi microtask schedule ho, woh bhi timers se pehle chalti hai. Lambi microtask chain timer ko bhooka rakh sakti hai. Sample ek microtask rakhti hai.
 
 Browser paint bhi microtasks ke baad aata hai. Isliye then ya await ke baad ka DOM update usi turn mein lag sakta hai, paint se pehle. Yeh detail UI ke liye hai. Hamari files DOM nahi chhedti. Sirf console. Order fixed hai. Jab aap UI likho, lamba kaam microtask mein mat daalo. Stack bhi mat bharo. Chhote tukde timer pe rakh sakte ho, yeh jaan kar ki woh microtask se baad honge.
 
 ## 3. Around the call
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps jaisa pan pehle screen ka sync update dikha sakta hai aur baad mein ek resolved promise ka result. Yeh Google Maps ka private scheduler nahi hai, sirf seekhne ka example hai.
-en: A map like Google Maps can show a sync update first and a resolved promise result after. This is a teaching example, not a private scheduler from Google Maps.
-:::
-
-:::steps
-title: Around the call
-subtitle: Jaise Google Maps before aur after dikhaye
-nodes: before | start | after
-captions: sync | sync in main | sync again
-pill: ok | focus
-step: 1. before | main() se pehle sync. | focus: 0
-step: 2. start | main await se pehle sync. | focus: 1
-step: 3. after | main() return ke baad sync. | focus: 2
-:::
-
 ### 3.1 Chaar lines
-
-:::steps
-title: Chaar lines
-subtitle: Jaise Google Maps aur Chaar lines
-nodes: before | start | after
-captions: sync | sync in main | sync again
-pill: ok | focus
-step: 1. before | main() se pehle sync. | focus: 0
-step: 2. start | main await se pehle sync. | focus: 1
-step: 3. after | main() return ke baad sync. | focus: 2
-:::
 
 Around.js teen sync logs aur ek microtask hai. before pehle, kyunki woh main() se pehle hai. main() start print karti hai, phir await. Us point pe main promise return karti hai caller ko, baaki body microtask hai. Caller console.log("after") chalata hai. Stack khali. Phir microtask later. Output before, start, after, later. Chaar lines isi order mein hamesha. Agar later ko after se pehle expect karo, galat hai. await function ko rokta hai, caller ko nahi.
 
@@ -202,70 +93,19 @@ later
 
 ### 3.2 Galat order
 
-:::steps
-title: Galat order
-subtitle: Jaise Google Maps aur Galat order
-nodes: Guess | Run | Fix
-captions: later first | file | stack then micro
-pill: ok | focus
-step: 1. Guess | Log aksar later ko jaldi maan lete hain. | focus: 0
-step: 2. Run | File before, start, after, later deti hai. | focus: 1
-step: 3. Fix | Stack khali, phir microtask. | focus: 2
-:::
-
 Common galat guess: await ke baad ki line turant chalegi kyunki promise resolved hai. Order.js aur Around.js dono use galat sabit karti hain. Resolved ka matlab value taiyar hai. Microtask ka matlab job stack ke baad hai. Dono ek saath sach hain. Interview mein Around.js ka order bolna kaafi hai. Use yaad se mat bolo. File chalao. Agar aap line hataoge, order badlega aur aap phir se trace karo. Rule line ke position se aata hai, naam se nahi.
 
 Doosri galti while (true) ya bahut lamba sync loop. Microtask starve hoti hai. Teesri galti sochna ki do async functions do stacks hain. Nahi. Dono ek stack share karti hain. Jab ek await pe ruke, doosri sync shuru ho sakti hai. Sample ek hi main rakhti hai. Do main hon to unke await se pehle ke logs sync order mein honge, phir microtasks. Pehle ek function ka order pakka karo.
 
 ## 4. Poora picture
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps jaisa pan pehle screen ka sync update dikha sakta hai aur baad mein ek resolved promise ka result. Yeh Google Maps ka private scheduler nahi hai, sirf seekhne ka example hai.
-en: A map like Google Maps can show a sync update first and a resolved promise result after. This is a teaching example, not a private scheduler from Google Maps.
-:::
-
-:::steps
-title: Poora picture
-subtitle: Jaise Google Maps teen queues dikhaye
-nodes: Stack | Microtasks | Timers
-captions: now | after | later still
-pill: ok | focus
-step: 1. Stack | Abhi wali sync functions. | focus: 0
-step: 2. Microtasks | await aur then. | focus: 1
-step: 3. Timers | setTimeout aur bahar ka kaam. | focus: 2
-:::
-
 ### 4.1 Teen kadam
-
-:::steps
-title: Teen kadam
-subtitle: Jaise Google Maps aur Teen kadam
-nodes: Stack | Microtasks | Timers
-captions: now | after | later still
-pill: ok | focus
-step: 1. Stack | Abhi wali sync functions. | focus: 0
-step: 2. Microtasks | await aur then. | focus: 1
-step: 3. Timers | setTimeout aur bahar ka kaam. | focus: 2
-:::
 
 Event loop in teen kadmon ko dohrata hai. Stack chalao jab tak khali na ho. Phir microtasks jab tak khali na hon. Phir ek timer ya IO callback, phir phir se microtasks. Sample sirf pehle do kadam dikhati hai, kyunki teesra timer hai aur hum use nahi chahte. Itna kaafi hai frontend interview ke liye jab sawal await ka order ho. UI paint ko timers ke qareeb rakho dimagh mein, microtasks ke baad. Exact paint timing browser pe chhod do. Console order yahan pakka hai.
 
 Promise chapter, async chapter, aur yeh chapter ek kahani hain. then callback microtask hai. await ke baad ka code microtask hai. Dono stack ke baad. Around.js chaar lines us kahani ka poster hain. Unhe board pe likh kar file se match karo. Google Maps jaisa pan bhi pehle sync paint soch sakta hai aur baad mein data, lekin yeh unka private scheduler nahi hai. Aapka rule language ka hai.
 
 ### 4.2 Kya yaad rakhna hai
-
-:::steps
-title: Kya yaad rakhna hai
-subtitle: Jaise Google Maps aur Kya yaad rakhna hai
-nodes: Order.js | Around.js | No timer
-captions: two lines | four lines | stable
-pill: ok | focus
-step: 1. Order.js | sync phir microtask. | focus: 0
-step: 2. Around.js | before, start, after, later. | focus: 1
-step: 3. No timer | Timer is course ki file mein nahi. | focus: 2
-:::
 
 Do outputs yaad rakho aur chala kar confirm karo. Order.js: sync, microtask. Around.js: before, start, after, later. Call stack current functions hain. Microtask stack ke baad ka chhota job hai, await aur then. Timer uske baad. Ek stack. Lamba sync loop microtask ko rokta hai. Yeh frontend ke async sawal ka base hai. DOM aur events alag the, woh signals the. Yahan order hai, signal nahi.
 

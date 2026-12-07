@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Slow pehli response na
 
 ## 1. Requirements
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a next page of posts joined by cursor, and an older response ignored. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Requirements
-subtitle: Jaise LinkedIn lambi list ko kaun se cases chahiye dikhaye
-nodes: Next | Stop | First
-captions: page | end | empty
-pill: ok | focus
-step: 1. Next | End ke kareeb agli page aati hai. | focus: 0
-step: 2. Stop | next na ho to ruk jao. | focus: 1
-step: 3. First | Pehli khaali page empty hai. | focus: 2
-:::
-
 ### 1.1 Cases
-
-:::steps
-title: Cases
-subtitle: Jaise LinkedIn aur Cases
-nodes: Next | Stop | First
-captions: page | end | empty
-pill: ok | focus
-step: 1. Next | End ke kareeb agli page aati hai. | focus: 0
-step: 2. Stop | next na ho to ruk jao. | focus: 1
-step: 3. First | Pehli khaali page empty hai. | focus: 2
-:::
 
 The requirements woh idea hai jiska naam pehle lena chahiye. Feed ko agli page load karni hai, end pe rukna hai, empty dikhana hai, error dikhana hai, aur stale request ignore karni hai. Rows duplicate nahi honi chahiye. LinkedIn home feed picture hai: posts judte hain, phir rukte hain. Library ka naam lene se pehle yeh cases kaho. Fast scroll do requests overlap kar sakta hai. Yeh requirement ka hissa hai, surprise nahi. Bolte waqt agli page ko end se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -52,53 +23,13 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Design sirf happy scro
 
 ### 1.2 Near the end
 
-:::steps
-title: Near the end
-subtitle: Jaise LinkedIn aur Near the end
-nodes: Sentinel | Lock | End
-captions: see | one | stop
-pill: ok | focus
-step: 1. Sentinel | Neeche ka marker dikhe to load karo. | focus: 0
-step: 2. Lock | Ek load chal rahi ho to doosri mat bhejo. | focus: 1
-step: 3. End | End pe marker spinner nahi rehta. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam The trigger hai. Neeche ka sentinel agli request start karta hai. Agar request chal rahi ho to doosri mat shuru karo. End pe spinner hata do. LinkedIn agli posts tab la sakta hai jab last card viewport ke kareeb ho. Lock tab khulta hai jab latest request settle ho, stale wali pe nahi. Har second chalne wala timer mat use karo. Load ko sentinel se jodo. Bolte waqt sentinel ko timer se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Har scroll event request bhejta hai, isliye same cursor kai baar fetch hota hai. In-flight lock nahi tha. Next cursor ke liye ek waqt pe ek request, plus latest id. LinkedIn scroll ko same page paanch baar download nahi karni chahiye. Main sentinel se load karta hoon, ek waqt pe ek request, aur end pe rukta hoon.
 
 ## 2. API
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a next page of posts joined by cursor, and an older response ignored. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: API
-subtitle: Jaise LinkedIn cursor response ka shape kya hai dikhaye
-nodes: Stale | Page | None
-captions: old | next | empty
-pill: ok | focus
-step: 1. Stale | Purani id stale hai. | focus: 0
-step: 2. Page | Do items aur c3 ok hain. | focus: 1
-step: 3. None | Khaali rows bina cursor empty hain. | focus: 2
-:::
-
 ### 2.1 Cursor
-
-:::steps
-title: Cursor
-subtitle: Jaise LinkedIn aur Cursor
-nodes: Stale | Page | None
-captions: old | next | empty
-pill: ok | focus
-step: 1. Stale | Purani id stale hai. | focus: 0
-step: 2. Page | Do items aur c3 ok hain. | focus: 1
-step: 3. None | Khaali rows bina cursor empty hain. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki The response kya hai. Response items plus optional next cursor hai. Null rows error hain. Pehli page pe bina rows aur cursor empty hai. Rows ke baad bina cursor end hai. LinkedIn stale, ok:2:c3, aur empty print karta hai. Offset upar naya post aane pe posts skip ya repeat karta hai. Cursor opaque hai. Client use store karke wapas bhejta hai. Use parse nahi karta. Bolte waqt cursor ko offset se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -135,53 +66,13 @@ empty
 
 ### 2.2 Ids
 
-:::steps
-title: Ids
-subtitle: Jaise LinkedIn aur Ids
-nodes: Id | Merge | Order
-captions: key | one | server
-pill: ok | focus
-step: 1. Id | Har post ki stable id hoti hai. | focus: 0
-step: 2. Merge | Same id ek row rehti hai. | focus: 1
-step: 3. Order | Order server ka hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Stable ids hai. Har item ki id hoti hai. Ids merge karke append karo taaki do baar aayi post ek baar dikhe. Server order rakho. LinkedIn post do baar render nahi honi chahiye agar do pages overlap karein. Array index ko id mat banao. Index prepend pe badalta hai. Agar server id na bheje, maango. Har response pe random id invent mat karo. Bolte waqt id ko index se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Har response nayi keys banati hai, isliye same post remount hoti hai aur open comment box kho deti hai. Key stable nahi thi. Row ko server id se key karo. LinkedIn comment box khula rehna chahiye agar agli page aaye. Main posts ko server id se key karta hoon aur duplicates merge karta hoon.
 
 ## 3. Client state
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a next page of posts joined by cursor, and an older response ignored. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Client state
-subtitle: Jaise LinkedIn items cursor status aur id kaise rehte hain dikhaye
-nodes: Wait | Keep | None
-captions: loading | error | empty
-pill: ok | focus
-step: 1. Wait | Zero items loading hain. | focus: 0
-step: 2. Keep | Error with items error-keep hai. | focus: 1
-step: 3. None | Ok with zero empty hai. | focus: 2
-:::
-
 ### 3.1 View
-
-:::steps
-title: View
-subtitle: Jaise LinkedIn aur View
-nodes: Wait | Keep | None
-captions: loading | error | empty
-pill: ok | focus
-step: 1. Wait | Zero items loading hain. | focus: 0
-step: 2. Keep | Error with items error-keep hai. | focus: 1
-step: 3. None | Ok with zero empty hai. | focus: 2
-:::
 
 The view state woh idea hai jiska naam pehle lena chahiye. Status plus count screen chunta hai: loading, error, error-keep, empty, ya ready. Empty successful page hai jisme items nahi. LinkedIn loading, error-keep, aur empty print karta hai. Pehli request chalte hue empty illustration mat dikhao. error-keep posts screen pe chhodta hai aur retry list ke neeche rakhta hai. Bolte waqt empty ko error se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -214,70 +105,19 @@ empty
 
 ### 3.2 Fields
 
-:::steps
-title: Fields
-subtitle: Jaise LinkedIn aur Fields
-nodes: Items | Cursor | Id
-captions: list | next | latest
-pill: ok | focus
-step: 1. Items | Items ab tak ki posts hain. | focus: 0
-step: 2. Cursor | Cursor agli request ki key hai. | focus: 1
-step: 3. Id | Request id latest call hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Four fields hai. Items, next cursor, status, aur latest request id rakho. Append, stop, retry, aur stale ignore ke liye yahi kaafi hai. LinkedIn client c3 ki posts tabhi append kare jab id match kare. Har card ke andar items ki alag copy mat rakho. Retry same cursor aur nayi request id use karta hai. Bolte waqt cursor ko request id se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Retry purani request id reuse karti hai, isliye uski success stale maan li jaati hai. Id aage nahi badhi. Retry ke liye nayi id banao aur jo purana ho use ignore karo. LinkedIn retry ko list update karne dena chahiye. Retry ko nayi request id aur wahi cursor milta hai.
 
 ## 4. Edges
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. In this lesson, it handles a next page of posts joined by cursor, and an older response ignored. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Edges
-subtitle: Jaise LinkedIn stale empty aur error ko kaise alag rakhein dikhaye
-nodes: Old | New | Err
-captions: drop | keep | ignore
-pill: ok | focus
-step: 1. Old | Purani id drop hoti hai. | focus: 0
-step: 2. New | Latest id list badalti hai. | focus: 1
-step: 3. Err | Stale error latest ko nahi chhuata. | focus: 2
-:::
-
 ### 4.1 Stale
-
-:::steps
-title: Stale
-subtitle: Jaise LinkedIn aur Stale
-nodes: Old | New | Err
-captions: drop | keep | ignore
-pill: ok | focus
-step: 1. Old | Purani id drop hoti hai. | focus: 0
-step: 2. New | Latest id list badalti hai. | focus: 1
-step: 3. Err | Stale error latest ko nahi chhuata. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki A stale response kya hai. Stale response woh reply hai jiski id latest nahi. Use drop karo chahe data ho ya error. LinkedIn pehli id drop kar deta hai jab doosri request start ho chuki ho. Ids compare karo. Sirf arrival time mat compare karo agar latest id pehle se store hai. Filter change id badlaye aur items clear kare, warna naya filter purane posts ke neeche jud jaayega. Bolte waqt latest id ko late reply se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Filter badalne pe naye posts puranon ke neeche jud jaate hain. Items clear nahi hue aur purana cursor reuse hua. Items aur cursor reset karo, phir nayi id shuru karo. LinkedIn filter ko do feeds ek scroll mein nahi milani chahiye. Naya filter list aur cursor reset karta hai. Sirf latest id likh sakti hai.
 
 ### 4.2 Empty aur error
-
-:::steps
-title: Empty aur error
-subtitle: Jaise LinkedIn aur Empty aur error
-nodes: Empty | Boom | Keep
-captions: ok | first | later
-pill: ok | focus
-step: 1. Empty | Empty successful zero hai. | focus: 0
-step: 2. Boom | Pehli error poori screen hai. | focus: 1
-step: 3. Keep | Baad ki error rows rakhti hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Empty versus error hai. Empty ka matlab server succeed hua aur items nahi. Error ka matlab request fail hui. Agar items hon, unhe rakho aur sirf agli page retry karo. LinkedIn loading dikhata hai, phir empty, ya error-keep agar posts pehle se screen pe hon. Jo list khaali nahi uska end empty nahi hai. Woh end marker hai. Pehli error ka retry button bina cursor nayi id start karta hai. Bolte waqt empty ko end se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

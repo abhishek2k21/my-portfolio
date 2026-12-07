@@ -15,38 +15,7 @@ Keep this practice order. Say the line. Then look at how it is built. Then say t
 
 ## 1. Say the line first
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Say the line first
-subtitle: Like WhatsApp showing the line a person says first
-nodes: Think | Put | Second | Fact
-captions: line | line | line | after
-pill: ok | focus
-step: 1. Think | Let me think. | focus: 0
-step: 2. Put | How do I put this? | focus: 1
-step: 3. Second | Just a second. | focus: 2
-step: 4. Fact | Then the fact. The test is red. | focus: 3
-:::
-
 ### 1.1 The line in your mouth
-
-:::steps
-title: The line in your mouth
-subtitle: Like WhatsApp and The line in your mouth
-nodes: Think | Put | Second | Fact
-captions: line | line | line | after
-pill: ok | focus
-step: 1. Think | Let me think. | focus: 0
-step: 2. Put | How do I put this? | focus: 1
-step: 3. Second | Just a second. | focus: 2
-step: 4. Fact | Then the fact. The test is red. | focus: 3
-:::
 
 Say this first: "Let me think. How do I put this?" Let me think. How do I put this? Two lines that buy time. Not umm.
 
@@ -54,56 +23,13 @@ A long umm makes the listener think you are finished. A time-buyer tells them yo
 
 ### 1.2 Walk the flow
 
-:::steps
-title: Walk the flow
-subtitle: Like WhatsApp and Walk the flow
-nodes: Think | Put | Second | Fact
-captions: line | line | line | after
-pill: ok | focus
-step: 1. Think | Let me think. | focus: 0
-step: 2. Put | How do I put this? | focus: 1
-step: 3. Second | Just a second. | focus: 2
-step: 4. Fact | Then the fact. The test is red. | focus: 3
-:::
-
 Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
 
 Think: Let me think. Put: How do I put this? Second: Just a second. Fact: Then the fact. The test is red. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "Let me think. How do I put this?" again.
 
 ## 2. How the line is built
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: How the line is built
-subtitle: Like WhatsApp showing the pieces of the line
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
-
 ### 2.1 The pieces
-
-:::steps
-title: The pieces
-subtitle: Like WhatsApp and The pieces
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
 
 Let me think.
 
@@ -111,56 +37,13 @@ How do I put this? Just a second. The short version is. Say them as chunks, not 
 
 ### 2.2 The second piece
 
-:::steps
-title: The second piece
-subtitle: Like WhatsApp and The second piece
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | One line is enough. Do not stack three fillers. Let me think, how do I put this, and just a second together make the freeze longer. | focus: 0
-step: 2. Example | Example line: Let me think. How do I put this? | focus: 1
-step: 3. Slow | Say it slowly first, with each word separate. | focus: 2
-step: 4. Normal | Then say the same line at a normal pace. | focus: 3
-:::
-
 One line is enough.
 
 One line is enough. Do not stack three fillers. Let me think, how do I put this, and just a second together make the freeze longer. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "Let me think. How do I put this?"
 
 ## 3. Three situations, one fact
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Three situations, one fact
-subtitle: Like WhatsApp showing the same fact in three situations
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: Let me think. | focus: 0
-step: 2. Line 2 | Say this line: How do I put this? | focus: 1
-step: 3. Line 3 | Say this line: The short version is the test is red. | focus: 2
-step: 4. Line 4 | Say this line: Just a second, I have the number. | focus: 3
-:::
-
 ### 3.1 A short turn
-
-:::steps
-title: A short turn
-subtitle: Like WhatsApp and A short turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: Let me think. | focus: 0
-step: 2. Line 2 | Say this line: How do I put this? | focus: 1
-step: 3. Line 3 | Say this line: The short version is the test is red. | focus: 2
-step: 4. Line 4 | Say this line: Just a second, I have the number. | focus: 3
-:::
 
 A four-line turn is enough. Do not look at notes.
 
@@ -168,56 +51,13 @@ Here is the turn: Let me think. How do I put this? The short version is the test
 
 ### 3.2 Who is listening
 
-:::steps
-title: Who is listening
-subtitle: Like WhatsApp and Who is listening
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Use this with a teammate or a manager. Say: Just a second. The blocker is access to the logs. | focus: 0
-step: 2. Street | Use this outside, with a driver, a shop, or a stranger. Say: How do I put this? The gate on the left, the blue board. | focus: 1
-step: 3. Home | Use this at home, with family or the people you live with. Say: Let me think. Dinner at 8, not 7. | focus: 2
-step: 4. Ask | Then ask a return question: Do you want the short version? | focus: 3
-:::
-
 The fact can stay, while the line changes with the listener.
 
 Office: "Just a second. The blocker is access to the logs." Street: "How do I put this? The gate on the left, the blue board." Home: "Let me think. Dinner at 8, not 7." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
 
 ## 4. The mistake and the repair
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: The mistake and the repair
-subtitle: Like WhatsApp showing a wrong line repaired out loud
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: Umm umm umm | focus: 0
-step: 2. Why | Umm is an empty sound. Let me think is a sentence. | focus: 1
-step: 3. Right | Say this instead: Let me think. How do I put this? | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
-
 ### 4.1 The wrong line
-
-:::steps
-title: The wrong line
-subtitle: Like WhatsApp and The wrong line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: Umm umm umm | focus: 0
-step: 2. Why | Umm is an empty sound. Let me think is a sentence. | focus: 1
-step: 3. Right | Say this instead: Let me think. How do I put this? | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
 
 Do not keep "Umm umm umm". Keep "Let me think. How do I put this?"
 
@@ -225,69 +65,19 @@ Umm is an empty sound. Let me think is a sentence.  The line comes from translat
 
 ### 4.2 Repair it out loud
 
-:::steps
-title: Repair it out loud
-subtitle: Like WhatsApp and Repair it out loud
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Say the wrong line once, quietly, so your ear can hear it. | focus: 0
-step: 2. Twice | Say the right line twice: Let me think. How do I put this? | focus: 1
-step: 3. Pattern | Then the main line: Let me think. How do I put this? | focus: 2
-step: 4. Stop | After that, stop the recording. | focus: 3
-:::
-
 Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
 
 If you stall on the repair, say "Let me think." and then "Let me think. How do I put this?" A fact has to follow the filler. Do not stop after the filler alone.
 
 ## 5. Mistakes to drop
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Wrong then right
-subtitle: Like WhatsApp catching a wrong phrase
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | The first line is the one people say by habit. | focus: 0
-step: 2. Why | The middle line shows where a word-for-word translation stuck. | focus: 1
-step: 3. Right | The last line is the one a listener understands at once. | focus: 2
-:::
-
 Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.
 
 ### 5.1 The slip and the fix
 
-:::steps
-title: Slip
-subtitle: Like WhatsApp marking a slip
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | The old line is here. | focus: 0
-step: 2. Fix | The new line is here. | focus: 1
-:::
-
 People say "Umm umm umm". Say "Let me think. How do I put this?" instead. Umm is an empty sound. Let me think is a sentence.
 
 ### 5.2 Say the right line
-
-:::steps
-title: Say it
-subtitle: Like WhatsApp hearing the right line
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Hear the right line first. | focus: 0
-step: 2. Repeat | Then say that same line yourself. | focus: 1
-:::
 
 :::speak
 voice: en-US

@@ -14,36 +14,7 @@ Pehla program hello ko saat layers se neeche le jaata hai: application, presenta
 
 ## 1. Saat naam
 
-:::company
-name: Google Maps
-url: https://www.google.com/maps
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Saat naam
-subtitle: Jaise Google Maps hello ko neeche aur upar le ja kar dikhaye
-nodes: App | Mid | Wire
-captions: hello | headers | bits
-pill: ok | focus
-step: 1. App | App message hello se shuru hota hai. | focus: 0
-step: 2. Mid | Mid layers header jodti hain, har kaam alag. | focus: 1
-step: 3. Wire | Wire physical par bits hain. | focus: 2
-:::
-
 ### 1.1 Neeche ka order
-
-:::steps
-title: Neeche ka order
-subtitle: Jaise Google Maps aur Neeche ka order
-nodes: App | Mid | Wire
-captions: hello | headers | bits
-pill: ok | focus
-step: 1. App | App message hello se shuru hota hai. | focus: 0
-step: 2. Mid | Mid layers header jodti hain, har kaam alag. | focus: 1
-step: 3. Wire | Wire physical par bits hain. | focus: 2
-:::
 
 Application woh hai jo user dekhta hai, jaise GET ya hello. Presentation format aur encryption ki purani jagah hai. Session connection ki baat ko naam deti hai. Transport port aur reliability, TCP yahan baithta hai. Network IP address se machine dhoondhti hai. Data link ek hop, MAC, frame. Physical bit, cable ya radio. Saat naam ratna kaafi nahi. Har naam ka ek kaam bolo. LayerWalkDemo yahi order print karta hai, down 1 se down 7.
 
@@ -81,53 +52,13 @@ up physical then application hello
 
 ### 1.2 Kaun si aaj zinda hai
 
-:::steps
-title: Kaun si aaj zinda hai
-subtitle: Jaise Google Maps aur Kaun si aaj zinda hai
-nodes: Used | Folded | Name
-captions: TCP IP | session | still say
-pill: ok | focus
-step: 1. Used | Used transport aur network roz ke naam hain. | focus: 0
-step: 2. Folded | Folded session aksar application mein chhup jaati hai. | focus: 1
-step: 3. Name | Name phir bhi saat bolo jab model poochha jaaye. | focus: 2
-:::
-
 Aaj ki applications TCP aur IP seedhe bolti hain. Presentation aur session alag products kam hain. Unka kaam TLS aur app ke andar chala gaya. Phir bhi OSI poochha jaaye to saat naam sahi order mein hone chahiye. Galat order, jaise network ko physical se neeche, packet ko tod deta hai. Order yaad rakho: application se physical tak neeche. Upar ulta.
 
 Map tile request bhi yahi layers use karti hai. App tile maangti hai. Transport usko TCP mein rakhta hai. Network IP se server tak le jaata hai. Link ek hop. Physical radio ya cable. Google Maps jaisa system aise tile la sakta hai. Hum unka tile size nahi likh rahe. Path /menu example hai, unka URL nahi.
 
 ## 2. Chaar naam
 
-:::company
-name: Google Maps
-url: https://www.google.com/maps
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Chaar naam
-subtitle: Jaise Google Maps GET /menu ko TCP/IP se neeche le ja kar dikhaye
-nodes: App | TCP | IP
-captions: GET | transport | internet
-pill: ok | focus
-step: 1. App | App HTTP GET /menu hai. | focus: 0
-step: 2. TCP | TCP transport hai, port aur reliability. | focus: 1
-step: 3. IP | IP internet hai, machine ka address. | focus: 2
-:::
-
 ### 2.1 Application se link
-
-:::steps
-title: Application se link
-subtitle: Jaise Google Maps aur Application se link
-nodes: App | TCP | IP
-captions: GET | transport | internet
-pill: ok | focus
-step: 1. App | App HTTP GET /menu hai. | focus: 0
-step: 2. TCP | TCP transport hai, port aur reliability. | focus: 1
-step: 3. IP | IP internet hai, machine ka address. | focus: 2
-:::
 
 TcpIpWalkDemo chaar lines neeche karta hai: application HTTP GET /menu, transport TCP, internet IP, link ethernet. Phir peer application receives GET /menu. Link yahan ethernet likha hai, ek example. Wi-Fi bhi link hai. Internet layer ka naam network layer se milta hai OSI mein. Transport wahi TCP. Application mein HTTP, DNS, aur bahut kuch aata hai. Chaar naam saat ka summary hain, replacement nahi jab koi saat poochhe.
 
@@ -160,53 +91,13 @@ peer application receives GET /menu
 
 ### 2.2 Header alag kaam
 
-:::steps
-title: Header alag kaam
-subtitle: Jaise Google Maps aur Header alag kaam
-nodes: Port | Ip | Mac
-captions: which app | which machine | which hop
-pill: ok | focus
-step: 1. Port | Port batata hai machine par kaun si application. | focus: 0
-step: 2. Ip | Ip batata hai kaun si machine. | focus: 1
-step: 3. Mac | Mac batata hai is hop par kaun sa NIC. | focus: 2
-:::
-
 Teen addresses mix mat karo. Port 443 application ko chunta hai, TLS wali. IP machine ko chunta hai, jaise documentation address baad ke chapter mein. MAC ek local hop ka hardware address hai, router ke baad badal jaata hai. Packet har hop par naya MAC le sakta hai aur IP same rakh sakta hai. Isliye MAC ko end to end mat bolo. IP end to end hai is simple picture mein. Port bhi end to end hai, application tak.
 
 PDU ka naam exam mein aata hai. Application data, transport segment, network packet, link frame, physical bits. Naam yaad rakhna kaam se kam zaroori hai. Kaam yeh hai ki neeche jaate header badhta hai. Hamne PDU print nahi kiya. Agar poochha jaaye: segment TCP ka hai, packet IP ka, frame link ka. Teen shabd.
 
 ## 3. Kya model nahi karta
 
-:::company
-name: Google Maps
-url: https://www.google.com/maps
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Kya model nahi karta
-subtitle: Jaise Google Maps layers ko company ka design mat keh kar dikhaye
-nodes: Print | Socket | Real
-captions: lines | closed | later
-pill: ok | focus
-step: 1. Print | Print order dikhata hai. | focus: 0
-step: 2. Socket | Socket nahi khula. | focus: 1
-step: 3. Real | Real TCP baad ke chapter mein teen steps hai. | focus: 2
-:::
-
 ### 3.1 Koi packet nahi gaya
-
-:::steps
-title: Koi packet nahi gaya
-subtitle: Jaise Google Maps aur Koi packet nahi gaya
-nodes: Print | Socket | Real
-captions: lines | closed | later
-pill: ok | focus
-step: 1. Print | Print order dikhata hai. | focus: 0
-step: 2. Socket | Socket nahi khula. | focus: 1
-step: 3. Real | Real TCP baad ke chapter mein teen steps hai. | focus: 2
-:::
 
 Yeh programs network interface use nahi karte. Koi DNS lookup nahi, koi TCP handshake nahi. Woh agle chapters hain. Yahan sirf naam ka order hai. Agar aap socho ki hello kisi server tak gaya, woh galat hai. Print local hai. Concept itna hai ki neeche header jodna aur upar hatana. Implementation baad mein.
 
@@ -214,70 +105,19 @@ OSI ko kabhi kabhi protocol suite samajh liya jaata hai. Woh model hai. TCP/IP s
 
 ### 3.2 Security kahan hai
 
-:::steps
-title: Security kahan hai
-subtitle: Jaise Google Maps aur Security kahan hai
-nodes: Tls | App | Not
-captions: transport ke upar | http | link only
-pill: ok | focus
-step: 1. Tls | Tls application aur TCP ke beech baithta hai, practical taur par. | focus: 0
-step: 2. App | App HTTP TLS ke upar chalti hai jab HTTPS ho. | focus: 1
-step: 3. Not | Not link encryption end to end nahi hoti. | focus: 2
-:::
-
 HTTPS agle chapter mein khulega. Yahan itna: TLS application data ko encrypt karti hai TCP ko dene se pehle. Link layer encryption, jaise Wi-Fi password, sirf ek hop hai. Router ke baad woh khul sakti hai. End to end ke liye TLS chahiye. OSI mein log ise presentation ke paas rakhte hain. TCP/IP mein yeh application ke neeche, transport ke upar, ek practical jagah hai. Naam se ladna kam, jagah sahi rakhna zyada.
 
 Firewall aksar transport ya network par filter karta hai, port aur IP se. Woh application ka poora matlab nahi dekhata jab TLS ho, kyunki bytes cipher hain. Isliye sirf port 443 allow karna HTTP path nahi dekh sakta. Yeh limit bolo. Security layer ek hi nahi hai. Har layer par alag sawal hai.
 
 ## 4. Agla HTTP hai
 
-:::company
-name: Google Maps
-url: https://www.google.com/maps
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Agla HTTP hai
-subtitle: Jaise Google Maps layers ke upar request aur response rakh kar dikhaye
-nodes: Seven | Four | Same
-captions: OSI | TCP/IP | trip
-pill: ok | focus
-step: 1. Seven | Seven application se physical tak. | focus: 0
-step: 2. Four | Four application, transport, internet, link. | focus: 1
-step: 3. Same | Same trip hai, kam naam. | focus: 2
-:::
-
 ### 4.1 Naam ka order
-
-:::steps
-title: Naam ka order
-subtitle: Jaise Google Maps aur Naam ka order
-nodes: Seven | Four | Same
-captions: OSI | TCP/IP | trip
-pill: ok | focus
-step: 1. Seven | Seven application se physical tak. | focus: 0
-step: 2. Four | Four application, transport, internet, link. | focus: 1
-step: 3. Same | Same trip hai, kam naam. | focus: 2
-:::
 
 Dono programs ek hi trip hain. Saat naam model hai. Chaar naam suite ki bhasha hai. GET /menu neeche gaya aur peer tak wapas aaya, print mein. Koi tile download nahi hua. Google Maps jaisa system layers use kar sakta hai. Hum unka server nahi bula rahe. Agla chapter HTTP request aur HTTPS ka TLS hai.
 
 Interview mein saat naam ek saans mein, phir har ek ka ek kaam, phir chaar naam ka map. Port, IP, aur MAC ko teen alag addresses bolo. End to end IP aur port. MAC ek hop. Yeh pachas second ka jawab hai. Byte dump mat shuru karo jab tak poochha na jaaye.
 
 ### 4.2 Jo abhi nahi hua
-
-:::steps
-title: Jo abhi nahi hua
-subtitle: Jaise Google Maps aur Jo abhi nahi hua
-nodes: Dns | Tcp | Http
-captions: later | later | next
-pill: ok | focus
-step: 1. Dns | Dns naam se address abhi nahi dhunda. | focus: 0
-step: 2. Tcp | Tcp teen steps abhi print nahi hue. | focus: 1
-step: 3. Http | Http request line agle chapter mein khulegi. | focus: 2
-:::
 
 Is chapter ne sirf order diya. DNS, TCP handshake, aur HTTP status baaki hain. Unhe yahin mat ghusa dena. Har chapter ek sawal. Yahan sawal: layer ka naam aur uska kaam. Agla sawal: request kaisi dikhti hai aur TLS kahan baithta hai. Phir DNS. Phir TCP aur UDP. Phir poora URL. Phir port aur socket. Ek sawal ko doosre chapter mein mat phenko.
 

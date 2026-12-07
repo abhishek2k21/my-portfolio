@@ -15,36 +15,7 @@ Step ka naam tracking plan se aana chahiye. open_app, search, add_item, pay less
 
 ## 1. Order of steps
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Order of steps
-subtitle: Jaise Swiggy char steps dikhaye
-nodes: Open | Search | Pay
-captions: open | search | pay
-pill: ok | focus
-step: 1. Open | Open pehla hai. | focus: 0
-step: 2. Search | Search beech mein. | focus: 1
-step: 3. Pay | Pay aakhri goal hai. | focus: 2
-:::
-
 ### 1.1 Sequence
-
-:::steps
-title: Sequence
-subtitle: Jaise Swiggy aur Sequence
-nodes: Open | Search | Pay
-captions: open | search | pay
-pill: ok | focus
-step: 1. Open | Open pehla hai. | focus: 0
-step: 2. Search | Search beech mein. | focus: 1
-step: 3. Pay | Pay aakhri goal hai. | focus: 2
-:::
 
 Order matter karta hai. Pay ko search se pehle rakhoge to funnel ulta sawal poochhega. Goal clearly likho: pay. Beech ke steps wahi rakho jo decision batayein. Extra steps noise hain. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -52,53 +23,13 @@ Same session ya same user, yeh aapka rule hona chahiye. Sample rule nahi chunta 
 
 ### 1.2 Drop off
 
-:::steps
-title: Drop off
-subtitle: Jaise Swiggy aur Drop off
-nodes: From | To | Ask
-captions: from | to | ask
-pill: ok | focus
-step: 1. From | From 1000 assumption. | focus: 0
-step: 2. To | To 80 assumption. | focus: 1
-step: 3. Ask | Ask kahan drop hai. | focus: 2
-:::
-
 1000 se 600, phir 200, phir 80. Sabse bada drop assumption mein search se add hai, 600 se 200. Yeh sawal hai, fact nahi. Asli product mein drop alag hoga. Use measure karo, yahan se copy mat karo. Docs link isliye hai taaki tool ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Drop ko blame mat karo. Ho sakta hai step ka event fire hi na ho raha ho. Pehle tracking plan check karo, phir product. Broken event fake drop banata hai. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 2. Assumptions stay labeled
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Assumptions stay labeled
-subtitle: Jaise Swiggy label dikhaye
-nodes: File | Word | Chart
-captions: file | word | chart
-pill: ok | focus
-step: 1. File | File label kehti hai. | focus: 0
-step: 2. Word | Word assumption hai. | focus: 1
-step: 3. Chart | Chart pe real mat chipkana. | focus: 2
-:::
-
 ### 2.1 Label
-
-:::steps
-title: Label
-subtitle: Jaise Swiggy aur Label
-nodes: File | Word | Chart
-captions: file | word | chart
-pill: ok | focus
-step: 1. File | File label kehti hai. | focus: 0
-step: 2. Word | Word assumption hai. | focus: 1
-step: 3. Chart | Chart pe real mat chipkana. | focus: 2
-:::
 
 Har jagah likho lesson assumption. Agar slide pe sirf 80 dikhe to log sochenge yeh live hai. Label hataoge to jhoot ho jaayega. Swiggy ke orders se compare mat karo. Assumption ko chart pe real company result ki tarah mat chipkana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -106,53 +37,13 @@ Round numbers isliye hain taaki calculation dikhe, realism ka claim nahi. 1000 e
 
 ### 2.2 Time window
 
-:::steps
-title: Time window
-subtitle: Jaise Swiggy aur Time window
-nodes: Day | Week | Write
-captions: day | week | write
-pill: ok | focus
-step: 1. Day | Day ya week choose karo. | focus: 0
-step: 2. Week | Week sample mein nahi chuna. | focus: 1
-step: 3. Write | Write apna window. | focus: 2
-:::
-
 Funnel ka window likho, jaise same day. Bina window ke 1000 ka matlab mud jaata hai. Sample window nahi deta taaki aap assume na karo ki yeh ek hafta hai. Aap likhoge. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Lambi window zyada log laati hai aur steps mix karti hai. Chhoti window kam log. Dono choices hain. Koi best window yahan measured nahi hai. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 3. Do not fake a conversion rate
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Do not fake a conversion rate
-subtitle: Jaise Swiggy 80 of 1000 dikhaye
-nodes: Divide | Label | Stop
-captions: divide | label | stop
-pill: ok | focus
-step: 1. Divide | Divide 80/1000 ho sakta hai. | focus: 0
-step: 2. Label | Label assumption rakho. | focus: 1
-step: 3. Stop | Stop real mat bolo. | focus: 2
-:::
-
 ### 3.1 Arithmetic
-
-:::steps
-title: Arithmetic
-subtitle: Jaise Swiggy aur Arithmetic
-nodes: Divide | Label | Stop
-captions: divide | label | stop
-pill: ok | focus
-step: 1. Divide | Divide 80/1000 ho sakta hai. | focus: 0
-step: 2. Label | Label assumption rakho. | focus: 1
-step: 3. Stop | Stop real mat bolo. | focus: 2
-:::
 
 80 divided by 1000 is 0.08, ya 8 percent, sirf is assumption par. Ise Swiggy conversion mat kehna. Ise class exercise kehna. Real rate aapke events se aayega. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ Beech ka step hide karke conversion accha dikhana galat hai. 1000 se 80 seedha d
 
 ### 3.2 Segments later
 
-:::steps
-title: Segments later
-subtitle: Jaise Swiggy aur Segments later
-nodes: City | All | Care
-captions: city | all | care
-pill: ok | focus
-step: 1. City | City property hai. | focus: 0
-step: 2. All | All pehle overall. | focus: 1
-step: 3. Care | Care chhote segment se. | focus: 2
-:::
-
 city property se segment ho sakta hai. Pehle overall funnel, phir ek city. Chhote segment mein 2 aur 1 jaise counts assumption ko bhi noisy bana dete hain. Sample overall hi rakhta hai. Docs link isliye hai taaki tool ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Payment method optional tha plan mein. Use funnel step mat banao jab tak required na ho. Optional property missing rows chhodti hai. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 4. Read the file
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Read the file
-subtitle: Jaise Swiggy assumptions dikhaye
-nodes: Steps | Numbers | Label
-captions: steps | numbers | label
-pill: ok | focus
-step: 1. Steps | Steps char hain. | focus: 0
-step: 2. Numbers | Numbers assumptions hain. | focus: 1
-step: 3. Label | Label file mein hai. | focus: 2
-:::
-
 ### 4.1 YAML
-
-:::steps
-title: YAML
-subtitle: Jaise Swiggy aur YAML
-nodes: Steps | Numbers | Label
-captions: steps | numbers | label
-pill: ok | focus
-step: 1. Steps | Steps char hain. | focus: 0
-step: 2. Numbers | Numbers assumptions hain. | focus: 1
-step: 3. Label | Label file mein hai. | focus: 2
-:::
 
 File steps aur assumptions dikhati hai aur label line kehti hai lesson assumption, not a live dashboard. Example output wahi dohraata hai. YAML do spaces. Assumption ko chart pe real company result ki tarah mat chipkana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ Numbers change karke practice kar sakte ho, lekin label mat hatana. 1000 ko 100 
 
 ### 4.2 Next retention
 
-:::steps
-title: Next retention
-subtitle: Jaise Swiggy aur Next retention
-nodes: Funnel | Return | Group
-captions: funnel | return | group
-pill: ok | focus
-step: 1. Funnel | Funnel ek trip hai. | focus: 0
-step: 2. Return | Return baad mein aata hai. | focus: 1
-step: 3. Group | Group agle chapter mein define hoga. | focus: 2
-:::
-
 Funnel ek journey hai us window mein. Agle chapter mein wapas aana, retention, alag sawal hai. Wahan starting group ki baat hogi. Cohort shabd agle definition chapter tak rok ke rakho taaki pehli definition saaf ho. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Swiggy ke food orders se is funnel ko mat jodna. Open search add pay generic hai. Aapka product alag steps use kar sakta hai. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 5. Commands aur config
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Swiggy config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Swiggy config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh funnel assumption file lesson ka shape hai. Jo count dikhe use assumption samajhna, live Mixpanel ya Google Analytics dashboard nahi. Yeh site un tools ko start nahi karti.
 
@@ -288,16 +100,6 @@ not a live dashboard
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Swiggy ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

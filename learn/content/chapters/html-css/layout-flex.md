@@ -15,36 +15,7 @@ Flex container ke andar ka HTML wahi rehta hai. List ab bhi list hai, chahe `lis
 
 ## 1. Flex container
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon jaisa cart row items ko ek line mein flex se baithata hai. Yeh Amazon ka private layout nahi hai, sirf seekhne ka example hai.
-en: A cart row like Amazon can seat items on one line with flex. This is a teaching example, not a private layout from Amazon.
-:::
-
-:::steps
-title: Flex container
-subtitle: Jaise Amazon ek cart row dikhaye
-nodes: Container | Items | List
-captions: flex | children | still a list
-pill: ok | focus
-step: 1. On the parent | display flex parent pe lagta hai, bacchon pe nahi. | focus: 0
-step: 2. Direct children | Sirf seedhe bacche flex items hote hain. | focus: 1
-step: 3. Meaning stays | ul list rehti hai. | focus: 2
-:::
-
 ### 1.1 display flex
-
-:::steps
-title: display flex
-subtitle: Jaise Amazon aur display flex
-nodes: Container | Items | List
-captions: flex | children | still a list
-pill: ok | focus
-step: 1. On the parent | display flex parent pe lagta hai, bacchon pe nahi. | focus: 0
-step: 2. Direct children | Sirf seedhe bacche flex items hote hain. | focus: 1
-step: 3. Meaning stays | ul list rehti hai. | focus: 2
-:::
 
 `display: flex` us element ko flex container banata hai. Sirf uske direct children flex items hote hain. Agar aap li ke andar ek span rakhte ho, span flex item nahi hota. li hota hai. Container ki default direction row hai, yaani items left se right ek line mein, writing mode ke hisaab se. `flex-direction: column` unhe upar se neeche karti hai. Reverse values order ko visual tareeke se ulta karte hain. DOM order mat badlo sirf reverse se, kyunki screen reader DOM order padhta hai.
 
@@ -72,70 +43,19 @@ Yeh teen items ki ek row hai, list ke andar. CSS unhe flex items banati hai. Fil
 
 ### 1.2 Do axes
 
-:::steps
-title: Do axes
-subtitle: Jaise Amazon aur Do axes
-nodes: Main | Cross | Direction
-captions: line | across | row or column
-pill: ok | focus
-step: 1. Main axis | Main axis woh disha hai jisme items line banate hain. | focus: 0
-step: 2. Cross axis | Cross axis uske tukde pe hai. | focus: 1
-step: 3. Direction swaps them | column pe main axis vertical ho jata hai. | focus: 2
-:::
-
 Row mein main axis horizontal hai aur cross axis vertical. Column mein yeh swap ho jata hai. `justify-content` hamesha main axis pe kaam karta hai. `align-items` hamesha cross axis pe, ek line ke andar. Isliye row mein justify left-right hai aur align up-down. Column mein justify up-down ho jata hai. Log aksar align-items ko horizontal samajh lete hain. Woh tabhi horizontal hai jab main axis vertical ho. Axis ka naam direction se badalta hai, property ka kaam nahi.
 
 `justify-content` ki common values: flex-start items ko shuruat mein rakhta hai, center beech mein, flex-end aakhir mein. space-between pehla aur aakhri item edges pe chipkaata hai aur bachi jagah beech mein barabar karta hai. space-around har item ke dono taraf jagah deta hai, edges pe aadhi. space-evenly edges ko bhi barabar maanta hai. Sample space-between use karti hai, aur gap bhi hai. Chhoti row mein dono ka asar mil jata hai. Ek hi kaam ke liye dono ko andha mat jodo. Gap fixed hai. space-between extra jagah ka hai.
 
 ## 2. Grow, shrink, basis
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon jaisa cart row items ko ek line mein flex se baithata hai. Yeh Amazon ka private layout nahi hai, sirf seekhne ka example hai.
-en: A cart row like Amazon can seat items on one line with flex. This is a teaching example, not a private layout from Amazon.
-:::
-
-:::steps
-title: Grow, shrink, basis
-subtitle: Jaise Amazon teen barabar tiles dikhaye
-nodes: Basis | Grow | Shrink
-captions: start size | extra | squeeze
-pill: ok | focus
-step: 1. Start size | basis shuruati main size hai. | focus: 0
-step: 2. Extra space | grow bachi jagah ka hissa hai. | focus: 1
-step: 3. Squeeze | shrink kam jagah mein kitna dabega. | focus: 2
-:::
-
 ### 2.1 Teen numbers
-
-:::steps
-title: Teen numbers
-subtitle: Jaise Amazon aur Teen numbers
-nodes: Basis | Grow | Shrink
-captions: start size | extra | squeeze
-pill: ok | focus
-step: 1. Start size | basis shuruati main size hai. | focus: 0
-step: 2. Extra space | grow bachi jagah ka hissa hai. | focus: 1
-step: 3. Squeeze | shrink kam jagah mein kitna dabega. | focus: 2
-:::
 
 `flex` shorthand teen values leta hai: grow, shrink, basis. `flex: 1 1 0%` ka matlab grow 1, shrink 1, basis 0% hai. Basis woh size hai jisse flex algorithm shuru karta hai, item ke content se pehle, is shorthand mein. Grow batata hai extra free space ka kitna hissa item lega. Teen items sab grow 1 hon to extra space barabar batega. Shrink tab chalta hai jab items ka total container se bada ho. Shrink 0 matlab item nahi dabega. `flex: none` hai `0 0 auto`, na grow na shrink, basis auto.
 
 `flex: 1` ek number hai, isliye spec use `1 1 0%` maanti hai. Log ise sirf grow samajh lete hain aur basis auto maan lete hain. Woh `flex: auto` hai, jo `1 1 auto` hai. Basis auto item ki width ya content size se shuru hota hai. Basis 0% sab items ko ek hi shuruat deta hai, phir grow unhe barabar kheenchta hai. Cart tiles ke liye `flex: 1` ya poora `1 1 0%` sahi hai jab aap barabar columns chahte ho. Content ke hisaab se size chahiye to basis auto socho.
 
 ### 2.2 min-width auto
-
-:::steps
-title: min-width auto
-subtitle: Jaise Amazon aur min-width auto
-nodes: Content | min-width | 0
-captions: long word | default stop | allow shrink
-pill: ok | focus
-step: 1. Long content | Lambi word item ko container se bada kar sakti hai. | focus: 0
-step: 2. Default minimum | min-width auto shrink ko content se chhota nahi hone deta. | focus: 1
-step: 3. Allow shrink | min-width 0 item ko dabne deta hai. | focus: 2
-:::
 
 Flex item ka default `min-width: auto` hai. Iska matlab item apne content se chhota nahi hona chahta, chahe shrink 1 ho. Ek lambi URL ya ek word without spaces row ko overflow karva deta hai. Sample `min-width: 0` isliye lagati hai. Ab shrink sach mein kaam kar sakta hai. Text ko kaatna alag se `overflow: hidden` maangta hai. min-width 0 sirf minimum hataata hai. Yeh bug bahut common hai jab `flex: 1` likhne ke baad bhi row bahar nikal jaye. Pehle minimum dekho, phir basis.
 
@@ -163,36 +83,7 @@ display flex container pe lagta hai. gap 12px add hota hai, collapse nahi. flex 
 
 ## 3. Alignment aur wrap
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon jaisa cart row items ko ek line mein flex se baithata hai. Yeh Amazon ka private layout nahi hai, sirf seekhne ka example hai.
-en: A cart row like Amazon can seat items on one line with flex. This is a teaching example, not a private layout from Amazon.
-:::
-
-:::steps
-title: Alignment aur wrap
-subtitle: Jaise Amazon ek wrapped row dikhaye
-nodes: stretch | center | start
-captions: default | middle | top
-pill: ok | focus
-step: 1. Stretch | Default stretch item ko cross size bhar deta hai. | focus: 0
-step: 2. Center | center cross axis pe beech mein rakhta hai. | focus: 1
-step: 3. Start | flex-start item ko cross start pe rakhta hai. | focus: 2
-:::
-
 ### 3.1 align-items
-
-:::steps
-title: align-items
-subtitle: Jaise Amazon aur align-items
-nodes: stretch | center | start
-captions: default | middle | top
-pill: ok | focus
-step: 1. Stretch | Default stretch item ko cross size bhar deta hai. | focus: 0
-step: 2. Center | center cross axis pe beech mein rakhta hai. | focus: 1
-step: 3. Start | flex-start item ko cross start pe rakhta hai. | focus: 2
-:::
 
 `align-items` ek line ke andar cross axis alignment hai. Default `stretch` hai. Agar item ki cross size auto hai, to woh line ki poori height le leta hai, row mein. Sample `center` use karti hai, isliye text vertically beech mein rehta hai jab line unchi ho. `flex-start` top pe rakhta hai, row ke case mein. `baseline` text ki baseline ko milata hai, jo alag font sizes pe useful hai. Ek item ko alag rakhna ho to us item pe `align-self` likho. Woh container ke align-items ko us ek item ke liye override karta hai.
 
@@ -200,70 +91,19 @@ step: 3. Start | flex-start item ko cross start pe rakhta hai. | focus: 2
 
 ### 3.2 flex-wrap
 
-:::steps
-title: flex-wrap
-subtitle: Jaise Amazon aur flex-wrap
-nodes: nowrap | wrap | New line
-captions: default | allow | still one direction
-pill: ok | focus
-step: 1. One line | nowrap default hai aur items ek hi line pe rehte hain. | focus: 0
-step: 2. Allow wrap | wrap items ko agli line mein jane deta hai. | focus: 1
-step: 3. Still one-dimensional | Wrap ke baad bhi har line ek flex line hai. | focus: 2
-:::
-
 Default `flex-wrap: nowrap` hai. Items ek hi line pe rehte hain aur shrink hote hain. `wrap` unhe agli line bhej deta hai jab jagah kam ho. Har line apni flex line hai. align-items har line ke andar kaam karta hai. align-content lines ke beech kaam karta hai. Wrap flex ko do dimension ka grid nahi bana deta. Aap columns aur rows ko ek saath control nahi karte. Aap sirf ek direction ki lines ko todte ho. Jab design sach mein rows aur columns hai, jaise shows ka poster grid, agla chapter grid hai.
 
 Wrap ke saath basis matter karta hai. `flex: 1 1 160px` ka matlab hai item kam se kam 160px ke qareeb rehna chahe, phir grow kare, aur wrap ho jab 160 fit na ho. Yeh ek simple responsive row hai bina media query ke. Bilkul barabar teen columns chahiye hon chahe screen chhoti ho, to wrap mat do, shrink do, aur min-width 0 rakho. Media query agle responsive chapter mein hai. Flex pehle ek row ya ek column solve karta hai. Poora page grid se, uske andar ki row flex se. Dono ko nest kar sakte ho.
 
 ## 4. Order aur padding
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon jaisa cart row items ko ek line mein flex se baithata hai. Yeh Amazon ka private layout nahi hai, sirf seekhne ka example hai.
-en: A cart row like Amazon can seat items on one line with flex. This is a teaching example, not a private layout from Amazon.
-:::
-
-:::steps
-title: Order aur padding
-subtitle: Jaise Amazon ek source order dikhaye
-nodes: DOM | order | Focus
-captions: source | visual only | follows DOM
-pill: ok | focus
-step: 1. Source order | DOM order woh hai jo HTML mein hai. | focus: 0
-step: 2. order property | order sirf visual position badalta hai. | focus: 1
-step: 3. Focus stays | Keyboard focus DOM order mein chalta hai. | focus: 2
-:::
-
 ### 4.1 Visual order
-
-:::steps
-title: Visual order
-subtitle: Jaise Amazon aur Visual order
-nodes: DOM | order | Focus
-captions: source | visual only | follows DOM
-pill: ok | focus
-step: 1. Source order | DOM order woh hai jo HTML mein hai. | focus: 0
-step: 2. order property | order sirf visual position badalta hai. | focus: 1
-step: 3. Focus stays | Keyboard focus DOM order mein chalta hai. | focus: 2
-:::
 
 `order` property flex item ka visual position badalti hai. Default 0 hai. `order: 1` item ko baad mein dikhata hai. Yeh DOM ko nahi badalta. Screen reader aur keyboard focus HTML order mein rehte hain. Agar aap price ko visually pehle lao aur HTML mein woh teesra ho, to keyboard user teesre tak pahunch kar use pehle dekhega. Yeh bura mismatch hai. order ko layout ke chhote adjustment tak rakho, jaise ek icon ko end mein, jab focus order matter na kare. Reading order ko HTML mein sahi rakho.
 
 Flex item ka padding uske andar hai, gap uske bahar. Sample har li ko 12px padding deti hai aur row ko 12px gap. Dono add hote hain. Border-box yahan bhi useful hai agar aap item ko width doge. Flex basis border-box ke saath us width ke hisaab se behave karta hai jab box-sizing border-box ho. Default content-box pe basis padding ko alag jodta hai. Isiliye flex chapter se pehle box-sizing reset rakhna chain deta hai. Sample ne list-style hata di hai, padding zero kar di hai, phir flex lagaya hai.
 
 ### 4.2 Kab flex chuno
-
-:::steps
-title: Kab flex chuno
-subtitle: Jaise Amazon aur Kab flex chuno
-nodes: One line | Nest | Not a page grid
-captions: row or column | inside | use grid
-pill: ok | focus
-step: 1. One direction | Flex ek row ya ek column ke liye hai. | focus: 0
-step: 2. Nest it | Grid ke cell ke andar flex theek hai. | focus: 1
-step: 3. Not the whole page | Rows aur columns ek saath hon to grid. | focus: 2
-:::
 
 Flex chuno jab ek group ek line ya ek stack ho: navbar ke links, card ke andar icon aur title, cart ki items. Grid chuno jab dono directions mein tracks hon: page ka header aur sidebar, ya shows ki teen columns jo wrap karke rows banayein aur feature do columns le. Flex wrap se milta-julta layout ban sakta hai, lekin column alignment row-to-row nahi milti. Grid ke columns seedhe hote hain. Agar aap doosri line ke items ko pehli line ke items ke neeche align karna chahte ho, grid hai.
 

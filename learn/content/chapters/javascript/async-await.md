@@ -15,53 +15,13 @@ Do await ek ke baad ek source order mein chalte hain. Pehle ticket, phir seat. D
 
 ## 1. async function
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC jaisa ticket flow pehle ticket status phir seat status await kar sakta hai. Yeh IRCTC ka private booking code nahi hai, sirf seekhne ka example hai.
-en: A ticket flow like IRCTC can await a ticket status and then a seat status. This is a teaching example, not private booking code from IRCTC.
-:::
-
-:::steps
-title: async function
-subtitle: Jaise IRCTC ek ticket status dikhaye
-nodes: async | return | caller
-captions: mark | wraps | then
-pill: ok | focus
-step: 1. Mark | async function ko mark karta hai. | focus: 0
-step: 2. Return | return value ko promise mein lapet ta hai. | focus: 1
-step: 3. Caller | Caller then laga sakta hai. | focus: 2
-:::
-
 ### 1.1 Hamesha promise
-
-:::steps
-title: Hamesha promise
-subtitle: Jaise IRCTC aur Hamesha promise
-nodes: async | return | caller
-captions: mark | wraps | then
-pill: ok | focus
-step: 1. Mark | async function ko mark karta hai. | focus: 0
-step: 2. Return | return value ko promise mein lapet ta hai. | focus: 1
-step: 3. Caller | Caller then laga sakta hai. | focus: 2
-:::
 
 async function main() { return "confirmed"; } call karoge to aapko string nahi, promise milta hai. main().then((value) => console.log(value)) confirmed print karega, current lines ke baad, promise chapter ki tarah. Sample await use karti hai andar, aur print bhi andar hai, isliye output sirf confirmed hai. Bahar se dekhoge to main() ka return promise hai jo fulfill hogi. throw async function ke andar us promise ko reject karta hai. Sample throw nahi karti.
 
 async arrow bhi hoti hai: const main = async () => { ... }. Rule wahi hai. Class method async ho sakti hai: async load() {}. this phir bhi instance hai, kyunki yeh arrow nahi. Sample normal async function hai. Use pehle declare karo, phir main() call karo. Bina call ke function definition kuch print nahi karti. Yeh functions chapter jaisa hi hai: definition alag, call alag.
 
 ### 1.2 await sirf andar
-
-:::steps
-title: await sirf andar
-subtitle: Jaise IRCTC aur await sirf andar
-nodes: Inside | Outside | Module
-captions: ok | syntax error | top await
-pill: ok | focus
-step: 1. Inside | async function ke andar await valid hai. | focus: 0
-step: 2. Outside | Normal function mein await syntax error hai. | focus: 1
-step: 3. Module | File ke top pe await module maangta hai. | focus: 2
-:::
 
 await ko async function ke bahar likhna syntax error hai, jab tak file ES module na ho. Course ki .js files script ki tarah chalti hain, module nahi, isliye top-level await nahi. Hum main ke andar await rakhte hain aur main() ko aakhri line pe call karte hain. Agar aap await ko bhool kar normal function mein likho, file start hi nahi hogi. Sample is liye async function main se shuru hoti hai, comment ke baad. Output confirmed tab aata hai jab call ho.
 
@@ -86,36 +46,7 @@ confirmed
 
 ## 2. Do awaits
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC jaisa ticket flow pehle ticket status phir seat status await kar sakta hai. Yeh IRCTC ka private booking code nahi hai, sirf seekhne ka example hai.
-en: A ticket flow like IRCTC can await a ticket status and then a seat status. This is a teaching example, not private booking code from IRCTC.
-:::
-
-:::steps
-title: Do awaits
-subtitle: Jaise IRCTC ticket phir seat dikhaye
-nodes: First | Second | Print
-captions: ticket | seat | two lines
-pill: ok | focus
-step: 1. First | Pehla await ticket deta hai. | focus: 0
-step: 2. Second | Dusra await uske baad seat deta hai. | focus: 1
-step: 3. Print | Dono prints usi order mein hain. | focus: 2
-:::
-
 ### 2.1 Source order
-
-:::steps
-title: Source order
-subtitle: Jaise IRCTC aur Source order
-nodes: First | Second | Print
-captions: ticket | seat | two lines
-pill: ok | focus
-step: 1. First | Pehla await ticket deta hai. | focus: 0
-step: 2. Second | Dusra await uske baad seat deta hai. | focus: 1
-step: 3. Print | Dono prints usi order mein hain. | focus: 2
-:::
 
 Sequence.js pehle ticket await karti hai, phir seat, phir dono print. Output ticket, seat hai. Dusra await pehle line tak nahi pahunchta. Yahi sequential flow hai. Agar aap dono ko ek saath shuru karna chahte, pehle dono promises banao, phir await: const a = Promise.resolve("ticket"); const b = Promise.resolve("seat"); phir await a; await b. Resolve hone wale promises pe farak chhota hai. Real slow kaam pe pehle start karna time bachata hai. Sample already resolved hai, isliye order dikhana kaafi hai.
 
@@ -143,53 +74,13 @@ seat
 
 ### 2.2 Parallel start
 
-:::steps
-title: Parallel start
-subtitle: Jaise IRCTC aur Parallel start
-nodes: Build | Await | Both
-captions: two promises | later | already running
-pill: ok | focus
-step: 1. Build | Dono promises pehle banao. | focus: 0
-step: 2. Await | Phir await karo. | focus: 1
-step: 3. Both | Dono pehle se chal rahe hote hain. | focus: 2
-:::
-
 await likhte hi kaam shuru ho, yeh galat picture hai jab promise pehle ban chuka ho. Promise banate waqt kaam shuru hota hai. await sirf value ka wait hai. Isliye const p = fetch(url) shuru kar deta hai, agla await result padhta hai. Is course mein fetch nahi hai, kyunki network output fixed nahi hota. Promise.resolve turant value deta hai. Picture wahi rakho: start alag, wait alag. Sample wait dikhati hai. Start already ho chuka hai resolve ke andar.
 
 Promise.all([a, b]) ek await mein dono ka result deta hai, array mein. Ek reject pe all reject. Sample all use nahi karti, do awaits dikhati hai. Jab order matter kare, alag await. Jab dono chahiye aur order se farak na pade, all. Ticket ke bina seat ka koi matlab nahi, isliye sequence sahi hai. Do independent prices hon to all. Design sawal hai, syntax nahi.
 
 ## 3. try aur catch
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC jaisa ticket flow pehle ticket status phir seat status await kar sakta hai. Yeh IRCTC ka private booking code nahi hai, sirf seekhne ka example hai.
-en: A ticket flow like IRCTC can await a ticket status and then a seat status. This is a teaching example, not private booking code from IRCTC.
-:::
-
-:::steps
-title: try aur catch
-subtitle: Jaise IRCTC ek declined ticket dikhaye
-nodes: try | await | catch
-captions: wrap | may reject | message
-pill: ok | focus
-step: 1. try | await ko try mein rakho. | focus: 0
-step: 2. await | Rejected promise throw jaisa behave karti hai. | focus: 1
-step: 3. catch | catch message padh sakta hai. | focus: 2
-:::
-
 ### 3.1 Rejection andar
-
-:::steps
-title: Rejection andar
-subtitle: Jaise IRCTC aur Rejection andar
-nodes: try | await | catch
-captions: wrap | may reject | message
-pill: ok | focus
-step: 1. try | await ko try mein rakho. | focus: 0
-step: 2. await | Rejected promise throw jaisa behave karti hai. | focus: 1
-step: 3. catch | catch message padh sakta hai. | focus: 2
-:::
 
 async function main() { try { await Promise.reject(new Error("declined")); } catch (error) { console.log(error.message); } } declined print karega. await rejected promise pe throw ki tarah catch mein chala jata hai. Yeh .catch jaisa hi reason hai, syntax function ke andar hai. Sample success hai, yeh pattern assignment ka hai. Bina try ke rejection main() ki promise ko reject karti hai. Caller ko catch chahiye. Sample caller catch nahi lagati, isliye success path hi rakhi hai.
 
@@ -197,70 +88,19 @@ catch ke baad function aage chal sakti hai. Aap default return kar sakte ho. Sam
 
 ### 3.2 Caller bhi dekh sakta hai
 
-:::steps
-title: Caller bhi dekh sakta hai
-subtitle: Jaise IRCTC aur Caller bhi dekh sakta hai
-nodes: main | promise | catch
-captions: returns | rejects | outside
-pill: ok | focus
-step: 1. main | main() promise return karti hai. | focus: 0
-step: 2. Promise | Andar ki rejection us promise ko reject karti hai. | focus: 1
-step: 3. Catch | Bahar .catch bhi pakad sakta hai. | focus: 2
-:::
-
 Agar try na ho, main().catch((error) => console.log(error.message)) bahar se declined pakad sakta hai. Do jagah catch mat lagao warna do baar handle ho jayega. Ya to andar try, ya bahar catch. Sample dono nahi karti kyunki success hai. Assignment mein andar try rakho aur message print karo. Bahar catch hata dena. Unhandled rejection phir se wahi warning hai jo promise chapter mein thi.
 
 async function ka return value promise ke andar chala jata hai. return await promise aur return promise aksar same result dete hain caller ko. try ke andar return await isliye useful hai kyunki rejection usi try mein catch hoti hai. return promise try ke bahar reject ko us try se nahi pakadta. Sample return nahi karti, print karti hai. Jab aap value bahar dena chahte ho, return await try ke andar rakho.
 
 ## 4. Chhoti file
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC jaisa ticket flow pehle ticket status phir seat status await kar sakta hai. Yeh IRCTC ka private booking code nahi hai, sirf seekhne ka example hai.
-en: A ticket flow like IRCTC can await a ticket status and then a seat status. This is a teaching example, not private booking code from IRCTC.
-:::
-
-:::steps
-title: Chhoti file
-subtitle: Jaise IRCTC ek main dikhaye
-nodes: Comment | async | call
-captions: first line | function | last line
-pill: ok | focus
-step: 1. Comment | Pehli line comment hai. | focus: 0
-step: 2. async | Function async hai aur await andar hai. | focus: 1
-step: 3. Call | Aakhri line main() hai. | focus: 2
-:::
-
 ### 4.1 Ek main
-
-:::steps
-title: Ek main
-subtitle: Jaise IRCTC aur Ek main
-nodes: Comment | async | call
-captions: first line | function | last line
-pill: ok | focus
-step: 1. Comment | Pehli line comment hai. | focus: 0
-step: 2. async | Function async hai aur await andar hai. | focus: 1
-step: 3. Call | Aakhri line main() hai. | focus: 2
-:::
 
 Har sample ka shape yahi hai. Comment, async function main, andar await Promise.resolve, console.log, phir main(). Isse output stable hai. Aap extra log beech mein daaloge to expected output badlega. Course ki file ko pehle jaisa chalao, phir copy mein experiment. Await.js confirmed deti hai. Sequence.js ticket aur seat. Dono mein sirf success hai. Error alag copy mein try karo taaki expected file na toote.
 
 async function ko dusri async function await kar sakti hai. main() ke andar await load() jab load bhi async ho. Woh phir bhi ek hi chain hai. Sample ek function rakhti hai. Do functions tab jab kaam alag ho: ek ticket, ek seat. Assignment mein alag function bana sakte ho aur main se await kar sakte ho. Output same rakhna. Split se padhna easy hota hai, order nahi badalta.
 
 ### 4.2 Agle chapter ka naam
-
-:::steps
-title: Agle chapter ka naam
-subtitle: Jaise IRCTC aur Agle chapter ka naam
-nodes: Pause | Rest of file | Name
-captions: this function | can continue | later
-pill: ok | focus
-step: 1. Pause | await is function ko rokta hai. | focus: 0
-step: 2. Rest of file | Baaki sync code us beech mein chal sakta hai. | focus: 1
-step: 3. Name | Us queue ka naam agle chapter mein hai. | focus: 2
-:::
 
 await ke baad ki lines us function ki baad ki lines hain. File ki baaki lines, jo main() ke baad likhi hon, pehle chal sakti hain. Sample mein main() ke baad koi line nahi, isliye sirf andar ka print dikhta hai. Agle chapter mein main() se pehle aur baad logs honge aur order alag dikhega. Abhi ek function ke andar ka order seekho: pehla await, phir dusra, phir print. Bahar ka interleaving agla page hai.
 

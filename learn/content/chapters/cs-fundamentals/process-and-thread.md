@@ -14,53 +14,13 @@ Pehla program ek process dikhata hai, memory menu, aur do threads: cooker ka sta
 
 ## 1. Process ki memory
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Process ki memory
-subtitle: Jaise Google menu ko ek process ke andar rakh kar dikhaye
-nodes: Pid | Memory | Wall
-captions: 41 | menu | other process
-pill: ok | focus
-step: 1. Pid | Pid 41 is process ka number hai. | focus: 0
-step: 2. Memory | Memory menu usi process ki hai. | focus: 1
-step: 3. Wall | Wall doosra process is menu ko seedha nahi likh sakta. | focus: 2
-:::
-
 ### 1.1 Pid aur address space
-
-:::steps
-title: Pid aur address space
-subtitle: Jaise Google aur Pid aur address space
-nodes: Pid | Memory | Wall
-captions: 41 | menu | other process
-pill: ok | focus
-step: 1. Pid | Pid 41 is process ka number hai. | focus: 0
-step: 2. Memory | Memory menu usi process ki hai. | focus: 1
-step: 3. Wall | Wall doosra process is menu ko seedha nahi likh sakta. | focus: 2
-:::
 
 Address space woh addresses hain jo process apna maanta hai. Menu usi space mein hai. Doosra process, pid 42, apni alag space rakhta hai. Woh 41 ka menu seedha pointer se nahi badal sakta. Operating system yeh deewar banati hai. Isliye ek galat process doosre ko aasaan se nahi todta. Baat karne ke liye pipe, socket, ya file chahiye. Woh alag chapter hai. Yahan deewar ka naam kaafi hai.
 
 Process banana mehnga hai kyunki naya address space aur resources chahiye. Thread banana sasta hai kyunki space wahi rehta hai. Isliye ek server kai threads rakhta hai, kai processes nahi, jab kaam share karna ho. Alag process tab jab aap deewar chahte ho, jaise ek plugin jo crash ho to main process bache. Dono choices hain. Hamesha threads mat bolo, aur hamesha processes bhi nahi.
 
 ### 1.2 Ek menu, do kaam
-
-:::steps
-title: Ek menu, do kaam
-subtitle: Jaise Google aur Ek menu, do kaam
-nodes: Cooker | Packer | Menu
-captions: chop | box | one copy
-pill: ok | focus
-step: 1. Cooker | Cooker ka stack chop hai. | focus: 0
-step: 2. Packer | Packer ka stack box hai. | focus: 1
-step: 3. Menu | Menu ek hi copy hai dono ke liye. | focus: 2
-:::
 
 ProcessThreadDemo chaar lines deta hai. process pid=41 memory=menu. thread cooker stack=chop. thread packer stack=box. shared memory still one menu. Stack private hai, isliye chop aur box ek doosre ko overwrite nahi karte. Menu shared hai, isliye cooker price badle to packer wahi naya price dekhega. Yahi fayda aur yahi bug ka ghar hai. Fayda: copy nahi karni. Bug: bina niyam ke likhai.
 
@@ -91,36 +51,7 @@ shared memory still one menu
 
 ## 2. Thread ki state
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Thread ki state
-subtitle: Jaise Google new se terminated tak ek line chala kar dikhaye
-nodes: New | Run | End
-captions: created | cpu | done
-pill: ok | focus
-step: 1. New | New thread bana, abhi chala nahi. | focus: 0
-step: 2. Run | Run runnable se running, jab CPU mile. | focus: 1
-step: 3. End | End terminated, kaam khatam. | focus: 2
-:::
-
 ### 2.1 Char naam
-
-:::steps
-title: Char naam
-subtitle: Jaise Google aur Char naam
-nodes: New | Run | End
-captions: created | cpu | done
-pill: ok | focus
-step: 1. New | New thread bana, abhi chala nahi. | focus: 0
-step: 2. Run | Run runnable se running, jab CPU mile. | focus: 1
-step: 3. End | End terminated, kaam khatam. | focus: 2
-:::
 
 ThreadStatesDemo start new print karta hai, phir new se runnable, runnable se running, running se terminated. Runnable ka matlab hai taiyar hai, CPU ka intezaar. Running ka matlab hai CPU ab isi ko de raha hai. Farq yeh hai ki taiyar aur chal raha ek nahi. Kai threads runnable ho sakte hain, CPU ek waqt par ek chalaata hai is simple model mein. Scheduler agla chapter hai. Yahan sirf naam.
 
@@ -152,53 +83,13 @@ running -> terminated
 
 ### 2.2 Context switch
 
-:::steps
-title: Context switch
-subtitle: Jaise Google aur Context switch
-nodes: Save | Load | Cost
-captions: stack | other | time
-pill: ok | focus
-step: 1. Save | Save chalte thread ka stack pointer rakh lo. | focus: 0
-step: 2. Load | Load doosre thread ka pointer lao. | focus: 1
-step: 3. Cost | Cost yeh time hai jab koi kaam nahi ho raha. | focus: 2
-:::
-
 Context switch ka matlab hai CPU ek thread chhod kar doosra uthaye. Purana stack pointer save, naya load. Registers bhi. Yeh kaam OS karti hai. Switch ke dauran aapka menu code nahi chal raha. Bahut saare threads, bahut saare switches, kaam kam. Isliye hazaar threads banana hamesha tez nahi. Hamare trace mein switch print nahi hota. Ek thread khatam hota hai. Naam jaan lo taaki scheduler chapter mein use kar sako.
 
 User thread aur kernel thread ka farq yahan gehra nahi. Itna: OS ko pata ho to woh switch kar sakti hai. Green thread, jo language khud chalaaye aur OS ek hi dekhe, alag model hai. Java aaj kal OS threads use karti hai. Purani kahani alag thi. Interview mein current model bolo: ek Java thread, ek OS thread, is common setup mein. Har JVM ka proof mat banana.
 
 ## 3. Share ka niyam
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Share ka niyam
-subtitle: Jaise Google stack private aur menu shared rakh kar dikhaye
-nodes: Stack | Heap | Code
-captions: private | menu | same instructions
-pill: ok | focus
-step: 1. Stack | Stack har thread ka apna hai. | focus: 0
-step: 2. Heap | Heap menu ek hai. | focus: 1
-step: 3. Code | Code wahi instructions dono chala sakte hain. | focus: 2
-:::
-
 ### 3.1 Kya share hota hai
-
-:::steps
-title: Kya share hota hai
-subtitle: Jaise Google aur Kya share hota hai
-nodes: Stack | Heap | Code
-captions: private | menu | same instructions
-pill: ok | focus
-step: 1. Stack | Stack har thread ka apna hai. | focus: 0
-step: 2. Heap | Heap menu ek hai. | focus: 1
-step: 3. Code | Code wahi instructions dono chala sakte hain. | focus: 2
-:::
 
 Do threads ek hi method chala sakte hain. Instructions share hoti hain. Local variables nahi. Yeh isliye hai ki method ka frame stack par banta hai. Menu object heap par ek hai, dono references usi ko dekh sakte hain. Agar aap menu ko local copy bana lo, share khatam, consistency aasaan, memory do guna. Choice hai. Hamare trace mein copy nahi bani. Line clearly kehti hai one menu.
 
@@ -206,70 +97,19 @@ Share tab theek hai jab likhai ka niyam ho. Sirf padhna aksar safe hai. Likhna l
 
 ### 3.2 Process alag kab
 
-:::steps
-title: Process alag kab
-subtitle: Jaise Google aur Process alag kab
-nodes: Wall | Crash | Talk
-captions: plugin | dies alone | message
-pill: ok | focus
-step: 1. Wall | Wall tab chahiye jab code vishwas ke bahar ho. | focus: 0
-step: 2. Crash | Crash us process tak ruke. | focus: 1
-step: 3. Talk | Talk message se ho, pointer se nahi. | focus: 2
-:::
-
 Browser kai processes isliye rakhta hai taaki ek tab ka crash poora browser na le jaaye. Yeh public idea hai, kisi company ka private number nahi. Hamara pid 41 ek hi process dikhata hai. Doosra process tab jodo jab aap isolation bolo. Threads tab jodo jab aap share bolo. Dono ek saath bhi ho sakte hain: kai processes, har ek mein kai threads. Pehle ek sawal: deewar chahiye ya nahi.
 
 Fork ka matlab naya process, purani memory ki copy se shuru. Threads fork nahi karte, woh share karte hain. Java mein fork shabd kam hai, ProcessBuilder naya process chala sakta hai. Hamne ProcessBuilder nahi bulaya, kyunki output OS par depend karta. Trace fixed hai. Jab aap asli process chalao, pid badlega. 41 yahan constant hai.
 
 ## 4. Race yahan nahi
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Race yahan nahi
-subtitle: Jaise Google do threads ko ek field par na likh kar dikhaye
-nodes: Fixed | Race | Later
-captions: same output | not shown | scheduler
-pill: ok | focus
-step: 1. Fixed | Fixed output har run same hai. | focus: 0
-step: 2. Race | Race is file mein nahi dikhti. | focus: 1
-step: 3. Later | Later scheduler kaun chalega yeh choose karega. | focus: 2
-:::
-
 ### 4.1 Trace kyun
-
-:::steps
-title: Trace kyun
-subtitle: Jaise Google aur Trace kyun
-nodes: Fixed | Race | Later
-captions: same output | not shown | scheduler
-pill: ok | focus
-step: 1. Fixed | Fixed output har run same hai. | focus: 0
-step: 2. Race | Race is file mein nahi dikhti. | focus: 1
-step: 3. Later | Later scheduler kaun chalega yeh choose karega. | focus: 2
-:::
 
 Agar main do Java threads start karta aur dono menu par likhte, print ka order OS decide karti aur expected output tut jaata. Isliye humne threads start nahi kiye. Humne unke naam print kiye. Yeh jhoot nahi hai. Yeh diagram hai. Jab aap race dikhana chahein, lock ke saath ek test likho jiska result fixed ho, jaise atomic count. Bina lock ke flaky test mat banao.
 
 Deadlock bhi yahan nahi. Do locks ka ulta order agle OS chapter mein trace hoga, hang nahi. Process aur thread ka base yeh hai: memory ki deewar, stack ka share nahi, state ke char naam. Scheduler iske upar baithta hai. Use agle chapter mein time ke saath dekhenge, numbers ke saath.
 
 ### 4.2 Agla time hai
-
-:::steps
-title: Agla time hai
-subtitle: Jaise Google aur Agla time hai
-nodes: Ready | Cpu | Pick
-captions: runnable | one | scheduler
-pill: ok | focus
-step: 1. Ready | Ready kai threads ho sakte hain. | focus: 0
-step: 2. Cpu | Cpu ek waqt par ek chalaata hai is model mein. | focus: 1
-step: 3. Pick | Pick scheduler ka kaam hai. | focus: 2
-:::
 
 Process chapter ka hisaab: pid 41, ek menu, do stacks chop aur box. States new, runnable, running, terminated. Context switch ka naam aa gaya, print nahi. Java RUNNABLE aur OS running alag shabd hain. Agla chapter CPU scheduling hai: pehle aaya pehle chalega, aur round robin quantum ke saath. Wahan time ke numbers honge.
 

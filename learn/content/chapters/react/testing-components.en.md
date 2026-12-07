@@ -15,36 +15,7 @@ Retire this slip before it becomes a habit. The test asserts a private variable 
 
 ## 1. Text and a click
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. In this lesson, it handles a price component whose text and click are asserted. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Text and a click
-subtitle: Like Zerodha showing how a price test makes two asserts
-nodes: Props | Text | Pass
-captions: 50 | Rs 50 | print
-pill: ok | focus
-step: 1. Props | Props rupees are 50. | focus: 0
-step: 2. Text | The text should be Rs 50. | focus: 1
-step: 3. Pass | When it holds, pass prints. | focus: 2
-:::
-
 ### 1.1 The output text
-
-:::steps
-title: The output text
-subtitle: Like Zerodha and The output text
-nodes: Props | Text | Pass
-captions: 50 | Rs 50 | print
-pill: ok | focus
-step: 1. Props | Props rupees are 50. | focus: 0
-step: 2. Text | The text should be Rs 50. | focus: 1
-step: 3. Pass | When it holds, pass prints. | focus: 2
-:::
 
 Arrange, act, assert is the idea to name first. Arrange the props, act by calling the component, and assert that the returned text is what the user should read. Zerodha's Price({ rupees: 50 }) must equal Rs 50, or the sample throws before pass. One assert, one fact. Do not hide two expectations in a single vague sentence. The concept-model returns a string. A real renderer would let you query that string on the screen. When you speak, keep arrange separate from assert.
 
@@ -84,53 +55,13 @@ pass
 
 ### 1.2 The click assert
 
-:::steps
-title: The click assert
-subtitle: Like Zerodha and The click assert
-nodes: Mock | Click | Paid
-captions: onPay | 50 | same
-pill: ok | focus
-step: 1. Mock | The test supplies onPay. | focus: 0
-step: 2. Click | The click sends 50. | focus: 1
-step: 3. Paid | paid should be 50. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is A callback assert. Give the component a fake onPay, run the click, and assert the argument and that the handler returned sent. The Zerodha sample sets paid to 50 and returns sent, then prints pass. If paid stays 0, the click never called onPay. The test should throw. Do not call a real broker. The mock is the boundary. When you speak, keep the mock separate from the argument.
 
 Say the trap out loud so you can hear it. The test clicks and then asserts nothing about onPay. A button that does nothing still lets the test reach pass. Record the argument and assert it. A Zerodha Pay control that forgets to call onPay must fail this test. A click test asserts that the callback ran with the right argument.
 
 ## 2. The empty branch
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. In this lesson, it handles a price component whose text and click are asserted. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: The empty branch
-subtitle: Like Zerodha showing why the empty list has its own assert
-nodes: Empty | Ready | Pass
-captions: [] | 1 | both
-pill: ok | focus
-step: 1. Empty | An empty array gives the empty text. | focus: 0
-step: 2. Ready | One item gives ready:1. | focus: 1
-step: 3. Pass | pass comes after both. | focus: 2
-:::
-
 ### 2.1 Two calls
-
-:::steps
-title: Two calls
-subtitle: Like Zerodha and Two calls
-nodes: Empty | Ready | Pass
-captions: [] | 1 | both
-pill: ok | focus
-step: 1. Empty | An empty array gives the empty text. | focus: 0
-step: 2. Ready | One item gives ready:1. | focus: 1
-step: 3. Pass | pass comes after both. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Both branches. A list component has at least two interesting outputs: empty and ready. Each needs an assert. Zerodha's label([]) is empty and label(["a"]) is ready:1. The sample prints pass after both. A test that only uses one item never sees the empty sentence. Loading and error can be further asserts. Empty is not a stand-in for them. When you speak, keep empty separate from ready.
 
@@ -161,53 +92,13 @@ pass
 
 ### 2.2 A throw means fail
 
-:::steps
-title: A throw means fail
-subtitle: Like Zerodha and A throw means fail
-nodes: Compare | Throw | Pass
-captions: equal | stop | only
-pill: ok | focus
-step: 1. Compare | actual should match expected. | focus: 0
-step: 2. Throw | A mismatch throws and stops. | focus: 1
-step: 3. Pass | pass is only at the end. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is Fail loud. A failed assert throws. The process exits non-zero. pass is printed only after every assert. If Zerodha's label([]) returned ready:0, EmptyTest.js would throw and would not print pass. Do not catch the assert error and continue to console.log pass. CI treats a throw as a red test. Silence plus pass is green. When you speak, keep a throw separate from pass.
 
 In review, hunt for this pattern first. The catch block prints pass so the script always exits 0. The test can no longer fail, so it protects nothing. Let the throw escape. Print pass only on the last line. A Zerodha suite that always prints pass is not a suite. pass means every assert held. A throw means the test failed.
 
 ## 3. What not to assert
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. In this lesson, it handles a price component whose text and click are asserted. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: What not to assert
-subtitle: Like Zerodha showing how a class name makes a test brittle
-nodes: See | Do | Skip
-captions: text | click | class
-pill: ok | focus
-step: 1. See | The user sees Rs 50. | focus: 0
-step: 2. Do | The user clicks Pay. | focus: 1
-step: 3. Skip | The class name is not the user's job. | focus: 2
-:::
-
 ### 3.1 What the user sees
-
-:::steps
-title: What the user sees
-subtitle: Like Zerodha and What the user sees
-nodes: See | Do | Skip
-captions: text | click | class
-pill: ok | focus
-step: 1. See | The user sees Rs 50. | focus: 0
-step: 2. Do | The user clicks Pay. | focus: 1
-step: 3. Skip | The class name is not the user's job. | focus: 2
-:::
 
 Behaviour is the idea to name first. Assert behaviour: visible text and the result of an action. Leave class names and private fields alone unless they are the product. Zerodha's pass line depends on Rs 50 and paid 50, not on a class called price-lg. After a visual refactor, behaviour tests should stay green. A snapshot of the whole tree fails on spacing. Prefer a text assert. When you speak, keep behaviour separate from a class name.
 
@@ -215,70 +106,19 @@ Retire this slip before it becomes a habit. The test queries a div by a generate
 
 ### 3.2 One thing
 
-:::steps
-title: One thing
-subtitle: Like Zerodha and One thing
-nodes: One | Name | Pass
-captions: fact | says | end
-pill: ok | focus
-step: 1. One | One test should hold one behaviour. | focus: 0
-step: 2. Name | The name should say what will break. | focus: 1
-step: 3. Pass | pass comes only after that behaviour. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is One behaviour. A focused test fails for one reason. The price text and the empty list can be two tests, as in the two files. PriceTest.js prints pass for the quote and the click. EmptyTest.js prints pass for the branches. If a failure could mean three things, split the test. The samples are small on purpose so the assert is obvious. When you speak, keep one test separate from one reason.
 
 Say the trap out loud so you can hear it. One script asserts price, empty, login, and colour, and the throw does not say which broke. A long script hides the failed fact in the middle. Keep each file to one behaviour, with the throw message naming actual and expected. A Zerodha failure that only says pass did not print is weaker than a message Rs 51!=Rs 50. One test, one behaviour, and a message that shows actual and expected.
 
 ## 4. A real library
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. In this lesson, it handles a price component whose text and click are asserted. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: A real library
-subtitle: Like Zerodha showing the difference between Node pass and a browser test
-nodes: Render | Query | Click
-captions: library | text | mock
-pill: ok | focus
-step: 1. Render | A library renders the component. | focus: 0
-step: 2. Query | A query looks for the text. | focus: 1
-step: 3. Click | The click calls the mock. | focus: 2
-:::
-
 ### 4.1 The same ideas
-
-:::steps
-title: The same ideas
-subtitle: Like Zerodha and The same ideas
-nodes: Render | Query | Click
-captions: library | text | mock
-pill: ok | focus
-step: 1. Render | A library renders the component. | focus: 0
-step: 2. Query | A query looks for the text. | focus: 1
-step: 3. Click | The click calls the mock. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand The same asserts. A real testing library renders, finds Rs 50, clicks Pay, and checks the mock. The ideas match this chapter. Zerodha's Node sample prints pass for those same two facts without starting a browser. When you move to a library, keep the asserts. Change only the way you render and click. CI here cannot mount React, so the concept-model stands in. When you speak, keep the asserts separate from the runner.
 
 Write the wrong move down, then replace it. The team waits for a full browser lab before writing any assert. The behaviour can be stated now: props in, text out, click calls back. Write the plain asserts in the model, then port them. A Zerodha price rule does not need a phone to be true. The assert is props, text, and click. The runner can change.
 
 ### 4.2 What pass means
-
-:::steps
-title: What pass means
-subtitle: Like Zerodha and What pass means
-nodes: Held | Print | Limit
-captions: all | pass | node
-pill: ok | focus
-step: 1. Held | Every assert held. | focus: 0
-step: 2. Print | Then pass prints. | focus: 1
-step: 3. Limit | This is not a browser screenshot. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is pass. pass means the asserts in that file all held. It does not mean the whole app was clicked by a person. PriceTest.js prints pass for Rs 50 and the pay click. EmptyTest.js prints pass for empty and ready. Read the asserts above the print. The word pass alone is not the specification. The concept-model comment tells you the limit: no React renderer, no browser. When you speak, keep the asserts separate from the word pass.
 

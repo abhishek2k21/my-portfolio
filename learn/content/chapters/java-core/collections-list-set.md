@@ -18,36 +18,7 @@ Programs `java.util` se aate hain, isliye import likha hai. `java.lang` ki tarah
 
 ## 1. The collection idea
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.
-en: Google Maps keeps a cart as a list and unique style tags as a set. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Cart list, tag set
-subtitle: Jaise Google Maps cart mein do shirts rakhe aur tag ek baar
-nodes: Cart | Shirt | Tag
-captions: List | order | Set
-pill: ok | choose
-step: 1. Cart list hai | Wahi shirt do baar reh sakti hai | focus: 0
-step: 3. Tag set hai | Doosri copy chip nahi banti | focus: 2
-step: 2. Shirt | "Cart list, tag set" mein Shirt Cart aur Tag ke beech hai. Neeche likha "order" batata hai ki is stop pe kya dekhna hai: Shirt ka matlab yahan order hai. | focus: 1
-:::
-
 ### 1.1 List keeps order and duplicates
-
-:::steps
-title: List keeps order and duplicates
-subtitle: Jaise List keeps order and duplicates ko chhote example se trace karo
-nodes: List | add | "Asha" | new List
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. List | ek ordered collection hai. | focus: 0
-step: 2. add | Jo pehle hua, woh chhote index pe rehta hai, jab tak aap beech mein hataao ya daalo nahi. | focus: 1
-step: 3. "Asha" | Index 0 se shuru hota hai. | focus: 2
-step: 4. new List | Doosri jagah index 1 hai. | focus: 3
-:::
 
 `List` ek ordered collection hai. Jo pehle `add` hua, woh chhote index pe rehta hai, jab tak aap beech mein hataao ya daalo nahi. Index 0 se shuru hota hai. Doosri jagah index 1 hai. Wahi value do baar add ho to list do baar rakhti hai. Playlist mein `"Asha"` do baar isliye size 3 hai, 2 nahi.
 
@@ -69,36 +40,7 @@ Set tab chuno jab doosri copy ka koi matlab na ho. Tags, unique user ids, ek baa
 
 ## 2. List
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.
-en: Zomato keeps a cart as a list and unique style tags as a set. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Cart index
-subtitle: Jaise Zomato cart ka pehla item hataye aur baaki khisak jaayein
-nodes: First | Middle | Shift
-captions: remove 0 | get | left
-pill: ok | ArrayList
-step: 1. Teen items add | Order aur duplicate dono rehte hain | focus: 0
-step: 2. Index 0 hatao | Baaki items ek jagah aage aa jaate hain | focus: 1
-step: 3. Shift | "Cart index" mein Shift aakhri stop hai, Middle ke baad. Neeche likha "left" batata hai ki is stop pe kya dekhna hai: Shift ka matlab yahan left hai. | focus: 2
-:::
-
 ### 2.1 ArrayList add get remove
-
-:::steps
-title: ArrayList add get remove
-subtitle: Jaise ArrayList add get remove ko chhote example se trace karo
-nodes: ArrayList | add | get | remove(0)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. ArrayList | andar ek array rakhti hai jo bharne pe badi array mein copy ho jaata hai. | focus: 0
-step: 2. add | Aapko length pehle se nahi batani. | focus: 1
-step: 3. get | ant mein lagana aam taur pe sasta hai. | focus: 2
-step: 4. remove(0) | index se seedha hai, isliye beech ki value padhna tez hai. | focus: 3
-:::
 
 `ArrayList` andar ek array rakhti hai jo bharne pe badi array mein copy ho jaata hai. Aapko length pehle se nahi batani. `add` ant mein lagana aam taur pe sasta hai. `get` index se seedha hai, isliye beech ki value padhna tez hai. `remove(0)` shuru ki value hataata hai aur baaki sab ko ek index aage khiskata hai. Lambi list pe shuru se hataana mehnga hai. Ant se hataana sasta hai.
 
@@ -149,36 +91,7 @@ Playlist, API ki rows, order ki items, saved UPI aur Card methods: in sab mein a
 
 ## 3. Set
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: cart ek list ho jisme wahi shirt do baar reh sake, aur tags ki set duplicate hata de.
-en: Swiggy keeps a cart as a list and unique style tags as a set. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Unique style tags
-subtitle: Jaise Swiggy ek style tag ko do baar na dikhaye
-nodes: Tag | Equals | Chip
-captions: java | hashCode | once
-pill: ok | unique
-step: 1. java do baar aata hai | Set size nahi badhti | focus: 0
-step: 2. Pehli add ka order | LinkedHashSet chip ka silsila rakhti hai | focus: 1
-step: 3. Chip | "Unique style tags" mein Chip aakhri stop hai, Equals ke baad. Neeche likha "once" batata hai ki is stop pe kya dekhna hai: Chip ka matlab yahan once hai. | focus: 2
-:::
-
 ### 3.1 HashSet
-
-:::steps
-title: HashSet
-subtitle: Jaise HashSet ko chhote example se trace karo
-nodes: HashSet | add | hashCode | equals
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. HashSet | andar hash table rakhti hai. | focus: 0
-step: 2. add | value ka se bucket chunta hai, phir us bucket mein se dekhta hai ki wahi value pehle se hai ya nahi. | focus: 1
-step: 3. hashCode | Dono methods ek dusre se jude hue hone chahiye. | focus: 2
-step: 4. equals | true ho to same hona chahiye. | focus: 3
-:::
 
 `HashSet` andar hash table rakhti hai. `add` value ka `hashCode` se bucket chunta hai, phir us bucket mein `equals` se dekhta hai ki wahi value pehle se hai ya nahi. Dono methods ek dusre se jude hue hone chahiye. `equals` true ho to `hashCode` same hona chahiye. `hashCode` same ho aur `equals` false ho, to woh do alag values ek bucket mein reh sakti hain. `equals` true ho aur `hashCode` alag ho, to set doosri copy ko dhoond hi nahi payegi aur duplicate reh jayega.
 
@@ -191,18 +104,6 @@ Khud ka class is contract ke bina identity se chalta hai. Socho ek `UpiHandle` j
 `HashSet` ek `null` allow karti hai. Doosra `null` naya item nahi banta. `List` kai `null` rakh sakti hai. `Tags` ke program mein null nahi hai. Payment id ko null set mein daalna aksar bug hota hai. Add se pehle check karo.
 
 ### 3.2 LinkedHashSet order
-
-:::steps
-title: LinkedHashSet order
-subtitle: Jaise LinkedHashSet order ko chhote example se trace karo
-nodes: LinkedHashSet | "java" | "sql" | String.join
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. LinkedHashSet | hash table ke saath ek chain rakhti hai jo insertion order yaad rakhti hai. | focus: 0
-step: 2. "java" | Doosri chain mein nahi judti, kyunki woh duplicate hai. | focus: 1
-step: 3. "sql" | us chain ko chalta hai, isliye print hai. | focus: 2
-step: 4. String.join | Comma ke aage space nahi hai, kyunki join ka separator hai. | focus: 3
-:::
 
 `LinkedHashSet` hash table ke saath ek chain rakhti hai jo insertion order yaad rakhti hai. Pehli `"java"`, phir `"sql"`. Doosri `"java"` chain mein nahi judti, kyunki woh duplicate hai. `String.join` us chain ko chalta hai, isliye print `java,sql` hai. Comma ke aage space nahi hai, kyunki join ka separator `","` hai.
 

@@ -16,40 +16,18 @@ Array `2, 1, 5, 1, 3` hai aur window ki size `3` hai. Teen lagataar numbers ke s
 
 Main window ko ek bus ki khidki ki tarah sochta hoon. Khidki ki chaudai kabhi fixed hoti hai, jaise hamesha teen seats. Kabhi khidki kisi seat se tab tak khulti hai jab tak rule na toote, jaise ek letter do baar na dikhe. Dono mein aap poori bus ko har second dobara nahi ginte. Aap sirf woh seat dekhte ho jo khidki mein aayi, aur woh seat jo khidki se bahar gayi.
 
+:::diagram
+title: Size 3 ki window ek slot sarki
+caption: Row 2, 1, 5, 1, 3 hai. Pehli window 2 + 1 + 5 = 8. Ek slot right: 2 nikalta hai, 1 aata hai, sum 7 hota hai.
+lane: [2 1 5] | 1 | 3
+lane: 2 | [1 5 1] | 3
+:::
+
 ## 1. Fixed size
-
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: pichhle teen orders ka sum rakhe, naya order jode aur sabse purana order hata de.
-en: IRCTC keeps the sum of the last three orders by adding the newest order and removing the oldest. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Sum of the last three orders
-subtitle: Jaise IRCTC ke last 3 orders ka sum
-nodes: Sum 8 | Sum 7 | Sum 9
-captions: 2+1+5 | drop 2 add 1 | drop 1 add 3
-pill: ok | best 9
-step: 1. Pehli window | indexes 0, 1, 2 ka sum 8 hai, yahi shuru ka best hai | focus: 0
-step: 2. Slide | 2 nikalta hai aur 1 aata hai, sum 7 best ko nahi haraata | focus: 1
-step: 3. Jeet | 1 nikalta hai aur 3 aata hai, 5+1+3 ka sum 9 best ban jaata hai | focus: 2
-:::
 
 Fixed window ki width pehle se pata hai. Is program mein width `k` hai, aur `k` ki value `3` hai. Teen numbers andar hain. Ek naya number right se aata hai to ek purana number left se nikalta hai. Width `3` hi rehti hai.
 
 ### 1.1 First window
-
-:::steps
-title: First window
-subtitle: Jaise First window ko chhote example se trace karo
-nodes: 0 | 1 | 2 | 5
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 0 | Pehli window indexes 0, 1, aur 2 pe hai. | focus: 0
-step: 2. 1 | Yeh sum ek baar seedha jod kar banta hai. | focus: 1
-step: 3. 2 | zero se shuru hota hai, phir loop se tak chalta hai. | focus: 2
-step: 4. 5 | Teen se zyada slots is loop mein nahi chhute, kyunki hi teen hai. | focus: 3
-:::
 
 Pehli window indexes `0`, `1`, aur `2` pe hai. Values `2`, `1`, aur `5` hain. Inka sum `8` hai. Yeh sum ek baar seedha jod kar banta hai. `sum` zero se shuru hota hai, phir loop `i = 0` se `i < k` tak chalta hai. Pehle `2` judta hai, sum `2`. Phir `1` judta hai, sum `3`. Phir `5` judta hai, sum `8`. Teen se zyada slots is loop mein nahi chhute, kyunki `k` hi teen hai.
 
@@ -99,39 +77,9 @@ Ek hi line hai, kyunki sawal sabse bada sum maangta hai, windows ki list nahi. A
 
 ## 2. A moving start
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek order note ki window tab tak badhaye jab tak koi letter do baar na aaye.
-en: Uber grows an order-note window until a letter appears twice, then jump the start past the older copy. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Window until a letter repeats
-subtitle: Jaise Uber ke order note mein repeat na ho
-nodes: a | b | c | a
-captions: start 0 | length 2 | length 3 | start jumps
-pill: ok | length 3
-step: 1. Window badhti hai | abc tak koi letter do baar nahi, length 3, best 3 | focus: 0
-step: 4. Start kudti hai | doosra a index 0 pe pada hai, start 1 pe chali jaati hai, bca ki length 3 | focus: 3
-step: 2. b | "Window until a letter repeats" mein b a aur c ke beech hai. Neeche likha "length 2" batata hai ki is stop pe kya dekhna hai: b ka matlab yahan length 2 hai. | focus: 1
-step: 3. c | "Window until a letter repeats" mein c b aur a ke beech hai. Neeche likha "length 3" batata hai ki is stop pe kya dekhna hai: c ka matlab yahan length 3 hai. | focus: 2
-:::
-
 Agli window ki width koi `k` nahi deta. Rule yeh hai: substring mein koi letter do baar nahi aana chahiye. End har step ek aage badhta hai. Start wahin rehti hai jab tak rule poora ho, aur aage kud jaati hai jab koi letter window ke andar doosri baar dikhe.
 
 ### 2.1 No repeat
-
-:::steps
-title: No repeat
-subtitle: Jaise No repeat ko chhote example se trace karo
-nodes: longest | abca | 3 | abc
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. longest | method length return karta hai, substring khud nahi. | focus: 0
-step: 2. abca | Aap bhi keh sakte ho aur bhi. | focus: 1
-step: 3. 3 | Program letters print nahi karta, sirf woh length. | focus: 2
-step: 4. abc | Do ek window mein nahi reh sakte, isliye sabse lambi safe window ek character ki hai. | focus: 3
-:::
 
 `longest` method length return karta hai, substring khud nahi. `abca` ka answer `3` hai. Aap `abc` bhi keh sakte ho aur `bca` bhi. Dono ki length `3` hai. Program letters print nahi karta, sirf woh length. `bbbb` ka answer `1` hai. Do `b` ek window mein nahi reh sakte, isliye sabse lambi safe window ek character ki hai.
 
@@ -188,38 +136,9 @@ Pehli line `abca` hai. Sabse lambi unique window ki length `3` hai. Doosri line 
 
 ## 3. Name the difference
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: bhi fixed teen orders ka sum rakhe aur kabhi repeat tak badhti window ka start.
-en: Google Maps stores a fixed sum of three orders, or a moving start when the window grows until a repeat. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Fixed width or a moving start
-subtitle: Jaise Google Maps ki fixed aur badhti order window
-nodes: k = 3 | start | best
-captions: width stays | jumps forward | longest kept
-pill: ok | one pass
-step: 1. Fixed slide | naya order judta hai, purana a[i - k] sum se nikalta hai | focus: 0
-step: 2. Start jump | repeat pe start purani copy ke agle index pe chali jaati hai | focus: 1
-step: 3. best | "Fixed width or a moving start" mein best aakhri stop hai, start ke baad. Neeche likha "longest kept" batata hai ki is stop pe kya dekhna hai: best ka matlab yahan longest kept hai. | focus: 2
-:::
-
 Dono programs ek line pe chalte hain. Dono mein right edge aage badhti hai. Farq width ka hai, aur us cheez ka hai jo aap extra variables mein rakhte ho.
 
 ### 3.1 Fixed versus grow-shrink
-
-:::steps
-title: Fixed versus grow-shrink
-subtitle: Jaise Fixed versus grow-shrink ko chhote example se trace karo
-nodes: k | WindowSum | 3 | i - k + 1
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. k | Fixed window mein har step ke baad bhi rehta hai. | focus: 0
-step: 2. WindowSum | Naya number aaya, purana number gaya, width nahi badli. | focus: 1
-step: 3. 3 | Aap start ko alag variable mein rakhte bhi nahi. | focus: 2
-step: 4. i - k + 1 | Start se nikal jaati hai jab zaroorat ho. | focus: 3
-:::
 
 Fixed window mein `k` har step ke baad bhi `k` rehta hai. `WindowSum` mein `k` `3` hai. Naya number aaya, purana number gaya, width nahi badli. Aap start ko alag variable mein rakhte bhi nahi. Start `i - k + 1` se nikal jaati hai jab zaroorat ho. Is sample mein start pehle `0` hai, phir `1`, phir `2`. Har baar exactly ek kadam.
 
@@ -230,18 +149,6 @@ Dono mein end peeche nahi aata. Yahi inhe har index ko baar baar shuru se dekhne
 Agar aap fixed window ko grow-shrink ki tarah start se poora jodte raho, to answer same aa sakta hai aur kaam zyada hota hai. `2, 1, 5` ko jodo, phir `1, 5, 1` ko shuru se jodo. Beech ka hissa do baar juda. Slide us dohraane ko hataata hai. Chhoti list pe dono tarike `9` dete hain. Aadat slide ki rakho, taaki lambi list pe bhi har number ek baar jude aur ek baar ghate.
 
 ### 3.2 What you store
-
-:::steps
-title: What you store
-subtitle: Jaise What you store ko chhote example se trace karo
-nodes: WindowSum | int | sum | best
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. WindowSum | poori window ki copy nahi rakhta. | focus: 0
-step: 2. int | Woh do int rakhta hai: abhi ka sum, aur ab tak ka best. | focus: 1
-step: 3. sum | Window ka matlab indexes se nikal jaata hai. | focus: 2
-step: 4. best | pata hai, pata hai, isliye kaun se teen numbers andar hain, yeh alag list mein likhne ki zaroorat nahi. | focus: 3
-:::
 
 `WindowSum` poori window ki copy nahi rakhta. Woh do `int` rakhta hai: abhi ka `sum`, aur ab tak ka `best`. Window ka matlab indexes se nikal jaata hai. `i` pata hai, `k` pata hai, isliye kaun se teen numbers andar hain, yeh alag list mein likhne ki zaroorat nahi. Sum add aur subtract se update ho jaata hai. Max sum ke sawal mein yahi store kaafi hai.
 

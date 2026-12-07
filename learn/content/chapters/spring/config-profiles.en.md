@@ -14,57 +14,17 @@ The chapter walks four stops: Binding properties, Profiles, Environment override
 
 ## 1. Binding properties
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Binding properties
-subtitle: Like Paytm showing tax for order 12 coming from a file
-nodes: File | Key | Field
-captions: text | tax | int 5
-pill: ok | focus
-step: 1. File | A properties file is text. The key name must match the field in code, or the value goes nowhere. | focus: 0
-step: 2. Key | For order 12, tax=5 applies 5 percent to amount 100. | focus: 1
-step: 3. Field | A mistyped key can be ignored and tax stays 0, so check required keys at startup. | focus: 2
-:::
-
 Learn the rule by executing it once. A property is a key and a value. Binding converts that string into the field type and fills the object. The execution is small on purpose: order 12, amount 100. For order 12 the tax key binds as 5, and tax on amount 100 becomes 5. After that execution, Binding properties is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. A wrong type, such as text where a tax number is required, should fail at startup. If you describe only the green case, a reviewer will ask what Binding properties does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 Key and value
 
-:::steps
-title: Key and value
-subtitle: Like Paytm and Key and value
-nodes: File | Key | Field
-captions: text | tax | int 5
-pill: ok | focus
-step: 1. File | A properties file is text. The key name must match the field in code, or the value goes nowhere. | focus: 0
-step: 2. Key | For order 12, tax=5 applies 5 percent to amount 100. | focus: 1
-step: 3. Field | A mistyped key can be ignored and tax stays 0, so check required keys at startup. | focus: 2
-:::
-
 Key and value means this in plain words. A properties file is text. The key name must match the field in code, or the value goes nowhere. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. For order 12, tax=5 applies 5 percent to amount 100. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for Key and value is the case people skip. A mistyped key can be ignored and tax stays 0, so check required keys at startup. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
 ### 1.2 Type conversion
-
-:::steps
-title: Type conversion
-subtitle: Like Paytm and Type conversion
-nodes: Text | Number | Use
-captions: 5 as chars | int 5 | tax math
-pill: ok | focus
-step: 1. Text | Conversion means turning the string 5 into the int 5 so you can multiply with it. | focus: 0
-step: 2. Number | Order 12 multiplies amount 100 by the int tax 5 and gets 5, not a string join that would look like 1005. | focus: 1
-step: 3. Use | Converting an empty string to a number fails. Do not quietly turn that into a default of 0. | focus: 2
-:::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. Order 12 multiplies amount 100 by the int tax 5 and gets 5, not a string join that would look like 1005. Call this part Type conversion. Conversion means turning the string 5 into the int 5 so you can multiply with it. A fresher should be able to repeat those two sentences without a slide.
 
@@ -92,40 +52,11 @@ order 12 tax 5
 
 ## 2. Profiles
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Profiles
-subtitle: Like Paytm showing order 12 choosing the dev file
-nodes: Name | File | Url
-captions: dev | application-dev | db-dev
-pill: ok | focus
-step: 1. Name | application-dev and application-prod are different files. The active profile lays one of them on top. | focus: 0
-step: 2. File | Order 12 with the dev profile chooses db-dev, and amount 100 goes to that url. | focus: 1
-step: 3. Url | When both files contain the same key, the profile value wins, not the base file. | focus: 2
-:::
-
 Hold the helper story to one order. A profile is a name, such as dev or prod, that activates a different property file. Do the arithmetic or the status check out loud. When the profile is dev, order 12 uses db-dev and amount 100 stays on the local database. That concrete line is the whole point of studying Profiles with amount 100.
 
 Before you close the page, say the break without looking. If no active profile is set, the wrong file, often the default, runs with the wrong host. Then say the success sample again: order 12, amount 100, under the name Profiles. If either sentence is missing, the revision is not done.
 
 ### 2.1 Dev and prod files
-
-:::steps
-title: Dev and prod files
-subtitle: Like Paytm and Dev and prod files
-nodes: Name | File | Url
-captions: dev | application-dev | db-dev
-pill: ok | focus
-step: 1. Name | application-dev and application-prod are different files. The active profile lays one of them on top. | focus: 0
-step: 2. File | Order 12 with the dev profile chooses db-dev, and amount 100 goes to that url. | focus: 1
-step: 3. Url | When both files contain the same key, the profile value wins, not the base file. | focus: 2
-:::
 
 Read this as a bug you want to prevent. application-dev and application-prod are different files. The active profile lays one of them on top. The safe walk uses order 12 and amount 100. Order 12 with the dev profile chooses db-dev, and amount 100 goes to that url. That is Dev and prod files with the numbers still visible, not a definition floating alone.
 
@@ -152,40 +83,11 @@ dev db-dev order 12 amount 100
 
 ### 2.2 Active profile flag
 
-:::steps
-title: Active profile flag
-subtitle: Like Paytm and Active profile flag
-nodes: Flag | Boot | Pick
-captions: name given | reads it | one file
-pill: ok | focus
-step: 1. Flag | The active profile is a flag given when the process starts, not an if statement buried in business code. | focus: 0
-step: 2. Boot | Order 12 uses db-dev when the flag is dev, and amount 100 follows that same choice. | focus: 1
-step: 3. Pick | Hard-coding the profile name in code sticks both the test run and prod on one file. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. Order 12 uses db-dev when the flag is dev, and amount 100 follows that same choice. On the right write the name Active profile flag. The active profile is a flag given when the process starts, not an if statement buried in business code. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. Hard-coding the profile name in code sticks both the test run and prod on one file. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Active profile flag.
 
 ## 3. Environment override
-
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Environment override
-subtitle: Like Paytm showing the port for order 12 coming from the environment
-nodes: File | Env | Winner
-captions: tax 0 | tax 5 | 5 wins
-pill: ok | focus
-step: 1. File | An override means the environment value for the same key replaces the file value. | focus: 0
-step: 2. Env | If the file says tax 0 and the environment says 5, order 12 applies tax 5 to amount 100. | focus: 1
-step: 3. Winner | A wrong environment name, TAXES instead of TAX, does not override, and the old file value stays. | focus: 2
-:::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. If the TAX environment value for order 12 is 5, tax on amount 100 is 5 even when the file says something else. Call this part Environment override. An environment variable overrides a property. What is set outside the process sits above the file. A fresher should be able to repeat those two sentences without a slide.
 
@@ -193,33 +95,11 @@ Now break the sample on purpose. A missing required environment value should sto
 
 ### 3.1 Env above the file
 
-:::steps
-title: Env above the file
-subtitle: Like Paytm and Env above the file
-nodes: File | Env | Winner
-captions: tax 0 | tax 5 | 5 wins
-pill: ok | focus
-step: 1. File | An override means the environment value for the same key replaces the file value. | focus: 0
-step: 2. Env | If the file says tax 0 and the environment says 5, order 12 applies tax 5 to amount 100. | focus: 1
-step: 3. Winner | A wrong environment name, TAXES instead of TAX, does not override, and the old file value stays. | focus: 2
-:::
-
 A reviewer asks what Env above the file changes for a single request. An override means the environment value for the same key replaces the file value. You answer with the sample, not with a diagram full of arrows. If the file says tax 0 and the environment says 5, order 12 applies tax 5 to amount 100. Order 12 and amount 100 stay on the page until the result is obvious.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Env above the file. Then apply this break: A wrong environment name, TAXES instead of TAX, does not override, and the old file value stays. Both checks belong in the spoken answer.
 
 ### 3.2 Missing environment value
-
-:::steps
-title: Missing environment value
-subtitle: Like Paytm and Missing environment value
-nodes: Required | Empty | Stop
-captions: must exist | blank | no traffic
-pill: ok | focus
-step: 1. Required | When required config is missing, startup should fail, or the app takes traffic with a wrong default. | focus: 0
-step: 2. Empty | Order 12 should apply tax to amount 100 only when TAX is present, and it should refuse to start when TAX is blank. | focus: 1
-step: 3. Stop | An empty string and a missing key are different. Do not treat an empty string as a valid zero. | focus: 2
-:::
 
 Learn the rule by executing it once. When required config is missing, startup should fail, or the app takes traffic with a wrong default. The execution is small on purpose: order 12, amount 100. Order 12 should apply tax to amount 100 only when TAX is present, and it should refuse to start when TAX is blank. After that execution, Missing environment value is a thing you did, not a heading you memorised.
 
@@ -227,57 +107,17 @@ The failure mode is part of the feature. An empty string and a missing key are d
 
 ## 4. Secrets
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Secrets
-subtitle: Like Paytm showing the password for order 12 kept out of git
-nodes: Repo | Example | Real
-captions: public history | fake value | outside
-pill: ok | focus
-step: 1. Repo | What enters git once stays in history. Stop writing passwords there. | focus: 0
-step: 2. Example | Keep the example password for order 12 as changeme, and keep the prod secret that protects amount 100 in the environment. | focus: 1
-step: 3. Real | Deleting the password from the file later is not enough, because an old commit still shows it. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. A local run of order 12 can use a default password, but the prod run that handles amount 100 takes the password from the environment. On the right write the name Secrets. A secret is a value that causes harm if it leaks, such as a password or a token. It must not live in git. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. If you write a real password into the example file, it gets committed. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Secrets. Keep the name Secrets tied to order 12 and amount 100 so the revision stays concrete.
 
 ### 4.1 No password in git
 
-:::steps
-title: No password in git
-subtitle: Like Paytm and No password in git
-nodes: Repo | Example | Real
-captions: public history | fake value | outside
-pill: ok | focus
-step: 1. Repo | What enters git once stays in history. Stop writing passwords there. | focus: 0
-step: 2. Example | Keep the example password for order 12 as changeme, and keep the prod secret that protects amount 100 in the environment. | focus: 1
-step: 3. Real | Deleting the password from the file later is not enough, because an old commit still shows it. | focus: 2
-:::
-
 Separate the word from the effect. The word is No password in git. The effect on the sample is next. What enters git once stays in history. Stop writing passwords there. Keep the example password for order 12 as changeme, and keep the prod secret that protects amount 100 in the environment. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
 
 Put the boundary next to the result. Deleting the password from the file later is not enough, because an old commit still shows it. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that No password in git must handle.
 
 ### 4.2 Local default versus prod
-
-:::steps
-title: Local default versus prod
-subtitle: Like Paytm and Local default versus prod
-nodes: Local | Prod | Source
-captions: harmless default | real secret | env or vault
-pill: ok | focus
-step: 1. Local | A local default is only for a developer machine. Do not give production that same default. | focus: 0
-step: 2. Prod | Locally, order 12 can send amount 100 to a fake gateway, while prod uses a different secret for the real gateway. | focus: 1
-step: 3. Source | If the prod profile also uses the default password, anyone can guess it. | focus: 2
-:::
 
 Hold the helper story to one order. A local default is only for a developer machine. Do not give production that same default. Do the arithmetic or the status check out loud. Locally, order 12 can send amount 100 to a fake gateway, while prod uses a different secret for the real gateway. That concrete line is the whole point of studying Local default versus prod with amount 100.
 

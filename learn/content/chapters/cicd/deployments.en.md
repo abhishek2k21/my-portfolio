@@ -15,36 +15,7 @@ The environment block binds DEMO_TOKEN from credentials('demo-token-id'). demo-t
 
 ## 1. Ship the file you tested
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Ship the file you tested
-subtitle: Like Ola showing the same artifact
-nodes: Tested | Saved | Ship
-captions: tested | saved | ship
-pill: ok | focus
-step: 1. Tested | The tested build already happened. | focus: 0
-step: 2. Saved | The saved artifact is that file. | focus: 1
-step: 3. Ship | Ship sends that same file. | focus: 2
-:::
-
 ### 1.1 No second compile
-
-:::steps
-title: No second compile
-subtitle: Like Ola and No second compile
-nodes: Tested | Saved | Ship
-captions: tested | saved | ship
-pill: ok | focus
-step: 1. Tested | The tested build already happened. | focus: 0
-step: 2. Saved | The saved artifact is that file. | focus: 1
-step: 3. Ship | Ship sends that same file. | focus: 2
-:::
 
 The deploy command should pick up the file from the earlier stage, not build again. The echo in the sample stops at saying the artifact from the earlier stage will be deployed. A real download step is not here, because Jenkins does not start. The rule is still the same. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
 
@@ -52,53 +23,13 @@ If a new compile runs on the deploy machine, the bytes the tests saw are not the
 
 ### 1.2 Only main
 
-:::steps
-title: Only main
-subtitle: Like Ola and Only main
-nodes: Branch | When | Stage
-captions: branch | when | stage
-pill: ok | focus
-step: 1. Branch | The branch name arrives. | focus: 0
-step: 2. When | When matches main. | focus: 1
-step: 3. Stage | Only then does the stage run steps. | focus: 2
-:::
-
 when { branch 'main' } keeps the deploy stage off a feature branch. That is a pipeline rule. Git branch protection is still separate, or someone can push straight to main if the repo allows it. Mention both layers. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
 
 If the branch string is wrong, the stage is always skipped and it looks like deploy is broken. Match the name first. The sample assumes main. If your default branch differs, change the string. That is not a secret. A green line with a skipped check is not a success, so name the check that must actually run.
 
 ## 2. A person says yes
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: A person says yes
-subtitle: Like Ola showing one input step
-nodes: Ask | Wait | Go
-captions: ask | wait | go
-pill: ok | focus
-step: 1. Ask | Ask is the question to a person. | focus: 0
-step: 2. Wait | Wait means the pipeline pauses. | focus: 1
-step: 3. Go | Go comes after yes. | focus: 2
-:::
-
 ### 2.1 input pauses
-
-:::steps
-title: input pauses
-subtitle: Like Ola and input pauses
-nodes: Ask | Wait | Go
-captions: ask | wait | go
-pill: ok | focus
-step: 1. Ask | Ask is the question to a person. | focus: 0
-step: 2. Wait | Wait means the pipeline pauses. | focus: 1
-step: 3. Go | Go comes after yes. | focus: 2
-:::
 
 input message pauses the pipeline until a person proceeds. That is the Continuous Delivery click: the artifact is ready, but the deploy is not automatic. The sample message is about a demo environment, not a live city. When you retell this to a friend, use the demo order service and do not invent a private company story.
 
@@ -106,53 +37,13 @@ This page did not wait. The example output shows the input as an example line. O
 
 ### 2.2 Who may click
 
-:::steps
-title: Who may click
-subtitle: Like Ola and Who may click
-nodes: Person | Role | Log
-captions: person | role | log
-pill: ok | focus
-step: 1. Person | A person presses the button. | focus: 0
-step: 2. Role | The role is a Jenkins permission. | focus: 1
-step: 3. Log | The decision stays in the log. | focus: 2
-:::
-
 Whoever answers the input should have their name in the log so you know who said yes. The sample does not set a submitter. In your team, give permission only to a deploy role, not to every login. That is Jenkins security. One line in the file does not finish it. Point at one line in the file and say what job that line has, then do the same for the next line.
 
 Do not put input on a pull request. That wait blocks authors, and deploy-like work should not happen on a pull request anyway. Input sits only in the deploy stage on main. A feature branch never reaches that stage in this file. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
 
 ## 3. The token stays outside
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: The token stays outside
-subtitle: Like Ola showing a credential id
-nodes: Id | Store | Env
-captions: id | store | env
-pill: ok | focus
-step: 1. Id | The id is in the file. | focus: 0
-step: 2. Store | The store holds the value. | focus: 1
-step: 3. Env | The env var appears at run time. | focus: 2
-:::
-
 ### 3.1 Id versus value
-
-:::steps
-title: Id versus value
-subtitle: Like Ola and Id versus value
-nodes: Id | Store | Env
-captions: id | store | env
-pill: ok | focus
-step: 1. Id | The id is in the file. | focus: 0
-step: 2. Store | The store holds the value. | focus: 1
-step: 3. Env | The env var appears at run time. | focus: 2
-:::
 
 credentials('demo-token-id') looks up a secret text or a username and password in the store and binds it to DEMO_TOKEN. Only the id is in the file. If you write a real token in place of the id, it enters git history. When you replace the placeholder, write a new id, not the value. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
 
@@ -160,53 +51,13 @@ Do not echo DEMO_TOKEN. The log is visible to the team. Masking sometimes misses
 
 ### 3.2 Placeholder only
 
-:::steps
-title: Placeholder only
-subtitle: Like Ola and Placeholder only
-nodes: Demo | Real | Never
-captions: demo | real | never
-pill: ok | focus
-step: 1. Demo | The demo id is fake. | focus: 0
-step: 2. Real | You create the real id. | focus: 1
-step: 3. Never | Never commit the value. | focus: 2
-:::
-
 demo-token-id is not a real id from an account. It is a name for learning. The id you create in your own Jenkins will be different. This chapter has no cloud account, no city, and no live trip. It is only the shape of the file. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
 
 If you copy the sample and run it at once, you will see credential not found, because that id is not in the store. That error is expected. Create the id in the store first, then write that same id in the file. Do not reverse the order, and do not send the value in chat. A green line with a skipped check is not a success, so name the check that must actually run.
 
 ## 4. Read the deploy file
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Read the deploy file
-subtitle: Like Ola showing a deploy stage
-nodes: Env | When | Input
-captions: env | when | input
-pill: ok | focus
-step: 1. Env | Env binds the token id. | focus: 0
-step: 2. When | When requires branch main. | focus: 1
-step: 3. Input | Input asks for yes. | focus: 2
-:::
-
 ### 4.1 Top to bottom
-
-:::steps
-title: Top to bottom
-subtitle: Like Ola and Top to bottom
-nodes: Env | When | Input
-captions: env | when | input
-pill: ok | focus
-step: 1. Env | Env binds the token id. | focus: 0
-step: 2. When | When requires branch main. | focus: 1
-step: 3. Input | Input asks for yes. | focus: 2
-:::
 
 Read the file: agent any, environment with credentials, then the Deploy stage, when branch main, the input message, then echo. Echo is the deploy placeholder. Input sits inside steps, not inside when. Those are different blocks. Count the braces. When you retell this to a friend, use the demo order service and do not invent a private company story.
 
@@ -214,54 +65,15 @@ The example output shows the input line and the deploy line, then Finished SUCCE
 
 ### 4.2 Later changes
 
-:::steps
-title: Later changes
-subtitle: Like Ola and Later changes
-nodes: Id | Command | Timeout
-captions: id | command | timeout
-pill: ok | focus
-step: 1. Id | The id becomes your store id. | focus: 0
-step: 2. Command | The command becomes a real deploy. | focus: 1
-step: 3. Timeout | Think about a timeout later. | focus: 2
-:::
-
 Later, replace echo with the command that takes the archived file to a demo environment. Let the command read DEMO_TOKEN from the environment. Do not add a new compile to the file. Remove when and input for an automatic deploy only after rollback is clear. Point at one line in the file and say what job that line has, then do the same for the next line.
 
 A timeout is useful because input without a limit can hold a pipeline for days. At the start, keep the message clear. First understand who will say yes and which file will go. Then choose a timeout number. That number will be your decision, not a live metric. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
 
 ## 5. Commands and config
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Config
-subtitle: Like Ola reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Ola keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This Jenkins deploy stage is real config syntax. The output under it is an example, because this site does not start Jenkins or GitHub Actions while it builds. Replace demo names with your own, and do not paste a secret into the file.
 
@@ -294,16 +106,6 @@ Finished: SUCCESS
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Ola running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

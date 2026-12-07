@@ -14,38 +14,7 @@ A fresher often takes one value from the valid class and forgets the invalid sid
 
 ## 1. Groups that do not overlap
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Groups that do not overlap
-subtitle: Like PhonePe showing three classes
-nodes: Below | Valid | Above | One
-captions: 99 | 100 | 5001 | only
-pill: ok | focus
-step: 1. Below | 99 and anything smaller is the too-small class. | focus: 0
-step: 2. Valid | 100 through 5000 is the valid class. | focus: 1
-step: 3. Above | 5001 and anything larger is the too-big class. | focus: 2
-step: 4. One | One value sits in only one bucket. | focus: 3
-:::
-
 ### 1.1 Three buckets
-
-:::steps
-title: Three buckets
-subtitle: Like PhonePe and Three buckets
-nodes: Below | Valid | Above | One
-captions: 99 | 100 | 5001 | only
-pill: ok | focus
-step: 1. Below | 99 and anything smaller is the too-small class. | focus: 0
-step: 2. Valid | 100 through 5000 is the valid class. | focus: 1
-step: 3. Above | 5001 and anything larger is the too-big class. | focus: 2
-step: 4. One | One value sits in only one bucket. | focus: 3
-:::
 
 A partition is sound when every input lands in exactly one class. 100 is valid, not below, because the lesson range is closed. 5000 is valid too. 5001 is above. If your table shows 100 in both below and valid, the partition is broken. The program checks in this order: less than 100, then greater than 5000, and everything left is valid. Order matters. If you test valid first with a wrong condition, the edges can fall into two buckets. That is why the code checks the exclusive sides first and leaves valid for last.
 
@@ -53,56 +22,13 @@ Name the class by behaviour, not by a single number. Below says what the rule wi
 
 ### 1.2 Invalid is a class too
 
-:::steps
-title: Invalid is a class too
-subtitle: Like PhonePe and Invalid is a class too
-nodes: Small | Big | Type | Empty
-captions: low | high | text | blank
-pill: ok | focus
-step: 1. Small | Too small is one invalid class. | focus: 0
-step: 2. Big | Too big is a second invalid class. | focus: 1
-step: 3. Type | Text can be a third class. | focus: 2
-step: 4. Empty | An empty field can be a fourth class. | focus: 3
-:::
-
 Do not fold the invalid side into one bucket named negative. Too small and too big can show different messages. The text abc is not a number, so its message can be a type error. An empty field can be a required error. Four classes, four representatives. If you write only bad input, a fail will not say which rule ran. The numeric program on this page shows only the three numeric buckets. Keep type and empty in a handwritten table, because they are not integers and AmountClass treats its inputs as numbers. Separate case, separate data type.
 
 When a second rule hides inside a class, you split the partition. Suppose a valid amount runs from 100 to 5000, and amounts above 1000 need an extra confirmation. Then 100 to 1000 and 1001 to 5000 are different classes, because the system does not treat them the same way. The representatives differ too. You split from the requirement, not from a guess. If nobody wrote a confirmation rule, one valid class is enough. Write extra rows when the behaviour changes. That is the heart of equivalence: same treatment, same class. Different treatment, different class.
 
 ## 2. The representative
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: The representative
-subtitle: Like PhonePe showing one value for a whole class
-nodes: 99 | 100 | 2500 | 5001
-captions: below | edge | middle | above
-pill: ok | focus
-step: 1. 99 | 99 prints as below. | focus: 0
-step: 2. 100 | 100 prints as valid. | focus: 1
-step: 3. 2500 | 2500 prints as valid. | focus: 2
-step: 4. 5001 | 5001 prints as above. | focus: 3
-:::
-
 ### 2.1 AmountClass
-
-:::steps
-title: AmountClass
-subtitle: Like PhonePe and AmountClass
-nodes: 99 | 100 | 2500 | 5001
-captions: below | edge | middle | above
-pill: ok | focus
-step: 1. 99 | 99 prints as below. | focus: 0
-step: 2. 100 | 100 prints as valid. | focus: 1
-step: 3. 2500 | 2500 prints as valid. | focus: 2
-step: 4. 5001 | 5001 prints as above. | focus: 3
-:::
 
 AmountClass prints five values: 99 below, 100 valid, 2500 valid, 5000 valid, and 5001 above. 100 and 5000 are there so the closed ends show up in the valid bucket. 2500 is the middle representative. 99 and 5001 are invalid representatives just outside the edge. Match the output to your table. If you marked 100 as below, either your range is open or the table is wrong. The lesson is closed, so 100 is valid. The program comment says the bounds are a classroom assumption. No HTTP call runs. The bucket method is only if statements.
 
@@ -144,18 +70,6 @@ public class AmountClass {
 
 ### 2.2 RepSample
 
-:::steps
-title: RepSample
-subtitle: Like PhonePe and RepSample
-nodes: Below | Middle | Above | Math
-captions: 50 | 2550 | 5050 | formula
-pill: ok | focus
-step: 1. Below | The below representative is 50. | focus: 0
-step: 2. Middle | The valid representative is 2550. | focus: 1
-step: 3. Above | The above representative is 5050. | focus: 2
-step: 4. Math | The numbers are computed from the bounds. | focus: 3
-:::
-
 RepSample turns a class name into a number. For below it computes 100 minus 50, which is 50. For valid it takes the average of 100 and 5000, which is 2550. For above it computes 5000 plus 50, which is 5050. These numbers are not a chant. They are a formula. Change the range and the representatives change while the class names stay. In an interview, write the bounds first, then one inside number. 50 is a safe member of the too-small class because it sits away from the edge at 99 and still expects the same treatment. Keep 99 in the edge case.
 
 When you choose a representative, skip a random pick. Random gives a different number tomorrow and the test stops being deterministic. Keep a formula or a written sample. 2550 is a sound pick because it sits in the middle of the valid range, away from a hidden kink, unless the requirement adds a confirmation rule. If behaviour changes at 1000, 2550 falls into the wrong class and you must split. The program currently assumes one valid class. Remember that when you read the comment. The PhonePe name only says a payment field can have classes like these. The numbers belong to the lesson.
@@ -194,38 +108,7 @@ above 5050
 
 ## 3. Class and edge together
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Class and edge together
-subtitle: Like PhonePe showing class first then the edge
-nodes: Read | Split | Pick | Edge
-captions: rule | groups | one | neighbour
-pill: ok | focus
-step: 1. Read | Count the treatments in the rule. | focus: 0
-step: 2. Split | Build one class per treatment. | focus: 1
-step: 3. Pick | Take one representative from each class. | focus: 2
-step: 4. Edge | Write a boundary where the class changes. | focus: 3
-:::
-
 ### 3.1 Order of work
-
-:::steps
-title: Order of work
-subtitle: Like PhonePe and Order of work
-nodes: Read | Split | Pick | Edge
-captions: rule | groups | one | neighbour
-pill: ok | focus
-step: 1. Read | Count the treatments in the rule. | focus: 0
-step: 2. Split | Build one class per treatment. | focus: 1
-step: 3. Pick | Take one representative from each class. | focus: 2
-step: 4. Edge | Write a boundary where the class changes. | focus: 3
-:::
 
 Keep this order of work. First find the different treatments in the requirement: reject small, accept, reject big. Then one class per treatment. Then one representative from each class, a little inside the edge. Then boundary values where the class changes. A representative of the valid class looks like 2550. The boundaries are 100 and 5000, with 99 and 5001 outside. You can call 99 a representative of the below class, and it sits so close to the edge that the boundary list is the cleaner home. Keep 50 as the representative and 99 as the edge. The two rows stay separate.
 
@@ -233,74 +116,19 @@ Avoid a duplicate in the suite. If 100 is in the boundary case and also in the v
 
 ### 3.2 A broken partition
 
-:::steps
-title: A broken partition
-subtitle: Like PhonePe and A broken partition
-nodes: Overlap | Hole | Mix | Fix
-captions: two | none | type | split
-pill: ok | focus
-step: 1. Overlap | If 100 sits in two classes, the partition is broken. | focus: 0
-step: 2. Hole | A value with no class is a hole. | focus: 1
-step: 3. Mix | Keep abc out of a numeric class. | focus: 2
-step: 4. Fix | Count the treatments again and rebuild the classes. | focus: 3
-:::
-
 Two defects show up: overlap and a hole. Overlap puts one value in two classes, such as 100 in both below and valid. A hole leaves a value in no class, such as cutting the range at 4999 and forgetting 5000. The program leaves no hole because every int lands in one of the three buckets. Your handwritten table can leave a hole. Check it against the five program lines. 100 should be valid. 5000 should be valid. If 5000 is missing from the table, the maximum edge is uncovered. A partition is complete when every planned input has one class and only one.
 
 A mix happens when you call abc below. Below means numeric and too small. abc is a type class. Give it a separate expected result. If the product shows the same generic error for both, you can still keep the classes apart until you write that the treatment is truly the same. The same message is not proof of the same treatment. Sometimes the screen is lazy. Read the requirement. If the cause differs, keep the class and note that the message is shared. When the message improves later, your cases are already in the right place.
 
 ## 4. The interview line
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: The interview line
-subtitle: Like PhonePe showing say the class then the edge
-nodes: Define | Example | Rep | Edge
-captions: words | range | one | four
-pill: ok | focus
-step: 1. Define | A class is a set with the same treatment. | focus: 0
-step: 2. Example | Say the lesson range 100 to 5000. | focus: 1
-step: 3. Rep | 50, 2550, and 5050 are the representatives. | focus: 2
-step: 4. Edge | 99, 100, 5000, and 5001 are the edges. | focus: 3
-:::
-
 ### 4.1 Two minutes
-
-:::steps
-title: Two minutes
-subtitle: Like PhonePe and Two minutes
-nodes: Define | Example | Rep | Edge
-captions: words | range | one | four
-pill: ok | focus
-step: 1. Define | A class is a set with the same treatment. | focus: 0
-step: 2. Example | Say the lesson range 100 to 5000. | focus: 1
-step: 3. Rep | 50, 2550, and 5050 are the representatives. | focus: 2
-step: 4. Edge | 99, 100, 5000, and 5001 are the edges. | focus: 3
-:::
 
 In an interview, say the definition, then the example, then that the numbers are a lesson. The definition: an equivalence class is a set of inputs the rule should treat the same way, so one value represents the set. The example: 100 to 5000 inclusive is valid. The representatives: 50, 2550, and 5050. The edges: 99, 100, 5000, and 5001. Then one line: you would also keep a separate class for text and for an empty field. That fits in two minutes. Skip any memorised internal slab. PhonePe's public site describes UPI payments. The amount groups on the board are the lesson, not a PhonePe slab.
 
 If the interviewer changes the range, apply the formula. Write the new minimum and the new maximum, take the average, and take one number outside. Let go of the old 2550. That is what RepSample does: it computes from the bounds. You can do the same by hand. If they ask how many cases, say classes plus edges, not the count of raw inputs. You cover infinite integers with a representative. That answer is steady because you do not promise an infinite list. You promise a finite set of rows where each treatment appears once.
 
 ### 4.2 Today's table
-
-:::steps
-title: Today's table
-subtitle: Like PhonePe and Today's table
-nodes: Name | Rep | Edge | Message
-captions: class | inside | change | text
-pill: ok | focus
-step: 1. Name | Write the behaviour name of the class. | focus: 0
-step: 2. Rep | Write one inside value. | focus: 1
-step: 3. Edge | Write the value where the class changes. | focus: 2
-step: 4. Message | Write the expected message or a question. | focus: 3
-:::
 
 Today's table has four columns: class name, representative, edge, and message. Three numeric rows, plus two extra rows for type and empty. If the message is missing, write question open in that column. Skip the assumed pass. The program lines check the numeric rows: 50 below, 2550 valid, 5050 above. The edge column holds 99, 100, 5000, and 5001. You can reuse this table as conditions in the decision-table chapter, after the classes are clean. A decision table helps when several conditions choose one action together. For one amount field, the partition is enough today.
 

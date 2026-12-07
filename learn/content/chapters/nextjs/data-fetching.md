@@ -15,36 +15,7 @@ Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Khaali menu aur timeout ek
 
 ## 1. Server pe padho
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a menu read on the server and sent in the first HTML. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Server pe padho
-subtitle: Jaise Swiggy menu pehle HTML mein kaise aata hai dikhaye
-nodes: Server | Client | Secret
-captions: read | ui | no
-pill: ok | focus
-step: 1. Server | Catalogue read:server hai. | focus: 0
-step: 2. Client | Client tab jab UI state chahiye. | focus: 1
-step: 3. Secret | Secret browser mein rejected hai. | focus: 2
-:::
-
 ### 1.1 Server component
-
-:::steps
-title: Server component
-subtitle: Jaise Swiggy aur Server component
-nodes: Server | Client | Secret
-captions: read | ui | no
-pill: ok | focus
-step: 1. Server | Catalogue read:server hai. | focus: 0
-step: 2. Client | Client tab jab UI state chahiye. | focus: 1
-step: 3. Secret | Secret browser mein rejected hai. | focus: 2
-:::
 
 Where to read woh idea hai jiska naam pehle lena chahiye. Public menu server component mein padho taaki HTML mein dishes hon. Tokens server pe rakho. Swiggy read:server, read:client, aur browser secret ke liye rejected print karta hai. Agar dishes us spinner ke baad aayein jo browser ka wait kare, to read client pe tha. Yahan SSR ka matlab hai menu HTML hydration se pehle maujood hai. Click handlers baad mein hydrate hote hain. Bolte waqt server read ko client secret se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -74,17 +45,6 @@ rejected
 ```
 
 ### 1.2 Chaar results
-
-:::steps
-title: Chaar results
-subtitle: Jaise Swiggy aur Chaar results
-nodes: Wait | Fail | Done
-captions: loading | timeout | list
-pill: ok | focus
-step: 1. Wait | loading request ke dauran hai. | focus: 0
-step: 2. Fail | timeout error hai. | focus: 1
-step: 3. Done | zero empty hai, idli ready hai. | focus: 2
-:::
 
 Tools se pehle picture ka naam lo. Naam Four results hai. Length se pehle status pe branch karo. loading, error, empty, aur ready chaar alag descriptions hain. Swiggy loading, error:timeout, empty, aur ready:idli print karta hai. Loading ke dauran initial khaali array ko khaali kitchen nahi dikhna chahiye. loading.js wait dikha sakti hai. Empty sentence success ke baad page mein hoti hai. Bolte waqt status ko length se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -118,36 +78,7 @@ ready:idli
 
 ## 2. loading.js
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a menu read on the server and sent in the first HTML. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: loading.js
-subtitle: Jaise Swiggy sirf orders folder ka wait UI kaise alag rehta hai dikhaye
-nodes: File | Page | Shell
-captions: loading | ready | stay
-pill: ok | focus
-step: 1. File | loading.js us folder ka wait hai. | focus: 0
-step: 2. Page | page.js ready ya empty hai. | focus: 1
-step: 3. Shell | Bahar ka layout dikhta rehta hai. | focus: 2
-:::
-
 ### 2.1 Segment
-
-:::steps
-title: Segment
-subtitle: Jaise Swiggy aur Segment
-nodes: File | Page | Shell
-captions: loading | ready | stay
-pill: ok | focus
-step: 1. File | loading.js us folder ka wait hai. | focus: 0
-step: 2. Page | page.js ready ya empty hai. | focus: 1
-step: 3. Shell | Bahar ka layout dikhta rehta hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki A segment wait kya hai. loading.js us segment ke wait ko wrap karti hai taaki baaki layout screen pe reh sake. Swiggy header reh sakta hai jab app/orders/loading.js list ke liye chhota wait dikhaye. Root loading file mein poora blank mat rakho agar sirf ek segment slow ho. Server read khatam hone pe page loading UI ki jagah aa jaati hai. Bolte waqt segment ko layout se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -155,53 +86,13 @@ Galat move likh lo, phir use badal do. Yeh isliye karo. Root loading.js har orde
 
 ### 2.2 error.js
 
-:::steps
-title: error.js
-subtitle: Jaise Swiggy aur error.js
-nodes: Fail | Retry | Miss
-captions: timeout | again | not
-pill: ok | focus
-step: 1. Fail | Timeout error.js pe jaata hai. | focus: 0
-step: 2. Retry | Retry request phir chalati hai. | focus: 1
-step: 3. Miss | Missing dish not-found hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition error.js hai. error.js us segment ki unexpected failure ka UI hai, retry ke raaste ke saath. Swiggy error:timeout retry ke saath dikha sakta hai, aur not-found jab dish id maujood na ho. Jo retry safal na ho sake, jaise missing id, woh akela action nahi hona chahiye. Empty phir bhi page hai, error.js nahi. Bolte waqt error.js ko not-found se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Har thrown not-found catch hokar timeout ki tarah dikhta hai. User us dish ko retry karta hai jo kabhi thi hi nahi. Missing id ke liye not-found aur timeout ke liye error.js use karo. Jo Swiggy dish 999 maujood nahi use network timeout nahi dikhna chahiye. Timeout error.js hai jisme retry ho. Missing dish not-found hai. Zero dishes empty hai.
 
 ## 3. Client filter
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a menu read on the server and sent in the first HTML. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Client filter
-subtitle: Jaise Swiggy pehli list server pe aur typing client pe dikhaye
-nodes: First | Type | Secret
-captions: server | client | stay
-pill: ok | focus
-step: 1. First | Pehli list server HTML hai. | focus: 0
-step: 2. Type | Typing client request ho sakti hai. | focus: 1
-step: 3. Secret | Secret server pe rehta hai. | focus: 2
-:::
-
 ### 3.1 Do jagah
-
-:::steps
-title: Do jagah
-subtitle: Jaise Swiggy aur Do jagah
-nodes: First | Type | Secret
-captions: server | client | stay
-pill: ok | focus
-step: 1. First | Pehli list server HTML hai. | focus: 0
-step: 2. Type | Typing client request ho sakti hai. | focus: 1
-step: 3. Secret | Secret server pe rehta hai. | focus: 2
-:::
 
 Split the read woh idea hai jiska naam pehle lena chahiye. Pehli menu server read ho sakti hai. Live filter client fetch ho sakta hai jo aapke apne route ko call kare, database ko nahi. Swiggy pehle HTML mein idli dikha sakta hai aur phir rider ke type karne pe filter kare, bina password bheje. Client us URL ko call karta hai jo aap control karte ho. Woh route server pe padhta hai. Har letter pe poora server page reload mat karo. Bolte waqt pehla HTML ko live filter se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -209,70 +100,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Har keystroke naye ser
 
 ### 3.2 Stale filter
 
-:::steps
-title: Stale filter
-subtitle: Jaise Swiggy aur Stale filter
-nodes: Old | New | Ignore
-captions: slow | latest | stale
-pill: ok | focus
-step: 1. Old | Purani request slow ho sakti hai. | focus: 0
-step: 2. New | Nayi request latest hai. | focus: 1
-step: 3. Ignore | Purana jawab ignore karo. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Latest filter hai. Agar do filters chal rahe hon, sirf latest response list update kar sake. Purana stale hai. dosa ka Swiggy filter jo naye empty filter ke baad aaye use empty truth replace nahi karna chahiye. setState se pehle request id compare karo, wahi idea jo React data chapter ka hai. Empty sahi latest result ho sakta hai. Slower non-empty payload ko prefer mat karo. Bolte waqt latest id ko stale payload se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Har response menu likhta hai, isliye purani idli list nayi empty search ko dhak leti hai. Aane ka order shuru ka order nahi hota. Jis response ki id latest na ho use ignore karo. Swiggy ko woh filter dikhana chahiye jo user ne aakhir mein type kiya. Sirf latest filter response list update kar sakta hai.
 
 ## 4. Kaise bolein
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. In this lesson, it handles a menu read on the server and sent in the first HTML. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Kaise bolein
-subtitle: Jaise Swiggy server read aur chaar states ko kaise bolein dikhaye
-nodes: Read | States | Client
-captions: server | four | type
-pill: ok | focus
-step: 1. Read | Pehle server read kaho. | focus: 0
-step: 2. States | Phir chaar states kaho. | focus: 1
-step: 3. Client | Typing ko client filter kaho. | focus: 2
-:::
-
 ### 4.1 Do sentences
-
-:::steps
-title: Do sentences
-subtitle: Jaise Swiggy aur Do sentences
-nodes: Read | States | Client
-captions: server | four | type
-pill: ok | focus
-step: 1. Read | Pehle server read kaho. | focus: 0
-step: 2. States | Phir chaar states kaho. | focus: 1
-step: 3. Client | Typing ko client filter kaho. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Two sentences kya hai. Ek sentence: menu server pe padi jaati hai taaki HTML mein ho. Doosri: loading, error, empty, aur ready alag hain. Swiggy ke chaar prints doosri sentence hain, aur read:server pehli hai. Yeh kaho ki secret server pe rehta hai. Agar woh typing poochein, client filter aur stale id jod do. Bolte waqt server read ko chaar states se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab sirf data library ka naam leta hai aur empty chhod deta hai. Screen ko phir bhi chaar results render karne hain. States ka naam lo, phir woh jagah jahan aap padhte ho. Bina dishes ke Swiggy menu ko phir bhi empty sentence chahiye. Main server pe padhta hoon, aur loading, error, empty, aur ready ko alag render karta hoon.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise Swiggy aur Model
-nodes: No | Print | App
-captions: server | branch | same
-pill: ok | focus
-step: 1. No | CI Next server start nahi karti. | focus: 0
-step: 2. Print | Print branch ka naam hai. | focus: 1
-step: 3. App | Asli app wahi branches use karti hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in yeh print karta hai ki aap kahan padhte ho aur kaun si screen dikhate ho. Woh kitchen API call nahi karta. MenuView.js aur ReadPlace.js Swiggy lesson files hain. timeout aur idli lesson labels hain, private menu nahi. App mein server component ready list ya empty message return karta hai, aur loading.js wait cover karti hai. Bolte waqt print ko live menu se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

@@ -15,36 +15,7 @@ The sample text has http_requests_total 3 and checkout_queue 4. We wrote those l
 
 ## 1. Counter
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Counter
-subtitle: Like Zerodha showing a number that only rises
-nodes: Name | Inc | Reset
-captions: name | inc | reset
-pill: ok | focus
-step: 1. Name | The name ends in total. | focus: 0
-step: 2. Inc | Inc adds one. | focus: 1
-step: 3. Reset | A reset can happen on process restart. | focus: 2
-:::
-
 ### 1.1 Only up
-
-:::steps
-title: Only up
-subtitle: Like Zerodha and Only up
-nodes: Name | Inc | Reset
-captions: name | inc | reset
-pill: ok | focus
-step: 1. Name | The name ends in total. | focus: 0
-step: 2. Inc | Inc adds one. | focus: 1
-step: 3. Reset | A reset can happen on process restart. | focus: 2
-:::
 
 You do not reset a counter downward from application code. It keeps rising. On restart the process starts fresh and the counter can begin at 0. Prometheus understands that jump and computes a rate. The sample has no rate, only a total of 3. Do not put a secret or an account id in a metric label. This page does not start Prometheus.
 
@@ -52,53 +23,13 @@ The name http_requests_total says total so nobody treats it as a gauge. Units be
 
 ### 1.2 Rate later
 
-:::steps
-title: Rate later
-subtitle: Like Zerodha and Rate later
-nodes: Total | Rate | Window
-captions: total | rate | window
-pill: ok | focus
-step: 1. Total | The total rises. | focus: 0
-step: 2. Rate | A rate is computed on a window. | focus: 1
-step: 3. Window | The window is a lesson choice. | focus: 2
-:::
-
 Do not look at a total in a log and say '3 requests per second'. 3 is a total, not a rate. The rate function comes later in the Prometheus chapter. A window such as 5m is something you choose. That function did not run here. The output below is an example. This site did not start a Grafana or Prometheus process.
 
 A wrong way to get an average from a counter is to divide the last value by time without thinking about restarts. That is why you learn the type first. The wrong type makes the wrong graph. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 2. Gauge and histogram
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Gauge and histogram
-subtitle: Like Zerodha showing a queue and a time
-nodes: Up | Down | Now
-captions: up | down | now
-pill: ok | focus
-step: 1. Up | Up means the queue grows. | focus: 0
-step: 2. Down | Down means the queue shrinks. | focus: 1
-step: 3. Now | Now is the current value. | focus: 2
-:::
-
 ### 2.1 Gauge
-
-:::steps
-title: Gauge
-subtitle: Like Zerodha and Gauge
-nodes: Up | Down | Now
-captions: up | down | now
-pill: ok | focus
-step: 1. Up | Up means the queue grows. | focus: 0
-step: 2. Down | Down means the queue shrinks. | focus: 1
-step: 3. Now | Now is the current value. | focus: 2
-:::
 
 checkout_queue 4 means 4 pieces of work are waiting right now, in this lesson line. The next scrape could be 2. A gauge is the current value. Do not call it a total. 4 is not a live broker queue. An alert should ring when a person can do something, not on every wiggle.
 
@@ -106,53 +37,13 @@ A gauge can sit near zero or below for something like temperature, but a queue s
 
 ### 2.2 Histogram
 
-:::steps
-title: Histogram
-subtitle: Like Zerodha and Histogram
-nodes: Bucket | Count | Sum
-captions: bucket | count | sum
-pill: ok | focus
-step: 1. Bucket | A bucket is a range. | focus: 0
-step: 2. Count | Count is how many observations. | focus: 1
-step: 3. Sum | Sum is the total time. | focus: 2
-:::
-
 A histogram keeps request duration in buckets, such as under 0.1 seconds and under 0.5 seconds. From that you can form the idea of a percentile. The sample text has a TYPE comment for a histogram, but no bucket lines, so you see counter and gauge first. There is no p99 number here. Treat the number as a lesson line, not a live scrape, because no server was scraped here.
 
 Average duration often misleads, because one slow request pulls the average. A histogram shows that slow request in its own bucket. Compute a percentile when you have data. There is no data yet. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 3. Exposition text
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Exposition text
-subtitle: Like Zerodha showing one text page
-nodes: Help | Type | Sample
-captions: help | type | sample
-pill: ok | focus
-step: 1. Help | Help is optional. | focus: 0
-step: 2. Type | Type is required. | focus: 1
-step: 3. Sample | The sample is the value line. | focus: 2
-:::
-
 ### 3.1 TYPE line
-
-:::steps
-title: TYPE line
-subtitle: Like Zerodha and TYPE line
-nodes: Help | Type | Sample
-captions: help | type | sample
-pill: ok | focus
-step: 1. Help | Help is optional. | focus: 0
-step: 2. Type | Type is required. | focus: 1
-step: 3. Sample | The sample is the value line. | focus: 2
-:::
 
 In Prometheus text format, a TYPE line names the metric and the type, then a line has the name and the value. The sample has both a counter and a gauge. The format is written at [exposition formats](https://prometheus.io/docs/instrumenting/exposition_formats/). We wrote short lines. Do not put a secret or an account id in a metric label. This page does not start Prometheus.
 
@@ -160,53 +51,13 @@ Labels, such as a code or a path, come later. Do not put a user id or an email i
 
 ### 3.2 Lesson numbers
 
-:::steps
-title: Lesson numbers
-subtitle: Like Zerodha and Lesson numbers
-nodes: Three | Four | NotLive
-captions: three | four | notlive
-pill: ok | focus
-step: 1. Three | Three is the counter sample. | focus: 0
-step: 2. Four | Four is the gauge sample. | focus: 1
-step: 3. NotLive | NotLive means no scrape. | focus: 2
-:::
-
 Do not treat 3 and 4 as the last point on a graph. They are numbers written inside a text file. When you scrape your own app, the number will change. Do not write it back here. The output below is an example. This site did not start a Grafana or Prometheus process.
 
 The Zerodha box is not a number for their trading latency. It is the homepage. A system can share the idea of a metric, not a private series. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 4. Read the text
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Read the text
-subtitle: Like Zerodha showing two lines
-nodes: Type | Value | Stop
-captions: type | value | stop
-pill: ok | focus
-step: 1. Type | Type is the comment first. | focus: 0
-step: 2. Value | The value line comes after. | focus: 1
-step: 3. Stop | The sample stops here. | focus: 2
-:::
-
 ### 4.1 Order
-
-:::steps
-title: Order
-subtitle: Like Zerodha and Order
-nodes: Type | Value | Stop
-captions: type | value | stop
-pill: ok | focus
-step: 1. Type | Type is the comment first. | focus: 0
-step: 2. Value | The value line comes after. | focus: 1
-step: 3. Stop | The sample stops here. | focus: 2
-:::
 
 Read the file: two TYPE comments, then two value lines. http_requests_total is a counter. checkout_queue is a gauge. The example output names those two numbers and says they are lesson lines. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -214,54 +65,15 @@ A histogram TYPE comment is also in the signals file later, without buckets. Rea
 
 ### 4.2 Names
 
-:::steps
-title: Names
-subtitle: Like Zerodha and Names
-nodes: Unit | Suffix | Keep
-captions: unit | suffix | keep
-pill: ok | focus
-step: 1. Unit | Keep the unit in the name. | focus: 0
-step: 2. Suffix | The total suffix is for a counter. | focus: 1
-step: 3. Keep | Do not call a gauge a total. | focus: 2
-:::
-
 A good name says what is measured and what the unit is. requests_total is a count. seconds is time. Do not call a queue seconds. The wrong unit makes the wrong alert. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 Renaming leaves the old series behind. Think about the name before you keep it. The sample names are for the lesson. In your app you can add a prefix, such as demo_http_requests_total. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 5. Commands and config
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: Config
-subtitle: Like Zerodha reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Zerodha keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This Prometheus text exposition is the shape of real config or exposition. If you see a number, treat it as a lesson line, not a live dashboard. This site does not start Prometheus or Grafana.
 
@@ -281,16 +93,6 @@ no scrape
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Zerodha running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

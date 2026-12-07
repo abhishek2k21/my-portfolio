@@ -15,36 +15,7 @@ A wrong name still shows a page, but the page does not explain itself. A link pa
 
 ## 1. Why the name matters
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC jaisa board header, main, aur article se train ki row dikha sakta hai. Yeh IRCTC ka private timetable nahi hai, sirf seekhne ka example hai.
-en: A board like IRCTC can show a train row with header, main, and article. This is a teaching example, not a private timetable from IRCTC.
-:::
-
-:::steps
-title: Why the name matters
-subtitle: Like IRCTC showing a train row
-nodes: div | span | Name
-captions: block box | inline box | meaning
-pill: ok | focus
-step: 1. Generic block | div has no meaning of its own. | focus: 0
-step: 2. Generic inline | span is an empty piece inside a line. | focus: 1
-step: 3. Prefer a real name | When a semantic tag fits, do not choose div. | focus: 2
-:::
-
 ### 1.1 div and span
-
-:::steps
-title: div and span
-subtitle: Like IRCTC and div and span
-nodes: div | span | Name
-captions: block box | inline box | meaning
-pill: ok | focus
-step: 1. Generic block | div has no meaning of its own. | focus: 0
-step: 2. Generic inline | span is an empty piece inside a line. | focus: 1
-step: 3. Prefer a real name | When a semantic tag fits, do not choose div. | focus: 2
-:::
 
 div is a generic block container. It has no built-in meaning. span is a generic inline container, for a small piece inside a sentence. Both are fine when no semantic element fits, such as a wrapper that exists only for layout. If the piece is navigation, write nav. If the piece is the primary content of the page, write main. Style with a class. Do not invent the meaning with a class. A div with class nav does not become a navigation landmark for a screen reader.
 
@@ -52,53 +23,13 @@ Turning everything into a div is easy and costs you later. You forget which box 
 
 ### 1.2 Headings are still levels
 
-:::steps
-title: Headings are still levels
-subtitle: Like IRCTC and Headings are still levels
-nodes: section | h2 | Order
-captions: group | name | no skip
-pill: ok | focus
-step: 1. Group with section | section is a group for one topic. | focus: 0
-step: 2. Name it with a heading | That group should contain a heading. | focus: 1
-step: 3. Keep the order | Browsers do not build an outline from section alone. | focus: 2
-:::
-
 The old HTML5 outline algorithm imagined that section nesting would create heading levels for you. Browsers did not implement it. So you still write h1, h2, and h3 in document order and you do not skip a level. section is a thematic group, and it usually contains a heading. The heading is the name of the group. A section with no heading becomes much like a div, only the tag name differs. Do not open a section only to get a border.
 
 An article should also contain a heading that titles that article. The page h1 is often the main topic. If the page has several articles, each article title can be an h2 and the page h1 can name the board. That is a practical pattern. Dropping a fresh h1 into every article does not create a nested outline for browsers, because they do not derive levels from nesting. Write ranked headings. Use section only as the group.
 
 ## 2. Landmarks
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC jaisa board header, main, aur article se train ki row dikha sakta hai. Yeh IRCTC ka private timetable nahi hai, sirf seekhne ka example hai.
-en: A board like IRCTC can show a train row with header, main, and article. This is a teaching example, not a private timetable from IRCTC.
-:::
-
-:::steps
-title: Landmarks
-subtitle: Like IRCTC showing a board header
-nodes: header | main | footer
-captions: top | primary | end
-pill: ok | focus
-step: 1. Top of the page | The body header can be a banner landmark. | focus: 0
-step: 2. Primary content | main is the primary part of the page, once. | focus: 1
-step: 3. End matter | The body footer can be contentinfo. | focus: 2
-:::
-
 ### 2.1 header, nav, main, and footer
-
-:::steps
-title: header, nav, main, and footer
-subtitle: Like IRCTC and header, nav, main, and footer
-nodes: header | main | footer
-captions: top | primary | end
-pill: ok | focus
-step: 1. Top of the page | The body header can be a banner landmark. | focus: 0
-step: 2. Primary content | main is the primary part of the page, once. | focus: 1
-step: 3. End matter | The body footer can be contentinfo. | focus: 2
-:::
 
 header is introductory content. A header that is a direct part of body is often the banner of the page: the site name and the navigation. A header inside an article belongs to that article, not to the banner of the whole page. nav is a block of major navigation links. Do not turn every small list of links into a nav. footer is content at the end, such as a short note. A body footer can become the contentinfo landmark. A footer inside an article belongs to that article, not to a copyright block for the whole site.
 
@@ -136,53 +67,13 @@ This is a small board of landmark tags: header, nav, main, article, time, and fo
 
 ### 2.2 aside
 
-:::steps
-title: aside
-subtitle: Like IRCTC and aside
-nodes: Main point | aside | Related
-captions: primary | side | not required
-pill: ok | focus
-step: 1. The primary point | Write the primary content first. | focus: 0
-step: 2. The side note | aside is related, but it is not the main point. | focus: 1
-step: 3. Keep it optional | If you remove aside, the article should still make sense. | focus: 2
-:::
-
 aside is tangentially related content. A note beside a train row, such as platform can change, can be an aside. If you remove that note and the article still makes sense, aside was the right choice. If the article is incomplete without the note, it is part of the article, not an aside. A page-level aside can become a complementary landmark. An aside inside an article is a side note for that article. Do not use it only to build a sidebar layout. Layout is a CSS job. The meaning of aside is a side note.
 
 Do not nest landmarks inside each other without a reason. main does not go inside nav. A second page banner does not go inside footer. On a small teaching page, keep the structure straight: a header with nav, then main, then footer. Extra wrappers make the landmark list noisy. Two nav elements are fine when one is primary and one is footer links, but they need different accessible names or a screen reader calls both navigation. That name comes from aria-label, which is a deeper topic. One nav is enough for now.
 
 ## 3. article and section
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC jaisa board header, main, aur article se train ki row dikha sakta hai. Yeh IRCTC ka private timetable nahi hai, sirf seekhne ka example hai.
-en: A board like IRCTC can show a train row with header, main, and article. This is a teaching example, not a private timetable from IRCTC.
-:::
-
-:::steps
-title: article and section
-subtitle: Like IRCTC showing a train article
-nodes: Whole | article | Heading
-captions: reusable | one item | title
-pill: ok | focus
-step: 1. Could stand alone | An article should still make sense alone. | focus: 0
-step: 2. One item | One train row can be one article. | focus: 1
-step: 3. Give it a title | Keep a heading inside the article. | focus: 2
-:::
-
 ### 3.1 When to use article
-
-:::steps
-title: When to use article
-subtitle: Like IRCTC and When to use article
-nodes: Whole | article | Heading
-captions: reusable | one item | title
-pill: ok | focus
-step: 1. Could stand alone | An article should still make sense alone. | focus: 0
-step: 2. One item | One train row can be one article. | focus: 1
-step: 3. Give it a title | Keep a heading inside the article. | focus: 2
-:::
 
 article is a self-contained composition. Someone could read it on its own, such as one train row, one news item, or one comment. The whole page is not an article unless the page itself is that composition. In a list of trains, each row can be an article because each row has its own number and time. A div of text in the middle of a page is not an article unless it could be distributed alone. An article can contain a header, a p, and a footer. Their meaning is limited to that article.
 
@@ -190,70 +81,19 @@ section is a thematic group that is less independent than an article. Inside one
 
 ### 3.2 time and address
 
-:::steps
-title: time and address
-subtitle: Like IRCTC and time and address
-nodes: time | datetime | address
-captions: human | machine | contact
-pill: ok | focus
-step: 1. Human text | The text inside time is what you read. | focus: 0
-step: 2. Machine value | The datetime attribute is the machine-readable time. | focus: 1
-step: 3. Contact only | address is only for contact information. | focus: 2
-:::
-
 The time element is a time or a date. The text inside is for a person, such as 6 Dec, 8:00 pm. The datetime attribute is for a machine, such as 2026-12-06T20:00. The two can differ. The browser shows the text. Scripts and tools can read datetime. Do not wrap every number in time. A train number is not a time. A platform number is not a time. A departure time is a time. If you do not know an exact machine value, you can skip datetime and keep the text, but write the attribute when you know the value.
 
 The address element is contact information for that article or page. A help email or a phone number can live in it. It is not for every postal address. A passenger's home address is form data, not an address tag. The spec says not to put arbitrary postal addresses in this element unless they are the relevant contact. A small contact in the footer is fine. The location of a coach is not an address tag. The right tag is small, and the wrong place does real damage.
 
 ## 4. Button and link
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC jaisa board header, main, aur article se train ki row dikha sakta hai. Yeh IRCTC ka private timetable nahi hai, sirf seekhne ka example hai.
-en: A board like IRCTC can show a train row with header, main, and article. This is a teaching example, not a private timetable from IRCTC.
-:::
-
-:::steps
-title: Button and link
-subtitle: Like IRCTC showing a search action
-nodes: URL | a | href
-captions: place | element | address
-pill: ok | focus
-step: 1. A new place | If the click changes the URL, it is navigation. | focus: 0
-step: 2. Use a | Write a for navigation. | focus: 1
-step: 3. Keep href | Without href, a is not a link. | focus: 2
-:::
-
 ### 4.1 Navigation is a link
-
-:::steps
-title: Navigation is a link
-subtitle: Like IRCTC and Navigation is a link
-nodes: URL | a | href
-captions: place | element | address
-pill: ok | focus
-step: 1. A new place | If the click changes the URL, it is navigation. | focus: 0
-step: 2. Use a | Write a for navigation. | focus: 1
-step: 3. Keep href | Without href, a is not a link. | focus: 2
-:::
 
 If a control takes the visitor to a new URL, it is a link. A jump to #trains is a link. Another file, coaches.html, is also a link. The a element is for that, and href is required. Without href, a is only a placeholder, not a focusable link. You can paint a link to look like a button with CSS, but the tag should stay a. Middle click and open in new tab work on links. People do not expect that on a button. So do not build navigation as a button.
 
 Link text should name the destination, as in the previous chapter. A nav can hold several a elements. Putting them in a list is also fine: nav, then ul, then li, then a. The list is not required, but grouping many links is clear. The link for the current page can take aria-current="page", so assistive tech knows this is the page you are on. It is a small attribute. Write it when the link points at this same page. A wrong current state confuses the user.
 
 ### 4.2 An action is a button
-
-:::steps
-title: An action is a button
-subtitle: Like IRCTC and An action is a button
-nodes: Action | button | Keyboard
-captions: on this page | element | built in
-pill: ok | focus
-step: 1. No new URL | If the URL does not change, it is an action. | focus: 0
-step: 2. Use button | Write button for an action. | focus: 1
-step: 3. Keyboard comes free | A button runs from Enter and from Space. | focus: 2
-:::
 
 If the click does something on this page, such as filtering search results or opening a dialog, it is a button. A button works from the keyboard by default: Enter and Space. A click on a div does not become a button until you add a role, a tabindex, and the keyboard yourself, and that work is often left half done. Write a native button. The form submit from the previous chapter is a button. The idea here is the same without a form: button for an action, a for navigation.
 

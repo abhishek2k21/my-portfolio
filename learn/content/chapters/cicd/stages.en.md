@@ -15,36 +15,7 @@ The Test stage comes first and has no when, so it runs on every branch. Deploy c
 
 ## 1. Named phases
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Named phases
-subtitle: Like Paytm showing two phases
-nodes: Test | When | Deploy
-captions: test | when | deploy
-pill: ok | focus
-step: 1. Test | Test runs first. | focus: 0
-step: 2. When | When checks the branch. | focus: 1
-step: 3. Deploy | Deploy runs only on main. | focus: 2
-:::
-
 ### 1.1 Test then Deploy
-
-:::steps
-title: Test then Deploy
-subtitle: Like Paytm and Test then Deploy
-nodes: Test | When | Deploy
-captions: test | when | deploy
-pill: ok | focus
-step: 1. Test | Test runs first. | focus: 0
-step: 2. When | When checks the branch. | focus: 1
-step: 3. Deploy | Deploy runs only on main. | focus: 2
-:::
 
 The order in the file is the order of the run: Test first, then Deploy. If you move Deploy above Test, a deploy can happen before the test, which is the opposite of this lesson. In a demo order service, unit tests come first, then sending it anywhere. Point at one line in the file and say what job that line has, then do the same for the next line.
 
@@ -52,53 +23,13 @@ The stage name is the title in the log. Test and Deploy are short and clear. Do 
 
 ### 1.2 Skip is not delete
 
-:::steps
-title: Skip is not delete
-subtitle: Like Paytm and Skip is not delete
-nodes: Run | Skip | Log
-captions: run | skip | log
-pill: ok | focus
-step: 1. Run | Run means the stage executed. | focus: 0
-step: 2. Skip | Skip means the condition was false. | focus: 1
-step: 3. Log | The log shows the skip. | focus: 2
-:::
-
 When the branch is not main, the Deploy stage is skipped. Skip does not mean the stage left the file. It means it did not run this time. Seeing skipped in the log is correct, not an error. A feature branch should not deploy, according to this sample. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
 
 Test is not skipped, because it has no when. That is on purpose. Tests should run on every pull request, even when there is no deploy. If tests also run only on main, a bug hides on the feature branch and bursts on merge day. If a step can fail, write down that the next step does nothing until that failure is fixed.
 
 ## 2. when branch main
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: when branch main
-subtitle: Like Paytm showing only the main branch
-nodes: Branch | Main | Other
-captions: branch | main | other
-pill: ok | focus
-step: 1. Branch | The branch name arrives. | focus: 0
-step: 2. Main | Deploy runs on main. | focus: 1
-step: 3. Other | Deploy is skipped on other branches. | focus: 2
-:::
-
 ### 2.1 The condition
-
-:::steps
-title: The condition
-subtitle: Like Paytm and The condition
-nodes: Branch | Main | Other
-captions: branch | main | other
-pill: ok | focus
-step: 1. Branch | The branch name arrives. | focus: 0
-step: 2. Main | Deploy runs on main. | focus: 1
-step: 3. Other | Deploy is skipped on other branches. | focus: 2
-:::
 
 when { branch 'main' } is declarative syntax. Jenkins compares the branch of this run with main. If it matches, the steps run. If it does not match, the stage is skipped and the rest of the pipeline can continue when another stage remains. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
 
@@ -106,53 +37,13 @@ The string 'main' has to match your default branch. Some repos still use master.
 
 ### 2.2 Not a full lock
 
-:::steps
-title: Not a full lock
-subtitle: Like Paytm and Not a full lock
-nodes: When | Git | People
-captions: when | git | people
-pill: ok | focus
-step: 1. When | When is a rule in the file. | focus: 0
-step: 2. Git | Git protects the branch. | focus: 1
-step: 3. People | People can still force push if it is unlocked. | focus: 2
-:::
-
 when branch main is a pipeline rule, not a git lock. A person can still merge to main locally and start a run if the repo allows it. The real stop is branch protection: review, and no direct push. Those are two different things. When you retell this to a friend, use the demo order service and do not invent a private company story.
 
 Do not treat the file as the whole security answer. It says that in this pipeline the deploy stage runs only on main. Who may put code on main is what the git settings say. In an interview, mention both layers. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
 
 ## 3. Order is the safety
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Order is the safety
-subtitle: Like Paytm showing no deploy before test
-nodes: Fail | Stop | Deploy
-captions: fail | stop | deploy
-pill: ok | focus
-step: 1. Fail | The failure happens in the test stage. | focus: 0
-step: 2. Stop | The stop halts the pipeline. | focus: 1
-step: 3. Deploy | Deploy does not start. | focus: 2
-:::
-
 ### 3.1 Fail closes deploy
-
-:::steps
-title: Fail closes deploy
-subtitle: Like Paytm and Fail closes deploy
-nodes: Fail | Stop | Deploy
-captions: fail | stop | deploy
-pill: ok | focus
-step: 1. Fail | The failure happens in the test stage. | focus: 0
-step: 2. Stop | The stop halts the pipeline. | focus: 1
-step: 3. Deploy | Deploy does not start. | focus: 2
-:::
 
 If the Test stage fails, Deploy should not start, even on main. That is the pipeline default when you do not ignore failures. That is why deploy sits after test. Main should not ship with a broken test either. Point at one line in the file and say what job that line has, then do the same for the next line.
 
@@ -160,53 +51,13 @@ Some people use catchError or change currentBuild.result and move on. Do not wri
 
 ### 3.2 Parallel comes later
 
-:::steps
-title: Parallel comes later
-subtitle: Like Paytm and Parallel comes later
-nodes: One | Two | Later
-captions: one | two | later
-pill: ok | focus
-step: 1. One | One line is serial for now. | focus: 0
-step: 2. Two | Two stages can run together later. | focus: 1
-step: 3. Later | Learn parallel later. | focus: 2
-:::
-
 Parallel means two stages run at the same time, such as unit tests and a style check. That is useful when neither one needs the other's result. Do not put deploy in parallel with tests, because deploy needs the test result. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
 
 This sample has no parallel block, on purpose. A serial file is easier to read. Add parallel after you can read a serial order and a when block without mistakes. First keep the two-stage file stable, including braces. If a step can fail, write down that the next step does nothing until that failure is fixed.
 
 ## 4. Read this file
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Read this file
-subtitle: Like Paytm showing a Jenkinsfile with when
-nodes: Agent | Test | When
-captions: agent | test | when
-pill: ok | focus
-step: 1. Agent | agent any is the start. | focus: 0
-step: 2. Test | Test has no when. | focus: 1
-step: 3. When | When holds deploy to main. | focus: 2
-:::
-
 ### 4.1 Line by line
-
-:::steps
-title: Line by line
-subtitle: Like Paytm and Line by line
-nodes: Agent | Test | When
-captions: agent | test | when
-pill: ok | focus
-step: 1. Agent | agent any is the start. | focus: 0
-step: 2. Test | Test has no when. | focus: 1
-step: 3. When | When holds deploy to main. | focus: 2
-:::
 
 The file has agent any, then a Test stage with no when, then a Deploy stage whose when says branch main, then echo. Echo here is not a real deploy. It shows that the step sits inside steps, not inside when. when and steps are different blocks. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
 
@@ -214,54 +65,15 @@ The example output shows unit tests and deploy only from main, then Finished SUC
 
 ### 4.2 What you replace
 
-:::steps
-title: What you replace
-subtitle: Like Paytm and What you replace
-nodes: Echo | Command | Branch
-captions: echo | command | branch
-pill: ok | focus
-step: 1. Echo | Echo is a placeholder. | focus: 0
-step: 2. Command | A command comes later. | focus: 1
-step: 3. Branch | Match the branch name to git. | focus: 2
-:::
-
 In your repo, replace echo with a test command and a deploy command only when the agent has the tools. Match the branch string in when to your default branch. Do not write a secret inside the deploy command. A credential id is a later chapter, and the value still must not enter the file. When you retell this to a friend, use the demo order service and do not invent a private company story.
 
 If you place deploy before test, the lesson of this file is gone. After you copy it, read the order again. Then think of a feature branch name and say: Test runs, Deploy is skipped. That one-minute check stops a large mistake. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
 
 ## 5. Commands and config
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Config
-subtitle: Like Paytm reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Paytm keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This Jenkinsfile with when is real config syntax. The output under it is an example, because this site does not start Jenkins or GitHub Actions while it builds. Replace demo names with your own, and do not paste a secret into the file.
 
@@ -295,16 +107,6 @@ Finished: SUCCESS
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Paytm running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

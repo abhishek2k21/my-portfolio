@@ -15,36 +15,7 @@ Sample YAML mein objective 99.9 hai aur window 30d hai. Dono lesson assumptions 
 
 ## 1. Three words
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Three words
-subtitle: Jaise Razorpay measure target promise dikhaye
-nodes: Event | Good | Ratio
-captions: event | good | ratio
-pill: ok | focus
-step: 1. Event | Event request hai. | focus: 0
-step: 2. Good | Good success hai. | focus: 1
-step: 3. Ratio | Ratio good / all hai. | focus: 2
-:::
-
 ### 1.1 SLI
-
-:::steps
-title: SLI
-subtitle: Jaise Razorpay aur SLI
-nodes: Event | Good | Ratio
-captions: event | good | ratio
-pill: ok | focus
-step: 1. Event | Event request hai. | focus: 0
-step: 2. Good | Good success hai. | focus: 1
-step: 3. Ratio | Ratio good / all hai. | focus: 2
-:::
 
 Ek simple SLI success ratio hai: successful requests divided by all requests. All mein 5xx aur timeout shaamil karo. 2xx ko good maano, jab tak aapka product alag na kahe. Sample formula likhta hai, number nahi, kyunki data nahi hai. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi.
 
@@ -52,53 +23,13 @@ SLI ko vanity metric se alag rakho, jaise total signups. Signup count reliabilit
 
 ### 1.2 SLO and SLA
 
-:::steps
-title: SLO and SLA
-subtitle: Jaise Razorpay aur SLO and SLA
-nodes: Target | Window | Promise
-captions: target | window | promise
-pill: ok | focus
-step: 1. Target | Target 99.9 assumption hai. | focus: 0
-step: 2. Window | Window 30 din lesson hai. | focus: 1
-step: 3. Promise | Promise SLA hai. | focus: 2
-:::
-
 SLO internal target hai. Team isse alert banati hai. SLA bahar ka promise hai. SLO ko SLA se thoda tight rakhte hain taaki promise tootne se pehle pata chal jaaye. Yahan koi credit amount nahi likha, kyunki woh contract hota. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua.
 
 99.9 percent ka matlab lesson mein har 1000 mein 1 fail ho sakta hai. Yeh intuition hai, measurement nahi. Apna SLO tab likho jab aapke paas SLI ka data ho. 99.9 copy karke production mat banana. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 2. Error budget
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Error budget
-subtitle: Jaise Razorpay bachi hui failure dikhaye
-nodes: Allow | Spend | Stop
-captions: allow | spend | stop
-pill: ok | focus
-step: 1. Allow | Allow 100 minus SLO hai. | focus: 0
-step: 2. Spend | Spend failures hain. | focus: 1
-step: 3. Stop | Stop jab budget khatam ho. | focus: 2
-:::
-
 ### 2.1 Budget
-
-:::steps
-title: Budget
-subtitle: Jaise Razorpay aur Budget
-nodes: Allow | Spend | Stop
-captions: allow | spend | stop
-pill: ok | focus
-step: 1. Allow | Allow 100 minus SLO hai. | focus: 0
-step: 2. Spend | Spend failures hain. | focus: 1
-step: 3. Stop | Stop jab budget khatam ho. | focus: 2
-:::
 
 Error budget woh failure hai jo SLO allow karta hai. 99.9 pe budget chhota hai. Jab budget khatam ho jaye to feature se pehle reliability pe kaam karo. Yeh policy ka idea hai. Yahan spent budget ka percent nahi hai. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti.
 
@@ -106,53 +37,13 @@ Budget ko blame tool mat banao. Woh planning tool hai. Kisi team ka naam yahan n
 
 ### 2.2 Window
 
-:::steps
-title: Window
-subtitle: Jaise Razorpay aur Window
-nodes: Days | Roll | Choice
-captions: days | roll | choice
-pill: ok | focus
-step: 1. Days | Days 30 lesson hai. | focus: 0
-step: 2. Roll | Roll window aage badhti hai. | focus: 1
-step: 3. Choice | Choice aapki hogi. | focus: 2
-:::
-
 30d rolling window ka matlab aaj se pichle 30 din. Kal window aage khisak jaati hai. Sample 30d likhta hai kyunki books mein yahi common example hai. Aap 7d ya 28d choose kar sakte ho. Measured window nahi hai. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki.
 
 Chhoti window zyada noisy hoti hai. Lambi window dheere react karti hai. Dono tradeoff hain. Yahan koi noise percent nahi diya gaya. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 3. What not to promise
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: What not to promise
-subtitle: Jaise Razorpay assumption dikhaye
-nodes: Lesson | Legal | Data
-captions: lesson | legal | data
-pill: ok | focus
-step: 1. Lesson | Lesson 99.9 hai. | focus: 0
-step: 2. Legal | Legal SLA alag hai. | focus: 1
-step: 3. Data | Data abhi nahi. | focus: 2
-:::
-
 ### 3.1 Not a contract
-
-:::steps
-title: Not a contract
-subtitle: Jaise Razorpay aur Not a contract
-nodes: Lesson | Legal | Data
-captions: lesson | legal | data
-pill: ok | focus
-step: 1. Lesson | Lesson 99.9 hai. | focus: 0
-step: 2. Legal | Legal SLA alag hai. | focus: 1
-step: 3. Data | Data abhi nahi. | focus: 2
-:::
 
 Is YAML ko customer ko mat bhej dena jaise yeh aapka SLA ho. SLA lawyer aur product ke saath likha jaata hai. SLO engineering target hai. Dono documents alag hain. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ Is YAML ko customer ko mat bhej dena jaise yeh aapka SLA ho. SLA lawyer aur prod
 
 ### 3.2 Good events
 
-:::steps
-title: Good events
-subtitle: Jaise Razorpay aur Good events
-nodes: Include | Exclude | Write
-captions: include | exclude | write
-pill: ok | focus
-step: 1. Include | Include user facing calls. | focus: 0
-step: 2. Exclude | Exclude health checks. | focus: 1
-step: 3. Write | Write the rule down. | focus: 2
-:::
-
 Health check traffic SLI mein mat jodo, warna success ratio jhoot bolti hai. User facing API jodo. Rule ek line mein likho taaki kal koi aur same formula use kare. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Multi-step checkout mein SLI us step pe rakho jo user feel karta hai, har internal hop pe nahi. Hop tracing ka kaam hai. SLI user ka hai. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 4. Read the YAML
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Read the YAML
-subtitle: Jaise Razorpay char keys dikhaye
-nodes: Service | Objective | Window
-captions: service | objective | window
-pill: ok | focus
-step: 1. Service | Service checkout hai. | focus: 0
-step: 2. Objective | Objective 99.9 hai. | focus: 1
-step: 3. Window | Window 30d hai. | focus: 2
-:::
-
 ### 4.1 Keys
-
-:::steps
-title: Keys
-subtitle: Jaise Razorpay aur Keys
-nodes: Service | Objective | Window
-captions: service | objective | window
-pill: ok | focus
-step: 1. Service | Service checkout hai. | focus: 0
-step: 2. Objective | Objective 99.9 hai. | focus: 1
-step: 3. Window | Window 30d hai. | focus: 2
-:::
 
 YAML service, indicator success_ratio, objective, window, aur ek note rakhti hai ki yeh assumption hai. Example output wahi kehta hai. Koi measured ratio nahi. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ checkout lesson service hai. Razorpay ka product name nahi. Apna service naam la
 
 ### 4.2 Alert later
 
-:::steps
-title: Alert later
-subtitle: Jaise Razorpay aur Alert later
-nodes: Burn | Page | Choice
-captions: burn | page | choice
-pill: ok | focus
-step: 1. Burn | Burn budget khatam hone ki speed hai. | focus: 0
-step: 2. Page | Page tab jab tez burn ho. | focus: 1
-step: 3. Choice | Choice threshold aapka. | focus: 2
-:::
-
 Burn rate batati hai budget kitni tez kharch ho raha hai. Fast burn pe page, slow burn pe ticket. Sample mein burn number nahi hai. Agle chapter ka alert alag lesson threshold hai. Use SLO mat samajhna jab tak aap jod na lo. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki.
 
 Alert bina SLI ke sirf CPU pe page karna shuruat mein common hai aur aksar bekaar hota hai. Pehle success ratio, phir alert. CPU saturation signal ho sakta hai, SLO nahi. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 5. Commands aur config
 
-:::company
-name: Razorpay
-url: https://razorpay.com/
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Razorpay config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Razorpay config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh SLO note asli config ya exposition ka shape hai. Jo number dikhe use lesson line samajhna, live dashboard nahi. Yeh site Prometheus ya Grafana start nahi karti.
 
@@ -283,16 +95,6 @@ not a measured ratio
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Razorpay ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

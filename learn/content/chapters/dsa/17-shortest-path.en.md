@@ -18,38 +18,22 @@ There are two complete files. `BfsDistance` prints two numbers: `dist[3]` then `
 
 Google Maps counts each road segment as one hop when every segment has the same cost, and it could add the costs when the roads differ. Ola routing could use the same public idea. The weights in this chapter are the sample in the file. They are not a private Google number and not a private Ola number.
 
+:::diagram
+title: Hops and weight are different
+caption: A-B-D is 2 hops and weight 1+2=3. A-C-D is also 2 hops and weight 4+1=5. On an unweighted graph, BFS counts hops, not the numbers on the edges.
+node: A | A
+node: B | B | A
+node: C | C | A
+node: D | D | B
+link: A | B | 1
+link: B | D | 2
+link: A | C | 4
+link: C | D | 1
+:::
+
 ## 1. Unweighted hops
 
-:::company
-name: IRCTC
-hi: IRCTC Maps har road segment ko ek hop maan kar doori likhta hai jab har segment ka cost same ho. Ola routing bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai.
-en: IRCTC counts each road segment as one hop when every segment has the same cost. Ola routing uses the same public idea. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Count the road segments
-subtitle: Like IRCTC, equal costs are counted as hops
-nodes: Start | One hop | Two hops
-captions: distance 0 | a neighbour | node 3
-pill: ok | hops
-step: 1. First visit | Write the distance the first time a node is seen | focus: 0
-step: 2. Plus one | Add one segment to the parent's hop count | focus: 1
-step: 3. Two hops | In "Count the road segments", Two hops is the last stop, after One hop. The note "node 3" is what you check on this stop: Two hops means node 3 at this moment. | focus: 2
-:::
-
 ### 1.1 BFS distance
-
-:::steps
-title: BFS distance
-subtitle: Like a worked trace of BFS distance
-nodes: 1 | 0 | dist[0] = 0 | dist[1] = 1
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 1 | When every edge has cost 1, distance is a hop count. | focus: 0
-step: 2. 0 | How many edges did you have to cross? | focus: 1
-step: 3. dist[0] = 0 | From 0 to 0 there are zero edges, so dist[0] = 0. | focus: 2
-step: 4. dist[1] = 1 | From 0 to 1 there is one edge, so dist[1] = 1. | focus: 3
-:::
 
 When every edge has cost `1`, distance is a hop count. How many edges did you have to cross? From `0` to `0` there are zero edges, so `dist[0] = 0`. From `0` to `1` there is one edge, so `dist[1] = 1`. From `0` to `2` there is also one edge, so `dist[2] = 1`. There is no direct edge from `0` to `3`. There are two paths: `0-1-3` and `0-2-3`. Both have two edges, so `dist[3] = 2`.
 
@@ -116,36 +100,7 @@ The first line is the hops from `0` to `3`. The second line is the hops from `0`
 
 ## 2. Weights
 
-:::company
-name: Uber
-hi: Uber Maps alag road costs ka sabse sasta raasta nikal hai. Ola routing bhi yahi public idea use karta hai. Yeh khule mein dikhta hai: rider trip maangta hai aur paas ka driver accept karta hai.
-en: Uber finds the cheapest path when road costs differ. Ola routing uses the same public idea. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Cheapest path
-subtitle: Like Uber, different costs produce the cheapest path
-nodes: Cost | Next | Relax
-captions: smallest first | priority queue | better total
-pill: ok | weights
-step: 1. Smallest cost first | The queue takes out the smallest distance | focus: 0
-step: 3. Relax | Change the distance only when the new total is smaller | focus: 2
-step: 2. Next | In "Cheapest path", Next sits between Cost and Relax. The note "priority queue" is what you check on this stop: Next means priority queue at this moment. | focus: 1
-:::
-
 ### 2.1 Dijkstra
-
-:::steps
-title: Dijkstra
-subtitle: Like a worked trace of Dijkstra
-nodes: 1 | 0 | 2 | 4
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 1 | Now the cost of an edge is not 1. | focus: 0
-step: 2. 0 | From 0 to 2 there is a single hop, but the weight is 4. | focus: 1
-step: 3. 2 | From 0 to 3 there are two hops, weights 1 and 1, total 2. | focus: 2
-step: 4. 4 | A hop count does not tell the truth here. | focus: 3
-:::
 
 Now the cost of an edge is not `1`. From `0` to `2` there is a single hop, but the weight is `4`. From `0` to `3` there are two hops, weights `1` and `1`, total `2`. A hop count does not tell the truth here. `2` is one hop away and it is still expensive. Dijkstra keeps the account of the weights.
 
@@ -227,36 +182,7 @@ The first line is the best cost of node `3`. The second line is the best cost of
 
 ## 3. Limits
 
-:::company
-name: Google Maps
-hi: Google Maps Maps alag costs pe sirf hop count se doori na likhe, aur negative weight is tarah ke code ka case nahi hai. Ola routing bhi yahi public seema maanti hai. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
-en: Google Maps as system like Google Maps Maps would not trust a hop count when road costs differ, and this code is not for negative weights. Ola routing meets the same public limit. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: When the shortcut fails
-subtitle: Like Google Maps, a hop count is not used when costs differ
-nodes: Same cost | Different cost | Negative
-captions: BFS hops | Dijkstra | not this code
-pill: warn | limit
-step: 1. Same cost | The first BFS visit stays the shortest | focus: 0
-step: 2. Different cost | Add the weights, and do not only count hops | focus: 1
-step: 3. Negative | In "When the shortcut fails", Negative is the last stop, after Different cost. The note "not this code" is what you check on this stop: Negative means not this code at this moment. | focus: 2
-:::
-
 ### 3.1 No negative weights here
-
-:::steps
-title: No negative weights here
-subtitle: Like a worked trace of No negative weights here
-nodes: 1 | 4 | d | dist[u]
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 1 | The weights in this graph are 1 and 4. | focus: 0
-step: 2. 4 | Both are greater than zero. | focus: 1
-step: 3. d | The first-pop thinking of this Dijkstra stands on exactly that: when you take the smallest d out of the queue and it matches dist[u], you treat that node's distance as final. | focus: 2
-step: 4. dist[u] | A negative edge can later make some far path cheaper, even after that node was "final." Then this guard is not enough. | focus: 3
-:::
 
 The weights in this graph are `1` and `4`. Both are greater than zero. The first-pop thinking of this Dijkstra stands on exactly that: when you take the smallest `d` out of the queue and it matches `dist[u]`, you treat that node's distance as final. A negative edge can later make some far path cheaper, even after that node was "final." Then this guard is not enough.
 
@@ -265,18 +191,6 @@ A negative cycle is worse. A looping path whose total weight is negative can kee
 Adding a weight to `Integer.MAX_VALUE` also does not happen in this sample. Relax runs only when `d` is a real distance, reached from node `0`. The sentinel is only there to lose the comparison for now. Do not build an overflow by adding `w` to it. In this small file that addition never happens.
 
 ### 3.2 BFS is wrong when weights differ
-
-:::steps
-title: BFS is wrong when weights differ
-subtitle: Like a worked trace of BFS is wrong when weights differ
-nodes: BfsDistance | + 1 | 2 | 3
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. BfsDistance | That is correct when every edge has the same cost. | focus: 0
-step: 2. + 1 | On the weighted drawing a hop count would say: is one hop away, is two hops away, so is near. | focus: 1
-step: 3. 2 | The weights say the opposite. | focus: 2
-step: 4. 3 | Two cheap hops together are cheaper than one expensive hop. | focus: 3
-:::
 
 `BfsDistance` treats every edge as `+ 1`. That is correct when every edge has the same cost. On the weighted drawing a hop count would say: `2` is one hop away, `3` is two hops away, so `2` is near. The weights say the opposite. The cost of `2` is `4`. The cost of `3` is `2`. Two cheap hops together are cheaper than one expensive hop. BFS cannot see this account, because it has no weight column.
 

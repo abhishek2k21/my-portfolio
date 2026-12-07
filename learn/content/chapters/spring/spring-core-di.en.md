@@ -14,57 +14,17 @@ The chapter walks four stops: The container owns new, Two ways to pass a helper,
 
 ## 1. The container owns new
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: The container owns new
-subtitle: Like Swiggy showing helpers for order 12 built by the container
-nodes: Class | Container | Object
-captions: your code | calls new | ready object
-pill: ok | focus
-step: 1. Class | IoC means the framework, the library that starts the app, calls new, and your class receives a ready object. | focus: 0
-step: 2. Container | Before order 12 runs, the container has already built the billing object and the tax helper, so amount 100 does not trigger new. | focus: 1
-step: 3. Object | If your code still calls new on the helper, the container is not in control and a test cannot swap the helper. | focus: 2
-:::
-
 Learn the rule by executing it once. IoC is the shift of the new keyword out of your method and into the container, and DI is how the finished helper comes back in. The execution is small on purpose: order 12, amount 100. For order 12 the container builds the billing object and the tax helper before amount 100 is used. After that execution, The container owns new is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. If the business method still calls new, a test cannot replace that helper with a fake. If you describe only the green case, a reviewer will ask what The container owns new does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 Inversion of Control
 
-:::steps
-title: Inversion of Control
-subtitle: Like Swiggy and Inversion of Control
-nodes: Class | Container | Object
-captions: your code | calls new | ready object
-pill: ok | focus
-step: 1. Class | IoC means the framework, the library that starts the app, calls new, and your class receives a ready object. | focus: 0
-step: 2. Container | Before order 12 runs, the container has already built the billing object and the tax helper, so amount 100 does not trigger new. | focus: 1
-step: 3. Object | If your code still calls new on the helper, the container is not in control and a test cannot swap the helper. | focus: 2
-:::
-
 Inversion of Control means this in plain words. IoC means the framework, the library that starts the app, calls new, and your class receives a ready object. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Before order 12 runs, the container has already built the billing object and the tax helper, so amount 100 does not trigger new. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for Inversion of Control is the case people skip. If your code still calls new on the helper, the container is not in control and a test cannot swap the helper. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
 ### 1.2 Dependency injection
-
-:::steps
-title: Dependency injection
-subtitle: Like Swiggy and Dependency injection
-nodes: Billing | Helper | Total
-captions: needs tax | passed in | 105
-pill: ok | focus
-step: 1. Billing | DI means a required object arrives as a parameter, so the class lists what it needs instead of building it. | focus: 0
-step: 2. Helper | Billing for order 12 receives tax percent 5, tax on amount 100 is 5, and the total returned is 105. | focus: 1
-step: 3. Total | A null helper crashes on the first use of amount 100, which is later than a failure at startup. | focus: 2
-:::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. Billing for order 12 receives tax percent 5, tax on amount 100 is 5, and the total returned is 105. Call this part Dependency injection. DI means a required object arrives as a parameter, so the class lists what it needs instead of building it. A fresher should be able to repeat those two sentences without a slide.
 
@@ -93,40 +53,11 @@ order 12 total 105
 
 ## 2. Two ways to pass a helper
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Two ways to pass a helper
-subtitle: Like Swiggy showing order 12 receiving the helper in the constructor
-nodes: Args | Final | Ready
-captions: required | cannot change | safe to call
-pill: ok | focus
-step: 1. Args | Constructor injection passes the helper as a constructor argument, so the field can be final and the object is never half built. | focus: 0
-step: 2. Final | For order 12, new Billing(tax) stores the helper, then amount 100 with 5 percent tax returns a total of 105. | focus: 1
-step: 3. Ready | Forgetting the argument is a compile error, which is earlier and clearer than a null pointer on the first order. | focus: 2
-:::
-
 Hold the helper story to one order. Constructor injection makes the helper required, while setter injection leaves a window where the object exists without the helper. Do the arithmetic or the status check out loud. Order 12 should accept amount 100 only after the tax helper is already set, or the total will be wrong. That concrete line is the whole point of studying Two ways to pass a helper with amount 100.
 
 Before you close the page, say the break without looking. Setting a private field by reflection hides the dependency from the constructor signature. Then say the success sample again: order 12, amount 100, under the name Two ways to pass a helper. If either sentence is missing, the revision is not done.
 
 ### 2.1 Constructor injection
-
-:::steps
-title: Constructor injection
-subtitle: Like Swiggy and Constructor injection
-nodes: Args | Final | Ready
-captions: required | cannot change | safe to call
-pill: ok | focus
-step: 1. Args | Constructor injection passes the helper as a constructor argument, so the field can be final and the object is never half built. | focus: 0
-step: 2. Final | For order 12, new Billing(tax) stores the helper, then amount 100 with 5 percent tax returns a total of 105. | focus: 1
-step: 3. Ready | Forgetting the argument is a compile error, which is earlier and clearer than a null pointer on the first order. | focus: 2
-:::
 
 Read this as a bug you want to prevent. Constructor injection passes the helper as a constructor argument, so the field can be final and the object is never half built. The safe walk uses order 12 and amount 100. For order 12, new Billing(tax) stores the helper, then amount 100 with 5 percent tax returns a total of 105. That is Constructor injection with the numbers still visible, not a definition floating alone.
 
@@ -134,40 +65,11 @@ Interviews stall on the edge, not on the definition. Forgetting the argument is 
 
 ### 2.2 Setter injection
 
-:::steps
-title: Setter injection
-subtitle: Like Swiggy and Setter injection
-nodes: Empty | Set | Use
-captions: object exists | helper arrives | then bill
-pill: ok | focus
-step: 1. Empty | Setter injection builds the object first and sets the helper later, which is sound only when the helper is truly optional. | focus: 0
-step: 2. Set | An empty billing object is created, setTax runs, and only then does order 12 accept amount 100. | focus: 1
-step: 3. Use | If a request arrives between construction and the setter, amount 100 runs with a null helper. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. An empty billing object is created, setTax runs, and only then does order 12 accept amount 100. On the right write the name Setter injection. Setter injection builds the object first and sets the helper later, which is sound only when the helper is truly optional. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. If a request arrives between construction and the setter, amount 100 runs with a null helper. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Setter injection.
 
 ## 3. Interfaces and fakes
-
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Interfaces and fakes
-subtitle: Like Swiggy showing order 12 tax hiding behind an interface
-nodes: Interface | Impl | Billing
-captions: method list | real body | stores the list
-pill: ok | focus
-step: 1. Interface | An interface is a list of methods without bodies, and billing should store that interface type, not one concrete class. | focus: 0
-step: 2. Impl | For order 12, TaxCalculator.tax of amount 100 returns 5 whether the object behind the interface is real or fake. | focus: 1
-step: 3. Billing | If billing imports the concrete HTTP class, a unit test cannot run without the network. | focus: 2
-:::
 
 Start from the sample, then attach the name. Order 12 carries amount 100. On order 12, TaxCalculator.tax of amount 100 returns 5 whether the object behind it is real or fake. Call this part Interfaces and fakes. Depending on an interface lets the same billing class talk to a real tax client or to a test fake. A fresher should be able to repeat those two sentences without a slide.
 
@@ -175,33 +77,11 @@ Now break the sample on purpose. Depending on a concrete HTTP class forces a uni
 
 ### 3.1 Program to an interface
 
-:::steps
-title: Program to an interface
-subtitle: Like Swiggy and Program to an interface
-nodes: Interface | Impl | Billing
-captions: method list | real body | stores the list
-pill: ok | focus
-step: 1. Interface | An interface is a list of methods without bodies, and billing should store that interface type, not one concrete class. | focus: 0
-step: 2. Impl | For order 12, TaxCalculator.tax of amount 100 returns 5 whether the object behind the interface is real or fake. | focus: 1
-step: 3. Billing | If billing imports the concrete HTTP class, a unit test cannot run without the network. | focus: 2
-:::
-
 A reviewer asks what Program to an interface changes for a single request. An interface is a list of methods without bodies, and billing should store that interface type, not one concrete class. You answer with the sample, not with a diagram full of arrows. For order 12, TaxCalculator.tax of amount 100 returns 5 whether the object behind the interface is real or fake. Order 12 and amount 100 stay on the page until the result is obvious.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Program to an interface. Then apply this break: If billing imports the concrete HTTP class, a unit test cannot run without the network. Both checks belong in the spoken answer. Keep the name Program to an interface tied to order 12 and amount 100 so the revision stays concrete.
 
 ### 3.2 Swap a fake in a test
-
-:::steps
-title: Swap a fake in a test
-subtitle: Like Swiggy and Swap a fake in a test
-nodes: Fake | Test | Assert
-captions: fixed 5 | no network | total 105
-pill: ok | focus
-step: 1. Fake | A fake is a test object that returns a fixed answer, and injection is what lets the test pass that fake in. | focus: 0
-step: 2. Test | The fake returns 5 for amount 100, so the test for order 12 expects total 105 and never calls a real service. | focus: 1
-step: 3. Assert | A fake that always returns 0 hides a bug when production tax is 5, so the test name should say the rate is stubbed. | focus: 2
-:::
 
 Learn the rule by executing it once. A fake is a test object that returns a fixed answer, and injection is what lets the test pass that fake in. The execution is small on purpose: order 12, amount 100. The fake returns 5 for amount 100, so the test for order 12 expects total 105 and never calls a real service. After that execution, Swap a fake in a test is a thing you did, not a heading you memorised.
 
@@ -209,40 +89,11 @@ The failure mode is part of the feature. A fake that always returns 0 hides a bu
 
 ## 4. Fail at startup
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Fail at startup
-subtitle: Like Swiggy showing a missing name stopping before order 12
-nodes: Name | Lookup | Fail
-captions: taxPercent | map miss | stop
-pill: ok | focus
-step: 1. Name | A bean is an object the container manages, and a missing bean means the name you asked for was never registered. | focus: 0
-step: 2. Lookup | Billing asks for taxPercent, the map has no such name, and order 12 never runs with amount 100. | focus: 1
-step: 3. Fail | A typo in the name, followed by a default of 0, looks like a logic bug later instead of a startup failure. | focus: 2
-:::
-
 Picture a whiteboard. On the left write order 12 and amount 100. Order 12 with amount 100 does not run until the name taxPercent is registered. On the right write the name Fail at startup. The useful failure happens while the container starts, when the app can still refuse traffic. The two sides belong together, or the answer is only a slogan.
 
 A service that only rehearses the success path will ship the bug. A circular dependency means two classes each ask for the other in the constructor, so neither can be built first. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Fail at startup.
 
 ### 4.1 Missing bean
-
-:::steps
-title: Missing bean
-subtitle: Like Swiggy and Missing bean
-nodes: Name | Lookup | Fail
-captions: taxPercent | map miss | stop
-pill: ok | focus
-step: 1. Name | A bean is an object the container manages, and a missing bean means the name you asked for was never registered. | focus: 0
-step: 2. Lookup | Billing asks for taxPercent, the map has no such name, and order 12 never runs with amount 100. | focus: 1
-step: 3. Fail | A typo in the name, followed by a default of 0, looks like a logic bug later instead of a startup failure. | focus: 2
-:::
 
 Separate the word from the effect. The word is Missing bean. The effect on the sample is next. A bean is an object the container manages, and a missing bean means the name you asked for was never registered. Billing asks for taxPercent, the map has no such name, and order 12 never runs with amount 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
 
@@ -272,17 +123,6 @@ missing taxPercent for order 12
 ```
 
 ### 4.2 Circular dependency
-
-:::steps
-title: Circular dependency
-subtitle: Like Swiggy and Circular dependency
-nodes: Billing | Tax | Stop
-captions: needs tax | needs billing | startup stops
-pill: ok | focus
-step: 1. Billing | A circular dependency means class A asks for B in its constructor while B asks for A, so the container cannot finish either one. | focus: 0
-step: 2. Tax | Billing for order 12 needs tax, and the tax constructor needs billing, so startup stops before amount 100 is used. | focus: 1
-step: 3. Stop | A setter cycle can sometimes be constructed, but it hides the loop. For a required helper, a constructor cycle that fails fast is the clearer signal. | focus: 2
-:::
 
 Hold the helper story to one order. A circular dependency means class A asks for B in its constructor while B asks for A, so the container cannot finish either one. Do the arithmetic or the status check out loud. Billing for order 12 needs tax, and the tax constructor needs billing, so startup stops before amount 100 is used. That concrete line is the whole point of studying Circular dependency with amount 100.
 

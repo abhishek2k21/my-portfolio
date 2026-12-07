@@ -14,38 +14,7 @@ The page object wraps this flow in one method. The test says addToCart. The four
 
 ## 1. Four steps
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Four steps
-subtitle: Like Flipkart showing a flow for a cart button
-nodes: Open | Find | Wait | Click
-captions: page | css | state | done
-pill: ok | focus
-step: 1. Open | The page opens first. | focus: 0
-step: 2. Find | Then css #cart is found. | focus: 1
-step: 3. Wait | Hidden prints waiting. | focus: 2
-step: 4. Click | Visible prints clicked. | focus: 3
-:::
-
 ### 1.1 The order
-
-:::steps
-title: The order
-subtitle: Like Flipkart and The order
-nodes: Open | Find | Wait | Click
-captions: page | css | state | done
-pill: ok | focus
-step: 1. Open | The page opens first. | focus: 0
-step: 2. Find | Then css #cart is found. | focus: 1
-step: 3. Wait | Hidden prints waiting. | focus: 2
-step: 4. Click | Visible prints clicked. | focus: 3
-:::
 
 SeleniumFlow makes two calls, both on css #cart. The first is hidden, so the line is waiting. The second is visible, so the line is clicked. A click does not happen while hidden. The wait chapter's rule has entered this flow. The css prefix from the locator chapter is here too. Three chapters join in one line. A listing like Flipkart can paint a button late. You do not measure that paint time. You pass a state. The concept-model comment says the driver did not run. The print is what a driver would do later, in a fixed order.
 
@@ -82,18 +51,6 @@ clicked css #cart
 
 ### 1.2 A numbered result
 
-:::steps
-title: A numbered result
-subtitle: Like Flipkart and A numbered result
-nodes: One | Two | Three | Done
-captions: open | find | wait | click
-pill: ok | focus
-step: 1. One | Step 1 is open. | focus: 0
-step: 2. Two | Step 2 is find css #cart. | focus: 1
-step: 3. Three | Step 3 is wait visible. | focus: 2
-step: 4. Done | Step 4 is click, then result clicked. | focus: 3
-:::
-
 SeleniumResult keeps four steps in an array, prints them from 1 to 4, then prints result clicked. The array order is the flow order. You can write the same list on a whiteboard. No loop races. If the index changes, the output changes, so do not shuffle the array. A cart journey like Flipkart can have more steps, such as quantity. Do not stuff those into this array. Quantity is a separate case. This flow stops at the button. One behaviour, four steps. The StepCount heuristic passes here, because four is focused.
 
 Result clicked is true only when step 3 was visible. If you skip step 3 and still write clicked, the model is false. That is why there are two programs. SeleniumFlow shows the state. SeleniumResult shows the order. Do not read them apart. In an interview, say the order first, then say hidden returns waiting and visible returns clicked. The Flipkart name only says a cart button is a common action. There is no log from a private session. The print is the log.
@@ -125,38 +82,7 @@ result clicked
 
 ## 2. What the test shows
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: What the test shows
-subtitle: Like Flipkart showing addToCart as one line
-nodes: Test | Page | State | Word
-captions: thin | method | if | clicked
-pill: ok | focus
-step: 1. Test | The test says addToCart. | focus: 0
-step: 2. Page | The page method holds the four steps. | focus: 1
-step: 3. State | The state sits inside the if. | focus: 2
-step: 4. Word | clicked or waiting comes back. | focus: 3
-:::
-
 ### 2.1 One call
-
-:::steps
-title: One call
-subtitle: Like Flipkart and One call
-nodes: Test | Page | State | Word
-captions: thin | method | if | clicked
-pill: ok | focus
-step: 1. Test | The test says addToCart. | focus: 0
-step: 2. Page | The page method holds the four steps. | focus: 1
-step: 3. State | The state sits inside the if. | focus: 2
-step: 4. Word | clicked or waiting comes back. | focus: 3
-:::
 
 The test does not need to show the four steps. One call is enough. The page object chapter already said that. The Selenium flow is the inside of that call. If the test contains find css #cart, you forgot the page object. Move it back into the method. On a site like Flipkart many tests use the same button. One method saves all of them. In the concept model the method is SeleniumFlow.run. The name can later be addToCart. run is fine for now because you are looking at the flow, not at a screen name.
 
@@ -164,56 +90,13 @@ The return word should match the test's expected result. clicked is expected whe
 
 ### 2.2 What you do not import
 
-:::steps
-title: What you do not import
-subtitle: Like Flipkart and What you do not import
-nodes: Jar | Driver | Sleep | Model
-captions: missing | no | no | if
-pill: ok | focus
-step: 1. Jar | The Selenium jar is not on this machine. | focus: 0
-step: 2. Driver | A WebDriver import will fail the compile. | focus: 1
-step: 3. Sleep | Thread.sleep is a poor way to stay deterministic. | focus: 2
-step: 4. Model | An if and a print are enough. | focus: 3
-:::
-
 The time to learn real Selenium is later, when you have a project. Do not write import org.openqa.selenium on this page. javac will not find the class and the sample will break. That is what a concept model means. You learn the flow, not the binary. There is no pom from a Flipkart automation repo here. You do not invent a version number. When you build your own project, take the version from the official Selenium docs. Here the version is replaced by the order: open, find, wait, click.
 
 Do not put a sleep in this flow. A sleep of 2000 milliseconds will pass and fail at random and the output check will break because time moves. This course wants an exact output. A state string is exact. Even on a slow image like a Flipkart photo, you write a condition, not a sleep. If you add a sleep in the assignment, it breaks the rule. A new class also gets no sleep. The comment will say concept-model. Three or four lines of output, fixed.
 
 ## 3. The name of a failure
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: The name of a failure
-subtitle: Like Flipkart showing waiting apart from clicked
-nodes: Bad | Wait | Click | Write
-captions: prefix | hidden | visible | report
-pill: ok | focus
-step: 1. Bad | A wrong prefix is bad locator. | focus: 0
-step: 2. Wait | Hidden is waiting. | focus: 1
-step: 3. Click | Visible is clicked. | focus: 2
-step: 4. Write | The report gives each a different title. | focus: 3
-:::
-
 ### 3.1 Three results
-
-:::steps
-title: Three results
-subtitle: Like Flipkart and Three results
-nodes: Bad | Wait | Click | Write
-captions: prefix | hidden | visible | report
-pill: ok | focus
-step: 1. Bad | A wrong prefix is bad locator. | focus: 0
-step: 2. Wait | Hidden is waiting. | focus: 1
-step: 3. Click | Visible is clicked. | focus: 2
-step: 4. Write | The report gives each a different title. | focus: 3
-:::
 
 The three results are three bugs. The title for bad locator: the cart hook is not a css id. The title for waiting: the cart stayed hidden within the lesson. If clicked arrives at the wrong time, the title is: a click happened while the lesson state was hidden. Do not merge these into one Selenium failed. A team like Flipkart needs to know which layer broke. Your classroom report does that. Make the program line the actual result. Write the expected line ahead of time. If they do not match, the fail is real. If they match, the pass is real.
 
@@ -221,74 +104,19 @@ Keep the page object return inside these three words so the test can switch on t
 
 ### 3.2 Cart is separate from quantity
 
-:::steps
-title: Cart is separate from quantity
-subtitle: Like Flipkart and Cart is separate from quantity
-nodes: Button | Qty | Price | Split
-captions: click | number | sheet | cases
-pill: ok | focus
-step: 1. Button | The button flow is four steps. | focus: 0
-step: 2. Qty | The quantity case is a boundary. | focus: 1
-step: 3. Price | The price case matches the sheet. | focus: 2
-step: 4. Split | Three cases are three rules. | focus: 3
-:::
-
 Do not stuff quantity into the add-to-cart flow. Quantity from 1 to 5 is a classroom boundary, work from the earlier track. Price 100 matching the sheet is a functional case. The button click is this Selenium flow. Three cases. Three expectations in one script make the fail fuzzy. On a product page like Flipkart all three appear together. Appearing together is not proof they are one case. Separate rules, separate cases. A page object can offer three methods: setQty, readPrice, and addToCart. The test calls them apart.
 
 The data-driven chapter will later run three cities. Each city's addToCart is the same flow with different data. Do not write the flow inside the data. There is one flow. There are many rows. That is the rule of the later chapter. SeleniumResult's array is the flow, not the data. Do not fill it with cities. Real Flipkart SKUs will not appear here. The lesson cart id stays cart. When you write your own class, keep the flow and the data in two arrays, not one.
 
 ## 4. The interview line
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: The interview line
-subtitle: Like Flipkart showing four steps in one breath
-nodes: Steps | State | Page | Jar
-captions: four | if | method | later
-pill: ok | focus
-step: 1. Steps | Open, find, wait, click. | focus: 0
-step: 2. State | Hidden is waiting. Visible is clicked. | focus: 1
-step: 3. Page | The test only says addToCart. | focus: 2
-step: 4. Jar | The driver is not on this machine. | focus: 3
-:::
-
 ### 4.1 What you say
-
-:::steps
-title: What you say
-subtitle: Like Flipkart and What you say
-nodes: Steps | State | Page | Jar
-captions: four | if | method | later
-pill: ok | focus
-step: 1. Steps | Open, find, wait, click. | focus: 0
-step: 2. State | Hidden is waiting. Visible is clicked. | focus: 1
-step: 3. Page | The test only says addToCart. | focus: 2
-step: 4. Jar | The driver is not on this machine. | focus: 3
-:::
 
 A one-minute answer: a Selenium flow is open, find, wait, click. You wait while hidden and click when visible. The locator is a css id, not an absolute xpath. Those steps live inside a page method. The test says addToCart. There is no driver here, so a concept model prints the lines. A cart like Flipkart is the excuse for the example, not their DOM. Then say the numbered lines from SeleniumResult. That is enough. Do not write a long program on the whiteboard. Write the order. If the order stays, the code can come later.
 
 If they compare it with Playwright, say the next chapter shows auto-wait. The idea is the same: no click before ready. The syntax can differ. Do not join a fight about tools. Both want a stable locator and a condition. Either tool can run on a site like Flipkart. Your job is the flow. The team will choose the tool. You can model both because you have a print for both. That flexibility makes a fresher strong.
 
 ### 4.2 The assignment shape
-
-:::steps
-title: The assignment shape
-subtitle: Like Flipkart and The assignment shape
-nodes: New | Prefix | Order | Match
-captions: class | css | steps | out
-pill: ok | focus
-step: 1. New | A new class, not the old file. | focus: 0
-step: 2. Prefix | A missing css prefix is bad locator. | focus: 1
-step: 3. Order | Do not change the order of the steps. | focus: 2
-step: 4. Match | Match the output to the run. | focus: 3
-:::
 
 Assignment: a new class that runs the same flow on a wishlist button. css #wish prints waiting when hidden and clicked when visible. A wrong prefix prints bad locator. Concept model, no sleep, no selenium import. Do not touch SeleniumFlow.java. Do not hunt a real Flipkart wish icon. The classroom id wish is enough. Three output lines. The public class name matches the file. When that runs, the Playwright chapter will look at the same button through auto-wait. The tool changes. The flow does not.
 

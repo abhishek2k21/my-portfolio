@@ -15,36 +15,7 @@ Exit 0 means the process finished without an error code. That can still be a bug
 
 ## 1. Status first
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe container logs aur inspect se dekh sakti hai ki process kyun ruka. Yeh PhonePe ka private incident nahi hai, sirf debug ka idea hai.
-en: A team like PhonePe can use logs and inspect to see why a container process stopped. This is not a private incident from PhonePe. It is the debug idea.
-:::
-
-:::steps
-title: Status first
-subtitle: Like PhonePe showing Status first
-nodes: List | Code | Name
-captions: all | exit | which
-pill: ok | focus
-step: 1. List | ps -a shows stopped containers. | focus: 0
-step: 2. Code | The exit code is the process status. | focus: 1
-step: 3. Name | Pick the right container by name. | focus: 2
-:::
-
 ### 1.1 ps -a
-
-:::steps
-title: ps -a
-subtitle: Like PhonePe and ps -a
-nodes: List | Code | Name
-captions: all | exit | which
-pill: ok | focus
-step: 1. List | ps -a shows stopped containers. | focus: 0
-step: 2. Code | The exit code is the process status. | focus: 1
-step: 3. Name | Pick the right container by name. | focus: 2
-:::
 
 docker ps shows only Up. Something that already crashed looks missing. ps -a shows Exited (1) or Exited (0). Confirm the name web or api. A project prefix may have come from Compose. Reading the logs of the wrong container is common when many old Exited rows are sitting there. --filter name=web shortens the list. Status Created means it never started. The command may be wrong. Dead or Removal are rare. Everyday crashes are Exited.
 
@@ -52,53 +23,13 @@ Connect the exit code to the shell chapter. 0 is success, 1 is a generic fail. 1
 
 ### 1.2 A restart loop
 
-:::steps
-title: A restart loop
-subtitle: Like PhonePe and A restart loop
-nodes: Policy | See | Stop
-captions: again | status | look
-pill: ok | focus
-step: 1. Policy | unless-stopped starts again after a crash. | focus: 0
-step: 2. See | ps shows Restarting. | focus: 1
-step: 3. Stop | Look at logs first, then remove the policy. | focus: 2
-:::
-
 --restart unless-stopped is useful when a process dies sometimes and you want it back. It is not useful when the config is wrong and the process dies every second. Then the logs show the same error again and again and can fill the disk too. docker update --restart no web can remove the policy so you see one failure. Or docker stop. Then logs --tail 100. Fix it in the image or in env. An edit inside the old container disappears on the next deploy.
 
 A word like CrashLoop is famous in Kubernetes. In Docker the same idea is Restarting. In both, the first question is the same: why is the process exiting. Compose ps can show Restarting. docker inspect State.RestartingCount says how many times. If the count is rising, it is a loop. If the count is one, maybe you restarted it yourself. Read the number as a trend, not as one screenshot. The count in the sample is an example.
 
 ## 2. Logs
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe container logs aur inspect se dekh sakti hai ki process kyun ruka. Yeh PhonePe ka private incident nahi hai, sirf debug ka idea hai.
-en: A team like PhonePe can use logs and inspect to see why a container process stopped. This is not a private incident from PhonePe. It is the debug idea.
-:::
-
-:::steps
-title: Logs
-subtitle: Like PhonePe showing Logs
-nodes: Out | File | Tail
-captions: logs | miss | end
-pill: ok | focus
-step: 1. Out | What the app writes to stdout is in the logs. | focus: 0
-step: 2. File | A log written to a file does not appear here. | focus: 1
-step: 3. Tail | --tail shows the last part. | focus: 2
-:::
-
 ### 2.1 stdout is the log
-
-:::steps
-title: stdout is the log
-subtitle: Like PhonePe and stdout is the log
-nodes: Out | File | Tail
-captions: logs | miss | end
-pill: ok | focus
-step: 1. Out | What the app writes to stdout is in the logs. | focus: 0
-step: 2. File | A log written to a file does not appear here. | focus: 1
-step: 3. Tail | --tail shows the last part. | focus: 2
-:::
 
 docker logs --tail 100 web is the last 100 lines. -f follows. --timestamps puts a time on each line. The json-file driver is the default and keeps files on the host. Too many logs fill the disk. max-size and max-file options give rotation. Without rotation, one busy container fills the host disk. This is a small production setting. In a demo, --tail is enough. Do not make the app write to a file path if you want to see docker logs. Write to stdout.
 
@@ -106,53 +37,13 @@ Stderr also arrives in logs. Many apps write errors there. docker logs shows bot
 
 ### 2.2 The previous container
 
-:::steps
-title: The previous container
-subtitle: Like PhonePe and The previous container
-nodes: Name | Old | New
-captions: same | id | up
-pill: ok | focus
-step: 1. Name | Only one container can have a given name. | focus: 0
-step: 2. Old | The old id is Exited in ps -a. | focus: 1
-step: 3. New | A new run is a new id. | focus: 2
-:::
-
 You start a new container and look for the old logs. The new name has new logs. The crash is on the old id. Copy the Exited id from ps -a and run docker logs on that id. After the name is reused, the old name is gone. That is why the id is useful until you rm it. rm deletes the logs too. Do not rm immediately after a crash. Save or read the logs first. Keep the stopped container for a short time while you debug.
 
 Compose logs by service name shows the latest container. The old crash may not be in it if a recreate happened. Then still take the id from ps -a. This is a bit messy, and that is why log aggregation is a later topic. Locally the id is enough. Centralized company logs are not here. Work from docker logs on your laptop. Remember the pattern: current first, and if it is empty, the previous id.
 
 ## 3. Inspect
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe container logs aur inspect se dekh sakti hai ki process kyun ruka. Yeh PhonePe ka private incident nahi hai, sirf debug ka idea hai.
-en: A team like PhonePe can use logs and inspect to see why a container process stopped. This is not a private incident from PhonePe. It is the debug idea.
-:::
-
-:::steps
-title: Inspect
-subtitle: Like PhonePe showing Inspect
-nodes: Status | Code | Oom
-captions: word | num | flag
-pill: ok | focus
-step: 1. Status | Status is running or exited. | focus: 0
-step: 2. Code | ExitCode is the process integer. | focus: 1
-step: 3. Oom | OOMKilled true is a memory kill. | focus: 2
-:::
-
 ### 3.1 The State object
-
-:::steps
-title: The State object
-subtitle: Like PhonePe and The State object
-nodes: Status | Code | Oom
-captions: word | num | flag
-pill: ok | focus
-step: 1. Status | Status is running or exited. | focus: 0
-step: 2. Code | ExitCode is the process integer. | focus: 1
-step: 3. Oom | OOMKilled true is a memory kill. | focus: 2
-:::
 
 docker inspect web is long JSON. Use format to pull only State. Status, ExitCode, OOMKilled, Error. Error is filled when the failure is before start, such as a port that cannot bind. ExitCode 137 and OOMKilled false means someone else sent SIGKILL, maybe kill -9 or a timeout. OOMKilled true means the memory limit. Raising the limit and finding a leak are two different decisions. Look at the heap log first. Only raising the limit hides the leak.
 
@@ -160,53 +51,13 @@ StartedAt and FinishedAt say how long it lived. A one-second life is a signal of
 
 ### 3.2 Exec while it is alive
 
-:::steps
-title: Exec while it is alive
-subtitle: Like PhonePe and Exec while it is alive
-nodes: Run | It | No
-captions: only | tty | distro
-pill: ok | focus
-step: 1. Run | exec requires a running container. | focus: 0
-step: 2. It | Use -it for a shell when you are debugging. | focus: 1
-step: 3. No | If the image has no sh, exec sh fails. | focus: 2
-:::
-
 docker exec -it web sh is a shell inside the container. There you can run ls, env, and ss. This is for debug. A change made in this shell is in the writable layer and does not travel to the next new image. Make a permanent fix in the Dockerfile or in env. Drop -it when you run one command from a script, such as docker exec web printenv APP_MODE. Without a TTY the output comes straight. Distroless has no sh. There the paths are logs and inspect, or a debug image that has a shell.
 
 For processes, exec ps or cat /proc/1/cmdline shows PID 1. If PID 1 is sh and java is a child, it was not exec form. The signal will not reach java. This connects to the Dockerfile chapter. In debug you see what the file promised. cmdline should contain java -jar. If you see /bin/sh -c, it is shell form. You catch that bug from the process list, not from inspect alone.
 
 ## 4. Stats and limits
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe container logs aur inspect se dekh sakti hai ki process kyun ruka. Yeh PhonePe ka private incident nahi hai, sirf debug ka idea hai.
-en: A team like PhonePe can use logs and inspect to see why a container process stopped. This is not a private incident from PhonePe. It is the debug idea.
-:::
-
-:::steps
-title: Stats and limits
-subtitle: Like PhonePe showing Stats and limits
-nodes: Cpu | Mem | One
-captions: now | limit | shot
-pill: ok | focus
-step: 1. Cpu | CPU is a percent for one moment. | focus: 0
-step: 2. Mem | MEM USAGE and LIMIT show together. | focus: 1
-step: 3. One | One reading is not a trend. | focus: 2
-:::
-
 ### 4.1 docker stats
-
-:::steps
-title: docker stats
-subtitle: Like PhonePe and docker stats
-nodes: Cpu | Mem | One
-captions: now | limit | shot
-pill: ok | focus
-step: 1. Cpu | CPU is a percent for one moment. | focus: 0
-step: 2. Mem | MEM USAGE and LIMIT show together. | focus: 1
-step: 3. One | One reading is not a trend. | focus: 2
-:::
 
 docker stats --no-stream is one snapshot, like top. If MEM USAGE is near the limit and OOMKilled is true, it is the limit or a leak. One reading does not prove a leak. Look twice, with traffic in between. Network I/O shows too. Do not call it a company dashboard. It is a local counter. In production, metrics are a different system. Here, stats makes the inspect number visible while the container is running. A stopped container does not appear in stats.
 
@@ -214,54 +65,15 @@ CPU at 100 percent can be about one core, depending on the limit. Java spikes CP
 
 ### 4.2 Where you write the fix
 
-:::steps
-title: Where you write the fix
-subtitle: Like PhonePe and Where you write the fix
-nodes: Image | Env | Layer
-captions: build | run | temp
-pill: ok | focus
-step: 1. Image | A code fix belongs in the Dockerfile and the build. | focus: 0
-step: 2. Env | A config fix belongs in run or Compose. | focus: 1
-step: 3. Layer | An edit from exec is temporary. | focus: 2
-:::
-
 The debug output tells you what is wrong. Do not leave the fix in that container's layer. Build a new image, or fix env and do a new run. You can keep the old container as a reference until you have read the logs. Then rm. Telling the team the exit code, the OOM flag, and the last useful log line is enough. Do not paste the whole JSON. It can contain env secrets. The sample inspect has only three fields.
 
 If you are not sure, keep the reproduction small. The same image, the same env, locally. Do not experiment on a company host. If the local exit code matches, the bug is in the image. If it does not happen locally and only happens on their host, the env or the limit is different. That difference shortens debug. Docker in this course ends here. The next course is Kubernetes, where a pod is a group of one or more containers and a node is the machine that runs pods.
 
 ## 5. Commands and config
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: Ek team jaise PhonePe container logs aur inspect se dekh sakti hai ki process kyun ruka. Yeh PhonePe ka private incident nahi hai, sirf debug ka idea hai.
-en: A team like PhonePe can use logs and inspect to see why a container process stopped. This is not a private incident from PhonePe. It is the debug idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like PhonePe reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like PhonePe keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 ps -a first, then logs, then three State fields. Read 137 together with OOMKilled. The numbers are examples.
 
@@ -293,16 +105,6 @@ java -jar app.jar
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like PhonePe running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

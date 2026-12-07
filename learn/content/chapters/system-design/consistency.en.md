@@ -12,40 +12,17 @@ Strong consistency means a read sees the latest write. Eventual consistency mean
 
 Five nodes. A quorum is nodes divided by two, plus one. Five divided by two is 2 in integer math, plus one is 3. The primary is version 10. Copies are 10, 10, 9, and 8. Two copies are behind 10. Do not add them together when the units differ. calling every read strong, including a photo that can be a minute old.
 
+:::diagram
+title: The replica can still show v1
+caption: The write v2 is on the primary. The replica can still return v1 until replication catches up. That gap is the consistency window.
+lane: write v2 | primary | replica still v1 | replica v2
+:::
+
 ## 1. Strong and eventual
-
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Strong and eventual
-subtitle: Like Amazon showing order status and a photo with different freshness
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Strong means you read the latest write. Eventual means copies catch up, and a read can be old for a while. | focus: 0
-step: 2. Example | The example is a system like Amazon, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel.  The wrong line is: calling every read strong, including a photo that can be a minute old.
 
 ### 1.1 What the word means
-
-:::steps
-title: What the word means
-subtitle: Like Amazon and What the word means
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Strong means you read the latest write. Eventual means copies catch up, and a read can be old for a while. | focus: 0
-step: 2. Example | The example is a system like Amazon, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel. Say this definition before the number, or the listener thinks you saw a Amazon dashboard. 
 
@@ -53,72 +30,21 @@ The boundary is: calling every read strong, including a photo that can be a minu
 
 ### 1.2 The path of one request
 
-:::steps
-title: The path of one request
-subtitle: Like Amazon and The path of one request
-nodes: Write | Quorum | Read
-captions: latest | majority | maybe old
-pill: ok | focus
-step: 1. Write | The write is the latest version, here 10. | focus: 0
-step: 2. Quorum | Three of five agreeing is a majority. | focus: 1
-step: 3. Read | A copy behind 10 is stale. | focus: 2
-:::
-
 A write reaches a quorum, a later read asks a quorum, and a copy behind the primary is counted stale. Do not break this path into more than three boxes until the first path is clear. 
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. calling every read strong, including a photo that can be a minute old. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ## 2. How big a quorum is
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: How big a quorum is
-subtitle: Like Amazon showing three copies out of five
-nodes: Input | Step | Result
-captions: given | rule | 3
-pill: ok | focus
-step: 1. Input | Input: 5 nodes | focus: 0
-step: 2. Step | Rule: quorum = nodes / 2 + 1 using integer division. | focus: 1
-step: 3. Result | The result is 3. | focus: 2
-:::
-
 The first program QuorumSize.java prints 3. Five nodes. A quorum is nodes divided by two, plus one. Five divided by two is 2 in integer math, plus one is 3. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 2.1 Trace on paper
-
-:::steps
-title: Trace on paper
-subtitle: Like Amazon and Trace on paper
-nodes: Input | Step | Result
-captions: given | rule | 3
-pill: ok | focus
-step: 1. Input | Input: 5 nodes | focus: 0
-step: 2. Step | Rule: quorum = nodes / 2 + 1 using integer division. | focus: 1
-step: 3. Result | The result is 3. | focus: 2
-:::
 
 Five nodes. A quorum is nodes divided by two, plus one. Five divided by two is 2 in integer math, plus one is 3. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 This trace is the checkpoint for how fresh a read is. Do not memorize 3. When the input changes, the result changes, and the method does not. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 2.2 The program
-
-:::steps
-title: The program
-subtitle: Like Amazon and The program
-nodes: File | Run | Stdout
-captions: QuorumSize.java | java | 3
-pill: ok | focus
-step: 1. File | The file is QuorumSize.java, and the public class name matches the file. | focus: 0
-step: 2. Run | The program ends by itself, because nothing waits on typed input. | focus: 1
-step: 3. Stdout | Stdout should be 3. | focus: 2
-:::
 
 Five nodes. A quorum is nodes divided by two, plus one. Five divided by two is 2 in integer math, plus one is 3. Read the comment. It states what the lesson numbers mean. The name Amazon is not a claim in that comment. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -145,55 +71,15 @@ public class QuorumSize {
 
 ## 3. How many copies are stale
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: How many copies are stale
-subtitle: Like Amazon showing two of four copies behind
-nodes: Input | Rule | Out
-captions: given | step | 2
-pill: ok | focus
-step: 1. Input | Input: primary 10 and copies 10, 10, 9, 8 | focus: 0
-step: 2. Rule | Rule: Count a copy as stale when its version is strictly less than the primary. | focus: 1
-step: 3. Out | The output is 2. | focus: 2
-:::
-
 The second program StaleCopies.java prints 2. The primary is version 10. Copies are 10, 10, 9, and 8. Two copies are behind 10. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.1 The second trace
-
-:::steps
-title: The second trace
-subtitle: Like Amazon and The second trace
-nodes: Input | Rule | Out
-captions: given | step | 2
-pill: ok | focus
-step: 1. Input | Input: primary 10 and copies 10, 10, 9, 8 | focus: 0
-step: 2. Rule | Rule: Count a copy as stale when its version is strictly less than the primary. | focus: 1
-step: 3. Out | The output is 2. | focus: 2
-:::
 
 The primary is version 10. Copies are 10, 10, 9, and 8. Two copies are behind 10. Do not add this trace to the first output 3 unless the units match. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 Edge: Four nodes give quorum 4/2+1 = 3, not 2. Integer division matters. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.2 The second program
-
-:::steps
-title: The second program
-subtitle: Like Amazon and The second program
-nodes: Code | Check | 2
-captions: file | paper | stdout
-pill: ok | focus
-step: 1. Code | StaleCopies.java is a different question, not a substitute for the first file. | focus: 0
-step: 2. Check | Paper first, then the run. | focus: 1
-step: 3. 2 | Match 2. | focus: 2
-:::
 
 The primary is version 10. Copies are 10, 10, 9, and 8. Two copies are behind 10. Count a copy as stale when its version is strictly less than the primary. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
 
@@ -222,55 +108,15 @@ public class StaleCopies {
 
 ## 4. How to say it
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Amazon showing freshness in plain words
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Strong means you read the latest write. Eventual means copies catch up, and a read can be old for a while. | focus: 0
-step: 2. Number | The numbers are 3 and 2. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
-
 Say: Strong means the latest write. Eventual means a copy can be old for a while. A quorum of five is three. Then say 3 and 2 with their units. Then stop. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.1 The order
-
-:::steps
-title: The order
-subtitle: Like Amazon and The order
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Strong means you read the latest write. Eventual means copies catch up, and a read can be old for a while. | focus: 0
-step: 2. Number | The numbers are 3 and 2. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
 
 Strong means the latest write. Eventual means a copy can be old for a while. A quorum of five is three. That line has both the definition and the room for the number. Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel.
 
 Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about how fresh a read is. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.2 The assumption
-
-:::steps
-title: The assumption
-subtitle: Like Amazon and The assumption
-nodes: Lesson | Amazon | Method
-captions: source | example | recompute
-pill: ok | focus
-step: 1. Lesson | This is a lesson assumption, not a private QPS. | focus: 0
-step: 2. Amazon | Amazon is only the example. | focus: 1
-step: 3. Method | When the input changes, compute a new number from the method. | focus: 2
-:::
 
 calling every read strong, including a photo that can be a minute old. Replace that wrong line with the assumption. seven nodes need a quorum of 4, because 7/2+1 = 4. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 

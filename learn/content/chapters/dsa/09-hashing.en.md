@@ -16,41 +16,20 @@ The first array is `2, 7, 11, 15` and the target is `9`. `2 + 7` is the pair. Th
 
 The key of a map and the value of a map are different words from the value of an array. In two sum the key of the map is a number from the array, and the value of the map is the index of that number. "Value" exists in both places. Keep them apart while you read, or you will treat an index as a number and a number as an index. The programs do not `println` the map. They build a string of indexes, or they print one character. There is no promise that the inner order of a `HashMap` stays the same on every run.
 
+:::diagram
+title: Two keys, one bucket
+caption: This is a 4-bucket teaching table, not Java's HashMap algorithm. The bucket is the first letter's code modulo 4. java and jar both land in bucket 2 and form a chain. map sits alone in bucket 1.
+lane: bucket 0 empty
+lane: bucket 1 | map
+lane: bucket 2 | java | jar
+lane: bucket 3 empty
+:::
+
 ## 1. Remember what you saw
-
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: restaurant id ko HashMap mein rakh kar partner id seedha poochh hai.
-en: Google Maps stores a restaurant id in a HashMap and ask whether the partner id was already seen. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Restaurant id already seen
-subtitle: Like a Google Maps restaurant-id lookup in a HashMap
-nodes: put 2 at 0 | need 7 | return 0,1
-captions: key 2 | lookup | indexes
-pill: ok | found
-step: 2. First number | 2 is stored at index 0, and need 7 is not in the map yet | focus: 1
-step: 2. Partner found | 7 needs 2, and the map returns the older index 0 | focus: 1
-step: 1. put 2 at 0 | In "Restaurant id already seen", put 2 at 0 is the first stop, before need 7. The note "key 2" is what you check on this stop: put 2 at 0 means key 2 at this moment. | focus: 0
-step: 3. return 0,1 | In "Restaurant id already seen", return 0,1 is the last stop, after need 7. The note "indexes" is what you check on this stop: return 0,1 means indexes at this moment. | focus: 2
-:::
 
 The two-sum question is this: find two different indexes whose numbers add up to the target. There is no promise that the array is sorted. The pointers from both ends will not run straight here. The map remembers the original order.
 
 ### 1.1 Key to index
-
-:::steps
-title: Key to index
-subtitle: Like a worked trace of Key to index
-nodes: seen | Map<Integer, Integer> | 2 | 0
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. seen | The key is a number you have already seen. | focus: 0
-step: 2. Map<Integer, Integer> | The value is the index of that number. | focus: 1
-step: 3. 2 | If 2 is at index 0, the map holds key 2 and value 0. | focus: 2
-step: 4. 0 | Later, if some partner asks for 2, containsKey says yes and get returns index 0. | focus: 3
-:::
 
 `seen` is a `Map<Integer, Integer>`. The key is a number you have already seen. The value is the index of that number. If `2` is at index `0`, the map holds key `2` and value `0`. Later, if some partner asks for `2`, `containsKey` says yes and `get` returns index `0`. You do not walk the array from the start again.
 
@@ -102,38 +81,9 @@ The first line is indexes. `2` and `7` are at indexes `0` and `1`, and their sum
 
 ## 2. Count then scan
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: hle har restaurant id ki ginti HashMap mein kare, phir pehli id chune jo ek baar aayi.
-en: Zomato counts each restaurant id in a HashMap, then scan in order for the first id that appears once. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: First id that appears once
-subtitle: Like Zomato counting restaurant ids before the scan
-nodes: a x2 | b x2 | c x1
-captions: skip | skip | first unique
-pill: ok | answer c
-step: 1. Full count | a twice, b twice, c once, and the first scan does not pick an answer | focus: 0
-step: 2. String order | From the left, skip a and b, and the first letter with count 1 is c | focus: 1
-step: 3. c x1 | In "First id that appears once", c x1 is the last stop, after b x2. The note "first unique" is what you check on this stop: c x1 means first unique at this moment. | focus: 2
-:::
-
 The unique-character question is different from two sum. There is no partner to find. The work is to count how many times each letter appeared, then to choose, from the left, the first letter that appeared only once.
 
 ### 2.1 Frequency
-
-:::steps
-title: Frequency
-subtitle: Like a worked trace of Frequency
-nodes: count | Map<Character, Integer> | aabbc | a
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. count | The value is the count of that character. | focus: 0
-step: 2. Map<Character, Integer> | returns for a missing key. | focus: 1
-step: 3. aabbc | 0 + 1 makes the count 1, and put writes it. | focus: 2
-step: 4. a | The key is present now, the old count is 1, and the new count is 2. | focus: 3
-:::
 
 `count` is a `Map<Character, Integer>`. The key is a character. The value is the count of that character. The string is `aabbc`. The first `a` arrives. `a` is not in the map. `getOrDefault(c, 0)` returns `0` for a missing key. `0 + 1` makes the count `1`, and `put` writes it. The second `a` arrives. The key is present now, the old count is `1`, and the new count is `2`. A new `put` on the same key takes the place of the old value. That overwrite is what grows the count.
 
@@ -185,38 +135,9 @@ One character, without quotes. In the string `aabbc`, `a` appears twice, `b` app
 
 ## 3. The trade
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: hashMap se tez restaurant-id lookup le aur uske badle extra memory de.
-en: Swiggy trades extra memory for a fast restaurant-id lookup in a HashMap. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Fast lookup, extra memory
-subtitle: Like a Swiggy HashMap used for restaurant-id lookup
-nodes: Key | HashMap | Hit
-captions: partner id | stored ids | no rescan
-pill: ok | trade
-step: 1. Ask the key | Check whether need is in the map, with no second scan of the array | focus: 0
-step: 2. Extra room | Every id already seen can sit as an entry in the map | focus: 1
-step: 3. Hit | In "Fast lookup, extra memory", Hit is the last stop, after HashMap. The note "no rescan" is what you check on this stop: Hit means no rescan at this moment. | focus: 2
-:::
-
 A map feels fast because you do not walk the whole list again. That speed costs space. Learn the limit of both space and order, and then choose a hash.
 
 ### 3.1 Fast lookup
-
-:::steps
-title: Fast lookup
-subtitle: Like a worked trace of Fast lookup
-nodes: need | containsKey | get | HashMap
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. need | Two sum can be built without a map as well. | focus: 0
-step: 2. containsKey | The outer index holds one number, the inner index looks to its right, and the sum is compared with the target. | focus: 1
-step: 3. get | On four numbers that is fine. | focus: 2
-step: 4. HashMap | Every new number is compared with the old numbers. | focus: 3
-:::
 
 Two sum can be built without a map as well. The outer index holds one number, the inner index looks to its right, and the sum is compared with the target. On four numbers that is fine. Every new number is compared with the old numbers. On a long array those compares grow fast. The map version asks one `need` at each index. `containsKey` and `get` look up that key. You do not scan the partner in the array yourself. A Java `HashMap` uses a hash inside, then confirms the key with `equals`. On an integer key the class already does that work. You do not need to write your own hash in this chapter.
 
@@ -236,39 +157,9 @@ Do not hand the map to `System.out.println`. The order is not stable. A test can
 
 ## 4. Collisions, load factor, and resize
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek PNR ko chhote bucket number mein badal hai, aur do PNR ek hi bucket mein ja hain.
-en: Netflix turns a PNR into a small bucket number, and two PNRs can land in the same bucket. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Two keys, one bucket
-subtitle: Like Netflix placing two PNRs in one bucket
-nodes: Key 1 | Key 5 | Probe 2 | Size 8
-captions: bucket 1 | same bucket | next free slot | after resize
-pill: ok | load 0.75
-step: 1. Key 1 | 1 % 4 is bucket 1 | focus: 0
-step: 2. Key 5 and 9 | Both also fall in bucket 1, so the chain length is 3 | focus: 1
-step: 3. Open address | Slot 1 is full, so 5 takes the next free slot 2 | focus: 2
-step: 4. Resize | Before a fourth entry the capacity grows from 4 to 8 | focus: 3
-:::
-
 A hash does not promise that every key gets its own bucket. There are few buckets and there can be many keys. When two keys ask for the same bucket, that is a collision. A collision is not an error. Two direct ways to handle it are chaining and open addressing.
 
 ### 4.1 Chaining and open addressing
-
-:::steps
-title: Chaining and open addressing
-subtitle: Like a worked trace of Chaining and open addressing
-nodes: 4 | key % 4 | 1 | 5
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 4 | Keep the length of a tiny table at 4. | focus: 0
-step: 2. key % 4 | The keys 1, 5, and 9 all give 1, because 1 % 4, 5 % 4, and 9 % 4 are all 1. | focus: 1
-step: 3. 1 | Three different keys, one bucket. | focus: 2
-step: 4. 5 | With chaining, a bucket is a list, not a single slot. | focus: 3
-:::
 
 Keep the length of a tiny table at `4`. The bucket number is `key % 4`. The keys `1`, `5`, and `9` all give `1`, because `1 % 4`, `5 % 4`, and `9 % 4` are all `1`. Three different keys, one bucket. That is the collision.
 
@@ -281,18 +172,6 @@ Probing has a new danger: delete. If you clear a slot to empty, the path to a la
 Delete with chaining is direct. Remove the node from the list. The next bucket does not break. The extra memory is the list nodes. Open addressing does not build extra nodes, but the probe gets long when the table fills up. Both are average `O(1)` when the load stays under control. Both are worst `O(n)`.
 
 ### 4.2 Load factor and how Java's HashMap resizes
-
-:::steps
-title: Load factor and how Java's HashMap resizes
-subtitle: Like a worked trace of Load factor and how Java's HashMap resizes
-nodes: 4 | 3 / 4 | 0.75 | HashMap
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 4 | The load factor is the ratio of filled entries to the length of the table. | focus: 0
-step: 2. 3 / 4 | Three keys and a length of 4 give a load of 3 / 4, which is 0.75. | focus: 1
-step: 3. 0.75 | The default load factor of Java's HashMap is also 0.75. | focus: 2
-step: 4. HashMap | That number is written in the public HashMap javadoc (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html). | focus: 3
-:::
 
 The load factor is the ratio of filled entries to the length of the table. Three keys and a length of `4` give a load of `3 / 4`, which is `0.75`. The default load factor of Java's `HashMap` is also `0.75`. That number is written in the [public HashMap javadoc](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html). When the entries are about to pass this ratio, the table grows.
 

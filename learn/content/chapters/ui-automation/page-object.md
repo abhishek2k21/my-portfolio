@@ -14,38 +14,7 @@ Fresher test method mein poora html likh deta hai. Jab button badle, das tests b
 
 ## 1. Class ka kaam
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Class ka kaam
-subtitle: Jaise Uber login method dikhaye
-nodes: Field | Method | Full | Empty
-captions: css | submit | go | stay
-pill: ok | focus
-step: 1. Field | USER locator ek field hai. | focus: 0
-step: 2. Method | submit action ka naam hai. | focus: 1
-step: 3. Full | demo aur lesson pe login submitted. | focus: 2
-step: 4. Empty | Khali user pe stay. | focus: 3
-:::
-
 ### 1.1 Fields aur action
-
-:::steps
-title: Fields aur action
-subtitle: Jaise Uber aur Fields aur action
-nodes: Field | Method | Full | Empty
-captions: css | submit | go | stay
-pill: ok | focus
-step: 1. Field | USER locator ek field hai. | focus: 0
-step: 2. Method | submit action ka naam hai. | focus: 1
-step: 3. Full | demo aur lesson pe login submitted. | focus: 2
-step: 4. Empty | Khali user pe stay. | focus: 3
-:::
 
 PageAction teen cheezein dikhata hai. USER constant css #user hai. submit tab login submitted return karta hai jab user aur pass dono bhare hon. Khali user pe stay. Output teen lines hai. Yahan click nahi ho raha. Yahan faisla ho raha hai ki action complete hua ya nahi. Wait chapter ka visible check method ke andar aayega jab aap real driver lagao. Abhi if kaafi hai. Uber jaisi request screen pe khali pickup allow nahi hota. Classroom mein khali user allow nahi hota. Aap real rider id nahi daalte. demo aur lesson classroom words hain.
 
@@ -83,18 +52,6 @@ stay
 
 ### 1.2 Do pages
 
-:::steps
-title: Do pages
-subtitle: Jaise Uber aur Do pages
-nodes: Login | Home | Return | Stop
-captions: submit | title | word | one
-pill: ok | focus
-step: 1. Login | LoginPage login submitted deti hai. | focus: 0
-step: 2. Home | HomePage title visible deti hai. | focus: 1
-step: 3. Return | Har page apna result deti hai. | focus: 2
-step: 4. Stop | Unknown page alag line hai. | focus: 3
-:::
-
 PageSplit batata hai ki ek class ek screen hai. LoginPage ka kaam submit hai. HomePage ka kaam title dikhana hai. Dono ko ek UberPage mein daal doge to class phool jayegi aur har change risky hoga. Chhoti classes theek hain. Output do lines hai: LoginPage login submitted, HomePage title visible. Unknown page bhi method mein hai, is run mein nahi chalti. Aap assignment mein us branch ko chala sakte ho. Uber jaisi app mein map, request, aur trip alag pages hain. Aap unke naam copy nahi karte. Aap do classroom names rakhte ho taaki rule dikhe: one screen, one class.
 
 Test do pages ko jodta hai. Woh login call karta hai, phir home ka title check karta hai. Jodne wala code test mein hota hai, page class mein nahi. Page class doosri page ko import karke flow mat banaye. Warna aapke paas ek bada god class aa jayega. Flow ka naam baad mein test ya ek chhota journey class ho sakta hai. Abhi do alag returns kaafi hain. Uber jaisa trip flow lamba hai. Classroom mein do steps kaafi hain. Concept-model isliye hai ki asli page class driver rakhti. Yahan driver ki jagah string hai.
@@ -130,38 +87,7 @@ HomePage title visible
 
 ## 2. Test patla rahe
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Test patla rahe
-subtitle: Jaise Uber test sirf action bole dikhaye
-nodes: Data | Call | Expect | Out
-captions: demo | method | word | css
-pill: ok | focus
-step: 1. Data | Test data deta hai. | focus: 0
-step: 2. Call | Test method call karta hai. | focus: 1
-step: 3. Expect | Test expected result check karta hai. | focus: 2
-step: 4. Out | CSS test mein nahi hota. | focus: 3
-:::
-
 ### 2.1 Kya test mein hai
-
-:::steps
-title: Kya test mein hai
-subtitle: Jaise Uber aur Kya test mein hai
-nodes: Data | Call | Expect | Out
-captions: demo | method | word | css
-pill: ok | focus
-step: 1. Data | Test data deta hai. | focus: 0
-step: 2. Call | Test method call karta hai. | focus: 1
-step: 3. Expect | Test expected result check karta hai. | focus: 2
-step: 4. Out | CSS test mein nahi hota. | focus: 3
-:::
 
 Test mein teen lines kaafi hain. Data: demo aur lesson. Call: submit. Expect: login submitted. CSS line test mein nahi. Woh PageAction ke field mein hai. Agar aap expect ke andar bhi css likhoge to page object adhoora hai. Expected user ka result hai, locator nahi. login submitted theek hai. css #user theek nahi expected mein. Uber jaisi app pe rider ko result dikhta hai, html nahi. Aapka assert bhi wahi language bole. Program abhi assert nahi karta, print karta hai. Baad ke framework chapter mein if pass fail banega. Yahan print hi check hai.
 
@@ -169,56 +95,13 @@ Data test se aata hai, page se nahi. Page ko demo user hard-code mat karo. Warna
 
 ### 2.2 Kya page mein hai
 
-:::steps
-title: Kya page mein hai
-subtitle: Jaise Uber aur Kya page mein hai
-nodes: Locator | Wait | Click | Return
-captions: string | state | act | word
-pill: ok | focus
-step: 1. Locator | String page ke field mein hai. | focus: 0
-step: 2. Wait | Visible check method ke andar hai. | focus: 1
-step: 3. Click | Click usi method mein hai. | focus: 2
-step: 4. Return | Method result ka shabd return karta hai. | focus: 3
-:::
-
 Page method ka andar ka order: locator, wait, action, return. Locator chapter ki string. Wait chapter ka visible. Phir click. Phir ek shabd jo test samajh sake. Concept-model mein wait if hai aur click ek return hai. Real driver mein wait WebDriverWait hoga aur click element.click hoga. Aap woh import abhi nahi karte. Uber jaisi app ka real driver yahan nahi hai. Aap order seekhte ho. Order galat ho to test phir se html bolne lagega. Order sahi ho to test chhota rehta hai jab screen badle.
 
 Return ko exception se mat chhupao jab stay expected ho. Khali user ek valid negative path hai. Exception tab jab page hi na mile. Dono alag hain. stay print hota hai taaki test use fail ya pass decide kare. Page khud pass fail na bole agar woh decision test ka hai. Kabhi page boolean return karti hai. Lesson mein shabd hai kyunki padhne mein seedha hai. Uber jaisa error message baad mein assertion ka expected banega. Abhi shabd login submitted aur stay kaafi hain.
 
 ## 3. Antipatterns
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Antipatterns
-subtitle: Jaise Uber god class aur html naam dikhaye
-nodes: Many | Split | Flow | Small
-captions: screens | pages | test | ok
-pill: ok | focus
-step: 1. Many | Kai screens ek class mein mat daalo. | focus: 0
-step: 2. Split | Har screen ki apni class. | focus: 1
-step: 3. Flow | Flow test mein rakho. | focus: 2
-step: 4. Small | Chhoti class change ko rokhti hai. | focus: 3
-:::
-
 ### 3.1 Ek badi class
-
-:::steps
-title: Ek badi class
-subtitle: Jaise Uber aur Ek badi class
-nodes: Many | Split | Flow | Small
-captions: screens | pages | test | ok
-pill: ok | focus
-step: 1. Many | Kai screens ek class mein mat daalo. | focus: 0
-step: 2. Split | Har screen ki apni class. | focus: 1
-step: 3. Flow | Flow test mein rakho. | focus: 2
-step: 4. Small | Chhoti class change ko rokhti hai. | focus: 3
-:::
 
 God class woh hai jisme login, map, payment, aur profile sab methods hon. Koi bhi change us file ko chhuta hai. Review mushkil hota hai. PageSplit iska jawab hai. Do chhoti classes. Aap teesri tab banate ho jab teesri screen ho. Pehle se fifty methods mat banao. Uber jaisi app badi hai. Aapka classroom do pages ka hai. Jab aap selenium flow likhoge, test in do classes ko call karega. Test ke beech mein locator nahi aayega. Agar aaye to page object ka rule toota hai. Use wapas method mein le jao.
 
@@ -226,74 +109,19 @@ Doosra antipattern inheritance ka jungle hai. BasePage mein sab kuch, child mein
 
 ### 3.2 Html naam
 
-:::steps
-title: Html naam
-subtitle: Jaise Uber aur Html naam
-nodes: Bad | Good | Read | Fix
-captions: css | task | aloud | rename
-pill: ok | focus
-step: 1. Bad | clickDivTwo button ka naam kharab hai. | focus: 0
-step: 2. Good | requestRide kaam ka naam hai. | focus: 1
-step: 3. Read | Test ko zor se padho. | focus: 2
-step: 4. Fix | Html sunai de to rename karo. | focus: 3
-:::
-
 Test ko zor se padho. Agar aapko div, span, ya xpath sunai de to naam galat hai. Aapko ride, login, ya fare sunai dena chahiye. Yeh chhota review hai aur bahut bugs rokta hai. PageAction ka submit is test pe pass hai. clickCssUserButton fail hota. Uber jaisi screen pe button ka text badalta hai, kaam nahi. Naam kaam pe rakho. String alag se badal sakti hai. Yahi locator chapter ka niyam class ke method pe lagta hai. Dono chapters ek design hain.
 
 Agar team purane html naam chhod nahi rahi to aap naya method sahi naam se likho aur purana method use call kare. Ek sprint mein sab rename karna risky hai. Wrapper theek hai. Comment mein likho kyun. Concept-model mein aap seedha sahi naam rakh sakte ho kyunki koi purana suite nahi toot raha. Uber ka legacy code claim nahi karte. Aap classroom mein sahi naam se shuru karte ho. Yahi mauka hai. Baad mein aadat badalna mehnga hai.
 
 ## 4. Aage ka flow
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Aage ka flow
-subtitle: Jaise Uber test pages ko jodega dikhaye
-nodes: Call | Wait | Click | Model
-captions: page | state | act | print
-pill: ok | focus
-step: 1. Call | Test page method call karega. | focus: 0
-step: 2. Wait | Method andar wait karega. | focus: 1
-step: 3. Click | Phir click ka result aayega. | focus: 2
-step: 4. Model | Abhi bhi browser nahi khulega. | focus: 3
-:::
-
 ### 4.1 Selenium aayega
-
-:::steps
-title: Selenium aayega
-subtitle: Jaise Uber aur Selenium aayega
-nodes: Call | Wait | Click | Model
-captions: page | state | act | print
-pill: ok | focus
-step: 1. Call | Test page method call karega. | focus: 0
-step: 2. Wait | Method andar wait karega. | focus: 1
-step: 3. Click | Phir click ka result aayega. | focus: 2
-step: 4. Model | Abhi bhi browser nahi khulega. | focus: 3
-:::
 
 Agle chapter mein Selenium ka flow hai: open, find, wait, click. Page object us flow ko method mein band karta hai. Bina page object ke woh char steps har test mein copy honge. Aap dono chapters ko saath padhna. Uber jaisi booking pe yahi char steps har button pe hote hain. Unhe ek baar likho. Concept-model phir bhi rahega kyunki driver nahi hai. Aap print se dekho ge ki order sahi hai. Real jar baad ki baat hai. Pehle design.
 
 Playwright bhi page rakhta hai, naam thoda alag, idea same. Auto-wait uska extra hai. Aap page object ko tool se pehle seekh rahe ho taaki tool badle to design na toote. Uber ka stack claim nahi karte. Aap class ka boundary seekhte ho. Test data aur expect rakhe. Page locator aur wait rakhe. Yeh split interview mein ek minute mein bolo. Phir PageAction ki teen lines dikhao. Khali user stay hai, yeh negative case hai. Demo user login submitted hai, yeh happy path hai.
 
 ### 4.2 Checklist
-
-:::steps
-title: Checklist
-subtitle: Jaise Uber aur Checklist
-nodes: One | Name | Data | Model
-captions: screen | task | args | comment
-pill: ok | focus
-step: 1. One | Ek class ek screen. | focus: 0
-step: 2. Name | Method ka naam kaam hai. | focus: 1
-step: 3. Data | User argument hai, constant nahi. | focus: 2
-step: 4. Model | Comment concept-model hai. | focus: 3
-:::
 
 Char sawal: kya class ek screen hai? Kya method ka naam html nahi hai? Kya data argument hai? Kya comment concept-model hai? Char haan ke bina aap class ko suite ka base mat banao. Uber jaisi app pe yeh review roz kaam aata hoga. Aap classroom mein khud se poocho. PageSplit unknown branch ko assignment mein chalao, purani file mat badalna. Nayi class. Output fixed. Browser band. Yahi UI track ka rhythm hai.
 

@@ -15,36 +15,7 @@ Condition ko boolean chahiye, lekin JavaScript koi bhi value ko truthy ya falsy 
 
 ## 1. if aur else
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola jaisa fare screen amount ke hisaab se short, city, ya long branch chun sakta hai. Yeh Ola ka private rule nahi hai, sirf seekhne ka example hai.
-en: A fare screen like Ola can choose a short, city, or long branch from the amount. This is a teaching example, not a private rule from Ola.
-:::
-
-:::steps
-title: if aur else
-subtitle: Jaise Ola ek fare band dikhaye
-nodes: if | else if | else
-captions: first test | next test | fallback
-pill: ok | focus
-step: 1. First test | Pehli true condition jeetti hai. | focus: 0
-step: 2. Next test | else if tab chalta hai jab upar wali false ho. | focus: 1
-step: 3. Fallback | else tab chalta hai jab koi test true na ho. | focus: 2
-:::
-
 ### 1.1 Ek branch
-
-:::steps
-title: Ek branch
-subtitle: Jaise Ola aur Ek branch
-nodes: if | else if | else
-captions: first test | next test | fallback
-pill: ok | focus
-step: 1. First test | Pehli true condition jeetti hai. | focus: 0
-step: 2. Next test | else if tab chalta hai jab upar wali false ho. | focus: 1
-step: 3. Fallback | else tab chalta hai jab koi test true na ho. | focus: 2
-:::
 
 if ke baad parentheses mein test hota hai aur curly braces mein body. Fare 120 pe pehla test fare < 100 false hai. else if fare < 200 true hai, isliye city print hota hai aur else skip ho jata hai. Sirf ek branch chalti hai. Tests ko upar se neeche likho, chhote se bade, taaki pehli jeet sahi ho. Agar aap bada test pehle likhoge, chhota kabhi nahi pahunchega. Sample IfElse.js yahi teen bands dikhati hai: short, city, long.
 
@@ -72,53 +43,13 @@ city
 
 ### 1.2 Truthy ka jaal
 
-:::steps
-title: Truthy ka jaal
-subtitle: Jaise Ola aur Truthy ka jaal
-nodes: 0 | Empty array | Compare
-captions: falsy | truthy | write the test
-pill: ok | focus
-step: 1. Zero is falsy | if (0) andar nahi jata. | focus: 0
-step: 2. Empty array is truthy | if ([]) andar chala jata hai. | focus: 1
-step: 3. Write the real test | Number ke liye > 0 ya === 0 likho. | focus: 2
-:::
-
 if (value) tabhi theek hai jab aap sach mein presence pooch rahe ho aur 0 ya khali string valid na ho. Fare 0 free ride ho sakta hai. if (fare) use skip kar dega. if (fare !== undefined) presence poochta hai aur 0 ko andar aane deta hai. Khali array truthy hai, isliye if (items) khali cart ko bhi haan maanta hai. Length check karo: items.length > 0. Khali object bhi truthy hai. In defaults ko yaad rakho taaki condition ka matlab aapke dimagh ke boolean se milta rahe.
 
 NaN falsy hai aur comparisons mein bhi false hai. if (NaN < 0) andar nahi jata, if (NaN > 0) bhi nahi. Number.isFinite se pehle check karo. String "0" truthy hai, kyunki woh khali nahi. Form se aaya "0" if ("0") mein andar jayega aur number 0 nahi banega jab tak aap Number na karo. Condition se pehle type theek karo. Operators chapter ka conversion yahan kaam aata hai. Galat type pe sahi test bhi galat faisla karta hai.
 
 ## 2. switch
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola jaisa fare screen amount ke hisaab se short, city, ya long branch chun sakta hai. Yeh Ola ka private rule nahi hai, sirf seekhne ka example hai.
-en: A fare screen like Ola can choose a short, city, or long branch from the amount. This is a teaching example, not a private rule from Ola.
-:::
-
-:::steps
-title: switch
-subtitle: Jaise Ola ek city code dikhaye
-nodes: case | break | default
-captions: match | stop | fallback
-pill: ok | focus
-step: 1. Match | case value === se match hota hai. | focus: 0
-step: 2. Stop | break agle case mein girne se rokta hai. | focus: 1
-step: 3. Fallback | default tab chalta hai jab koi case na mile. | focus: 2
-:::
-
 ### 2.1 case aur break
-
-:::steps
-title: case aur break
-subtitle: Jaise Ola aur case aur break
-nodes: case | break | default
-captions: match | stop | fallback
-pill: ok | focus
-step: 1. Match | case value === se match hota hai. | focus: 0
-step: 2. Stop | break agle case mein girne se rokta hai. | focus: 1
-step: 3. Fallback | default tab chalta hai jab koi case na mile. | focus: 2
-:::
 
 switch ek value ko kai cases se compare karta hai, strict equality se. switch (city) { case "Pune": ... break; } tabhi chalta hai jab city exactly "Pune" ho. "pune" match nahi karega. break na likho to execution agle case mein girti hai. Kabhi yeh jaan boojh kar hota hai, jaise do cases ek hi body share karen. Zyadatar yeh bug hai. Har case ke end pe break likho jab tak aap fall-through comment se na mark karo. default aakhri hota hai aur unknown city ke liye hai.
 
@@ -126,53 +57,13 @@ switch ranges ke liye kamzor hai. fare < 100 ko case se nahi likh sakte, kyunki 
 
 ### 2.2 Kab if better hai
 
-:::steps
-title: Kab if better hai
-subtitle: Jaise Ola aur Kab if better hai
-nodes: Range | List | Read
-captions: if | switch | pick
-pill: ok | focus
-step: 1. Range | Chhota bada if ka kaam hai. | focus: 0
-step: 2. List | Fixed names switch ka kaam hai. | focus: 1
-step: 3. Pick for the reader | Jo padhne mein chhota ho wahi chuno. | focus: 2
-:::
-
 Fare bands if hain, kyunki woh comparisons hain. Payment method switch ho sakta hai, kyunki woh teen strings hain. Agar list lambi ho jaye, object lookup bhi hota hai, jaise methods["upi"], jo objects chapter mein aayega. Abhi if aur switch kaafi hain. Ek function mein paanch nested if se bachna. Har if ek sawal. Agar aap else ke andar phir if likh rahe ho teen baar, else if chain ya switch socho. Padhne wala teen level tak comfortably jaata hai, uske baad woh branch miss karta hai.
 
 Ternary `fare < 100 ? "short" : "city"` ek expression hai, statement nahi. Yeh chhote do-way choice ke liye theek hai. Teen branches mein ternary nest mat karo. if padhne mein saaf rehta hai. Ternary ko assignment mein rakho: const label = fare < 100 ? "short" : "city". Use statement ki jagah side effect ke liye mat chalao. Sample if use karti hai kyunki teen branches hain. Aap ternary ko do branches pe khud try kar sakte ho aur output same rakh sakte ho.
 
 ## 3. Loops
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola jaisa fare screen amount ke hisaab se short, city, ya long branch chun sakta hai. Yeh Ola ka private rule nahi hai, sirf seekhne ka example hai.
-en: A fare screen like Ola can choose a short, city, or long branch from the amount. This is a teaching example, not a private rule from Ola.
-:::
-
-:::steps
-title: Loops
-subtitle: Jaise Ola ek fare list dikhaye
-nodes: Init | Test | Update
-captions: let i | i < length | i += 1
-pill: ok | focus
-step: 1. Init | let i = 0 loop se pehle ek baar chalta hai. | focus: 0
-step: 2. Test | i < length har iteration se pehle check hota hai. | focus: 1
-step: 3. Update | i += 1 body ke baad chalta hai. | focus: 2
-:::
-
 ### 3.1 for aur while
-
-:::steps
-title: for aur while
-subtitle: Jaise Ola aur for aur while
-nodes: Init | Test | Update
-captions: let i | i < length | i += 1
-pill: ok | focus
-step: 1. Init | let i = 0 loop se pehle ek baar chalta hai. | focus: 0
-step: 2. Test | i < length har iteration se pehle check hota hai. | focus: 1
-step: 3. Update | i += 1 body ke baad chalta hai. | focus: 2
-:::
 
 for ke teen hisse hain: init, test, update. `for (let i = 0; i < fares.length; i += 1)` index 0 se length se ek kam tak chalta hai. Aakhri index length - 1 hai, kyunki arrays 0 se shuru hote hain. Test false hote hi loop rukta hai. Update body ke baad hota hai. while sirf test rakhta hai. `while (left > 0)` tab tak chalta hai jab tak aap left ko andar kam karo. Agar kam karna bhool jao, loop kabhi nahi rukta. for mein update slot dikhta hai, isliye index loop ke liye for safer hai.
 
@@ -209,70 +100,19 @@ while (left > 0) {
 
 ### 3.2 Kab loop rukta hai
 
-:::steps
-title: Kab loop rukta hai
-subtitle: Jaise Ola aur Kab loop rukta hai
-nodes: Test | break | Infinite
-captions: false | early | bug
-pill: ok | focus
-step: 1. Test fails | Test false hote hi loop khatam. | focus: 0
-step: 2. break | break andar se turant nikalta hai. | focus: 1
-step: 3. Infinite | Update bhoolna infinite loop hai. | focus: 2
-:::
-
 Loop tab rukta hai jab test false ho ya break mil jaye. break poore loop se bahar nikalta hai, sirf is iteration se nahi. continue sirf is iteration ko chhodta hai. Sample continue use karti hai taaki 0 total mein na jude aur loop aage badhe. break tab likho jab aapko pehli match mil gayi aur aage dekhna bekaar hai. Dono ko if ke andar rakho. Bina if ke break pehli iteration pe hi loop khatam kar dega. Label wale break nested loops ke liye hain. Shuruat mein ek loop, ek break.
 
 Infinite loop Node process ko atka deta hai. Is course ki files mein while ka counter kam hota hai, isliye woh rukta hai. Agar aap khud likho aur file return na kare, process ko kill karo aur update line dhundo. for ki update line `i += 1` honi chahiye, `i + 1` nahi. `i + 1` value calculate karke phenk deta hai, i nahi badalta. Yeh common bug hai. `i += 1` likho. Off-by-one bhi common hai: `i <= length` aakhri index se ek aage chala jata hai aur undefined padhta hai. `< length` rakho.
 
 ## 4. break aur continue
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola jaisa fare screen amount ke hisaab se short, city, ya long branch chun sakta hai. Yeh Ola ka private rule nahi hai, sirf seekhne ka example hai.
-en: A fare screen like Ola can choose a short, city, or long branch from the amount. This is a teaching example, not a private rule from Ola.
-:::
-
-:::steps
-title: break aur continue
-subtitle: Jaise Ola ek zero fare dikhaye
-nodes: See 0 | Skip | Add
-captions: fare | continue | total
-pill: ok | focus
-step: 1. See zero | Loop 0 ko dekhta hai. | focus: 0
-step: 2. Skip the body | continue baaki body ko is baar nahi chalne deta. | focus: 1
-step: 3. Add the rest | 40 aur 15 total mein jaate hain. | focus: 2
-:::
-
 ### 4.1 continue skip karta hai
-
-:::steps
-title: continue skip karta hai
-subtitle: Jaise Ola aur continue skip karta hai
-nodes: See 0 | Skip | Add
-captions: fare | continue | total
-pill: ok | focus
-step: 1. See zero | Loop 0 ko dekhta hai. | focus: 0
-step: 2. Skip the body | continue baaki body ko is baar nahi chalne deta. | focus: 1
-step: 3. Add the rest | 40 aur 15 total mein jaate hain. | focus: 2
-:::
 
 continue loop ko todta nahi. Woh update pe jump karta hai, for mein, aur agli iteration shuru hoti hai. while mein woh test pe wapas jata hai, isliye while ke andar continue se pehle update karna bhoolna infinite loop bana sakta hai. for mein update slot apne aap chalta hai, isliye continue safe hai. Sample isi liye for ke andar continue rakhti hai. 0 skip, 40 aur 15 add, total 55. Agar aap continue ki jagah break likhoge, total sirf 40 hoga aur 15 kabhi nahi dikhega. Dono keywords ka farak output se saaf hai.
 
 Filter baad mein arrays chapter mein array.filter se hoga, jo naya array banata hai. Loop abhi tab hai jab aap total jaisa ek number bana rahe ho. Dono seekho. Loop zyada control deta hai: break, continue, index. filter kam lines mein selection deta hai. Total ke liye loop seedha hai. Selection ke liye filter baad mein saaf hoga. Abhi loop ko itna likho ki aap index, test, aur update teenon ko ungli pe gin sako. Phir sample ka output band karke khud predict karo.
 
 ### 4.2 Ek loop kaafi hai
-
-:::steps
-title: Ek loop kaafi hai
-subtitle: Jaise Ola aur Ek loop kaafi hai
-nodes: Read | Decide | Update
-captions: value | if | total
-pill: ok | focus
-step: 1. Read | Har iteration ek value padhti hai. | focus: 0
-step: 2. Decide | if us value ko rakhe ya chhode. | focus: 1
-step: 3. Update | Total ya counter badalta hai. | focus: 2
-:::
 
 Ek loop ke andar ek if kaafi hota hai shuruat mein. Nested loop tab jab do dimensions hon, jaise rows aur columns. Fare list ek dimension hai. Doosra loop mat lagao jab tak pehla saaf na ho. Variable total ko loop se bahar let karo, andar const nahi, kyunki woh badalta hai. Index let i loop ke header mein hai. Body mein naye naam clear rakho: fare, not x. Names batate hain ki number kya hai. x aur temp bugs chhupate hain. Sample ke naam fares, total, aur left yahi discipline dikhate hain.
 

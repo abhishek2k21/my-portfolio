@@ -14,40 +14,11 @@ Is chapter mein char stops hain: Health, Metrics, Exposure, On call pe use. Har 
 
 ## 1. Health
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Health
-subtitle: Jaise Netflix order service UP ya DOWN dikhaye
-nodes: Check | Flag | Word
-captions: dependency | true or false | UP or DOWN
-pill: ok | focus
-step: 1. Check | Order 12 aur amount 100 is node Check pe rakho. UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. | focus: 0
-step: 2. Flag | Ab Flag pe jao aur sample chalao. Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN. Is case ke saath sample order 12 aur amount 100 bhi rakho. | focus: 1
-step: 3. Word | Akhiri node Word pe boundary check karo. Disk full ko ignore karke UP rakhoge to traffic aata rahega aur writes fail hoti rahengi. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Health endpoint batata hai app traffic lene ke kaabil hai ya nahi. Dependency fail ho to DOWN hona chahiye. Execution chhoti hai: order 12, amount 100. Database up ho to UP order-service, down ho to DOWN, sample order 12 ke saath. Is case ke saath sample order 12 aur amount 100 bhi rakho. Uske baad Health woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Hamesha UP return karna health nahi hai. Woh jhoot hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Health kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi. Naam Health ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 1.1 UP aur DOWN
-
-:::steps
-title: UP aur DOWN
-subtitle: Jaise Netflix aur UP aur DOWN
-nodes: Check | Flag | Word
-captions: dependency | true or false | UP or DOWN
-pill: ok | focus
-step: 1. Check | Order 12 aur amount 100 is node Check pe rakho. UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. | focus: 0
-step: 2. Flag | Ab Flag pe jao aur sample chalao. Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN. Is case ke saath sample order 12 aur amount 100 bhi rakho. | focus: 1
-step: 3. Word | Akhiri node Word pe boundary check karo. Disk full ko ignore karke UP rakhoge to traffic aata rahega aur writes fail hoti rahengi. | focus: 2
-:::
 
 UP aur DOWN ka matlab yeh hai. UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN. Is case ke saath sample order 12 aur amount 100 bhi rakho. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
@@ -76,57 +47,17 @@ UP DOWN order 12
 
 ### 1.2 Dependency check
 
-:::steps
-title: Dependency check
-subtitle: Jaise Netflix aur Dependency check
-nodes: Db | Timeout | Status
-captions: ping | short | UP or DOWN
-pill: ok | focus
-step: 1. Db | Order 12 aur amount 100 is node Db pe rakho. Dependency check chhota hona chahiye. Lambi query health ko hi slow bana deti hai. | focus: 0
-step: 2. Timeout | Ab Timeout pe jao aur sample chalao. Order 12 amount 100 wala business query health pe mat chalao. Sirf ping ya chhoti select chalao. | focus: 1
-step: 3. Status | Akhiri node Status pe boundary check karo. Check ko itna slow bana doge ki load balancer health ke wait mein requests fail kar dega. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 wala business query health pe mat chalao. Sirf ping ya chhoti select chalao. Is walk ka naam Dependency check hai. Dependency check chhota hona chahiye. Lambi query health ko hi slow bana deti hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Check ko itna slow bana doge ki load balancer health ke wait mein requests fail kar dega. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Dependency check ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Metrics
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Metrics
-subtitle: Jaise Netflix order 12 ek request count kare dikhaye
-nodes: Zero | Hit | One
-captions: start | one call | count 1
-pill: ok | focus
-step: 1. Zero | Order 12 aur amount 100 is node Zero pe rakho. Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho. | focus: 0
-step: 2. Hit | Ab Hit pe jao aur sample chalao. Order 12 amount 100 ki ek call ke baad http.server.requests 1 hota hai. | focus: 1
-step: 3. One | Akhiri node One pe boundary check karo. Process restart pe counter 0 ho jata hai. Usko total since launch samjho, lifetime nahi. | focus: 2
-:::
-
 Ek hi order ki kahani rakho. Metric ek number hai jo time ke saath badalta hai, jaise request count. Info static text hai, jaise version. Hisaab ya status check zor se bolo. Ek request order 12 amount 100 counter ko 0 se 1 karti hai. Amount 100 wala yeh concrete line hi Metrics padhne ka matlab hai.
 
 Page band karne se pehle break bina dekhe bolo. Counter ko label ke bina rakhoge to kaun sa path slow hai, pata nahi chalega. Phir success sample dobara bolo: order 12, amount 100, naam Metrics. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ### 2.1 Request counter
-
-:::steps
-title: Request counter
-subtitle: Jaise Netflix aur Request counter
-nodes: Zero | Hit | One
-captions: start | one call | count 1
-pill: ok | focus
-step: 1. Zero | Order 12 aur amount 100 is node Zero pe rakho. Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho. | focus: 0
-step: 2. Hit | Ab Hit pe jao aur sample chalao. Order 12 amount 100 ki ek call ke baad http.server.requests 1 hota hai. | focus: 1
-step: 3. One | Akhiri node One pe boundary check karo. Process restart pe counter 0 ho jata hai. Usko total since launch samjho, lifetime nahi. | focus: 2
-:::
 
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 ki ek call ke baad http.server.requests 1 hota hai. Yahi Request counter hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
@@ -153,40 +84,11 @@ http.server.requests 1 amount 100
 
 ### 2.2 Tag ya label
 
-:::steps
-title: Tag ya label
-subtitle: Jaise Netflix aur Tag ya label
-nodes: Name | Tag | Slice
-captions: requests | path | one route
-pill: ok | focus
-step: 1. Name | Order 12 aur amount 100 is node Name pe rakho. Tag metric ko tukdon mein baantta hai, jaise path ke hisaab se. | focus: 0
-step: 2. Tag | Ab Tag pe jao aur sample chalao. Order 12 wale path ka tag alag count rakhta hai, taaki amount 100 wala route baaki routes mein na ghul jaye. | focus: 1
-step: 3. Slice | Akhiri node Slice pe boundary check karo. User id ko tag mat banao. Tags high cardinality se storage phat jata hai. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 wale path ka tag alag count rakhta hai, taaki amount 100 wala route baaki routes mein na ghul jaye. Right side pe naam Tag ya label likho. Tag metric ko tukdon mein baantta hai, jaise path ke hisaab se. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. User id ko tag mat banao. Tags high cardinality se storage phat jata hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Tag ya label samjha rahe ho.
 
 ## 3. Exposure
-
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Exposure
-subtitle: Jaise Netflix order 12 ka health public, env nahi dikhaye
-nodes: List | Pick | Hide
-captions: many urls | health | env
-pill: ok | focus
-step: 1. List | Order 12 aur amount 100 is node List pe rakho. Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo. | focus: 0
-step: 2. Pick | Ab Pick pe jao aur sample chalao. Order 12 ka health dikha sakte ho. Amount 100 ke secrets wala env url band rakho. | focus: 1
-step: 3. Hide | Akhiri node Hide pe boundary check karo. Sirf port chhupa dena kaafi nahi agar koi andar se poora base path khol de. | focus: 2
-:::
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki service ka health bahar ho sakta hai, lekin amount 100 ke database password wala env bahar nahi. Is walk ka naam Exposure hai. Exposure batati hai kaun sa endpoint bahar dikhega. Health aksar chahiye. Env aur beans aksar nahi. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
@@ -194,33 +96,11 @@ Ab sample ko jaan boojh kar todo. Sab endpoints expose kar dena default convenie
 
 ### 3.1 Sab public nahi
 
-:::steps
-title: Sab public nahi
-subtitle: Jaise Netflix aur Sab public nahi
-nodes: List | Pick | Hide
-captions: many urls | health | env
-pill: ok | focus
-step: 1. List | Order 12 aur amount 100 is node List pe rakho. Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo. | focus: 0
-step: 2. Pick | Ab Pick pe jao aur sample chalao. Order 12 ka health dikha sakte ho. Amount 100 ke secrets wala env url band rakho. | focus: 1
-step: 3. Hide | Akhiri node Hide pe boundary check karo. Sirf port chhupa dena kaafi nahi agar koi andar se poora base path khol de. | focus: 2
-:::
-
 Reviewer poochta hai ki Sab public nahi ek request pe kya badalta hai. Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo. Jawab sample se do, arrow wale diagram se nahi. Order 12 ka health dikha sakte ho. Amount 100 ke secrets wala env url band rakho. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
 Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Sab public nahi ka happy path hai. Phir yeh break lagao: Sirf port chhupa dena kaafi nahi agar koi andar se poora base path khol de. Dono check boli hui answer mein hone chahiye. Naam Sab public nahi ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 3.2 Health alag, env alag
-
-:::steps
-title: Health alag, env alag
-subtitle: Jaise Netflix aur Health alag, env alag
-nodes: Health | Env | Risk
-captions: UP DOWN | keys | secret leak
-pill: ok | focus
-step: 1. Health | Order 12 aur amount 100 is node Health pe rakho. Health status hai. Env config dump hai. Dono ko ek security rule mat do. | focus: 0
-step: 2. Env | Ab Env pe jao aur sample chalao. Order 12 ke liye health UP ya DOWN kaafi hai. Amount 100 ki TAX value env mein rehni chahiye, response mein nahi. | focus: 1
-step: 3. Risk | Akhiri node Risk pe boundary check karo. Env ko admin network pe bhi tabhi kholo jab audit ho, permanent public URL mat banao. | focus: 2
-:::
 
 Rule ko ek baar chala kar seekho. Health status hai. Env config dump hai. Dono ko ek security rule mat do. Execution chhoti hai: order 12, amount 100. Order 12 ke liye health UP ya DOWN kaafi hai. Amount 100 ki TAX value env mein rehni chahiye, response mein nahi. Uske baad Health alag, env alag woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
@@ -228,57 +108,17 @@ Failure mode feature ka hissa hai. Env ko admin network pe bhi tabhi kholo jab a
 
 ## 4. On call pe use
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: On call pe use
-subtitle: Jaise Netflix order 12 DOWN pe pehle health kholo dikhaye
-nodes: Page | Health | Next
-captions: alert | open | metrics
-pill: ok | focus
-step: 1. Page | Order 12 aur amount 100 is node Page pe rakho. Pehla URL health isliye hai kyunki woh secondon mein batata hai dependency zinda hai ya nahi. | focus: 0
-step: 2. Health | Ab Health pe jao aur sample chalao. Order 12 ki alert pe health kholo. DOWN ho to amount 100 wale logic se pehle database dekho. | focus: 1
-step: 3. Next | Akhiri node Next pe boundary check karo. Galat environment ka health dekhna common galti hai. Host naam alert se match karo. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 fail dikhe aur health DOWN ho to amount 100 ke code ko pehle se blame mat karo. Dependency dekho. Right side pe naam On call pe use likho. On call ka pehla url health hona chahiye, phir metrics. Log uske baad aate hain. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Health UP ho aur phir bhi errors hon to yeh business bug hai, infra down nahi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap On call pe use samjha rahe ho.
 
 ### 4.1 Pehla URL
 
-:::steps
-title: Pehla URL
-subtitle: Jaise Netflix aur Pehla URL
-nodes: Page | Health | Next
-captions: alert | open | metrics
-pill: ok | focus
-step: 1. Page | Order 12 aur amount 100 is node Page pe rakho. Pehla URL health isliye hai kyunki woh secondon mein batata hai dependency zinda hai ya nahi. | focus: 0
-step: 2. Health | Ab Health pe jao aur sample chalao. Order 12 ki alert pe health kholo. DOWN ho to amount 100 wale logic se pehle database dekho. | focus: 1
-step: 3. Next | Akhiri node Next pe boundary check karo. Galat environment ka health dekhna common galti hai. Host naam alert se match karo. | focus: 2
-:::
-
 Shabd aur asar alag karo. Shabd Pehla URL hai. Pehla URL health isliye hai kyunki woh secondon mein batata hai dependency zinda hai ya nahi. Order 12 ki alert pe health kholo. DOWN ho to amount 100 wale logic se pehle database dekho. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
 Result ke bagal mein boundary rakho. Galat environment ka health dekhna common galti hai. Host naam alert se match karo. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Pehla URL ko handle karna hai. Naam Pehla URL ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 4.2 DOWN ka matlab
-
-:::steps
-title: DOWN ka matlab
-subtitle: Jaise Netflix aur DOWN ka matlab
-nodes: DOWN | Cause | Action
-captions: not ready | dependency | stop traffic
-pill: ok | focus
-step: 1. DOWN | Order 12 aur amount 100 is node DOWN pe rakho. DOWN ka matlab hai naya traffic mat bhejo. Iska matlab yeh nahi ki process crash ho chuki hai. | focus: 0
-step: 2. Cause | Ab Cause pe jao aur sample chalao. Order 12 ki service DOWN ho to amount 100 wali requests fail hongi jab tak dependency wapas na aaye. | focus: 1
-step: 3. Action | Akhiri node Action pe boundary check karo. DOWN ko ignore karke retry storm mat chalao. Pehle dependency theek karo. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. DOWN ka matlab hai naya traffic mat bhejo. Iska matlab yeh nahi ki process crash ho chuki hai. Hisaab ya status check zor se bolo. Order 12 ki service DOWN ho to amount 100 wali requests fail hongi jab tak dependency wapas na aaye. Amount 100 wala yeh concrete line hi DOWN ka matlab padhne ka matlab hai.
 

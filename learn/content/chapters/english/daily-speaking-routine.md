@@ -15,38 +15,7 @@ Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir t
 
 ## 1. Pehle line bolo
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Pehle line bolo
-subtitle: Jaise WhatsApp yeh line timeline ya flow pe dikhaye
-nodes: Shadow | Story | Role | Stop
-captions: 2 min | 3 min | 3 min | 10
-pill: ok | focus
-step: 1. Shadow | Speak lines ke saath bolo. | focus: 0
-step: 2. Story | Ek problem, ek result. | focus: 1
-step: 3. Role | Driver, recruiter, ya server. | focus: 2
-step: 4. Stop | Das minute pe ruk jao. | focus: 3
-:::
-
 ### 1.1 Muh ki line
-
-:::steps
-title: Muh ki line
-subtitle: Jaise WhatsApp aur Muh ki line
-nodes: Shadow | Story | Role | Stop
-captions: 2 min | 3 min | 3 min | 10
-pill: ok | focus
-step: 1. Shadow | Speak lines ke saath bolo. | focus: 0
-step: 2. Story | Ek problem, ek result. | focus: 1
-step: 3. Role | Driver, recruiter, ya server. | focus: 2
-step: 4. Stop | Das minute pe ruk jao. | focus: 3
-:::
 
 Pehle yeh bolo: "Ten minutes. Shadow, story, one real line, stop". Das minute. Shadow, kahani, ek asli line, ruk jao.
 
@@ -54,56 +23,13 @@ Pehle yeh bolo: "Ten minutes. Shadow, story, one real line, stop". Das minute. S
 
 ### 1.2 Flow dekho
 
-:::steps
-title: Flow dekho
-subtitle: Jaise WhatsApp aur Flow dekho
-nodes: Shadow | Story | Role | Stop
-captions: 2 min | 3 min | 3 min | 10
-pill: ok | focus
-step: 1. Shadow | Speak lines ke saath bolo. | focus: 0
-step: 2. Story | Ek problem, ek result. | focus: 1
-step: 3. Role | Driver, recruiter, ya server. | focus: 2
-step: 4. Stop | Das minute pe ruk jao. | focus: 3
-:::
-
 Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
 
 Shadow: Speak lines ke saath bolo. Story: Ek problem, ek result. Role: Driver, recruiter, ya server. Stop: Das minute pe ruk jao. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 
 ## 2. Line kaise banti hai
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Line kaise banti hai
-subtitle: Jaise WhatsApp line ke hisse alag karke dikhaye
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
-
 ### 2.1 Hisse
-
-:::steps
-title: Hisse
-subtitle: Jaise WhatsApp aur Hisse
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
 
 Shadow: chapter ki speak lines, 0.75x agar freeze ho, phir 1x.
 
@@ -111,56 +37,13 @@ Kahani: kal ka ek problem aur result. Role: driver, recruiter, ya server. Record
 
 ### 2.2 Doosra hissa
 
-:::steps
-title: Doosra hissa
-subtitle: Jaise WhatsApp aur Doosra hissa
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Same time rakho, subah ya raat. Jagah badlegi to aadat nahi banegi. Phone ka timer laga do. | focus: 0
-step: 2. Example | Example line: Ten minutes. Shadow, story, one real line, stop | focus: 1
-step: 3. Slow | Pehle dheere bolo, har shabd alag. | focus: 2
-step: 4. Normal | Phir normal raftaar pe wahi line bolo. | focus: 3
-:::
-
 Same time rakho, subah ya raat.
 
 Same time rakho, subah ya raat. Jagah badlegi to aadat nahi banegi. Phone ka timer laga do. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "Ten minutes. Shadow, story, one real line, stop" pe wapas aao.
 
 ## 3. Teen jagah, ek fact
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Teen jagah, ek fact
-subtitle: Jaise WhatsApp wahi baat teen jagah bolte hue dikhaye
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: Two minutes of shadow. | focus: 0
-step: 2. Line 2 | Yeh line bolo: Three minutes, one story. | focus: 1
-step: 3. Line 3 | Yeh line bolo: Three minutes, one role. | focus: 2
-step: 4. Line 4 | Yeh line bolo: Two minutes, one real person or one recording. | focus: 3
-:::
-
 ### 3.1 Chhota turn
-
-:::steps
-title: Chhota turn
-subtitle: Jaise WhatsApp aur Chhota turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: Two minutes of shadow. | focus: 0
-step: 2. Line 2 | Yeh line bolo: Three minutes, one story. | focus: 1
-step: 3. Line 3 | Yeh line bolo: Three minutes, one role. | focus: 2
-step: 4. Line 4 | Yeh line bolo: Two minutes, one real person or one recording. | focus: 3
-:::
 
 Char line ka chhota turn kaafi hai. Notes mat dekho.
 
@@ -168,56 +51,13 @@ Do minute shadow, teen minute kahani, teen minute role, do minute asli ya record
 
 ### 3.2 Kaun sun raha hai
 
-:::steps
-title: Kaun sun raha hai
-subtitle: Jaise WhatsApp aur Kaun sun raha hai
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Standup se pehle blocker zor se. | focus: 0
-step: 2. Street | Cab mein baithne se pehle gate ki line. | focus: 1
-step: 3. Home | Dinner pe din ki char lines. | focus: 2
-step: 4. Ask | Aaj kaun se das minute? | focus: 3
-:::
-
 Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
 
 Office: "I will say my blocker out loud before standup." — Standup se pehle blocker zor se. Street: "I will say the gate line before I sit in the cab." — Cab mein baithne se pehle gate ki line. Home: "I will tell the day in four lines at dinner." — Dinner pe din ki char lines. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
 
 ## 4. Galti aur repair
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Galti aur repair
-subtitle: Jaise WhatsApp galat line pakad kar sahi line bolte hue dikhaye
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I will practise for two hours on Sunday and skip the week | focus: 0
-step: 2. Why | Sunday ka lamba session hafta nahi jeetta. Roz ke das minute jeette hain. | focus: 1
-step: 3. Right | Iski jagah bolo: Ten minutes today. Shadow, story, one real line, stop | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
-
 ### 4.1 Galat line
-
-:::steps
-title: Galat line
-subtitle: Jaise WhatsApp aur Galat line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I will practise for two hours on Sunday and skip the week | focus: 0
-step: 2. Why | Sunday ka lamba session hafta nahi jeetta. Roz ke das minute jeette hain. | focus: 1
-step: 3. Right | Iski jagah bolo: Ten minutes today. Shadow, story, one real line, stop | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
 
 "I will practise for two hours on Sunday and skip the week" mat bolo. "Ten minutes today. Shadow, story, one real line, stop" bolo.
 
@@ -225,69 +65,19 @@ Sunday ka lamba session hafta nahi jeetta. Roz ke das minute jeette hain.  Yeh c
 
 ### 4.2 Zor se repair
 
-:::steps
-title: Zor se repair
-subtitle: Jaise WhatsApp aur Zor se repair
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Galat line ek baar dheere bolo, taaki kaan sun le. | focus: 0
-step: 2. Twice | Sahi line do baar bolo: Ten minutes today. Shadow, story, one real line, stop | focus: 1
-step: 3. Pattern | Phir asli line: Ten minutes. Shadow, story, one real line, stop | focus: 2
-step: 4. Stop | Uske baad record band karo. | focus: 3
-:::
-
 Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
 
 Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "Ten minutes. Shadow, story, one real line, stop" bolo. Agar ek din chhoot jaaye, agle din wahi das minute. Do din ka debt mat banao.
 
 ## 5. Galtiyan jo chhodni hain
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Galat phir sahi
-subtitle: Jaise WhatsApp galat line pakde
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | Pehli line woh hai jo log bol dete hain. | focus: 0
-step: 2. Why | Beech wali line batati hai translator kahan atak gaya. | focus: 1
-step: 3. Right | Aakhri line woh hai jo sunne wala seedha samajhta hai. | focus: 2
-:::
-
 Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
 
 ### 5.1 Slip aur fix
 
-:::steps
-title: Slip
-subtitle: Jaise WhatsApp slip mark kare
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | Purani line yahan hai. | focus: 0
-step: 2. Fix | Nayi line yahan hai. | focus: 1
-:::
-
 Log "I will practise for two hours on Sunday and skip the week" bol dete hain. Aap "Ten minutes today. Shadow, story, one real line, stop" bolo. Sunday ka lamba session hafta nahi jeetta. Roz ke das minute jeette hain.
 
 ### 5.2 Sahi line bolo
-
-:::steps
-title: Say it
-subtitle: Jaise WhatsApp sahi line sun le
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Pehle sahi line suno. | focus: 0
-step: 2. Repeat | Phir wahi line khud bolo. | focus: 1
-:::
 
 :::speak
 voice: en-US

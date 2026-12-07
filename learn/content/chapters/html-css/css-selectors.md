@@ -15,53 +15,13 @@ Browser pehle se ek user agent stylesheet lata hai. Isi liye h1 bada dikhta hai 
 
 ## 1. Selector kya hota hai
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra jaisa product card CSS selectors se price ko alag dikha sakta hai. Yeh Myntra ka private stylesheet nahi hai, sirf seekhne ka example hai.
-en: A product card like Myntra can make a price look different with CSS selectors. This is a teaching example, not a private stylesheet from Myntra.
-:::
-
-:::steps
-title: Selector kya hota hai
-subtitle: Jaise Myntra ek price rule dikhaye
-nodes: Selector | Property | Value
-captions: who | what | how
-pill: ok | focus
-step: 1. Who matches | Selector elements ko chunta hai. | focus: 0
-step: 2. Which property | Property woh cheez hai jo badal rahi hai, jaise color. | focus: 1
-step: 3. The value | Value naya setting hai. | focus: 2
-:::
-
 ### 1.1 Rule ke hisse
-
-:::steps
-title: Rule ke hisse
-subtitle: Jaise Myntra aur Rule ke hisse
-nodes: Selector | Property | Value
-captions: who | what | how
-pill: ok | focus
-step: 1. Who matches | Selector elements ko chunta hai. | focus: 0
-step: 2. Which property | Property woh cheez hai jo badal rahi hai, jaise color. | focus: 1
-step: 3. The value | Value naya setting hai. | focus: 2
-:::
 
 Ek CSS rule selector se shuru hota hai aur curly braces mein declarations hoti hain. Declaration `property: value;` hoti hai. `p { color: #222222; }` ka matlab hai har paragraph ka text color yeh dark gray ho. Selector `p` hai, property `color` hai, value `#222222` hai. Semicolon declaration khatam karta hai. Ek rule mein kai declarations ho sakti hain. Woh ek saath jeetti ya haarti nahi. Color alag decide hota hai, margin alag. Isliye ek hi rule ka half apply ho sakta hai agar doosri property kahin aur se strong ho.
 
 Selector tabhi kaam karta hai jab tree mein koi element match kare. Galat naam, jaise `prize` ki jagah class `price`, kisi pe nahi lagta aur error bhi loudly nahi aata. Browser use skip kar deta hai. Isliye HTML ki class aur CSS ka selector same spelling hone chahiye. CSS case-sensitive hoti hai class aur id ke liye HTML documents mein. `.Price` aur `.price` alag hain. Comments `/* like this */` hote hain. Double slash comment CSS mein nahi chalta.
 
 ### 1.2 Kahan likha jata hai
-
-:::steps
-title: Kahan likha jata hai
-subtitle: Jaise Myntra aur Kahan likha jata hai
-nodes: File | link | style
-captions: sheet | head | avoid
-pill: ok | focus
-step: 1. A separate file | Zyadatar CSS apni file mein rehti hai. | focus: 0
-step: 2. Link it | head ka link tag us file ko jodta hai. | focus: 1
-step: 3. Avoid inline | style attribute chhoti jagah pe hi socho. | focus: 2
-:::
 
 Sabse saaf jagah ek alag `.css` file hai. HTML ke head mein `<link rel="stylesheet" href="ShirtCard.css">` us file ko jodta hai. Browser HTML parse karta hai, link dekhta hai, aur CSS apply karta hai. Ek hi file kai pages share kar sakti hai. `<style>` block bhi head mein chalega, lekin badi site pe woh mix ho jata hai. `style` attribute element pe inline declaration hai. Woh selector nahi hai. Woh normal author selectors se strong hota hai, isliye baad mein override karna mushkil hai. Shuruat mein alag file rakho.
 
@@ -89,36 +49,7 @@ Yeh ek product card hai jisme id, class, aur do paragraphs hain. CSS file inhi k
 
 ## 2. Type, class, aur id
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra jaisa product card CSS selectors se price ko alag dikha sakta hai. Yeh Myntra ka private stylesheet nahi hai, sirf seekhne ka example hai.
-en: A product card like Myntra can make a price look different with CSS selectors. This is a teaching example, not a private stylesheet from Myntra.
-:::
-
-:::steps
-title: Type, class, aur id
-subtitle: Jaise Myntra ek shirt card dikhaye
-nodes: Name | All | Broad
-captions: p | every | careful
-pill: ok | focus
-step: 1. The tag name | Type selector element ke naam se match karta hai. | focus: 0
-step: 2. Every match | p har paragraph pe lagta hai. | focus: 1
-step: 3. Often too broad | Poore page ka p tabhi likho jab sach mein sab same hon. | focus: 2
-:::
-
 ### 2.1 Type selector
-
-:::steps
-title: Type selector
-subtitle: Jaise Myntra aur Type selector
-nodes: Name | All | Broad
-captions: p | every | careful
-pill: ok | focus
-step: 1. The tag name | Type selector element ke naam se match karta hai. | focus: 0
-step: 2. Every match | p har paragraph pe lagta hai. | focus: 1
-step: 3. Often too broad | Poore page ka p tabhi likho jab sach mein sab same hon. | focus: 2
-:::
 
 Type selector tag name hota hai: `p`, `h1`, `article`, `a`. Yeh har us naam ke element se match karta hai, page ke kisi bhi hisse mein, jab tak aap use combinator se narrow na karo. `p { color: #222222; }` hero card ke price paragraph pe bhi lagta hai aur neeche wale teaching line pe bhi. Yeh tab theek hai jab har paragraph ka base color same ho. Yeh tab galat hai jab aap sirf price ka color badalna chahte ho. Uske liye class hai. Type selector specificity mein sabse halka hota hai.
 
@@ -126,53 +57,13 @@ Universal selector `*` har element se match karta hai. Iska specificity weight z
 
 ### 2.2 class aur id
 
-:::steps
-title: class aur id
-subtitle: Jaise Myntra aur class aur id
-nodes: class | id | Many
-captions: group | one | reuse
-pill: ok | focus
-step: 1. A group | class kai elements pe lag sakti hai. | focus: 0
-step: 2. One name | id page pe ek element ka hona chahiye. | focus: 1
-step: 3. Reuse the class | Naya look ho to nayi class, naya id nahi. | focus: 2
-:::
-
 Class selector dot se likha jata hai: `.price`. Woh har element se match karta hai jiski class list mein price ho. HTML mein `class="card price"` do classes hain. CSS mein `.card` aur `.price` alag selectors hain. Ek element kai classes le sakta hai. Id selector hash se likha jata hai: `#hero`. Id page pe unique hona chahiye. Do elements ko same id dena HTML ki galti hai, chahe CSS phir bhi pehle wale ko pakad le. Styling ke liye class prefer karo. Id tab rakho jab page ko us ek jagah pe jump karna ho, jaise `href="#hero"`.
 
 Class ka naam kaam bataye, rang nahi. `.price` theek hai. `.green` kal ko tab toot jayega jab design brown ho jaye. Ek class ek kaam kare. Agar price bold bhi hai aur green bhi, woh ek hi component class mein reh sakte hain jab woh hamesha saath aate hain. Id selector bahut strong hota hai. `#hero p` ko override karne ke liye aapko aur id chahiye ya !important, jo dono mehnge hain. Isliye card ke andar ke hisse class se select karo, id se poora tree nahi.
 
 ## 3. Combinators
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra jaisa product card CSS selectors se price ko alag dikha sakta hai. Yeh Myntra ka private stylesheet nahi hai, sirf seekhne ka example hai.
-en: A product card like Myntra can make a price look different with CSS selectors. This is a teaching example, not a private stylesheet from Myntra.
-:::
-
-:::steps
-title: Combinators
-subtitle: Jaise Myntra ek card ke andar ka p dikhaye
-nodes: Space | Child | Group
-captions: inside | direct | comma
-pill: ok | focus
-step: 1. Anywhere inside | Space descendant hai, kitni bhi gehrai. | focus: 0
-step: 2. Direct child only | Greater-than sirf seedha child hai. | focus: 1
-step: 3. Same declarations | Comma kai selectors ko ek rule deta hai. | focus: 2
-:::
-
 ### 3.1 Descendant aur child
-
-:::steps
-title: Descendant aur child
-subtitle: Jaise Myntra aur Descendant aur child
-nodes: Space | Child | Group
-captions: inside | direct | comma
-pill: ok | focus
-step: 1. Anywhere inside | Space descendant hai, kitni bhi gehrai. | focus: 0
-step: 2. Direct child only | Greater-than sirf seedha child hai. | focus: 1
-step: 3. Same declarations | Comma kai selectors ko ek rule deta hai. | focus: 2
-:::
 
 `article p` descendant combinator hai. Beech ka space matlab hai p article ke andar kahin bhi ho. `article > p` child combinator hai. Yeh sirf woh p hai jo article ka seedha child ho, pote nahi. Card ke structure mein price paragraph seedha child hai, isliye dono match karte hain. Agar aap price ko ek div ke andar daal do, to `article > p` usse miss kar dega aur `article p` phir bhi pakdega. Combinator khud specificity nahi badhata. Weight un selectors ka hai jo uske dono taraf hain.
 
@@ -180,70 +71,19 @@ step: 3. Same declarations | Comma kai selectors ko ek rule deta hai. | focus: 2
 
 ### 3.2 Pseudo-class
 
-:::steps
-title: Pseudo-class
-subtitle: Jaise Myntra aur Pseudo-class
-nodes: :hover | :focus-visible | Weight
-captions: pointer | keyboard | like a class
-pill: ok | focus
-step: 1. Pointer | :hover tab match karta hai jab pointer upar ho. | focus: 0
-step: 2. Keyboard focus | :focus-visible keyboard focus pe match karta hai. | focus: 1
-step: 3. Same weight as a class | Pseudo-class class jitna count hota hai. | focus: 2
-:::
-
 Pseudo-class element ki state ya position batati hai. `:hover` tab match karta hai jab pointer element ke upar ho. `:focus-visible` tab jab element keyboard se focus ho aur browser ko ring dikhana chahiye. Yeh accessibility chapter mein gehra hai. Abhi itna jaano ki `:focus-visible` ek class jitni specificity rakhta hai. `a:hover` ka tuple ek type aur ek pseudo-class hai, yaani class wale column mein ek. Pseudo-element `::before` type wale column mein count hota hai. Dono ko mix mat karo. Ek colon pseudo-class, do colon pseudo-element.
 
 `:first-child` apne parent ka pehla child hone pe match karta hai. Yeh pehla p nahi, pehla element. Agar article ka pehla child h1 hai, to `p:first-child` match nahi karega. `p:first-of-type` pehla p hai. Yeh farak bugs banata hai. State selectors ko layout ke liye mat use karo. Hover se size itna mat badlao ki page jump kare. Aur :hover akela mobile pe unreliable hai, kyunki touch pe hover atak sakta hai. Keyboard focus ko hover se replace mat karo.
 
 ## 4. Cascade aur specificity
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra jaisa product card CSS selectors se price ko alag dikha sakta hai. Yeh Myntra ka private stylesheet nahi hai, sirf seekhne ka example hai.
-en: A product card like Myntra can make a price look different with CSS selectors. This is a teaching example, not a private stylesheet from Myntra.
-:::
-
-:::steps
-title: Cascade aur specificity
-subtitle: Jaise Myntra ek color ka winner dikhaye
-nodes: Origin | Specificity | Order
-captions: layer | tuple | later
-pill: ok | focus
-step: 1. Origin and importance | Pehle yeh dekho kaun si layer hai, author ya user agent. | focus: 0
-step: 2. Specificity | Phir matching rules ka tuple compare karo. | focus: 1
-step: 3. Source order | Tuple same ho to jo rule baad mein hai woh jeetta hai. | focus: 2
-:::
-
 ### 4.1 Cascade winner chunta hai
-
-:::steps
-title: Cascade winner chunta hai
-subtitle: Jaise Myntra aur Cascade winner chunta hai
-nodes: Origin | Specificity | Order
-captions: layer | tuple | later
-pill: ok | focus
-step: 1. Origin and importance | Pehle yeh dekho kaun si layer hai, author ya user agent. | focus: 0
-step: 2. Specificity | Phir matching rules ka tuple compare karo. | focus: 1
-step: 3. Source order | Tuple same ho to jo rule baad mein hai woh jeetta hai. | focus: 2
-:::
 
 Cascade ka matlab hai ek element ki ek property ke liye ek computed winner. Kai declarations match kar sakti hain. Browser unhe sort karta hai. Pehle origin aur importance. Aapki normal author style user agent ki normal style ko hara deti hai. `!important` importance badal deta hai. Yeh specificity ka point nahi hai. Author stylesheet ka !important normal inline style ko bhi hara sakta hai. Isliye !important rare rakho. Woh agli file ko band kar deta hai. Normal inline `style` attribute normal selectors ko hara deta hai. Shuruat mein inline style mat likho.
 
 Jab origin aur importance same hon, specificity compare hoti hai. Jab woh bhi same ho, jo declaration stylesheet mein baad mein aati hai woh jeetti hai. Link tag ka order bhi source order hai. Jo file baad mein link hai, uski same-specificity declaration pehle wali file ko hara deti hai. Har property alag cascade chalti hai. Sample CSS mein `.price` color set karta hai aur `#hero .price` letter-spacing set karta hai. Id wala rule color ke winner ko nahi badalta, kyunki woh color declare hi nahi karta. Jo property likhi hi nahi, woh race mein nahi hai.
 
 ### 4.2 Specificity ek tuple hai
-
-:::steps
-title: Specificity ek tuple hai
-subtitle: Jaise Myntra aur Specificity ek tuple hai
-nodes: Id | Class | Type
-captions: first | second | third
-pill: ok | focus
-step: 1. Count ids | Pehla number id selectors ka hai. | focus: 0
-step: 2. Count classes | Doosra number class, attribute, aur pseudo-class ka hai. | focus: 1
-step: 3. Count types | Teesra number type aur pseudo-element ka hai. | focus: 2
-:::
 
 Specificity teen numbers ka tuple hai, left se compare hota hai, add karke ek score nahi. Pehla number id selectors ka count hai. Doosra number class selectors, attribute selectors, aur pseudo-classes ka count hai. Teesra number type selectors aur pseudo-elements ka count hai. `p` hai (0, 0, 1). `.price` hai (0, 1, 0). `#hero .price` hai (1, 1, 0). Ek id kitni bhi classes ko hara deta hai. Gyarah classes ek id ko nahi hara tin. Isliye ise 100, 10, 1 ke points mat sikho. Woh base-ten hisaab galat ho jata hai.
 

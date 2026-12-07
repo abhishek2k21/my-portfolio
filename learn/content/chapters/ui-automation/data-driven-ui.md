@@ -14,38 +14,7 @@ Fresher har city ke liye naya test copy karta hai. Teen copies, teen jagah locat
 
 ## 1. Ek flow
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Ek flow
-subtitle: Jaise Zomato city aur dish dikhaye
-nodes: Pune | Jaipur | Kochi | Order
-captions: thali | dal | fish | fixed
-pill: ok | focus
-step: 1. Pune | Case 1 Pune thali pass. | focus: 0
-step: 2. Jaipur | Case 2 Jaipur dal pass. | focus: 1
-step: 3. Kochi | Case 3 Kochi fish pass. | focus: 2
-step: 4. Order | Loop 1 se 3 tak hai. | focus: 3
-:::
-
 ### 1.1 Teen passes
-
-:::steps
-title: Teen passes
-subtitle: Jaise Zomato aur Teen passes
-nodes: Pune | Jaipur | Kochi | Order
-captions: thali | dal | fish | fixed
-pill: ok | focus
-step: 1. Pune | Case 1 Pune thali pass. | focus: 0
-step: 2. Jaipur | Case 2 Jaipur dal pass. | focus: 1
-step: 3. Kochi | Case 3 Kochi fish pass. | focus: 2
-step: 4. Order | Loop 1 se 3 tak hai. | focus: 3
-:::
 
 CityRows do arrays rakhta hai, cities aur dishes, same index pe. Loop i 0 se 2 tak chalata hai aur case number i+1 print karta hai. Teen lines hamesha isi order mein aati hain. Aap array ko sort mat karo warna output tootega. Zomato jaisi app mein city list user ke hisaab se badal sakti hai. Classroom mein order locked hai. Yahi data-driven ka pehla niyam hai: row ka order test ka hissa hai jab tak aap use sort na karo jaan ke. Jaan ke sort karo to expected bhi sort karo. Chupke sort flaky jaisa dikhega.
 
@@ -75,18 +44,6 @@ case 3 Kochi fish pass
 ```
 
 ### 1.2 Khali dish
-
-:::steps
-title: Khali dish
-subtitle: Jaise Zomato aur Khali dish
-nodes: Pune | Empty | Kochi | Name
-captions: pass | fail | pass | city
-pill: ok | focus
-step: 1. Pune | Pune thali pass hai. | focus: 0
-step: 2. Empty | Jaipur khali dish fail hai. | focus: 1
-step: 3. Kochi | Kochi fish pass hai. | focus: 2
-step: 4. Name | Fail ke shabd mein city hai. | focus: 3
-:::
 
 RowFail khali string ko missing dish maanta hai. Jaipur ka dish empty hai is sample mein, isliye fail Jaipur missing dish. Pune aur Kochi pass. Teen lines. Aap dekhte ho ki ek row fail hone se doosri row nahi rukti. Loop chalta rehta hai. Zomato jaisi list mein ek khali item poori list ko skip nahi karna chahiye. Report mein teen lines hon. Sirf pehla fail dikha kar baaki chhupana count ko jhootha banata hai. City naam fail mein hai taaki aap jaano kaun si row thi. Case 2 likhna bhi theek hai. Dono mein se ek identifier hona chahiye.
 
@@ -122,38 +79,7 @@ pass Kochi fish
 
 ## 2. Flow aur data alag
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Flow aur data alag
-subtitle: Jaise Zomato ek method kai rows dikhaye
-nodes: Flow | Row | Folder | Test
-captions: once | many | data | call
-pill: ok | focus
-step: 1. Flow | Flow ek method hai. | focus: 0
-step: 2. Row | Rows array ya file hain. | focus: 1
-step: 3. Folder | File data folder mein hai. | focus: 2
-step: 4. Test | Test loop chalata hai. | focus: 3
-:::
-
 ### 2.1 Kahan likha hai
-
-:::steps
-title: Kahan likha hai
-subtitle: Jaise Zomato aur Kahan likha hai
-nodes: Flow | Row | Folder | Test
-captions: once | many | data | call
-pill: ok | focus
-step: 1. Flow | Flow ek method hai. | focus: 0
-step: 2. Row | Rows array ya file hain. | focus: 1
-step: 3. Folder | File data folder mein hai. | focus: 2
-step: 4. Test | Test loop chalata hai. | focus: 3
-:::
 
 Framework shape yahan wapas aata hai. Flow pages mein. Rows data mein. Test sirf loop. Agar rows test method ke andar hard-code hon to data folder ka wada toota hai. CityRows abhi arrays ko class mein rakhta hai kyunki chapter ek file hai. Aap use data folder ka model samjho. Zomato jaisi lambi list file mein honi chahiye, method mein nahi. Teen rows file ke liye chhoti hain aur seekhne ke liye kaafi. Jab chaarvi row aaye, method mat chhedna. Row jodna. Yahi data-driven ka fayda hai.
 
@@ -161,56 +87,13 @@ Locator loop ke andar copy mat karna. Woh pages mein ek baar hai. Har row usi cs
 
 ### 2.2 Fail aage badhe
 
-:::steps
-title: Fail aage badhe
-subtitle: Jaise Zomato aur Fail aage badhe
-nodes: Catch | Next | Count | Stop
-captions: row | keep | all | end
-pill: ok | focus
-step: 1. Catch | Ek row ka fail loop ko na tode. | focus: 0
-step: 2. Next | Agla row chalta rahe. | focus: 1
-step: 3. Count | Saari lines count mein aayen. | focus: 2
-step: 4. Stop | Poora crash alag hai. | focus: 3
-:::
-
 RowFail teesri line tab bhi print karta hai jab doosri fail hai. Yahi continuation hai. Agar aap pehli fail pe return kar do to Kochi kabhi na chale aur aap use pass maan lo. Jhooth. Zomato jaisi list mein aap saari rows ka result chahte ho. Report mein teen lines. Count 2 pass 1 fail. Sirf 1 fail dikhana scope chhupata hai. Poora crash, jaise page hi na khule, alag hai. Uspe loop start hi mat karo. Woh smoke fail hai. Row fail smoke pass ke baad aata hai.
 
 Continuation ka matlab shared state mat banao. Ek row ka cart agle row mein na rahe. Fresh row, flaky chapter. Zomato jaisi cart mein pehli city ka item doosri city ke result mein aa jaye to fail galat city pe dikhega. Har row apna context laye. Program abhi context print karta hai, share nahi karta. Aap assignment mein shared cart ka bug dikha sakte ho, nayi class mein, jahan doosri row pehle ka dish leak kare. Phir fix: context clear. Purane programs ko leak mat dena.
 
 ## 3. Expected har row
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Expected har row
-subtitle: Jaise Zomato khali pass nahi dikhaye
-nodes: City | Dish | Expect | Actual
-captions: name | food | pass | line
-pill: ok | focus
-step: 1. City | City input hai. | focus: 0
-step: 2. Dish | Dish expected hai. | focus: 1
-step: 3. Expect | Khali dish fail expected hai. | focus: 2
-step: 4. Actual | Program ki line actual hai. | focus: 3
-:::
-
 ### 3.1 Column
-
-:::steps
-title: Column
-subtitle: Jaise Zomato aur Column
-nodes: City | Dish | Expect | Actual
-captions: name | food | pass | line
-pill: ok | focus
-step: 1. City | City input hai. | focus: 0
-step: 2. Dish | Dish expected hai. | focus: 1
-step: 3. Expect | Khali dish fail expected hai. | focus: 2
-step: 4. Actual | Program ki line actual hai. | focus: 3
-:::
 
 Har row mein expected column hona chahiye. Pune ka expected thali hai. Jaipur ka is fail sample mein missing hai, isliye fail. Kochi ka fish hai. Bina column ke aap loop ko pass samajh loge jab dish khali ho. Zomato jaisi sheet mein yeh column hota hai. Aap real sheet claim nahi karte. Aap teen rows likhte ho. Actual program ki line hai. Match ho to pass. Na ho to fail. RowFail yahi karta hai khali string pe. CityRows tab chalata hai jab expected bhara ho. Dono programs dono situations hain.
 
@@ -218,74 +101,19 @@ Expected ko code mein if se chhupao mat. Reader ko table dikhni chahiye. Zomato 
 
 ### 3.2 Teen se zyada
 
-:::steps
-title: Teen se zyada
-subtitle: Jaise Zomato aur Teen se zyada
-nodes: Add | Same | Order | Lock
-captions: row | flow | fixed | old
-pill: ok | focus
-step: 1. Add | Nayi row method nahi badalti. | focus: 0
-step: 2. Same | Shape same rehti hai. | focus: 1
-step: 3. Order | Order jaan ke badlo. | focus: 2
-step: 4. Lock | Purani class locked hai. | focus: 3
-:::
-
 Chaarvi row aaye to array mein ek line. Flow same. Expected us row ka alag. Zomato jaisi list roz badalti hogi. Aapka classroom teen pe locked hai taaki page ka output match kare. Assignment nayi class mein chaarvi city ho sakti hai. Output char lines. Public class nayi. Concept-model comment. Browser nahi. Yahi tareeka hai seekhne ka bina sample ko tode. Agar aap CityRows mein Goa jod doge to course ka expected toot jayega. Mat jodo.
 
 Zyada rows ka matlab zyada browsers nahi. Data-driven aur cross-browser alag dimensions hain. Teen rows ek engine pe pehle. Phir smoke doosre engine pe. Zomato teeno engines pe ho sakti hai. Aap launch nahi karoge. Aap pehle teen lines stable karoge. Phir engine column jodoge. Ek saath dono badalne se fail ka reason kho jayega. Ek dimension ek baar. Yahi UI track ka aakhri discipline hai.
 
 ## 4. Track ka ant
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Track ka ant
-subtitle: Jaise Zomato teen lines yaad rakho dikhaye
-nodes: One | Three | Empty | Model
-captions: flow | rows | fail | print
-pill: ok | focus
-step: 1. One | Ek flow. | focus: 0
-step: 2. Three | Teen rows. | focus: 1
-step: 3. Empty | Khali dish fail. | focus: 2
-step: 4. Model | Browser nahi khula. | focus: 3
-:::
-
 ### 4.1 Bolna
-
-:::steps
-title: Bolna
-subtitle: Jaise Zomato aur Bolna
-nodes: One | Three | Empty | Model
-captions: flow | rows | fail | print
-pill: ok | focus
-step: 1. One | Ek flow. | focus: 0
-step: 2. Three | Teen rows. | focus: 1
-step: 3. Empty | Khali dish fail. | focus: 2
-step: 4. Model | Browser nahi khula. | focus: 3
-:::
 
 Interview line: I keep one UI flow and many rows. Three classroom rows are Pune thali, Jaipur dal, and Kochi fish. An empty dish fails and the loop continues. I do not copy the test per city. This is not a Zomato menu. No browser opened. Phir CityRows ki teen lines bolo aur RowFail ki beech wali line. Itna kaafi hai. Lamba framework ka naam mat lo. Aapne shape pehle seekha. Data us shape ka folder hai.
 
 Agar woh poochein kitni rows kaafi hain, to bolo jitni classes hon, infinite cities nahi. Equivalence wala idea yahan bhi hai. Teen examples loop dikhane ke liye hain, poora desh nahi. Zomato ke saare sheher aapka homework nahi. Teen kaafi hain jab flow same ho. Jab flow badle, naya method. Rows badhne se flow nahi badalta. Yeh sentence yaad rakho.
 
 ### 4.2 Aage API
-
-:::steps
-title: Aage API
-subtitle: Jaise Zomato aur Aage API
-nodes: Ui | Api | Same | No
-captions: screen | status | rows | socket
-pill: ok | focus
-step: 1. Ui | UI track yahin khatam hai. | focus: 0
-step: 2. Api | Agle track mein status code hai. | focus: 1
-step: 3. Same | Rows wahan bhi kaam aayengi. | focus: 2
-step: 4. No | Network yahan bhi nahi khulega. | focus: 3
-:::
 
 UI track yahin band hota hai. Aapne locator, wait, page, Selenium, Playwright, folders, flaky, browsers, report, aur rows dekhe. Sab model. Zomato ka app nahi khula. Agle track mein HTTP status aayega, phir bhi bina socket ke. Rows wahan bhi hongi: ek request, kai bodies. Aaj ki teen lines us din kaam aayengi. Flow ek, data kai. Khali body fail. Yahi sentence API mein bhi bolega.
 

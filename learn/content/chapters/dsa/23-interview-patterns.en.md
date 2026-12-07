@@ -18,36 +18,7 @@ The map takes three clues to three tools. The tool for `sorted-pair` is two poin
 
 ## 1. Name the shape first
 
-:::company
-name: IRCTC
-hi: IRCTC ka restaurant id se menu dhoondh hai. Clue se tool ka naam bhi ek lookup hai. Yeh khule mein dikhta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai.
-en: IRCTC as system like IRCTC's can look up a restaurant by id. A clue-to-tool name is the same kind of lookup. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Clue lookup
-subtitle: Like IRCTC finding a kitchen from an id
-nodes: Clue | Map | Tool
-captions: key | lookup | name
-pill: ok | ready
-step: 1. The clue arrives | A sorted pair is the clue for two pointers | focus: 0
-step: 2. The name comes back | A prefix is the clue for a trie, and hops are the clue for bfs | focus: 1
-step: 3. Tool | In "Clue lookup", Tool is the last stop, after Map. The note "name" is what you check on this stop: Tool means name at this moment. | focus: 2
-:::
-
 ### 1.1 Clue then tool
-
-:::steps
-title: Clue then tool
-subtitle: Like a worked trace of Clue then tool
-nodes: k | ca | cat | car
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. k | A clue is the small piece hidden in the sentence of the question. | focus: 0
-step: 2. ca | If there is a sorted array and a target sum of two numbers, the clue is a pair, and the tool is two pointers. | focus: 1
-step: 3. cat | That is the shape from the Two Pointers chapter. | focus: 2
-step: 4. car | If the sum is of continuous numbers, the clue is a window, and the tool is a sliding window. | focus: 3
-:::
 
 A clue is the small piece hidden in the sentence of the question. If there is a sorted array and a target sum of two numbers, the clue is a pair, and the tool is two pointers. That is the shape from the Two Pointers chapter. If the sum is of `k` continuous numbers, the clue is a window, and the tool is a sliding window. That is the shape from the Sliding Window chapter.
 
@@ -71,36 +42,7 @@ That is why section 2 walks the numbers by hand first, and then the whole file a
 
 ## 2. Two solved sketches
 
-:::company
-name: Uber
-hi: Uber ka order line purana order hata kar naya order jod hai. Yeh queue jaisa slide hai. Yeh khule mein dikhta hai: rider trip maangta hai aur paas ka driver accept karta hai.
-en: Uber drops the order that leaves a short line and add the order that arrives. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Order line
-subtitle: Like Uber sliding a queue of orders forward
-nodes: Leave | Line | Arrive
-captions: old | window | new
-pill: ok | ready
-step: 1. First line | The sum of three orders is 8, in the window 2, 1, 5 | focus: 0
-step: 2. Slide | 2 leaves and 3 arrives, and the best sum becomes 9 | focus: 1
-step: 3. Arrive | In "Order line", Arrive is the last stop, after Line. The note "new" is what you check on this stop: Arrive means new at this moment. | focus: 2
-:::
-
 ### 2.1 Sorted pair
-
-:::steps
-title: Sorted pair
-subtitle: Like a worked trace of Sorted pair
-nodes: 1, 2, 4, 7 | 6 | i | 0
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 1, 2, 4, 7 | Two indexes are needed whose values add up to 6. | focus: 0
-step: 2. 6 | j starts on the right at a.length - 1, which is 3. | focus: 1
-step: 3. i | When a match is found, this string is built from the indexes. | focus: 2
-step: 4. 0 | is larger than the target. | focus: 3
-:::
 
 The array `1, 2, 4, 7` is sorted. The target is `6`. Two indexes are needed whose values add up to `6`. `i` starts on the left at `0`. `j` starts on the right at `a.length - 1`, which is `3`. `pair` starts as `"none"`. When a match is found, this string is built from the indexes.
 
@@ -170,42 +112,7 @@ The part at the top of the file is the sorted pair. The part below is the window
 
 ## 3. A pocket list
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: search box prefix se product suggest karta hai.
-en: Google Maps suggests products from a prefix. In public, a person searches a place and the map draws a route.
-:::
-
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: route har sadak ko ek hop maan kar kam se kam hops nikal hai.
-en: Zomato counts each road as one hop and look for the fewest hops. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Prefix and hops
-subtitle: Like Google Maps suggesting products from a typed prefix
-nodes: Prefix | Trie | Hops
-captions: ca | words | roads
-pill: ok | ready
-step: 1. Prefix word | cat and car share ca inside a trie | focus: 0
-step: 2. Shortest hops | bfs gives the fewest edges when each road is one hop, the way a system like Ola's could count them | focus: 1
-step: 3. Hops | In "Prefix and hops", Hops is the last stop, after Trie. The note "roads" is what you check on this stop: Hops means roads at this moment. | focus: 2
-:::
-
 ### 3.1 Four clues
-
-:::steps
-title: Four clues
-subtitle: Like a worked trace of Four clues
-nodes: tool | sorted-pair | k-window | k
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. tool | The method of PatternMap knows four clues. | focus: 0
-step: 2. sorted-pair | On a fifth string it says "restate the clue." These are the four clues. | focus: 1
-step: 3. k-window | The array is sorted and the sum of two indexes must equal the target. | focus: 2
-step: 4. k | The tool is two pointers. | focus: 3
-:::
 
 The `tool` method of PatternMap knows four clues. On a fifth string it says "restate the clue." These are the four clues.
 
@@ -258,18 +165,6 @@ bfs
 `equals` matches the text of a string. Do not think of `==` here. The clue `"sorted-pair"` asks for exactly this spelling. If there is an extra space, no `if` runs, and the method reaches the last line. The meaning of the last line is in the next subsection.
 
 ### 3.2 What to do when the clue is new
-
-:::steps
-title: What to do when the clue is new
-subtitle: Like a worked trace of What to do when the clue is new
-nodes: return "restate the clue" | if | k | 1, 2, 4, 7
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. return "restate the clue" | It is an instruction to stop. | focus: 0
-step: 2. if | A new sentence arrived and none of the four lines matched, so write the question again in one line. | focus: 1
-step: 3. k | While you write, look for these words: sorted, two ends, continuous, prefix, brackets, hops, ways, best value, every arrangement. | focus: 2
-step: 4. 1, 2, 4, 7 | After the restate, come back to the pocket list. | focus: 3
-:::
 
 `return "restate the clue"` is not a loss. It is an instruction to stop. A new sentence arrived and none of the four `if` lines matched, so write the question again in one line. While you write, look for these words: sorted, two ends, `k` continuous, prefix, brackets, hops, ways, best value, every arrangement.
 

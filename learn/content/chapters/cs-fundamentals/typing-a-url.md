@@ -14,53 +14,13 @@ DNS Domain Name System hai, naam ko IP address mein badalta hai. IP address mach
 
 ## 1. Browser
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Browser
-subtitle: Jaise Amazon address bar se pehli line padh kar dikhaye
-nodes: Scheme | Host | Path
-captions: https | example.local | /menu
-pill: ok | focus
-step: 1. Scheme | Scheme https hai, TLS wala HTTP. | focus: 0
-step: 2. Host | Host example.local hai, naam. | focus: 1
-step: 3. Path | Path /menu hai, resource. | focus: 2
-:::
-
 ### 1.1 URL ke teen tukde
-
-:::steps
-title: URL ke teen tukde
-subtitle: Jaise Amazon aur URL ke teen tukde
-nodes: Scheme | Host | Path
-captions: https | example.local | /menu
-pill: ok | focus
-step: 1. Scheme | Scheme https hai, TLS wala HTTP. | focus: 0
-step: 2. Host | Host example.local hai, naam. | focus: 1
-step: 3. Path | Path /menu hai, resource. | focus: 2
-:::
 
 Pehli print line hai: 1 browser reads https://example.local/menu. Browser ne abhi tak network nahi chhua. Usne string tod kar scheme, host, aur path nikaale. Query string, woh ? ke baad ka hissa, yahan nahi hai. Fragment, # ke baad, server tak jaata bhi nahi, browser ke andar rehta hai. Hamne fragment nahi likha. Amazon ka product path yahan nahi hai. Sirf /menu hai, taaki aage ki lines ek hi resource par rahein.
 
 https aur http alag scheme hain. http port 80 sochta hai aur TLS nahi. https port 443 sochta hai aur TLS maangta hai. Browser scheme dekh kar agla kaam choose karta hai. Galat scheme se aap bina encryption ke baat kar sakte ho. Is walk mein scheme https hai, isliye line 4 TLS hai. Scheme ko host mat samjho. Host naam hai. Scheme niyam hai.
 
 ### 1.2 Saat line ka order
-
-:::steps
-title: Saat line ka order
-subtitle: Jaise Amazon aur Saat line ka order
-nodes: Read | Name | Rest
-captions: browser | then DNS | then the rest
-pill: ok | focus
-step: 1. Read | Read line 1 browser hai. | focus: 0
-step: 2. Name | Name line 2 DNS hai. | focus: 1
-step: 3. Rest | Rest line 3 se 7 TCP, TLS, HTTP, server, response hain. | focus: 2
-:::
 
 TypeUrlDemo ka order badalna mana hai. 1 browser. 2 DNS example.local se 203.0.113.10. 3 TCP handshake us address ke port 443 par. 4 TLS handshake. 5 HTTP GET /menu. 6 server builds the menu. 7 response 200 body=idli. Agar aap TLS ko DNS se pehle karo, aapke paas abhi number hi nahi. Agar HTTP ko TLS se pehle bhejo, path wire par khula reh sakta hai. Order hi suraksha aur sahi machine hai. Amazon jaisa system bhi naam se shuru hota hai. Hum unki machine nahi chhu rahe.
 
@@ -97,36 +57,7 @@ public class TypeUrlDemo {
 
 ## 2. DNS
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: DNS
-subtitle: Jaise Amazon host ko documentation address bana kar dikhaye
-nodes: Host | Ask | Ip
-captions: example.local | A | 203.0.113.10
-pill: ok | focus
-step: 1. Host | Host example.local hai. | focus: 0
-step: 2. Ask | Ask A record maangta hai, IPv4. | focus: 1
-step: 3. Ip | Ip 203.0.113.10 documentation range hai. | focus: 2
-:::
-
 ### 2.1 Naam se number
-
-:::steps
-title: Naam se number
-subtitle: Jaise Amazon aur Naam se number
-nodes: Host | Ask | Ip
-captions: example.local | A | 203.0.113.10
-pill: ok | focus
-step: 1. Host | Host example.local hai. | focus: 0
-step: 2. Ask | Ask A record maangta hai, IPv4. | focus: 1
-step: 3. Ip | Ip 203.0.113.10 documentation range hai. | focus: 2
-:::
 
 Line 2 hai: 2 DNS example.local -> 203.0.113.10. A record naam ko IPv4 se jodta hai. IPv4 dotted number hai. Resolver woh hissa hai jo sawal poochhta hai. Yahan resolver ek map hai, pehle chapter jaisa, aur is file ne map dubara nahi likha. Usne jawab seedha print kiya. 203.0.113.10 test range hai. Amazon ka IP yahan nahi likha gaya. Agar number galat ho, baaki chhe line galat machine par jaayengi. Isliye DNS doosra hai, pehla network step.
 
@@ -134,53 +65,13 @@ Cache purana jawab rakh sakta hai. TTL uski der hai. Is walk mein cache ki line 
 
 ### 2.2 Number ke bina aage nahi
 
-:::steps
-title: Number ke bina aage nahi
-subtitle: Jaise Amazon aur Number ke bina aage nahi
-nodes: Need | Have | Next
-captions: IP | 203.0.113.10 | TCP
-pill: ok | focus
-step: 1. Need | Need TCP ko ek number chahiye. | focus: 0
-step: 2. Have | Have line 2 ne number de diya. | focus: 1
-step: 3. Next | Next line 3 handshake hai. | focus: 2
-:::
-
 TCP hostname se nahi, number se juda hai is picture mein. Browser pehle DNS karta hai, phir SYN bhejta hai. Agar aap line 3 ko line 2 se pehle likho, reader ko lagta hai handshake hawa mein hai. Print ne yeh order rakha. Port 443 line 3 par hai, number ke saath. Port akela kaafi nahi. Same port kai machines par hota hai. Machine IP se chunti hai, program port se.
 
 IPv6 AAAA record hota. Is walk mein nahi hai. Bolo: lesson IPv4 dikhata hai. Dono families ko ek number mat bana dena. Amazon ke paas kai addresses ho sakte hain. Hum ek bhi unka nahi likh rahe. Documentation number kaafi hai order samajhne ke liye. Walk IPv4 par hi tikta hai.
 
 ## 3. TCP phir TLS
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: TCP phir TLS
-subtitle: Jaise Amazon connection ke baad encryption laga kar dikhaye
-nodes: Ip | Port | Tcp
-captions: 203.0.113.10 | 443 | handshake
-pill: ok | focus
-step: 1. Ip | Ip line 2 wala number hai. | focus: 0
-step: 2. Port | Port 443 HTTPS ka usual darwaza hai. | focus: 1
-step: 3. Tcp | Tcp line 3 handshake hai, data abhi nahi. | focus: 2
-:::
-
 ### 3.1 Port 443 par handshake
-
-:::steps
-title: Port 443 par handshake
-subtitle: Jaise Amazon aur Port 443 par handshake
-nodes: Ip | Port | Tcp
-captions: 203.0.113.10 | 443 | handshake
-pill: ok | focus
-step: 1. Ip | Ip line 2 wala number hai. | focus: 0
-step: 2. Port | Port 443 HTTPS ka usual darwaza hai. | focus: 1
-step: 3. Tcp | Tcp line 3 handshake hai, data abhi nahi. | focus: 2
-:::
 
 Line 3: 3 TCP handshake with 203.0.113.10 port 443. Handshake SYN, SYN-ACK, ACK hai, pichhle chapter ke numbers ke saath. Is file ne seq=100 dubara nahi likha, taaki walk ki line chhoti rahe. Connection established ke baad hi app bytes bhejta hai. Port 443 ka matlab hai is machine par woh program jo HTTPS sunta hai. 80 HTTP hota, bina TLS. Humne 80 is walk mein nahi chuna, kyunki scheme https hai. Galat port par sahi IP bhi galat program hai.
 
@@ -188,70 +79,19 @@ Client ka apna port bhi hota hai, ephemeral, ek connection ke liye. Woh is line 
 
 ### 3.2 TLS handshake
 
-:::steps
-title: TLS handshake
-subtitle: Jaise Amazon aur TLS handshake
-nodes: Tcp | Tls | Hide
-captions: open | keys | path hidden
-pill: ok | focus
-step: 1. Tcp | Tcp pehle connection hai. | focus: 0
-step: 2. Tls | Tls line 4 keys banati hai. | focus: 1
-step: 3. Hide | Hide ke baad path wire par plain nahi rehta. | focus: 2
-:::
-
 Line 4: 4 TLS handshake. TLS TCP ke upar aur HTTP ke neeche baithta hai. Pehle keys, phir HTTP bytes encrypt. Certificate server ka naam check karta hai, taaki aap galat machine se baat na karo jab DNS ya koi beech wala bhatka de. Is print mein certificate nahi hai. example.local ka real cert nahi banaya. Bolo: order TCP, phir TLS, phir HTTP. Certificate ka byte dump alag sawal hai. Wire par idli nahi dikhega, pehle HTTP chapter jaisa ciphertext.
 
 Agar TLS fail ho, HTTP line 5 shuru mat karo. Warning ignore karke aage badhna wahi galti hai jo certificate avoid karti hai. Lesson mein fail TLS print nahi hua. Success path line 4 ke baad line 5 hai. Rukna sirf tab dikhaya gaya hai jab DNS hi na mile, aakhri program mein. Do rukne alag hain: naam nahi, ya naam hai par TLS nahi mana. Unhe ek mat bolo.
 
 ## 4. HTTP, server, response
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: HTTP, server, response
-subtitle: Jaise Amazon GET ke baad 200 aur body la kar dikhaye
-nodes: Http | Server | Resp
-captions: GET /menu | builds | 200 idli
-pill: ok | focus
-step: 1. Http | Http line 5 GET /menu hai. | focus: 0
-step: 2. Server | Server line 6 menu banata hai. | focus: 1
-step: 3. Resp | Resp line 7 status 200 aur body idli hai. | focus: 2
-:::
-
 ### 4.1 Ant ki teen line
-
-:::steps
-title: Ant ki teen line
-subtitle: Jaise Amazon aur Ant ki teen line
-nodes: Http | Server | Resp
-captions: GET /menu | builds | 200 idli
-pill: ok | focus
-step: 1. Http | Http line 5 GET /menu hai. | focus: 0
-step: 2. Server | Server line 6 menu banata hai. | focus: 1
-step: 3. Resp | Resp line 7 status 200 aur body idli hai. | focus: 2
-:::
 
 Line 5 HTTP GET /menu hai. GET method hai, padhna, body nahi bhejna. Path wahi hai jo browser ne URL se nikala. Line 6 server builds the menu. Server application hai jo request padh kar jawab banati hai. Woh TCP nahi hai. Line 7 response 200 body=idli. Status code 200 ka matlab safal. Body data hai, yahan idli. 404 hota agar path na milta. Hamne 404 is success walk mein nahi rakha. Amazon ka order page nahi hai. idli example hai.
 
 Poora walk ek saans mein: browser URL padhta hai, DNS number deta hai, TCP 443 par connection banata hai, TLS chhupata hai, HTTP GET maangta hai, server menu banata hai, response 200 aur idli lautata hai. Saat numbers, saat kaam. Interview mein isi order mein bolo. Beech mein QUIC ya HTTP/2 ka naam tab do jab poochha jaaye. Default walk yahi saat line hai. Company ka latency number mat jodo.
 
 ### 4.2 Naam na mile to ruk jao
-
-:::steps
-title: Naam na mile to ruk jao
-subtitle: Jaise Amazon aur Naam na mile to ruk jao
-nodes: Browser | Nx | Stop
-captions: missing.local | NXDOMAIN | no TCP
-pill: ok | focus
-step: 1. Browser | Browser missing.local padhta hai. | focus: 0
-step: 2. Nx | Nx DNS answer NXDOMAIN hai. | focus: 1
-step: 3. Stop | Stop TCP, TLS, aur HTTP shuru nahi hote. | focus: 2
-:::
 
 UrlFailDemo paanch line hai. 1 browser reads https://missing.local/menu. 2 DNS missing.local -> NXDOMAIN. stop before TCP. no TLS. no HTTP. NXDOMAIN ka matlab naam zone mein nahi. Null ko address mat banao, DNS chapter wahi kehta tha. Yahan asar dikhta hai: bina number ke handshake nahi. Log phir bhi koi purana IP try karte hain. Woh andaza hai. Andaza galat dukaan khol sakta hai. Amazon ke kisi IP par fallback mat likho. Print ruk jaata hai.
 

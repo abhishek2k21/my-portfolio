@@ -15,36 +15,7 @@ Merge and rebase both use markers, but the names ours and theirs do not stay the
 
 ## 1. Markers
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato merge conflict ko file mein dekh kar resolve kar sakti hai. Yeh Zomato ka private incident nahi hai, sirf conflict markers ka idea hai.
-en: A team like Zomato can resolve a merge conflict by reading the file. This is not a private incident from Zomato. It is the ordinary conflict-marker idea.
-:::
-
-:::steps
-title: Markers
-subtitle: Like Zomato showing Markers
-nodes: Start | Mid | End
-captions: ours | split | theirs
-pill: ok | focus
-step: 1. Start | <<<<<<< starts the current side. | focus: 0
-step: 2. Mid | ======= separates the two sides. | focus: 1
-step: 3. End | >>>>>>> ends the incoming side. | focus: 2
-:::
-
 ### 1.1 Three lines
-
-:::steps
-title: Three lines
-subtitle: Like Zomato and Three lines
-nodes: Start | Mid | End
-captions: ours | split | theirs
-pill: ok | focus
-step: 1. Start | <<<<<<< starts the current side. | focus: 0
-step: 2. Mid | ======= separates the two sides. | focus: 1
-step: 3. End | >>>>>>> ends the incoming side. | focus: 2
-:::
 
 A conflict block looks like this. The first line is <<<<<<< HEAD or a branch name. Then comes the text the current side wants. Then =======. Then the other side's text. Then >>>>>>> feature/menu. HEAD changes meaning with the operation, so read the label and do not assume. One file can hold several blocks. Resolve each block on its own. Editor buttons show the same three parts: current, incoming, and both. Read the code before you press a button, because both buttons can be wrong when the real answer is a mix.
 
@@ -52,53 +23,13 @@ Leaving the markers in place because they look like comments is the most common 
 
 ### 1.2 Three stages in the index
 
-:::steps
-title: Three stages in the index
-subtitle: Like Zomato and Three stages in the index
-nodes: Base | Ours | Theirs
-captions: 1 | 2 | 3
-pill: ok | focus
-step: 1. Base | Stage 1 is the common ancestor. | focus: 0
-step: 2. Ours | Stage 2 is ours. | focus: 1
-step: 3. Theirs | Stage 3 is theirs. | focus: 2
-:::
-
 During a conflict the index does not keep that path as one normal entry. It keeps three stages. Stage 1 is the base, stage 2 is ours, and stage 3 is theirs. git ls-files -u shows these unmerged entries. The file with markers in the working tree is there for you to read. When you write the final text and git add, Git stores that file as a normal stage 0 entry and clears the higher stages. That is what resolved means. Saving the file is not enough. Without add, Git still treats the path as unmerged.
 
 git checkout --ours -- menu.txt fills the working tree from stage 2. --theirs fills it from stage 3. You still need git add afterward. That is fine when the whole file should come from one side, such as a generated file. Source code usually needs a mix, so do not throw the whole file away with checkout. git show :1:menu.txt shows the base, :2: shows ours, and :3: shows theirs. The colon-number syntax selects a stage. This plumbing helps when the markers confuse you. You can look at the base and decide whether a line was added or deleted.
 
 ## 2. Ours and theirs
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato merge conflict ko file mein dekh kar resolve kar sakti hai. Yeh Zomato ka private incident nahi hai, sirf conflict markers ka idea hai.
-en: A team like Zomato can resolve a merge conflict by reading the file. This is not a private incident from Zomato. It is the ordinary conflict-marker idea.
-:::
-
-:::steps
-title: Ours and theirs
-subtitle: Like Zomato showing Ours and theirs
-nodes: On | In | HEAD
-captions: main | feature | label
-pill: ok | focus
-step: 1. On | The branch you are on is ours. | focus: 0
-step: 2. In | The branch you are merging in is theirs. | focus: 1
-step: 3. HEAD | HEAD in the marker is usually the label for ours. | focus: 2
-:::
-
 ### 2.1 Names are direct in a merge
-
-:::steps
-title: Names are direct in a merge
-subtitle: Like Zomato and Names are direct in a merge
-nodes: On | In | HEAD
-captions: main | feature | label
-pill: ok | focus
-step: 1. On | The branch you are on is ours. | focus: 0
-step: 2. In | The branch you are merging in is theirs. | focus: 1
-step: 3. HEAD | HEAD in the marker is usually the label for ours. | focus: 2
-:::
 
 git switch main and then git merge feature/menu. In that merge, HEAD is main. The top side of the marker is main's text. The bottom side is the text from feature/menu. --ours keeps main. --theirs keeps the feature. That is correct only when you really want the whole file from one branch. In the menu example, main has rice and the feature adds dal. If you want both, keep rice and dal and remove the markers. Git will not make that product decision. Your tests can check it.
 
@@ -106,53 +37,13 @@ If you reverse it and merge main while standing on the feature, ours becomes the
 
 ### 2.2 The names flip during rebase
 
-:::steps
-title: The names flip during rebase
-subtitle: Like Zomato and The names flip during rebase
-nodes: Onto | Patch | Read
-captions: ours | theirs | file
-pill: ok | focus
-step: 1. Onto | The branch you rebase onto is ours. | focus: 0
-step: 2. Patch | Your commit being replayed is theirs. | focus: 1
-step: 3. Read | Read the meaning of the file before you trust the name. | focus: 2
-:::
-
 Run git rebase origin/main on the feature branch. Internally Git checks out origin/main and cherry-picks each of your commits. In a cherry-pick, the current side is the side the patch is applied onto, which is origin/main. So --ours is origin/main. Your commit, the one bringing the patch, is --theirs. This traps people more than anything else. If you run --ours because you think it means your branch, you throw your work away and keep main's text. Read the marker labels. The feature/menu side is yours, even if the command calls it theirs.
 
 The practical advice is not to use --ours and --theirs as a shortcut unless the file is a small generated file. Open the source file, read both blocks, remember the base, and write the final text. Then search for the markers. Then git add. Then the right continue command. During a rebase the next commit can conflict again. Use the same discipline at every stop. If you get tired, --abort, make the branch shorter, and start again. Do not leave a long rebase half done and start a new merge. Finish one operation.
 
 ## 3. Marking resolved
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato merge conflict ko file mein dekh kar resolve kar sakti hai. Yeh Zomato ka private incident nahi hai, sirf conflict markers ka idea hai.
-en: A team like Zomato can resolve a merge conflict by reading the file. This is not a private incident from Zomato. It is the ordinary conflict-marker idea.
-:::
-
-:::steps
-title: Marking resolved
-subtitle: Like Zomato showing Marking resolved
-nodes: Edit | Add | Next
-captions: text | stage | op
-pill: ok | focus
-step: 1. Edit | First write the final text, without markers. | focus: 0
-step: 2. Add | git add brings the path back to stage 0. | focus: 1
-step: 3. Next | Then run continue for that same operation. | focus: 2
-:::
-
 ### 3.1 add and continue
-
-:::steps
-title: add and continue
-subtitle: Like Zomato and add and continue
-nodes: Edit | Add | Next
-captions: text | stage | op
-pill: ok | focus
-step: 1. Edit | First write the final text, without markers. | focus: 0
-step: 2. Add | git add brings the path back to stage 0. | focus: 1
-step: 3. Next | Then run continue for that same operation. | focus: 2
-:::
 
 git status tells you which operation is running. If it says merging, use git commit or git merge --continue. Both finish the merge when no unmerged path remains. The merge commit still has two parents. If it says rebasing, use git rebase --continue, which applies the next patch or finishes the rebase. The wrong continue command fails or does nothing useful. Read the message. A bare git commit in the middle of a rebase can create an extra commit. That is the same mistake people make during an interactive rebase.
 
@@ -160,53 +51,13 @@ If the resolution is to delete the file, use git rm path. add brings the file ba
 
 ### 3.2 Check and test
 
-:::steps
-title: Check and test
-subtitle: Like Zomato and Check and test
-nodes: Check | Test | Status
-captions: markers | meaning | clean
-pill: ok | focus
-step: 1. Check | git diff --check shows leftover markers. | focus: 0
-step: 2. Test | Tests check that the meaning is right. | focus: 1
-step: 3. Status | A clean status means no unmerged path. | focus: 2
-:::
-
 After a resolution, do three things. First, git diff --check. It reports conflict markers. Second, run the project tests or at least read the file with your eyes. Third, git status. There should be no unmerged path. Then continue. If you commit with the markers still there, that commit is a valid Git commit. Git does not stop you. Later those markers can travel all the way to production. The check is your job. You can also put the same check in CI, but catch it locally first.
 
 git merge --abort or git rebase --abort returns the operation to the starting state, if you did not add unrelated commits in the middle. Copy your resolved text aside before an abort if it took effort, because the working tree can go back. Do not run two operations at once. If status says merging, finish that first, then think about rebase. A tool such as mergetool can open an editor. It still expects add at the end. Do not treat a tool resolution as automatic.
 
 ## 4. Conflicts that are not line edits
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato merge conflict ko file mein dekh kar resolve kar sakti hai. Yeh Zomato ka private incident nahi hai, sirf conflict markers ka idea hai.
-en: A team like Zomato can resolve a merge conflict by reading the file. This is not a private incident from Zomato. It is the ordinary conflict-marker idea.
-:::
-
-:::steps
-title: Conflicts that are not line edits
-subtitle: Like Zomato showing Conflicts that are not line edits
-nodes: Rename | Delete | Choose
-captions: both | one | you
-pill: ok | focus
-step: 1. Rename | Both sides renamed the file to different names. | focus: 0
-step: 2. Delete | One side deleted the file and the other edited it. | focus: 1
-step: 3. Choose | You choose, Git does not. | focus: 2
-:::
-
 ### 4.1 Rename and delete
-
-:::steps
-title: Rename and delete
-subtitle: Like Zomato and Rename and delete
-nodes: Rename | Delete | Choose
-captions: both | one | you
-pill: ok | focus
-step: 1. Rename | Both sides renamed the file to different names. | focus: 0
-step: 2. Delete | One side deleted the file and the other edited it. | focus: 1
-step: 3. Choose | You choose, Git does not. | focus: 2
-:::
 
 Git often detects a rename as a delete plus an add when the content is similar. If both branches renamed one file to different names, you get a rename/rename conflict. You decide which name stays, and whether both files remain. In a modify/delete, one side has work and the other side has no file. add if you want to keep the work. rm if you want it gone. These conflicts do not always show line markers. The unmerged list in status is the truth. Do not assume there is no conflict just because you opened a file and saw no <<<<<<<.
 
@@ -214,54 +65,15 @@ A directory conflict happens when one side created a folder and the other create
 
 ### 4.2 Avoiding a repeat
 
-:::steps
-title: Avoiding a repeat
-subtitle: Like Zomato and Avoiding a repeat
-nodes: Small | Talk | Sync
-captions: branch | files | often
-pill: ok | focus
-step: 1. Small | A short branch conflicts less. | focus: 0
-step: 2. Talk | Two people should talk when they edit the same files. | focus: 1
-step: 3. Sync | Update the base often, not after a month. | focus: 2
-:::
-
 A conflict is not a weak tool. It is late integration. If a feature stays away from main for a month, the chance that the same files changed goes up. Update the base every day or every few days with a rebase or a merge. This chapter is not forcing rebase. That is team policy. The point is that a small difference is easier to resolve. Putting everything in one file, such as one giant menu file, invites conflicts. Separate files give different people different regions. That is design advice, not a Git flag.
 
 When a conflict happens, do not write blame into the message. Both changes can be valid. The final text is the one that keeps the product correct. Explain why in a short commit message, especially when you mixed both sides. A reviewer wants the decision, not the markers. Do not turn the sample output into a company incident. Rice and dal are a demo. A real menu, real prices, and real customer files do not belong in this lesson.
 
 ## 5. Commands and config
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Ek team jaise Zomato merge conflict ko file mein dekh kar resolve kar sakti hai. Yeh Zomato ka private incident nahi hai, sirf conflict markers ka idea hai.
-en: A team like Zomato can resolve a merge conflict by reading the file. This is not a private incident from Zomato. It is the ordinary conflict-marker idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like Zomato reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Zomato keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This is what you see when a merge on main is unfinished. UU means unmerged, both sides changed the file. The markers in the file are an example.
 
@@ -292,16 +104,6 @@ Example output, not run in CI:
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Zomato running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

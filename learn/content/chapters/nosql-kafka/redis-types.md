@@ -12,55 +12,23 @@ Redis ek key-value store hai jiski value sirf ek blob nahi hoti. Value ka type h
 
 Doosra program INCR aur list dikhata hai. Visits 0 se do baar badh kar 2 hoti hai. List mein pehle a push, phir b push, left side se. LPOP b nikalta hai, kyunki b baad mein aaya aur left par hai. Bacha hua a hai. Yeh Redis commands ke naam hain, server ke bina. Java ArrayDeque left push karta hai. Jab aap asli redis-cli chalao, naam wahi rahenge. Yahan output fixed hai.
 
+:::diagram
+title: Teen keys, teen types
+caption: user:7 ek string hai. cart:7 ek list hai, milk phir bread. seen:7 ek set hai, a aur b. Key ka naam hi lookup hai.
+lane: user:7 | string Ria
+lane: cart:7 | milk | bread
+lane: seen:7 | a | b
+:::
+
 ## 1. String aur list
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: String aur list
-subtitle: Jaise PhonePe visits aur queue ko alag type rakh kar dikhaye
-nodes: Key | Value | Incr
-captions: visits | 3 | plus one
-pill: ok | focus
-step: 1. Key | Key visits hai. | focus: 0
-step: 2. Value | Value 3 text ki tarah store ho sakti hai. | focus: 1
-step: 3. Incr | Incr use number maan kar ek badhata hai. | focus: 2
-:::
-
 ### 1.1 String ek value
-
-:::steps
-title: String ek value
-subtitle: Jaise PhonePe aur String ek value
-nodes: Key | Value | Incr
-captions: visits | 3 | plus one
-pill: ok | focus
-step: 1. Key | Key visits hai. | focus: 0
-step: 2. Value | Value 3 text ki tarah store ho sakti hai. | focus: 1
-step: 3. Incr | Incr use number maan kar ek badhata hai. | focus: 2
-:::
 
 Redis string command GET aur SET se chalti hai. INCR tab kaam karti hai jab value integer ho. Visits 3 par INCR 4 karegi. Hamare pehle print mein visits 3 seedha set hai, INCR doosre program mein 2 tak jaati hai. Dono ko mix mat karna. String tab sahi hai jab poori value ek saath chahiye. Andar ke field query nahi hoti. Yeh key-value wala nuksan yahin bhi hai. Session id ki poori value string mein rakh sakte ho. User ke das fields ke liye hash behtar hai.
 
 TTL, time to live, string par lag sakta hai. Key kuch seconds baad mit jaati hai. Session ke liye yeh useful hai. Is program mein TTL nahi hai, kyunki clock test ko hila deta hai, jaise hold wale chapter mein. Jab TTL likho, expiry ko argument do, system clock andar mat padho. Abhi value tab tak rehti hai jab tak process chalta hai. Process khatam, map khatam. Redis disk par bhi rakh sakta hai. Yahan nahi.
 
 ### 1.2 List left aur right
-
-:::steps
-title: List left aur right
-subtitle: Jaise PhonePe aur List left aur right
-nodes: Push | Pop | Left
-captions: b on left | lpop | a
-pill: ok | focus
-step: 1. Push | Push b ko left par rakhta hai, a ke baad. | focus: 0
-step: 2. Pop | Pop left se b nikalta hai. | focus: 1
-step: 3. Left | Left par a bachta hai. | focus: 2
-:::
 
 Redis list dono ends se push aur pop karti hai. LPUSH left par daalta hai. LPOP left se nikalta hai. RPUSH aur RPOP right ke liye hain. Hamara deque addFirst se left push karta hai. Pehle a, phir b. Left par b hai. LPOP b deta hai. Peek a dikhata hai. Print incr visits=2, lpop=b, left=a. Yeh queue bhi ho sakti hai aur stack bhi, is baat se ki aap kaun sa end use karte ho. Dono ends same use karo to stack. Ek end push aur doosra pop to queue. Naam bolo.
 
@@ -96,36 +64,7 @@ left=a
 
 ## 2. Hash aur set
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Hash aur set
-subtitle: Jaise PhonePe user fields aur unique tag dikha kar dikhaye
-nodes: Key | Field | Get
-captions: user | name | Asha
-pill: ok | focus
-step: 1. Key | Key user hai, jaise ek redis key. | focus: 0
-step: 2. Field | Field name aur city andar hain. | focus: 1
-step: 3. Get | Get name Asha deta hai, poori value nahi. | focus: 2
-:::
-
 ### 2.1 Hash chhoti map
-
-:::steps
-title: Hash chhoti map
-subtitle: Jaise PhonePe aur Hash chhoti map
-nodes: Key | Field | Get
-captions: user | name | Asha
-pill: ok | focus
-step: 1. Key | Key user hai, jaise ek redis key. | focus: 0
-step: 2. Field | Field name aur city andar hain. | focus: 1
-step: 3. Get | Get name Asha deta hai, poori value nahi. | focus: 2
-:::
 
 Hash ek key ke neeche kai fields rakhta hai. HGET name sirf Asha laata hai, city ko chhede bina. HSET city badalta hai aur name rehti hai. String mein aap poora JSON replace karte. Hash mein ek field. Yeh tab behtar hai jab fields alag alag update hon. Print hash name=Asha city=Pune yahi dikhata hai. Document se farq: hash fields flat hain, nested array nahi. Menu ki list hash ka kaam nahi. Woh document ya JSON string hai.
 
@@ -133,70 +72,19 @@ Hash ki field ko query across users nahi milti. Matlab saari cities Pune dhundhn
 
 ### 2.2 Set unique
 
-:::steps
-title: Set unique
-subtitle: Jaise PhonePe aur Set unique
-nodes: Add | Again | Size
-captions: veg | veg | 1
-pill: ok | focus
-step: 1. Add | Add veg pehli baar set mein jaata hai. | focus: 0
-step: 2. Again | Again wahi veg doosri baar ignore hota hai. | focus: 1
-step: 3. Size | Size 1 rehti hai. | focus: 2
-:::
-
 Set duplicate nahi rakhta. veg do baar add karo, size 1. Tags, unique visitors, aur processed ids yahan baithte hain. List duplicate rakhti hai. Set nahi. Order ka promise nahi hota simple set mein. Hamara LinkedHashSet print order rakh sakta hai, Redis set order nahi deta. Interview mein order ki guarantee mat de dena. Membership puchho: kya veg hai? Haan ya nahi. Wahi sawal hai.
 
 SADD, SISMEMBER, SREM command naam hain. Intersection do sets ka common nikalta hai. Hamare program mein intersection nahi hai. Idea: veg aur spicy ka common. Jab aapko order chahiye, sorted set lo, set nahi. Jab aapko duplicate history chahiye, list lo. Type galat hone par aap baad mein poora data migrate karte ho. Pehle sawal: unique chahiye ya order ya fields?
 
 ## 3. Sorted set
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Sorted set
-subtitle: Jaise PhonePe idli ko score 10 ke saath rakh kar dikhaye
-nodes: Member | Score | Rank
-captions: idli | 10 | by score
-pill: ok | focus
-step: 1. Member | Member idli hai. | focus: 0
-step: 2. Score | Score 10 us member ka number hai. | focus: 1
-step: 3. Rank | Rank score ke hisaab se nikalta hai, insert order se nahi. | focus: 2
-:::
-
 ### 3.1 Score order deta hai
-
-:::steps
-title: Score order deta hai
-subtitle: Jaise PhonePe aur Score order deta hai
-nodes: Member | Score | Rank
-captions: idli | 10 | by score
-pill: ok | focus
-step: 1. Member | Member idli hai. | focus: 0
-step: 2. Score | Score 10 us member ka number hai. | focus: 1
-step: 3. Rank | Rank score ke hisaab se nikalta hai, insert order se nahi. | focus: 2
-:::
 
 Zset member ko ek score se rakhta hai. ZADD idli 10. Same member dobara naye score par update hota hai, doosri copy nahi. Leaderboard, delay queue by time, aur top items yahan baithte hain. Print zset idli score=10 ek member dikhata hai. Do members hote to chhota score pehle ya bada, jaise aap ZRANGE poochho. Hamne range nahi chalayi. Naam itna hai ki set unique hai bina order ke, zset unique hai score ke order ke saath.
 
 Score ko time maan sakte ho, milliseconds. Chhota score pehle fire hoga. Yeh delay ka idea hai. Clock yahan nahi hai, score 10 fixed hai. Random score mat do, test hil jaayega. Jab do members same score hon, Redis lexicographic order de sakta hai. Hamare paas ek member hai, tie nahi. Tie ki guarantee tab padho jab do scores barabar hon. Abhi ek line kaafi hai.
 
 ### 3.2 Paanch types ek print
-
-:::steps
-title: Paanch types ek print
-subtitle: Jaise PhonePe aur Paanch types ek print
-nodes: String | List | Hash
-captions: visits | queue | user
-pill: ok | focus
-step: 1. String | String visits 3 hai. | focus: 0
-step: 2. List | List queue order-9 hai. | focus: 1
-step: 3. Hash | Hash name aur city ek saath dikhte hain. | focus: 2
-:::
 
 RedisTypesDemo paanch lines print karta hai. Set size 1 isliye hai ki veg do baar add hua. Zset ki line score dikhati hai. Yeh paanch Redis ke common types hain. Streams aur bitmap bhi hain, is chapter mein nahi. Unhe tab lo jab sawal events ki ordered log ya bits ka ho. Abhi paanch kaafi hain ek interview ke liye. Galat type choose karna baad mein migration hai. Pehle sawal likho, phir type.
 
@@ -239,53 +127,13 @@ zset idli score=10
 
 ## 4. Server nahi hai
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Server nahi hai
-subtitle: Jaise PhonePe collections ko Redis mat keh kar chalana dikhaye
-nodes: Map | Port | Name
-captions: java | closed | commands
-pill: ok | focus
-step: 1. Map | Map Java ki hai. | focus: 0
-step: 2. Port | Port Redis ka nahi khula. | focus: 1
-step: 3. Name | Name commands wahi hain jo cli use karti hai. | focus: 2
-:::
-
 ### 4.1 Concept model
-
-:::steps
-title: Concept model
-subtitle: Jaise PhonePe aur Concept model
-nodes: Map | Port | Name
-captions: java | closed | commands
-pill: ok | focus
-step: 1. Map | Map Java ki hai. | focus: 0
-step: 2. Port | Port Redis ka nahi khula. | focus: 1
-step: 3. Name | Name commands wahi hain jo cli use karti hai. | focus: 2
-:::
 
 Comment concept-model hai. Page yeh nahi kahegi ki redis-server chala. Aap types pehchan rahe ho. Jab aap local Redis chalao, INCR aur LPUSH wahi kaam karenge jo yahan numbers dikhate hain, agar aap wahi order do. Persistence, cluster, aur password is file mein nahi hain. Unhe tab padho jab data process ke baad bhi chahiye. Abhi process ke andar ka map hai.
 
 Memory khatam hone par Redis keys nikaal sakta hai, maxmemory policy se. Woh LRU jaisa ho sakta hai. Hamne capacity nahi lagayi. Types ka chapter eviction ka chapter nahi hai. LRU pehle aa chuka hai, apni cache mein. Redis ki policy alag setting hai. Dono ko ek number mat bana dena. Yahan koi eviction print nahi hai.
 
 ### 4.2 Agla pattern hai
-
-:::steps
-title: Agla pattern hai
-subtitle: Jaise PhonePe aur Agla pattern hai
-nodes: Aside | Lock | Limit
-captions: miss fill | seat | two
-pill: ok | focus
-step: 1. Aside | Aside cache miss par store se bharta hai. | focus: 0
-step: 2. Lock | Lock ek seat ko ek owner deta hai. | focus: 1
-step: 3. Limit | Limit do allows ke baad rokta hai. | focus: 2
-:::
 
 Types ke baad pattern aate hain. Cache-aside, lock, aur rate limit agle chapter mein code honge, phir bhi bina Redis server ke. Wahan menu:1 pehli baar miss hoga aur doosri baar hit. Seat lock doosri request ko busy bolega. Rate 2 ke baad limited. Types yahan band hote hain. String, list, hash, set, zset. INCR 2. LPOP b.
 

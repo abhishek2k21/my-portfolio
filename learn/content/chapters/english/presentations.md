@@ -15,38 +15,7 @@ Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir t
 
 ## 1. Pehle line bolo
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Pehle line bolo
-subtitle: Jaise Netflix yeh line timeline ya flow pe dikhaye
-nodes: Promise | Number | Ask | Time
-captions: three | one | close | stop
-pill: ok | focus
-step: 1. Promise | Kyun, kya badla, kya chahiye. | focus: 0
-step: 2. Number | Ek number: one hour, forty minutes. | focus: 1
-step: 3. Ask | Decision ya madad, phir ruko. | focus: 2
-step: 4. Time | Jo time bola, uspe khatam. | focus: 3
-:::
-
 ### 1.1 Muh ki line
-
-:::steps
-title: Muh ki line
-subtitle: Jaise Netflix aur Muh ki line
-nodes: Promise | Number | Ask | Time
-captions: three | one | close | stop
-pill: ok | focus
-step: 1. Promise | Kyun, kya badla, kya chahiye. | focus: 0
-step: 2. Number | Ek number: one hour, forty minutes. | focus: 1
-step: 3. Ask | Decision ya madad, phir ruko. | focus: 2
-step: 4. Time | Jo time bola, uspe khatam. | focus: 3
-:::
 
 Pehle yeh bolo: "Today I will show why checkout failed, what we changed, and what I need from you". Teen hisse: kyun fail hua, kya badla, aapse kya chahiye.
 
@@ -54,56 +23,13 @@ Slide padho mat. Slide pe number, muh se line. Ek number kaafi hai. Time pe khat
 
 ### 1.2 Flow dekho
 
-:::steps
-title: Flow dekho
-subtitle: Jaise Netflix aur Flow dekho
-nodes: Promise | Number | Ask | Time
-captions: three | one | close | stop
-pill: ok | focus
-step: 1. Promise | Kyun, kya badla, kya chahiye. | focus: 0
-step: 2. Number | Ek number: one hour, forty minutes. | focus: 1
-step: 3. Ask | Decision ya madad, phir ruko. | focus: 2
-step: 4. Time | Jo time bola, uspe khatam. | focus: 3
-:::
-
 Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
 
 Promise: Kyun, kya badla, kya chahiye. Number: Ek number: one hour, forty minutes. Ask: Decision ya madad, phir ruko. Time: Jo time bola, uspe khatam. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 
 ## 2. Line kaise banti hai
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Line kaise banti hai
-subtitle: Jaise Netflix line ke hisse alag karke dikhaye
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
-
 ### 2.1 Hisse
-
-:::steps
-title: Hisse
-subtitle: Jaise Netflix aur Hisse
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
 
 Opening teen promises.
 
@@ -111,56 +37,13 @@ Body: problem, change, proof. Close: ask, phir ruko. Sawal ke liye time bacha ke
 
 ### 2.2 Doosra hissa
 
-:::steps
-title: Doosra hissa
-subtitle: Jaise Netflix aur Doosra hissa
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Agar time kam ho, proof rakho aur story kaato. Number ke bina story kamzor padti hai. | focus: 0
-step: 2. Example | Example line: Today I will show why checkout failed, what we changed, and what I need from you | focus: 1
-step: 3. Slow | Pehle dheere bolo, har shabd alag. | focus: 2
-step: 4. Normal | Phir normal raftaar pe wahi line bolo. | focus: 3
-:::
-
 Agar time kam ho, proof rakho aur story kaato.
 
 Agar time kam ho, proof rakho aur story kaato. Number ke bina story kamzor padti hai. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "Today I will show why checkout failed, what we changed, and what I need from you" pe wapas aao.
 
 ## 3. Teen jagah, ek fact
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Teen jagah, ek fact
-subtitle: Jaise Netflix wahi baat teen jagah bolte hue dikhaye
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: Checkout failed for an hour. | focus: 0
-step: 2. Line 2 | Yeh line bolo: We rolled back the release. | focus: 1
-step: 3. Line 3 | Yeh line bolo: The bad tax rule is fixed. | focus: 2
-step: 4. Line 4 | Yeh line bolo: I need a decision before Friday. | focus: 3
-:::
-
 ### 3.1 Chhota turn
-
-:::steps
-title: Chhota turn
-subtitle: Jaise Netflix aur Chhota turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: Checkout failed for an hour. | focus: 0
-step: 2. Line 2 | Yeh line bolo: We rolled back the release. | focus: 1
-step: 3. Line 3 | Yeh line bolo: The bad tax rule is fixed. | focus: 2
-step: 4. Line 4 | Yeh line bolo: I need a decision before Friday. | focus: 3
-:::
 
 Char line ka chhota turn kaafi hai. Notes mat dekho.
 
@@ -168,56 +51,13 @@ Checkout ek ghanta fail, rollback kiya, tax rule theek, Friday se pehle decision
 
 ### 3.2 Kaun sun raha hai
 
-:::steps
-title: Kaun sun raha hai
-subtitle: Jaise Netflix aur Kaun sun raha hai
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Aath minute, phir sawal. | focus: 0
-step: 2. Street | Chhota version, direction. | focus: 1
-step: 3. Home | Teen baatein. Hotel yahan time ka hissa hai, bacchon wali kahani nahi. | focus: 2
-step: 4. Ask | Friday se pehle aapse kya chahiye. | focus: 3
-:::
-
 Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
 
 Office: "I will take eight minutes, then questions." — Aath minute, phir sawal. Street: "The short version: left gate, five minutes, then the metro." — Chhota version, direction. Home: "Three things about the trip: train, hotel time, who pays." — Teen baatein. Hotel yahan time ka hissa hai, bacchon wali kahani nahi. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
 
 ## 4. Galti aur repair
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Galti aur repair
-subtitle: Jaise Netflix galat line pakad kar sahi line bolte hue dikhaye
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I will read every bullet on the slide | focus: 0
-step: 2. Why | Bullet padhne se log slide dekhte hain, aapko nahi sunte. | focus: 1
-step: 3. Right | Iski jagah bolo: Checkout failed for an hour. We rolled back. I need a decision on the tax rule | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
-
 ### 4.1 Galat line
-
-:::steps
-title: Galat line
-subtitle: Jaise Netflix aur Galat line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I will read every bullet on the slide | focus: 0
-step: 2. Why | Bullet padhne se log slide dekhte hain, aapko nahi sunte. | focus: 1
-step: 3. Right | Iski jagah bolo: Checkout failed for an hour. We rolled back. I need a decision on the tax rule | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
 
 "I will read every bullet on the slide" mat bolo. "Checkout failed for an hour. We rolled back. I need a decision on the tax rule" bolo.
 
@@ -225,69 +65,19 @@ Bullet padhne se log slide dekhte hain, aapko nahi sunte.  Yeh character ki galt
 
 ### 4.2 Zor se repair
 
-:::steps
-title: Zor se repair
-subtitle: Jaise Netflix aur Zor se repair
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Galat line ek baar dheere bolo, taaki kaan sun le. | focus: 0
-step: 2. Twice | Sahi line do baar bolo: Checkout failed for an hour. We rolled back. I need a decision on the tax rule | focus: 1
-step: 3. Pattern | Phir asli line: Today I will show why checkout failed, what we changed, and what I need from you | focus: 2
-step: 4. Stop | Uske baad record band karo. | focus: 3
-:::
-
 Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
 
 Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "Today I will show why checkout failed, what we changed, and what I need from you" bolo. Hotel word agar trip mein aaye to time bolo, review mat sunao.
 
 ## 5. Galtiyan jo chhodni hain
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Galat phir sahi
-subtitle: Jaise Netflix galat line pakde
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | Pehli line woh hai jo log bol dete hain. | focus: 0
-step: 2. Why | Beech wali line batati hai translator kahan atak gaya. | focus: 1
-step: 3. Right | Aakhri line woh hai jo sunne wala seedha samajhta hai. | focus: 2
-:::
-
 Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
 
 ### 5.1 Slip aur fix
 
-:::steps
-title: Slip
-subtitle: Jaise Netflix slip mark kare
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | Purani line yahan hai. | focus: 0
-step: 2. Fix | Nayi line yahan hai. | focus: 1
-:::
-
 Log "I will read every bullet on the slide" bol dete hain. Aap "Checkout failed for an hour. We rolled back. I need a decision on the tax rule" bolo. Bullet padhne se log slide dekhte hain, aapko nahi sunte.
 
 ### 5.2 Sahi line bolo
-
-:::steps
-title: Say it
-subtitle: Jaise Netflix sahi line sun le
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Pehle sahi line suno. | focus: 0
-step: 2. Repeat | Phir wahi line khud bolo. | focus: 1
-:::
 
 :::speak
 voice: en-US

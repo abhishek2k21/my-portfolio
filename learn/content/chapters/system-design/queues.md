@@ -12,40 +12,17 @@ Queue producer aur consumer ke beech baithti hai. Depth batati hai kitne jobs wa
 
 Events 1, 1, 1, -1, 1, -1 enqueue ya dequeue karte hain. Size 3 tak jaata hai aur usse upar nahi, isliye max depth 3 hai. Lesson assumption 300 jobs wait kar rahe hain aur 25 har second khatam hote hain. 300 ko 25 se divide karne pe 12 seconds hain. Inhe ek dusre mein mat jodna jab units alag hon. yeh sochna ki queue consumer ko tez kar deti hai. Woh sirf wait ko shift karti hai.
 
+:::diagram
+title: Producer queue pe khatam hota hai
+caption: Producer tab khatam hota hai jab queue message le le. Consumer baad mein kaam karta hai. Slow consumer queue lambi karta hai. Is picture mein woh producer ke HTTP response ko slow nahi karta.
+lane: producer | queue | consumer
+:::
+
 ## 1. Queue kyun hai
-
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Queue kyun hai
-subtitle: Jaise Ola producer consumer se tez hai dikhaye
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Queue jobs rok ke rakhti hai taaki producer consumer ke khatam hone se pehle return kar sake. | focus: 0
-step: 2. Example | Example Ola jaisa system hai, unka private design nahi. | focus: 1
-step: 3. Limit | Lesson numbers ko usi unit mein rakho jis unit mein woh diye gaye hain. | focus: 2
-:::
 
 Queue producer aur consumer ke beech baithti hai. Depth batati hai kitne jobs wait kar rahe hain. Depth tab badhti hai jab aana, consume rate se zyada ho. Drain time depth ko har second khatam hone wale jobs se divide karke upar round hai. At least once delivery job ko do baar chala sakti hai, isliye worker ko dobara chalna safe hona chahiye. Order aksar ek partition ke andar hota hai, poore system pe nahi. Latency, ek job ka wait, depth ke saath badhti hai chahe consumer ki speed wahi rahe. Ek system jaise Ola ride request ko queue mein daal sakta hai aur matcher use tab nikaale jab driver lookup khali ho. Galat line yeh hai: yeh sochna ki queue consumer ko tez kar deti hai. Woh sirf wait ko shift karti hai.
 
 ### 1.1 Shabd ka matlab
-
-:::steps
-title: Shabd ka matlab
-subtitle: Jaise Ola aur Shabd ka matlab
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Queue jobs rok ke rakhti hai taaki producer consumer ke khatam hone se pehle return kar sake. | focus: 0
-step: 2. Example | Example Ola jaisa system hai, unka private design nahi. | focus: 1
-step: 3. Limit | Lesson numbers ko usi unit mein rakho jis unit mein woh diye gaye hain. | focus: 2
-:::
 
 Queue producer aur consumer ke beech baithti hai. Depth batati hai kitne jobs wait kar rahe hain. Depth tab badhti hai jab aana, consume rate se zyada ho. Drain time depth ko har second khatam hone wale jobs se divide karke upar round hai. At least once delivery job ko do baar chala sakti hai, isliye worker ko dobara chalna safe hona chahiye. Order aksar ek partition ke andar hota hai, poore system pe nahi. Latency, ek job ka wait, depth ke saath badhti hai chahe consumer ki speed wahi rahe. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Ola ka dashboard dekh liya. Ek system jaise Ola ride request ko queue mein daal sakta hai aur matcher use tab nikaale jab driver lookup khali ho.
 
@@ -53,72 +30,21 @@ Boundary yeh hai: yeh sochna ki queue consumer ko tez kar deti hai. Woh sirf wai
 
 ### 1.2 Ek request ka rasta
 
-:::steps
-title: Ek request ka rasta
-subtitle: Jaise Ola aur Ek request ka rasta
-nodes: Producer | Queue | Consumer
-captions: enqueue | depth | dequeue
-pill: ok | focus
-step: 1. Producer | Producer job daalta hai, wait nahi karta consumer ka. | focus: 0
-step: 2. Queue | Depth waiting jobs hai, yahan max 3. | focus: 1
-step: 3. Consumer | Consumer ek job nikalta hai, rate alag sawal hai. | focus: 2
-:::
-
 Producer enqueue karta hai, depth badhti hai, aur consumer ek-ek job dequeue karta hai. Is raste ko teen se zyada boxes mein mat todna jab tak pehla rasta saaf na ho. Ek system jaise Ola ride request ko queue mein daal sakta hai aur matcher use tab nikaale jab driver lookup khali ho. Yeh Ola ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin user ka result galat hoga. yeh sochna ki queue consumer ko tez kar deti hai. Woh sirf wait ko shift karti hai. Yeh Ola ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ## 2. Sabse gehra size
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Sabse gehra size
-subtitle: Jaise Ola teen jobs ek saath line mein dikhaye
-nodes: Input | Step | Result
-captions: given | rule | 3
-pill: ok | focus
-step: 1. Input | Input: events 1 1 1 -1 1 -1, isliye yahi focus hai. | focus: 0
-step: 2. Step | Rule: 1 enqueue karta hai, -1 queue khali na ho to dequeue karta hai, aur sabse bada size yaad rakho. | focus: 1
-step: 3. Result | Result 3 hai. | focus: 2
-:::
-
 Pehla program QueueDepth.java output 3 deta hai. Events 1, 1, 1, -1, 1, -1 enqueue ya dequeue karte hain. Size 3 tak jaata hai aur usse upar nahi, isliye max depth 3 hai. Yeh Ola ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 2.1 Paper pe trace
-
-:::steps
-title: Paper pe trace
-subtitle: Jaise Ola aur Paper pe trace
-nodes: Input | Step | Result
-captions: given | rule | 3
-pill: ok | focus
-step: 1. Input | Input: events 1 1 1 -1 1 -1, isliye yahi focus hai. | focus: 0
-step: 2. Step | Rule: 1 enqueue karta hai, -1 queue khali na ho to dequeue karta hai, aur sabse bada size yaad rakho. | focus: 1
-step: 3. Result | Result 3 hai. | focus: 2
-:::
 
 Events 1, 1, 1, -1, 1, -1 enqueue ya dequeue karte hain. Size 3 tak jaata hai aur usse upar nahi, isliye max depth 3 hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Ola ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Yeh trace jobs ki ek queue ka checkpoint hai. 3 ko ratta mat banao. Input badlega to result badlega, method nahi. Yeh Ola ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 2.2 Program
-
-:::steps
-title: Program
-subtitle: Jaise Ola aur Program
-nodes: File | Run | Stdout
-captions: QueueDepth.java | java | 3
-pill: ok | focus
-step: 1. File | File QueueDepth.java hai, public class ka naam file se milta hai. | focus: 0
-step: 2. Run | Program khud khatam hota hai, kyunki koi scanner wait nahi karta. | focus: 1
-step: 3. Stdout | Stdout 3 hona chahiye. | focus: 2
-:::
 
 Events 1, 1, 1, -1, 1, -1 enqueue ya dequeue karte hain. Size 3 tak jaata hai aur usse upar nahi, isliye max depth 3 hai. Comment padho. Wahan lesson numbers ka matlab likha hai. Ola ka naam wahan claim ki tarah nahi hai. Yeh Ola ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
@@ -151,55 +77,15 @@ public class QueueDepth {
 
 ## 3. Drain time
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Drain time
-subtitle: Jaise Ola 300 jobs, 25 per second dikhaye
-nodes: Input | Rule | Out
-captions: given | step | 12
-pill: ok | focus
-step: 1. Input | Input: depth 300 aur 25 jobs per second, isliye yahi focus hai. | focus: 0
-step: 2. Rule | Rule: seconds = (depth + perSecond - 1) / perSecond, yahan exact hai: 300/25 = 12. | focus: 1
-step: 3. Out | Output 12 hai. | focus: 2
-:::
-
 Doosra program DrainTime.java output 12 deta hai. Lesson assumption 300 jobs wait kar rahe hain aur 25 har second khatam hote hain. 300 ko 25 se divide karne pe 12 seconds hain. Yeh Ola ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 3.1 Doosra trace
-
-:::steps
-title: Doosra trace
-subtitle: Jaise Ola aur Doosra trace
-nodes: Input | Rule | Out
-captions: given | step | 12
-pill: ok | focus
-step: 1. Input | Input: depth 300 aur 25 jobs per second, isliye yahi focus hai. | focus: 0
-step: 2. Rule | Rule: seconds = (depth + perSecond - 1) / perSecond, yahan exact hai: 300/25 = 12. | focus: 1
-step: 3. Out | Output 12 hai. | focus: 2
-:::
 
 Lesson assumption 300 jobs wait kar rahe hain aur 25 har second khatam hote hain. 300 ko 25 se divide karne pe 12 seconds hain. Is trace ko pehle program ke output 3 se mat jodo jab tak units same na hon. Yeh Ola ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Edge: Depth 301 aur 25 per second pe upar round 13 seconds hai, 12 nahi. Edge ko chhupaoge to interviewer wahi poochhega, isliye use trace ke saath likh kar rakho. Yeh Ola ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 3.2 Doosra program
-
-:::steps
-title: Doosra program
-subtitle: Jaise Ola aur Doosra program
-nodes: Code | Check | 12
-captions: file | paper | stdout
-pill: ok | focus
-step: 1. Code | DrainTime.java alag sawal hai, pehle file ka substitute nahi. | focus: 0
-step: 2. Check | Pehle paper, phir run, isliye yahi focus hai. | focus: 1
-step: 3. 12 | Match 12, isliye yahi focus hai. | focus: 2
-:::
 
 Lesson assumption 300 jobs wait kar rahe hain aur 25 har second khatam hote hain. 300 ko 25 se divide karne pe 12 seconds hain. seconds = (depth + perSecond - 1) / perSecond, yahan exact hai: 300/25 = 12. Yahi rule code mein hai. Agar aapka paper alag number de, rule dobara padho, code ko answer key mat banao.
 
@@ -227,55 +113,15 @@ public class DrainTime {
 
 ## 4. Interview mein kaise bolo
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Interview mein kaise bolo
-subtitle: Jaise Ola depth aur seconds alag bolte hue dikhaye
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Queue jobs rok ke rakhti hai taaki producer consumer ke khatam hone se pehle return kar sake. | focus: 0
-step: 2. Number | Numbers 3 aur 12 hain. | focus: 1
-step: 3. Stop | Agla sawal unka hai, naya topic mat kholo. | focus: 2
-:::
-
 Bolo: Queue wait ko shift karti hai. Is trace mein max depth 3 hai. Teen sau jobs, 25 per second, 12 seconds mein drain hote hain. Phir 3 aur 12 ko unke units ke saath bolo. Phir ruko. Yeh Ola ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 4.1 Order
-
-:::steps
-title: Order
-subtitle: Jaise Ola aur Order
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Queue jobs rok ke rakhti hai taaki producer consumer ke khatam hone se pehle return kar sake. | focus: 0
-step: 2. Number | Numbers 3 aur 12 hain. | focus: 1
-step: 3. Stop | Agla sawal unka hai, naya topic mat kholo. | focus: 2
-:::
 
 Queue wait ko shift karti hai. Is trace mein max depth 3 hai. Teen sau jobs, 25 per second, 12 seconds mein drain hote hain. Is line mein definition aur number dono hain. Queue producer aur consumer ke beech baithti hai. Depth batati hai kitne jobs wait kar rahe hain. Depth tab badhti hai jab aana, consume rate se zyada ho. Drain time depth ko har second khatam hone wale jobs se divide karke upar round hai. At least once delivery job ko do baar chala sakti hai, isliye worker ko dobara chalna safe hona chahiye. Order aksar ek partition ke andar hota hai, poore system pe nahi. Latency, ek job ka wait, depth ke saath badhti hai chahe consumer ki speed wahi rahe.
 
 Rukna hissa hai. Cache, shard, queue, aur microservice ek saans mein mat kholo agar sawal jobs ki ek queue ka hai. Yeh Ola ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 4.2 Assumption
-
-:::steps
-title: Assumption
-subtitle: Jaise Ola aur Assumption
-nodes: Lesson | Ola | Method
-captions: source | example | recompute
-pill: ok | focus
-step: 1. Lesson | Yeh lesson assumption hai, private QPS nahi. | focus: 0
-step: 2. Ola | Ola sirf misaal hai. | focus: 1
-step: 3. Method | Input badlo to method se naya number nikalo, isliye yahi focus hai. | focus: 2
-:::
 
 yeh sochna ki queue consumer ko tez kar deti hai. Woh sirf wait ko shift karti hai. Us galat line ko assumption se replace karo. consume rate 50 pe 300 jobs 6 seconds mein khatam honge. Yeh Ola ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 

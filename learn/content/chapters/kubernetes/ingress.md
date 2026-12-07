@@ -15,36 +15,7 @@ pathType Prefix /api se shuru hone wale paths ko match karta hai. Exact sirf wah
 
 ## 1. Host aur path
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart Ingress se host aur path ko Service tak le ja sakti hai. Yeh Flipkart ka private domain rule nahi hai, sirf Ingress ka idea hai.
-en: A team like Flipkart can send a host and a path to a Service with an Ingress. This is not a private domain rule from Flipkart. It is the Ingress idea.
-:::
-
-:::steps
-title: Host aur path
-subtitle: Jaise Flipkart Host aur path dikhaye
-nodes: Host | Path | Back
-captions: name | url | svc
-pill: ok | focus
-step: 1. Host | host kaun si site hai. | focus: 0
-step: 2. Path | path URL ka hissa hai. | focus: 1
-step: 3. Back | backend Service ka naam hai. | focus: 2
-:::
-
 ### 1.1 Rule
-
-:::steps
-title: Rule
-subtitle: Jaise Flipkart aur Rule
-nodes: Host | Path | Back
-captions: name | url | svc
-pill: ok | focus
-step: 1. Host | host kaun si site hai. | focus: 0
-step: 2. Path | path URL ka hissa hai. | focus: 1
-step: 3. Back | backend Service ka naam hai. | focus: 2
-:::
 
 Ek Ingress mein kai rules ho sakte hain. Sample ek host aur ek path rakhta hai. /api Prefix menu API ko jaata hai. / shop ke web Service ko ja sakta hai, alag rule mein. Order aur specificity controller pe depend karti hai. Exact ko Prefix se pehle sochna safe hai jab dono hon. Sample mein sirf /api hai taaki ek rule clear ho. Host khali chhodoge to kai controllers kisi bhi host ko le lete hain. Demo mein host likho taaki aap jaano kaun si site hai.
 
@@ -52,53 +23,13 @@ shop.example.com ko DNS se controller ke address pe point karna alag kaam hai. I
 
 ### 1.2 Controller zaroori hai
 
-:::steps
-title: Controller zaroori hai
-subtitle: Jaise Flipkart aur Controller zaroori hai
-nodes: Obj | Ctl | Class
-captions: wish | run | which
-pill: ok | focus
-step: 1. Obj | Ingress object sirf ichha hai. | focus: 0
-step: 2. Ctl | Controller use padh kar proxy banata hai. | focus: 1
-step: 3. Class | ingressClassName kaun sa controller hai. | focus: 2
-:::
-
 kubectl get ingress ADDRESS khali reh sakta hai jab controller nahi hai. Woh Pending LoadBalancer jaisa hai: object hai, implementation nahi. Pehle controller install hota hai, phir Ingress. Class name, jaise nginx, batati hai kaun sa controller is object ko lega. Galat class ignore ho jaati hai. Sample mein class nahi hai taaki YAML chhoti rahe. Apne cluster mein jo class maujood ho wahi likho. Do controllers hon to class ke bina galat controller le sakta hai.
 
 Controller khud ek Deployment aur Service hota hai, aksar LoadBalancer ya NodePort. Wahi bahar se port 80 sunta hai. Aapke app pods port 80 nahi sunte. Request controller pe aati hai, rule match hota hai, phir menu-api Service. Teen hop: client, controller, Service, pod. Debug mein har hop alag check karo. Controller logs, phir Service endpoints, phir pod logs. Ek hop ko doosre ka blame mat do.
 
 ## 2. Path types
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart Ingress se host aur path ko Service tak le ja sakti hai. Yeh Flipkart ka private domain rule nahi hai, sirf Ingress ka idea hai.
-en: A team like Flipkart can send a host and a path to a Service with an Ingress. This is not a private domain rule from Flipkart. It is the Ingress idea.
-:::
-
-:::steps
-title: Path types
-subtitle: Jaise Flipkart Path types dikhaye
-nodes: Pre | Ex | Impl
-captions: start | same | skip
-pill: ok | focus
-step: 1. Pre | Prefix shuruat se match karta hai. | focus: 0
-step: 2. Ex | Exact poora path maangta hai. | focus: 1
-step: 3. Impl | ImplementationSpecific avoid karo jab tak pata na ho. | focus: 2
-:::
-
 ### 2.1 Prefix aur Exact
-
-:::steps
-title: Prefix aur Exact
-subtitle: Jaise Flipkart aur Prefix aur Exact
-nodes: Pre | Ex | Impl
-captions: start | same | skip
-pill: ok | focus
-step: 1. Pre | Prefix shuruat se match karta hai. | focus: 0
-step: 2. Ex | Exact poora path maangta hai. | focus: 1
-step: 3. Impl | ImplementationSpecific avoid karo jab tak pata na ho. | focus: 2
-:::
 
 Prefix /api /api/menu ko match karta hai aur /apiary ko bhi match kar sakta hai kuch versions mein, kyunki prefix string hai. Naye rules /api ko path segment ki tarah treat karte hain taaki /apiary na chhute. Behavior version pe depend karti hai. Isliye path ko /api/ trailing slash ke saath sochna aur test karna zaroori hai. Exact /api sirf /api hai, /api/menu nahi. API ke liye Prefix zyada useful hai. Sample Prefix hai. Apne controller ke docs se ek example chalao, yaad se assume mat karo.
 
@@ -106,53 +37,13 @@ Rewrite annotation controller specific hoti hai. nginx.ingress.kubernetes.io jai
 
 ### 2.2 Backend port
 
-:::steps
-title: Backend port
-subtitle: Jaise Flipkart aur Backend port
-nodes: Num | Not | Name
-captions: 80 | 8080 | http
-pill: ok | focus
-step: 1. Num | number Service port hai. | focus: 0
-step: 2. Not | 8080 container port yahan galat ho sakta hai. | focus: 1
-step: 3. Name | name se bhi jod sakte ho. | focus: 2
-:::
-
 service.port.number 80 Service.yaml ke port se match karta hai. targetPort 8080 yahan nahi likhte. Ingress Service se baat karti hai, pod se seedha nahi. Agar aap 8080 likh do aur Service pe 8080 named port na ho, controller error deta hai ya traffic fail hota hai. get svc PORT column dekho. Wahi number Ingress mein aata hai. Name http tab useful hai jab number baad mein badle. Sample number use karta hai kyunki woh file mein dikhta hai.
 
 Ek path galat Service pe chala jaaye to app 404 degi jo app ki 404 hai, Ingress ki nahi. Body mein app ka error page ho to request pahunch gayi. Controller ka 404 default page ho to rule match nahi hua. Dono 404 alag hain. Response body padho. Default backend kuch controllers mein ek fallback Service hota hai. Sample mein nahi. Pehle specific rule test karo.
 
 ## 3. TLS briefly
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart Ingress se host aur path ko Service tak le ja sakti hai. Yeh Flipkart ka private domain rule nahi hai, sirf Ingress ka idea hai.
-en: A team like Flipkart can send a host and a path to a Service with an Ingress. This is not a private domain rule from Flipkart. It is the Ingress idea.
-:::
-
-:::steps
-title: TLS briefly
-subtitle: Jaise Flipkart TLS briefly dikhaye
-nodes: Http | Tls | Fake
-captions: now | cert | no
-pill: ok | focus
-step: 1. Http | Sample HTTP hai. | focus: 0
-step: 2. Tls | TLS certificate Secret mein hota hai. | focus: 1
-step: 3. Fake | Asli cert yahan nahi hai. | focus: 2
-:::
-
 ### 3.1 Secret baad mein
-
-:::steps
-title: Secret baad mein
-subtitle: Jaise Flipkart aur Secret baad mein
-nodes: Http | Tls | Fake
-captions: now | cert | no
-pill: ok | focus
-step: 1. Http | Sample HTTP hai. | focus: 0
-step: 2. Tls | TLS certificate Secret mein hota hai. | focus: 1
-step: 3. Fake | Asli cert yahan nahi hai. | focus: 2
-:::
 
 spec.tls hosts aur secretName leta hai. Secret type kubernetes.io/tls hota hai, tls.crt aur tls.key ke saath. Key ko git mein mat daalo. Cert-manager jaisa tool baad mein cert bana sakta hai. Sample is complexity ko chhodta hai. Interview mein itna bolo: Ingress TLS terminate kar sakta hai controller pe, phir Service tak HTTP ho sakta hai andar. End-to-end TLS alag design hai. Dono ko ek mat kaho.
 
@@ -160,53 +51,13 @@ Galat cert browser warning deta hai. -k se ignore karna client ki aadat mat bana
 
 ### 3.2 Debug order
 
-:::steps
-title: Debug order
-subtitle: Jaise Flipkart aur Debug order
-nodes: Dns | Ctl | Svc
-captions: name | addr | ep
-pill: ok | focus
-step: 1. Dns | Pehle naam resolve ho. | focus: 0
-step: 2. Ctl | Phir controller ka address. | focus: 1
-step: 3. Svc | Phir Service endpoints. | focus: 2
-:::
-
 Browser fail ho to pehle curl -v host. Resolve fail DNS hai. Connection refused controller nahi sun raha. 404 body padho. 502 ya 503 aksar endpoints empty hain. Tab Service chapter wapas kholo. Ingress ko bar bar apply karna pods ko ready nahi karta. get ingress, phir get svc, phir get pods. Teen commands. Events describe ingress mein controller ki complaint hoti hai, jaise service not found.
 
 Annotation aur class galat hon to object healthy dikhe aur traffic na aaye. describe mein events khali ho sakte hain kyunki koi controller use dekh hi nahi raha. Class list karo, kubectl get ingressclass. Khaali list ka matlab controller install nahi. Woh pehla fix hai, YAML ka teesra word nahi. Sample YAML tab kaam karti hai jab class aur controller maujood hon.
 
 ## 4. Kya yaad rakho
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart Ingress se host aur path ko Service tak le ja sakti hai. Yeh Flipkart ka private domain rule nahi hai, sirf Ingress ka idea hai.
-en: A team like Flipkart can send a host and a path to a Service with an Ingress. This is not a private domain rule from Flipkart. It is the Ingress idea.
-:::
-
-:::steps
-title: Kya yaad rakho
-subtitle: Jaise Flipkart Kya yaad rakho dikhaye
-nodes: Ing | Svc | Pod
-captions: http | pods | app
-pill: ok | focus
-step: 1. Ing | Ingress HTTP rules hain. | focus: 0
-step: 2. Svc | Service pods choose karti hai. | focus: 1
-step: 3. Pod | Pod app chalata hai. | focus: 2
-:::
-
 ### 4.1 Teen objects
-
-:::steps
-title: Teen objects
-subtitle: Jaise Flipkart aur Teen objects
-nodes: Ing | Svc | Pod
-captions: http | pods | app
-pill: ok | focus
-step: 1. Ing | Ingress HTTP rules hain. | focus: 0
-step: 2. Svc | Service pods choose karti hai. | focus: 1
-step: 3. Pod | Pod app chalata hai. | focus: 2
-:::
 
 Interview ka ek minute: client host aur path bhejta hai, controller rule padhta hai, Service ready pods pe bhejti hai, pod answer deta hai. Chaar actors. Ingress akela kuch nahi sunta. Service L4 hai, Ingress L7. Dono chahiye jab bahar se HTTP aaye. Sirf cluster ke andar ho to Ingress ki zaroorat nahi, Service kaafi hai. Sample bahar ke host ko dikhata hai isliye Ingress hai.
 
@@ -214,54 +65,15 @@ File ko git mein rakho. Host example.com rakho jab tak aapka domain na ho. Compa
 
 ### 4.2 Limits
 
-:::steps
-title: Limits
-subtitle: Jaise Flipkart aur Limits
-nodes: Tcp | One | Gw
-captions: no | http | later
-pill: ok | focus
-step: 1. Tcp | Ingress generic TCP nahi hai. | focus: 0
-step: 2. One | Woh HTTP family ke liye hai. | focus: 1
-step: 3. Gw | Gateway API naya alternative hai. | focus: 2
-:::
-
 Database TCP ko Ingress se mat bhejo. Woh Service ya LoadBalancer ka kaam hai. Ingress HTTP samajhta hai. Gateway API naya standard hai jo HTTP ke alawa bhi routes kar sakta hai. Bahut se clusters ab bhi Ingress use karte hain. Interview mein Ingress ko clearly bolo aur Gateway API ko naam se jaano, detail baad mein. Sample Ingress hai kyunki yahi abhi roz ka object hai.
 
 Controller ki configuration, jaise body size limit, annotation se aati hai aur har product ki alag hoti hai. Use is chapter mein mat ghusaao. Pehle rule match karo. Phir limits. Warna aap annotation ki wajah se basic host ko debug nahi kar paoge. Chhoti file, ek path, ek service. Yahi se shuru karo.
 
 ## 5. Commands aur config
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Ek team jaise Flipkart Ingress se host aur path ko Service tak le ja sakti hai. Yeh Flipkart ka private domain rule nahi hai, sirf Ingress ka idea hai.
-en: A team like Flipkart can send a host and a path to a Service with an Ingress. This is not a private domain rule from Flipkart. It is the Ingress idea.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Flipkart config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Flipkart config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Host shop.example.com documentation ke liye hai. Port 80 Service ka port hai. Bina controller ke yeh object traffic nahi sunta.
 
@@ -306,16 +118,6 @@ shop   nginx   shop.example.com   10.0.0.8  80      12s
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Flipkart ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

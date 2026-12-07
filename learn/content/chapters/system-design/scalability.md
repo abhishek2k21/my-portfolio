@@ -14,57 +14,24 @@ Numbers is chapter mein lesson assumption hain, kisi company ka private traffic 
 
 Ek aur baat shuru mein clear rakho. Machines jodna tab kaam karta hai jab request ke beech shared state kam ho. Agar har order ek hi disk pe lock maange, to dusri machine idle baithegi. Isliye scaling sirf 'aur server kharid lo' nahi hai. Pehle dekhna hota hai kaam bat sakta hai ya nahi. Aage ke sections wahi split karte hain: ceiling, count, state, aur jo line aap interview mein bol sakte ho.
 
+:::diagram
+title: Ek machine, phir doosri
+caption: Horizontal scaling app A ke bagal mein app B jodti hai. Load balancer machine choose karta hai. Vertical scaling app B nahi jodti, ek hi machine ko bada karti hai.
+lane: clients | load balancer | app A
+lane: load balancer | app B
+:::
+
 ## 1. Ek machine ki ceiling
-
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Ek machine ki ceiling
-subtitle: Jaise Flipkart sale mein ek machine ki limit dikhaye
-nodes: One box | More CPU | Ceiling
-captions: same host | resize | 800
-pill: ok | focus
-step: 1. One box | Abhi saara order ek hi machine pe hai, isliye uska address simple hai. | focus: 0
-step: 2. More CPU | Aap RAM aur CPU badhate ho, lekin process aksar restart hota hai. | focus: 1
-step: 3. Ceiling | Lesson assumption mein ceiling 800 orders per second hai, uske baad queue hai. | focus: 2
-:::
 
 Vertical scaling ka seedha matlab hai wahi server rakho, uske andar zyada CPU, zyada RAM, ya tez disk daal do. Chhota team yeh pasand karti hai kyunki address wahi rehta hai, code mein doosra host nahi likhna padta. Limit yeh hai ki ek box ki sabse badi size bhi ek number pe rukti hai. Is lesson assumption mein woh number 800 orders per second hai. Uske baad CPU queue banati hai aur naya order intezaar karta hai.
 
 ### 1.1 Box ko bada karna
-
-:::steps
-title: Box ko bada karna
-subtitle: Jaise Flipkart aur Box ko bada karna
-nodes: One box | More CPU | Ceiling
-captions: same host | resize | 800
-pill: ok | focus
-step: 1. One box | Abhi saara order ek hi machine pe hai, isliye uska address simple hai. | focus: 0
-step: 2. More CPU | Aap RAM aur CPU badhate ho, lekin process aksar restart hota hai. | focus: 1
-step: 3. Ceiling | Lesson assumption mein ceiling 800 orders per second hai, uske baad queue hai. | focus: 2
-:::
 
 Resize ke time jo restart hota hai, woh interview mein bolna chahiye. Machine band hoti hai, naya process uthta hai, aur un seconds mein order fail ho sakta hai ya retry mein do baar lag sakta hai. Vertical plan isliye tab theek hai jab load ceiling ke andar ho aur aap thodi downtime le sako. Jaise hi sale ka number ceiling ke bahar nikal jaaye, bada box akela jawab nahi hai. Aap shortfall nikaalte ho, taaki pata chale kitna kaam bacha hai.
 
 Cost bhi seedhi line mein nahi badhti. Pehli upgrade sasti lag sakti hai, agli upgrade usi kaam ke liye zyada paisa maangti hai, kyunki badi machine kam banti hain. Isliye 'jab tak chal jaaye, box badhaate raho' ek plan nahi hai. Aap ceiling likhte ho, needed likhte ho, aur dono ka farak nikaalte ho. Agle subsection ka program yahi karta hai: 2500 minus 800. Result 1700 hai, aur yeh Flipkart ka andar ka number nahi hai.
 
 ### 1.2 Shortfall ka hisaab
-
-:::steps
-title: Shortfall ka hisaab
-subtitle: Jaise Flipkart aur Shortfall ka hisaab
-nodes: Needed | Ceiling | Shortfall
-captions: 2500 | 800 | 1700
-pill: ok | focus
-step: 1. Needed | Lesson assumption 2500 orders per second maanti hai, yeh private traffic nahi hai. | focus: 0
-step: 2. Ceiling | Ek machine 800 pe rukti hai, isliye wahi vertical limit hai. | focus: 1
-step: 3. Shortfall | 2500 minus 800 barabar 1700 hai, yeh bacha hua load hai. | focus: 2
-:::
 
 Shortfall woh orders hain jo is ek machine pe fit nahi ho rahe. Agar aap shortfall ko ignore karke sirf 'hum scale kar lenge' bolte ho, to interviewer poochega kitna. 1700 ek clear jawab hai. Iska matlab yeh nahi ki 1700 alag customers hain. Matlab itni extra rate chahiye har second. Units same rakhni hai: orders per second minus orders per second. Alag unit jod doge to number khoobsurat lagega aur galat hoga.
 
@@ -92,55 +59,15 @@ public class VerticalLimit {
 
 ## 2. Aur machines jodna
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Aur machines jodna
-subtitle: Jaise Flipkart kaam ko kai machines pe baant-te hue dikhaye
-nodes: Arrival | Split | Machine
-captions: orders | share | 400 each
-pill: ok | focus
-step: 1. Arrival | Orders ek saath aate hain, isliye ek hi box pe mat girao. | focus: 0
-step: 2. Split | Koi load balancer, ya us jaisa splitter, request ko machine chunta hai. | focus: 1
-step: 3. Machine | Har machine is lesson mein 400 orders per second karti hai. | focus: 2
-:::
-
 Horizontal scaling ka matlab hai ek box ko aur bada karne ki jagah aur boxes jodna. Har machine apna hissa leti hai. Is lesson assumption mein har nayi machine 400 orders per second finish karti hai, jo vertical wali badi machine se chhota number hai, kyunki yeh ordinary servers hain. Fayda yeh hai ki aap ek-ek karke jod sakte ho, aur ek machine ke restart pe saara sale nahi rukta. Shart yeh hai ki koi aage khada ho jo request baante.
 
 ### 2.1 Kaam ka hissa
-
-:::steps
-title: Kaam ka hissa
-subtitle: Jaise Flipkart aur Kaam ka hissa
-nodes: Arrival | Split | Machine
-captions: orders | share | 400 each
-pill: ok | focus
-step: 1. Arrival | Orders ek saath aate hain, isliye ek hi box pe mat girao. | focus: 0
-step: 2. Split | Koi load balancer, ya us jaisa splitter, request ko machine chunta hai. | focus: 1
-step: 3. Machine | Har machine is lesson mein 400 orders per second karti hai. | focus: 2
-:::
 
 Split tabhi sach hai jab do machines same order ko do baar na likhen. Agar request mein user ka poora cart hai aur woh kisi bhi machine pe chal sakta hai, to horizontal asaan hai. Agar request ek local file pe depend karti hai jo sirf ek disk pe hai, to doosri machine kaam nahi kar paati. Isliye pehle sawal yeh hai: kya yeh request kahin bhi chal sakti hai? Haan, to machines jodna meaningful hai. Nahi, to pehle state ko bahar nikalna hoga.
 
 400 ka number jaan boojh kar 800 se alag hai. Badi machine aur chhoti machine ki capacity same nahi maanni chahiye. Interview mein bolo: 'I am using ordinary machines at 400, and the single large box was 800, and both are lesson assumptions.' Isse sunne wala yeh nahi samjhega ki aapne Flipkart ke andar ka size dekh liya. Aapne assumption likhi, phir uspe divide kiya. Agle program mein wahi divide upar ki taraf round hota hai.
 
 ### 2.2 Kitni machines
-
-:::steps
-title: Kitni machines
-subtitle: Jaise Flipkart aur Kitni machines
-nodes: Needed | Per machine | Count
-captions: 2500 | 400 | 7
-pill: ok | focus
-step: 1. Needed | Phir se 2500 hai, kyunki yahi lesson ka target rate hai. | focus: 0
-step: 2. Per machine | Har machine 400 karti hai, isliye divide ka divisor yahi hai. | focus: 1
-step: 3. Count | 2500 ko 400 se divide karke upar round karo, jawab 7 hai. | focus: 2
-:::
 
 2500 divided by 400 is 6.25. Aadhi machine nahi kharid sakte, isliye upar round karke 7 aata hai. 6 machines sirf 2400 karti hain, aur 100 orders har second bahar reh jaate. Woh 100 hi wajah hai saatvi machine ki. Integer math mein ceil (needed + per - 1) / per se aata hai. 2500 + 400 - 1 = 2899, aur 2899 / 400 integer division mein 7 hai. Program yahi formula chalata hai.
 
@@ -168,38 +95,9 @@ public class HorizontalCount {
 
 ## 3. State alag sawal hai
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: State alag sawal hai
-subtitle: Jaise Flipkart app server aur database ka farak dikhaye
-nodes: Request | Any app | Shared store
-captions: cart | no local disk | one truth
-pill: ok | focus
-step: 1. Request | Request ke andar woh data hai jo is call ko chahiye, local file nahi. | focus: 0
-step: 2. Any app | Koi bhi app machine jawab bana sakti hai, kyunki uske paas private disk state nahi hai. | focus: 1
-step: 3. Shared store | Jo yaad rakhna hai woh shared store mein hai, isliye doosri machine use padh sakti hai. | focus: 2
-:::
-
 Log machines gin kar ruk jaate hain. Asli atkaav state pe hota hai, matlab woh data jo request ke baad bhi yaad rehna chahiye. App process jo sirf request padhe aur jawab likhe, use aap copy kar sakte ho. Database jo order row rakhta hai, use copy karna alag kaam hai, kyunki do copies ko agree karna padta hai. Isliye '7 machines' tabhi poora jawab hai jab aap batao kaun sa hissa stateless hai aur kaun sa nahi.
 
 ### 3.1 Jo request kahin bhi chale
-
-:::steps
-title: Jo request kahin bhi chale
-subtitle: Jaise Flipkart aur Jo request kahin bhi chale
-nodes: Request | Any app | Shared store
-captions: cart | no local disk | one truth
-pill: ok | focus
-step: 1. Request | Request ke andar woh data hai jo is call ko chahiye, local file nahi. | focus: 0
-step: 2. Any app | Koi bhi app machine jawab bana sakti hai, kyunki uske paas private disk state nahi hai. | focus: 1
-step: 3. Shared store | Jo yaad rakhna hai woh shared store mein hai, isliye doosri machine use padh sakti hai. | focus: 2
-:::
 
 Stateless ka matlab yeh nahi ki system kuch yaad nahi rakhta. Matlab app machine khud order ko apni local disk pe nahi rakhti. Cart id, user id, aur item list request ya shared store se aati hai. Isliye machine number 3 aur machine number 6 same code chala sakti hain. Agar aap session file local disk pe likhte ho, to agli request usi machine pe jaani chahiye, warna user ka session gayab hai. Woh sticky rule horizontal ko kamzor karta hai.
 
@@ -207,72 +105,21 @@ Interview mein ek line kaafi hai: app tier ko copy karna sasta hai, data tier ko
 
 ### 3.2 Database free mein nahi badhta
 
-:::steps
-title: Database free mein nahi badhta
-subtitle: Jaise Flipkart aur Database free mein nahi badhta
-nodes: App copies | One store | Lock
-captions: easy | shared rows | contention
-pill: ok | focus
-step: 1. App copies | Saat app machines jodna tab asaan hai jab woh sirf compute karti hain. | focus: 0
-step: 2. One store | Order ki row ek shared store mein hai, isliye wahan load ikattha hota hai. | focus: 1
-step: 3. Lock | Agar har likhai ek hi row lock kare, to extra app machines wait karti hain. | focus: 2
-:::
-
 Socho 7 app machines har second 2500 orders likhna chahti hain, aur store ek hi row counter badha raha hai. Woh counter ek bottleneck ban jaata hai. Machines toh hain, lekin unka CPU khali hai kyunki woh lock ka wait kar rahi hain. Isliye horizontal count tab successful dikhta hai jab aap likhai ko bhi baant sako. Baantne ka ek tarika aage sharding chapter mein hai. Abhi itna jaan lo ki app ko scale karna aur data ko scale karna alag sentences hain.
 
 Failure bhi alag dikhti hai. Ek app machine gir jaaye to baaki chhe 2400 orders per second kar sakti hain, is lesson ke 400 ke hisaab se. Ek store gir jaaye to saari likhai rukti hai, chahe app machines kitni bhi hon. Isliye aap interview mein spare ka naam tab lete ho jab poochha jaaye, aur aap maan lete ho ki yeh 7 mein spare shamil nahi hai. Spare alag assumption hai. Use chupke se 7 ke andar mat gino.
 
 ## 4. Interview mein kaise bolo
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Interview mein kaise bolo
-subtitle: Jaise Flipkart ek clear scaling sentence dikhaye
-nodes: Define | Assume | Compute
-captions: two paths | lesson numbers | 7
-pill: ok | focus
-step: 1. Define | Vertical ek box hai, horizontal aur boxes hain, yeh pehle bolo. | focus: 0
-step: 2. Assume | Numbers ko lesson assumption bolo, kyunki yeh company ka private data nahi hai. | focus: 1
-step: 3. Compute | Tab 7 bolo, warna definition adhuri lagti hai. | focus: 2
-:::
-
 Interviewer ko kahani nahi, order chahiye. Pehle bolo vertical kya hai, phir horizontal kya hai, phir assumption, phir number. Is chapter ki line yeh ho sakti hai: ek machine 800 pe rukti hai, zarurat 2500 hai, ordinary machine 400 karti hai, isliye 7 machines. Phir ek sentence state ka: app copy ho sakta hai, store ko alag se sochna hai. Itna bol ke ruko. Aur detail tab do jab woh poochhe ki 7 mein database shamil hai ya nahi.
 
 ### 4.1 Pehli line
-
-:::steps
-title: Pehli line
-subtitle: Jaise Flipkart aur Pehli line
-nodes: Define | Assume | Compute
-captions: two paths | lesson numbers | 7
-pill: ok | focus
-step: 1. Define | Vertical ek box hai, horizontal aur boxes hain, yeh pehle bolo. | focus: 0
-step: 2. Assume | Numbers ko lesson assumption bolo, kyunki yeh company ka private data nahi hai. | focus: 1
-step: 3. Compute | Tab 7 bolo, warna definition adhuri lagti hai. | focus: 2
-:::
 
 Pehli line chhoti rakho. 'Vertical scaling increases one machine. Horizontal scaling adds machines.' Uske baad hi number. Bahut se log seedha microservices bol dete hain, jabki sawal capacity ka tha. Microservices ek alag topic hai. Yahan aap capacity ka jawab de rahe ho. Agar aap 7 se pehle definition nahi bolte, to 7 ek yaad kiya hua number lagta hai. Definition ke baad 7 usi assumption se nikalta hai, isliye sunne wala follow kar paata hai.
 
 Rukna bhi hissa hai. Jab aap 7 bol chuke aur state wala sentence bol chuke, to agla sawal unka hai. Aap khud se sharding, cache, aur queue mat khol do ek hi saans mein. Woh topics is course mein aage hain, aur wahan unka number alag hai. Yahan scope itna hai: ceiling, count, aur yeh maan lena ki store free mein 7 guna nahi ho jaata. Itna tight jawab strong lagta hai, kyunki aapne assume kiya, compute kiya, aur limit bata di.
 
 ### 4.2 Jo number mat banao
-
-:::steps
-title: Jo number mat banao
-subtitle: Jaise Flipkart aur Jo number mat banao
-nodes: Public idea | Lesson math | No secret
-captions: like a sale | 800 and 400 | not internal
-pill: ok | focus
-step: 1. Public idea | Aap ek system jaise Flipkart ki sale ki baat kar sakte ho, andar ka design nahi. | focus: 0
-step: 2. Lesson math | 800, 2500, aur 400 lesson assumption hain, isliye unhe wahi bolo. | focus: 1
-step: 3. No secret | Aap company ka QPS, budget, ya server brand invent nahi karte. | focus: 2
-:::
 
 Company box isliye hai taaki idea yaad rahe, na ki taaki aap andar ki kahani banao. Aap keh sakte ho ki ek badi sale mein ek machine ki ceiling aa sakti hai. Aap yeh nahi keh sakte ki unka asal peak itna hai ya unhone itne server kharide. Woh fact aapke paas nahi hai. Interviewer bhi aapse company ka raaz nahi maang raha. Woh yeh dekh raha hai ki aap assumption likhte ho ya number hawa se laate ho. Lesson assumption wali line aapko safe rakhti hai.
 

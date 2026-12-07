@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. null aur undefined ko 
 
 ## 1. Roz ke types
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. In this lesson, it handles a menu item with a name, a price, and a veg flag. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Roz ke types
-subtitle: Jaise Zomato naam price aur veg flag alag labels kaise rakhte hain dikhaye
-nodes: string | number | boolean
-captions: name | price | veg
-pill: ok | focus
-step: 1. string | Naam text hota hai, jaise idli. | focus: 0
-step: 2. number | Price number hoti hai, jaise 40. | focus: 1
-step: 3. boolean | Veg flag true ya false hota hai. | focus: 2
-:::
-
 ### 1.1 string, number, boolean
-
-:::steps
-title: string, number, boolean
-subtitle: Jaise Zomato aur string, number, boolean
-nodes: string | number | boolean
-captions: name | price | veg
-pill: ok | focus
-step: 1. string | Naam text hota hai, jaise idli. | focus: 0
-step: 2. number | Price number hoti hai, jaise 40. | focus: 1
-step: 3. boolean | Veg flag true ya false hota hai. | focus: 2
-:::
 
 Three labels woh idea hai jiska naam pehle lena chahiye. string text hai, number numeric value hai, aur boolean sirf true ya false hai. Zomato card idli ko text dikhata hai, 40 ko rupee ka number, aur true jab dish vegetarian ho. Sample teen lines pe narrowed:string, narrowed:number, aur narrowed:boolean print karta hai. Checker us call ko flag karega jo number ki jagah text bheje, usse pehle ki Node file chalaye. Bolte waqt text ko number se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -83,53 +54,13 @@ narrowed:null
 
 ### 1.2 null aur undefined
 
-:::steps
-title: null aur undefined
-subtitle: Jaise Zomato aur null aur undefined
-nodes: Missing | Empty | Guard
-captions: undefined | null | both
-pill: ok | focus
-step: 1. Missing | Jo field hai hi nahi woh undefined hoti hai. | focus: 0
-step: 2. Empty | Jaan kar khaali ki gayi value null hoti hai. | focus: 1
-step: 3. Guard | Dono ko padhne se pehle alag test chahiye. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Empty values hai. undefined ka matlab hai value di hi nahi gayi, aur null ka matlab hai kisi ne explicit empty store ki. Jis Zomato dish ki photo nahi hai woh undefined padhti hai, aur sample us missing field ke liye narrowed:undefined print karta hai. Aisi key padho jo object pe nahi hai. Agar result undefined ho to key gayab thi. null ek asli value hai jo aapne assign ki. Checker null check bhi maang sakta hai, jaise undefined check maangta hai. Bolte waqt missing ko explicit empty se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Code us photo pe method call kar deta hai jo null ho sakti hai. Testing mein happy path pe hamesha photo thi, isliye empty path chali hi nahi. Us value pe property padhne se pehle null aur undefined ko narrow karke hata do. Menu card ko placeholder dikhana chahiye jab photo null ho, aur image tag tab jab string bachi ho. Main property padhne se pehle null aur undefined ko narrow karta hoon, kyunki empty pe method hota nahi hai.
 
 ## 2. Groups
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. In this lesson, it handles a menu item with a name, a price, and a veg flag. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Groups
-subtitle: Jaise Zomato kai dishes aur ek dish ke fields kaise type hote hain dikhaye
-nodes: List | Index | Empty
-captions: dishes | zero | length
-pill: ok | focus
-step: 1. List | Array ek hi tarah ki values ki line hoti hai. | focus: 0
-step: 2. Index | Pehli item index zero pe hoti hai. | focus: 1
-step: 3. Empty | Khaali list ki length zero hoti hai. | focus: 2
-:::
-
 ### 2.1 Arrays
-
-:::steps
-title: Arrays
-subtitle: Jaise Zomato aur Arrays
-nodes: List | Index | Empty
-captions: dishes | zero | length
-pill: ok | focus
-step: 1. List | Array ek hi tarah ki values ki line hoti hai. | focus: 0
-step: 2. Index | Pehli item index zero pe hoti hai. | focus: 1
-step: 3. Empty | Khaali list ki length zero hoti hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki An array type kya hai. Array type kehta hai ki har item ek hi label share karti hai, jaise topping names ke liye strings ki array. Zomato ki customisation list strings ki array ho sakti hai, aur price list ko usi array mein ghusna nahi chahiye. Pehli item padho aur poocho ki uska label array ke label se milta hai ya nahi. Khaali array ka type phir bhi hota hai. Khaali hona length zero hai, jise aap runtime pe handle karte ho. Bolte waqt item ka label ko length se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -137,53 +68,13 @@ Galat move likh lo, phir use badal do. Yeh isliye karo. List ko any array bana d
 
 ### 2.2 Objects
 
-:::steps
-title: Objects
-subtitle: Jaise Zomato aur Objects
-nodes: Field | Key | Shape
-captions: name | price | whole
-pill: ok | focus
-step: 1. Field | Har field ka apna type hota hai. | focus: 0
-step: 2. Key | Key se aap us field tak pahunchte ho. | focus: 1
-step: 3. Shape | Poora object un fields ka shape hota hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition An object type hai. Object type field names aur har field ka type likhta hai, aur milkar yahi shape hota hai. Zomato dish ki shape name ko string, price ko number, aur veg ko boolean maang sakti hai. Ek field ko dhak kar uska type yaad se bolo. Phir khol kar compare karo. Missing key runtime pe undefined hoti hai. Checker yeh bhi keh sakta hai ki key shape ka hissa nahi hai. Bolte waqt field ko poori shape se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Nayi key padh li jaati hai, jaise calories, chahe shape ne use list kiya hi na ho. JavaScript unknown key ke liye undefined deta hai, isliye code chalta hua lagta hai. Agar field asli hai to use shape mein jodo, warna aisi key mat padho jo shape mein nahi hai. Jo menu card har dish pe calories padhe, use calories ko shape pe rakhna chahiye, chahe woh optional ho. Agar main koi key padhta hoon to woh key shape pe honi chahiye, warna main guess kar raha hoon.
 
 ## 3. Annotations
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. In this lesson, it handles a menu item with a name, a price, and a veg flag. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Annotations
-subtitle: Jaise Zomato variable aur return pe type kaise likhte hain dikhaye
-nodes: Name | Colon | Value
-captions: price | number | 40
-pill: ok | focus
-step: 1. Name | Variable ka naam price ho sakta hai. | focus: 0
-step: 2. Colon | Colon ke baad type likha hota hai. | focus: 1
-step: 3. Value | Value ko us type se match karna hota hai. | focus: 2
-:::
-
 ### 3.1 Variable annotation
-
-:::steps
-title: Variable annotation
-subtitle: Jaise Zomato aur Variable annotation
-nodes: Name | Colon | Value
-captions: price | number | 40
-pill: ok | focus
-step: 1. Name | Variable ka naam price ho sakta hai. | focus: 0
-step: 2. Colon | Colon ke baad type likha hota hai. | focus: 1
-step: 3. Value | Value ko us type se match karna hota hai. | focus: 2
-:::
 
 A variable annotation woh idea hai jiska naam pehle lena chahiye. Variable annotation naam ke bagal mein colon aur type hai, taaki checker pehli assignment ko test kar sake. Zomato ki price ko number likha ja sakta hai, aur text forty phir compile-time mismatch hogi. Dimagh mein assigned value ko text bana do. Agar checker use mark kare to annotation apna kaam kar rahi hai. Inference yeh bhi dekh sakti hai ki 40 number hai. Annotation tab bhi useful hai jab pehli value khaali ya late ho. Bolte waqt inference ko annotation se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -191,70 +82,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Annotation number keht
 
 ### 3.2 Return annotation
 
-:::steps
-title: Return annotation
-subtitle: Jaise Zomato aur Return annotation
-nodes: Function | Return | Body
-captions: priceOf | number | match
-pill: ok | focus
-step: 1. Function | Function ka naam priceOf ho sakta hai. | focus: 0
-step: 2. Return | Return type colon ke baad likha hota hai. | focus: 1
-step: 3. Body | Body ko wahi type return karna hota hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam A return annotation hai. Return annotation checker ko batati hai ki function ko kya wapas dena hai, jo woh accept karta hai usse alag. Jo Zomato helper dish padhe use number price return karni chahiye, poori dish nahi, agar wahi promise hai. Sochho body name string return karti hai. Agar annotation number kehti hai to checker us return ko mark karega. Callers phir label pe bharosa karte hain. Jo return annotation ne fix kar diya use unhe dubara check karne ki zaroorat nahi honi chahiye. Bolte waqt parameters ko return se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Function kabhi undefined return karti hai jab dish missing ho, lekin annotation number kehti hai. Happy return number tha, isliye missing-dish path author ke dimagh mein untyped reh gaya. Ya to har path pe number return karo, ya annotation mein undefined jodo aur call pe use handle karo. Sold-out dish ki price lookup ko yeh pretend nahi karna chahiye ki undefined rupee ka number hai. Har return path ko annotation se match karna hota hai, us path ko bhi jahan dish missing ho.
 
 ## 4. Loose aur strict
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. In this lesson, it handles a menu item with a name, a price, and a veg flag. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Loose aur strict
-subtitle: Jaise Zomato any aur unknown mein check ka farak kaise dikhta hai dikhaye
-nodes: any | Misuse | Search
-captions: silent | passes | hits
-pill: ok | focus
-step: 1. any | any pe checker chup ho jaata hai. | focus: 0
-step: 2. Misuse | Galat use bina mark ke paar ho jaata hai. | focus: 1
-step: 3. Search | File mein any dhoondhna pehla review hai. | focus: 2
-:::
-
 ### 4.1 any check band karta hai
-
-:::steps
-title: any check band karta hai
-subtitle: Jaise Zomato aur any check band karta hai
-nodes: any | Misuse | Search
-captions: silent | passes | hits
-pill: ok | focus
-step: 1. any | any pe checker chup ho jaata hai. | focus: 0
-step: 2. Misuse | Galat use bina mark ke paar ho jaata hai. | focus: 1
-step: 3. Search | File mein any dhoondhna pehla review hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki any kya hai. any ek escape hai jo us value ki checking band kar deta hai, isliye baad ki lines use galat use kar sakti hain. Zomato topping agar any ho to woh number ho sakti hai, aur editor us call ko mark nahi karega jo text expect karta hai. File mein any hits gino. Badi ginti ka matlab hai ki un lines pe checker gayab hai. Yeh phir bhi compile time hai. any runtime pe throw nahi karta. Woh sirf warn karne se inkaar karta hai. Bolte waqt warning ko silence se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Poori dish pe any laga diya jaata hai taaki file jaldi khatam ho. Laal marks gayab ho jaate hain, jo progress lagta hai, lekin mismatches source mein ab bhi hain. Jo fields pata hon unhe type karo, aur sach mein unknown hissa baad ke narrow ke liye chhod do. Dish ka naam aur price typed ho sakte hain chahe server ka ek extra blob abhi shaped na ho. any warnings hata deta hai. Woh value ko theek nahi karta, aur koi code nahi chalata.
 
 ### 4.2 unknown pehle narrow maangta hai
-
-:::steps
-title: unknown pehle narrow maangta hai
-subtitle: Jaise Zomato aur unknown pehle narrow maangta hai
-nodes: Hold | Test | Name
-captions: unknown | string | podi
-pill: ok | focus
-step: 1. Hold | unknown value ko rakhne deta hai. | focus: 0
-step: 2. Test | Use se pehle string test hota hai. | focus: 1
-step: 3. Name | Sirf khaali na hone wali string naam banti hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition unknown hai. unknown ka matlab hai checker value store karega aur use tab tak use nahi karne dega jab tak aap narrow na karo. Loose payload se aayi Zomato topping text ke liye narrowed:podi print karti hai, aur number ya khaali string ke liye rejected. if se pehle property padhne ki koshish karo. Asli checker mein woh line mark ho jayegi. Sample us idea ka runtime version hai. Print woh branch hai jo test ke baad bachi. Bolte waqt value rakhna ko value use karna se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

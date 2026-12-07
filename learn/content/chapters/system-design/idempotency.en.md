@@ -12,40 +12,18 @@ Idempotency means a repeated request does not apply the work twice. An idempoten
 
 Keys k1, k1, and k2 with amounts 100, 100, and 40. The second k1 is ignored. 100 plus 40 is 140. The same amounts 100, 100, and 40 with no key are all added. 100 plus 100 plus 40 is 240. Do not add them together when the units differ. logging the key and still adding the amount on every call.
 
+:::diagram
+title: Key K twice, one charge
+caption: The same idempotency key is sent twice. The charge happens once. The second call returns the stored result.
+lane: POST pay key K | charge once | 200
+lane: same POST key K | no second charge | 200 same result
+:::
+
 ## 1. What idempotency is
-
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: What idempotency is
-subtitle: Like Zerodha showing the same key after a timeout
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Idempotency means doing the request again does not do the work twice. | focus: 0
-step: 2. Example | The example is a system like Zerodha, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read.  The wrong line is: logging the key and still adding the amount on every call.
 
 ### 1.1 What the word means
-
-:::steps
-title: What the word means
-subtitle: Like Zerodha and What the word means
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Idempotency means doing the request again does not do the work twice. | focus: 0
-step: 2. Example | The example is a system like Zerodha, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read. Say this definition before the number, or the listener thinks you saw a Zerodha dashboard. 
 
@@ -53,72 +31,21 @@ The boundary is: logging the key and still adding the amount on every call. If y
 
 ### 1.2 The path of one request
 
-:::steps
-title: The path of one request
-subtitle: Like Zerodha and The path of one request
-nodes: Key | Store | Retry
-captions: k1 | first amount | same result
-pill: ok | focus
-step: 1. Key | The client sends a key, here k1 or k2. | focus: 0
-step: 2. Store | The amount is added the first time, not the second. | focus: 1
-step: 3. Retry | The retry sees the same result, not a new charge. | focus: 2
-:::
-
 The client sends a key, the server inserts it once, and a second call sees the key and skips the charge. Do not break this path into more than three boxes until the first path is clear. 
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. logging the key and still adding the amount on every call. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ## 2. How much was charged with a key
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: How much was charged with a key
-subtitle: Like Zerodha showing k1 twice and k2 once
-nodes: Input | Step | Result
-captions: given | rule | 140
-pill: ok | focus
-step: 1. Input | Input: keys k1 k1 k2 and amounts 100 100 40 | focus: 0
-step: 2. Step | Rule: Add the amount only when the key is inserted for the first time. | focus: 1
-step: 3. Result | The result is 140. | focus: 2
-:::
-
 The first program IdempotentCharge.java prints 140. Keys k1, k1, and k2 with amounts 100, 100, and 40. The second k1 is ignored. 100 plus 40 is 140. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 2.1 Trace on paper
-
-:::steps
-title: Trace on paper
-subtitle: Like Zerodha and Trace on paper
-nodes: Input | Step | Result
-captions: given | rule | 140
-pill: ok | focus
-step: 1. Input | Input: keys k1 k1 k2 and amounts 100 100 40 | focus: 0
-step: 2. Step | Rule: Add the amount only when the key is inserted for the first time. | focus: 1
-step: 3. Result | The result is 140. | focus: 2
-:::
 
 Keys k1, k1, and k2 with amounts 100, 100, and 40. The second k1 is ignored. 100 plus 40 is 140. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 This trace is the checkpoint for charging once per key. Do not memorize 140. When the input changes, the result changes, and the method does not. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 2.2 The program
-
-:::steps
-title: The program
-subtitle: Like Zerodha and The program
-nodes: File | Run | Stdout
-captions: IdempotentCharge.java | java | 140
-pill: ok | focus
-step: 1. File | The file is IdempotentCharge.java, and the public class name matches the file. | focus: 0
-step: 2. Run | The program ends by itself, because nothing waits on typed input. | focus: 1
-step: 3. Stdout | Stdout should be 140. | focus: 2
-:::
 
 Keys k1, k1, and k2 with amounts 100, 100, and 40. The second k1 is ignored. 100 plus 40 is 140. Read the comment. It states what the lesson numbers mean. The name Zerodha is not a claim in that comment. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -150,55 +77,15 @@ public class IdempotentCharge {
 
 ## 3. A double without a key
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: A double without a key
-subtitle: Like Zerodha showing every amount added again
-nodes: Input | Rule | Out
-captions: given | step | 240
-pill: ok | focus
-step: 1. Input | Input: amounts 100 100 40 with no key | focus: 0
-step: 2. Rule | Rule: Without a key, add every amount, including the retry. | focus: 1
-step: 3. Out | The output is 240. | focus: 2
-:::
-
 The second program DoubleCharge.java prints 240. The same amounts 100, 100, and 40 with no key are all added. 100 plus 100 plus 40 is 240. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.1 The second trace
-
-:::steps
-title: The second trace
-subtitle: Like Zerodha and The second trace
-nodes: Input | Rule | Out
-captions: given | step | 240
-pill: ok | focus
-step: 1. Input | Input: amounts 100 100 40 with no key | focus: 0
-step: 2. Rule | Rule: Without a key, add every amount, including the retry. | focus: 1
-step: 3. Out | The output is 240. | focus: 2
-:::
 
 The same amounts 100, 100, and 40 with no key are all added. 100 plus 100 plus 40 is 240. Do not add this trace to the first output 140 unless the units match. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 Edge: If every key is unique, the idempotent sum equals the sum of all amounts. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.2 The second program
-
-:::steps
-title: The second program
-subtitle: Like Zerodha and The second program
-nodes: Code | Check | 240
-captions: file | paper | stdout
-pill: ok | focus
-step: 1. Code | DoubleCharge.java is a different question, not a substitute for the first file. | focus: 0
-step: 2. Check | Paper first, then the run. | focus: 1
-step: 3. 240 | Match 240. | focus: 2
-:::
 
 The same amounts 100, 100, and 40 with no key are all added. 100 plus 100 plus 40 is 240. Without a key, add every amount, including the retry. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
 
@@ -226,55 +113,15 @@ public class DoubleCharge {
 
 ## 4. How to say it
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Zerodha showing remembering the key
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Idempotency means doing the request again does not do the work twice. | focus: 0
-step: 2. Number | The numbers are 140 and 240. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
-
 Say: Idempotency means the same key does the work once. With the key the charge is 140. Without the key it is 240. Then say 140 and 240 with their units. Then stop. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.1 The order
-
-:::steps
-title: The order
-subtitle: Like Zerodha and The order
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Idempotency means doing the request again does not do the work twice. | focus: 0
-step: 2. Number | The numbers are 140 and 240. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
 
 Idempotency means the same key does the work once. With the key the charge is 140. Without the key it is 240. That line has both the definition and the room for the number. Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read.
 
 Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about charging once per key. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.2 The assumption
-
-:::steps
-title: The assumption
-subtitle: Like Zerodha and The assumption
-nodes: Lesson | Zerodha | Method
-captions: source | example | recompute
-pill: ok | focus
-step: 1. Lesson | This is a lesson assumption, not a private QPS. | focus: 0
-step: 2. Zerodha | Zerodha is only the example. | focus: 1
-step: 3. Method | When the input changes, compute a new number from the method. | focus: 2
-:::
 
 logging the key and still adding the amount on every call. Replace that wrong line with the assumption. a third copy of k1 with amount 100 would still leave the keyed total at 140. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 

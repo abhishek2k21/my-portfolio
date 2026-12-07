@@ -18,37 +18,7 @@ The programs below are complete files. Do not remove the `package` line from `Or
 
 ## 1. Packages in Java
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: orders ko com.flipkart.orders jaisa package folder deta hai.
-en: IRCTC gives orders a package folder such as com.flipkart.orders. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Package is a folder
-subtitle: Like IRCTC keeping orders in a com.flipkart.orders folder
-nodes: com.flipkart | orders | OrderId
-captions: company root | package | class file
-pill: ok | named
-step: 2. The package name is the folder | com.flipkart.orders means an orders folder | focus: 1
-step: 2. The class file sits in that folder | OrderId.java lives on that path | focus: 1
-step: 1. com.flipkart | In "Package is a folder", com.flipkart is the first stop, before orders. The note "company root" is what you check on this stop: com.flipkart means company root at this moment. | focus: 0
-step: 3. OrderId | In "Package is a folder", OrderId is the last stop, after orders. The note "class file" is what you check on this stop: OrderId means class file at this moment. | focus: 2
-:::
-
 ### 1.1 Why packages
-
-:::steps
-title: Why packages
-subtitle: Like a worked trace of Why packages
-nodes: AccessDemo | List | java.util.List | shop.orders
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. AccessDemo | Without a package, every class falls into one unnamed default package. | focus: 0
-step: 2. List | A small file, such as AccessDemo, can stay there for learning. | focus: 1
-step: 3. java.util.List | In real shop code this breaks quickly. | focus: 2
-step: 4. shop.orders | Two libraries can both bring a class named List. | focus: 3
-:::
 
 Without a package, every class falls into one unnamed default package. A small file, such as `AccessDemo`, can stay there for learning. In real shop code this breaks quickly. Two libraries can both bring a class named `List`. The package makes their full names different. `java.util.List` and some other family's `List` can live together.
 
@@ -92,36 +62,7 @@ Keep a package name in lowercase letters. A dot between words. `shop.orders` is 
 
 ## 2. API built-in packages
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: string ko java.lang se leta hai aur list ko java.util se.
-en: Uber takes String from java.lang and a list from java.util. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Built-in packages
-subtitle: Like Uber taking String from java.lang with no import
-nodes: java.lang | java.util | java.io
-captions: automatic | needs import | streams
-pill: ok | found
-step: 1. String is already visible | java.lang is assumed in every file | focus: 0
-step: 2. ArrayList needs an import | java.util does not arrive on its own | focus: 1
-step: 3. java.io | In "Built-in packages", java.io is the last stop, after java.util. The note "streams" is what you check on this stop: java.io means streams at this moment. | focus: 2
-:::
-
 ### 2.1 java.lang
-
-:::steps
-title: java.lang
-subtitle: Like a worked trace of java.lang
-nodes: java.lang | String | System | Integer
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. java.lang | is Java's foundation library. | focus: 0
-step: 2. String | String, System, Integer, Math, Object, and a large share of exceptions live here. | focus: 1
-step: 3. System | The compiler treats this package as imported in every file of yours. | focus: 2
-step: 4. Integer | That is why OrderId does not write import java.lang.String. | focus: 3
-:::
 
 `java.lang` is Java's foundation library. `String`, `System`, `Integer`, `Math`, `Object`, and a large share of exceptions live here. The compiler treats this package as imported in every file of yours. That is why `OrderId` does not write `import java.lang.String`. `System.out.println` comes from this package too.
 
@@ -143,36 +84,7 @@ Another built-in family is `java.time`, for dates. Keep it separate from `java.u
 
 ## 3. Organizing your packages
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: orders aur payments ko alag package naam deta hai.
-en: Google Maps gives orders and payments two different package names. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Separate packages
-subtitle: Like Google Maps giving orders and payments separate packages
-nodes: shop.orders | import | shop.payments
-captions: order types | short name | payment types
-pill: ok | linked
-step: 1. Name the package after the work | Order id and fee live in different folders | focus: 0
-step: 2. Import the other package | The same package is visible without an import | focus: 1
-step: 3. shop.payments | In "Separate packages", shop.payments is the last stop, after import. The note "payment types" is what you check on this stop: shop.payments means payment types at this moment. | focus: 2
-:::
-
 ### 3.1 A name like shop.orders
-
-:::steps
-title: A name like shop.orders
-subtitle: Like a worked trace of A name like shop.orders
-nodes: shop.orders | shop.payments | Payment | Upi
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. shop.orders | Name your package after the work, not after a company slogan. | focus: 0
-step: 2. shop.payments | is order code: id, status, list of items. | focus: 1
-step: 3. Payment | is UPI and card code: charge, fee, receipt. | focus: 2
-step: 4. Upi | should not need the private fee formula from payments. | focus: 3
-:::
 
 Name your package after the work, not after a company slogan. `shop.orders` is order code: id, status, list of items. `shop.payments` is UPI and card code: charge, fee, receipt. `shop.orders` should not need the private fee formula from payments. It needs a public type such as `Payment`. The inner `Upi` class can stay in that payments package.
 
@@ -196,37 +108,7 @@ An import does not copy code at runtime. It is only a name for the compiler. An 
 
 ## 4. Access modifiers
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: order id ko public rakhta hai aur fee field ko private.
-en: Zomato keeps an order id public and a fee field private. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Four doors
-subtitle: Like Zomato stopping a private fee outside its package
-nodes: private | default | protected | public
-captions: class | package | subclass | everywhere
-pill: ok | guarded
-step: 1. private stays in the class | secret.code is not visible outside | focus: 0
-step: 4. public is the outside contract | OrderId can be used from another package | focus: 3
-step: 2. default | In "Four doors", default sits between private and protected. The note "package" is what you check on this stop: default means package at this moment. | focus: 1
-step: 3. protected | In "Four doors", protected sits between default and public. The note "subclass" is what you check on this stop: protected means subclass at this moment. | focus: 2
-:::
-
 ### 4.1 private
-
-:::steps
-title: private
-subtitle: Like a worked trace of private
-nodes: private | Secret.code | main | open
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. private | The member is visible only inside that class. | focus: 0
-step: 2. Secret.code | Even if another class is in the same package, a field is not visible. | focus: 1
-step: 3. main | is hidden from for this reason. | focus: 2
-step: 4. open | is inside the same class, so can read the code and return it. | focus: 3
-:::
 
 `private` is the smallest door. The member is visible only inside that class. Even if another class is in the same package, a `private` field is not visible. `Secret.code` is hidden from `main` for this reason. `open` is inside the same class, so `open` can read the code and return it.
 
@@ -263,18 +145,6 @@ A local variable does not take an access modifier the way `code` the field does.
 Think of private as the lock of encapsulation, which was `pin` in the previous chapter. Here the same lock is on `code`. Changing the package does not open private. Private is smaller than a package.
 
 ### 4.2 default protected public
-
-:::steps
-title: default protected public
-subtitle: Like a worked trace of default protected public
-nodes: shop.orders | protected | Gift | Box
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. shop.orders | If you write no modifier, the access is default. | focus: 0
-step: 2. protected | It is also called package-private. | focus: 1
-step: 3. Gift | A class in the same package can see it. | focus: 2
-step: 4. Box | A class in another package cannot see it, even if that class is a subclass. | focus: 3
-:::
 
 If you write no modifier, the access is default. It is also called package-private. A class in the same package can see it. A class in another package cannot see it, even if that class is a subclass. A helper method that is needed only inside `shop.orders` can be left without a keyword. The outside team will not be able to call it.
 

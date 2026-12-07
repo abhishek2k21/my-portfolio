@@ -12,40 +12,17 @@ Primary woh database hai jo writes accept karta hai. Replica uski copy hai jo wo
 
 Primary version 40 hai aur replica version 34 hai. Lag 40 minus 34 hai, yaani 6 versions. Das reads ke lag 0, 0, 2, 0, 5, 0, 0, 1, 0, 0 hain. Saat lag zero hain, isliye saat reads replica pe safe hain. Inhe ek dusre mein mat jodna jab units alag hon. yeh maan lena ki replica hamesha woh write dikhati hai jo aapne abhi kiya.
 
+:::diagram
+title: Write pehle primary pe
+caption: Write pehle primary pe landing karti hai. Replica wahi change baad mein apply karta hai. Replica ka read ek pal peeche ho sakta hai.
+lane: write | primary | replica
+:::
+
 ## 1. Replica kya hai
-
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Replica kya hai
-subtitle: Jaise Paytm primary likhe aur copy peeche rahe dikhaye
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Replica primary ki copy hai. Lag batata hai copy kitni peeche hai. | focus: 0
-step: 2. Example | Example Paytm jaisa system hai, unka private design nahi. | focus: 1
-step: 3. Limit | Lesson numbers ko usi unit mein rakho jis unit mein woh diye gaye hain. | focus: 2
-:::
 
 Primary woh database hai jo writes accept karta hai. Replica uski copy hai jo woh changes leti hai. Synchronous copy tab tak wait karti hai jab tak replica ke paas write na ho, jo latency badhata hai, ek request ka wait. Asynchronous copy jaldi return karti hai aur primary mar jaaye to aakhri writes kho sakti hai. Apni likhi hui value tab nahi milti jab aap aisi replica padho jo abhi pakad mein nahi aayi. Ek system jaise Paytm balance ki reads replica pe bhej sakta hai aur writes primary pe rakh sakta hai. Galat line yeh hai: yeh maan lena ki replica hamesha woh write dikhati hai jo aapne abhi kiya.
 
 ### 1.1 Shabd ka matlab
-
-:::steps
-title: Shabd ka matlab
-subtitle: Jaise Paytm aur Shabd ka matlab
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: Replica primary ki copy hai. Lag batata hai copy kitni peeche hai. | focus: 0
-step: 2. Example | Example Paytm jaisa system hai, unka private design nahi. | focus: 1
-step: 3. Limit | Lesson numbers ko usi unit mein rakho jis unit mein woh diye gaye hain. | focus: 2
-:::
 
 Primary woh database hai jo writes accept karta hai. Replica uski copy hai jo woh changes leti hai. Synchronous copy tab tak wait karti hai jab tak replica ke paas write na ho, jo latency badhata hai, ek request ka wait. Asynchronous copy jaldi return karti hai aur primary mar jaaye to aakhri writes kho sakti hai. Apni likhi hui value tab nahi milti jab aap aisi replica padho jo abhi pakad mein nahi aayi. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Paytm ka dashboard dekh liya. Ek system jaise Paytm balance ki reads replica pe bhej sakta hai aur writes primary pe rakh sakta hai.
 
@@ -53,72 +30,21 @@ Boundary yeh hai: yeh maan lena ki replica hamesha woh write dikhati hai jo aapn
 
 ### 1.2 Ek request ka rasta
 
-:::steps
-title: Ek request ka rasta
-subtitle: Jaise Paytm aur Ek request ka rasta
-nodes: Primary | Replica | Read
-captions: write | copy | maybe stale
-pill: ok | focus
-step: 1. Primary | Write primary pe hoti hai, isliye yahi source of truth hai. | focus: 0
-step: 2. Replica | Replica copy hai, lag tab hai jab version peeche ho. | focus: 1
-step: 3. Read | Read replica pe tab safe hai jab lag zero ho. | focus: 2
-:::
-
 Write primary pe girti hai, replica use baad mein lagati hai, aur read purana version dekh sakti hai. Is raste ko teen se zyada boxes mein mat todna jab tak pehla rasta saaf na ho. Ek system jaise Paytm balance ki reads replica pe bhej sakta hai aur writes primary pe rakh sakta hai. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin user ka result galat hoga. yeh maan lena ki replica hamesha woh write dikhati hai jo aapne abhi kiya. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ## 2. Lag kitna hai
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Lag kitna hai
-subtitle: Jaise Paytm version 40 aur 34 ka farak dikhaye
-nodes: Input | Step | Result
-captions: given | rule | 6
-pill: ok | focus
-step: 1. Input | Input: primary 40, replica 34, isliye yahi focus hai. | focus: 0
-step: 2. Step | Rule: Replica version ko primary version mein se ghatao. | focus: 1
-step: 3. Result | Result 6 hai. | focus: 2
-:::
-
 Pehla program ReplicaLag.java output 6 deta hai. Primary version 40 hai aur replica version 34 hai. Lag 40 minus 34 hai, yaani 6 versions. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 2.1 Paper pe trace
-
-:::steps
-title: Paper pe trace
-subtitle: Jaise Paytm aur Paper pe trace
-nodes: Input | Step | Result
-captions: given | rule | 6
-pill: ok | focus
-step: 1. Input | Input: primary 40, replica 34, isliye yahi focus hai. | focus: 0
-step: 2. Step | Rule: Replica version ko primary version mein se ghatao. | focus: 1
-step: 3. Result | Result 6 hai. | focus: 2
-:::
 
 Primary version 40 hai aur replica version 34 hai. Lag 40 minus 34 hai, yaani 6 versions. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Yeh trace ek primary aur ek replica ka checkpoint hai. 6 ko ratta mat banao. Input badlega to result badlega, method nahi. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 2.2 Program
-
-:::steps
-title: Program
-subtitle: Jaise Paytm aur Program
-nodes: File | Run | Stdout
-captions: ReplicaLag.java | java | 6
-pill: ok | focus
-step: 1. File | File ReplicaLag.java hai, public class ka naam file se milta hai. | focus: 0
-step: 2. Run | Program khud khatam hota hai, kyunki koi scanner wait nahi karta. | focus: 1
-step: 3. Stdout | Stdout 6 hona chahiye. | focus: 2
-:::
 
 Primary version 40 hai aur replica version 34 hai. Lag 40 minus 34 hai, yaani 6 versions. Comment padho. Wahan lesson numbers ka matlab likha hai. Paytm ka naam wahan claim ki tarah nahi hai. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
@@ -145,55 +71,15 @@ public class ReplicaLag {
 
 ## 3. Kaun si read safe hai
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Kaun si read safe hai
-subtitle: Jaise Paytm das reads mein se saat lag zero pe dikhaye
-nodes: Input | Rule | Out
-captions: given | step | 7
-pill: ok | focus
-step: 1. Input | Input: lags 0 0 2 0 5 0 0 1 0 0, isliye yahi focus hai. | focus: 0
-step: 2. Rule | Rule: Read ko safe tabhi gino jab uska lag exactly zero ho, isliye yahi focus hai. | focus: 1
-step: 3. Out | Output 7 hai. | focus: 2
-:::
-
 Doosra program ReplicaReads.java output 7 deta hai. Das reads ke lag 0, 0, 2, 0, 5, 0, 0, 1, 0, 0 hain. Saat lag zero hain, isliye saat reads replica pe safe hain. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 3.1 Doosra trace
-
-:::steps
-title: Doosra trace
-subtitle: Jaise Paytm aur Doosra trace
-nodes: Input | Rule | Out
-captions: given | step | 7
-pill: ok | focus
-step: 1. Input | Input: lags 0 0 2 0 5 0 0 1 0 0, isliye yahi focus hai. | focus: 0
-step: 2. Rule | Rule: Read ko safe tabhi gino jab uska lag exactly zero ho, isliye yahi focus hai. | focus: 1
-step: 3. Out | Output 7 hai. | focus: 2
-:::
 
 Das reads ke lag 0, 0, 2, 0, 5, 0, 0, 1, 0, 0 hain. Saat lag zero hain, isliye saat reads replica pe safe hain. Is trace ko pehle program ke output 6 se mat jodo jab tak units same na hon. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 Edge: Agar replica version 40 ho, lag 0 hai aur aisi har read safe hai. Edge ko chhupaoge to interviewer wahi poochhega, isliye use trace ke saath likh kar rakho. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 3.2 Doosra program
-
-:::steps
-title: Doosra program
-subtitle: Jaise Paytm aur Doosra program
-nodes: Code | Check | 7
-captions: file | paper | stdout
-pill: ok | focus
-step: 1. Code | ReplicaReads.java alag sawal hai, pehle file ka substitute nahi. | focus: 0
-step: 2. Check | Pehle paper, phir run, isliye yahi focus hai. | focus: 1
-step: 3. 7 | Match 7, isliye yahi focus hai. | focus: 2
-:::
 
 Das reads ke lag 0, 0, 2, 0, 5, 0, 0, 1, 0, 0 hain. Saat lag zero hain, isliye saat reads replica pe safe hain. Read ko safe tabhi gino jab uska lag exactly zero ho. Yahi rule code mein hai. Agar aapka paper alag number de, rule dobara padho, code ko answer key mat banao.
 
@@ -221,55 +107,15 @@ public class ReplicaReads {
 
 ## 4. Interview mein kaise bolo
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Interview mein kaise bolo
-subtitle: Jaise Paytm replica ko copy kehke dikhaye
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Replica primary ki copy hai. Lag batata hai copy kitni peeche hai. | focus: 0
-step: 2. Number | Numbers 6 aur 7 hain. | focus: 1
-step: 3. Stop | Agla sawal unka hai, naya topic mat kholo. | focus: 2
-:::
-
 Bolo: Replica primary ki copy hai. Lag 6 ka matlab copy chhe versions peeche hai. Read sirf lag zero pe safe hai. Phir 6 aur 7 ko unke units ke saath bolo. Phir ruko. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 4.1 Order
-
-:::steps
-title: Order
-subtitle: Jaise Paytm aur Order
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | Replica primary ki copy hai. Lag batata hai copy kitni peeche hai. | focus: 0
-step: 2. Number | Numbers 6 aur 7 hain. | focus: 1
-step: 3. Stop | Agla sawal unka hai, naya topic mat kholo. | focus: 2
-:::
 
 Replica primary ki copy hai. Lag 6 ka matlab copy chhe versions peeche hai. Read sirf lag zero pe safe hai. Is line mein definition aur number dono hain. Primary woh database hai jo writes accept karta hai. Replica uski copy hai jo woh changes leti hai. Synchronous copy tab tak wait karti hai jab tak replica ke paas write na ho, jo latency badhata hai, ek request ka wait. Asynchronous copy jaldi return karti hai aur primary mar jaaye to aakhri writes kho sakti hai. Apni likhi hui value tab nahi milti jab aap aisi replica padho jo abhi pakad mein nahi aayi.
 
 Rukna hissa hai. Cache, shard, queue, aur microservice ek saans mein mat kholo agar sawal ek primary aur ek replica ka hai. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 
 ### 4.2 Assumption
-
-:::steps
-title: Assumption
-subtitle: Jaise Paytm aur Assumption
-nodes: Lesson | Paytm | Method
-captions: source | example | recompute
-pill: ok | focus
-step: 1. Lesson | Yeh lesson assumption hai, private QPS nahi. | focus: 0
-step: 2. Paytm | Paytm sirf misaal hai. | focus: 1
-step: 3. Method | Input badlo to method se naya number nikalo, isliye yahi focus hai. | focus: 2
-:::
 
 yeh maan lena ki replica hamesha woh write dikhati hai jo aapne abhi kiya. Us galat line ko assumption se replace karo. primary 50 aur replica 34 pe lag 16 hai, 6 nahi. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
 

@@ -15,38 +15,7 @@ Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir t
 
 ## 1. Pehle line bolo
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Pehle line bolo
-subtitle: Jaise LinkedIn yeh line timeline ya flow pe dikhaye
-nodes: Who | Pick | Swap | Say
-captions: listener | one | name | today
-pill: ok | focus
-step: 1. Who | Pehle sunne wala. | focus: 0
-step: 2. Pick | Ek line chuno. | focus: 1
-step: 3. Swap | Naam badal do. | focus: 2
-step: 4. Say | Aaj kisi ko bolo. | focus: 3
-:::
-
 ### 1.1 Muh ki line
-
-:::steps
-title: Muh ki line
-subtitle: Jaise LinkedIn aur Muh ki line
-nodes: Who | Pick | Swap | Say
-captions: listener | one | name | today
-pill: ok | focus
-step: 1. Who | Pehle sunne wala. | focus: 0
-step: 2. Pick | Ek line chuno. | focus: 1
-step: 3. Swap | Naam badal do. | focus: 2
-step: 4. Say | Aaj kisi ko bolo. | focus: 3
-:::
 
 Pehle yeh bolo: "How is your week going?" Hafta kaisa chal raha hai. Bank se ek line chuno, poori list mat padho.
 
@@ -54,56 +23,13 @@ Yeh bank logon ke liye hai: hello, naam, kaam, thakaan, boundary, alvida. Sunne 
 
 ### 1.2 Flow dekho
 
-:::steps
-title: Flow dekho
-subtitle: Jaise LinkedIn aur Flow dekho
-nodes: Who | Pick | Swap | Say
-captions: listener | one | name | today
-pill: ok | focus
-step: 1. Who | Pehle sunne wala. | focus: 0
-step: 2. Pick | Ek line chuno. | focus: 1
-step: 3. Swap | Naam badal do. | focus: 2
-step: 4. Say | Aaj kisi ko bolo. | focus: 3
-:::
-
 Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
 
 Who: Pehle sunne wala. Pick: Ek line chuno. Swap: Naam badal do. Say: Aaj kisi ko bolo. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 
 ## 2. Line kaise banti hai
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Line kaise banti hai
-subtitle: Jaise LinkedIn line ke hisse alag karke dikhaye
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
-
 ### 2.1 Hisse
-
-:::steps
-title: Hisse
-subtitle: Jaise LinkedIn aur Hisse
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
 
 Naam badal sakte ho.
 
@@ -111,56 +37,13 @@ Hi Priya ko Hi Kabir mat chhod dena agar saamne Priya hai. Time badal sakte ho. 
 
 ### 2.2 Doosra hissa
 
-:::steps
-title: Doosra hissa
-subtitle: Jaise LinkedIn aur Doosra hissa
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Ek sitting mein das lines shadow karo. Kal unme se ek asli insaan ko bolo. Assi lines ek din mein nahi. | focus: 0
-step: 2. Example | Example line: How is your week going? | focus: 1
-step: 3. Slow | Pehle dheere bolo, har shabd alag. | focus: 2
-step: 4. Normal | Phir normal raftaar pe wahi line bolo. | focus: 3
-:::
-
 Ek sitting mein das lines shadow karo.
 
 Ek sitting mein das lines shadow karo. Kal unme se ek asli insaan ko bolo. Assi lines ek din mein nahi. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "How is your week going?" pe wapas aao.
 
 ## 3. Teen jagah, ek fact
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Teen jagah, ek fact
-subtitle: Jaise LinkedIn wahi baat teen jagah bolte hue dikhaye
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: How is your week going? | focus: 0
-step: 2. Line 2 | Yeh line bolo: I am a software tester. | focus: 1
-step: 3. Line 3 | Yeh line bolo: I am free after four. | focus: 2
-step: 4. Line 4 | Yeh line bolo: I have to get back. | focus: 3
-:::
-
 ### 3.1 Chhota turn
-
-:::steps
-title: Chhota turn
-subtitle: Jaise LinkedIn aur Chhota turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: How is your week going? | focus: 0
-step: 2. Line 2 | Yeh line bolo: I am a software tester. | focus: 1
-step: 3. Line 3 | Yeh line bolo: I am free after four. | focus: 2
-step: 4. Line 4 | Yeh line bolo: I have to get back. | focus: 3
-:::
 
 Char line ka chhota turn kaafi hai. Notes mat dekho.
 
@@ -168,74 +51,19 @@ Hafta kaisa hai, tester hoon, char baje ke baad free hoon, wapas jaana hai. Engl
 
 ### 3.2 Kaun sun raha hai
 
-:::steps
-title: Kaun sun raha hai
-subtitle: Jaise LinkedIn aur Kaun sun raha hai
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Ek minute hai? | focus: 0
-step: 2. Street | Milke achha laga. | focus: 1
-step: 3. Home | Aath baje tak ghar. | focus: 2
-step: 4. Ask | Kaun sun raha hai, aur kaun si ek line fit hai? | focus: 3
-:::
-
 Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
 
 Office: "Do you have a minute?" — Ek minute hai? Street: "Nice to meet you." — Milke achha laga. Home: "I am usually home by eight." — Aath baje tak ghar. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
 
 ## 4. Galti aur repair
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Galti aur repair
-subtitle: Jaise LinkedIn galat line pakad kar sahi line bolte hue dikhaye
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I will read all the lines in order every morning | focus: 0
-step: 2. Why | Order se padhne se muh ko woh line nahi milti jo abhi chahiye. | focus: 1
-step: 3. Right | Iski jagah bolo: I will pick one line for the person in front of me | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
-
 ### 4.1 Galat line
-
-:::steps
-title: Galat line
-subtitle: Jaise LinkedIn aur Galat line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I will read all the lines in order every morning | focus: 0
-step: 2. Why | Order se padhne se muh ko woh line nahi milti jo abhi chahiye. | focus: 1
-step: 3. Right | Iski jagah bolo: I will pick one line for the person in front of me | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
 
 "I will read all the lines in order every morning" mat bolo. "I will pick one line for the person in front of me" bolo.
 
 Order se padhne se muh ko woh line nahi milti jo abhi chahiye.  Yeh character ki galti nahi hai. Yeh translate karne ki aadat hai.
 
 ### 4.2 Zor se repair
-
-:::steps
-title: Zor se repair
-subtitle: Jaise LinkedIn aur Zor se repair
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Galat line ek baar dheere bolo, taaki kaan sun le. | focus: 0
-step: 2. Twice | Sahi line do baar bolo: I will pick one line for the person in front of me | focus: 1
-step: 3. Pattern | Phir asli line: How is your week going? | focus: 2
-step: 4. Stop | Uske baad record band karo. | focus: 3
-:::
 
 Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
 

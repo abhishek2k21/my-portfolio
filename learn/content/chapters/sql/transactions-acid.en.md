@@ -16,37 +16,7 @@ The SQL boxes run on SQLite. SQLite does not show a dirty read under its default
 
 ## 1. BEGIN, COMMIT, ROLLBACK, and autocommit
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: paise ek account se kaat ke doosre mein jod hai, aur ROLLBACK dono ko wapas karta hai.
-en: Swiggy subtracts money from one account and add it to another, and ROLLBACK can put both back. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Both sides or neither side
-subtitle: Like Swiggy moving 30 across and then rolling it back
-nodes: 100 and 40 | 70 and 70 | rollback
-captions: start | inside | restored
-pill: ok | atomic
-step: 1. Autocommit | Before BEGIN, 100 and 40 are already kept | focus: 0
-step: 2. Inside | 30 moves from id 1 to id 2. The dry run is 70 and 70 | focus: 1
-step: 1. 100 and 40 | Both updates disappear. 100 and 40 return | focus: 0
-step: 3. rollback | In "Both sides or neither side", rollback is the last stop, after 70 and 70. The note "restored" is what you check on this stop: rollback means restored at this moment. | focus: 2
-:::
-
 ### 1.1 Autocommit until BEGIN
-
-:::steps
-title: Autocommit until BEGIN
-subtitle: Like a worked trace of Autocommit until BEGIN
-nodes: BEGIN | INSERT | UPDATE | COMMIT
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. BEGIN | Until you write BEGIN, each statement stands alone. | focus: 0
-step: 2. INSERT | As soon as it succeeds, it is committed. | focus: 1
-step: 3. UPDATE | That mode is called autocommit. | focus: 2
-step: 4. COMMIT | The SQLite runner in this chapter uses that mode. | focus: 3
-:::
 
 Until you write `BEGIN`, each statement stands alone. As soon as it succeeds, it is committed. That mode is called autocommit. The SQLite runner in this chapter uses that mode. An `INSERT` that sits before `BEGIN` is already kept. `BEGIN` opens a group. The `UPDATE` statements after it are not final until `COMMIT`. `ROLLBACK` throws them away and brings autocommit back.
 
@@ -80,38 +50,7 @@ id|bal
 
 ## 2. SAVEPOINT
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek payment ke beech mein savepoint rakhta hai, taaki aakhri galat step undo ho aur pehla rahe.
-en: Netflix keeps a savepoint in the middle of a payment so the last bad step undoes and the earlier step stays. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: Undo the step, keep the group
-subtitle: Like Netflix keeping 70 and undoing 10 from a savepoint
-nodes: 100 | 70 | 10 then back
-captions: start | kept | undone
-pill: ok | 70
-step: 2. Set 70 | This step sits before the savepoint | focus: 1
-step: 2. SAVEPOINT sp | The bookmark is here. The group is still open | focus: 1
-step: 2. Back from 10 | ROLLBACK TO sp, then COMMIT keeps 70 | focus: 1
-step: 1. 100 | In "Undo the step, keep the group", 100 is the first stop, before 70. The note "start" is what you check on this stop: 100 means start at this moment. | focus: 0
-step: 3. 10 then back | In "Undo the step, keep the group", 10 then back is the last stop, after 70. The note "undone" is what you check on this stop: 10 then back means undone at this moment. | focus: 2
-:::
-
 ### 2.1 A bookmark is not a second transaction
-
-:::steps
-title: A bookmark is not a second transaction
-subtitle: Like a worked trace of A bookmark is not a second transaction
-nodes: SAVEPOINT sp | BEGIN | ROLLBACK TO sp | ROLLBACK
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. SAVEPOINT sp | places a name inside the open transaction. | focus: 0
-step: 2. BEGIN | The group is still one group. | focus: 1
-step: 3. ROLLBACK TO sp | undoes only the work after that name. | focus: 2
-step: 4. ROLLBACK | The work before it stays in the group. | focus: 3
-:::
 
 `SAVEPOINT sp` places a name inside the open transaction. It is not a second `BEGIN`. The group is still one group. `ROLLBACK TO sp` undoes only the work after that name. The work before it stays in the group. A `ROLLBACK` without `TO` would undo the whole group, including 70. We do not do that. `COMMIT` is what closes the group.
 
@@ -146,37 +85,7 @@ If this were `ROLLBACK` without `TO`, 70 would disappear too and the `SELECT` wo
 
 ## 3. ACID in plain words
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: commit ke baad balance ko tikaya hua maanta hai, aur negative balance ko rule se rok hai.
-en: IRCTC treats a balance as kept after commit, and a rule can refuse a negative balance. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Four promises, plain words
-subtitle: Like IRCTC keeping the group, the rule, the other session, and the commit apart
-nodes: A | C | I | D
-captions: all or nothing | rules | hide | kept
-pill: ok | ACID
-step: 1. Atomicity | The transfer is both sides or neither side | focus: 0
-step: 2. Consistency | Balance is not NULL, and the rule still holds | focus: 1
-step: 3. Durability | After COMMIT a crash should still show the row. No demo | focus: 2
-step: 4. D | In "Four promises, plain words", D is the last stop, after I. The note "kept" is what you check on this stop: D means kept at this moment. | focus: 3
-:::
-
 ### 3.1 Atomicity and consistency
-
-:::steps
-title: Atomicity and consistency
-subtitle: Like a worked trace of Atomicity and consistency
-nodes: bal INT NOT NULL | id | CHECK | Atomicity
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. bal INT NOT NULL | Atomicity: the group stays whole or disappears whole. | focus: 0
-step: 2. id | The transfer above is that promise. | focus: 1
-step: 3. CHECK | Inside, the balances were 70 and 70. | focus: 2
-step: 4. Atomicity | After rollback, they are 100 and 40. | focus: 3
-:::
 
 ACID is four promises. Atomicity: the group stays whole or disappears whole. The transfer above is that promise. Inside, the balances were 70 and 70. After rollback, they are 100 and 40. The torn pair was not committed.
 
@@ -188,39 +97,17 @@ Isolation means how much of another transaction's unfinished work you are allowe
 
 Durability means that after `COMMIT`, a crash should still show the row. That is a promise. This chapter does not kill the process. There is no crash demo. The savepoint script shows 70 from a `SELECT` after `COMMIT`, because the connection is still alive. That `SELECT` is not proof of a crash. It is only a read after commit. The crash part is the engine's promise, and we do not break the process to test it.
 
+:::diagram
+title: READ COMMITTED blocks a dirty read
+caption: The writer has set bal to 40 and has not committed. On H2, READ UNCOMMITTED can return 40. READ COMMITTED returns the last commit, 100, so the dirty read is blocked. PostgreSQL treats READ UNCOMMITTED as READ COMMITTED, so it also returns 100.
+lane: Writer | bal = 40 | no COMMIT
+lane: READ UNCOMMITTED | can see 40 | dirty read
+lane: READ COMMITTED | sees 100 | dirty read blocked
+:::
+
 ## 4. Isolation levels and anomalies
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: do sessions ko ek hi row dikha hai, aur level yeh tay karta hai ki adhi update dikhe ya nahi.
-en: Uber shows the same row to two sessions, and the level decides whether a half-finished update is visible. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Two engines, two stories
-subtitle: Like Uber showing a row to two sessions according to the level
-nodes: dirty | committed | lost
-captions: 40 then 100 | 100 then 70 | 100 to 90
-pill: warn | H2
-step: 1. SQLite | The default lock does not show a dirty read | focus: 0
-step: 2. H2 uncommitted | B sees 40, then 100 after rollback | focus: 1
-step: 2. H2 committed | 100 then 70, count 1 then 2, final 90 | focus: 1
-step: 3. lost | In "Two engines, two stories", lost is the last stop, after committed. The note "100 to 90" is what you check on this stop: lost means 100 to 90 at this moment. | focus: 2
-:::
-
 ### 4.1 Four levels, named plainly
-
-:::steps
-title: Four levels, named plainly
-subtitle: Like a worked trace of Four levels, named plainly
-nodes: READ UNCOMMITTED | READ COMMITTED | REPEATABLE READ | SERIALIZABLE
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. READ UNCOMMITTED | can show another transaction's write before that write is committed. | focus: 0
-step: 2. READ COMMITTED | If the writer later rolls back, what you saw was a dirty read. | focus: 1
-step: 3. REPEATABLE READ | shows only committed data. | focus: 2
-step: 4. SERIALIZABLE | If another commit lands between your two reads, the second read can change. | focus: 3
-:::
 
 `READ UNCOMMITTED` can show another transaction's write before that write is committed. If the writer later rolls back, what you saw was a dirty read. `READ COMMITTED` shows only committed data. If another commit lands between your two reads, the second read can change. That is a non-repeatable read. Under `REPEATABLE READ`, the same row, read twice in one transaction, stays the same value. A new row can still appear in a range. The textbook calls that new row a phantom read. `SERIALIZABLE` means the result matches some order of running the transactions one after another. Phantoms and lost updates do not slip through at that level. The engine takes more locks, or it aborts one transaction.
 
@@ -320,57 +207,22 @@ lost
 
 `lost`, then `100`, then `90`. Both sides read 100. A writes `seen - 30`, which is 70, and commits. B writes `seenB - 10` from the stale 100, which is 90, and commits. The final value is 90. A's 30 is lost, because B did not read 70. If B had read 70, B would have written 60. That did not happen. This is a lost update.
 
+:::diagram
+title: Two transactions wait on each other
+caption: A holds row 1 and needs row 2. B holds row 2 and needs row 1. Neither can move. The engine aborts one of them. This is a deadlock, not a dirty read.
+lane: A holds row 1 | A waits for row 2
+lane: B holds row 2 | B waits for row 1
+:::
+
 ## 5. Locks and deadlock
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: do bookings ko ek doosre ki row ka wait karwa hai, jab tak engine ek ko victim na bana de.
-en: Google Maps leaves two bookings each waiting on the other's row until the engine picks a victim. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Two waits, one circle
-subtitle: Like Google Maps holding row 1 and row 2 in opposite hands
-nodes: shared | exclusive | wait
-captions: readers | writer | circle
-pill: bad | deadlock
-step: 2. A lock | Row 1 is exclusive, and row 2 is wanted | focus: 1
-step: 2. B lock | Row 2 is exclusive, and row 1 is wanted | focus: 1
-step: 3. Victim | Both wait. The engine aborts one, or a timeout fires | focus: 2
-step: 1. shared | In "Two waits, one circle", shared is the first stop, before exclusive. The note "readers" is what you check on this stop: shared means readers at this moment. | focus: 0
-:::
-
 ### 5.1 Shared lock and exclusive lock
-
-:::steps
-title: Shared lock and exclusive lock
-subtitle: Like a worked trace of Shared lock and exclusive lock
-nodes: Shared | lock | and | exclusive
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. Shared | A shared lock is also called a read lock. | focus: 0
-step: 2. lock | Several transactions can read the same row. | focus: 1
-step: 3. and | An exclusive lock is also called a write lock. | focus: 2
-step: 4. exclusive | One transaction is going to change the row. | focus: 3
-:::
 
 A shared lock is also called a read lock. Several transactions can read the same row. They are only reading. An exclusive lock is also called a write lock. One transaction is going to change the row. While that exclusive lock is held, a second exclusive lock is not granted. The other transaction waits, or the engine blocks it. Whether a reader can pass a writer depends on the engine and the level. Remember the names: shared is for reading, exclusive is for writing.
 
 SQLite's default lock is often wider than one row. The rollback script above is not a story of two row locks. It is one writer's group, removed by rollback. The row-lock story below is a model, not a live lock.
 
 ### 5.2 A deadlock is a circle of waits
-
-:::steps
-title: A deadlock is a circle of waits
-subtitle: Like a worked trace of A deadlock is a circle of waits
-nodes: LOCK_TIMEOUT=3000 | lock | wait | SELECT
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. LOCK_TIMEOUT=3000 | Picture two transactions. | focus: 0
-step: 2. lock | A takes an exclusive lock on row 1, then wants row 2. | focus: 1
-step: 3. wait | B takes an exclusive lock on row 2, then wants row 1. | focus: 2
-step: 4. SELECT | The engine picks a victim and rolls that transaction back, or a lock timeout fires. | focus: 3
-:::
 
 Picture two transactions. A takes an exclusive lock on row 1, then wants row 2. B takes an exclusive lock on row 2, then wants row 1. A waits for B. B waits for A. Neither one can move. The engine picks a victim and rolls that transaction back, or a lock timeout fires. The H2 URLs set `LOCK_TIMEOUT=3000`. That setting belongs to the other program. It is not part of this model.
 

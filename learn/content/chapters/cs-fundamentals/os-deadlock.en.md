@@ -14,36 +14,7 @@ The first program gives A lock 1 and B lock 2, then A waits for lock 2 and B wai
 
 ## 1. Opposite order
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Opposite order
-subtitle: Like Uber showing lock 1 and lock 2 taken in opposite order
-nodes: Hold | Wait | Stop
-captions: owns | needs | cycle
-pill: ok | focus
-step: 1. Hold | Hold means A owns lock 1 and B owns lock 2. | focus: 0
-step: 2. Wait | Wait means A wants lock 2 and B wants lock 1. | focus: 1
-step: 3. Stop | Stop is the cycle, and nobody releases. | focus: 2
-:::
-
 ### 1.1 A and B
-
-:::steps
-title: A and B
-subtitle: Like Uber and A and B
-nodes: Hold | Wait | Stop
-captions: owns | needs | cycle
-pill: ok | focus
-step: 1. Hold | Hold means A owns lock 1 and B owns lock 2. | focus: 0
-step: 2. Wait | Wait means A wants lock 2 and B wants lock 1. | focus: 1
-step: 3. Stop | Stop is the cycle, and nobody releases. | focus: 2
-:::
 
 DeadlockTraceDemo prints five lines and returns. The first two are holds. The next two are waits. The last line names the cycle. If this were real synchronized, A would hold lock 1 and wait for lock 2, B would hold lock 2 and wait for lock 1, and the process would never return. The test would fail on a timeout. So we replaced the locks with strings. You can read the cycle. You do not see a hang. That is on purpose.
 
@@ -76,53 +47,13 @@ deadlock: each waits for the lock the other holds
 
 ### 1.2 Three threads too
 
-:::steps
-title: Three threads too
-subtitle: Like Uber and Three threads too
-nodes: A | B | C
-captions: 1 | 2 | 3
-pill: ok | focus
-step: 1. A | A holds lock 1 and wants 2. | focus: 0
-step: 2. B | B holds lock 2 and wants 3. | focus: 1
-step: 3. C | C holds lock 3 and wants 1. | focus: 2
-:::
-
 A cycle can be larger than two. A, B, and C in a ring. The example of two is small, so the print uses that. The idea of three is the same: each wants the next and does not release its own. In a detection graph the nodes are threads and an edge is a wait. If there is a cycle, there is deadlock. We did not write graph code. Two nodes are enough. Say: the cycle is the heart of the definition.
 
 Livelock is different. Both keep moving, they are not waiting, but no work happens, like both taking a side step forever. Starvation is different. One never gets the resource while others run. In a deadlock nobody runs. Keep the three names apart. Our trace is a deadlock. It is not a livelock loop and not a starvation priority.
 
 ## 2. Four conditions
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Four conditions
-subtitle: Like Uber showing Coffman's list set to true
-nodes: ME | HW | NP
-captions: one owner | keep and ask | no steal
-pill: ok | focus
-step: 1. ME | ME is mutual exclusion, one owner. | focus: 0
-step: 2. HW | HW is hold and wait, keep one and ask for another. | focus: 1
-step: 3. NP | NP is no preemption, a lock is not stolen. | focus: 2
-:::
-
 ### 2.1 All true
-
-:::steps
-title: All true
-subtitle: Like Uber and All true
-nodes: ME | HW | NP
-captions: one owner | keep and ask | no steal
-pill: ok | focus
-step: 1. ME | ME is mutual exclusion, one owner. | focus: 0
-step: 2. HW | HW is hold and wait, keep one and ask for another. | focus: 1
-step: 3. NP | NP is no preemption, a lock is not stolen. | focus: 2
-:::
 
 Coffman's four conditions are treated as necessary for deadlock. Mutual exclusion: one thread at a time on the resource. Hold and wait: hold one lock and ask for another. No preemption: the OS does not steal the lock and give it away. Circular wait: a cycle. CoffmanCheckDemo sets all four true and prints deadlock possible=true. This is an AND. One false, the whole thing is false. The program multiplies booleans. There is no scheduler.
 
@@ -160,53 +91,13 @@ deadlock possible=true
 
 ### 2.2 Break one
 
-:::steps
-title: Break one
-subtitle: Like Uber and Break one
-nodes: Order | All | Try
-captions: cycle | no hold | timeout
-pill: ok | focus
-step: 1. Order | Order breaks the cycle, lock 1 always first. | focus: 0
-step: 2. All | Ask for all resources together, less hold and wait. | focus: 1
-step: 3. Try | A try with a timeout gives up the wait. | focus: 2
-:::
-
 Prevention removes one condition. Lock ordering removes circular wait. Taking every lock at once reduces hold and wait, but you hold more locks for longer. A try lock with a timeout is not the same as no preemption. It is giving up the wait. Remove mutual exclusion when the resource can be shared, such as a read-only file. You cannot share a lock if the work is a write. Ordering is the most practical. Say the costs of the others.
 
 Detection is different from prevention. Let it run, find a cycle in the graph, then abort one. A database sometimes does this. An OS does not do it on every lock. It is expensive. We did not write a detector. Say: ordering first, detection when you can live with an abort. Abort means removing that thread's work and maybe doing it again. A side effect, such as an email, does not disappear with the abort.
 
 ## 3. The banker's name
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: The banker's name
-subtitle: Like Uber showing avoidance kept apart from ordering
-nodes: Max | Need | Safe
-captions: claim | left | path
-pill: ok | focus
-step: 1. Max | Max is what each thread says it might request. | focus: 0
-step: 2. Need | Need is max minus what it holds now. | focus: 1
-step: 3. Safe | Safe is an order in which everyone can finish. | focus: 2
-:::
-
 ### 3.1 A maximum in advance
-
-:::steps
-title: A maximum in advance
-subtitle: Like Uber and A maximum in advance
-nodes: Max | Need | Safe
-captions: claim | left | path
-pill: ok | focus
-step: 1. Max | Max is what each thread says it might request. | focus: 0
-step: 2. Need | Need is max minus what it holds now. | focus: 1
-step: 3. Safe | Safe is an order in which everyone can finish. | focus: 2
-:::
 
 The banker's algorithm is avoidance. Each thread states its maximum in advance. The OS gives a lock only when some safe sequence remains, in which everyone can take their max and finish. Unsafe does not mean deadlock now. It means it can happen later. This is more expensive than ordering, and the maximum must be true. A wrong max is a wrong safe. We did not run the numbers. The name and the difference are enough. In an interview, do not build the matrix until someone asks.
 
@@ -214,70 +105,19 @@ Avoidance, prevention, and detection are three different things. Prevention brea
 
 ### 3.2 A database too
 
-:::steps
-title: A database too
-subtitle: Like Uber and A database too
-nodes: Row | Order | Abort
-captions: locks | same | victim
-pill: ok | focus
-step: 1. Row | Row locks can also form a cycle. | focus: 0
-step: 2. Order | Lock tables in one sequence. | focus: 1
-step: 3. Abort | A database sometimes makes one transaction the victim and aborts it. | focus: 2
-:::
-
 If two transactions wait for each other's row, that is the same deadlock. The database sees the cycle and rolls one back. The application should retry. The retry should be idempotent, the pay-9 from the delivery chapter. SQL did not run here. The idea is that an OS lock and a database row lock are the same cycle. Different syntax, the same wait.
 
 A timeout is also a practical tool. Wait too long, give up, retry. This is not detection, because the cycle was not proved. The other thread might simply be slow, not deadlocked. A timeout still keeps the system alive. The cost is a wrong retry. If the work is idempotent, the cost is smaller. We did not write timeout code. The trace returns immediately.
 
 ## 4. Do not run a hang
 
-:::company
-name: Uber
-url: https://www.uber.com
-hi: Uber ki public site https://www.uber.com/ pe rider trip request karta hai aur pickup point dikhta hai. Is chapter ke numbers lesson values hain, Uber ka private data nahi.
-en: Uber's public site at https://www.uber.com/ lets a rider request a trip and see a pickup point. The numbers in this chapter are lesson values, not private data from Uber.
-:::
-
-:::steps
-title: Do not run a hang
-subtitle: Like Uber showing the cycle shown with strings
-nodes: Print | Return | Real
-captions: five lines | exit | would stick
-pill: ok | focus
-step: 1. Print | The print shows the cycle in five lines. | focus: 0
-step: 2. Return | Return means the process finishes. | focus: 1
-step: 3. Real | With real locks this return would not happen. | focus: 2
-:::
-
 ### 4.1 Keep the test alive
-
-:::steps
-title: Keep the test alive
-subtitle: Like Uber and Keep the test alive
-nodes: Print | Return | Real
-captions: five lines | exit | would stick
-pill: ok | focus
-step: 1. Print | The print shows the cycle in five lines. | focus: 0
-step: 2. Return | Return means the process finishes. | focus: 1
-step: 3. Real | With real locks this return would not happen. | focus: 2
-:::
 
 A lesson program must terminate. A deadlock demo that sticks is not a demo. It is a bug. That is why these are strings. You are looking at a figure. When you write synchronized yourself, keep the order the same so a test does not need a timeout. If a test sometimes sticks, the order is broken. Do not call a flaky hang a race. Call it the smell of a deadlock.
 
 Keep nested locks few. If one lock is enough, do not take a second. If you need two, write one order in a comment at the top of the file. In our trace the order is opposite on purpose, so the cycle shows. Do not leave the opposite order in correct code. Write the right order in the comment. That is the review.
 
 ### 4.2 Next is the network
-
-:::steps
-title: Next is the network
-subtitle: Like Uber and Next is the network
-nodes: Locks | Layers | Go
-captions: done | osi | packets
-pill: ok | focus
-step: 1. Locks | Locks here are the cycle and the four conditions. | focus: 0
-step: 2. Layers | Layers in the next chapter are a packet's trip. | focus: 1
-step: 3. Go | Go from the OS to the network, without a hang. | focus: 2
-:::
 
 The account of the deadlock chapter: A has lock 1, B has lock 2, a cross wait, and the program returns. All four conditions are true, so possible is true. Ordering breaks the cycle. The banker is avoidance, not code. Detection is an abort, not code. The next chapter is OSI and TCP/IP, packet layers. We are not writing their lock tree.
 

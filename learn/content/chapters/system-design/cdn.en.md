@@ -12,40 +12,17 @@ A CDN, a content delivery network, is a set of caches close to users. Latency he
 
 Five flags say whether the edge already has the file: true, true, false, true, false. Two flags are false, so two requests still reach the origin. The lesson assumption is a 200 KB image and 6 edge hits. 200 times 6 is 1200 KB that the origin did not have to send. Do not add them together when the units differ. putting a per-user secret on the CDN and expecting it to stay private and fresh.
 
+:::diagram
+title: The edge answers a hit
+caption: If the edge has a copy, the origin sees no request. A miss goes to the origin, and then the edge stores the response.
+lane: browser | edge cache | origin
+:::
+
 ## 1. Edge and origin
-
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Edge and origin
-subtitle: Like Netflix showing whether the file is at the edge or must come from the origin
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: The edge is a cache near the user. The origin is the source of the file. | focus: 0
-step: 2. Example | The example is a system like Netflix, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click.  The wrong line is: putting a per-user secret on the CDN and expecting it to stay private and fresh.
 
 ### 1.1 What the word means
-
-:::steps
-title: What the word means
-subtitle: Like Netflix and What the word means
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: The edge is a cache near the user. The origin is the source of the file. | focus: 0
-step: 2. Example | The example is a system like Netflix, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click. Say this definition before the number, or the listener thinks you saw a Netflix dashboard. 
 
@@ -53,72 +30,21 @@ The boundary is: putting a per-user secret on the CDN and expecting it to stay p
 
 ### 1.2 The path of one request
 
-:::steps
-title: The path of one request
-subtitle: Like Netflix and The path of one request
-nodes: Player | Edge | Origin
-captions: ask | hit | miss
-pill: ok | focus
-step: 1. Player | The player asks for the file, so the request starts here. | focus: 0
-step: 2. Edge | If the edge has the file, it is a hit, and the origin stays quiet. | focus: 1
-step: 3. Origin | A miss goes to the origin, because that is the source. | focus: 2
-:::
-
 The player asks the edge. A hit returns the bytes. A miss continues to the origin and may fill the edge. Do not break this path into more than three boxes until the first path is clear. 
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. putting a per-user secret on the CDN and expecting it to stay private and fresh. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ## 2. Requests that reached the origin
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Requests that reached the origin
-subtitle: Like Netflix showing two of five requests reaching the origin
-nodes: Input | Step | Result
-captions: given | rule | 2
-pill: ok | focus
-step: 1. Input | Input: edge flags true, true, false, true, false | focus: 0
-step: 2. Step | Rule: Count a request as origin traffic only when the edge flag is false. | focus: 1
-step: 3. Result | The result is 2. | focus: 2
-:::
-
 The first program CdnOrigin.java prints 2. Five flags say whether the edge already has the file: true, true, false, true, false. Two flags are false, so two requests still reach the origin. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 2.1 Trace on paper
-
-:::steps
-title: Trace on paper
-subtitle: Like Netflix and Trace on paper
-nodes: Input | Step | Result
-captions: given | rule | 2
-pill: ok | focus
-step: 1. Input | Input: edge flags true, true, false, true, false | focus: 0
-step: 2. Step | Rule: Count a request as origin traffic only when the edge flag is false. | focus: 1
-step: 3. Result | The result is 2. | focus: 2
-:::
 
 Five flags say whether the edge already has the file: true, true, false, true, false. Two flags are false, so two requests still reach the origin. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 This trace is the checkpoint for an edge cache in front of an origin. Do not memorize 2. When the input changes, the result changes, and the method does not. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 2.2 The program
-
-:::steps
-title: The program
-subtitle: Like Netflix and The program
-nodes: File | Run | Stdout
-captions: CdnOrigin.java | java | 2
-pill: ok | focus
-step: 1. File | The file is CdnOrigin.java, and the public class name matches the file. | focus: 0
-step: 2. Run | The program ends by itself, because nothing waits on typed input. | focus: 1
-step: 3. Stdout | Stdout should be 2. | focus: 2
-:::
 
 Five flags say whether the edge already has the file: true, true, false, true, false. Two flags are false, so two requests still reach the origin. Read the comment. It states what the lesson numbers mean. The name Netflix is not a claim in that comment. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
@@ -146,55 +72,15 @@ public class CdnOrigin {
 
 ## 3. Kilobytes the edge saved
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Kilobytes the edge saved
-subtitle: Like Netflix showing six hits times two hundred KB
-nodes: Input | Rule | Out
-captions: given | step | 1200
-pill: ok | focus
-step: 1. Input | Input: 200 KB file and 6 edge hits | focus: 0
-step: 2. Rule | Rule: Multiply the file size by the edge hits. Do not multiply by the misses. | focus: 1
-step: 3. Out | The output is 1200. | focus: 2
-:::
-
 The second program CdnSaved.java prints 1200. The lesson assumption is a 200 KB image and 6 edge hits. 200 times 6 is 1200 KB that the origin did not have to send. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.1 The second trace
-
-:::steps
-title: The second trace
-subtitle: Like Netflix and The second trace
-nodes: Input | Rule | Out
-captions: given | step | 1200
-pill: ok | focus
-step: 1. Input | Input: 200 KB file and 6 edge hits | focus: 0
-step: 2. Rule | Rule: Multiply the file size by the edge hits. Do not multiply by the misses. | focus: 1
-step: 3. Out | The output is 1200. | focus: 2
-:::
 
 The lesson assumption is a 200 KB image and 6 edge hits. 200 times 6 is 1200 KB that the origin did not have to send. Do not add this trace to the first output 2 unless the units match. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 Edge: If all five flags are true, the origin count is 0. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.2 The second program
-
-:::steps
-title: The second program
-subtitle: Like Netflix and The second program
-nodes: Code | Check | 1200
-captions: file | paper | stdout
-pill: ok | focus
-step: 1. Code | CdnSaved.java is a different question, not a substitute for the first file. | focus: 0
-step: 2. Check | Paper first, then the run. | focus: 1
-step: 3. 1200 | Match 1200. | focus: 2
-:::
 
 The lesson assumption is a 200 KB image and 6 edge hits. 200 times 6 is 1200 KB that the origin did not have to send. Multiply the file size by the edge hits. Do not multiply by the misses. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
 
@@ -221,55 +107,15 @@ public class CdnSaved {
 
 ## 4. How to say it
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Netflix showing saying an edge hit and an origin miss as different events
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | The edge is a cache near the user. The origin is the source of the file. | focus: 0
-step: 2. Number | The numbers are 2 and 1200. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
-
 Say: A CDN hit is served at the edge. A miss still goes to the origin. These counts are a lesson assumption. Then say 2 and 1200 with their units. Then stop. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.1 The order
-
-:::steps
-title: The order
-subtitle: Like Netflix and The order
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | The edge is a cache near the user. The origin is the source of the file. | focus: 0
-step: 2. Number | The numbers are 2 and 1200. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
 
 A CDN hit is served at the edge. A miss still goes to the origin. These counts are a lesson assumption. That line has both the definition and the room for the number. A CDN, a content delivery network, is a set of caches close to users. Latency here means the wait for one file request. A hit is answered at the edge. A miss is a request the edge cannot answer, so it still travels to the origin. A CDN is a good place for images and video chunks. It is a poor place for a private balance that changes on every click.
 
 Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about an edge cache in front of an origin. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.2 The assumption
-
-:::steps
-title: The assumption
-subtitle: Like Netflix and The assumption
-nodes: Lesson | Netflix | Method
-captions: source | example | recompute
-pill: ok | focus
-step: 1. Lesson | This is a lesson assumption, not a private QPS. | focus: 0
-step: 2. Netflix | Netflix is only the example. | focus: 1
-step: 3. Method | When the input changes, compute a new number from the method. | focus: 2
-:::
 
 putting a per-user secret on the CDN and expecting it to stay private and fresh. Replace that wrong line with the assumption. 8 edge hits at 200 KB would save 1600 KB, not 1200. This is not a private Netflix number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 

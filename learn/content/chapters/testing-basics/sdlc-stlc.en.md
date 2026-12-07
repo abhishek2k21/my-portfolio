@@ -15,38 +15,7 @@ A fresher SDET hears one question often: when does testing start? The useful ans
 
 ## 1. Two cycles
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Two cycles
-subtitle: Like Swiggy showing an order plan
-nodes: Ask | Design | Build | Ship
-captions: need | shape | code | live
-pill: ok | focus
-step: 1. Ask | The requirement states the user job. | focus: 0
-step: 2. Design | The design says where the data will live. | focus: 1
-step: 3. Build | The build turns that design into code. | focus: 2
-step: 4. Ship | The release waits until the exit criteria are met. | focus: 3
-:::
-
 ### 1.1 What SDLC covers
-
-:::steps
-title: What SDLC covers
-subtitle: Like Swiggy and What SDLC covers
-nodes: Ask | Design | Build | Ship
-captions: need | shape | code | live
-pill: ok | focus
-step: 1. Ask | The requirement states the user job. | focus: 0
-step: 2. Design | The design says where the data will live. | focus: 1
-step: 3. Build | The build turns that design into code. | focus: 2
-step: 4. Ship | The release waits until the exit criteria are met. | focus: 3
-:::
 
 SDLC carries a product from a stated need to the people who use it. Someone writes that an item can be added to a cart, that a price is shown, and that an order id appears after payment. Design then names the screen, the API, and the database role. Build turns that design into code, review, and a merge. After release, maintenance handles bugs and small changes. You should remember an owner for each phase, because a bug report names the phase where the miss appeared. This is a lesson map, so you can recite the cycle in order during an interview. It is a classroom sketch of the work.
 
@@ -54,56 +23,13 @@ A fresher sometimes treats SDLC as coding alone. Coding is the build phase, and 
 
 ### 1.2 What STLC covers
 
-:::steps
-title: What STLC covers
-subtitle: Like Swiggy and What STLC covers
-nodes: Analyze | Plan | Design | Close
-captions: rules | scope | cases | report
-pill: ok | focus
-step: 1. Analyze | Analysis pulls out the testable points. | focus: 0
-step: 2. Plan | The plan writes scope, risk, entry, and exit. | focus: 1
-step: 3. Design | Design keeps cases and data together. | focus: 2
-step: 4. Close | Closure says what passed and what remains. | focus: 3
-:::
-
 When you meet STLC for the first time, keep this line: it is the life cycle of the checks. Analysis breaks a requirement into testable statements. Planning writes what this round includes and what it leaves out. Design adds steps, data, and an expected result. Environment setup prepares the build, the browser, and the accounts for the run. Execution runs the cases and records the result. Closure reports pass, fail, blocked, and the open risks. Closure gives the next release a record of what this round already learned, so the same question does not start from zero.
 
 If an interviewer asks for the STLC phases, join them with one story. Suppose a coupon works only for a new user. Analysis asks how the team defines a new user. Planning says this sprint holds the happy path and one negative case. Design writes those two cases. Setup creates a fresh account. Execution shows whether the code applied or an error appeared. Closure notes that the returning-user case waits for the next sprint. This story is rehearsal for your own voice, so the phases stay tied to work. It is a classroom coupon, with no claim about a live campaign.
 
 ## 2. Entry and exit
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Entry and exit
-subtitle: Like Swiggy showing when a round may start
-nodes: Build | Data | Access | Start
-captions: ready | rows | login | go
-pill: ok | focus
-step: 1. Build | The entry line names the build number. | focus: 0
-step: 2. Data | The test data should already be ready. | focus: 1
-step: 3. Access | Accounts and roles should already be granted. | focus: 2
-step: 4. Start | Then the team starts execution. | focus: 3
-:::
-
 ### 2.1 What entry means
-
-:::steps
-title: What entry means
-subtitle: Like Swiggy and What entry means
-nodes: Build | Data | Access | Start
-captions: ready | rows | login | go
-pill: ok | focus
-step: 1. Build | The entry line names the build number. | focus: 0
-step: 2. Data | The test data should already be ready. | focus: 1
-step: 3. Access | Accounts and roles should already be granted. | focus: 2
-step: 4. Start | Then the team starts execution. | focus: 3
-:::
 
 Entry criteria are the conditions that allow a test round to start. A typical lesson list says the build is deployed, a short health check has passed, the test account password is known, and the requirement version is written down. If one item is missing, you mark execution blocked. A fail means the product broke a rule. Blocked means you could not run the check. That difference matters again in the bug life cycle. A fresher who calls a blocked case a fail sends the developer a signal about the product when the real gap is the setup.
 
@@ -111,56 +37,13 @@ Turn entry into a checklist you can read in two minutes. A long essay is a weak 
 
 ### 2.2 What exit means
 
-:::steps
-title: What exit means
-subtitle: Like Swiggy and What exit means
-nodes: Pass | Fail | Risk | Stop
-captions: green | open | named | decision
-pill: ok | focus
-step: 1. Pass | The pass count is one exit line. | focus: 0
-step: 2. Fail | Open fails stay visible. | focus: 1
-step: 3. Risk | Anything left uncovered is written as a named risk. | focus: 2
-step: 4. Stop | Only then does the round stop. | focus: 3
-:::
-
 Exit criteria say the team may close this testing round. A lesson example: every planned case has run, no high-severity bug is still open, and each blocked case has a written reason. Exit does not promise a product with zero bugs. Exit says that inside this scope you finished the checks the team agreed to run. If one high bug is open, the exit is missed and the release decision belongs to the people who own that call. In the report, keep opinion apart from fact. The fact is which case is red, which case is blocked, and which risk stays named.
 
 Your first exit draft will be short, and that is a good draft. Three lines are enough: scope complete, the list of open defects, and the known gaps. A known gap is a place you chose to leave untested, such as a rare city or a slow network. Hiding that gap makes the next week harder, because people believe the area was covered. If an interviewer asks, say that exit is a decision record. You write what ran, what failed, and what you left untouched in this round. The third line builds trust with the team that will read the note tomorrow.
 
 ## 3. From design to the report
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: From design to the report
-subtitle: Like Swiggy showing a case report
-nodes: Title | Data | Steps | Expect
-captions: name | input | how | pass
-pill: ok | focus
-step: 1. Title | The title names behaviour, not a method. | focus: 0
-step: 2. Data | Data sits in its own column. | focus: 1
-step: 3. Steps | Steps stay short enough for one person to follow. | focus: 2
-step: 4. Expect | The expected result defines the pass. | focus: 3
-:::
-
 ### 3.1 Cases and data
-
-:::steps
-title: Cases and data
-subtitle: Like Swiggy and Cases and data
-nodes: Title | Data | Steps | Expect
-captions: name | input | how | pass
-pill: ok | focus
-step: 1. Title | The title names behaviour, not a method. | focus: 0
-step: 2. Data | Data sits in its own column. | focus: 1
-step: 3. Steps | Steps stay short enough for one person to follow. | focus: 2
-step: 4. Expect | The expected result defines the pass. | focus: 3
-:::
 
 Test design is the phase where you turn a thought into a written case. A case holds four parts: a title, preconditions, steps, and an expected result. Keep data out of the middle of a sentence. If the amount is 100, write it as data so someone can try 101 tomorrow without rewriting the step. A strong title says 'new user sees home after a valid demo password'. That title still means something when the case fails. During design you may assume an environment, and you write the assumption as a precondition, such as 'demo user exists'. The next runner can see the assumption before the first click.
 
@@ -168,74 +51,19 @@ Data design is its own skill. A boundary is the edge of an allowed range, and an
 
 ### 3.2 Run and closure
 
-:::steps
-title: Run and closure
-subtitle: Like Swiggy and Run and closure
-nodes: Run | Log | Bug | Report
-captions: do | write | link | share
-pill: ok | focus
-step: 1. Run | Run the case on the build named at entry. | focus: 0
-step: 2. Log | Write the actual result beside the expected one. | focus: 1
-step: 3. Bug | On a fail, attach the bug id. | focus: 2
-step: 4. Report | Closure shows counts and risks together. | focus: 3
-:::
-
 During execution, run the case as written. Adding a quiet extra step and then marking a pass hides the real procedure. If a new step is required, update the case and run it again. Write the actual result as what you saw: a home screen, an error text, or a blank page. A pass means the actual result matches the expected result. A fail means it does not, and the product broke the rule. Blocked means you could not reach the check. Those three words are your daily notes. Mixing them makes the counts lie, whichever tool stores the run.
 
 A closure report fits on one page. At the top put the build id, one line of scope, and the counts for pass, fail, and blocked. Below that, list open bug ids and known gaps. You may add one opinion line at the end, such as a note that the checkout happy path looked stable on this lesson build. That line stays an opinion when you ran only five cases. The reader should see the scope around the word stable. A fresher may also name a screenshot, and the picture supports the text. The text states the expected result. This habit closes STLC before the next chapter opens test levels.
 
 ## 4. The first week
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: The first week
-subtitle: Like Swiggy showing day one questions
-nodes: Scope | Build | Data | Owner
-captions: in | id | rows | who
-pill: ok | focus
-step: 1. Scope | Ask what is in test scope for this sprint. | focus: 0
-step: 2. Build | Take the build id and the environment name. | focus: 1
-step: 3. Data | Learn where the demo accounts are written. | focus: 2
-step: 4. Owner | Confirm who reads a bug first. | focus: 3
-:::
-
 ### 4.1 Questions for day one
-
-:::steps
-title: Questions for day one
-subtitle: Like Swiggy and Questions for day one
-nodes: Scope | Build | Data | Owner
-captions: in | id | rows | who
-pill: ok | focus
-step: 1. Scope | Ask what is in test scope for this sprint. | focus: 0
-step: 2. Build | Take the build id and the environment name. | focus: 1
-step: 3. Data | Learn where the demo accounts are written. | focus: 2
-step: 4. Owner | Confirm who reads a bug first. | focus: 3
-:::
 
 In the first week you write questions before you write a hero suite. What is in scope? Which requirement version is under test? Where does the build deploy? Where is the demo user recorded, and is that record a safe place? You do not paste a password into a chapter or a chat. You say that access is missing. Learn four names: who clarifies a requirement, who fixes a bug, who prepares data, and who says yes to a release. Those names keep STLC alive. A plan with roles is a working plan, and a plan with only headings waits on a shelf.
 
 Your standup line should be short. Say that today you will write two checkout cases and ask one question about a vague requirement. That line shows analysis and design inside a single day. Avoid saying that you are testing the whole product. The whole product is not a one-day scope. If someone asks about an automation tool, say that cases come first. Selenium and Playwright arrive later in this track, and this course will not start those products as daemons. Today you should be able to speak the cycle. Tomorrow you will choose a test level inside that same cycle.
 
 ### 4.2 What you keep
-
-:::steps
-title: What you keep
-subtitle: Like Swiggy and What you keep
-nodes: Risk | Expect | Build | Gap
-captions: name | pass | id | honest
-pill: ok | focus
-step: 1. Risk | A risk has one concrete name. | focus: 0
-step: 2. Expect | Every case has an expected result. | focus: 1
-step: 3. Build | Every run names a build id. | focus: 2
-step: 4. Gap | What you left unseen is written as a gap. | focus: 3
-:::
 
 Four things stay even when time is short. First, a concrete risk name, such as 'payment timeout leaves the order id missing', which is sharper than 'payment is risky'. Second, an expected result, because a pass needs a definition. Third, a build id, because the same case can behave differently on the next build. Fourth, a known gap, so a coverage claim stays true. You can keep these four in a notebook table. A tool can arrive later. If you write the four every day, STLC is already sound on paper, and later automation can grow from that same table.
 

@@ -15,36 +15,7 @@ Galat naam se page dikhta to hai, samajhta nahi. Ek link jo button jaisa paint h
 
 ## 1. Naam kyun matter karta hai
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC jaisa board header, main, aur article se train ki row dikha sakta hai. Yeh IRCTC ka private timetable nahi hai, sirf seekhne ka example hai.
-en: A board like IRCTC can show a train row with header, main, and article. This is a teaching example, not a private timetable from IRCTC.
-:::
-
-:::steps
-title: Naam kyun matter karta hai
-subtitle: Jaise IRCTC ek train ki row dikhaye
-nodes: div | span | Name
-captions: block box | inline box | meaning
-pill: ok | focus
-step: 1. Generic block | div ka koi khud ka matlab nahi hota. | focus: 0
-step: 2. Generic inline | span ek line ke andar ka khali tukda hai. | focus: 1
-step: 3. Prefer a real name | Jab koi semantic tag fit ho, div mat chuno. | focus: 2
-:::
-
 ### 1.1 div aur span
-
-:::steps
-title: div aur span
-subtitle: Jaise IRCTC aur div aur span
-nodes: div | span | Name
-captions: block box | inline box | meaning
-pill: ok | focus
-step: 1. Generic block | div ka koi khud ka matlab nahi hota. | focus: 0
-step: 2. Generic inline | span ek line ke andar ka khali tukda hai. | focus: 1
-step: 3. Prefer a real name | Jab koi semantic tag fit ho, div mat chuno. | focus: 2
-:::
 
 div ek generic block container hai. Usme koi built-in meaning nahi hai. span generic inline container hai, jo ek sentence ke andar chhote tukde ke liye hai. Dono tab theek hain jab koi semantic element fit na ho, jaise sirf layout ke liye ek wrapper. Agar tukda navigation hai, nav likho. Agar tukda page ka mukhya content hai, main likho. Class se styling karo, matlab class se mat banao. `class="nav"` wala div screen reader ke liye navigation landmark nahi banta.
 
@@ -52,53 +23,13 @@ Har cheez ko div banana aasan hai aur baad mein mehnga padta hai. Aap khud bhool
 
 ### 1.2 Heading ab bhi level hai
 
-:::steps
-title: Heading ab bhi level hai
-subtitle: Jaise IRCTC aur Heading ab bhi level hai
-nodes: section | h2 | Order
-captions: group | name | no skip
-pill: ok | focus
-step: 1. Group with section | section ek topic ka group hai. | focus: 0
-step: 2. Name it with a heading | Us group mein ek heading honi chahiye. | focus: 1
-step: 3. Keep the order | Browsers section se outline khud nahi banate. | focus: 2
-:::
-
 Purane HTML5 outline algorithm ka idea yeh tha ki section nesting se heading level khud ban jayega. Browsers ne use implement nahi kiya. Isliye aaj bhi aap h1, h2, h3 ko document order mein likho aur level skip mat karo. section ek thematic group hai aur usme aksar ek heading hoti hai. Heading group ka naam hai. Bina heading ke section sirf ek div jaisa ho jata hai, bas naam alag hai. Section ko sirf border ke liye mat kholo.
 
 Article ke andar bhi heading honi chahiye jo us article ka title ho. Page ka h1 aksar main topic hota hai. Agar page pe kai articles hain, har article ka title h2 ho sakta hai aur page ka h1 board ka naam. Yeh practical pattern hai. Har article mein naya h1 daal dena outline ko flat nahi banata browsers ke liye, kyunki woh nesting se level nahi nikalte. Ranked headings likho, section sirf group ke liye.
 
 ## 2. Landmarks
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC jaisa board header, main, aur article se train ki row dikha sakta hai. Yeh IRCTC ka private timetable nahi hai, sirf seekhne ka example hai.
-en: A board like IRCTC can show a train row with header, main, and article. This is a teaching example, not a private timetable from IRCTC.
-:::
-
-:::steps
-title: Landmarks
-subtitle: Jaise IRCTC ek board ka header dikhaye
-nodes: header | main | footer
-captions: top | primary | end
-pill: ok | focus
-step: 1. Top of the page | Body ka header banner jaisa landmark ho sakta hai. | focus: 0
-step: 2. Primary content | main page ka mukhya hissa hai, ek baar. | focus: 1
-step: 3. End matter | Body ka footer contentinfo ho sakta hai. | focus: 2
-:::
-
 ### 2.1 header nav main footer
-
-:::steps
-title: header nav main footer
-subtitle: Jaise IRCTC aur header nav main footer
-nodes: header | main | footer
-captions: top | primary | end
-pill: ok | focus
-step: 1. Top of the page | Body ka header banner jaisa landmark ho sakta hai. | focus: 0
-step: 2. Primary content | main page ka mukhya hissa hai, ek baar. | focus: 1
-step: 3. End matter | Body ka footer contentinfo ho sakta hai. | focus: 2
-:::
 
 header introductory content hai. Body ka seedha header aksar page ka banner hota hai: site ka naam aur navigation. Article ke andar ka header us article ka hota hai, poore page ka banner nahi. nav major navigation links ka hissa hai. Har chhoti link list ko nav mat banao. Footer page ke aakhir ka content hai, jaise ek short note. Body ka footer contentinfo landmark ban sakta hai. Article ke andar ka footer us article ka hota hai, poore site ka copyright block nahi.
 
@@ -136,53 +67,13 @@ Yeh landmark tags ka chhota board hai: header, nav, main, article, time, aur foo
 
 ### 2.2 aside
 
-:::steps
-title: aside
-subtitle: Jaise IRCTC aur aside
-nodes: Main point | aside | Related
-captions: primary | side | not required
-pill: ok | focus
-step: 1. The primary point | Pehle main content likho. | focus: 0
-step: 2. The side note | aside woh baat hai jo related hai par mukhya nahi. | focus: 1
-step: 3. Keep it optional | Aside hatane pe article phir bhi samajh aaye. | focus: 2
-:::
-
 aside tangentially related content hai. Train ki row ke bagal mein 'platform can change' ek aside ho sakta hai. Agar woh note hata do aur article phir bhi samajh aaye, to aside sahi choice thi. Agar note ke bina article adhoora hai, to woh aside nahi, article ka hissa hai. Page level aside complementary landmark ban sakta hai. Article ke andar ka aside us article se related side note hai. Ise sirf sidebar layout ke liye mat use karo. Layout CSS ka kaam hai. Aside ka matlab side note hai.
 
 Landmarks ko ek doosre mein mat ghuma do. Nav ke andar main nahi aata. Footer ke andar doosra page banner nahi aata. Ek chhote teaching page pe structure seedha rakho: header with nav, phir main, phir footer. Zyada wrappers se landmark list noisy ho jati hai. Do nav tab theek hain jab ek primary ho aur ek footer links, lekin dono ko alag accessible name chahiye warna screen reader dono ko sirf navigation kehta hai. Woh naam aria-label se aata hai, jo agle topics mein gehra hai. Abhi ek nav kaafi hai.
 
 ## 3. article aur section
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC jaisa board header, main, aur article se train ki row dikha sakta hai. Yeh IRCTC ka private timetable nahi hai, sirf seekhne ka example hai.
-en: A board like IRCTC can show a train row with header, main, and article. This is a teaching example, not a private timetable from IRCTC.
-:::
-
-:::steps
-title: article aur section
-subtitle: Jaise IRCTC ek train article dikhaye
-nodes: Whole | article | Heading
-captions: reusable | one item | title
-pill: ok | focus
-step: 1. Could stand alone | Article akela bhi samajh aana chahiye. | focus: 0
-step: 2. One item | Ek train ki row ek article ho sakti hai. | focus: 1
-step: 3. Give it a title | Article ke andar heading rakho. | focus: 2
-:::
-
 ### 3.1 article kab
-
-:::steps
-title: article kab
-subtitle: Jaise IRCTC aur article kab
-nodes: Whole | article | Heading
-captions: reusable | one item | title
-pill: ok | focus
-step: 1. Could stand alone | Article akela bhi samajh aana chahiye. | focus: 0
-step: 2. One item | Ek train ki row ek article ho sakti hai. | focus: 1
-step: 3. Give it a title | Article ke andar heading rakho. | focus: 2
-:::
 
 article ek self-contained composition hai. Use alag se padha ja sake, jaise ek train ki row, ek news item, ya ek comment. Poora page article nahi hota jab tak woh khud ek composition na ho. Ek list of trains mein har row article ho sakti hai kyunki har row ka apna number aur time hai. Sirf ek div of text jo page ke beech mein hai article nahi, jab tak woh akela distribute na ho sake. Article ke andar header, p, aur footer ho sakte hain. Unka matlab us article tak limited hai.
 
@@ -190,70 +81,19 @@ section thematic group hai jo article jitna independent nahi hota. Ek article ke
 
 ### 3.2 time aur address
 
-:::steps
-title: time aur address
-subtitle: Jaise IRCTC aur time aur address
-nodes: time | datetime | address
-captions: human | machine | contact
-pill: ok | focus
-step: 1. Human text | time ke andar woh text hai jo aap padhte ho. | focus: 0
-step: 2. Machine value | datetime attribute machine-readable time hai. | focus: 1
-step: 3. Contact only | address sirf contact information ke liye hai. | focus: 2
-:::
-
 time element ek time ya date hai. Andar ka text insaan ke liye hai, jaise '6 Dec, 8:00 pm'. datetime attribute machine ke liye hai, jaise `2026-12-06T20:00`. Dono alag ho sakte hain. Browser text dikhata hai. Scripts aur tools datetime padh sakte hain. Har number ko time mat banao. Train number time nahi hai. Platform number time nahi hai. Departure time time hai. Agar exact machine value nahi pata, to datetime chhod sakte ho aur text rakh sakte ho, lekin jab value pata ho to attribute likho.
 
 address element contact information hai, us article ya page ka. Ek help email ya phone isme ho sakta hai. Yeh har postal address ke liye nahi hai. Passenger ka ghar ka pata form ka data hai, address tag nahi. Spec clearly kehta hai ki arbitrary postal addresses is element mein na daalo jab tak woh relevant contact na hon. Footer mein chhota contact address theek hai. Train ke coach ka location address tag nahi hai. Sahi tag chhota hota hai aur galat jagah pe bada nuksan karta hai.
 
 ## 4. Button aur link
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC jaisa board header, main, aur article se train ki row dikha sakta hai. Yeh IRCTC ka private timetable nahi hai, sirf seekhne ka example hai.
-en: A board like IRCTC can show a train row with header, main, and article. This is a teaching example, not a private timetable from IRCTC.
-:::
-
-:::steps
-title: Button aur link
-subtitle: Jaise IRCTC ek search action dikhaye
-nodes: URL | a | href
-captions: place | element | address
-pill: ok | focus
-step: 1. A new place | Agar click se URL badle, yeh navigation hai. | focus: 0
-step: 2. Use a | Navigation ke liye a likho. | focus: 1
-step: 3. Keep href | href ke bina a link nahi hai. | focus: 2
-:::
-
 ### 4.1 Navigation link hai
-
-:::steps
-title: Navigation link hai
-subtitle: Jaise IRCTC aur Navigation link hai
-nodes: URL | a | href
-captions: place | element | address
-pill: ok | focus
-step: 1. A new place | Agar click se URL badle, yeh navigation hai. | focus: 0
-step: 2. Use a | Navigation ke liye a likho. | focus: 1
-step: 3. Keep href | href ke bina a link nahi hai. | focus: 2
-:::
 
 Agar control visitor ko naye URL pe le jata hai, to woh link hai. Trains section ka jump `#trains` ek link hai. Doosri file `coaches.html` bhi link hai. a element isi ke liye hai, aur href zaroori hai. Bina href ke a sirf ek placeholder hai, focusable link nahi. Link ko button jaisa CSS se paint kar sakte ho, lekin tag a hi rehna chahiye. Middle click aur open in new tab links pe kaam karte hain. Button pe yeh expectation nahi hoti. Isliye navigation ko button mat banao.
 
 Link ka text destination bataye, jaise pichhle chapter mein tha. Nav ke andar kai a ho sakte hain. Unhe list mein rakhna bhi theek hai: nav > ul > li > a. List zaroori nahi, lekin kai links ko group karna clear hai. Current page ke link pe `aria-current="page"` lagaya ja sakta hai, taaki assistive tech ko pata ho ki yeh wahi page hai. Yeh chhota attribute hai. Use tab likho jab link isi page ko point kare. Galat current se user confuse hota hai.
 
 ### 4.2 Action button hai
-
-:::steps
-title: Action button hai
-subtitle: Jaise IRCTC aur Action button hai
-nodes: Action | button | Keyboard
-captions: on this page | element | built in
-pill: ok | focus
-step: 1. No new URL | Agar URL nahi badalta, yeh action hai. | focus: 0
-step: 2. Use button | Action ke liye button likho. | focus: 1
-step: 3. Keyboard comes free | Button Enter aur Space dono se chalta hai. | focus: 2
-:::
 
 Agar click isi page pe kuch karta hai, jaise search results ko filter karna ya dialog kholna, to woh button hai. Button keyboard se default mein chalta hai: Enter aur Space. Div pe click tab tak button nahi banta jab tak aap role, tabindex, aur keyboard khud na jodo, aur woh kaam aksar adhoora reh jata hai. Isliye native button likho. Form submit pichhle chapter ka button hai. Yahan wahi idea hai bina form ke: action ke liye button, navigation ke liye a.
 

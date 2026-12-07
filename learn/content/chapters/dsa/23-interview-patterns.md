@@ -18,36 +18,7 @@ Map teen clues ko teen tools pe le jaata hai. `sorted-pair` ka tool two pointers
 
 ## 1. Name the shape first
 
-:::company
-name: IRCTC
-hi: IRCTC ka restaurant id se menu dhoondh hai. Clue se tool ka naam bhi ek lookup hai. Yeh khule mein dikhta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai.
-en: IRCTC as system like IRCTC's can look up a restaurant by id. A clue-to-tool name is the same kind of lookup. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Clue lookup
-subtitle: Jaise IRCTC ek id se kitchen dhundhe
-nodes: Clue | Map | Tool
-captions: key | lookup | name
-pill: ok | ready
-step: 1. Clue aati hai | Sorted pair ka clue two pointers hai | focus: 0
-step: 2. Naam milta hai | Prefix ka clue trie hai, hops ka clue bfs hai | focus: 1
-step: 3. Tool | "Clue lookup" mein Tool aakhri stop hai, Map ke baad. Neeche likha "name" batata hai ki is stop pe kya dekhna hai: Tool ka matlab yahan name hai. | focus: 2
-:::
-
 ### 1.1 Clue then tool
-
-:::steps
-title: Clue then tool
-subtitle: Jaise Clue then tool ko chhote example se trace karo
-nodes: ca | cat | car | tool
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. ca | Clue woh chhota hissa hai jo sawal ke sentence mein chhupa hai. | focus: 0
-step: 2. cat | Sorted array aur do numbers ka target sum ho, to clue pair hai, tool two pointers hai. | focus: 1
-step: 3. car | Yeh Two Pointers wale chapter ki shape hai. | focus: 2
-step: 4. tool | K continuous numbers ka sum ho, to clue window hai, tool sliding window hai. | focus: 3
-:::
 
 Clue woh chhota hissa hai jo sawal ke sentence mein chhupa hai. Sorted array aur do numbers ka target sum ho, to clue pair hai, tool two pointers hai. Yeh Two Pointers wale chapter ki shape hai. K continuous numbers ka sum ho, to clue window hai, tool sliding window hai. Woh Sliding Window wale chapter ki shape hai.
 
@@ -69,36 +40,7 @@ Isliye section 2 mein pehle numbers haath se chalte hain, phir poori file aati h
 
 ## 2. Two solved sketches
 
-:::company
-name: Uber
-hi: Uber ka order line purana order hata kar naya order jod hai. Yeh queue jaisa slide hai. Yeh khule mein dikhta hai: rider trip maangta hai aur paas ka driver accept karta hai.
-en: Uber drops the order that leaves a short line and add the order that arrives. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Order line
-subtitle: Jaise Uber ki order queue aage sarke
-nodes: Leave | Line | Arrive
-captions: old | window | new
-pill: ok | ready
-step: 1. Pehli line | Teen orders ka sum 8 hai, window 2, 1, 5 | focus: 0
-step: 2. Slide | 2 nikalta hai aur 3 aata hai, best sum 9 hota hai | focus: 1
-step: 3. Arrive | "Order line" mein Arrive aakhri stop hai, Line ke baad. Neeche likha "new" batata hai ki is stop pe kya dekhna hai: Arrive ka matlab yahan new hai. | focus: 2
-:::
-
 ### 2.1 Sorted pair
-
-:::steps
-title: Sorted pair
-subtitle: Jaise Sorted pair ko chhote example se trace karo
-nodes: 1, 2, 4, 7 | 6 | i | 0
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 1, 2, 4, 7 | Do indexes chahiye jinpar values ka jod ho. | focus: 0
-step: 2. 6 | left pe se shuru hota hai. | focus: 1
-step: 3. i | Milne pe yeh string indexes se banegi. | focus: 2
-step: 4. 0 | Right value badi hai, isliye ek kadam left aata hai. | focus: 3
-:::
 
 Array `1, 2, 4, 7` sorted hai. Target `6` hai. Do indexes chahiye jinpar values ka jod `6` ho. `i` left pe `0` se shuru hota hai. `j` right pe `a.length - 1` se, yaani `3`. `pair` shuru mein `"none"` hai. Milne pe yeh string indexes se banegi.
 
@@ -166,42 +108,7 @@ File ke upar wala hissa sorted pair hai. Neeche wala hissa window hai. Dono `mai
 
 ## 3. A pocket list
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: search box prefix se product suggest karta hai.
-en: Google Maps suggests products from a prefix. In public, a person searches a place and the map draws a route.
-:::
-
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: route har sadak ko ek hop maan kar kam se kam hops nikal hai.
-en: Zomato counts each road as one hop and look for the fewest hops. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Prefix and hops
-subtitle: Jaise Google Maps prefix se product suggest kare
-nodes: Prefix | Trie | Hops
-captions: ca | words | roads
-pill: ok | ready
-step: 1. Prefix word | cat aur car trie mein ca share karte hain | focus: 0
-step: 2. Shortest hops | Ola jaisi ek-hop sadak pe bfs kam se kam edges deta hai | focus: 1
-step: 3. Hops | "Prefix and hops" mein Hops aakhri stop hai, Trie ke baad. Neeche likha "roads" batata hai ki is stop pe kya dekhna hai: Hops ka matlab yahan roads hai. | focus: 2
-:::
-
 ### 3.1 Four clues
-
-:::steps
-title: Four clues
-subtitle: Jaise Four clues ko chhote example se trace karo
-nodes: tool | sorted-pair | k-window | k
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. tool | PatternMap ki method chaar clues jaanti hai. | focus: 0
-step: 2. sorted-pair | Paanchvi string pe woh "restate the clue" kehti hai. | focus: 1
-step: 3. k-window | Array sorted hai aur do indexes ka jod target ke barabar chahiye. | focus: 2
-step: 4. k | PatternPick ka upar wala hissa yahi hai. | focus: 3
-:::
 
 PatternMap ki `tool` method chaar clues jaanti hai. Paanchvi string pe woh "restate the clue" kehti hai. Chaar clues yeh hain.
 
@@ -254,18 +161,6 @@ bfs
 `equals` string ka text milata hai. `==` yahan mat sochna. Clue `"sorted-pair"` bilkul yahi spelling maangta hai. Extra space ho to koi `if` nahi chalegi, aur method last line pe pahunch jaayegi. Last line ka matlab agle subsection mein hai.
 
 ### 3.2 What to do when the clue is new
-
-:::steps
-title: What to do when the clue is new
-subtitle: Jaise What to do when the clue is new ko chhote example se trace karo
-nodes: return "restate the clue" | if | k | 1, 2, 4, 7
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. return "restate the clue" | Woh rukne ka instruction hai. | focus: 0
-step: 2. if | Naya sentence aaya aur chaar mein se koi na bani, to ek line mein sawal ko phir se likho. | focus: 1
-step: 3. k | Likhte waqt yeh words dhundo: sorted, do ends, continuous, prefix, brackets, hops, ways, best value, saare arrangements. | focus: 2
-step: 4. 1, 2, 4, 7 | Restate ke baad pocket list pe wapas aao. | focus: 3
-:::
 
 `return "restate the clue"` haar nahi hai. Woh rukne ka instruction hai. Naya sentence aaya aur chaar `if` mein se koi na bani, to ek line mein sawal ko phir se likho. Likhte waqt yeh words dhundo: sorted, do ends, `k` continuous, prefix, brackets, hops, ways, best value, saare arrangements.
 

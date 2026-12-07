@@ -15,38 +15,7 @@ Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir t
 
 ## 1. Pehle line bolo
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Pehle line bolo
-subtitle: Jaise LinkedIn yeh line timeline ya flow pe dikhaye
-nodes: Strength | Gap | Now | Help
-captions: proof | name | week | review
-pill: ok | focus
-step: 1. Strength | Failing case, tax bug. | focus: 0
-step: 2. Gap | Whiteboard design. | focus: 1
-step: 3. Now | Hafte mein ek problem. | focus: 2
-step: 4. Help | Design review maangte ho. | focus: 3
-:::
-
 ### 1.1 Muh ki line
-
-:::steps
-title: Muh ki line
-subtitle: Jaise LinkedIn aur Muh ki line
-nodes: Strength | Gap | Now | Help
-captions: proof | name | week | review
-pill: ok | focus
-step: 1. Strength | Failing case, tax bug. | focus: 0
-step: 2. Gap | Whiteboard design. | focus: 1
-step: 3. Now | Hafte mein ek problem. | focus: 2
-step: 4. Help | Design review maangte ho. | focus: 3
-:::
 
 Pehle yeh bolo: "I am strong at finding the failing case. I am weak at system design. I am doing one problem a week". Strength: failing case. Gap: system design. Ab kya kar rahe ho: hafte mein ek problem.
 
@@ -54,56 +23,13 @@ Strength ke saath ek example. Gap ke saath course ya practice, excuse nahi. Perf
 
 ### 1.2 Flow dekho
 
-:::steps
-title: Flow dekho
-subtitle: Jaise LinkedIn aur Flow dekho
-nodes: Strength | Gap | Now | Help
-captions: proof | name | week | review
-pill: ok | focus
-step: 1. Strength | Failing case, tax bug. | focus: 0
-step: 2. Gap | Whiteboard design. | focus: 1
-step: 3. Now | Hafte mein ek problem. | focus: 2
-step: 4. Help | Design review maangte ho. | focus: 3
-:::
-
 Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
 
 Strength: Failing case, tax bug. Gap: Whiteboard design. Now: Hafte mein ek problem. Help: Design review maangte ho. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 
 ## 2. Line kaise banti hai
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Line kaise banti hai
-subtitle: Jaise LinkedIn line ke hisse alag karke dikhaye
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
-
 ### 2.1 Hisse
-
-:::steps
-title: Hisse
-subtitle: Jaise LinkedIn aur Hisse
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
 
 Strength: I find the case that fails.
 
@@ -111,56 +37,13 @@ Example: the tax bug. Gap: system design on a whiteboard. Practice: one problem 
 
 ### 2.2 Doosra hissa
 
-:::steps
-title: Doosra hissa
-subtitle: Jaise LinkedIn aur Doosra hissa
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | I am a perfectionist gap nahi hai. Woh chhupane ki line hai. Asli gap bolo. | focus: 0
-step: 2. Example | Example line: I am strong at finding the failing case. I am weak at system design. I am doing one problem a week | focus: 1
-step: 3. Slow | Pehle dheere bolo, har shabd alag. | focus: 2
-step: 4. Normal | Phir normal raftaar pe wahi line bolo. | focus: 3
-:::
-
 I am a perfectionist gap nahi hai.
 
 I am a perfectionist gap nahi hai. Woh chhupane ki line hai. Asli gap bolo. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "I am strong at finding the failing case. I am weak at system design. I am doing one problem a week" pe wapas aao.
 
 ## 3. Teen jagah, ek fact
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Teen jagah, ek fact
-subtitle: Jaise LinkedIn wahi baat teen jagah bolte hue dikhaye
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: I find the failing case. | focus: 0
-step: 2. Line 2 | Yeh line bolo: The tax bug is the example. | focus: 1
-step: 3. Line 3 | Yeh line bolo: Whiteboard design is the gap. | focus: 2
-step: 4. Line 4 | Yeh line bolo: I practise one problem a week. | focus: 3
-:::
-
 ### 3.1 Chhota turn
-
-:::steps
-title: Chhota turn
-subtitle: Jaise LinkedIn aur Chhota turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: I find the failing case. | focus: 0
-step: 2. Line 2 | Yeh line bolo: The tax bug is the example. | focus: 1
-step: 3. Line 3 | Yeh line bolo: Whiteboard design is the gap. | focus: 2
-step: 4. Line 4 | Yeh line bolo: I practise one problem a week. | focus: 3
-:::
 
 Char line ka chhota turn kaafi hai. Notes mat dekho.
 
@@ -168,56 +51,13 @@ Failing case meri strength hai, tax bug example, whiteboard gap, hafte mein ek p
 
 ### 3.2 Kaun sun raha hai
 
-:::steps
-title: Kaun sun raha hai
-subtitle: Jaise LinkedIn aur Kaun sun raha hai
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Banane se pehle design review maangta hoon. | focus: 0
-step: 2. Street | Test achha karta hoon. Design explain seekh raha hoon. | focus: 1
-step: 3. Home | Sunday ko bees minute ek design zor se. | focus: 2
-step: 4. Ask | Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye. | focus: 3
-:::
-
 Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
 
 Office: "I ask for a design review before I build." — Banane se pehle design review maangta hoon. Street: "I can test well. I am still learning to explain the design." — Test achha karta hoon. Design explain seekh raha hoon. Home: "Sunday I say one design out loud for twenty minutes." — Sunday ko bees minute ek design zor se. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
 
 ## 4. Galti aur repair
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Galti aur repair
-subtitle: Jaise LinkedIn galat line pakad kar sahi line bolte hue dikhaye
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: My weakness is I work too hard | focus: 0
-step: 2. Why | Too hard compliment hai. Whiteboard ek sachcha gap hai. | focus: 1
-step: 3. Right | Iski jagah bolo: I am weak at whiteboard design. I practise one problem a week out loud | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
-
 ### 4.1 Galat line
-
-:::steps
-title: Galat line
-subtitle: Jaise LinkedIn aur Galat line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: My weakness is I work too hard | focus: 0
-step: 2. Why | Too hard compliment hai. Whiteboard ek sachcha gap hai. | focus: 1
-step: 3. Right | Iski jagah bolo: I am weak at whiteboard design. I practise one problem a week out loud | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
 
 "My weakness is I work too hard" mat bolo. "I am weak at whiteboard design. I practise one problem a week out loud" bolo.
 
@@ -225,69 +65,19 @@ Too hard compliment hai. Whiteboard ek sachcha gap hai.  Yeh character ki galti 
 
 ### 4.2 Zor se repair
 
-:::steps
-title: Zor se repair
-subtitle: Jaise LinkedIn aur Zor se repair
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Galat line ek baar dheere bolo, taaki kaan sun le. | focus: 0
-step: 2. Twice | Sahi line do baar bolo: I am weak at whiteboard design. I practise one problem a week out loud | focus: 1
-step: 3. Pattern | Phir asli line: I am strong at finding the failing case. I am weak at system design. I am doing one problem a week | focus: 2
-step: 4. Stop | Uske baad record band karo. | focus: 3
-:::
-
 Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
 
 Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "I am strong at finding the failing case. I am weak at system design. I am doing one problem a week" bolo. Gap ko role ke centre mein mat rakhho agar aap us role ke liye hire ho rahe ho. Side gap bolo.
 
 ## 5. Galtiyan jo chhodni hain
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Galat phir sahi
-subtitle: Jaise LinkedIn galat line pakde
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | Pehli line woh hai jo log bol dete hain. | focus: 0
-step: 2. Why | Beech wali line batati hai translator kahan atak gaya. | focus: 1
-step: 3. Right | Aakhri line woh hai jo sunne wala seedha samajhta hai. | focus: 2
-:::
-
 Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
 
 ### 5.1 Slip aur fix
 
-:::steps
-title: Slip
-subtitle: Jaise LinkedIn slip mark kare
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | Purani line yahan hai. | focus: 0
-step: 2. Fix | Nayi line yahan hai. | focus: 1
-:::
-
 Log "My weakness is I work too hard" bol dete hain. Aap "I am weak at whiteboard design. I practise one problem a week out loud" bolo. Too hard compliment hai. Whiteboard ek sachcha gap hai.
 
 ### 5.2 Sahi line bolo
-
-:::steps
-title: Say it
-subtitle: Jaise LinkedIn sahi line sun le
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Pehle sahi line suno. | focus: 0
-step: 2. Repeat | Phir wahi line khud bolo. | focus: 1
-:::
 
 :::speak
 voice: en-US

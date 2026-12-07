@@ -14,53 +14,13 @@ DNS is the Domain Name System. It turns a name into an IP address. An IP address
 
 ## 1. The browser
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: The browser
-subtitle: Like Amazon showing the first line read from the address bar
-nodes: Scheme | Host | Path
-captions: https | example.local | /menu
-pill: ok | focus
-step: 1. Scheme | The scheme is https, HTTP with TLS. | focus: 0
-step: 2. Host | The host is example.local, the name. | focus: 1
-step: 3. Path | The path is /menu, the resource. | focus: 2
-:::
-
 ### 1.1 Three pieces of the URL
-
-:::steps
-title: Three pieces of the URL
-subtitle: Like Amazon and Three pieces of the URL
-nodes: Scheme | Host | Path
-captions: https | example.local | /menu
-pill: ok | focus
-step: 1. Scheme | The scheme is https, HTTP with TLS. | focus: 0
-step: 2. Host | The host is example.local, the name. | focus: 1
-step: 3. Path | The path is /menu, the resource. | focus: 2
-:::
 
 The first print line is: 1 browser reads https://example.local/menu. The browser has not touched the network yet. It split the string into scheme, host, and path. A query string, the part after ?, is not here. A fragment, after #, does not even go to the server. It stays inside the browser. We did not write a fragment. An Amazon product path is not here. Only /menu is here, so the later lines stay on one resource.
 
 https and http are different schemes. http assumes port 80 and no TLS. https assumes port 443 and asks for TLS. The browser looks at the scheme and chooses the next work. The wrong scheme can make you talk without encryption. In this walk the scheme is https, so line 4 is TLS. Do not treat the scheme as the host. The host is the name. The scheme is the rule.
 
 ### 1.2 The order of seven lines
-
-:::steps
-title: The order of seven lines
-subtitle: Like Amazon and The order of seven lines
-nodes: Read | Name | Rest
-captions: browser | then DNS | then the rest
-pill: ok | focus
-step: 1. Read | Read is line 1, the browser. | focus: 0
-step: 2. Name | Name is line 2, DNS. | focus: 1
-step: 3. Rest | Rest is lines 3 to 7: TCP, TLS, HTTP, server, response. | focus: 2
-:::
 
 The order in TypeUrlDemo must not be swapped. 1 browser. 2 DNS from example.local to 203.0.113.10. 3 TCP handshake to that address on port 443. 4 TLS handshake. 5 HTTP GET /menu. 6 server builds the menu. 7 response 200 body=idli. If you put TLS before DNS, you do not have a number yet. If you send HTTP before TLS, the path can sit in the open on the wire. The order is the right machine and the protection. We are not touching their machine.
 
@@ -97,36 +57,7 @@ public class TypeUrlDemo {
 
 ## 2. DNS
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: DNS
-subtitle: Like Amazon showing the host turned into a documentation address
-nodes: Host | Ask | Ip
-captions: example.local | A | 203.0.113.10
-pill: ok | focus
-step: 1. Host | The host is example.local. | focus: 0
-step: 2. Ask | The ask wants an A record, IPv4. | focus: 1
-step: 3. Ip | The IP 203.0.113.10 is a documentation range. | focus: 2
-:::
-
 ### 2.1 Name to number
-
-:::steps
-title: Name to number
-subtitle: Like Amazon and Name to number
-nodes: Host | Ask | Ip
-captions: example.local | A | 203.0.113.10
-pill: ok | focus
-step: 1. Host | The host is example.local. | focus: 0
-step: 2. Ask | The ask wants an A record, IPv4. | focus: 1
-step: 3. Ip | The IP 203.0.113.10 is a documentation range. | focus: 2
-:::
 
 Line 2 is: 2 DNS example.local -> 203.0.113.10. An A record joins a name to IPv4. IPv4 is the dotted number. A resolver is the piece that asks. Here the resolver is a map, as in the earlier chapter, and this file did not write the map again. It printed the answer directly. 203.0.113.10 is a test range. An Amazon IP address was not written here. If the number is wrong, the other six lines go to the wrong machine. That is why DNS is second, the first network step.
 
@@ -134,53 +65,13 @@ A cache can keep an old answer. TTL is how long. This walk has no cache line, so
 
 ### 2.2 No further step without a number
 
-:::steps
-title: No further step without a number
-subtitle: Like Amazon and No further step without a number
-nodes: Need | Have | Next
-captions: IP | 203.0.113.10 | TCP
-pill: ok | focus
-step: 1. Need | TCP needs a number. | focus: 0
-step: 2. Have | Line 2 has given the number. | focus: 1
-step: 3. Next | Next is the handshake on line 3. | focus: 2
-:::
-
 TCP joins a number in this picture, not a hostname. The browser does DNS first, then sends SYN. If you write line 3 before line 2, the reader thinks the handshake is in the air. The print kept this order. Port 443 is on line 3, beside the number. A port alone is not enough. The same port exists on many machines. The machine is chosen by the IP address, and the program is chosen by the port.
 
 IPv6 would be an AAAA record. It is not in this walk. Say: the lesson shows IPv4. Do not collapse the two families into one number. Amazon could have many addresses. We are not writing even one of theirs. A documentation number is enough to understand the order. The walk stays on IPv4 only.
 
 ## 3. TCP then TLS
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: TCP then TLS
-subtitle: Like Amazon showing encryption after the connection
-nodes: Ip | Port | Tcp
-captions: 203.0.113.10 | 443 | handshake
-pill: ok | focus
-step: 1. Ip | The IP is the number from line 2. | focus: 0
-step: 2. Port | Port 443 is the usual door for HTTPS. | focus: 1
-step: 3. Tcp | TCP on line 3 is the handshake, not the data yet. | focus: 2
-:::
-
 ### 3.1 Handshake on port 443
-
-:::steps
-title: Handshake on port 443
-subtitle: Like Amazon and Handshake on port 443
-nodes: Ip | Port | Tcp
-captions: 203.0.113.10 | 443 | handshake
-pill: ok | focus
-step: 1. Ip | The IP is the number from line 2. | focus: 0
-step: 2. Port | Port 443 is the usual door for HTTPS. | focus: 1
-step: 3. Tcp | TCP on line 3 is the handshake, not the data yet. | focus: 2
-:::
 
 Line 3: 3 TCP handshake with 203.0.113.10 port 443. The handshake is SYN, SYN-ACK, and ACK, with the numbers from the previous chapter. This file did not write seq=100 again, so the walk line stays short. The app sends bytes only after the connection is established. Port 443 means the program on this machine that listens for HTTPS. 80 would be HTTP, without TLS. We did not pick 80 in this walk, because the scheme is https. The right IP on the wrong port is still the wrong program.
 
@@ -188,70 +79,19 @@ The client has its own port too, ephemeral, for one connection. It is not on thi
 
 ### 3.2 The TLS handshake
 
-:::steps
-title: The TLS handshake
-subtitle: Like Amazon and The TLS handshake
-nodes: Tcp | Tls | Hide
-captions: open | keys | path hidden
-pill: ok | focus
-step: 1. Tcp | TCP is the connection first. | focus: 0
-step: 2. Tls | TLS on line 4 builds keys. | focus: 1
-step: 3. Hide | After hide, the path does not stay plain on the wire. | focus: 2
-:::
-
 Line 4: 4 TLS handshake. TLS sits above TCP and below HTTP. Keys first, then the HTTP bytes are encrypted. A certificate checks the server's name, so you do not talk to the wrong machine if DNS or someone in the middle misleads you. This print has no certificate. A real cert for example.local was not built. Say: the order is TCP, then TLS, then HTTP. A certificate byte dump is a different question. On the wire, idli will not show, the ciphertext from the earlier HTTP chapter.
 
 If TLS fails, do not start HTTP line 5. Ignoring a warning and continuing is the mistake a certificate is there to avoid. A failed TLS did not print in the lesson. The success path is line 5 after line 4. A stop is shown only when DNS itself is missing, in the last program. Two stops are different: no name, or a name but TLS did not agree. Do not call them one.
 
 ## 4. HTTP, the server, the response
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: HTTP, the server, the response
-subtitle: Like Amazon showing 200 and a body after GET
-nodes: Http | Server | Resp
-captions: GET /menu | builds | 200 idli
-pill: ok | focus
-step: 1. Http | HTTP line 5 is GET /menu. | focus: 0
-step: 2. Server | The server on line 6 builds the menu. | focus: 1
-step: 3. Resp | The response on line 7 is status 200 and body idli. | focus: 2
-:::
-
 ### 4.1 The last three lines
-
-:::steps
-title: The last three lines
-subtitle: Like Amazon and The last three lines
-nodes: Http | Server | Resp
-captions: GET /menu | builds | 200 idli
-pill: ok | focus
-step: 1. Http | HTTP line 5 is GET /menu. | focus: 0
-step: 2. Server | The server on line 6 builds the menu. | focus: 1
-step: 3. Resp | The response on line 7 is status 200 and body idli. | focus: 2
-:::
 
 Line 5 is HTTP GET /menu. GET is the method, a read, and it does not send a body. The path is the one the browser took from the URL. Line 6 is server builds the menu. The server is the application that reads the request and builds the answer. It is not TCP. Line 7 is response 200 body=idli. Status code 200 means success. The body is the data, here idli. 404 would happen if the path were missing. We did not put 404 in this success walk. This is not an Amazon order page. idli is an example.
 
 The whole walk in one breath: the browser reads the URL, DNS gives the number, TCP builds a connection on 443, TLS hides the bytes, HTTP GET asks, the server builds the menu, the response returns 200 and idli. Seven numbers, seven jobs. In an interview, say them in this order. Add the name QUIC or HTTP/2 only when someone asks. The default walk is these seven lines. Do not add a company's latency number.
 
 ### 4.2 Stop when the name is missing
-
-:::steps
-title: Stop when the name is missing
-subtitle: Like Amazon and Stop when the name is missing
-nodes: Browser | Nx | Stop
-captions: missing.local | NXDOMAIN | no TCP
-pill: ok | focus
-step: 1. Browser | The browser reads missing.local. | focus: 0
-step: 2. Nx | NXDOMAIN is the DNS answer. | focus: 1
-step: 3. Stop | Stop means TCP, TLS, and HTTP do not start. | focus: 2
-:::
 
 UrlFailDemo has five lines. 1 browser reads https://missing.local/menu. 2 DNS missing.local -> NXDOMAIN. stop before TCP. no TLS. no HTTP. NXDOMAIN means the name is not in the zone. Do not turn null into an address, which is what the DNS chapter said. Here the effect shows: no handshake without a number. People still try some old IP address. That is a guess. A guess can open the wrong shop. Do not write a fallback to some Amazon IP address. The print stops.
 

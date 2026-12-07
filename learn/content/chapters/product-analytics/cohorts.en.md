@@ -15,36 +15,7 @@ You can compare two cohorts, such as this week's signups and last week's. The sa
 
 ## 1. Same start, same window
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Same start, same window
-subtitle: Like Netflix showing one week
-nodes: Event | Window | People
-captions: event | window | people
-pill: ok | focus
-step: 1. Event | The event is sign_up. | focus: 0
-step: 2. Window | The window is one week. | focus: 1
-step: 3. People | The people are the 100 assumption. | focus: 2
-:::
-
 ### 1.1 Definition
-
-:::steps
-title: Definition
-subtitle: Like Netflix and Definition
-nodes: Event | Window | People
-captions: event | window | people
-pill: ok | focus
-step: 1. Event | The event is sign_up. | focus: 0
-step: 2. Window | The window is one week. | focus: 1
-step: 3. People | The people are the 100 assumption. | focus: 2
-:::
 
 Without a starting event there is no cohort. Without a window there is none either. Write both: sign_up, and the week of 1 Jan as a lesson label, not a real campaign. 1 Jan here is an example date, not a calendar claim. The docs link is there so you can check the tool name yourself.
 
@@ -52,53 +23,13 @@ Do not treat 100 as everyone who came to Netflix that week. It is the assumption
 
 ### 1.2 Not a segment only
 
-:::steps
-title: Not a segment only
-subtitle: Like Netflix and Not a segment only
-nodes: City | Cohort | Both
-captions: city | cohort | both
-pill: ok | focus
-step: 1. City | A city is a segment. | focus: 0
-step: 2. Cohort | A cohort is built from time. | focus: 1
-step: 3. Both | Both are different. | focus: 2
-:::
-
 Filtering by city is a segment. A cohort asks for a time window. You can look at a city inside a cohort, but a city alone is not a cohort. The sample does not give a city count. Do not paste an assumption on a chart as if it were a real company result.
 
 A funnel is not a cohort either. A funnel is steps. A cohort is a group of people. You can run a funnel on one cohort. That combination is later analysis. Do not mix the numbers here. This number is a lesson assumption, not a live reading from a dashboard, so do not turn it into a fact.
 
 ## 2. Compare carefully
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Compare carefully
-subtitle: Like Netflix showing one cohort
-nodes: First | Second | Wait
-captions: first | second | wait
-pill: ok | focus
-step: 1. First | First is the definition. | focus: 0
-step: 2. Second | A second number is not given. | focus: 1
-step: 3. Wait | Wait for your own data. | focus: 2
-:::
-
 ### 2.1 One is enough
-
-:::steps
-title: One is enough
-subtitle: Like Netflix and One is enough
-nodes: First | Second | Wait
-captions: first | second | wait
-pill: ok | focus
-step: 1. First | First is the definition. | focus: 0
-step: 2. Second | A second number is not given. | focus: 1
-step: 3. Wait | Wait for your own data. | focus: 2
-:::
 
 Compare two cohorts only when both use the same start event and the same window rule. A gap between 40 and 50 on different rules is useless. The sample does not give a second number. The event name should come from the tracking plan. Do not invent a new name on the spot.
 
@@ -106,53 +37,13 @@ A small cohort, such as 5 people, is noisy. 100 is still an assumption, not stat
 
 ### 2.2 Retention of a cohort
 
-:::steps
-title: Retention of a cohort
-subtitle: Like Netflix and Retention of a cohort
-nodes: Group | Return | Label
-captions: group | return | label
-pill: ok | focus
-step: 1. Group | The group is the cohort. | focus: 0
-step: 2. Return | The return of 40 is an assumption. | focus: 1
-step: 3. Label | Keep the label with it. | focus: 2
-:::
-
 The cohort's retention is the same 40 of 100 assumption. You can now say: this lesson cohort's next-week retention assumption is 40. It is not a live curve. A funnel is ordered steps. A cohort is a group with the same start. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 Do not build a cohort by Netflix show on this page. That would be their data. The lesson is a sign_up week. The output below is an example shape. Mixpanel or GA does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 3. Building one
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Building one
-subtitle: Like Netflix showing from the plan
-nodes: Plan | Start | Return
-captions: plan | start | return
-pill: ok | focus
-step: 1. Plan | The plan gives the names. | focus: 0
-step: 2. Start | Start is sign_up. | focus: 1
-step: 3. Return | Return is app_open. | focus: 2
-:::
-
 ### 3.1 Events
-
-:::steps
-title: Events
-subtitle: Like Netflix and Events
-nodes: Plan | Start | Return
-captions: plan | start | return
-pill: ok | focus
-step: 1. Plan | The plan gives the names. | focus: 0
-step: 2. Start | Start is sign_up. | focus: 1
-step: 3. Return | Return is app_open. | focus: 2
-:::
 
 If sign_up is not in the plan, the cohort cannot be built. Tracking plan first, then the cohort. That is the order. The sample assumes the names exist. The docs link is there so you can check the tool name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -160,53 +51,13 @@ Write the timezone. A week that starts Monday or Sunday makes a different cohort
 
 ### 3.2 Privacy
 
-:::steps
-title: Privacy
-subtitle: Like Netflix and Privacy
-nodes: Id | Count | NoList
-captions: id | count | nolist
-pill: ok | focus
-step: 1. Id | The id stays inside the tool. | focus: 0
-step: 2. Count | The count is the lesson. | focus: 1
-step: 3. NoList | NoList means no names. | focus: 2
-:::
-
 In cohort analysis, do not export a user list and email it. A count is enough for the lesson. The names of 100 people are not here and should not be. Do not paste an assumption on a chart as if it were a real company result. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 An id stays inside the tool so a return can match. Do not show the id in the report. This is a privacy choice, not a live export. This number is a lesson assumption, not a live reading from a dashboard, so do not turn it into a fact. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 4. Read the note
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Read the note
-subtitle: Like Netflix showing one definition
-nodes: Define | Count | Label
-captions: define | count | label
-pill: ok | focus
-step: 1. Define | Define is the first line. | focus: 0
-step: 2. Count | The count 100 is an assumption. | focus: 1
-step: 3. Label | The label is with it. | focus: 2
-:::
-
 ### 4.1 Text
-
-:::steps
-title: Text
-subtitle: Like Netflix and Text
-nodes: Define | Count | Label
-captions: define | count | label
-pill: ok | focus
-step: 1. Define | Define is the first line. | focus: 0
-step: 2. Count | The count 100 is an assumption. | focus: 1
-step: 3. Label | The label is with it. | focus: 2
-:::
 
 The text file will write the definition, the event, the window, and the 100 assumption. The example output says definition plus assumption, not Netflix subscribers. The event name should come from the tracking plan. Do not invent a new name on the spot. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -214,54 +65,15 @@ If you add a second cohort, write a new assumption yourself. Do not lift 80 from
 
 ### 4.2 Use
 
-:::steps
-title: Use
-subtitle: Like Netflix and Use
-nodes: Ask | Compare | Stop
-captions: ask | compare | stop
-pill: ok | focus
-step: 1. Ask | Ask whether the rule is the same. | focus: 0
-step: 2. Compare | Compare then. | focus: 1
-step: 3. Stop | Stop if the rule differs. | focus: 2
-:::
-
 In a meeting, give the definition first, then the number. If you reverse it, people will treat 100 as live. The definition is the one sentence in the intro. A funnel is ordered steps. A cohort is a group with the same start. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 An A/B test can run on a cohort, but the next chapter teaches sample size separately. There is no experiment here. The output below is an example shape. Mixpanel or GA does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 5. Commands and config
 
-:::company
-name: Netflix
-url: https://www.netflix.com/
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Config
-subtitle: Like Netflix reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Netflix keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This cohort assumption is a lesson shape. If you see a count, treat it as an assumption, not a live Mixpanel or Google Analytics dashboard. This site does not start those tools.
 
@@ -282,16 +94,6 @@ not a live subscriber count
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Netflix running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

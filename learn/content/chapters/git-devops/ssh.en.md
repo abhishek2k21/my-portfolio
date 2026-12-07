@@ -15,36 +15,7 @@ A key pair is better than a password. ssh-keygen -t ed25519 creates a private ke
 
 ## 1. The session
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: Ek team jaise IRCTC server pe SSH key se login kar sakti hai. Yeh IRCTC ka private host nahi hai, sirf SSH ka idea hai.
-en: A team like IRCTC can log in to a server with an SSH key. This is not a private host from IRCTC. It is the ordinary SSH idea.
-:::
-
-:::steps
-title: The session
-subtitle: Like IRCTC showing The session
-nodes: User | Host | Port
-captions: login | addr | 22
-pill: ok | focus
-step: 1. User | The user is the account you log in as. | focus: 0
-step: 2. Host | The host is a name or an address. | focus: 1
-step: 3. Port | The default port is 22. | focus: 2
-:::
-
 ### 1.1 User, host, port
-
-:::steps
-title: User, host, port
-subtitle: Like IRCTC and User, host, port
-nodes: User | Host | Port
-captions: login | addr | 22
-pill: ok | focus
-step: 1. User | The user is the account you log in as. | focus: 0
-step: 2. Host | The host is a name or an address. | focus: 1
-step: 3. Port | The default port is 22. | focus: 2
-:::
 
 ssh user@host is the command. If you omit the user, your local user name is sent, and it does not have to exist on the server. Always write the user in a demo. To change the port, ssh -p 2222 user@host. scp and other tools can use capital -P. Remember lowercase -p for SSH. After the connection you get a remote shell. exit or Ctrl-D closes the session. A command you run remotely is a process on that machine, not on your laptop. ps there is a different list.
 
@@ -52,53 +23,13 @@ On the first connection, SSH shows the host key fingerprint and asks. Yes saves 
 
 ### 1.2 Password and key
 
-:::steps
-title: Password and key
-subtitle: Like IRCTC and Password and key
-nodes: Pass | Key | Agent
-captions: once | pair | memory
-pill: ok | focus
-step: 1. Pass | A password can be asked on every login. | focus: 0
-step: 2. Key | A key pair is a public file and a private file. | focus: 1
-step: 3. Agent | ssh-agent remembers the passphrase for a while. | focus: 2
-:::
-
 A password is sent to the server, inside the encrypted channel, and the server checks it. In key authentication the server never receives the private key. The server stores the public key. Your client proves who you are with the private key. If the private key file is lost, nobody can make a new login with it, unless another key is authorized. So keep an encrypted backup of the private key, and do not commit it in git. The .pub file can be committed, because it is public. Still, put it in a company repository only when that is the team rule.
 
 A passphrase is the password of the key file, not the account password on the server. Without a passphrase, anyone who can read the file can log in. ssh-agent lets you type the passphrase once and then keeps the key in memory. Leaving an agent unlocked all day is convenient and also a risk, if someone uses your screen. Lock the laptop. The demo key has an empty passphrase so the generator does not stop and ask. Keep it in the demo-notes folder, not in place of a real ~/.ssh/id_ed25519. Put a passphrase on the real key.
 
 ## 2. Keys
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: Ek team jaise IRCTC server pe SSH key se login kar sakti hai. Yeh IRCTC ka private host nahi hai, sirf SSH ka idea hai.
-en: A team like IRCTC can log in to a server with an SSH key. This is not a private host from IRCTC. It is the ordinary SSH idea.
-:::
-
-:::steps
-title: Keys
-subtitle: Like IRCTC showing Keys
-nodes: Type | Pub | Priv
-captions: ed25519 | share | keep
-pill: ok | focus
-step: 1. Type | ed25519 is the practical choice today. | focus: 0
-step: 2. Pub | The .pub file goes to the server. | focus: 1
-step: 3. Priv | The file without an extension is private. | focus: 2
-:::
-
 ### 2.1 ssh-keygen
-
-:::steps
-title: ssh-keygen
-subtitle: Like IRCTC and ssh-keygen
-nodes: Type | Pub | Priv
-captions: ed25519 | share | keep
-pill: ok | focus
-step: 1. Type | ed25519 is the practical choice today. | focus: 0
-step: 2. Pub | The .pub file goes to the server. | focus: 1
-step: 3. Priv | The file without an extension is private. | focus: 2
-:::
 
 ssh-keygen -t ed25519 -C "you@example.com" -f demo_key -N "" creates a pair. -C is a comment. It does not have to be an email. -f is the path. -N is the passphrase. An empty -N is only for the demo. The command creates two files: demo_key and demo_key.pub. The pub file is one line that starts with ssh-ed25519. That same line is appended to ~/.ssh/authorized_keys on the server. The whole private file is never appended. If you pasted the private file, treat it as a leak, remove the key, and create a new pair. Delete the old public key from authorized_keys.
 
@@ -106,53 +37,13 @@ RSA is still around in many places. Keep a new key as ed25519 when the server ac
 
 ### 2.2 authorized_keys
 
-:::steps
-title: authorized_keys
-subtitle: Like IRCTC and authorized_keys
-nodes: Line | File | Perm
-captions: one | server | strict
-pill: ok | focus
-step: 1. Line | Each public key is one line. | focus: 0
-step: 2. File | The file is in that user's home on the server. | focus: 1
-step: 3. Perm | SSH can ignore the file when the mode is loose. | focus: 2
-:::
-
 authorized_keys lives on the server, not on your laptop, except when you are on that server yourself. The path ~/.ssh/authorized_keys belongs to the user who will log in. For user dev that is /home/dev/.ssh/authorized_keys. Root has a different home. Putting the key in the wrong user's file will not log you in as that user. Each line of the file is one key. Extra spaces or a broken line break the key. Keep the whole pub on one line. A comment can sit at the end. A private key starts with -----BEGIN. That line should not appear in authorized_keys.
 
 The server sshd config can set PasswordAuthentication no and turn passwords off. Then only keys work. That is team policy. Do not edit sshd_config on production in this chapter. Reading it on a local demo is enough. AllowUsers and PermitRootLogin are ideas in that same file. Keeping root login off is common hardening. More than the details, remember that the server decides which methods are allowed. The client only offers. Permission denied (publickey) means the key was not accepted. It does not always mean you needed a password.
 
 ## 3. Modes SSH cares about
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: Ek team jaise IRCTC server pe SSH key se login kar sakti hai. Yeh IRCTC ka private host nahi hai, sirf SSH ka idea hai.
-en: A team like IRCTC can log in to a server with an SSH key. This is not a private host from IRCTC. It is the ordinary SSH idea.
-:::
-
-:::steps
-title: Modes SSH cares about
-subtitle: Like IRCTC showing Modes SSH cares about
-nodes: Dir | Key | Pub
-captions: 700 | 600 | 644
-pill: ok | focus
-step: 1. Dir | The ~/.ssh directory should be 700. | focus: 0
-step: 2. Key | The private key should be 600. | focus: 1
-step: 3. Pub | The public key can be 644. | focus: 2
-:::
-
 ### 3.1 700 and 600
-
-:::steps
-title: 700 and 600
-subtitle: Like IRCTC and 700 and 600
-nodes: Dir | Key | Pub
-captions: 700 | 600 | 644
-pill: ok | focus
-step: 1. Dir | The ~/.ssh directory should be 700. | focus: 0
-step: 2. Key | The private key should be 600. | focus: 1
-step: 3. Pub | The public key can be 644. | focus: 2
-:::
 
 SSH ignores a private key when group or other can read it. The warning UNPROTECTED PRIVATE KEY FILE is exactly that. The fix is chmod 600 on the key. Make the directory ~/.ssh 700, so nobody else can list that folder or open the files. Keep authorized_keys at 600 too. The home directory should not be writable by others, or someone can replace your .ssh. These checks exist because a loose permission makes the key practically public. After chmod, try ssh again. The old error stays until the mode is tight.
 
@@ -160,53 +51,13 @@ SSH ignores a private key when group or other can read it. The warning UNPROTECT
 
 ### 3.2 The config file
 
-:::steps
-title: The config file
-subtitle: Like IRCTC and The config file
-nodes: Host | Name | File
-captions: alias | real | key
-pill: ok | focus
-step: 1. Host | Host is a short name you type. | focus: 0
-step: 2. Name | HostName is the real address. | focus: 1
-step: 3. File | IdentityFile is the path of the private key. | focus: 2
-:::
-
 ~/.ssh/config is a text file. Host demo is an alias. Under it you write HostName 203.0.113.10, User dev, IdentityFile, and Port. Then ssh demo is enough. Indent with spaces. A wrong Host block can also catch other hosts if you put Host * first. Put specific Host blocks first and generic ones later. SSH uses the first match. Keep the config at 600 or 644, and the directory at 700. The sample here writes a file in demo-notes. It does not overwrite your real config. Read it to understand, and add it to your config only when the address is real.
 
 If IdentityFile is wrong, SSH tries other keys and you think it is asking for a password. ssh -v shows extra log: which key was offered, what the host key was, and why auth failed. -v is the first debug step. -vvv is more. The log should not contain the contents of the private key. If it does, do not share it. Before you paste verbose output into a ticket, remove host names and user names if they are sensitive. Pasting the demo address is fine, because it is a documentation range.
 
 ## 4. A jump host
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: Ek team jaise IRCTC server pe SSH key se login kar sakti hai. Yeh IRCTC ka private host nahi hai, sirf SSH ka idea hai.
-en: A team like IRCTC can log in to a server with an SSH key. This is not a private host from IRCTC. It is the ordinary SSH idea.
-:::
-
-:::steps
-title: A jump host
-subtitle: Like IRCTC showing A jump host
-nodes: Bastion | Jump | End
-captions: hop | -J | auth
-pill: ok | focus
-step: 1. Bastion | A bastion is the machine in the middle that your laptop can reach directly. | focus: 0
-step: 2. Jump | -J or ProxyJump uses that hop. | focus: 1
-step: 3. End | You still authenticate to the final host with your key. | focus: 2
-:::
-
 ### 4.1 ProxyJump
-
-:::steps
-title: ProxyJump
-subtitle: Like IRCTC and ProxyJump
-nodes: Bastion | Jump | End
-captions: hop | -J | auth
-pill: ok | focus
-step: 1. Bastion | A bastion is the machine in the middle that your laptop can reach directly. | focus: 0
-step: 2. Jump | -J or ProxyJump uses that hop. | focus: 1
-step: 3. End | You still authenticate to the final host with your key. | focus: 2
-:::
 
 In many networks the private address of an app server does not open directly from a laptop. A bastion, or jump host, is a machine whose address is reachable from your network. ssh -J bastion dev@10.0.0.8 connects to the bastion first, then builds a tunnel through it to the final host. ProxyJump in the config does the same job. You authenticate to the bastion and also to the final host. The encryption of the final session goes to the final host. Do not put your private key on the bastion. The key stays on your laptop. The bastion is only a hop.
 
@@ -214,54 +65,15 @@ In many networks the private address of an app server does not open directly fro
 
 ### 4.2 What not to share
 
-:::steps
-title: What not to share
-subtitle: Like IRCTC and What not to share
-nodes: Priv | Pass | Host
-captions: never | phrase | ask
-pill: ok | focus
-step: 1. Priv | A private key is never pasted. | focus: 0
-step: 2. Pass | A passphrase is not shared either. | focus: 1
-step: 3. Host | Confirm a host key change with an admin. | focus: 2
-:::
-
 Remove the private key and the passphrase from logs, screenshots, and pull request descriptions. The public key is fine. A line in known_hosts also identifies a host. Do not publish it without a need. Agent forwarding, ssh -A, lets the remote machine use your local agent. It is convenient and also dangerous, because the remote host can connect onward with your keys while the session is open. Do not make -A the default in this chapter. Prefer ProxyJump. Use forwarding only when you understand the risk.
 
 The practical thread of this whole Git and Linux course is this. From objects to history, from a branch to review, from files to permissions, from a process to a signal, from a script to quotes, from a network to a port, and from SSH to a key. Every demo number is fake. A company server, key, or process list is not here. You can run the commands on your laptop. On production the same commands run with care: read first, then write, and do not share a private thing. The next course is Docker, where an image and a container show up. Entering a container over SSH can wait until an image is clear.
 
 ## 5. Commands and config
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: Ek team jaise IRCTC server pe SSH key se login kar sakti hai. Yeh IRCTC ka private host nahi hai, sirf SSH ka idea hai.
-en: A team like IRCTC can log in to a server with an SSH key. This is not a private host from IRCTC. It is the ordinary SSH idea.
-:::
-
-:::steps
-title: Config
-subtitle: Like IRCTC reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like IRCTC keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 The empty passphrase is only for this demo so the command does not ask a question. Put a passphrase on a real key. The fingerprint line can differ. Never share the private file.
 
@@ -305,16 +117,6 @@ Host demo
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like IRCTC running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

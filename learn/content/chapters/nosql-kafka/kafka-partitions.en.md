@@ -12,38 +12,16 @@ A partition is one ordered slice of a topic. One topic can keep many partitions 
 
 The first program shows two slices. Partition 0 has a then c, so offsets 0 and 1, and the next offset is 2. Partition 1 has only b, offset 0, and the next offset is 1. The second program lets the key choose the partition. The formula is abs(hashCode) % n, with n = 2. order-1 always lands on partition 0 and order-2 always lands on partition 1. This is Java String.hashCode, not Kafka murmur2. A real broker uses a different hash. The idea is the same: same key, same slice.
 
+:::diagram
+title: One partition stays in offset order
+caption: Records in partition 0 stay in offset order. In this teaching map key 12 always uses partition 0. Key 7 uses partition 1. There is no single order across the two partitions.
+lane: key 12 | partition 0 | offset 0 | offset 1
+lane: key 7 | partition 1 | offset 0
+:::
+
 ## 1. Two slices
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Two slices
-subtitle: Like Amazon showing one topic split into 0 and 1
-nodes: P0 | P1 | Next
-captions: a c | b | own counter
-pill: ok | focus
-step: 1. P0 | On P0, a is offset 0 and c is offset 1. | focus: 0
-step: 2. P1 | On P1, b is offset 0, and that is not P0's 0. | focus: 1
-step: 3. Next | Next is 2 for P0 and 1 for P1. | focus: 2
-:::
-
 ### 1.1 Each slice has an offset
-
-:::steps
-title: Each slice has an offset
-subtitle: Like Amazon and Each slice has an offset
-nodes: P0 | P1 | Next
-captions: a c | b | own counter
-pill: ok | focus
-step: 1. P0 | On P0, a is offset 0 and c is offset 1. | focus: 0
-step: 2. P1 | On P1, b is offset 0, and that is not P0's 0. | focus: 1
-step: 3. Next | Next is 2 for P0 and 1 for P1. | focus: 2
-:::
 
 PartitionOffsetDemo is two arrays. The first is a and c. The second is only b. The loop prints the partition number and the offset inside it. next partition 0 offset=2 because there are two messages. next partition 1 offset=1 because there is one message. Do not treat the offset as topic-wide. The address is two numbers: partition and offset. Saying only offset 0 is incomplete when there are two slices. In an interview, write both.
 
@@ -78,53 +56,13 @@ next partition 1 offset=1
 
 ### 1.2 How many partitions
 
-:::steps
-title: How many partitions
-subtitle: Like Amazon and How many partitions
-nodes: Few | Many | Fixed
-captions: order | parallel | later
-pill: ok | focus
-step: 1. Few | With few, order is easier to think about. | focus: 0
-step: 2. Many | With many, several readers can split the work. | focus: 1
-step: 3. Fixed | Changing a fixed count can move an old key. | focus: 2
-:::
-
 The partition count is a decision. More partitions give more parallel readers, because one reader reads one partition in the common model. Fewer partitions keep order in one place. We have 2, so mod 2 can show. A production number is not here. 2 is for study. Saying a thousand is a guess. In an interview, say: the count comes from the parallelism you want, and from the need for order. Do not hide both inside one number.
 
 Changing the count can send keys to a new partition. order-1 was on partition 0, and a new count can send it to 1. Old history stays on 0 and new events land on 1. A reader who does not look in both places breaks the order. So do not change the count lightly. When you change it, say the plan. In this demo the count is fixed at 2. We do not change it in the middle.
 
 ## 2. The key chooses the slice
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: The key chooses the slice
-subtitle: Like Amazon showing order-1 kept on 0 every time
-nodes: Hash | Mod | Same
-captions: add | 2 | stable
-pill: ok | focus
-step: 1. Hash | Hash is the absolute value of Java hashCode. | focus: 0
-step: 2. Mod | Mod 2 leaves 0 or 1 as the partition. | focus: 1
-step: 3. Same | The same key returns that number again. | focus: 2
-:::
-
 ### 2.1 abs(hash) mod n
-
-:::steps
-title: abs(hash) mod n
-subtitle: Like Amazon and abs(hash) mod n
-nodes: Hash | Mod | Same
-captions: add | 2 | stable
-pill: ok | focus
-step: 1. Hash | Hash is the absolute value of Java hashCode. | focus: 0
-step: 2. Mod | Mod 2 leaves 0 or 1 as the partition. | focus: 1
-step: 3. Same | The same key returns that number again. | focus: 2
-:::
 
 KeyToPartitionDemo runs order-1, order-2, and order-1 again. The partition is abs(hashCode) % n, with n = 2. order-1 is partition 0 both times. order-2 is partition 1. This is deterministic. It is not random. Kafka's default partitioner is murmur2, not Java hashCode. In an interview, do not say the broker uses this hashCode. Say: the same key stays on the same partition, by a hash. Our hash is Java hashCode.
 
@@ -156,53 +94,13 @@ order-1 -> partition 0
 
 ### 2.2 A hot key
 
-:::steps
-title: A hot key
-subtitle: Like Amazon and A hot key
-nodes: One | Heavy | Split
-captions: popular | one slice | careful
-pill: ok | focus
-step: 1. One | If one key sends many messages, one partition becomes heavy. | focus: 0
-step: 2. Heavy | A heavy slice is slow even when the other slices are idle. | focus: 1
-step: 3. Split | Split that key only when order inside it is not required. | focus: 2
-:::
-
 A hot key means one key is so busy that its partition works alone and the others rest. The benefit of parallelism ends. The way to see it is to compare sizes, not to guess. Our three keys do not show this. Remember the name. If the key is an order id and one order does not have a thousand events, a hot key is rare. If the key is a country and one country takes all the traffic, you are left with one partition. Do not make the key that broad.
 
 Changing the key can break order. Sending order-1 sometimes by user id and sometimes by order id will make two slices. Choose one key and stick to it. Keep a version in the event, not in the key, unless the version is part of the order. This is a small rule. In the demo the key is stable across three calls. order-1 returns 0 twice. That is the test.
 
 ## 3. Reading is also by slice
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Reading is also by slice
-subtitle: Like Amazon showing the offset spoken together with the partition
-nodes: Part | Off | Msg
-captions: 0 | 1 | c
-pill: ok | focus
-step: 1. Part | Part says which list. | focus: 0
-step: 2. Off | Off is the index of that list. | focus: 1
-step: 3. Msg | The message c arrives only when both are right. | focus: 2
-:::
-
 ### 3.1 The address is two numbers
-
-:::steps
-title: The address is two numbers
-subtitle: Like Amazon and The address is two numbers
-nodes: Part | Off | Msg
-captions: 0 | 1 | c
-pill: ok | focus
-step: 1. Part | Part says which list. | focus: 0
-step: 2. Off | Off is the index of that list. | focus: 1
-step: 3. Msg | The message c arrives only when both are right. | focus: 2
-:::
 
 If you give a reader partition 0 offset 1, the message is c. Partition 1 offset 1 does not exist yet. The next is 1, which means offset 0 has been written and 1 is empty. The right offset on the wrong partition is the wrong message or a missing one. So a commit should remember both numbers. Committing only an offset drifts across slices. The next chapter will bring the commit idea with a group. Here, learn the address.
 
@@ -210,70 +108,19 @@ Lag is also per partition. If partition 0's next offset is 2 and the reader is a
 
 ### 3.2 The name rebalance
 
-:::steps
-title: The name rebalance
-subtitle: Like Amazon and The name rebalance
-nodes: Leave | Move | Later
-captions: one reader | slices | group
-pill: ok | focus
-step: 1. Leave | If one reader leaves, its slices go to someone else. | focus: 0
-step: 2. Move | The move can break order if the commit is behind. | focus: 1
-step: 3. Later | Later, the group chapter has this as code. | focus: 2
-:::
-
 Rebalance means splitting partitions across readers again. If a reader leaves, its partition moves to another. The new reader continues from the committed offset. If the commit is old, some messages are processed twice. That is at-least-once in the delivery chapter. Here it is only the name. The code is in the next chapter, a print of two members and one leaving. For now, understand partitions as an address.
 
 One partition sits with one reader in a group at a time, in the common model. If two readers read the same partition, you get both broken order and double work. So inside a group the work is shared, not copied. If there are two groups, both read the whole topic. That is the next decision. In this section one point: a slice has one owner when you want to process it once.
 
 ## 4. Do not lie about the hash
 
-:::company
-name: Amazon
-url: https://www.amazon.com
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Do not lie about the hash
-subtitle: Like Amazon showing the sum not called the broker's formula
-nodes: Idea | Code | Real
-captions: same key | sum mod 2 | hash
-pill: ok | focus
-step: 1. Idea | The idea is same key, same slice. | focus: 0
-step: 2. Code | The code is abs(hashCode) % 2. | focus: 1
-step: 3. Real | A real broker uses murmur2, not this hashCode. | focus: 2
-:::
-
 ### 4.1 Add it on paper
-
-:::steps
-title: Add it on paper
-subtitle: Like Amazon and Add it on paper
-nodes: Idea | Code | Real
-captions: same key | sum mod 2 | hash
-pill: ok | focus
-step: 1. Idea | The idea is same key, same slice. | focus: 0
-step: 2. Code | The code is abs(hashCode) % 2. | focus: 1
-step: 3. Real | A real broker uses murmur2, not this hashCode. | focus: 2
-:::
 
 Students name a hash without reading the broker source and then predict the wrong output. Our program predicts because the sum is small. order-1 is 0 twice. That is the test. When you run a real client, the partition number can differ. The idea should pass. The number will not always be this one. The concept-model comment is this limit. The page will know this is not a broker.
 
 The partition count 2 is part of the formula. n is 2 because of that. If the count were 3, n would be 3 and the numbers would change. That is why a count change moves keys. The demo keeps the count constant. Do not memorize the output apart from the formula. Remember the formula: abs(hashCode) % n. Then the number comes out by itself.
 
 ### 4.2 Next is a group
-
-:::steps
-title: Next is a group
-subtitle: Like Amazon and Next is a group
-nodes: Slice | People | Once
-captions: partitions | members | share
-pill: ok | focus
-step: 1. Slice | A slice is an address now. | focus: 0
-step: 2. People | People in the next chapter are members. | focus: 1
-step: 3. Once | Once means one message and one reader inside one group. | focus: 2
-:::
 
 The account of the partition chapter: two slices, separate offsets, order-1 always on 0, order-2 always on 1. The address is partition plus offset. A hot key makes one slice heavy. Keep the count fixed until there is a plan. The next chapter is a consumer group. There several readers split the partitions, and a second group reads the same log again.
 

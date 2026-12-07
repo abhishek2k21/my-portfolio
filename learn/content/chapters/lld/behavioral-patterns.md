@@ -14,38 +14,9 @@ Pehle null plan ka edge samjho, phir FareStrategy chalao, phir ShowAlert chalao,
 
 ## 1. Plan bahar hai
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Plan bahar hai
-subtitle: Jaise Netflix trip same, fare alag dikhaye
-nodes: Km | Bike | Auto
-captions: 4 | 30 | 52
-pill: ok | focus
-step: 1. Km | Trip 4 kilometre hai. | focus: 0
-step: 2. Bike | 10 + 5*4 = 30. | focus: 1
-step: 3. Auto | 20 + 8*4 = 52. | focus: 2
-:::
-
 TripQuote kilometres rakhta hai aur FarePlan ko call karta hai. BikePlan aur AutoPlan alag classes hain. Trip ke andar if bike mat likho. Naya plan nayi class hai, trip edit nahi. Yeh Netflix ke price test ka code nahi hai, ek chhota fare lesson hai. Dry run se pehle formula likho taaki 30 aur 52 yaad na ho, calculate hon. 4 fixed hai is chapter mein.
 
 ### 1.1 Formula
-
-:::steps
-title: Formula
-subtitle: Jaise Netflix aur Formula
-nodes: Km | Bike | Auto
-captions: 4 | 30 | 52
-pill: ok | focus
-step: 1. Km | Trip 4 kilometre hai. | focus: 0
-step: 2. Bike | 10 + 5*4 = 30. | focus: 1
-step: 3. Auto | 20 + 8*4 = 52. | focus: 2
-:::
 
 Paper dry run: kilometres 4. Bike base 10 aur per km 5, total 30. Auto base 20 aur per km 8, total 52. Trip same object reh sakta hai, setPlan se plan badalta hai. Edge galat formula copy hai. Auto bhi 10 + 5*km use kare to dono lines 30 hongi. Pattern dikhega hi nahi. Netflix jaisi app mein plans kai ho sakte hain. Yahan do hain taaki farq ek subtraction se dikhe: 52 - 30 = 22.
 
@@ -53,55 +24,15 @@ Null plan crash karega. quote() seedha plan.cost(km) call karta hai. Dry run mei
 
 ### 1.2 If hatao
 
-:::steps
-title: If hatao
-subtitle: Jaise Netflix aur If hatao
-nodes: If | Class | Call
-captions: grows | one plan | quote
-pill: ok | focus
-step: 1. If | Har plan ka if trip mein hota hai. | focus: 0
-step: 2. Class | Plan ko class banao. | focus: 1
-step: 3. Call | Trip sirf quote karta hai. | focus: 2
-:::
-
 Galat dry run: quote ke andar if bike 30, if auto 52, if van 70. Teesra plan trip ko edit karta hai. Sahi dry run: van alag class, trip ka quote same. Edge string plan hai. plan.equals(bike) spelling pe tutega, Bike aur bike alag. Class pe compiler pakad leta hai. Isliye strategy string switch nahi hai. Netflix jaisi app ka A/B test bhi plan swap ho sakta hai. Yahan swap setPlan hai, network nahi.
 
 Ek plan ek sawal. BikePlan sirf bike formula jaanta hai. AutoPlan auto formula. Trip sirf current plan jaanta hai. Dry run 30 phir 52 isi split ka result hai. Edge god class hai jo teeno formula rakhe aur strategy ka naam le. Naam se pattern nahi banta. Interview mein method kholo. Agar if types dikhein to abhi strategy nahi hai. Agar cost() delegate ho to hai.
 
 ## 2. Strategy program
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Strategy program
-subtitle: Jaise Netflix bike 30 phir auto 52 dikhaye
-nodes: Start | Swap | Quote
-captions: bike | setPlan | auto
-pill: ok | focus
-step: 1. Start | Constructor bike plan rakhta hai. | focus: 0
-step: 2. Swap | setPlan auto lagata hai. | focus: 1
-step: 3. Quote | Dono baar 4 km, numbers 30 aur 52. | focus: 2
-:::
-
 FareStrategy main ek TripQuote banata hai, pehle BikePlan, quote(4) se bike 30. Phir setPlan(AutoPlan), quote(4) se auto 52. Kilometres dono calls mein 4 hain. Yeh Netflix ka billing file nahi hai, kyunki numbers lesson ke hain. Output do lines hain aur dono plan ke naam ke saath hain taaki number akela na rahe. Hum yahan sum 82 nahi banate.
 
 ### 2.1 30 phir 52
-
-:::steps
-title: 30 phir 52
-subtitle: Jaise Netflix aur 30 phir 52
-nodes: Start | Swap | Quote
-captions: bike | setPlan | auto
-pill: ok | focus
-step: 1. Start | Constructor bike plan rakhta hai. | focus: 0
-step: 2. Swap | setPlan auto lagata hai. | focus: 1
-step: 3. Quote | Dono baar 4 km, numbers 30 aur 52. | focus: 2
-:::
 
 Program ka dry run output se padho. Pehli line bike 30 hai. Doosri auto 52 hai. Beech mein setPlan hua, naya trip nahi bana. Edge yeh hai ki doosra quote pehle wale plan ko bhool jaaye aur aap socho naya object chahiye tha. Nahi. Wahi trip, naya plan. Agar aap new TripQuote dobara banaoge to bhi numbers same aayenge, lekin point swap ka hai. Interview mein object identity bolo: one trip, two plans, two lines.
 
@@ -162,55 +93,15 @@ auto 52
 
 ### 2.2 Ek plan
 
-:::steps
-title: Ek plan
-subtitle: Jaise Netflix aur Ek plan
-nodes: Slot | Only | Charge
-captions: one field | not a list | one fare
-pill: ok | focus
-step: 1. Slot | Trip ke paas ek FarePlan field hai. | focus: 0
-step: 2. Only | Doosra plan pehle wale ki jagah aata hai. | focus: 1
-step: 3. Charge | Ek quote ek number deta hai. | focus: 2
-:::
-
 Strategy list nahi rakhta. Dry run mein bike ke baad auto aata hai, dono ek saath charge nahi hote. 30 + 52 = 82 galat total hoga is trip ka. Edge yahi hai ki koi plans ki list bana de aur quote har plan ko jod de. Woh observer jaisa ho jayega aur customer double pay karega. Interview mein bolo: strategy selects one behaviour. Observer notifies many. Agar output mein bike 30 aur auto 52 alag lines hain to woh do quotes hain, ek joda hua bill nahi.
 
 Test do asserts rakhe, ek sum nahi. Dry run ki lines alag hain. Edge ek assert bike 30 auto 52 ek string mein, jisme order ulat jaye to poora fail ho aur aapko formula ka bug lage. Alag lines se pata chalta hai kaun sa plan toota. Netflix jaisi app mein yeh alag metric hota. Yahan do println hain. Unhe jodna mat.
 
 ## 3. Observer
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Observer
-subtitle: Jaise Netflix ek drop do fans dikhaye
-nodes: Sub | Drop | Lines
-captions: two fans | one event | two prints
-pill: ok | focus
-step: 1. Sub | Pehle inbox, phir banner subscribe hota hai. | focus: 0
-step: 2. Drop | drop Show-12 ek baar chalta hai. | focus: 1
-step: 3. Lines | inbox Show-12 phir banner Show-12. | focus: 2
-:::
-
 Observer mein subject list rakhta hai aur event pe har listener ko call karta hai. ShowCatalog drop(Show-12) inbox aur banner ko batata hai. Order subscribe ka order hai. Yeh Netflix ka push system nahi hai. Fans memory mein hain, koi socket nahi. Zero subscribers pe loop kuch nahi karta. Woh khali success hai.
 
 ### 3.1 Show-12
-
-:::steps
-title: Show-12
-subtitle: Jaise Netflix aur Show-12
-nodes: Sub | Drop | Lines
-captions: two fans | one event | two prints
-pill: ok | focus
-step: 1. Sub | Pehle inbox, phir banner subscribe hota hai. | focus: 0
-step: 2. Drop | drop Show-12 ek baar chalta hai. | focus: 1
-step: 3. Lines | inbox Show-12 phir banner Show-12. | focus: 2
-:::
 
 ShowAlert ka dry run do lines hai. Catalog khali shuru hota hai. subscribe inbox, phir subscribe banner. drop(Show-12) loop chalata hai. Pehle InboxNote onDrop print karta hai inbox Show-12. Phir BannerNote banner Show-12. Edge order ulta hai. Agar banner pehle subscribe ho to lines ulti hongi. Program order fix hai. Interview mein bolo notification order follows subscribe order unless you sort. Yahan sort nahi hai. Netflix jaisi app priority laga sakti hai. Lesson priority nahi lagata.
 
@@ -269,72 +160,21 @@ banner Show-12
 
 ### 3.2 Unsubscribe
 
-:::steps
-title: Unsubscribe
-subtitle: Jaise Netflix aur Unsubscribe
-nodes: Add | Remove | Quiet
-captions: list grows | list shrinks | no line
-pill: ok | focus
-step: 1. Add | subscribe list mein add karta hai. | focus: 0
-step: 2. Remove | Bina remove ke fan reh jata hai. | focus: 1
-step: 3. Quiet | Khali list pe drop chup rehta hai. | focus: 2
-:::
-
 Is program mein unsubscribe method nahi hai. Dry run do fans add karke ek drop karta hai. Edge yeh hai ki banner ko hata na sako aur doosra drop phir banner Show-12 print kare jab user ne alerts band kar diye hon. Version two remove(fan) list se hataega. Version one list sirf badhti hai. Interview mein yeh gap bolo, chhupao mat. Netflix jaisi app mein unsubscribe zaroori hota hai. Lesson ka catalog chhota hai aur ek hi drop hai, isliye remove dikhaya nahi gaya.
 
 Loop ke andar list mat badlo. Dry run mein drop ke dauran koi subscribe nahi hota, isliye ConcurrentModification jaisa issue nahi aata. Edge yahi hai: onDrop ke andar catalog.subscribe. Java ki ArrayList loop ke dauran add pe fail ho sakti hai. Version one fans drop se pehle add hote hain. Interview mein bolo mutate the list before the event, not inside the callback. Yeh threading chapter nahi hai. Single thread pe bhi yeh edge hai.
 
 ## 4. Kaun sa pattern
 
-:::company
-name: Netflix
-url: https://www.netflix.com
-hi: Netflix ki public site https://www.netflix.com/ titles aur title page pe play control dikhati hai. Is chapter ke numbers lesson values hain, Netflix ka private data nahi.
-en: Netflix's public site at https://www.netflix.com/ shows titles and a play control on a title page. The numbers in this chapter are lesson values, not private data from Netflix.
-:::
-
-:::steps
-title: Kaun sa pattern
-subtitle: Jaise Netflix ek plan ya kai listeners dikhaye
-nodes: Ask | One | Many
-captions: question | strategy | observer
-pill: ok | focus
-step: 1. Ask | Kitne results chahiye? | focus: 0
-step: 2. One | Ek fare ho to strategy. | focus: 1
-step: 3. Many | Kai alerts hon to observer. | focus: 2
-:::
-
 Sawal yeh hai: ek number chahiye ya kai logon ko batana hai? Ek number strategy hai, jaise 30 ya 52. Kai log observer hain, jaise inbox aur banner. State tab hai jab object ka mode khud badle. Yeh Netflix ka pattern catalog nahi hai. Galat chunav double charge ya missed alert deta hai. Dry run ke output se naam choose karo, naam se output mat banao.
 
 ### 4.1 Ek ya kai
-
-:::steps
-title: Ek ya kai
-subtitle: Jaise Netflix aur Ek ya kai
-nodes: Ask | One | Many
-captions: question | strategy | observer
-pill: ok | focus
-step: 1. Ask | Kitne results chahiye? | focus: 0
-step: 2. One | Ek fare ho to strategy. | focus: 1
-step: 3. Many | Kai alerts hon to observer. | focus: 2
-:::
 
 Decision dry run. Customer ek trip ka ek price maangta hai. 4 km, ek plan, ek number: 30 ya 52. Strategy. Catalog ek show drop karta hai aur do screens update chahta hai. Observer, lines inbox Show-12 aur banner Show-12. Edge mix hai. Dono plans ko fans bana ke drop karo to bike bhi charge kare aur auto bhi. 30 + 52. Galat. Fans tab hai jab side effect alag ho, bill ek ho. Bill ke liye ek plan rakho.
 
 State ko strategy se is line se alag karo. Strategy: caller setPlan(auto) likhta hai. State: trip.arrive() andar plan ko walking se waiting kar de, caller ko next class ka naam na pata ho. Dry run is chapter mein setPlan dikhta hai, arrive() nahi. Edge yeh hai ki aap state ka naam bolo jab code mein setPlan saaf dikhe. Interviewer method poochega. Dikha do. Netflix jaisi app mein player state alag problem hai. Yahan fare aur alert hain.
 
 ### 4.2 Output se naam
-
-:::steps
-title: Output se naam
-subtitle: Jaise Netflix aur Output se naam
-nodes: Read | Name | Edge
-captions: lines | pattern | failure
-pill: ok | focus
-step: 1. Read | Pehle lines padho. | focus: 0
-step: 2. Name | Phir pattern ka naam bolo. | focus: 1
-step: 3. Edge | Null plan ya zero fans alag se bolo. | focus: 2
-:::
 
 Output pehle. bike 30, auto 52: strategy. inbox Show-12, banner Show-12: observer. Dry run yahi hai. Edge null aur zero ko in outputs mein mat ghusaana. Woh alag cases hain. Null plan exception hai. Zero fans empty output hai, exception nahi. Interview mein happy lines bolo, phir ek edge. Dono ek saans mein mat mila dena. Netflix ka real fan-out yahan nahi hai. Do listeners lesson ke hain.
 

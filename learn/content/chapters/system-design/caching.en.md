@@ -12,40 +12,18 @@ A cache is a small fast copy of something expensive to read, such as a menu. A h
 
 Keys menu, menu, menu, and fare arrive at ticks 1, 2, 5, and 5 with a TTL of 3. Tick 1 stores menu until 4. Tick 2 is a hit. Tick 5 is past 4, so menu misses and fare misses. That is 1 hit and 3 misses. The first get misses and stores v1. The next get hits. A remove drops the key. The following get misses and stores v2. The last get hits. That is 2 hits and 2 misses. Do not add them together when the units differ. treating a stale menu as a hit just because the key is still in the map.
 
+:::diagram
+title: A hit never touches the database
+caption: A hit never reaches the database. A miss reads the database and stores the result in the cache with a TTL.
+lane: request | cache hit | return
+lane: request | cache miss | database | fill cache
+:::
+
 ## 1. Hit, miss, and TTL
-
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Hit, miss, and TTL
-subtitle: Like Zomato showing whether a menu key is still fresh
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: A hit is a fresh copy. A miss is a trip to the source. | focus: 0
-step: 2. Example | The example is a system like Zomato, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL.  The wrong line is: treating a stale menu as a hit just because the key is still in the map.
 
 ### 1.1 What the word means
-
-:::steps
-title: What the word means
-subtitle: Like Zomato and What the word means
-nodes: Word | Example | Limit
-captions: define | picture | boundary
-pill: ok | focus
-step: 1. Word | Definition: A hit is a fresh copy. A miss is a trip to the source. | focus: 0
-step: 2. Example | The example is a system like Zomato, not their private design. | focus: 1
-step: 3. Limit | Keep lesson numbers in the unit they were given in. | focus: 2
-:::
 
 A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL. Say this definition before the number, or the listener thinks you saw a Zomato dashboard. 
 
@@ -53,72 +31,21 @@ The boundary is: treating a stale menu as a hit just because the key is still in
 
 ### 1.2 The path of one request
 
-:::steps
-title: The path of one request
-subtitle: Like Zomato and The path of one request
-nodes: Key | Expiry | Source
-captions: menu | ttl | database
-pill: ok | focus
-step: 1. Key | The menu key arrives, so the lookup starts here. | focus: 0
-step: 2. Expiry | If the TTL is still valid, it is a hit, because the copy is fresh. | focus: 1
-step: 3. Source | On a miss, read the source and store it with a new expiry. | focus: 2
-:::
-
 The request asks for a menu key, the cache checks expiry, and only a miss continues to the database. Do not break this path into more than three boxes until the first path is clear. 
 
 If the middle piece fails, a later number can still print, but the person's result is wrong. treating a stale menu as a hit just because the key is still in the map. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ## 2. The TTL trace
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: The TTL trace
-subtitle: Like Zomato showing the menu key across three ticks
-nodes: Input | Step | Result
-captions: given | rule | 1 3
-pill: ok | focus
-step: 1. Input | Input: menu at 1, menu at 2, menu at 5, fare at 5, TTL 3 | focus: 0
-step: 2. Step | Rule: A hit needs the stored expiry to be greater than or equal to the tick. A miss stores tick plus TTL. | focus: 1
-step: 3. Result | The result is 1 3. | focus: 2
-:::
-
 The first program CacheTtl.java prints 1 3. Keys menu, menu, menu, and fare arrive at ticks 1, 2, 5, and 5 with a TTL of 3. Tick 1 stores menu until 4. Tick 2 is a hit. Tick 5 is past 4, so menu misses and fare misses. That is 1 hit and 3 misses.
 
 ### 2.1 Trace on paper
-
-:::steps
-title: Trace on paper
-subtitle: Like Zomato and Trace on paper
-nodes: Input | Step | Result
-captions: given | rule | 1 3
-pill: ok | focus
-step: 1. Input | Input: menu at 1, menu at 2, menu at 5, fare at 5, TTL 3 | focus: 0
-step: 2. Step | Rule: A hit needs the stored expiry to be greater than or equal to the tick. A miss stores tick plus TTL. | focus: 1
-step: 3. Result | The result is 1 3. | focus: 2
-:::
 
 Keys menu, menu, menu, and fare arrive at ticks 1, 2, 5, and 5 with a TTL of 3. Tick 1 stores menu until 4. Tick 2 is a hit. Tick 5 is past 4, so menu misses and fare misses. That is 1 hit and 3 misses. Write this order on paper before the program. If the result is off by a zero, check the operator.
 
 This trace is the checkpoint for a menu cache. Do not memorize 1 3. When the input changes, the result changes, and the method does not. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 2.2 The program
-
-:::steps
-title: The program
-subtitle: Like Zomato and The program
-nodes: File | Run | Stdout
-captions: CacheTtl.java | java | 1 3
-pill: ok | focus
-step: 1. File | The file is CacheTtl.java, and the public class name matches the file. | focus: 0
-step: 2. Run | The program ends by itself, because nothing waits on typed input. | focus: 1
-step: 3. Stdout | Stdout should be 1 3. | focus: 2
-:::
 
 Keys menu, menu, menu, and fare arrive at ticks 1, 2, 5, and 5 with a TTL of 3. Tick 1 stores menu until 4. Tick 2 is a hit. Tick 5 is past 4, so menu misses and fare misses. That is 1 hit and 3 misses. Read the comment. It states what the lesson numbers mean. The name Zomato is not a claim in that comment.
 
@@ -158,55 +85,15 @@ public class CacheTtl {
 
 ## 3. Invalidation
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Invalidation
-subtitle: Like Zomato showing the copy being removed after a write
-nodes: Input | Rule | Out
-captions: given | step | 2 2
-pill: ok | focus
-step: 1. Input | Input: get, get, remove, get, get on the menu key | focus: 0
-step: 2. Rule | Rule: A present key is a hit. After remove, the next get is a miss and stores the new value. | focus: 1
-step: 3. Out | The output is 2 2. | focus: 2
-:::
-
 The second program CacheInvalidate.java prints 2 2. The first get misses and stores v1. The next get hits. A remove drops the key. The following get misses and stores v2. The last get hits. That is 2 hits and 2 misses. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.1 The second trace
-
-:::steps
-title: The second trace
-subtitle: Like Zomato and The second trace
-nodes: Input | Rule | Out
-captions: given | step | 2 2
-pill: ok | focus
-step: 1. Input | Input: get, get, remove, get, get on the menu key | focus: 0
-step: 2. Rule | Rule: A present key is a hit. After remove, the next get is a miss and stores the new value. | focus: 1
-step: 3. Out | The output is 2 2. | focus: 2
-:::
 
 The first get misses and stores v1. The next get hits. A remove drops the key. The following get misses and stores v2. The last get hits. That is 2 hits and 2 misses. Do not add this trace to the first output 1 3 unless the units match. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 Edge: If the second menu read is at tick 4, it is still a hit, because 4 is equal to the expiry. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 3.2 The second program
-
-:::steps
-title: The second program
-subtitle: Like Zomato and The second program
-nodes: Code | Check | 2 2
-captions: file | paper | stdout
-pill: ok | focus
-step: 1. Code | CacheInvalidate.java is a different question, not a substitute for the first file. | focus: 0
-step: 2. Check | Paper first, then the run. | focus: 1
-step: 3. 2 2 | Match 2 2. | focus: 2
-:::
 
 The first get misses and stores v1. The next get hits. A remove drops the key. The following get misses and stores v2. The last get hits. That is 2 hits and 2 misses. A present key is a hit. After remove, the next get is a miss and stores the new value. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
 
@@ -239,55 +126,15 @@ public class CacheInvalidate {
 
 ## 4. How to say it
 
-:::company
-name: Zomato
-url: https://www.zomato.com
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Zomato showing saying hit and miss as different words
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | A hit is a fresh copy. A miss is a trip to the source. | focus: 0
-step: 2. Number | The numbers are 1 3 and 2 2. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
-
 Say: A hit is a fresh key. A miss goes to the source. TTL expires the copy. Invalidation deletes it on a write. Then say 1 3 and 2 2 with their units. Then stop. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.1 The order
-
-:::steps
-title: The order
-subtitle: Like Zomato and The order
-nodes: Define | Number | Stop
-captions: word | lesson | pause
-pill: ok | focus
-step: 1. Define | A hit is a fresh copy. A miss is a trip to the source. | focus: 0
-step: 2. Number | The numbers are 1 3 and 2 2. | focus: 1
-step: 3. Stop | The next question is theirs. Do not open a new topic. | focus: 2
-:::
 
 A hit is a fresh key. A miss goes to the source. TTL expires the copy. Invalidation deletes it on a write. That line has both the definition and the room for the number. A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL.
 
 Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about a menu cache. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 
 ### 4.2 The assumption
-
-:::steps
-title: The assumption
-subtitle: Like Zomato and The assumption
-nodes: Lesson | Zomato | Method
-captions: source | example | recompute
-pill: ok | focus
-step: 1. Lesson | This is a lesson assumption, not a private QPS. | focus: 0
-step: 2. Zomato | Zomato is only the example. | focus: 1
-step: 3. Method | When the input changes, compute a new number from the method. | focus: 2
-:::
 
 treating a stale menu as a hit just because the key is still in the map. Replace that wrong line with the assumption. a TTL of 1 makes the tick 2 read a miss, so the hit count falls. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
 

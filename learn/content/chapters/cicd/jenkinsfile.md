@@ -15,36 +15,7 @@ Is chapter ki file ek chhoti declarative pipeline hai: Build stage echo karti ha
 
 ## 1. The pipeline block
 
-:::company
-name: Zomato
-url: https://www.zomato.com/
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: The pipeline block
-subtitle: Jaise Zomato ek repo file dikhaye
-nodes: Pipeline | Agent | Stages
-captions: pipeline | agent | stages
-pill: ok | focus
-step: 1. Pipeline | Pipeline bahar wala block hai. | focus: 0
-step: 2. Agent | Agent batata hai machine kaun si hai. | focus: 1
-step: 3. Stages | Stages andar ke phases hain. | focus: 2
-:::
-
 ### 1.1 pipeline, agent, stages
-
-:::steps
-title: pipeline, agent, stages
-subtitle: Jaise Zomato aur pipeline, agent, stages
-nodes: Pipeline | Agent | Stages
-captions: pipeline | agent | stages
-pill: ok | focus
-step: 1. Pipeline | Pipeline bahar wala block hai. | focus: 0
-step: 2. Agent | Agent batata hai machine kaun si hai. | focus: 1
-step: 3. Stages | Stages andar ke phases hain. | focus: 2
-:::
 
 Sabse bahar pipeline likha hota hai. Uske turant andar agent any ka matlab hai koi bhi available agent chal sakta hai. Stages ke andar har stage ka apna naam aur steps hote hain. Yeh teen shabd file ka naksha hain, inhe mix mat karo. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
 
@@ -52,53 +23,13 @@ Agent ko stages ke andar mat chhupa dena shuruat mein. Pehle agent any rakho taa
 
 ### 1.2 Why declarative first
 
-:::steps
-title: Why declarative first
-subtitle: Jaise Zomato aur Why declarative first
-nodes: Fixed | Review | Script
-captions: fixed | review | script
-pill: ok | focus
-step: 1. Fixed | Fixed jagah par blocks hain. | focus: 0
-step: 2. Review | Review mein diff chhota rehta hai. | focus: 1
-step: 3. Script | Script baad mein aata hai. | focus: 2
-:::
-
 Declarative pipeline mein aapko pata hota hai ki agent kahan likha jayega aur stage kahan. Scripted pipeline poori Groovy hoti hai, powerful hai, lekin beginner usme kho jaata hai. Isliye pehli file declarative rakho, jab tak steps seedhe na dikhen. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
 
 Repo mein file hone se pull request par pipeline ka diff dikhta hai. Koi Jenkins UI mein chhupa hua job config review se bahar nahi rehta. Yeh hi pipeline as code ka matlab hai: jo chalta hai woh git mein hai, sirf kisi ke click mein nahi. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
 
 ## 2. Stages and steps
 
-:::company
-name: Zomato
-url: https://www.zomato.com/
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Stages and steps
-subtitle: Jaise Zomato do named stages dikhaye
-nodes: Build | Test | Name
-captions: build | test | name
-pill: ok | focus
-step: 1. Build | Build pehla stage hai. | focus: 0
-step: 2. Test | Test doosra stage hai. | focus: 1
-step: 3. Name | Name log mein dikhta hai. | focus: 2
-:::
-
 ### 2.1 Name the stage
-
-:::steps
-title: Name the stage
-subtitle: Jaise Zomato aur Name the stage
-nodes: Build | Test | Name
-captions: build | test | name
-pill: ok | focus
-step: 1. Build | Build pehla stage hai. | focus: 0
-step: 2. Test | Test doosra stage hai. | focus: 1
-step: 3. Name | Name log mein dikhta hai. | focus: 2
-:::
 
 stage('Build') aur stage('Test') naam isliye matter karte hain kyunki log aur UI unhi naam se phase dikhate hain. Naam chhota aur kaam wala rakho. Mystery ya step1 jaise naam se do hafte baad koi nahi samajhta ki phase mein kya hua tha. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
 
@@ -106,53 +37,13 @@ Har stage ke andar steps block hota hai. Ek step ek kaam hai, jaise echo ya baad
 
 ### 2.2 echo now, sh later
 
-:::steps
-title: echo now, sh later
-subtitle: Jaise Zomato aur echo now, sh later
-nodes: Echo | Shell | Tool
-captions: echo | shell | tool
-pill: ok | focus
-step: 1. Echo | Echo sirf message hai. | focus: 0
-step: 2. Shell | Shell baad mein command chalati hai. | focus: 1
-step: 3. Tool | Tool install hone par hi chalao. | focus: 2
-:::
-
 Jab aap apni machine pe Jenkins chalaoge tab echo ki jagah sh './gradlew test' jaisa step aa sakta hai. Abhi woh command yahan nahi hai, kyunki yeh page Gradle start nahi karti. Pehle echo wale file ko braces samet kar padh lo. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
 
 sh ke andar jo command hai woh agent pe chalti hai, aapke notebook pe comment ki tarah nahi. Isliye command ko wahi tool chahiye jo agent pe installed ho. Agar test command agent pe missing hai to stage red hogi, chahe aapke laptop pe green ho. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
 
 ## 3. The post block
 
-:::company
-name: Zomato
-url: https://www.zomato.com/
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: The post block
-subtitle: Jaise Zomato pipeline ke end ki line dikhaye
-nodes: Always | Success | Failure
-captions: always | success | failure
-pill: ok | focus
-step: 1. Always | Always har run ke baad chalta hai. | focus: 0
-step: 2. Success | Success sirf green pe chalta hai. | focus: 1
-step: 3. Failure | Failure sirf red pe chalta hai. | focus: 2
-:::
-
 ### 3.1 always runs
-
-:::steps
-title: always runs
-subtitle: Jaise Zomato aur always runs
-nodes: Always | Success | Failure
-captions: always | success | failure
-pill: ok | focus
-step: 1. Always | Always har run ke baad chalta hai. | focus: 0
-step: 2. Success | Success sirf green pe chalta hai. | focus: 1
-step: 3. Failure | Failure sirf red pe chalta hai. | focus: 2
-:::
 
 post block stages ke baad aata hai. always ke andar ka step tab bhi chalta hai jab Build ya Test fail ho jaye. Isliye cleanup ya ek simple finished message yahan rakhte hain. Sample mein echo 'pipeline finished' always ke andar hai. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
 
@@ -160,53 +51,13 @@ success aur failure alag conditions hain. Success wala mail sirf green run pe bh
 
 ### 3.2 Cleanup belongs here
 
-:::steps
-title: Cleanup belongs here
-subtitle: Jaise Zomato aur Cleanup belongs here
-nodes: Work | Post | Clean
-captions: work | post | clean
-pill: ok | focus
-step: 1. Work | Work stages mein hota hai. | focus: 0
-step: 2. Post | Post end mein hota hai. | focus: 1
-step: 3. Clean | Clean workspace yahin socho. | focus: 2
-:::
-
 Agent ka workspace kabhi kabhi purani files chhod deta hai. Agar agli run un files ko test samajh le to result jhoot bolta hai. Post always ek natural jagah hai jahan aap baad mein cleanup sochoge. Is sample mein cleanup command nahi hai, sirf idea hai. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
 
 Cleanup ko test stage ke beech mein mat rakhna, kyunki fail hone par beech wala step chhoot sakta hai. Always isliye useful hai kyunki woh red run ke baad bhi chalta hai. Pehle message wala always likho, phir jab workspace problem dikhe tab delete step add karna. Jab failure path bina dekhe samajh aa jaye tab rukna, kyunki beginner aksar wahi hissa chhod dete hain.
 
 ## 4. What this page checks
 
-:::company
-name: Zomato
-url: https://www.zomato.com/
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: What this page checks
-subtitle: Jaise Zomato balanced braces dikhaye
-nodes: Open | Close | Match
-captions: open | close | match
-pill: ok | focus
-step: 1. Open | Open brace block shuru karta hai. | focus: 0
-step: 2. Close | Close brace block khatam karta hai. | focus: 1
-step: 3. Match | Match hone par file valid hai. | focus: 2
-:::
-
 ### 4.1 Count the braces
-
-:::steps
-title: Count the braces
-subtitle: Jaise Zomato aur Count the braces
-nodes: Open | Close | Match
-captions: open | close | match
-pill: ok | focus
-step: 1. Open | Open brace block shuru karta hai. | focus: 0
-step: 2. Close | Close brace block khatam karta hai. | focus: 1
-step: 3. Match | Match hone par file valid hai. | focus: 2
-:::
 
 Groovy file mein har { ka ek } hona chahiye, aur parentheses bhi match hone chahiye. Site ki build Jenkins start nahi karti, lekin braces ka balance check kar sakti hai. Aap bhi aankh se gin sakte ho: pipeline, stages, do stage, do steps, post, always. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
 
@@ -214,54 +65,15 @@ Ek missing brace se poori file padhna mushkil ho jaata hai, chahe idea sahi ho. 
 
 ### 4.2 Jenkins stays off
 
-:::steps
-title: Jenkins stays off
-subtitle: Jaise Zomato aur Jenkins stays off
-nodes: Text | Check | Later
-captions: text | check | later
-pill: ok | focus
-step: 1. Text | Text abhi sirf file hai. | focus: 0
-step: 2. Check | Check syntax tak hai. | focus: 1
-step: 3. Later | Later apne Jenkins pe chalaoge. | focus: 2
-:::
-
 Example output mein teen echo lines aur Finished SUCCESS dikhaya gaya hai. Yeh ek padhne wala example hai, live controller ka log nahi. Is page ne koi agent provision nahi kiya. Jab aapke paas Jenkins ho, tab file ko repo mein rakh kar khud chalao aur compare karo. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
 
 Agar aapka live log mein timestamps aur node ka naam ho to ghabrao mat. Order dekho: compile message, test message, phir pipeline finished. Extra lines setup ki hoti hain. Agar Test, Build se pehle dikhe to file ka order bigad gaya hai. Green line jisme check skip ho gaya ho, success nahi hai, isliye us check ka naam likho jo sach mein chalna chahiye.
 
 ## 5. Commands aur config
 
-:::company
-name: Zomato
-url: https://www.zomato.com/
-hi: Zomato ki public site https://www.zomato.com/ restaurant page pe menu aur rating dikhati hai. Is chapter ke numbers lesson values hain, Zomato ka private data nahi.
-en: Zomato's public site at https://www.zomato.com/ shows a restaurant menu and a rating on the restaurant page. The numbers in this chapter are lesson values, not private data from Zomato.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Zomato config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Zomato config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh declarative Jenkinsfile asli config ka shape hai. Neeche ka output example hai, kyunki yeh site build ke time Jenkins ya GitHub Actions start nahi karti. Demo naam ko apne naam se badal dena, aur secret ko file mein paste mat karna.
 
@@ -298,16 +110,6 @@ Finished: SUCCESS
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Zomato ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

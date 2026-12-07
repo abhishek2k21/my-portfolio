@@ -15,38 +15,7 @@ A fresher often treats smoke and sanity as one word. Both are short, and their s
 
 ## 1. Functional checks
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Functional checks
-subtitle: Like Flipkart showing a search rule
-nodes: Input | Action | Output | Rule
-captions: word | click | list | match
-pill: ok | focus
-step: 1. Input | The search word is lesson data. | focus: 0
-step: 2. Action | The user runs the search. | focus: 1
-step: 3. Output | The list shows the expected item. | focus: 2
-step: 4. Rule | A pass means the item is the one the rule names. | focus: 3
-:::
-
 ### 1.1 The rule holds
-
-:::steps
-title: The rule holds
-subtitle: Like Flipkart and The rule holds
-nodes: Input | Action | Output | Rule
-captions: word | click | list | match
-pill: ok | focus
-step: 1. Input | The search word is lesson data. | focus: 0
-step: 2. Action | The user runs the search. | focus: 1
-step: 3. Output | The list shows the expected item. | focus: 2
-step: 4. Rule | A pass means the item is the one the rule names. | focus: 3
-:::
 
 Functional testing checks the feature's rule, not its speed or its color. The lesson rule says a search for notebook returns items whose title contains notebook, with out-of-stock items at the end of the list. You write the item name in the expected result. 'The list looks fine' is too weak to fail on. A wrong item at the top is a functional fail. A correct list that arrives two seconds late is a different type of question, a performance question, and that track comes later. Keep time out of the functional case for now. One case, one rule. That discipline keeps the bug report pointed.
 
@@ -54,56 +23,13 @@ A functional case combines with a level. A unit can be functional: the filter fu
 
 ### 1.2 A negative functional case
 
-:::steps
-title: A negative functional case
-subtitle: Like Flipkart and A negative functional case
-nodes: Empty | Unknown | Message | Safe
-captions: blank | miss | text | stable
-pill: ok | focus
-step: 1. Empty | An empty search is its own case. | focus: 0
-step: 2. Unknown | An unknown word is a second case. | focus: 1
-step: 3. Message | The expected message is written down. | focus: 2
-step: 4. Safe | The cart should stay intact. | focus: 3
-:::
-
 A negative case is still a functional rule. For an empty search you expect the list to stay unchanged or a clear message to appear, and you expect no crash. For the unknown word zzzz-lesson you expect a no-matches message, and you expect the old cart to stay as it was. The two cases are separate rows because the expected results differ. Keep empty and unknown out of the same row. A fail would hide which input broke the rule. Copy the exact lesson message from the requirement. If the requirement has no message, write an analysis question. Do not mark a pass on a guess.
 
 Do not hide a negative case under the vague title error handling. Say: empty search keeps the previous list. Say next: an unknown word shows no matches and keeps the cart. Those titles help you pick sanity and regression cases later. Put the input in a data column and the message in the expected column. A screenshot is optional. Text comes first. An empty search is common on a listing site like Flipkart, and this page has no production log. The word zzzz-lesson is chosen so it does not match a real catalogue. A safe sample is how you learn the rule.
 
 ## 2. Smoke and sanity
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Smoke and sanity
-subtitle: Like Flipkart showing a live build or a holding fix
-nodes: Login | Search | Cart | Door
-captions: in | word | add | pay
-pill: ok | focus
-step: 1. Login | The demo user gets in. | focus: 0
-step: 2. Search | One known word returns a list. | focus: 1
-step: 3. Cart | One item reaches the cart. | focus: 2
-step: 4. Door | The first checkout screen opens. | focus: 3
-:::
-
 ### 2.1 Wide and shallow
-
-:::steps
-title: Wide and shallow
-subtitle: Like Flipkart and Wide and shallow
-nodes: Login | Search | Cart | Door
-captions: in | word | add | pay
-pill: ok | focus
-step: 1. Login | The demo user gets in. | focus: 0
-step: 2. Search | One known word returns a list. | focus: 1
-step: 3. Cart | One item reaches the cart. | focus: 2
-step: 4. Door | The first checkout screen opens. | focus: 3
-:::
 
 A smoke test asks whether the build is worth deeper testing. It is not the deep functional suite. The lesson smoke has four steps: demo login, at least one item for a notebook search, that item added to the cart, and the first checkout screen. Each step has a one-line expected result. If login fails, you stop. You mark the build blocked on smoke. The team learns that deeper cases would waste the hour. Smoke can run daily or on each deploy because it stays small. The lesson uses four cases. This page states no official smoke count from a company.
 
@@ -111,56 +37,13 @@ A smoke fail is not a sample of every product bug. Smoke says the door of the ma
 
 ### 2.2 Narrow and deeper
 
-:::steps
-title: Narrow and deeper
-subtitle: Like Flipkart and Narrow and deeper
-nodes: Fix | Same | Neighbour | Stop
-captions: bug | path | near | done
-pill: ok | focus
-step: 1. Fix | The fixed bug is the first case. | focus: 0
-step: 2. Same | Run the same data again. | focus: 1
-step: 3. Neighbour | One neighbour input is a separate case. | focus: 2
-step: 4. Stop | The whole catalogue stays out of sanity. | focus: 3
-:::
-
 A sanity test runs when a small fix arrives and you cannot wait for a full regression. The lesson is a cart quantity bug that showed 1 when the user picked 2. Sanity reruns that case: quantity 2 expects 2. Then one neighbour: quantity 1 expects 1. You do not run the whole search suite. Sanity asks whether the fix holds in its spot and whether it broke the rule next door. If the neighbour fails, you can call regression in early. A green sanity result does not mean the whole product is safe. The claim is only that this fix holds on this build.
 
 It helps to run sanity after smoke. First the build is alive, then the fix gets a deeper check. The reverse order leaves you hunting a quantity bug on a broken login. Entry criteria still apply. Sanity data should be the data from the bug report, not a fresh random value. Random data tests a different rule and skips the case that was fixed. Link the bug id to the sanity case. On a pass you can close that id during retest. The bug life cycle chapter returns to this link. For now the habit is: the fix, the same data, one neighbour, then stop.
 
 ## 3. Regression
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Regression
-subtitle: Like Flipkart showing an old rule that still holds
-nodes: Change | Pick | Run | Diff
-captions: diff | set | again | new
-pill: ok | focus
-step: 1. Change | Write the area of the change first. | focus: 0
-step: 2. Pick | Pick the older cases in that area. | focus: 1
-step: 3. Run | Run them on the new build. | focus: 2
-step: 4. Diff | Mark a new fail on its own. | focus: 3
-:::
-
 ### 3.1 Older behaviour
-
-:::steps
-title: Older behaviour
-subtitle: Like Flipkart and Older behaviour
-nodes: Change | Pick | Run | Diff
-captions: diff | set | again | new
-pill: ok | focus
-step: 1. Change | Write the area of the change first. | focus: 0
-step: 2. Pick | Pick the older cases in that area. | focus: 1
-step: 3. Run | Run them on the new build. | focus: 2
-step: 4. Diff | Mark a new fail on its own. | focus: 3
-:::
 
 Regression testing asks whether what used to work still works after a change. You are not proving the new feature. You are guarding older rules. The lesson change is a new search sort. Regression runs the older notebook search, the empty search, and the cart quantity cases, because the sort touched list order and should have left the cart alone. Each expected result stays the old one. If cart quantity breaks, that is a regression fail, not a new-feature fail. In the bug report write that the case used to pass on the previous build. Record both build ids.
 
@@ -168,74 +51,19 @@ Running every old case on every commit is not always possible. You choose by ris
 
 ### 3.2 New beside old
 
-:::steps
-title: New beside old
-subtitle: Like Flipkart and New beside old
-nodes: New | Old | Both | Report
-captions: feature | guard | suites | page
-pill: ok | focus
-step: 1. New | The new rule has its own functional case. | focus: 0
-step: 2. Old | The old rule has its own regression case. | focus: 1
-step: 3. Both | Both suites can run on one build. | focus: 2
-step: 4. Report | Keep the counts separate by type in the report. | focus: 3
-:::
-
 One change holds a new rule and older rules. Keep them in separate cases. The new sort order is a functional case: under price low to high, the first item is the cheapest. The older notebook filter is a regression case: the title match still holds. If you put both expectations in one case, a fail hides whether the sort broke or the filter broke. Separate cases, separate titles, same build. In the report write the functional count and the regression count. The split tells a release decision whether the new work holds and whether something old broke.
 
 Updating a regression case is also a decision. If the product changed the expected result on purpose, the old expected result is now wrong. Change the case when a written requirement names the new result. Do not change the case only because it is failing and you want green. That habit hides bugs. The lesson rule is: change the expected result when the change note names the new result. If there is no note, leave the fail as a fail and write a question. Later chapters tighten the expected result with boundaries. The type already tells you that you are guarding an older result.
 
 ## 4. More type names
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: More type names
-subtitle: Like Flipkart showing names that open later
-nodes: Speed | Ease | Safety | Later
-captions: time | use | protect | track
-pill: ok | focus
-step: 1. Speed | The performance type asks about time and load. | focus: 0
-step: 2. Ease | The usability type asks whether a person can understand the screen. | focus: 1
-step: 3. Safety | The security type names protection, with detail later. | focus: 2
-step: 4. Later | Keep them out of the functional case in this chapter. | focus: 3
-:::
-
 ### 4.1 Names for later
-
-:::steps
-title: Names for later
-subtitle: Like Flipkart and Names for later
-nodes: Speed | Ease | Safety | Later
-captions: time | use | protect | track
-pill: ok | focus
-step: 1. Speed | The performance type asks about time and load. | focus: 0
-step: 2. Ease | The usability type asks whether a person can understand the screen. | focus: 1
-step: 3. Safety | The security type names protection, with detail later. | focus: 2
-step: 4. Later | Keep them out of the functional case in this chapter. | focus: 3
-:::
 
 Some type names are worth remembering now, with the deeper work waiting in later tracks. Performance testing asks how a rule behaves under time and load. This chapter keeps those numbers out, because that course is separate and its figures will be classroom assumptions. Usability asks whether a new person can search without a coach. The security type, named here only, means you do not hide an access concern inside a functional cart case and mark a pass. If you suspect a data leak, you label a separate type and ask a senior for scope. The focus of this fundamentals chapter is functional, smoke, sanity, and regression.
 
 Non-functional is an umbrella word for those later names. An umbrella is thin in an interview. Name the specific type. Saying we did non-functional testing does not tell the listener whether you looked at speed, wording, or access. A specific name becomes a suite. You can draw four columns on paper: functional, smoke, sanity, and regression. Put the other names in a side note marked later. A site like Flipkart may run all of these types, and you claim no schedule for them here. You fill the four columns for the lesson cart. The notes then show the difference between type and level.
 
 ### 4.2 How you attach a label
-
-:::steps
-title: How you attach a label
-subtitle: Like Flipkart and How you attach a label
-nodes: Level | Type | Title | Suite
-captions: size | why | name | folder
-pill: ok | focus
-step: 1. Level | Choose the size first. | focus: 0
-step: 2. Type | Then choose the purpose. | focus: 1
-step: 3. Title | Both words can sit in the title. | focus: 2
-step: 4. Suite | The suite splits by type. | focus: 3
-:::
 
 Remember the order for labels. First the level: unit, integration, system, or acceptance. Then the type: functional, smoke, sanity, or regression. A title example is 'system functional: notebook search lists the lesson item first'. Next is 'system smoke: demo user reaches the cart'. Next is 'system sanity: qty 2 stays 2 after the fix'. Next is 'system regression: empty search keeps the previous list'. Four titles share a level and differ by type. That shows you are not mixing the words. If the title only says verify search, both level and type are missing. Rewrite that title.
 

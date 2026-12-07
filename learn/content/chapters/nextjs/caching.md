@@ -15,36 +15,7 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Cart ka HTML catalogue
 
 ## 1. Hit aur miss
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a public menu cached for a short time, and a cart that is not. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Hit aur miss
-subtitle: Jaise Flipkart menu doosri baar store se kaise aata hai dikhaye
-nodes: Miss | Hit | Expire
-captions: v1 | same | v2
-pill: ok | focus
-step: 1. Miss | Pehli call loader chalati hai. | focus: 0
-step: 2. Hit | Time 5 purana body deta hai. | focus: 1
-step: 3. Expire | Time 11 naya body leta hai. | focus: 2
-:::
-
 ### 1.1 TTL
-
-:::steps
-title: TTL
-subtitle: Jaise Flipkart aur TTL
-nodes: Miss | Hit | Expire
-captions: v1 | same | v2
-pill: ok | focus
-step: 1. Miss | Pehli call loader chalati hai. | focus: 0
-step: 2. Hit | Time 5 purana body deta hai. | focus: 1
-step: 3. Expire | Time 11 naya body leta hai. | focus: 2
-:::
 
 Time to live woh idea hai jiska naam pehle lena chahiye. TTL yeh hai ki stored body kitni der valid rahe. Us window ke andar call hit hai. Uske baad call miss hai aur loader chalti hai. Flipkart ka menu time 0 aur 5 pe menu-v1 hai, aur time 11 pe menu-v2. expires now plus ttl hai. Jo baad ka now barabar ya bada ho use miss hona chahiye. Sample Map use karta hai. Asli host CDN ya framework cache use kar sakta hai. Clock ka idea wahi hai. Bolte waqt hit ko miss se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -79,53 +50,13 @@ miss:menu-v2
 
 ### 1.2 revalidate
 
-:::steps
-title: revalidate
-subtitle: Jaise Flipkart aur revalidate
-nodes: Window | Fresh | Zero
-captions: ttl | after | always
-pill: ok | focus
-step: 1. Window | revalidate window ki length hai. | focus: 0
-step: 2. Fresh | Window ke baad naya read hota hai. | focus: 1
-step: 3. Zero | Zero har request ko fresh rakh sakta hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam revalidate hai. revalidate woh seconds hain jin tak aap cached copy doge, usse pehle ki naya read maango. Flipkart catalogue ko kuch minute pe revalidate kar sakta hai aur price page ko jaldi. revalidate 0 ka matlab hai aap lambi shared copy nahi chahte. Yeh browser ke back-button cache jaisa nahi hai. Woh router cache hai. Bolte waqt revalidate ko router cache se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Har page revalidate ko bahut bada number isliye set karti hai kyunki demo tez ho gaya. Demo ne cost chhupa di: purani prices aur purana stock. revalidate har page pe us hisaab se rakho jitni jaldi woh data badle. Flipkart stock count help article se jaldi refresh hona chahiye. revalidate us speed se milta hai jitni jaldi data badle. Ek bahut bada number default nahi hai.
 
 ## 2. Kya cache na karein
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a public menu cached for a short time, and a cart that is not. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Kya cache na karein
-subtitle: Jaise Flipkart cart ko catalogue se alag kaise rakhein dikhaye
-nodes: Public | Cart | Token
-captions: yes | no | reject
-pill: ok | focus
-step: 1. Public | Catalogue cache:yes hai. | focus: 0
-step: 2. Cart | Cart cache:no hai. | focus: 1
-step: 3. Token | Token rejected hai. | focus: 2
-:::
-
 ### 2.1 Private data
-
-:::steps
-title: Private data
-subtitle: Jaise Flipkart aur Private data
-nodes: Public | Cart | Token
-captions: yes | no | reject
-pill: ok | focus
-step: 1. Public | Catalogue cache:yes hai. | focus: 0
-step: 2. Cart | Cart cache:no hai. | focus: 1
-step: 3. Token | Token rejected hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Public only kya hai. Woh response cache karo jo kai logon ke liye same ho. Cart, balance, ya token cache mat karo. Flipkart cache:yes, cache:no, aur rejected print karta hai. Agar HTML mein kisi ka naam ho, to woh shared cache entry nahi honi chahiye. Cookies aur authorisation headers page ko aksar dynamic bana dete hain. Bolte waqt public ko private se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -156,53 +87,13 @@ rejected
 
 ### 2.2 Tag
 
-:::steps
-title: Tag
-subtitle: Jaise Flipkart aur Tag
-nodes: Group | Save | Next
-captions: menu | price | miss
-pill: ok | focus
-step: 1. Group | Tag menu pages ko group karta hai. | focus: 0
-step: 2. Save | Price save us tag ko expire karti hai. | focus: 1
-step: 3. Next | Agli request miss hoti hai. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition A cache tag hai. Tag cached entries ke group ka naam hai. Tag revalidate karna unhe gira deta hai taaki agla read fresh ho. Flipkart catalogue ko menu tag de sakta hai aur price save hone pe menu revalidate kar sakta hai. Narrow tag use karo. all naam ka tag poori site clear kar dega. ttl phir bhi hai. Tag us window ka jaldi ant hai. Bolte waqt tag ko ttl se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Har product ek tag share karta hai, isliye ek price edit poora catalogue ek saath dubara banati hai. Group bahut chauda tha. Ek section ko tag karo, jaise shoes, ya ek product id. Flipkart shoe price ko har book page ko miss nahi karana chahiye. Jab woh data badle main narrow tag revalidate karta hoon.
 
 ## 3. Router cache
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a public menu cached for a short time, and a cart that is not. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Router cache
-subtitle: Jaise Flipkart back button server se alag cache kaise hai dikhaye
-nodes: Visit | Back | Refresh
-captions: store | fast | server
-pill: ok | focus
-step: 1. Visit | Visit payload browser mein reh sakta hai. | focus: 0
-step: 2. Back | Back turant dikha sakta hai. | focus: 1
-step: 3. Refresh | Refresh server se naya la sakta hai. | focus: 2
-:::
-
 ### 3.1 Browser mein
-
-:::steps
-title: Browser mein
-subtitle: Jaise Flipkart aur Browser mein
-nodes: Visit | Back | Refresh
-captions: store | fast | server
-pill: ok | focus
-step: 1. Visit | Visit payload browser mein reh sakta hai. | focus: 0
-step: 2. Back | Back turant dikha sakta hai. | focus: 1
-step: 3. Refresh | Refresh server se naya la sakta hai. | focus: 2
-:::
 
 Router cache woh idea hai jiska naam pehle lena chahiye. Router cache recent page ko browser mein rakhta hai taaki back aur forward instant lagen. Yeh server CDN cache nahi hai. Jo Flipkart shopper product khol kar back dabaye woh list router cache se dekh sakta hai. Poora refresh server ko hit karne de. Cart total ke liye router cache pe bharosa mat karo. Woh tab mein stale ho sakta hai. Bolte waqt router cache ko server cache se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -210,70 +101,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Private order page rou
 
 ### 3.2 Static ya dynamic
 
-:::steps
-title: Static ya dynamic
-subtitle: Jaise Flipkart aur Static ya dynamic
-nodes: Same | User | Cookie
-captions: html | request | dynamic
-pill: ok | focus
-step: 1. Same | Static HTML kai logon ke liye same hai. | focus: 0
-step: 2. User | Dynamic HTML request pe user ke liye banta hai. | focus: 1
-step: 3. Cookie | Cookie padhna page ko dynamic bana sakta hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Static or dynamic hai. Static page kai users ke liye ek HTML hai. Dynamic page request ke liye banta hai, aksar kyunki woh cookies ya cart padhta hai. Flipkart ka catalogue static ho sakta hai. Cart page dynamic hai. Agar layout mein cookies padho, to kai pages dynamic ho sakte hain. Cookie reads un pages mein rakho jinhe zaroorat ho, aadat se root layout mein nahi. Bolte waqt static ko dynamic se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Root layout session cookie padhta hai, isliye poori shop dynamic ho jaati hai. Us layout ke neeche har page ab user pe depend karta hai. Session sirf un pages pe padho jo private data dikhate hain. Flipkart help article static rehna chahiye chahe cart dynamic ho. Main public pages static rakhta hoon. Cookies sirf wahan padhta hoon jahan page personal ho.
 
 ## 4. Kaise bolein
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a public menu cached for a short time, and a cart that is not. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Kaise bolein
-subtitle: Jaise Flipkart hit miss aur private data ko kaise bolein dikhaye
-nodes: Hit | Private | Tag
-captions: fast | no | fresh
-pill: ok | focus
-step: 1. Hit | Hit tez aur thoda purana ho sakta hai. | focus: 0
-step: 2. Private | Cart cache nahi hota. | focus: 1
-step: 3. Tag | Tag se jaldi fresh kar sakte ho. | focus: 2
-:::
-
 ### 4.1 Teen points
-
-:::steps
-title: Teen points
-subtitle: Jaise Flipkart aur Teen points
-nodes: Hit | Private | Tag
-captions: fast | no | fresh
-pill: ok | focus
-step: 1. Hit | Hit tez aur thoda purana ho sakta hai. | focus: 0
-step: 2. Private | Cart cache nahi hota. | focus: 1
-step: 3. Tag | Tag se jaldi fresh kar sakte ho. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Hit versus miss kaho, kya cache nahi karoge woh kaho, aur revalidate kaise karoge woh kaho. Flipkart ki do files clock aur yes ya no cover karti hain. Company hit rate quote mat karo. Aapke paas nahi hai. Router cache ka zikr sirf browser back button ki tarah karo, server se alag. Bolte waqt server cache ko router cache se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Jawab kehta hai hum speed ke liye sab cache karte hain. Sab mein cart aur token bhi aate hain. Public catalogue aur private cart ka naam lo. Flipkart interview fail ho jaati hai agar cart tez dikhne ke liye cache ho. Main public data ko chuni hui der ke liye cache karta hoon. Private data cache nahi karta.
 
 ### 4.2 Model
-
-:::steps
-title: Model
-subtitle: Jaise Flipkart aur Model
-nodes: Map | Next | Comment
-captions: clock | more | model
-pill: ok | focus
-step: 1. Map | Model Map aur clock hai. | focus: 0
-step: 2. Next | Asli Next cache isse bada hai. | focus: 1
-step: 3. Comment | Comment concept-model kehta hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition The stand-in hai. Stand-in hit, miss, aur woh dikhata hai jo store nahi karna. Yeh framework ka poora cache nahi hai. MenuCache.js aur CacheKind.js Flipkart lesson hain. menu-v1 label hai, live catalogue nahi. App mein public fetch pe revalidate ya tag lagao aur cart ko dynamic rakho. Bolte waqt model ko framework cache se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

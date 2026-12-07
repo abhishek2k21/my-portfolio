@@ -15,36 +15,7 @@ Test stage pehle hai aur uspe when nahi hai, isliye woh har branch pe chalega. D
 
 ## 1. Named phases
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Named phases
-subtitle: Jaise Paytm do phase dikhaye
-nodes: Test | When | Deploy
-captions: test | when | deploy
-pill: ok | focus
-step: 1. Test | Test pehle chalta hai. | focus: 0
-step: 2. When | When branch check karta hai. | focus: 1
-step: 3. Deploy | Deploy sirf main pe. | focus: 2
-:::
-
 ### 1.1 Test then Deploy
-
-:::steps
-title: Test then Deploy
-subtitle: Jaise Paytm aur Test then Deploy
-nodes: Test | When | Deploy
-captions: test | when | deploy
-pill: ok | focus
-step: 1. Test | Test pehle chalta hai. | focus: 0
-step: 2. When | When branch check karta hai. | focus: 1
-step: 3. Deploy | Deploy sirf main pe. | focus: 2
-:::
 
 Order file mein jo likha hai wahi run ka order hai: pehle Test, phir Deploy. Aap Deploy ko upar rakh doge to test se pehle deploy ho sakta hai, jo is lesson ka ulta hai. Demo order service mein pehle unit tests, phir kahin bhejna. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
 
@@ -52,53 +23,13 @@ Stage ka naam log ka title hota hai. Test aur Deploy chhote aur saaf hain. Doosr
 
 ### 1.2 Skip is not delete
 
-:::steps
-title: Skip is not delete
-subtitle: Jaise Paytm aur Skip is not delete
-nodes: Run | Skip | Log
-captions: run | skip | log
-pill: ok | focus
-step: 1. Run | Run ka matlab stage chala. | focus: 0
-step: 2. Skip | Skip ka matlab condition false thi. | focus: 1
-step: 3. Log | Log mein skip dikhta hai. | focus: 2
-:::
-
 Jab branch main nahi hoti, Deploy stage skip hoti hai. Skip ka matlab file se stage hatna nahi hai. Woh run mein nahi chali. Log mein skipped dikhna sahi hai, error nahi. Feature branch pe deploy nahi hona chahiye is sample ke hisaab se. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
 
 Test skip nahi hota kyunki uspe when nahi hai. Yeh jaan boojh kar hai. Har pull request pe tests chalne chahiye, chahe deploy na ho. Agar test bhi sirf main pe chale to feature branch pe bug chhup jaata hai aur merge ke din phatata hai. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
 
 ## 2. when branch main
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: when branch main
-subtitle: Jaise Paytm sirf main branch dikhaye
-nodes: Branch | Main | Other
-captions: branch | main | other
-pill: ok | focus
-step: 1. Branch | Branch ka naam aata hai. | focus: 0
-step: 2. Main | Main pe deploy chalta hai. | focus: 1
-step: 3. Other | Other pe deploy skip hota hai. | focus: 2
-:::
-
 ### 2.1 The condition
-
-:::steps
-title: The condition
-subtitle: Jaise Paytm aur The condition
-nodes: Branch | Main | Other
-captions: branch | main | other
-pill: ok | focus
-step: 1. Branch | Branch ka naam aata hai. | focus: 0
-step: 2. Main | Main pe deploy chalta hai. | focus: 1
-step: 3. Other | Other pe deploy skip hota hai. | focus: 2
-:::
 
 when { branch 'main' } declarative syntax hai. Jenkins us run ki branch ko main se compare karta hai. Match ho to steps chalte hain. Match na ho to stage skip hoti hai aur baaki pipeline aage badh sakti hai agar koi stage baaki ho. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
 
@@ -106,53 +37,13 @@ String 'main' aapki default branch se match honi chahiye. Kuch repos master use 
 
 ### 2.2 Not a full lock
 
-:::steps
-title: Not a full lock
-subtitle: Jaise Paytm aur Not a full lock
-nodes: When | Git | People
-captions: when | git | people
-pill: ok | focus
-step: 1. When | When file ka rule hai. | focus: 0
-step: 2. Git | Git branch ko protect karta hai. | focus: 1
-step: 3. People | People phir bhi force push kar sakte hain agar lock na ho. | focus: 2
-:::
-
 when branch main ek pipeline rule hai, git ka lock nahi. Koi insaan locally main pe merge karke bhi run chala sakta hai agar repo allow kare. Asli rok branch protection hai: review, aur direct push band. Dono cheezein alag hain. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
 
 File ko security ka poora jawab mat banao. Woh yeh kehti hai ki is pipeline mein deploy stage sirf main pe chalegi. Kaun main pe code daal sakta hai, yeh git settings batati hain. Interview mein dono layers bolo. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
 
 ## 3. Order is the safety
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Order is the safety
-subtitle: Jaise Paytm test se pehle deploy nahi dikhaye
-nodes: Fail | Stop | Deploy
-captions: fail | stop | deploy
-pill: ok | focus
-step: 1. Fail | Fail test stage mein hota hai. | focus: 0
-step: 2. Stop | Stop pipeline ko rokta hai. | focus: 1
-step: 3. Deploy | Deploy start nahi hota. | focus: 2
-:::
-
 ### 3.1 Fail closes deploy
-
-:::steps
-title: Fail closes deploy
-subtitle: Jaise Paytm aur Fail closes deploy
-nodes: Fail | Stop | Deploy
-captions: fail | stop | deploy
-pill: ok | focus
-step: 1. Fail | Fail test stage mein hota hai. | focus: 0
-step: 2. Stop | Stop pipeline ko rokta hai. | focus: 1
-step: 3. Deploy | Deploy start nahi hota. | focus: 2
-:::
 
 Agar Test stage fail hoti hai to Deploy start nahi hona chahiye, chahe branch main ho. Pipeline ka default yahi hai jab aap failure ko ignore nahi karte. Isliye deploy ko test ke baad rakha hai. Main branch bhi kharab test ke saath ship nahi honi chahiye. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
 
@@ -160,53 +51,13 @@ Kuch log catchError ya currentBuild.result ko badal kar aage badh jaate hain. Sh
 
 ### 3.2 Parallel comes later
 
-:::steps
-title: Parallel comes later
-subtitle: Jaise Paytm aur Parallel comes later
-nodes: One | Two | Later
-captions: one | two | later
-pill: ok | focus
-step: 1. One | One line abhi serial hai. | focus: 0
-step: 2. Two | Two stages ek saath baad mein ho sakti hain. | focus: 1
-step: 3. Later | Later parallel seekhna. | focus: 2
-:::
-
 Parallel ka matlab do stages ek saath chalna, jaise unit tests aur ek style check. Yeh tab useful hai jab dono ek doosre ka result na maangte hon. Deploy ko tests ke parallel mein mat rakho, kyunki deploy ko test ke result ki zaroorat hai. Step ke naam ek baar zor se bolo, pehle se aakhri tak, phir sample file ko dobara dekho kyunki order hi pipeline hai.
 
 Is sample mein parallel block nahi hai, jaan boojh kar. Serial file padhna aasan hai. Jab aap serial order aur when dono bina galti ke padh lo, tab parallel add karna. Pehle do stage ki file ko braces samet kar stable rakho. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
 
 ## 4. Read this file
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Read this file
-subtitle: Jaise Paytm when wali Jenkinsfile dikhaye
-nodes: Agent | Test | When
-captions: agent | test | when
-pill: ok | focus
-step: 1. Agent | Agent any shuruat hai. | focus: 0
-step: 2. Test | Test bina when ke hai. | focus: 1
-step: 3. When | When deploy ko main pe rokta hai. | focus: 2
-:::
-
 ### 4.1 Line by line
-
-:::steps
-title: Line by line
-subtitle: Jaise Paytm aur Line by line
-nodes: Agent | Test | When
-captions: agent | test | when
-pill: ok | focus
-step: 1. Agent | Agent any shuruat hai. | focus: 0
-step: 2. Test | Test bina when ke hai. | focus: 1
-step: 3. When | When deploy ko main pe rokta hai. | focus: 2
-:::
 
 File mein agent any hai, phir Test stage bina when ke, phir Deploy stage jisme when branch main hai, phir echo. Echo yahan asli deploy nahi hai. Woh dikhata hai ki step when ke andar nahi, steps ke andar hai. when aur steps alag blocks hain. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
 
@@ -214,54 +65,15 @@ Example output unit tests aur deploy only from main dikhata hai, phir Finished S
 
 ### 4.2 What you replace
 
-:::steps
-title: What you replace
-subtitle: Jaise Paytm aur What you replace
-nodes: Echo | Command | Branch
-captions: echo | command | branch
-pill: ok | focus
-step: 1. Echo | Echo placeholder hai. | focus: 0
-step: 2. Command | Command baad mein aayegi. | focus: 1
-step: 3. Branch | Branch naam git se match karo. | focus: 2
-:::
-
 Apni repo mein echo ki jagah test command aur deploy command tab likhna jab agent pe tools hon. when ki branch string ko apni default branch se match karna. Secret deploy command mein mat likhna. Credential id alag chapter ka topic hai, value phir bhi file mein nahi aani chahiye. Dost ko yeh demo order service se samjhao, aur kisi company ki private kahani mat banao.
 
 Agar aap deploy ko test se pehle kar doge to yeh file ka sabak khatam ho jaata hai. Copy ke baad order dobara padho. Phir ek feature branch ka naam soch kar bolo: Test chalegi, Deploy skip hogi. Yeh ek minute ka check hai jo badi galti rokta hai. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
 
 ## 5. Commands aur config
 
-:::company
-name: Paytm
-url: https://paytm.com/
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Paytm config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Paytm config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh Jenkinsfile with when asli config ka shape hai. Neeche ka output example hai, kyunki yeh site build ke time Jenkins ya GitHub Actions start nahi karti. Demo naam ko apne naam se badal dena, aur secret ko file mein paste mat karna.
 
@@ -295,16 +107,6 @@ Finished: SUCCESS
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Paytm ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

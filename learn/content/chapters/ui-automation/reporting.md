@@ -14,38 +14,7 @@ Fresher sirf green bar dikhata hai. Green bar yeh nahi kehta kaun sa case tha au
 
 ## 1. Ek line
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Ek line
-subtitle: Jaise LinkedIn pass ya fail dikhaye
-nodes: Pass | Fail | Name | Shot
-captions: cart | pay | word | png
-pill: ok | focus
-step: 1. Pass | cart pass chhota hai. | focus: 0
-step: 2. Fail | pay fail shot ke saath hai. | focus: 1
-step: 3. Name | Test ka naam pehle aata hai. | focus: 2
-step: 4. Shot | Sirf fail pe file ka naam. | focus: 3
-:::
-
 ### 1.1 Do results
-
-:::steps
-title: Do results
-subtitle: Jaise LinkedIn aur Do results
-nodes: Pass | Fail | Name | Shot
-captions: cart | pay | word | png
-pill: ok | focus
-step: 1. Pass | cart pass chhota hai. | focus: 0
-step: 2. Fail | pay fail shot ke saath hai. | focus: 1
-step: 3. Name | Test ka naam pehle aata hai. | focus: 2
-step: 4. Shot | Sirf fail pe file ka naam. | focus: 3
-:::
 
 ReportLine boolean leta hai. true pe naam aur pass. false pe naam, fail, aur lesson-cart.png. Dono tests ek hi png naam use karte hain is sample mein, taaki aap dekho ki fail ka attachment fixed string hai. Asli run mein naam test se banna chahiye, ShotName wahi karta hai. LinkedIn jaisi page pe har fail ka alag shot hona chahiye warna aap galat screen dekhoge. Classroom mein pehle fixed naam seekho, phir dynamic naam. Green bar yahan nahi hai. Text hai. Text copy ho sakta hai. Bar nahi.
 
@@ -79,18 +48,6 @@ pay fail shot lesson-cart.png
 
 ### 1.2 Naam ka formula
 
-:::steps
-title: Naam ka formula
-subtitle: Jaise LinkedIn aur Naam ka formula
-nodes: Test | Status | Dot | Read
-captions: cart | pass | png | clear
-pill: ok | focus
-step: 1. Test | Pehle test ka naam. | focus: 0
-step: 2. Status | Phir pass ya fail. | focus: 1
-step: 3. Dot | Phir .png. | focus: 2
-step: 4. Read | Naam padh kar result pata chale. | focus: 3
-:::
-
 ShotName test aur status ko jod kar file naam banata hai. cart aur pass se cart-pass.png. pay aur fail se pay-fail.png. Dash beech mein hai taaki naam kate. Space nahi, kyunki space baad mein command todta hai. LinkedIn jaisi report mein space wale naam mushkil hote hain. Aap classroom mein dash rakhte ho. Program file nahi kholta. Woh string return karta hai. Aap us string ko ReportLine ke shot se match kar sakte ho jab aap khud jodna chahein. Sample mein ReportLine fixed lesson-cart.png use karta hai. Dono programs alag sawal hain: kab shot lagana hai, aur naam kaisa hona chahiye.
 
 Naam mein secret mat daalo. User id, token, ya real profile url file naam mein nahi. LinkedIn profile ka real slug yahan nahi aayega. cart aur pay kaafi hain. Agar aap engine jodna chahein to webkit-pay-fail.png, pichhle chapter jaisa. Use ShotName mein mat ghusaao. Nayi class. Purana output locked hai. Status sirf pass ya fail rakho. Flaky teesra status ho sakta hai baad mein, abhi nahi. Do shabd se report simple rehti hai. Teesra shabd tab jab aap do runs ka evidence likh chuke ho.
@@ -120,38 +77,7 @@ pay-fail.png
 
 ## 2. Line ka matlab
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Line ka matlab
-subtitle: Jaise LinkedIn kaun padhega dikhaye
-nodes: You | Dev | Next | Exit
-captions: today | fix | day | page
-pill: ok | focus
-step: 1. You | Aaj aap line likhte ho. | focus: 0
-step: 2. Dev | Developer fail ki line padhta hai. | focus: 1
-step: 3. Next | Kal aap khud bhool jaoge. | focus: 2
-step: 4. Exit | Exit report in lines ka count hai. | focus: 3
-:::
-
 ### 2.1 Reader
-
-:::steps
-title: Reader
-subtitle: Jaise LinkedIn aur Reader
-nodes: You | Dev | Next | Exit
-captions: today | fix | day | page
-pill: ok | focus
-step: 1. You | Aaj aap line likhte ho. | focus: 0
-step: 2. Dev | Developer fail ki line padhta hai. | focus: 1
-step: 3. Next | Kal aap khud bhool jaoge. | focus: 2
-step: 4. Exit | Exit report in lines ka count hai. | focus: 3
-:::
 
 Report future ke liye hai. Aaj aap jaante ho pay kyun fail hua. Kal nahi. Line mein naam, result, aur shot ka naam hona chahiye. Developer usse bina call ke shuru kar sake. LinkedIn jaisi team async kaam karti hogi. Aap unka chat claim nahi karte. Aap line ko poora rakhte ho. Exit chapter wala count in lines se aata hai: kitne pass, kitne fail. Program do lines deta hai, ek pass ek fail. Aap unhe gin sakte ho. Ek pass, ek fail. Woh hi closure ki seed hai.
 
@@ -159,56 +85,13 @@ Build id line ke saath honi chahiye jab aap sachchi report likho. Sample mein bu
 
 ### 2.2 Kya nahi
 
-:::steps
-title: Kya nahi
-subtitle: Jaise LinkedIn aur Kya nahi
-nodes: Bar | Secret | Novel | Bytes
-captions: color | token | story | png
-pill: ok | focus
-step: 1. Bar | Sirf green bar kaafi nahi. | focus: 0
-step: 2. Secret | Token line mein nahi. | focus: 1
-step: 3. Novel | Lambi kahani line nahi hai. | focus: 2
-step: 4. Bytes | Png bytes disk pe nahi. | focus: 3
-:::
-
 Report mein novel mat likho. Char shabd kaafi hain: naam, result, shot, build. LinkedIn jaisa post lamba ho sakta hai. Aapka test report post nahi hai. Woh index hai. Index se aadmi file kholta hai. Index khud file nahi hota. Isliye program string deta hai, bytes nahi. Agar aap base64 image program mein daaloge to output check toot jayega aur secret bhi aa sakta hai. Mat daalo. Naam rakho. Baad mein tool naam se file banayega. Abhi naam seekho.
 
 Token, cookie, ya session id report mein nahi. Fail ki line share hoti hai. LinkedIn jaisi company ki session id yahan paste karna khatarnak hai. Classroom mein aisi id hai hi nahi. Agar aap debug ke dauran dekh lo to line mein mat likho. Shot ke naam mein bhi nahi. Yahi framework chapter ka secret rule hai, report pe lagta hai. Program ke inputs cart aur pay hain. Woh safe hain. Unhe password se replace mat karna assignment mein bhi.
 
 ## 3. Count
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Count
-subtitle: Jaise LinkedIn kitne pass kitne fail dikhaye
-nodes: Pass | Fail | Skip | Say
-captions: one | one | zero | exit
-pill: ok | focus
-step: 1. Pass | Sample mein ek pass hai. | focus: 0
-step: 2. Fail | Sample mein ek fail hai. | focus: 1
-step: 3. Skip | Skip alag shabd hai. | focus: 2
-step: 4. Say | Exit mein teen counts ho sakte hain. | focus: 3
-:::
-
 ### 3.1 Do numbers
-
-:::steps
-title: Do numbers
-subtitle: Jaise LinkedIn aur Do numbers
-nodes: Pass | Fail | Skip | Say
-captions: one | one | zero | exit
-pill: ok | focus
-step: 1. Pass | Sample mein ek pass hai. | focus: 0
-step: 2. Fail | Sample mein ek fail hai. | focus: 1
-step: 3. Skip | Skip alag shabd hai. | focus: 2
-step: 4. Say | Exit mein teen counts ho sakte hain. | focus: 3
-:::
 
 Sample ka count 1 pass aur 1 fail hai. Skip zero hai kyunki program skip nahi janta. Skip tab hota hai jab case chala hi nahi, blocked jaisa. Use fail mat banao. LinkedIn jaisi suite mein skip chhup jata hai agar aap sirf pass fail dikhao. Notebook mein teesra number rakho. Exit report: pass 1, fail 1, skip 0, build lesson-42. Yeh classroom count hai, kisi company ka dashboard nahi. Program ki do lines se aap yeh count haath se nikal sakte ho. Automation baad mein count karegi. Abhi aankh se ginna seekho.
 
@@ -216,74 +99,19 @@ Fail ko ignore karke pass percent 100 mat likho. Ek fail hai to 100 jhooth hai. 
 
 ### 3.2 Fail ka agla kadam
 
-:::steps
-title: Fail ka agla kadam
-subtitle: Jaise LinkedIn aur Fail ka agla kadam
-nodes: Line | Shot | Bug | Retest
-captions: read | name | id | new
-pill: ok | focus
-step: 1. Line | Line se test ka naam lo. | focus: 0
-step: 2. Shot | Shot ka naam note karo. | focus: 1
-step: 3. Bug | Bug id jod do jab likho. | focus: 2
-step: 4. Retest | Retest nayi build pe hoga. | focus: 3
-:::
-
 Fail line se bug ka title aata hai: pay failed, shot pay-fail.png. Steps alag se case mein hain. Report steps ki copy nahi hai. Woh pointer hai. LinkedIn jaisi app pe pay ek lesson action hai, real billing nahi. Aap amount nahi lagate. Aap pointer lagate ho. Bug lifecycle wapas yahan aata hai. Fixed ke baad retest. Report nayi line banegi, pass ya phir fail. Purani line delete mat karo. History dikhni chahiye. Program har run nayi lines deta hai. Aap purani lines notebook mein rakhte ho.
 
 Agar shot ka naam hai aur file nahi hai to report adhoori hai jab aap real tool chalate ho. Is chapter mein file hai hi nahi, isliye naam kaafi hai aur aap use note mein likh dete ho: file not created, concept model. Jhooth mein mat likho ki png attached hai. LinkedIn ke reviewer ko sach chahiye. Classroom mein bhi. Jab baad mein tool file banaye, tab note hata dena. Tab tak naam aur note dono rakho. Yeh honesty reporting ka hissa hai.
 
 ## 4. Data rows ke saath
 
-:::company
-name: LinkedIn
-url: https://www.linkedin.com
-hi: LinkedIn ki public site https://www.linkedin.com/ profile ka naam aur headline dikhati hai. Is chapter ke numbers lesson values hain, LinkedIn ka private data nahi.
-en: LinkedIn's public site at https://www.linkedin.com/ shows a profile name and a headline. The numbers in this chapter are lesson values, not private data from LinkedIn.
-:::
-
-:::steps
-title: Data rows ke saath
-subtitle: Jaise LinkedIn har row ki line dikhaye
-nodes: Row | Line | Fail | Count
-captions: one | one | dish | three
-pill: ok | focus
-step: 1. Row | Har data row ki apni line. | focus: 0
-step: 2. Line | Naam mein row ka id ho. | focus: 1
-step: 3. Fail | Khali dish fail hai. | focus: 2
-step: 4. Count | Teen lines ka count alag hai. | focus: 3
-:::
-
 ### 4.1 Teen cases
-
-:::steps
-title: Teen cases
-subtitle: Jaise LinkedIn aur Teen cases
-nodes: Row | Line | Fail | Count
-captions: one | one | dish | three
-pill: ok | focus
-step: 1. Row | Har data row ki apni line. | focus: 0
-step: 2. Line | Naam mein row ka id ho. | focus: 1
-step: 3. Fail | Khali dish fail hai. | focus: 2
-step: 4. Count | Teen lines ka count alag hai. | focus: 3
-:::
 
 Agle chapter mein teen cities hain. Har city ki report line alag honi chahiye: case 1 pass, case 2 fail, case 3 pass. Ek hi line teen rows ko chhupa deti hai. LinkedIn jaisi list pe aap ek failure ko alag dekhna chahte ho. Classroom mein bhi. ShotName har row ka naam bana sakta hai agar aap test naam mein case number jod do. Use abhi mat badlo. Agle program CityRows teen pass print karega. RowFail beech mein fail karega. Report un lines ko count karegi. Yahi jod hai.
 
 Agar aap teen rows ka ek hi shot rakho to aap galat city dekhoge. Naam mein city ya case number hona chahiye. lesson-cart.png sample ke liye theek hai kyunki ek fail hai. Teen fails pe woh toot jayega. LinkedIn feed ki tarah, galat item galat context. Aap nayi class mein pune-fail.png jaisa naam bana sakte ho. Purani class mat chhedna. Output locked hai. Yahi discipline poore UI track mein raha hai.
 
 ### 4.2 Track close
-
-:::steps
-title: Track close
-subtitle: Jaise LinkedIn aur Track close
-nodes: String | Wait | Page | Line
-captions: locator | state | method | report
-pill: ok | focus
-step: 1. String | Locator ek string thi. | focus: 0
-step: 2. Wait | Wait ek state thi. | focus: 1
-step: 3. Page | Page ne action chhupaya. | focus: 2
-step: 4. Line | Report ne result bola. | focus: 3
-:::
 
 UI track ka close: aapne locator choose kiya, wait ka faisla liya, page object mein chhupaya, Selenium aur Playwright ko model kiya, folders banaye, flaky ke teen causes bole, teen browsers ke naam rakhe, aur ab report ki line likhi. Kisi ne browser launch nahi kiya. LinkedIn ka dashboard nahi khula. Aapke paas strings hain jo baad mein driver ko milengi. Yeh kaafi hai fresher ke interview ke liye agar aap sach bolo: model, not the jar. Agle tracks API aur frameworks hain. Wahan bhi jars missing honge jahan library chahiye.
 

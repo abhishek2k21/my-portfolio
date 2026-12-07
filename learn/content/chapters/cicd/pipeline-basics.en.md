@@ -15,36 +15,7 @@ In this chapter you learn to read a pipeline, not to install Jenkins. Continuous
 
 ## 1. Fixed order
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Fixed order
-subtitle: Like Swiggy showing an order ticket
-nodes: Change | Build | Test
-captions: change | build | test
-pill: ok | focus
-step: 1. Change | A new commit enters the line. | focus: 0
-step: 2. Build | The build compiles that commit. | focus: 1
-step: 3. Test | Tests run only after the build passes. | focus: 2
-:::
-
 ### 1.1 Change, build, test
-
-:::steps
-title: Change, build, test
-subtitle: Like Swiggy and Change, build, test
-nodes: Change | Build | Test
-captions: change | build | test
-pill: ok | focus
-step: 1. Change | A new commit enters the line. | focus: 0
-step: 2. Build | The build compiles that commit. | focus: 1
-step: 3. Test | Tests run only after the build passes. | focus: 2
-:::
 
 Read the order from top to bottom: change, then build, then test. The order stays fixed because the tests must run on the code that just compiled, not on some older folder. In a demo order service a commit arrives, the code compiles, and the unit tests run on that same output. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
 
@@ -52,53 +23,13 @@ If you put test before build, you check an old class file and the new bug slips 
 
 ### 1.2 A failed step stops the line
 
-:::steps
-title: A failed step stops the line
-subtitle: Like Swiggy and A failed step stops the line
-nodes: Pass | Fail | Next
-captions: pass | fail | next
-pill: ok | focus
-step: 1. Pass | Pass means the next step may run. | focus: 0
-step: 2. Fail | A failure stops the line. | focus: 1
-step: 3. Next | The next step stays idle until then. | focus: 2
-:::
-
 When a unit test fails, the package step does not start. That stop is the useful part of a pipeline, because a broken jar never becomes the artifact. Picture a kitchen where the cook calls the order wrong: the packer does not pack the bag, and the ticket goes back. When you retell this to a friend, use the demo order service and do not invent a private company story.
 
 People sometimes skip a failed step and move on, and that is the mistake that reaches a customer. Do not do that. Read the failure message, fix the code, and run the pipeline again. Until that same step is green, the next step stays closed for you. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
 
 ## 2. CI and the two CD words
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: CI and the two CD words
-subtitle: Like Swiggy showing a small daily change
-nodes: Commit | Merge | Check
-captions: commit | merge | check
-pill: ok | focus
-step: 1. Commit | A small commit arrives often. | focus: 0
-step: 2. Merge | A merge brings the code together. | focus: 1
-step: 3. Check | The pipeline checks that merge. | focus: 2
-:::
-
 ### 2.1 Continuous integration
-
-:::steps
-title: Continuous integration
-subtitle: Like Swiggy and Continuous integration
-nodes: Commit | Merge | Check
-captions: commit | merge | check
-pill: ok | focus
-step: 1. Commit | A small commit arrives often. | focus: 0
-step: 2. Merge | A merge brings the code together. | focus: 1
-step: 3. Check | The pipeline checks that merge. | focus: 2
-:::
 
 CI means you do not hide a long private branch for weeks. You merge a small change and let the pipeline test it. This works because a small diff is easy to read, and a failed test points at that same change right away. Point at one line in the file and say what job that line has, then do the same for the next line.
 
@@ -106,53 +37,13 @@ If five people work apart and merge on one day, conflicts and hidden bugs arrive
 
 ### 2.2 Delivery and deployment
 
-:::steps
-title: Delivery and deployment
-subtitle: Like Swiggy and Delivery and deployment
-nodes: Artifact | Ready | Deploy
-captions: artifact | ready | deploy
-pill: ok | focus
-step: 1. Artifact | The artifact is the tested file. | focus: 0
-step: 2. Ready | Ready means it can be deployed. | focus: 1
-step: 3. Deploy | Deploy means it goes to users. | focus: 2
-:::
-
 In Continuous Delivery the pipeline takes the artifact far enough that deploy stays a deliberate click. In Continuous Deployment the pipeline does that click too. Do not call both of them the same CD, because interviews ask for this difference directly. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
 
 For a beginner the first target is delivery: tests pass, the artifact is saved, and the deploy button stays separate. Add an automatic deploy when you can roll a failure back quickly. Until rollback is clear, every deploy needs a person to say yes. If a step can fail, write down that the next step does nothing until that failure is fixed.
 
 ## 3. What stays out of the file
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: What stays out of the file
-subtitle: Like Swiggy showing an empty secret box
-nodes: File | Secret | Store
-captions: file | secret | store
-pill: ok | focus
-step: 1. File | The file lives in git. | focus: 0
-step: 2. Secret | A secret is not written in the file. | focus: 1
-step: 3. Store | A store keeps the credential apart. | focus: 2
-:::
-
 ### 3.1 No secrets in git
-
-:::steps
-title: No secrets in git
-subtitle: Like Swiggy and No secrets in git
-nodes: File | Secret | Store
-captions: file | secret | store
-pill: ok | focus
-step: 1. File | The file lives in git. | focus: 0
-step: 2. Secret | A secret is not written in the file. | focus: 1
-step: 3. Store | A store keeps the credential apart. | focus: 2
-:::
 
 The pipeline file goes into git, so do not write a password, a token, or a private key in it. Anything that lands in git history once is hard to erase. You may keep a credential name, such as demo-token-id, but the value stays in the Jenkins credential store. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
 
@@ -160,53 +51,13 @@ Printing a secret in the log is the same mistake, because a build log is often v
 
 ### 3.2 Demo names stay obvious
 
-:::steps
-title: Demo names stay obvious
-subtitle: Like Swiggy and Demo names stay obvious
-nodes: Demo | Real | Replace
-captions: demo | real | replace
-pill: ok | focus
-step: 1. Demo | A demo name should look fake. | focus: 0
-step: 2. Real | A real name comes later. | focus: 1
-step: 3. Replace | Replace it when the tool is installed. | focus: 2
-:::
-
 In the sample the job is named hello-pipeline and the branch is main. Those names are for learning, not an internal name from a company. When you copy this into your repo, change the names, but first learn the shape: trigger, job, then steps. When you retell this to a friend, use the demo order service and do not invent a private company story.
 
 If a name looks so real that someone could treat it as production, the copy becomes dangerous. Leave the words demo, example, or placeholder in the file while you are only reading. Before you run a tool, check every name once. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
 
 ## 4. How you read the sample
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: How you read the sample
-subtitle: Like Swiggy showing a small workflow file
-nodes: Name | Job | Step
-captions: name | job | step
-pill: ok | focus
-step: 1. Name | The name identifies the file. | focus: 0
-step: 2. Job | A job runs on a runner. | focus: 1
-step: 3. Step | A step is one command. | focus: 2
-:::
-
 ### 4.1 Top to bottom
-
-:::steps
-title: Top to bottom
-subtitle: Like Swiggy and Top to bottom
-nodes: Name | Job | Step
-captions: name | job | step
-pill: ok | focus
-step: 1. Name | The name identifies the file. | focus: 0
-step: 2. Job | A job runs on a runner. | focus: 1
-step: 3. Step | A step is one command. | focus: 2
-:::
 
 The file below is a small GitHub Actions workflow. The name comes first, then the trigger workflow_dispatch, which means a person starts it by hand. Then one job runs on an ubuntu-latest runner, and two steps use echo to say build and test. The syntax page is here: [Understand GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions). Point at one line in the file and say what job that line has, then do the same for the next line.
 
@@ -214,54 +65,15 @@ Echo does not really compile anything. It is there so you can see the step order
 
 ### 4.2 Example output is not a live run
 
-:::steps
-title: Example output is not a live run
-subtitle: Like Swiggy and Example output is not a live run
-nodes: File | Log | Compare
-captions: file | log | compare
-pill: ok | focus
-step: 1. File | The file is text. | focus: 0
-step: 2. Log | The log is an example. | focus: 1
-step: 3. Compare | Compare when you have the tool. | focus: 2
-:::
-
 The lines in the output fence are an example. This site did not call GitHub, and your laptop is not running the workflow from here. Match the lines to the steps in the file: the first line is the build step, and the second line is the test step. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
 
 When you run the workflow yourself the log will be longer, with timestamps and runner setup. Do not treat the example as a substitute for that full log. Use it only to see which step prints which message. Extra lines will appear, and the order should stay the same. If a step can fail, write down that the next step does nothing until that failure is fixed.
 
 ## 5. Commands and config
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Config
-subtitle: Like Swiggy reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Swiggy keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This GitHub Actions workflow is real config syntax. The output under it is an example, because this site does not start Jenkins or GitHub Actions while it builds. Replace demo names with your own, and do not paste a secret into the file.
 
@@ -287,16 +99,6 @@ test step
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Swiggy running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

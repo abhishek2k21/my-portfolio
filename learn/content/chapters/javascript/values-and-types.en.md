@@ -15,36 +15,7 @@ A primitive is a value that is not an object. string, number, boolean, undefined
 
 ## 1. What a value is
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe jaisa payment screen amount ko number aur status ko string mein rakh sakta hai. Yeh PhonePe ka private code nahi hai, sirf seekhne ka example hai.
-en: A payment screen like PhonePe can keep an amount as a number and a status as a string. This is a teaching example, not private code from PhonePe.
-:::
-
-:::steps
-title: What a value is
-subtitle: Like PhonePe showing an amount
-nodes: Name | Value | Type
-captions: dish | idli | string
-pill: ok | focus
-step: 1. The name | const creates the name. | focus: 0
-step: 2. The value | The value is on the right of equals. | focus: 1
-step: 3. The type | The type comes with the value. You do not declare it apart. | focus: 2
-:::
-
 ### 1.1 Name and value
-
-:::steps
-title: Name and value
-subtitle: Like PhonePe and Name and value
-nodes: Name | Value | Type
-captions: dish | idli | string
-pill: ok | focus
-step: 1. The name | const creates the name. | focus: 0
-step: 2. The value | The value is on the right of equals. | focus: 1
-step: 3. The type | The type comes with the value. You do not declare it apart. | focus: 2
-:::
 
 The statement const dish = "idli" binds the name dish to the string idli. You choose the name. The value is the data. Text inside quotes is a string. 40 without quotes is a number. true and false are booleans, yes and no. Do not put them in quotes, or they become strings. const price = 40 is a number. const price = "40" is a string. They can look alike when printed, and the types differ. The operators chapter will catch that difference with ===.
 
@@ -72,53 +43,13 @@ true
 
 ### 1.2 Printing
 
-:::steps
-title: Printing
-subtitle: Like PhonePe and Printing
-nodes: console | log | Line
-captions: object | method | one value
-pill: ok | focus
-step: 1. console | console exists in Node and in the browser. | focus: 0
-step: 2. log | log writes the value to stdout. | focus: 1
-step: 3. One line | Each log goes on its own line. | focus: 2
-:::
-
 console.log prints a value and moves to the next line. Three separate logs make three lines. One log can take several values separated by commas, on one line, with spaces. The files in this course keep one value per line so the output is easy to match. console.log is not the browser alert. It is text in the terminal or in the devtools console. A comment at the top of the file starts with //. A comment does not run. It is a note for you.
 
 Values.js prints three lines: idli, 40, and true. A number prints without quotes, and a string also shows without quotes in the output. The output has no quotes, so you cannot see the type from that text alone. That is why the next program runs typeof. If you remove console.log, the file ends quietly and the test fails, because the expected output is not empty. Every runnable file has its output written ahead of time.
 
 ## 2. Primitives
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe jaisa payment screen amount ko number aur status ko string mein rakh sakta hai. Yeh PhonePe ka private code nahi hai, sirf seekhne ka example hai.
-en: A payment screen like PhonePe can keep an amount as a number and a status as a string. This is a teaching example, not private code from PhonePe.
-:::
-
-:::steps
-title: Primitives
-subtitle: Like PhonePe showing a status
-nodes: string | number | boolean
-captions: text | amount | yes or no
-pill: ok | focus
-step: 1. Text | A string lives inside quotes. | focus: 0
-step: 2. Amount | A number has no quotes. | focus: 1
-step: 3. Yes or no | A boolean is true or false. | focus: 2
-:::
-
 ### 2.1 string, number, and boolean
-
-:::steps
-title: string, number, and boolean
-subtitle: Like PhonePe and string, number, and boolean
-nodes: string | number | boolean
-captions: text | amount | yes or no
-pill: ok | focus
-step: 1. Text | A string lives inside quotes. | focus: 0
-step: 2. Amount | A number has no quotes. | focus: 1
-step: 3. Yes or no | A boolean is true or false. | focus: 2
-:::
 
 A string can be written in double quotes, single quotes, or backticks. Backticks are a template literal and allow an insert such as ${price}. A number can be an integer or a decimal. 0.1 + 0.1 + 0.1 is not 0.3, because a number is a binary fraction. Comparisons surprise you there. Keeping money as integer paise, such as 100 rupees as 10000 paise, avoids that surprise. A boolean is only true or false. The string "yes" is not a boolean.
 
@@ -126,53 +57,13 @@ Use a template literal when you want to place a value inside text. Paid ${price}
 
 ### 2.2 null and undefined
 
-:::steps
-title: null and undefined
-subtitle: Like PhonePe and null and undefined
-nodes: undefined | null | Check
-captions: missing | empty | not typeof
-pill: ok | focus
-step: 1. Missing | undefined means no value was given. | focus: 0
-step: 2. Empty on purpose | null means empty on purpose. | focus: 1
-step: 3. Check directly | Check null with === null, not with typeof. | focus: 2
-:::
-
 If you declare a variable and give no value, let status is undefined. A function that does not return gives back undefined. A missing property also gives undefined, in the objects chapter. You write null yourself when there is no amount and that emptiness is on purpose. Do not treat the two as the same. null == undefined is true, because of loose equality. null === undefined is false. Always use ===. typeof null is "object", so typeof value === "object" also catches null. For null, write value === null.
 
 You can think of a small helper: is the value null or undefined. value == null catches both, because loose equality treats them as the same. That is one place where == is used on purpose. Everywhere else, keep ===. Optional chaining and nullish coalescing are in the next operators chapter. For now it is enough that missing and empty are different words. If a payment status is missing, look for a bug. If the status is null, the user has not paid yet, and that can be a valid state.
 
 ## 3. typeof
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe jaisa payment screen amount ko number aur status ko string mein rakh sakta hai. Yeh PhonePe ka private code nahi hai, sirf seekhne ka example hai.
-en: A payment screen like PhonePe can keep an amount as a number and a status as a string. This is a teaching example, not private code from PhonePe.
-:::
-
-:::steps
-title: typeof
-subtitle: Like PhonePe showing a type check
-nodes: Operator | String | null
-captions: typeof | name | object
-pill: ok | focus
-step: 1. An operator | typeof sits in front of a value. | focus: 0
-step: 2. A string name | The result is always a string, such as number. | focus: 1
-step: 3. null lies | typeof null is object. | focus: 2
-:::
-
 ### 3.1 What typeof says
-
-:::steps
-title: What typeof says
-subtitle: Like PhonePe and What typeof says
-nodes: Operator | String | null
-captions: typeof | name | object
-pill: ok | focus
-step: 1. An operator | typeof sits in front of a value. | focus: 0
-step: 2. A string name | The result is always a string, such as number. | focus: 1
-step: 3. null lies | typeof null is object. | focus: 2
-:::
 
 typeof is an operator, not a function call. typeof 40 is the string "number". typeof "idli" is "string". typeof true is "boolean". typeof undefined is "undefined". A function reports "function", even though a function is an object. An array reports "object". You check an array with Array.isArray, not with typeof. Learn these limits so you do not treat typeof as the answer to every question. It gives one name, not the whole story.
 
@@ -201,70 +92,19 @@ object
 
 ### 3.2 bigint and symbol
 
-:::steps
-title: bigint and symbol
-subtitle: Like PhonePe and bigint and symbol
-nodes: bigint | symbol | Later
-captions: huge | unique key | rare at first
-pill: ok | focus
-step: 1. Huge integers | A bigint is written like 20n. | focus: 0
-step: 2. Unique key | A symbol is a unique name. | focus: 1
-step: 3. Later | At the start, string and number are enough. | focus: 2
-:::
-
 bigint is for very large integers. 20n is a bigint. You cannot mix it with a normal number without converting. A symbol is a unique key that can be a property name and is never equal to another symbol. Both are real and rare on a first page. Remember them so the typeof list is not incomplete: string, number, bigint, boolean, undefined, symbol, object, and function. null hides under object in that list. It is a separate type whose typeof tells a lie.
 
 You want bigint when an integer is bigger than 2 to the 53, such as some scientific ids. Payment amounts are not in that range, so a number or integer paise is enough. You want a symbol when you need a property that will not collide with a string key from another file. Do not force either into the first file. Know the names, leave them out of the sample, and recognize them when old code uses them. typeof 20n is bigint. typeof Symbol() is symbol.
 
 ## 4. let and const
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com
-hi: PhonePe jaisa payment screen amount ko number aur status ko string mein rakh sakta hai. Yeh PhonePe ka private code nahi hai, sirf seekhne ka example hai.
-en: A payment screen like PhonePe can keep an amount as a number and a status as a string. This is a teaching example, not private code from PhonePe.
-:::
-
-:::steps
-title: let and const
-subtitle: Like PhonePe showing a fixed id
-nodes: const | let | Block
-captions: fixed binding | new value | scope
-pill: ok | focus
-step: 1. Fixed binding | const cannot give the name a new value. | focus: 0
-step: 2. New value | let can give the name a new value. | focus: 1
-step: 3. Block scope | Both stay inside the curly braces. | focus: 2
-:::
-
 ### 4.1 const is not reassigned
-
-:::steps
-title: const is not reassigned
-subtitle: Like PhonePe and const is not reassigned
-nodes: const | let | Block
-captions: fixed binding | new value | scope
-pill: ok | focus
-step: 1. Fixed binding | const cannot give the name a new value. | focus: 0
-step: 2. New value | let can give the name a new value. | focus: 1
-step: 3. Block scope | Both stay inside the curly braces. | focus: 2
-:::
 
 You cannot assign a const binding again. const id = "UPI1"; id = "UPI2" is an error. let id = "UPI1"; id = "UPI2" works. const does not mean the value is frozen forever. If the value is an object or an array, fields inside it can change. const cart = { count: 1 }; cart.count = 2 is valid. The name cart is still that same object. Only the field changed. If you want a freeze, Object.freeze is separate, and it does not freeze deeply. At the start, use const until you actually need to reassign.
 
 A block is a pair of curly braces, such as the inside of if or for. const is not visible outside that block. The same name can exist in two blocks, and those are different bindings. That is the big difference from var. const inside a loop works when each iteration creates a new binding, which is what let does for a for index. const index = i does not make a new const each iteration if it sits outside the loop. Keep let for an index. Keep const for fixed config.
 
 ### 4.2 var is the old one
-
-:::steps
-title: var is the old one
-subtitle: Like PhonePe and var is the old one
-nodes: var | Function | let
-captions: old | wide scope | prefer
-pill: ok | focus
-step: 1. Old keyword | var lives in function scope. | focus: 0
-step: 2. Wide | var is visible outside the block too. | focus: 1
-step: 3. Prefer let | In a new file, write let or const. | focus: 2
-:::
 
 var is the old keyword. It uses function scope, not block scope. var x = 1 inside an if is visible in the rest of the function. let and const are visible only in the block where they were written. var is hoisted, which means the declaration moves up and the value stays undefined until the line. let is hoisted too, but using it before the line is an error. That area is called the temporal dead zone. Do not write var in new code. When an old file shows var, do not read it as if it were let.
 

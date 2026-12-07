@@ -15,36 +15,7 @@ Is page ne dono tools login nahi kiye. Koi screenshot number nahi hai. Google ka
 
 ## 1. Mixpanel as events
 
-:::company
-name: Google
-url: https://www.google.com/
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Mixpanel as events
-subtitle: Jaise Google events dikhaye
-nodes: Event | Funnel | Cohort
-captions: event | funnel | cohort
-pill: ok | focus
-step: 1. Event | Event plan se. | focus: 0
-step: 2. Funnel | Funnel steps se. | focus: 1
-step: 3. Cohort | Cohort window se. | focus: 2
-:::
-
 ### 1.1 Fits the plan
-
-:::steps
-title: Fits the plan
-subtitle: Jaise Google aur Fits the plan
-nodes: Event | Funnel | Cohort
-captions: event | funnel | cohort
-pill: ok | focus
-step: 1. Event | Event plan se. | focus: 0
-step: 2. Funnel | Funnel steps se. | focus: 1
-step: 3. Cohort | Cohort window se. | focus: 2
-:::
 
 Mixpanel tab useful hai jab event naam plan jaisa ho. order_placed wahi rahe. Funnel wahi ordered steps. Cohort wahi sign_up week. Tool naya number nahi banata. Woh aapka data dikhata hai jab data ho. Assumption ko chart pe real company result ki tarah mat chipkana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -52,53 +23,13 @@ Yahan data nahi hai, isliye Mixpanel ka koi chart nahi. 1000 aur 40 ko Mixpanel 
 
 ### 1.2 Identity
 
-:::steps
-title: Identity
-subtitle: Jaise Google aur Identity
-nodes: Device | User | Care
-captions: device | user | care
-pill: ok | focus
-step: 1. Device | Device id tool mein. | focus: 0
-step: 2. User | User merge baad mein. | focus: 1
-step: 3. Care | Care se PII. | focus: 2
-:::
-
 Tool device id se events jod sakta hai. User login ke baad merge ho sakta hai. Yeh concept hai. Sample implementation nahi hai. Email property phir bhi plan mein nahi honi chahiye. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Distinct id ko public report mein mat dikhao. Count dikhao. Yeh wahi privacy choice hai jo cohort chapter mein thi. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 2. Google Analytics as pages
 
-:::company
-name: Google
-url: https://www.google.com/
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Google Analytics as pages
-subtitle: Jaise Google pages dikhaye
-nodes: Page | Event | Both
-captions: page | event | both
-pill: ok | focus
-step: 1. Page | Page site ka view hai. | focus: 0
-step: 2. Event | Event bhi ho sakta hai. | focus: 1
-step: 3. Both | Both alag sawal. | focus: 2
-:::
-
 ### 2.1 GA4
-
-:::steps
-title: GA4
-subtitle: Jaise Google aur GA4
-nodes: Page | Event | Both
-captions: page | event | both
-pill: ok | focus
-step: 1. Page | Page site ka view hai. | focus: 0
-step: 2. Event | Event bhi ho sakta hai. | focus: 1
-step: 3. Both | Both alag sawal. | focus: 2
-:::
 
 GA4 pages aur sessions measure karta hai, aur recommended events bhi. Product funnel aksar Mixpanel jaisa event tool zyada seedha lagta hai. Dono ek saath ho sakte hain. Yahan koi property id nahi hai, kyunki woh account id jaisa hota hai aur hum invent nahi karte. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo.
 
@@ -106,53 +37,13 @@ Google box ka matlab yeh nahi ki unka khud ka GA report yahan hai. Sirf itna hai
 
 ### 2.2 Do not mix boards
 
-:::steps
-title: Do not mix boards
-subtitle: Jaise Google aur Do not mix boards
-nodes: Name | Same | Check
-captions: name | same | check
-pill: ok | focus
-step: 1. Name | Name same rakho. | focus: 0
-step: 2. Same | Same event dono mein. | focus: 1
-step: 3. Check | Check double count. | focus: 2
-:::
-
 Agar order_placed Mixpanel aur GA dono mein jaye to do reports do numbers dikhayengi. Plan mein likho kaun sa tool source of truth hai. Sample nahi chunta, kyunki aapka faisla hai. Docs link isliye hai taaki tool ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Double count ko conversion mat kehna. Ek tool choose karo funnel ke liye. Doosra alag sawal ke liye, jaise SEO pages. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 3. Concept, not a login
 
-:::company
-name: Google
-url: https://www.google.com/
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Concept, not a login
-subtitle: Jaise Google no login dikhaye
-nodes: Board | Number | Yours
-captions: board | number | yours
-pill: ok | focus
-step: 1. Board | Board yahan nahi. | focus: 0
-step: 2. Number | Number assumption tha. | focus: 1
-step: 3. Yours | Yours jab data ho. | focus: 2
-:::
-
 ### 3.1 No screenshot
-
-:::steps
-title: No screenshot
-subtitle: Jaise Google aur No screenshot
-nodes: Board | Number | Yours
-captions: board | number | yours
-pill: ok | focus
-step: 1. Board | Board yahan nahi. | focus: 0
-step: 2. Number | Number assumption tha. | focus: 1
-step: 3. Yours | Yours jab data ho. | focus: 2
-:::
 
 Hum screenshot nahi laga rahe kyunki usme live number hota jo humne measure nahi kiya. Concept naam aur docs kaafi hain. Jab aap login karo, number aapka hoga. Assumption ko chart pe real company result ki tarah mat chipkana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ Pehle wale 1000, 80, 100, 40, 10, aur 11 in tools ke results nahi hain. Woh alag
 
 ### 3.2 Setup later
 
-:::steps
-title: Setup later
-subtitle: Jaise Google aur Setup later
-nodes: Key | Domain | Plan
-captions: key | domain | plan
-pill: ok | focus
-step: 1. Key | Key aap banate ho. | focus: 0
-step: 2. Domain | Domain aapka. | focus: 1
-step: 3. Plan | Plan pehle. | focus: 2
-:::
-
 API key ya measurement id aapke account ki hoti hai. Use is lesson mein paste nahi karna. Sample mein koi key nahi hai. Domain verify bhi aapka kaam hai. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Tool se pehle tracking plan review karo. Warna mahanga tool bhi galat naam store karega. Order: plan, phir tool, phir funnel. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 4. Read the note
 
-:::company
-name: Google
-url: https://www.google.com/
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Read the note
-subtitle: Jaise Google do tools dikhaye
-nodes: Mix | GA | None
-captions: mix | ga | none
-pill: ok | focus
-step: 1. Mix | Mix events. | focus: 0
-step: 2. GA | GA pages. | focus: 1
-step: 3. None | None live board. | focus: 2
-:::
-
 ### 4.1 Lines
-
-:::steps
-title: Lines
-subtitle: Jaise Google aur Lines
-nodes: Mix | GA | None
-captions: mix | ga | none
-pill: ok | focus
-step: 1. Mix | Mix events. | focus: 0
-step: 2. GA | GA pages. | focus: 1
-step: 3. None | None live board. | focus: 2
-:::
 
 Text note do tools ke roles likhti hai aur kehti hai no dashboard number. Example output concept only. Docs links upar hain. Funnel ordered steps hai. Cohort same start wala group hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ Aap dono mein se ek se shuru kar sakte ho. Dono zaroori nahi. Faisla product saw
 
 ### 4.2 Course close
 
-:::steps
-title: Course close
-subtitle: Jaise Google aur Course close
-nodes: Plan | Assume | Measure
-captions: plan | assume | measure
-pill: ok | focus
-step: 1. Plan | Plan naam hai. | focus: 0
-step: 2. Assume | Assume label hai. | focus: 1
-step: 3. Measure | Measure aapka kaam hai. | focus: 2
-:::
-
 Poora course yahi kehta hai: naam pehle, funnel aur cohort ko define karo, numbers ko assumption kaho jab tak measure na ho, tool concept se jaano. Live board is page pe nahi hai. Docs link isliye hai taaki tool ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Google ke products ka revenue ya user count yahan nahi hai. Sirf measurement ka idea hai. Apna account khud kholo jab ready ho. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 5. Commands aur config
 
-:::company
-name: Google
-url: https://www.google.com/
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Google config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Google config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh tool concept note lesson ka shape hai. Jo count dikhe use assumption samajhna, live Mixpanel ya Google Analytics dashboard nahi. Yeh site un tools ko start nahi karti.
 
@@ -281,16 +93,6 @@ no account key
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Google ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

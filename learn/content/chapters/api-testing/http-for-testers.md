@@ -14,38 +14,7 @@ Fresher sirf 200 ko pass maanta hai aur 201 ko fail. 201 created bhi success fam
 
 ## 1. Status family
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Status family
-subtitle: Jaise Razorpay number ka group dikhaye
-nodes: Success | Client | Server | Other
-captions: 2xx | 4xx | 5xx | rest
-pill: ok | focus
-step: 1. Success | 200 aur 201 success hain. | focus: 0
-step: 2. Client | 400, 401, aur 404 client hain. | focus: 1
-step: 3. Server | 500 server hai. | focus: 2
-step: 4. Other | Baqi other hain. | focus: 3
-:::
-
 ### 1.1 Teen groups
-
-:::steps
-title: Teen groups
-subtitle: Jaise Razorpay aur Teen groups
-nodes: Success | Client | Server | Other
-captions: 2xx | 4xx | 5xx | rest
-pill: ok | focus
-step: 1. Success | 200 aur 201 success hain. | focus: 0
-step: 2. Client | 400, 401, aur 404 client hain. | focus: 1
-step: 3. Server | 500 server hai. | focus: 2
-step: 4. Other | Baqi other hain. | focus: 3
-:::
 
 StatusFamily method family number ko group mein daalta hai. 200 se 299 success. 400 se 499 client. 500 se 599 server. Baaki other. Main six codes chalata hai. Output wahi six lines hain. Aap 201 ko success dekh kar samajh jaate ho ki create bhi pass ho sakta hai. Razorpay jaisa create order aksar 201 deta hoga. Aap unka contract claim nahi karte. Aap lesson mein 201 ko success rakhte ho jab expected create ho. Agar expected 200 ho aur 201 aaye to woh alag case hai, family same hone ke baad bhi. Family pehla filter hai. Exact code doosra.
 
@@ -91,18 +60,6 @@ public class StatusFamily {
 
 ### 1.2 Request ke hisse
 
-:::steps
-title: Request ke hisse
-subtitle: Jaise Razorpay aur Request ke hisse
-nodes: Method | Path | Body | Send
-captions: POST | orders | 100 | none
-pill: ok | focus
-step: 1. Method | POST create ke liye hai. | focus: 0
-step: 2. Path | Path /lesson/orders hai. | focus: 1
-step: 3. Body | Body amount=100 hai. | focus: 2
-step: 4. Send | Kuch send nahi hota. | focus: 3
-:::
-
 RequestLine teen println karti hai. method POST, path /lesson/orders, body amount=100. Yeh ek create ka classroom shape hai. GET body nahi maangta. POST maangta hai. Aap method aur body ko milao: GET with a body is a different lesson, not this one. Razorpay jaisa charge POST hoga. Aap unka path guess nahi karte. /lesson/orders aapka hai. Amount 100 classroom hai, real paise nahi. Program comment kehta hai nothing is sent. Agar aap URL open karoge to woh is chapter ka rule tod dega. String print karo. Socket mat kholo.
 
 Path mein query aur body mein field alag hain. amount=100 body hai. ?amount=100 query hota. Dono ko ek test mein mat milao jab tak contract na kahe. Razorpay jaisi API ek style choose karti hai. Aap classroom mein body choose karte ho kyunki create ka data body mein hota hai. Query baad ke read ke liye ho sakti hai. Abhi ek style. Request line ko status se jodoge to poora check banta hai: POST this path, expect 201, body contains id. StatusFamily aur RequestLine alag programs hain taaki aap hisse alag dekh sako.
@@ -130,38 +87,7 @@ body amount=100
 
 ## 2. Pass ka matlab
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Pass ka matlab
-subtitle: Jaise Razorpay expected status dikhaye
-nodes: Family | Exact | Case | Write
-captions: group | number | one | both
-pill: ok | focus
-step: 1. Family | Pehle group dekho. | focus: 0
-step: 2. Exact | Phir expected number. | focus: 1
-step: 3. Case | 201 aur 200 alag cases ho sakte hain. | focus: 2
-step: 4. Write | Report mein dono likho. | focus: 3
-:::
-
 ### 2.1 Exact code
-
-:::steps
-title: Exact code
-subtitle: Jaise Razorpay aur Exact code
-nodes: Family | Exact | Case | Write
-captions: group | number | one | both
-pill: ok | focus
-step: 1. Family | Pehle group dekho. | focus: 0
-step: 2. Exact | Phir expected number. | focus: 1
-step: 3. Case | 201 aur 200 alag cases ho sakte hain. | focus: 2
-step: 4. Write | Report mein dono likho. | focus: 3
-:::
 
 Family pass ka poora matlab nahi hai. Create ka expected 201 ho to 200 bhi success hai lekin case fail ho sakta hai. Aap expected number likho. Family sirf yeh batati hai ki 500 ko 400 jaisa mat samjho. Razorpay jaisa API docs expected code likhte hain. Aap docs ka private page claim nahi karte. Aap lesson expected likhte ho: POST /lesson/orders expects 201. 200 aaye to fail expected 201 actual 200. Woh line baad ke StatusMatch jaisi hai. Yahan aap family se start karte ho taaki 500 ko client bug na kaho.
 
@@ -169,56 +95,13 @@ Body ke bina status adhoora ho sakta hai. 200 aur body error=true ek bura patter
 
 ### 2.2 Koi socket nahi
 
-:::steps
-title: Koi socket nahi
-subtitle: Jaise Razorpay aur Koi socket nahi
-nodes: Data | Print | Import | Later
-captions: codes | lines | none | tool
-pill: ok | focus
-step: 1. Data | Codes array mein hain. | focus: 0
-step: 2. Print | Print hi result hai. | focus: 1
-step: 3. Import | java.net import nahi hai. | focus: 2
-step: 4. Later | Postman agle chapter mein model hai. | focus: 3
-:::
-
 Is chapter ka sabse kara rule: network call nahi. StatusFamily ke codes array ke andar hain. Koi URL nahi. Koi HttpURLConnection nahi. Razorpay ke server tak pahunchna is page ka kaam nahi hai. Aap apne ghar se unka API mat chhedna homework mein bhi, jab tak aapke paas test key aur permission na ho. Classroom mein permission nahi hai. Print kaafi hai. Agar aap assignment mein real host likhoge to main use galat maanoonga. Lesson host shabd ho sakta hai. Call nahi.
 
 Tool baad mein aayega. Postman collection agle chapter mein concept-model hai kyunki Postman yahan nahi chalega. REST Assured bhi baad mein model hai. Abhi aap HTTP ke shabd bina tool ke bol sakte ho. Yeh fresher ka asli skill hai. Razorpay ke dashboard ka screenshot interview mein mat dikhao jab tak woh aapka test account na ho. Dikhao six lines. Bolo 401 client hai aur 500 server hai. Bolo 201 success ho sakta hai. Itna kaafi hai.
 
 ## 3. Report
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Report
-subtitle: Jaise Razorpay code aur family dikhaye
-nodes: Method | Path | Status | Body
-captions: POST | path | code | text
-pill: ok | focus
-step: 1. Method | Method likho. | focus: 0
-step: 2. Path | Path likho. | focus: 1
-step: 3. Status | Actual aur expected status. | focus: 2
-step: 4. Body | Body ka relevant hissa. | focus: 3
-:::
-
 ### 3.1 Char facts
-
-:::steps
-title: Char facts
-subtitle: Jaise Razorpay aur Char facts
-nodes: Method | Path | Status | Body
-captions: POST | path | code | text
-pill: ok | focus
-step: 1. Method | Method likho. | focus: 0
-step: 2. Path | Path likho. | focus: 1
-step: 3. Status | Actual aur expected status. | focus: 2
-step: 4. Body | Body ka relevant hissa. | focus: 3
-:::
 
 API bug ki line UI bug se chhoti hoti hai aur zyada exact. Method POST, path /lesson/orders, expected 201, actual 500, body amount=100. Razorpay jaisi payment pe aap card number is line mein nahi daalte. Classroom amount kaafi hai. 500 family server hai, isliye aap apna payload pehle check karte ho phir server. Agar payload amount=abc ho to pehle client case likho, 500 ko blame mat karo. Family aapko yeh order deti hai. Report mein family ka shabd bhi likho: actual 500 server.
 
@@ -226,74 +109,19 @@ Header is line mein tab aata hai jab 401 ho. Abhi header ka chapter alag hai. 40
 
 ### 3.2 Idempotent shabd
 
-:::steps
-title: Idempotent shabd
-subtitle: Jaise Razorpay aur Idempotent shabd
-nodes: POST | GET | Again | Care
-captions: create | read | twice | row
-pill: ok | focus
-step: 1. POST | POST do baar do orders bana sakta hai. | focus: 0
-step: 2. GET | GET do baar same read hai. | focus: 1
-step: 3. Again | Dobara chalana method pe depend karta hai. | focus: 2
-step: 4. Care | Shared id flaky jaisa hai. | focus: 3
-:::
-
 POST ko do baar chalana do lesson orders bana sakta hai. GET do baar padhta hai. Aap test data ko is farq se bachao. Har POST apna amount ya apna lesson id laye, warna doosra test pehle ka order padh lega. Yeh UI ke shared coupon jaisa hai. Razorpay jaisa charge do baar lagna bura hoga, isliye aap classroom mein bhi do baar POST nahi karte bina nayi key ke. Yahan call hai hi nahi, lekin habit abhi banao. RequestLine ek baar print karti hai. Loop baad mein data-driven API mein aayega.
 
 GET ko safe padho. Phir bhi path galat ho to 404 aayega. Safe ka matlab data nahi badalta, status hamesha 200 hai yeh nahi. Aap expected likho. Razorpay jaisa fetch 200 aur body id de sakta hai. 404 bhi valid expected ho sakta hai jab resource na ho. Negative case baad mein hai. Abhi yahi yaad rakho: method batata hai side effect. Status batata hai result. Body batata hai detail. Teen alag columns. Ek cell mein mat likho.
 
 ## 4. Aage collection
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Aage collection
-subtitle: Jaise Razorpay requests ka group dikhaye
-nodes: Tool | Model | Names | No
-captions: postman | print | three | ui
-pill: ok | focus
-step: 1. Tool | Postman agla chapter hai. | focus: 0
-step: 2. Model | Woh concept-model hoga. | focus: 1
-step: 3. Names | Teen request names print honge. | focus: 2
-step: 4. No | UI nahi khulegi. | focus: 3
-:::
-
 ### 4.1 Kya aayega
-
-:::steps
-title: Kya aayega
-subtitle: Jaise Razorpay aur Kya aayega
-nodes: Tool | Model | Names | No
-captions: postman | print | three | ui
-pill: ok | focus
-step: 1. Tool | Postman agla chapter hai. | focus: 0
-step: 2. Model | Woh concept-model hoga. | focus: 1
-step: 3. Names | Teen request names print honge. | focus: 2
-step: 4. No | UI nahi khulegi. | focus: 3
-:::
 
 Agle chapter mein aap requests ko collection mein rakhoge. Login, create, fetch. Order fixed. Postman software nahi chalegi. Java array chalega aur concept-model comment hoga. Razorpay jaisi team collection rakhti hogi. Aap unki file claim nahi karte. Aap teen naam seekhte ho. HTTP ka status abhi aapka hai. Collection sirf un requests ka folder hai. Bina status samjhe collection ek sundar list hai. Pehle family, phir folder.
 
 Interview mein abhi itna bolo: I group status codes into success, client, and server, then I still assert the exact code. 201 can be success. 401 is client. 500 is server. I do not call the network in this lesson. Amount 100 is a classroom value, not a Razorpay charge. Phir six lines dikhao. Agar woh live call maangein to kaho aapke paas test key nahi hai aur aap bina permission ke call nahi karte. Yeh refusal bhi skill hai.
 
 ### 4.2 Checklist
-
-:::steps
-title: Checklist
-subtitle: Jaise Razorpay aur Checklist
-nodes: Code | Family | Exact | Safe
-captions: number | group | expect | no call
-pill: ok | focus
-step: 1. Code | Actual code likho. | focus: 0
-step: 2. Family | Family likho. | focus: 1
-step: 3. Exact | Expected code likho. | focus: 2
-step: 4. Safe | Key aur card mat likho. | focus: 3
-:::
 
 Har API note mein char cheezein. Actual code, family, expected code, aur body ka classroom hissa. Card number nahi. Key nahi. Razorpay ke test card ko bhi yahan mat copy karo. Lesson amount=100 kaafi hai. StatusFamily ki line actual hai. Aapka expected aap likhte ho. Dono alag hain. Jab woh match karein tab pass. Yahi agle tools ka bhi rule rahega. Tool change hoga. Char cheezein nahi.
 

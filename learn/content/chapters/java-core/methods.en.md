@@ -18,38 +18,9 @@ In a backend service, a method is a small piece of the service. A name such as `
 
 ## 1. Why methods
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: bill split ek method mein rakhta hai, taaki wahi hisaab dobara chale.
-en: IRCTC keeps a bill split inside one method so the same math can run again. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Split the bill in a method
-subtitle: Like IRCTC splitting a bill inside a method
-nodes: Total 900 | share() | Each plus tip
-captions: three people | returns 300 | add 20
-pill: ok | 320
-step: 1. share returns | 900 split across three people gives 300 | focus: 0
-step: 2. addTip returns | The new number is 320, and the old each stays 300 | focus: 1
-step: 3. Each plus tip | In "Split the bill in a method", Each plus tip is the last stop, after share(). The note "add 20" is what you check on this stop: Each plus tip means add 20 at this moment. | focus: 2
-:::
-
 A method is a named block inside a class. For now these methods are `static`, because `main` is `static` too and the next chapter will build objects. Here `static` means this much: you can call the method without building an object. Writing `share(900, 3)` is enough. `BillSplit.share(900, 3)` also works. Inside the same class, the short name is fine.
 
 ### 1.1 A named piece of work
-
-:::steps
-title: A named piece of work
-subtitle: Like a worked trace of A named piece of work
-nodes: share | total / people | total | people
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. share | The body of is one line, and the name is still better than the line. | focus: 0
-step: 2. total / people | The name says that this splits a total across people. | focus: 1
-step: 3. total | Read and you see the maths, while the purpose stays in the name. | focus: 2
-step: 4. people | The next time you need the same split, write the name again. | focus: 3
-:::
 
 The body of `share` is one line, and the name is still better than the line. The name says that this splits a total across people. Read `total / people` and you see the maths, while the purpose stays in the name. The next time you need the same split, write the name again. When the rule changes, such as a minimum of one rupee, change one method. Five copy-pasted places will not fix themselves.
 
@@ -97,38 +68,9 @@ PhonePe puts a bill split in a method named `share` and a tip in a method named 
 
 ## 2. Overloading
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek hi naam area ek side se ya lambai aur chaudai se chalta hai.
-en: Uber offers one name, area, that takes one side or takes length and width. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: One name, two lists
-subtitle: Like Uber giving area two parameter lists
-nodes: area(side) | Compiler | area(length, width)
-captions: one int | picks a body | two ints
-pill: ok | 16 and 20
-step: 1. One argument | The square method returns 16 | focus: 0
-step: 2. Two arguments | The rectangle method returns 20 | focus: 1
-step: 3. area(length, width) | In "One name, two lists", area(length, width) is the last stop, after Compiler. The note "two ints" is what you check on this stop: area(length, width) means two ints at this moment. | focus: 2
-:::
-
 Sometimes one English name sits on two related jobs. A square's area is built from one side. A rectangle's area is built from length and width. Both deserve the name `area`. Java allows that when the parameter lists differ.
 
 ### 2.1 Same name, different parameters
-
-:::steps
-title: Same name, different parameters
-subtitle: Like a worked trace of Same name, different parameters
-nodes: area(int side) | int | area(int length, int width) | area(4)
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. area(int side) | Overloading means this: the same method name in the same class, with a different parameter list. | focus: 0
-step: 2. int | The list means the count, the order, and the types. | focus: 1
-step: 3. area(int length, int width) | The compiler looks at the call and chooses. | focus: 2
-step: 4. area(4) | has one argument, so it is the square method. | focus: 3
-:::
 
 Overloading means this: the same method name in the same class, with a different parameter list. The list means the count, the order, and the types. `area(int side)` takes one `int`. `area(int length, int width)` takes two `int` values. The compiler looks at the call and chooses. `area(4)` has one argument, so it is the square method. `area(4, 5)` has two arguments, so it is the rectangle method.
 
@@ -175,38 +117,9 @@ PhonePe offers one name for a one-number cost and a two-number cost, and the com
 
 ## 3. Pass by value
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: method amount ki copy leta hai, bahar wala number khud na badle.
-en: Google Maps passes a copy of an amount into a method so the caller's number stays as it was. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: A copy goes in
-subtitle: Like Google Maps handing a method a copy of an amount
-nodes: Caller box 10 | Copy inside | Caller box 10
-captions: score | copy becomes 11 | outside same
-pill: ok | outside unchanged
-step: 1. A copy goes in | Inside the method the number can become 11 | focus: 0
-step: 2. The outside box stays | score stays 10 until a return is assigned back | focus: 1
-step: 3. Caller box 10 | In "A copy goes in", Caller box 10 is the first stop, before Copy inside. The note "outside same" is what you check on this stop: Caller box 10 means outside same at this moment. | focus: 2
-:::
-
 When Java passes an argument, it gives a copy of the value. The method receives its own variable. That variable is a fresh box. The caller's variable keeps a separate box. The rule is easy to see on an `int`. On an object the rule is the same rule, and the value happens to be a reference. That second part lives in the prose.
 
 ### 3.1 An int stays the same outside
-
-:::steps
-title: An int stays the same outside
-subtitle: Like a worked trace of An int stays the same outside
-nodes: score | 10 | main | bump(score)
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. score | bump(score) puts a copy of that 10 into n. | focus: 0
-step: 2. 10 | Inside bump, n = n + 1 makes that copy 11. | focus: 1
-step: 3. main | When the method ends, ends. | focus: 2
-step: 4. bump(score) | People expect the method to touch the caller's variable, because they passed score. | focus: 3
-:::
 
 `score` is `10` in `main`. `bump(score)` puts a copy of that `10` into `n`. Inside `bump`, `n = n + 1` makes that copy `11`. The box for `score` stays in `main`. Nobody assigned to it. When the method ends, `n` ends. The `11` leaves with it. The print is `10`.
 
@@ -240,18 +153,6 @@ Drop the hope that the output will be `11`. The `11` lived inside the method. Th
 > Remember this: the method receives a copy of the `int`. Inside, `n = n + 1` leaves the outside `score` unchanged.
 
 ### 3.2 A copy of a reference still sees the object
-
-:::steps
-title: A copy of a reference still sees the object
-subtitle: Like a worked trace of A copy of a reference still sees the object
-nodes: PassByValue.java | int | deposit | balance
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. PassByValue.java | An object's variable holds a reference. | focus: 0
-step: 2. int | Pass by value makes a copy of that reference. | focus: 1
-step: 3. deposit | The copy points at the same object. | focus: 2
-step: 4. balance | If the method changes a field of that object, the caller sees the change as well, because there is one object. | focus: 3
-:::
 
 An object's variable holds a reference. Pass by value makes a copy of that reference. The copy points at the same object. If the method changes a field of that object, the caller sees the change as well, because there is one object. If the method sets the parameter to a new object, it only redirects the local copy. The caller's variable still points at the old object.
 

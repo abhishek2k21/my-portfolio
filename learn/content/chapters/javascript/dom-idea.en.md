@@ -15,36 +15,7 @@ In a real browser, document.querySelector("#cart") finds a node. textContent cha
 
 ## 1. The tree
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google jaisa results page browser ke DOM tree se heading aur links dikha sakta hai. Yeh Google ka private DOM nahi hai, sirf seekhne ka example hai.
-en: A results page like Google can show a heading and links from the browser DOM tree. This is a teaching example, not a private DOM from Google.
-:::
-
-:::steps
-title: The tree
-subtitle: Like Google showing a menu heading
-nodes: File | Parse | Nodes
-captions: text | browser | tree
-pill: ok | focus
-step: 1. File | HTML is a text file. | focus: 0
-step: 2. Parse | The browser parses it into a tree. | focus: 1
-step: 3. Nodes | Each element is a node. | focus: 2
-:::
-
 ### 1.1 From HTML to nodes
-
-:::steps
-title: From HTML to nodes
-subtitle: Like Google and From HTML to nodes
-nodes: File | Parse | Nodes
-captions: text | browser | tree
-pill: ok | focus
-step: 1. File | HTML is a text file. | focus: 0
-step: 2. Parse | The browser parses it into a tree. | focus: 1
-step: 3. Nodes | Each element is a node. | focus: 2
-:::
 
 When a browser opens MenuPage.html, it reads the tags and builds nodes. The html node has children head and body. body can have children h1 and p. That is the same tree the HTML chapters built from nesting. Now each node in that tree is an object with properties: tag name, attributes, children, and text. If you change the source text, the tree is built again when the browser reads the file. If you change a node, the page can change at once, without a new file.
 
@@ -72,53 +43,13 @@ cart
 
 ### 1.2 Text and attributes
 
-:::steps
-title: Text and attributes
-subtitle: Like Google and Text and attributes
-nodes: textContent | Attribute | innerHTML
-captions: text | fact | avoid
-pill: ok | focus
-step: 1. textContent | textContent changes text. It does not build tags. | focus: 0
-step: 2. Attribute | setAttribute changes a fact, such as href. | focus: 1
-step: 3. Avoid innerHTML | innerHTML turns a string into HTML. | focus: 2
-:::
-
 node.textContent = "Dinner" replaces that node's text. If the string contains <b>, it shows as text. It does not become a tag. That is the safe default. innerHTML parses a string into nodes. Putting a user's text into innerHTML is XSS: they can stick a script in. Keep textContent unless you are building a trusted template. The sample title.text = "Dinner" is that idea. The output is Dinner and length 1. The list length did not change. Only the field did.
 
 Attributes are read with getAttribute and setAttribute. input.value is the current value of a form field, and it can differ from the attribute's starting value. id and classList are for class. classList.add("open") does not smash the class string. className replaces the whole string. The sample has no class. When you move to a browser, use textContent first, then classList. Leave innerHTML until you have a sanitizer. In the concept model, the text field is enough.
 
 ## 2. Finding
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google jaisa results page browser ke DOM tree se heading aur links dikha sakta hai. Yeh Google ka private DOM nahi hai, sirf seekhne ka example hai.
-en: A results page like Google can show a heading and links from the browser DOM tree. This is a teaching example, not a private DOM from Google.
-:::
-
-:::steps
-title: Finding
-subtitle: Like Google showing a cart node
-nodes: Selector | Find | Null
-captions: #cart | match | missing
-pill: ok | focus
-step: 1. Selector | The real API takes a CSS selector. | focus: 0
-step: 2. Find | In the model, find runs by id. | focus: 1
-step: 3. Null | If it is missing, null or undefined. | focus: 2
-:::
-
 ### 2.1 One node
-
-:::steps
-title: One node
-subtitle: Like Google and One node
-nodes: Selector | Find | Null
-captions: #cart | match | missing
-pill: ok | focus
-step: 1. Selector | The real API takes a CSS selector. | focus: 0
-step: 2. Find | In the model, find runs by id. | focus: 1
-step: 3. Null | If it is missing, null or undefined. | focus: 2
-:::
 
 querySelector gives the first match, in document order. "p.price" is the first price paragraph. "#hero .price" is the price inside that id. That is a selector, not specificity. The selector from the CSS chapter works here. The model is not that smart. It only does id === "cart". When you write a model, write in a comment what the real call would be. The sample's first comment does that. Think before the output: the cart node's text is "0". If you find title, the text is Menu.
 
@@ -126,53 +57,13 @@ querySelectorAll gives a NodeList, not an array. It has forEach. map was missing
 
 ### 2.2 Parent and children
 
-:::steps
-title: Parent and children
-subtitle: Like Google and Parent and children
-nodes: parent | children | Walk
-captions: up | down | model
-pill: ok | focus
-step: 1. Parent | parentNode is the node above. | focus: 0
-step: 2. Children | children are the element children. | focus: 1
-step: 3. Walk | In the model, walk up with a parent field. | focus: 2
-:::
-
 A real node has parentNode, children, and nextElementSibling. children is only element children. childNodes also keeps text nodes, such as spaces. So children is often cleaner. In the model we can keep a children array and a parent field. The events chapter will use the parent field for bubbling. In the DOM chapter, find is on a list, not a tree walk. When you need the tree, you write a recursion from the root through children. Recursion stops when children is empty. That is the same stop the functions chapter asked for.
 
 closest("article") gives the first match walking upward. matches(".price") says whether this node fits the selector. That is how you run CSS selectors on a node. In the model, closest is a while loop: while there is a parent, check id or class. The sample does not run that loop yet. You will see bubble in the events chapter, which is the parent chain. The DOM idea is these three: tree, find, and text change. The other methods sit on top of those three.
 
 ## 3. Change and create
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google jaisa results page browser ke DOM tree se heading aur links dikha sakta hai. Yeh Google ka private DOM nahi hai, sirf seekhne ka example hai.
-en: A results page like Google can show a heading and links from the browser DOM tree. This is a teaching example, not a private DOM from Google.
-:::
-
-:::steps
-title: Change and create
-subtitle: Like Google showing a new item
-nodes: Find | Set | Same
-captions: node | Dinner | length 1
-pill: ok | focus
-step: 1. Find | Find the node first. | focus: 0
-step: 2. Set | Set the text field or textContent. | focus: 1
-step: 3. Same list | The length does not change. | focus: 2
-:::
-
 ### 3.1 Changing text
-
-:::steps
-title: Changing text
-subtitle: Like Google and Changing text
-nodes: Find | Set | Same
-captions: node | Dinner | length 1
-pill: ok | focus
-step: 1. Find | Find the node first. | focus: 0
-step: 2. Set | Set the text field or textContent. | focus: 1
-step: 3. Same list | The length does not change. | focus: 2
-:::
 
 ChangeText.js finds title, sets text to Dinner, and prints Dinner and 1. nodes[0].text is also Dinner, because find gives that same object, not a copy. That was the find point in the objects chapter. In the DOM, querySelector also gives the node that is in the tree. Setting textContent updates the tree and the browser paints. The model does not paint. The print is the proof. If you assign a new object title = { text: "Dinner" }, the old Menu stays inside the list. Set the field. Do not build a new object unless you also change the list.
 
@@ -198,70 +89,19 @@ Dinner
 
 ### 3.2 A new node
 
-:::steps
-title: A new node
-subtitle: Like Google and A new node
-nodes: Create | Text | Append
-captions: element | words | parent
-pill: ok | focus
-step: 1. Create | createElement builds a tag. | focus: 0
-step: 2. Text | textContent puts words in it. | focus: 1
-step: 3. Append | append puts it in the parent's children. | focus: 2
-:::
-
 const li = document.createElement("li"); li.textContent = "Dosa"; list.append(li). Three steps: create, set text, put it on the parent. append puts it at the end. prepend puts it at the start. insertBefore puts it in the middle. In the model, nodes.push({ id: "item", text: "Dosa" }) is the third step. Create is a separate object. The ChangeText sample does not push. You can push yourself and print length 2. In the real DOM, push is an array method and append is a node method. Do not treat them as one. The model keeps them close and writes the difference in a comment.
 
 A DocumentFragment appends many nodes at once so the browser does not paint between them. One node is enough at the start. cloneNode(true) is a deep copy, with children. cloneNode(false) is only itself. Copied ids become duplicate ids, which breaks the HTML rule. Change the id after a clone. In the model, spread { ...node, id: "new" } is a one-level copy. Children can stay shared. The runnable part of the DOM chapter stops at find and text. Create stays in the prose so you can write all three steps in a browser.
 
 ## 4. The model and the real DOM
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google jaisa results page browser ke DOM tree se heading aur links dikha sakta hai. Yeh Google ka private DOM nahi hai, sirf seekhne ka example hai.
-en: A results page like Google can show a heading and links from the browser DOM tree. This is a teaching example, not a private DOM from Google.
-:::
-
-:::steps
-title: The model and the real DOM
-subtitle: Like Google showing a stand-in
-nodes: Find | Change | Same object
-captions: id | text | not a copy
-pill: ok | focus
-step: 1. Find | An id finds one node. | focus: 0
-step: 2. Change | The text field changes. | focus: 1
-step: 3. Same object | Find does not give a copy. | focus: 2
-:::
-
 ### 4.1 What is the same
-
-:::steps
-title: What is the same
-subtitle: Like Google and What is the same
-nodes: Find | Change | Same object
-captions: id | text | not a copy
-pill: ok | focus
-step: 1. Find | An id finds one node. | focus: 0
-step: 2. Change | The text field changes. | focus: 1
-step: 3. Same object | Find does not give a copy. | focus: 2
-:::
 
 Both the model and the DOM find and change. In both, a node is an object. In both, a wrong id gives you undefined or null, and a field on that throws. In both, changing text changes the node that is in the tree or the list. Those three points are enough in an interview when the question is the idea. The API names differ: find versus querySelector, text versus textContent. Remember the names when you write in a browser. The idea comes first.
 
 The model does not paint, does not have events, and does not apply CSS. The output is only the console. In the real DOM, after textContent the browser lays out and paints. That can be slow if you read style again and again inside a loop. Keep a layout read, such as offsetHeight, outside the loop. That is a later performance topic. For now: find once, write once. Both sample files call find once. The second file does one assignment.
 
 ### 4.2 What is different
-
-:::steps
-title: What is different
-subtitle: Like Google and What is different
-nodes: Browser | Node | Comment
-captions: live tree | plain list | concept-model
-pill: ok | focus
-step: 1. Browser | The real DOM comes from document. | focus: 0
-step: 2. Node | These files are plain objects in Node. | focus: 1
-step: 3. Comment | The first line says concept-model. | focus: 2
-:::
 
 document and window are not in this chapter's files. They are browser globals. In Node, document is a ReferenceError. That is why the model is plain objects. When you put a script tag in an HTML page, document exists. If the script is in the head, body may not exist yet. Wait for DOMContentLoaded, or put the script at the end of body. That timing is part of a real page. The model has no timing, because the list already exists. In an interview, say: I practiced the idea with objects, and in the browser the call is querySelector.
 

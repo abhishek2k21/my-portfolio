@@ -14,36 +14,7 @@ The first program joins four jobs to four stores. The second program shows one o
 
 ## 1. Four jobs
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Four jobs
-subtitle: Like Myntra showing each job joined to a different store
-nodes: Balance | Menu | Session
-captions: table | document | key
-pill: ok | focus
-step: 1. Balance | A balance that must stay correct is a table. | focus: 0
-step: 2. Menu | A menu whose shape changes is a document. | focus: 1
-step: 3. Session | A session by one key is key-value. | focus: 2
-:::
-
 ### 1.1 The job first
-
-:::steps
-title: The job first
-subtitle: Like Myntra and The job first
-nodes: Balance | Menu | Session
-captions: table | document | key
-pill: ok | focus
-step: 1. Balance | A balance that must stay correct is a table. | focus: 0
-step: 2. Menu | A menu whose shape changes is a document. | focus: 1
-step: 3. Session | A session by one key is key-value. | focus: 2
-:::
 
 PickStoreDemo prints four lines. Balances that must stay correct go to relational tables, because of transactions and constraints. A menu whose shape changes goes to a document store, because fields are not the same on every document. A session lookup by one key goes to key-value, because you do not need a query inside. Fan out of order events goes to a log, because many readers will read again. Four lines, four decisions. No port.
 
@@ -74,53 +45,13 @@ job=fan out order events -> log
 
 ### 1.2 The bad question
 
-:::steps
-title: The bad question
-subtitle: Like Myntra and The bad question
-nodes: Join | Range | Replay
-captions: tables | not a key | log
-pill: ok | focus
-step: 1. Join | A join of many tables is direct in SQL. | focus: 0
-step: 2. Range | A range on key-value reads every value. | focus: 1
-step: 3. Replay | Replay is the job of a log, not of a cache. | focus: 2
-:::
-
 Remember one bad question for each store. A very flexible nested menu on a table is sometimes better as a document. A shared balance updated again and again on a document risks a lost update. A price range on key-value reads every value. Finding only the latest session on a log means walking offsets, not a direct key. If you say the bad question, you are not giving a sales pitch. You are choosing.
 
 A graph is not in this list because a daily catalog like a storefront often does not ask for a graph. When the question is two or three hops, such as which things are often bought together, then a graph or careful SQL. One hop is a foreign key. Do not force a graph into the four jobs. A fifth arrives when the walk itself is the question.
 
 ## 2. A row or a document
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: A row or a document
-subtitle: Like Myntra showing one order shown in two shapes
-nodes: Row | Doc | Ask
-captions: total | items | which job
-pill: ok | focus
-step: 1. Row | The row is orders id o1 user Asha total 180. | focus: 0
-step: 2. Doc | The document is id o1 user Asha items idli. | focus: 1
-step: 3. Ask | Ask first whether this is an update or one read. | focus: 2
-:::
-
 ### 2.1 The same order, two prints
-
-:::steps
-title: The same order, two prints
-subtitle: Like Myntra and The same order, two prints
-nodes: Row | Doc | Ask
-captions: total | items | which job
-pill: ok | focus
-step: 1. Row | The row is orders id o1 user Asha total 180. | focus: 0
-step: 2. Doc | The document is id o1 user Asha items idli. | focus: 1
-step: 3. Ask | Ask first whether this is an update or one read. | focus: 2
-:::
 
 SqlOrDocDemo prints the row first, then the document. The row has total 180, not the items. The document has items idli, not a balance constraint. Then two lines: choose a row when you join and update a balance. Choose a document when one read should return the whole menu. Both prints are one order. The data is one and the questions are two. You can keep a copy built from the other, but the source should be one. Two sources become two truths.
 
@@ -151,53 +82,13 @@ choose document when one read should return the whole menu
 
 ### 2.2 One source
 
-:::steps
-title: One source
-subtitle: Like Myntra and One source
-nodes: Write | Copy | Read
-captions: table | event | document
-pill: ok | focus
-step: 1. Write | Write the store that must be correct. | focus: 0
-step: 2. Copy | A copy can be the second store, a little later. | focus: 1
-step: 3. Read | Read the copy when old data is acceptable. | focus: 2
-:::
-
 The source of a balance is the table. A menu screen can read a document if a slightly old price is acceptable. When you build a bill, read the table, not the document, or the total is wrong. This is the denormalize trade. Do not hide it. Under a screen you can say the price can be a few seconds old. Do not write that line on a bill. A bill needs the source.
 
 The source of a session can be Redis because a loss is acceptable: the user will log in again. The source of a balance is not Redis, because eviction is data loss in a cache, not in a table. A log is the source of history, not the source of the latest balance, unless you fold every event again. Folding is a separate job. Do not run it on every request.
 
 ## 3. More than one
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: More than one
-subtitle: Like Myntra showing a second store added when the first one hurts
-nodes: Slow | Wrong | Add
-captions: read | shape | second
-pill: ok | focus
-step: 1. Slow | Slow is when a table is heavy for the latest value of one key. | focus: 0
-step: 2. Wrong | Wrong is when a nested menu asks for a migration every time. | focus: 1
-step: 3. Add | Add a second store on those signals, not before. | focus: 2
-:::
-
 ### 3.1 The signal of pain
-
-:::steps
-title: The signal of pain
-subtitle: Like Myntra and The signal of pain
-nodes: Slow | Wrong | Add
-captions: read | shape | second
-pill: ok | focus
-step: 1. Slow | Slow is when a table is heavy for the latest value of one key. | focus: 0
-step: 2. Wrong | Wrong is when a nested menu asks for a migration every time. | focus: 1
-step: 3. Add | Add a second store on those signals, not before. | focus: 2
-:::
 
 Keep the first store while it makes the question direct. If a session comes from a table on every request and it is slow, then key-value. If a new menu field asks for ALTER every week, then think about a document. If order events are needed by many services and the table is polled, then a log. Keeping both Redis and Kafka without a signal is for a resume. In an interview, say the signal. The tool name comes after the signal.
 
@@ -205,70 +96,19 @@ A second store is an operations cost. Backup, monitoring, and on-call all grow. 
 
 ### 3.2 Consistency is separate
 
-:::steps
-title: Consistency is separate
-subtitle: Like Myntra and Consistency is separate
-nodes: Strong | Stale | Say
-captions: balance | menu | which
-pill: ok | focus
-step: 1. Strong | Strong means a balance must not be wrong. | focus: 0
-step: 2. Stale | Stale means a menu can be a little old. | focus: 1
-step: 3. Say | Say which level each screen has. | focus: 2
-:::
-
 Consistency here means whether two reads match. A balance wants strong. A menu can be stale. One database does not make everything strong if you add a cache. A cache brings stale. Say it per screen. Do not call the whole app strong or the whole app eventual. Eventual means it will match after a delay, not never. How long the delay is, there is no number here.
 
 Transactions in a table keep many rows correct together. One document can be atomic, and many documents are not, on many engines. So a balance that touches many rows wants a table. A menu that is one document wants a document. This meets the earlier embed decision. If a balance across many documents asks for one transaction, you are walking back toward a table.
 
 ## 4. The name comes later
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: The name comes later
-subtitle: Like Myntra showing the question said before Mongo or Kafka
-nodes: Ask | Shape | Name
-captions: job | store | optional
-pill: ok | focus
-step: 1. Ask | Ask balance, menu, session, or events. | focus: 0
-step: 2. Shape | The shape is a table, a document, a key, or a log. | focus: 1
-step: 3. Name | The name Postgres, Mongo, Redis, or Kafka comes after the shape is chosen. | focus: 2
-:::
-
 ### 4.1 It is not a product map
-
-:::steps
-title: It is not a product map
-subtitle: Like Myntra and It is not a product map
-nodes: Ask | Shape | Name
-captions: job | store | optional
-pill: ok | focus
-step: 1. Ask | Ask balance, menu, session, or events. | focus: 0
-step: 2. Shape | The shape is a table, a document, a key, or a log. | focus: 1
-step: 3. Name | The name Postgres, Mongo, Redis, or Kafka comes after the shape is chosen. | focus: 2
-:::
 
 People start from the product: we will take Kafka. Then they look for a question. Reverse it. The question is reading events again, the shape is a log, and the product can be Kafka or another log. Redis when you need key-value. Mongo when you need a document. Postgres when you need a table. The name can change. The shape stays tied to the question. In an interview, write the shape first.
 
 Versions and licenses are not in this chapter. Do not assume an old feature by naming one version. Our programs do not import those products. They are Java prints. The comment says concept-model. When you add a driver, these four lines are the checklist. Driver syntax wants a different chapter. Here the decision is the point.
 
 ### 4.2 NoSQL ends here
-
-:::steps
-title: NoSQL ends here
-subtitle: Like Myntra and NoSQL ends here
-nodes: Four | Two | Stop
-captions: jobs | shapes | no server
-pill: ok | focus
-step: 1. Four | Remember the map of four jobs. | focus: 0
-step: 2. Two | Two shapes of one order, a row and a document. | focus: 1
-step: 3. Stop | Stop without a server, with the decision. | focus: 2
-:::
 
 The end of this module: four NoSQL shapes, document embed, filter and projection, Redis types, cache lock and rate, topic, partition, group, delivery, and this choice. No program is a broker or a database process. They are concept models where a server would have been needed. The next module is CS fundamentals: process, memory, and the network. There will be a small Java trace there too, not a cluster.
 

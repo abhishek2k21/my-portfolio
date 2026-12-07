@@ -15,36 +15,7 @@ Nullish means null or undefined. ?? gives a fallback only for those two. || give
 
 ## 1. Arithmetic
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay jaisa checkout bill aur tip ko numbers se jod sakta hai. Yeh Razorpay ka private formula nahi hai, sirf seekhne ka example hai.
-en: A checkout like Razorpay can add a bill and a tip with numbers. This is a teaching example, not a private formula from Razorpay.
-:::
-
-:::steps
-title: Arithmetic
-subtitle: Like Razorpay showing a bill and a tip
-nodes: Plus | Divide | Remainder
-captions: 240 | 5 | 20
-pill: ok | focus
-step: 1. Add | bill plus tip is 240. | focus: 0
-step: 2. Divide | Dividing 200 by 40 gives 5. | focus: 1
-step: 3. Remainder | The remainder of 200 % 30 is 20. | focus: 2
-:::
-
 ### 1.1 From plus to remainder
-
-:::steps
-title: From plus to remainder
-subtitle: Like Razorpay and From plus to remainder
-nodes: Plus | Divide | Remainder
-captions: 240 | 5 | 20
-pill: ok | focus
-step: 1. Add | bill plus tip is 240. | focus: 0
-step: 2. Divide | Dividing 200 by 40 gives 5. | focus: 1
-step: 3. Remainder | The remainder of 200 % 30 is 20. | focus: 2
-:::
 
 +, -, *, /, %, and ** are the arithmetic operators. % is remainder, not percent. 200 % 30 is 20, because 30 * 6 is 180 and 20 is left. ** is power. 2 ** 3 is 8. Division is never integer division. 5 / 2 is 2.5, not 2. In the sample, 200 / 40 is exactly 5, so the decimal surprise does not appear. When numbers do not divide evenly, the binary fraction from the values chapter comes back.
 
@@ -75,53 +46,13 @@ console.log(bill % 30);
 
 ### 1.2 Plus also sticks strings
 
-:::steps
-title: Plus also sticks strings
-subtitle: Like Razorpay and Plus also sticks strings
-nodes: Number | String | Convert
-captions: add | join | Number
-pill: ok | focus
-step: 1. Two numbers | 40 + 2 is the number 42. | focus: 0
-step: 2. A string nearby | "40" + 2 becomes the string 402. | focus: 1
-step: 3. Convert on purpose | Make a number first with Number("40"). | focus: 2
-:::
-
 If either side of plus is a string, JavaScript turns the other side into a string and sticks them. "40" + 2 is the string "402", not the number 42. 2 + 2 + "px" first makes the number 4, then "4px". Order matters. "px" + 2 + 2 is "px22", because the first string turns the rest into strings. This bug arrives from a form input, because an input's value is always a string. Call Number(value) before you add an amount.
 
 Number("") is 0. Number(" ") is also 0. Number("12px") is NaN. NaN is not === to anything, not even itself. Use Number.isNaN(value). Do not write value === NaN. Number.isFinite rejects both infinity and NaN. Check a string from a form this way, then add. The minus operator tries to turn a string into a number: "40" - 2 is 38. Plus sticks. Minus does not. Remember that asymmetry.
 
 ## 2. Comparison
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay jaisa checkout bill aur tip ko numbers se jod sakta hai. Yeh Razorpay ka private formula nahi hai, sirf seekhne ka example hai.
-en: A checkout like Razorpay can add a bill and a tip with numbers. This is a teaching example, not a private formula from Razorpay.
-:::
-
-:::steps
-title: Comparison
-subtitle: Like Razorpay showing a strict check
-nodes: === | == | null
-captions: no coerce | coerces | special
-pill: ok | focus
-step: 1. Strict | === looks at both type and value. | focus: 0
-step: 2. Loose | == changes types first. | focus: 1
-step: 3. One exception | null == undefined is true. === is false. | focus: 2
-:::
-
 ### 2.1 === and ==
-
-:::steps
-title: === and ==
-subtitle: Like Razorpay and === and ==
-nodes: === | == | null
-captions: no coerce | coerces | special
-pill: ok | focus
-step: 1. Strict | === looks at both type and value. | focus: 0
-step: 2. Loose | == changes types first. | focus: 1
-step: 3. One exception | null == undefined is true. === is false. | focus: 2
-:::
 
 === is strict equality. 2 === 2 is true. 2 === "2" is false, because number and string differ. 0 === false is false. == is loose equality and coerces first, so 2 == "2" becomes true and 0 == false is also true. Those are surprises. Everyday comparison should be === and !==. != is loose too. One common place for == is value == null, which catches both null and undefined. The sample file prints these lines with labels.
 
@@ -129,70 +60,19 @@ step: 3. One exception | null == undefined is true. === is false. | focus: 2
 
 ### 2.2 Relational edges
 
-:::steps
-title: Relational edges
-subtitle: Like Razorpay and Relational edges
-nodes: NaN | String | Sort
-captions: unordered | codes | numbers
-pill: ok | focus
-step: 1. NaN | NaN does not win any comparison. | focus: 0
-step: 2. String codes | String compare uses the first character. | focus: 1
-step: 3. Sort numbers | Make numbers before you sort. | focus: 2
-:::
-
 NaN makes every relational comparison false. NaN < 1 is false and NaN > 1 is also false. You would then treat NaN as not smaller inside an if. Remove it first with Number.isNaN. Infinity is a number. 1 / 0 is Infinity in JavaScript, not an error. -1 / 0 is -Infinity. Do not show those raw in a UI. Check finite with Number.isFinite. The sample arithmetic file does not print these edges, because it stays on clean integers. The edges are in the prose so you remember them separately.
 
 The default array sort sorts like strings. [10, 9, 2].sort() can give you 10, 2, 9. A numeric sort needs (a, b) => a - b. That is a warning before the arrays chapter. The operator rule is this: the value should be the type you think it is. Coercion changes the type quietly. === does not coerce, so it shows you the truth. Loose operators show you yes when the types differ.
 
 ## 3. Logical and ??
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay jaisa checkout bill aur tip ko numbers se jod sakta hai. Yeh Razorpay ka private formula nahi hai, sirf seekhne ka example hai.
-en: A checkout like Razorpay can add a bill and a tip with numbers. This is a teaching example, not a private formula from Razorpay.
-:::
-
-:::steps
-title: Logical and ??
-subtitle: Like Razorpay showing a zero amount
-nodes: And | Or | Falsy
-captions: both | either | 0 and empty
-pill: ok | focus
-step: 1. And | The and operator returns the first falsy value. | focus: 0
-step: 2. Or | The or operator returns the first truthy value. | focus: 1
-step: 3. Falsy list | 0, empty string, null, undefined, NaN, and false are falsy. | focus: 2
-:::
-
 ### 3.1 && and ||
-
-:::steps
-title: && and ||
-subtitle: Like Razorpay and && and ||
-nodes: And | Or | Falsy
-captions: both | either | 0 and empty
-pill: ok | focus
-step: 1. And | The and operator returns the first falsy value. | focus: 0
-step: 2. Or | The or operator returns the first truthy value. | focus: 1
-step: 3. Falsy list | 0, empty string, null, undefined, NaN, and false are falsy. | focus: 2
-:::
 
 && and || do not only return true or false. They return one of the operand values. && returns the first falsy value, or the last value if all are truthy. || returns the first truthy value, or the last if all are falsy. true && false is false. false || true is true. Short-circuit means the second side does not run when the first already decides. false && risky() will not call risky. The falsy list is short: false, 0, "", null, undefined, and NaN. An empty array is truthy.
 
 ! flips a value into the opposite boolean. !0 is true. !!value turns a value into a real boolean. People sometimes use that for a flag. A comparison is clearer than !: count === 0. Do not make || the default for an amount. 0 is falsy, so amount || 100 turns a zero amount into 100. That job belongs to the next operator, ??. The sample file prints and and or on their own lines.
 
 ### 3.2 ?? is only nullish
-
-:::steps
-title: ?? is only nullish
-subtitle: Like Razorpay and ?? is only nullish
-nodes: 0 | Empty | null
-captions: kept | kept | guest
-pill: ok | focus
-step: 1. Zero stays | 0 ?? 5 stays zero. | focus: 0
-step: 2. Empty stays | An empty string ?? guest stays an empty string. | focus: 1
-step: 3. null falls through | null ?? guest becomes guest. | focus: 2
-:::
 
 ?? is nullish coalescing. It replaces only null and undefined. 0 ?? 5 is 0. "" ?? "guest" is the empty string. null ?? "guest" is "guest". That differs from ||, because || also replaces 0 and an empty string. Use ?? for defaults of an amount, a count, or a score. For a name default, decide whether an empty string should become guest. If an empty string also counts as missing, trim and check first. ?? alone is not enough.
 
@@ -231,53 +111,13 @@ nullish null guest
 
 ## 4. Assignment
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay jaisa checkout bill aur tip ko numbers se jod sakta hai. Yeh Razorpay ka private formula nahi hai, sirf seekhne ka example hai.
-en: A checkout like Razorpay can add a bill and a tip with numbers. This is a teaching example, not a private formula from Razorpay.
-:::
-
-:::steps
-title: Assignment
-subtitle: Like Razorpay showing a counter
-nodes: = | += | ++
-captions: bind | add | one
-pill: ok | focus
-step: 1. Bind | = puts a new value on the name. | focus: 0
-step: 2. Add to it | += adds into the old value. | focus: 1
-step: 3. Plus one | ++ increases by one. | focus: 2
-:::
-
 ### 4.1 += and ++
-
-:::steps
-title: += and ++
-subtitle: Like Razorpay and += and ++
-nodes: = | += | ++
-captions: bind | add | one
-pill: ok | focus
-step: 1. Bind | = puts a new value on the name. | focus: 0
-step: 2. Add to it | += adds into the old value. | focus: 1
-step: 3. Plus one | ++ increases by one. | focus: 2
-:::
 
 = is assignment, not equality. count = 1 sets the name to 1. count = count + 1 reads the old value and adds one. count += 1 is the short form. count++ also adds one. Prefix ++count adds first and then gives the value. Postfix count++ gives the old value first and then adds. console.log(count++) on one line prints the old number. To avoid that confusion, write count += 1 on its own line, then print. The sample files show a straight result and keep increment separate.
 
 += on a const is an error, because it is a reassignment. A counter should be let. *=, -=, and /= exist too. Do not chain them on one line until reading gets hard. An assignment expression also returns a value, so let a = b = 1 sets both to 1 and b must already be declared. Avoid that style. One name, one assignment. The operators chapter ends here: math with +, checks with ===, defaults with ??, updates with +=.
 
 ### 4.2 Precedence
-
-:::steps
-title: Precedence
-subtitle: Like Razorpay and Precedence
-nodes: * | + | Paren
-captions: first | second | force
-pill: ok | focus
-step: 1. Multiply first | * runs before plus. | focus: 0
-step: 2. Plus second | Plus adds afterward. | focus: 1
-step: 3. Parentheses | Parentheses force the order. | focus: 2
-:::
 
 2 + 3 * 4 is 14, not 20, because multiply happens first. Parentheses make (2 + 3) * 4 into 20. Comparison happens after plus, so 2 + 2 === 4 is true. && runs before ||. ?? has very low precedence and cannot mix with && without parentheses. When you are unsure, write parentheses. They have no cost, only clarity. The sample compare file keeps each expression in parentheses so the plus in the label does not mix with ??.
 

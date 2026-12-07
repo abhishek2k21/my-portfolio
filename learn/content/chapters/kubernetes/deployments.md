@@ -15,36 +15,7 @@ selector.matchLabels woh labels hain jin se ReplicaSet apne pods pehchanta hai. 
 
 ## 1. Count
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Ek team jaise Swiggy teen replicas maang sakti hai taaki ek pod girne pe doosra chal raha ho. Yeh Swiggy ka private count nahi hai, sirf Deployment ka idea hai.
-en: A team like Swiggy can ask for three replicas so another pod is running if one falls. This is not a private count from Swiggy. It is the Deployment idea.
-:::
-
-:::steps
-title: Count
-subtitle: Jaise Swiggy Count dikhaye
-nodes: Spec | Count | Name
-captions: pod | n | gen
-pill: ok | focus
-step: 1. Spec | template ek pod spec hai. | focus: 0
-step: 2. Count | replicas us spec ki ginati hai. | focus: 1
-step: 3. Name | Pod ka naam Deployment generate karti hai. | focus: 2
-:::
-
 ### 1.1 Template
-
-:::steps
-title: Template
-subtitle: Jaise Swiggy aur Template
-nodes: Spec | Count | Name
-captions: pod | n | gen
-pill: ok | focus
-step: 1. Spec | template ek pod spec hai. | focus: 0
-step: 2. Count | replicas us spec ki ginati hai. | focus: 1
-step: 3. Name | Pod ka naam Deployment generate karti hai. | focus: 2
-:::
 
 Bare pod ka naam aap dete ho. Deployment pods ke naam khud banati hai, jaise menu-api-7d9f-abc. Aap un naam ko manifest mein nahi likhte. Template labels app: menu-api hain. Har replica wahi labels leta hai. Isliye Service baad mein un teeno ko ek saath choose kar sakti hai. Image badalne se naya rollout hota hai. Abhi image ko pin karke rakho. replicas ko 1 se shuru kar sakte ho jab aap seekh rahe ho. 3 isliye hai taaki ek ke marne pe do bachain, picture mein.
 
@@ -52,53 +23,13 @@ kubectl scale deployment menu-api --replicas=4 count badalta hai bina file ke. A
 
 ### 1.2 ReplicaSet
 
-:::steps
-title: ReplicaSet
-subtitle: Jaise Swiggy aur ReplicaSet
-nodes: Own | Old | Hands
-captions: dep | keep | no
-pill: ok | focus
-step: 1. Own | Deployment ReplicaSet ko own karti hai. | focus: 0
-step: 2. Old | Purana ReplicaSet rollback ke liye reh sakta hai. | focus: 1
-step: 3. Hands | Use haath se edit mat karo. | focus: 2
-:::
-
 kubectl get rs ReplicaSets dikhata hai. Naam mein deployment ka prefix hota hai aur ek hash. DESIRED aur CURRENT count hote hain. Aap rs ko delete kar doge to Deployment naya bana sakti hai, ya aap pods ka malik kho doge. Isliye rs ko chhodo. Rollback purane ReplicaSet ko scale up karke karta hai. Woh rolling chapter ka detail hai. Abhi itna: ek Deployment, ek current ReplicaSet, N pods. Hash template ka fingerprint hai. Template badla to naya hash.
 
 Pod template ke andar wahi container fields hain jo bare pod mein thin: name, image, ports. Resources yahan likh sakte ho. Request ke bina scheduler tight fit nahi jaanta. Limit ke bina ek pod node bhar sakta hai. Sample mein resources nahi hain taaki YAML chhoti rahe. Production mein CPU aur memory request likho. Unit m CPU ke liye hai, Mi memory ke liye. 100m ka matlab 0.1 CPU. Yeh company sizing nahi hai. Yeh unit ka matlab hai.
 
 ## 2. Selector
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Ek team jaise Swiggy teen replicas maang sakti hai taaki ek pod girne pe doosra chal raha ho. Yeh Swiggy ka private count nahi hai, sirf Deployment ka idea hai.
-en: A team like Swiggy can ask for three replicas so another pod is running if one falls. This is not a private count from Swiggy. It is the Deployment idea.
-:::
-
-:::steps
-title: Selector
-subtitle: Jaise Swiggy Selector dikhaye
-nodes: Sel | Lab | Api
-captions: want | have | no
-pill: ok | focus
-step: 1. Sel | selector bataata hai kaun se pods mere hain. | focus: 0
-step: 2. Lab | template labels wahi hone chahiye. | focus: 1
-step: 3. Api | Mismatch pe API reject karti hai. | focus: 2
-:::
-
 ### 2.1 Match zaroori hai
-
-:::steps
-title: Match zaroori hai
-subtitle: Jaise Swiggy aur Match zaroori hai
-nodes: Sel | Lab | Api
-captions: want | have | no
-pill: ok | focus
-step: 1. Sel | selector bataata hai kaun se pods mere hain. | focus: 0
-step: 2. Lab | template labels wahi hone chahiye. | focus: 1
-step: 3. Api | Mismatch pe API reject karti hai. | focus: 2
-:::
 
 Agar selector app: menu-api hai aur template label app: other hai, to create fail. Error selector does not match template labels jaisa hota hai. Yeh tab hota hai jab koi label rename kare aur selector bhool jaaye. Purane Deployment ka selector change karna mushkil hai. Woh immutable hota hai kai versions mein. Naya naam naya Deployment hai. Purane ko delete karke naya banana downtime ho sakta hai. Isliye pehle din label sahi rakho. app naam stable rakho.
 
@@ -106,53 +37,13 @@ Selector zyada pods utha sakta hai agar do apps same label use karen. Isliye lab
 
 ### 2.2 Self-heal
 
-:::steps
-title: Self-heal
-subtitle: Jaise Swiggy aur Self-heal
-nodes: Die | New | Node
-captions: pod | rs | move
-pill: ok | focus
-step: 1. Die | Pod delete hone pe count girta hai. | focus: 0
-step: 2. New | ReplicaSet naya pod banata hai. | focus: 1
-step: 3. Node | Node gayab ho to pods dusri jagah ja sakte hain. | focus: 2
-:::
-
 kubectl delete pod menu-api-7d9f-abc ek replica hatata hai. Kuch seconds mein naya pod dikhta hai, naya naam, naya IP. Deployment ka replicas ab bhi 3 hai. Yeh self-heal hai. Aapne bug fix nahi kiya. Aapne count restore kiya. Agar pod CrashLoop mein hai, naya pod bhi wahi image se crash karega. Self-heal galat image ko theek nahi karta. Logs padho. Image theek karo. Phir naya template. Sirf delete pod karte rehna loop hai.
 
 Node NotReady hone pe pods us node pe Unknown ya Pending dikh sakte hain. Controller dusri node pe naya pod bana sakta hai jab node ko dead maana jaaye. Isme time lagta hai. Turant magic nahi. PodDisruptionBudget production mein batata hai kam se kam kitne ready rehne chahiye jab aap jaan bujh kar node nikalo. Sample mein PDB nahi hai. Idea yaad rakho: voluntary drain aur accidental crash alag hain. Drain pe aap pods ko politely hataate ho.
 
 ## 3. Commands
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Ek team jaise Swiggy teen replicas maang sakti hai taaki ek pod girne pe doosra chal raha ho. Yeh Swiggy ka private count nahi hai, sirf Deployment ka idea hai.
-en: A team like Swiggy can ask for three replicas so another pod is running if one falls. This is not a private count from Swiggy. It is the Deployment idea.
-:::
-
-:::steps
-title: Commands
-subtitle: Jaise Swiggy Commands dikhaye
-nodes: Ready | Up | Avail
-captions: col | age | serve
-pill: ok | focus
-step: 1. Ready | READY desired mein se ready hai. | focus: 0
-step: 2. Up | UP-TO-DATE naye template pe hai. | focus: 1
-step: 3. Avail | AVAILABLE traffic le sakta hai. | focus: 2
-:::
-
 ### 3.1 get deploy
-
-:::steps
-title: get deploy
-subtitle: Jaise Swiggy aur get deploy
-nodes: Ready | Up | Avail
-captions: col | age | serve
-pill: ok | focus
-step: 1. Ready | READY desired mein se ready hai. | focus: 0
-step: 2. Up | UP-TO-DATE naye template pe hai. | focus: 1
-step: 3. Avail | AVAILABLE traffic le sakta hai. | focus: 2
-:::
 
 kubectl get deploy menu-api READY 3/3 dikha sakta hai. UP-TO-DATE kitne pods latest template pe hain. AVAILABLE kitne minimum time se ready hain. Rollout ke dauran UP-TO-DATE aur AVAILABLE alag ho sakte hain. Abhi static count mein teeno 3 hone chahiye jab sab theek ho. 0/3 image pull ya crash hai. describe deployment events dikhata hai. ReplicaFailure wahan hota hai. get rs se dekho CURRENT 0 hai ya nahi.
 
@@ -160,53 +51,13 @@ kubectl get pods -l app=menu-api sirf is app ke pods hai. Teen lines, teen nodes
 
 ### 3.2 Apply aur diff
 
-:::steps
-title: Apply aur diff
-subtitle: Jaise Swiggy aur Apply aur diff
-nodes: Diff | File | Del
-captions: see | truth | dep
-pill: ok | focus
-step: 1. Diff | kubectl diff apply se pehle dikhata hai. | focus: 0
-step: 2. File | File hi commit hoti hai. | focus: 1
-step: 3. Del | Deployment delete pods bhi hata deta hai. | focus: 2
-:::
-
 kubectl diff -f deploy.yaml cluster aur file ka farq dikhata hai. Apply se pehle yeh padho. Kuch bhi na ho to koi change nahi. Image line badli ho to sirf wahi dikhe. Poori -o yaml ko file mein mat daalna, pod chapter jaisa. status fields diff mein noise karti hain. Aap spec rakhte ho. Server status rakhta hai. Yeh Git jaisa hai: aap desired commit karte ho, cluster working tree hai. Galat analogy mat kheenchna. Idea sirf itna hai.
 
 kubectl delete -f deploy.yaml Deployment aur uske pods hata deta hai. Service alag object hai, woh nahi mit-ta jab tak file mein na ho. Isliye alag files rakho: deploy.yaml aur service.yaml. Ek file mein dono --- se alag ho sakte hain, lekin is course ka parser ek document chahta hai, --- nahi. Do files safer hain yahan. Apply dono pe alag chalao. Delete bhi alag socho.
 
 ## 4. Kitne replicas
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Ek team jaise Swiggy teen replicas maang sakti hai taaki ek pod girne pe doosra chal raha ho. Yeh Swiggy ka private count nahi hai, sirf Deployment ka idea hai.
-en: A team like Swiggy can ask for three replicas so another pod is running if one falls. This is not a private count from Swiggy. It is the Deployment idea.
-:::
-
-:::steps
-title: Kitne replicas
-subtitle: Jaise Swiggy Kitne replicas dikhaye
-nodes: One | Three | Zero
-captions: learn | demo | off
-pill: ok | focus
-step: 1. One | Seekhte waqt 1 kaafi hai. | focus: 0
-step: 2. Three | 3 picture ke liye hai. | focus: 1
-step: 3. Zero | 0 scale down hai, delete nahi. | focus: 2
-:::
-
 ### 4.1 Ek se shuru
-
-:::steps
-title: Ek se shuru
-subtitle: Jaise Swiggy aur Ek se shuru
-nodes: One | Three | Zero
-captions: learn | demo | off
-pill: ok | focus
-step: 1. One | Seekhte waqt 1 kaafi hai. | focus: 0
-step: 2. Three | 3 picture ke liye hai. | focus: 1
-step: 3. Zero | 0 scale down hai, delete nahi. | focus: 2
-:::
 
 replicas: 0 pods hata deta hai aur Deployment object rehta hai. Wapas 3 karne pe pods laut aate hain. Yeh delete se alag hai. Maintenance mein kabhi scale to zero hota hai. Bhool jao to app gayab lagti hai aur object get deploy mein maujood hota hai. READY 0/0 dekh kar samajh jao. Sample 3 rakhta hai. Production number capacity se aata hai, is file se nahi. Koi company ka 3 yahan claim nahi hai.
 
@@ -214,54 +65,15 @@ Do replicas tab theek hain jab ek node pe dono na hon aur aap ek ki death seh sa
 
 ### 4.2 File chhoti rakho
 
-:::steps
-title: File chhoti rakho
-subtitle: Jaise Swiggy aur File chhoti rakho
-nodes: Spec | No | Pin
-captions: only | status | tag
-pill: ok | focus
-step: 1. Spec | Sirf spec jo aap chahte ho. | focus: 0
-step: 2. No | status file mein mat likho. | focus: 1
-step: 3. Pin | Image tag pin karo. | focus: 2
-:::
-
 Generated fields, jaise creationTimestamp, file mein nahi. kubectl apply unhe ignore ya conflict karta hai. Apni file ko haath se likho, get -o yaml se copy karke nahi. Tag 1.2 hai. latest nahi. Registry move kar sakti hai, phir bhi latest se behtar. Digest baad mein. Abhi tag aur replica count aur labels. Teen cheezein yaad rakho. Baaki probes aur resources agle chapters mein judenge. Unhe abhi khali chhod sakte ho.
 
 Namespace file mein metadata.namespace se likh sakte ho. Sample default pe depend karta hai, isliye field nahi hai. Team namespace use kare to field likho taaki galat context pe bhi sahi kamra ho. Yeh extra safety hai. Demo mein optional hai. Company namespace ka naam guess mat karo. Apna local namespace default rakho jab tak aapne banaya na ho.
 
 ## 5. Commands aur config
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Ek team jaise Swiggy teen replicas maang sakti hai taaki ek pod girne pe doosra chal raha ho. Yeh Swiggy ka private count nahi hai, sirf Deployment ka idea hai.
-en: A team like Swiggy can ask for three replicas so another pod is running if one falls. This is not a private count from Swiggy. It is the Deployment idea.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Swiggy config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Swiggy config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 replicas 3 ek chhota example hai, kisi company ki capacity nahi. selector aur template labels same hain. Image tag pin hai.
 
@@ -316,16 +128,6 @@ menu-api-7d9f8b6c4-klmno   1/1     Running   0          20s
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Swiggy ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

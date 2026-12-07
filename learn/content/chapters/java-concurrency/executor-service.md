@@ -14,40 +14,11 @@ Is chapter mein char stops hain: Pool aur naya thread, submit aur Future, shutdo
 
 ## 1. Pool aur naya thread
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Pool aur naya thread
-subtitle: Jaise Amazon order 12 pool se amount le dikhaye
-nodes: Task | Worker | Again
-captions: submit | runs | stays alive
-pill: ok | focus
-step: 1. Task | Order 12 aur amount 100 is node Task pe rakho. Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai. | focus: 0
-step: 2. Worker | Ab Worker pe jao aur sample chalao. Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai. | focus: 1
-step: 3. Again | Akhiri node Again pe boundary check karo. Har request pe new Thread likhna pool nahi hai. Woh wahi mehnga raasta hai. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Naya thread har task pe mehnga hai. Pool thread ko kaam ke baad zinda rakhta hai. Execution chhoti hai: order 12, amount 100. Order 12 ki task amount 100 return karti hai, ek hi worker use chalata hai. Uske baad Pool aur naya thread woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Pool size unlimited chhod doge to phir se bahut threads ban jayenge. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Pool aur naya thread kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 Reuse
-
-:::steps
-title: Reuse
-subtitle: Jaise Amazon aur Reuse
-nodes: Task | Worker | Again
-captions: submit | runs | stays alive
-pill: ok | focus
-step: 1. Task | Order 12 aur amount 100 is node Task pe rakho. Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai. | focus: 0
-step: 2. Worker | Ab Worker pe jao aur sample chalao. Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai. | focus: 1
-step: 3. Again | Akhiri node Again pe boundary check karo. Har request pe new Thread likhna pool nahi hai. Woh wahi mehnga raasta hai. | focus: 2
-:::
 
 Reuse ka matlab yeh hai. Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
@@ -55,57 +26,17 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Har request pe ne
 
 ### 1.2 Queue
 
-:::steps
-title: Queue
-subtitle: Jaise Amazon aur Queue
-nodes: Submit | Queue | Worker
-captions: task in | waits | picks it
-pill: ok | focus
-step: 1. Submit | Order 12 aur amount 100 is node Submit pe rakho. Queue tab kaam aati hai jab saare workers busy hon. Task line mein khadi rehti hai. | focus: 0
-step: 2. Queue | Ab Queue pe jao aur sample chalao. Order 12 amount 100 single worker pe turant chal sakta hai kyunki queue khali hai. | focus: 1
-step: 3. Worker | Akhiri node Worker pe boundary check karo. Unbounded queue memory kha sakti hai. Reject policy soch kar chuno. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 single worker pe turant chal sakta hai kyunki queue khali hai. Is walk ka naam Queue hai. Queue tab kaam aati hai jab saare workers busy hon. Task line mein khadi rehti hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Unbounded queue memory kha sakti hai. Reject policy soch kar chuno. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Queue ko edge ke bina chhodna nahi chahiye.
 
 ## 2. submit aur Future
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: submit aur Future
-subtitle: Jaise Amazon order 12 ka result Future se aaye dikhaye
-nodes: Submit | Future | Later
-captions: now | handle | get
-pill: ok | focus
-step: 1. Submit | Order 12 aur amount 100 is node Submit pe rakho. Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai. | focus: 0
-step: 2. Future | Ab Future pe jao aur sample chalao. Order 12 amount 100 receipt pe likha aata hai jab task return karti hai. | focus: 1
-step: 3. Later | Akhiri node Later pe boundary check karo. Future ko ignore kar doge to exception task ke andar kho jayegi. | focus: 2
-:::
-
 Ek hi order ki kahani rakho. submit turant Future deta hai. get us Future pe wait karta hai aur result lata hai. Hisaab ya status check zor se bolo. Order 12 ki task 100 return karti hai aur get wahi 100 deta hai. Amount 100 wala yeh concrete line hi submit aur Future padhne ka matlab hai.
 
 Page band karne se pehle break bina dekhe bolo. get bina timeout ke hamesha ruk sakta hai agar task atak jaye. Phir success sample dobara bolo: order 12, amount 100, naam submit aur Future. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye. Naam submit aur Future ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 2.1 Receipt
-
-:::steps
-title: Receipt
-subtitle: Jaise Amazon aur Receipt
-nodes: Submit | Future | Later
-captions: now | handle | get
-pill: ok | focus
-step: 1. Submit | Order 12 aur amount 100 is node Submit pe rakho. Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai. | focus: 0
-step: 2. Future | Ab Future pe jao aur sample chalao. Order 12 amount 100 receipt pe likha aata hai jab task return karti hai. | focus: 1
-step: 3. Later | Akhiri node Later pe boundary check karo. Future ko ignore kar doge to exception task ke andar kho jayegi. | focus: 2
-:::
 
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 receipt pe likha aata hai jab task return karti hai. Yahi Receipt hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
@@ -134,40 +65,11 @@ order 12 amount 100
 
 ### 2.2 get phir aage
 
-:::steps
-title: get phir aage
-subtitle: Jaise Amazon aur get phir aage
-nodes: Get | 100 | Next
-captions: wait | value | continue
-pill: ok | focus
-step: 1. Get | Order 12 aur amount 100 is node Get pe rakho. get tab tak agle line pe nahi jata jab tak result na aa jaye ya exception na ho. | focus: 0
-step: 2. 100 | Ab 100 pe jao aur sample chalao. Order 12 ka amount 100 get se milta hai, phir print hota hai. | focus: 1
-step: 3. Next | Akhiri node Next pe boundary check karo. Task ke andar exception ExecutionException mein lapet kar aati hai. Use khali mat nigalna. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ka amount 100 get se milta hai, phir print hota hai. Right side pe naam get phir aage likho. get tab tak agle line pe nahi jata jab tak result na aa jaye ya exception na ho. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Task ke andar exception ExecutionException mein lapet kar aati hai. Use khali mat nigalna. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap get phir aage samjha rahe ho.
 
 ## 3. shutdown
-
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: shutdown
-subtitle: Jaise Amazon order 12 ke baad pool band ho dikhaye
-nodes: Running | Shutdown | Reject
-captions: finish | close door | new fails
-pill: ok | focus
-step: 1. Running | Order 12 aur amount 100 is node Running pe rakho. Shutdown ke baad submit RejectedExecutionException de sakta hai. | focus: 0
-step: 2. Shutdown | Ab Shutdown pe jao aur sample chalao. Order 12 amount 100 wala result pehle le lo, phir door band karo. | focus: 1
-step: 3. Reject | Akhiri node Reject pe boundary check karo. Business code ke beech mein shutdown galat jagah hai. Woh lifecycle ka kaam hai. | focus: 2
-:::
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 get ke baad shutdown hota hai aur program ruk jata hai. Is walk ka naam shutdown hai. shutdown nayi task lena band karta hai. Jo andar hai use khatam hone deta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
@@ -175,33 +77,11 @@ Ab sample ko jaan boojh kar todo. shutdownNow interrupt karta hai. Use tabhi lo 
 
 ### 3.1 Nayi task nahi
 
-:::steps
-title: Nayi task nahi
-subtitle: Jaise Amazon aur Nayi task nahi
-nodes: Running | Shutdown | Reject
-captions: finish | close door | new fails
-pill: ok | focus
-step: 1. Running | Order 12 aur amount 100 is node Running pe rakho. Shutdown ke baad submit RejectedExecutionException de sakta hai. | focus: 0
-step: 2. Shutdown | Ab Shutdown pe jao aur sample chalao. Order 12 amount 100 wala result pehle le lo, phir door band karo. | focus: 1
-step: 3. Reject | Akhiri node Reject pe boundary check karo. Business code ke beech mein shutdown galat jagah hai. Woh lifecycle ka kaam hai. | focus: 2
-:::
-
 Reviewer poochta hai ki Nayi task nahi ek request pe kya badalta hai. Shutdown ke baad submit RejectedExecutionException de sakta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 wala result pehle le lo, phir door band karo. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
 Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Nayi task nahi ka happy path hai. Phir yeh break lagao: Business code ke beech mein shutdown galat jagah hai. Woh lifecycle ka kaam hai. Dono check boli hui answer mein hone chahiye. Naam Nayi task nahi ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 3.2 Process ruk sake
-
-:::steps
-title: Process ruk sake
-subtitle: Jaise Amazon aur Process ruk sake
-nodes: Worker | User | End
-captions: non daemon | keeps jvm | shutdown
-pill: ok | focus
-step: 1. Worker | Order 12 aur amount 100 is node Worker pe rakho. Pool ke threads user threads hote hain. Woh JVM ko zinda rakhte hain. | focus: 0
-step: 2. User | Ab User pe jao aur sample chalao. Order 12 amount 100 print ho chuka ho aur shutdown na ho to terminal wapas nahi aata. | focus: 1
-step: 3. End | Akhiri node End pe boundary check karo. shutdown aur shutdownNow alag hain. Result chahiye to pehle get, phir soft shutdown. | focus: 2
-:::
 
 Rule ko ek baar chala kar seekho. Pool ke threads user threads hote hain. Woh JVM ko zinda rakhte hain. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 print ho chuka ho aur shutdown na ho to terminal wapas nahi aata. Uske baad Process ruk sake woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
@@ -209,40 +89,11 @@ Failure mode feature ka hissa hai. shutdown aur shutdownNow alag hain. Result ch
 
 ## 4. Ek worker ka order
 
-:::company
-name: Amazon
-url: https://www.amazon.com/
-hi: Amazon ki public site https://www.amazon.com/ product price aur add-to-cart button dikhati hai. Is chapter ke numbers lesson values hain, Amazon ka private data nahi.
-en: Amazon's public site at https://www.amazon.com/ shows a product price and an add-to-cart button. The numbers in this chapter are lesson values, not private data from Amazon.
-:::
-
-:::steps
-title: Ek worker ka order
-subtitle: Jaise Amazon order 12 ke adds ek hi worker pe dikhaye
-nodes: First | Second | Same
-captions: 60 | 40 | one worker
-pill: ok | focus
-step: 1. First | Order 12 aur amount 100 is node First pe rakho. Ek worker queue ko order mein khali karta hai. Doosra task pehle wale ke beech mein nahi ghushta. | focus: 0
-step: 2. Second | Ab Second pe jao aur sample chalao. Order 12 ki ek task 60 phir 40 jodti hai aur total 100 deti hai. | focus: 1
-step: 3. Same | Akhiri node Same pe boundary check karo. Do alag tasks do workers pe ho to 40 pehle chal sakta hai. Single worker pe nahi. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. 60 aur 40 ek hi task mein jude to order 12 ka total 100 fixed hai. Right side pe naam Ek worker ka order likho. Single thread executor tasks ko submit order mein chalata hai kyunki worker ek hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Do workers pe order ka wada nahi hota. Wahan lock ya atomic alag se chahiye. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Ek worker ka order samjha rahe ho.
 
 ### 4.1 Submit order
-
-:::steps
-title: Submit order
-subtitle: Jaise Amazon aur Submit order
-nodes: First | Second | Same
-captions: 60 | 40 | one worker
-pill: ok | focus
-step: 1. First | Order 12 aur amount 100 is node First pe rakho. Ek worker queue ko order mein khali karta hai. Doosra task pehle wale ke beech mein nahi ghushta. | focus: 0
-step: 2. Second | Ab Second pe jao aur sample chalao. Order 12 ki ek task 60 phir 40 jodti hai aur total 100 deti hai. | focus: 1
-step: 3. Same | Akhiri node Same pe boundary check karo. Do alag tasks do workers pe ho to 40 pehle chal sakta hai. Single worker pe nahi. | focus: 2
-:::
 
 Shabd aur asar alag karo. Shabd Submit order hai. Ek worker queue ko order mein khali karta hai. Doosra task pehle wale ke beech mein nahi ghushta. Order 12 ki ek task 60 phir 40 jodti hai aur total 100 deti hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
@@ -275,17 +126,6 @@ total 100 order 12
 ```
 
 ### 4.2 Do workers alag baat
-
-:::steps
-title: Do workers alag baat
-subtitle: Jaise Amazon aur Do workers alag baat
-nodes: Pool | Race | Need
-captions: many | possible | lock
-pill: ok | focus
-step: 1. Pool | Order 12 aur amount 100 is node Pool pe rakho. Jaise hi workers ek se zyada hue, submit order result order nahi rehta. | focus: 0
-step: 2. Race | Ab Race pe jao aur sample chalao. Order 12 amount 100 ko do workers update karen to atomic ya lock wapas chahiye. | focus: 1
-step: 3. Need | Akhiri node Need pe boundary check karo. Single thread executor ko concurrency ka ilaaj mat samjho. Woh sirf order deta hai, scale nahi. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Jaise hi workers ek se zyada hue, submit order result order nahi rehta. Hisaab ya status check zor se bolo. Order 12 amount 100 ko do workers update karen to atomic ya lock wapas chahiye. Amount 100 wala yeh concrete line hi Do workers alag baat padhne ka matlab hai.
 

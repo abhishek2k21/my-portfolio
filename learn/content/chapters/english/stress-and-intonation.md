@@ -15,38 +15,7 @@ Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir t
 
 ## 1. Pehle line bolo
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Pehle line bolo
-subtitle: Jaise WhatsApp yeh line timeline ya flow pe dikhaye
-nodes: Word | Sentence | Fall | Link
-captions: de-VEL-op | BUILD | statement | sen-dit
-pill: ok | focus
-step: 1. Word | Vel pe zor. DEvelop nahi. | focus: 0
-step: 2. Sentence | I sent the BUILD. Notes nahi. | focus: 1
-step: 3. Fall | Statement ka ant neeche. | focus: 2
-step: 4. Link | Send it jud sakta hai, gayab nahi. | focus: 3
-:::
-
 ### 1.1 Muh ki line
-
-:::steps
-title: Muh ki line
-subtitle: Jaise WhatsApp aur Muh ki line
-nodes: Word | Sentence | Fall | Link
-captions: de-VEL-op | BUILD | statement | sen-dit
-pill: ok | focus
-step: 1. Word | Vel pe zor. DEvelop nahi. | focus: 0
-step: 2. Sentence | I sent the BUILD. Notes nahi. | focus: 1
-step: 3. Fall | Statement ka ant neeche. | focus: 2
-step: 4. Link | Send it jud sakta hai, gayab nahi. | focus: 3
-:::
 
 Pehle yeh bolo: "I sent the BUILD". BUILD pe zor. Matlab notes nahi, build bheji.
 
@@ -54,56 +23,13 @@ Word stress: de-VEL-op, zor vel pe. Record noun RE-cord, verb re-CORD. Sentence 
 
 ### 1.2 Flow dekho
 
-:::steps
-title: Flow dekho
-subtitle: Jaise WhatsApp aur Flow dekho
-nodes: Word | Sentence | Fall | Link
-captions: de-VEL-op | BUILD | statement | sen-dit
-pill: ok | focus
-step: 1. Word | Vel pe zor. DEvelop nahi. | focus: 0
-step: 2. Sentence | I sent the BUILD. Notes nahi. | focus: 1
-step: 3. Fall | Statement ka ant neeche. | focus: 2
-step: 4. Link | Send it jud sakta hai, gayab nahi. | focus: 3
-:::
-
 Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
 
 Word: Vel pe zor. DEvelop nahi. Sentence: I sent the BUILD. Notes nahi. Fall: Statement ka ant neeche. Link: Send it jud sakta hai, gayab nahi. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 
 ## 2. Line kaise banti hai
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Line kaise banti hai
-subtitle: Jaise WhatsApp line ke hisse alag karke dikhaye
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
-
 ### 2.1 Hisse
-
-:::steps
-title: Hisse
-subtitle: Jaise WhatsApp aur Hisse
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
 
 Wh- sawal ant pe neeche aata hai: Where do you SIT.
 
@@ -111,56 +37,13 @@ Yes-no sawal ant pe upar ja sakta hai: Are you FREE? Statement neeche baithta ha
 
 ### 2.2 Doosra hissa
 
-:::steps
-title: Doosra hissa
-subtitle: Jaise WhatsApp aur Doosra hissa
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Linking: send it sunai de sakta hai sen-dit. Want to client ke saath want to hi rakho, wanna nahi. Link tab jab shabd judte hain, shabd gayab nahi hote. | focus: 0
-step: 2. Example | Example line: I sent the BUILD | focus: 1
-step: 3. Slow | Pehle dheere bolo, har shabd alag. | focus: 2
-step: 4. Normal | Phir normal raftaar pe wahi line bolo. | focus: 3
-:::
-
 Linking: send it sunai de sakta hai sen-dit.
 
 Linking: send it sunai de sakta hai sen-dit. Want to client ke saath want to hi rakho, wanna nahi. Link tab jab shabd judte hain, shabd gayab nahi hote. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "I sent the BUILD" pe wapas aao.
 
 ## 3. Teen jagah, ek fact
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Teen jagah, ek fact
-subtitle: Jaise WhatsApp wahi baat teen jagah bolte hue dikhaye
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: I sent the BUILD. | focus: 0
-step: 2. Line 2 | Yeh line bolo: de-VEL-op the fix. | focus: 1
-step: 3. Line 3 | Yeh line bolo: Where do you sit? | focus: 2
-step: 4. Line 4 | Yeh line bolo: Are you free at four? | focus: 3
-:::
-
 ### 3.1 Chhota turn
-
-:::steps
-title: Chhota turn
-subtitle: Jaise WhatsApp aur Chhota turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: I sent the BUILD. | focus: 0
-step: 2. Line 2 | Yeh line bolo: de-VEL-op the fix. | focus: 1
-step: 3. Line 3 | Yeh line bolo: Where do you sit? | focus: 2
-step: 4. Line 4 | Yeh line bolo: Are you free at four? | focus: 3
-:::
 
 Char line ka chhota turn kaafi hai. Notes mat dekho.
 
@@ -168,56 +51,13 @@ BUILD pe zor, develop ka vel, where sawal neeche, are you free upar ja sakta hai
 
 ### 3.2 Kaun sun raha hai
 
-:::steps
-title: Kaun sun raha hai
-subtitle: Jaise WhatsApp aur Kaun sun raha hai
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Verb reCORD, noun REcord. | focus: 0
-step: 2. Street | WEST pe zor. | focus: 1
-step: 3. Home | AFTER pe zor, time clear. | focus: 2
-step: 4. Ask | Build matlab tha ya notes. | focus: 3
-:::
-
 Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
 
 Office: "I will reCORD the meeting. The REcord is in the doc." — Verb reCORD, noun REcord. Street: "The WEST gate, please." — WEST pe zor. Home: "Call me AFTER eight." — AFTER pe zor, time clear. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
 
 ## 4. Galti aur repair
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Galti aur repair
-subtitle: Jaise WhatsApp galat line pakad kar sahi line bolte hue dikhaye
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: i sent the build? | focus: 0
-step: 2. Why | Statement ke ant ko upar le jaoge to sunne wale ko sawal lagega. Ant neeche rakho. | focus: 1
-step: 3. Right | Iski jagah bolo: I sent the build | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
-
 ### 4.1 Galat line
-
-:::steps
-title: Galat line
-subtitle: Jaise WhatsApp aur Galat line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: i sent the build? | focus: 0
-step: 2. Why | Statement ke ant ko upar le jaoge to sunne wale ko sawal lagega. Ant neeche rakho. | focus: 1
-step: 3. Right | Iski jagah bolo: I sent the build | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
 
 "i sent the build?" mat bolo. "I sent the build" bolo.
 
@@ -225,69 +65,19 @@ Statement ke ant ko upar le jaoge to sunne wale ko sawal lagega. Ant neeche rakh
 
 ### 4.2 Zor se repair
 
-:::steps
-title: Zor se repair
-subtitle: Jaise WhatsApp aur Zor se repair
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Galat line ek baar dheere bolo, taaki kaan sun le. | focus: 0
-step: 2. Twice | Sahi line do baar bolo: I sent the build | focus: 1
-step: 3. Pattern | Phir asli line: I sent the BUILD | focus: 2
-step: 4. Stop | Uske baad record band karo. | focus: 3
-:::
-
 Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
 
 Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho. Phir "I sent the BUILD" bolo. Har shabd pe stress mat do. Ek line, ek zor wala shabd.
 
 ## 5. Galtiyan jo chhodni hain
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Galat phir sahi
-subtitle: Jaise WhatsApp galat line pakde
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | Pehli line woh hai jo log bol dete hain. | focus: 0
-step: 2. Why | Beech wali line batati hai translator kahan atak gaya. | focus: 1
-step: 3. Right | Aakhri line woh hai jo sunne wala seedha samajhta hai. | focus: 2
-:::
-
 Galat line ek baar zor se padho, phir sahi line do baar. Doosri baar woh line hai jo muh mein rukni chahiye. Beech ka reason isliye hai taaki kal phir purani line pe na laut jao.
 
 ### 5.1 Slip aur fix
 
-:::steps
-title: Slip
-subtitle: Jaise WhatsApp slip mark kare
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | Purani line yahan hai. | focus: 0
-step: 2. Fix | Nayi line yahan hai. | focus: 1
-:::
-
 Log "i sent the build?" bol dete hain. Aap "I sent the build" bolo. Statement ke ant ko upar le jaoge to sunne wale ko sawal lagega. Ant neeche rakho.
 
 ### 5.2 Sahi line bolo
-
-:::steps
-title: Say it
-subtitle: Jaise WhatsApp sahi line sun le
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Pehle sahi line suno. | focus: 0
-step: 2. Repeat | Phir wahi line khud bolo. | focus: 1
-:::
 
 :::speak
 voice: en-US

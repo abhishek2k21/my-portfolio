@@ -15,36 +15,7 @@ The sample text shows checkout_errors_total 1 and http_requests_total 3. Both ar
 
 ## 1. Four questions
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Four questions
-subtitle: Like Swiggy showing four questions
-nodes: Latency | Traffic | Unit
-captions: latency | traffic | unit
-pill: ok | focus
-step: 1. Latency | Latency is time. | focus: 0
-step: 2. Traffic | Traffic is demand. | focus: 1
-step: 3. Unit | Do not mix the units. | focus: 2
-:::
-
 ### 1.1 Latency and traffic
-
-:::steps
-title: Latency and traffic
-subtitle: Like Swiggy and Latency and traffic
-nodes: Latency | Traffic | Unit
-captions: latency | traffic | unit
-pill: ok | focus
-step: 1. Latency | Latency is time. | focus: 0
-step: 2. Traffic | Traffic is demand. | focus: 1
-step: 3. Unit | Do not mix the units. | focus: 2
-:::
 
 Latency is in seconds. Traffic can be requests per second, but that is a rate computed from a counter. The sample has only totals, not a rate. Do not read 3 as per second. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -52,53 +23,13 @@ It is useful to keep success latency and error latency apart. One slow error pul
 
 ### 1.2 Errors and saturation
 
-:::steps
-title: Errors and saturation
-subtitle: Like Swiggy and Errors and saturation
-nodes: Errors | Full | Queue
-captions: errors | full | queue
-pill: ok | focus
-step: 1. Errors | Errors are failed requests. | focus: 0
-step: 2. Full | Full means the resource. | focus: 1
-step: 3. Queue | A queue can show saturation. | focus: 2
-:::
-
 Look at errors as a ratio of total requests, not only as a count. 1 error and 3 requests are lesson lines. Do not claim the ratio 1/3 as if it were live. It is text. Do not put a secret or an account id in a metric label. This page does not start Prometheus.
 
 Saturation means how full CPU, memory, or a queue is. A queue is a gauge. 100 percent CPU is not always user pain. Look at errors and latency first. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 2. What to page on
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: What to page on
-subtitle: Like Swiggy showing user pain
-nodes: User | Error | Ticket
-captions: user | error | ticket
-pill: ok | focus
-step: 1. User | Page on user error. | focus: 0
-step: 2. Error | The error ratio is near the SLI. | focus: 1
-step: 3. Ticket | Ticket on saturation. | focus: 2
-:::
-
 ### 2.1 Page errors
-
-:::steps
-title: Page errors
-subtitle: Like Swiggy and Page errors
-nodes: User | Error | Ticket
-captions: user | error | ticket
-pill: ok | focus
-step: 1. User | Page on user error. | focus: 0
-step: 2. Error | The error ratio is near the SLI. | focus: 1
-step: 3. Ticket | Ticket on saturation. | focus: 2
-:::
 
 Page when the error ratio or latency hurts the user. A ticket is often enough on saturation, unless the queue makes the user wait. The alert chapter said the same. Nothing fired here. The output below is an example. This site did not start a Grafana or Prometheus process. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -106,53 +37,13 @@ Four signals do not mean four pages. One page on error or latency, the rest on a
 
 ### 2.2 Missing signal
 
-:::steps
-title: Missing signal
-subtitle: Like Swiggy and Missing signal
-nodes: Gap | Ask | Add
-captions: gap | ask | add
-pill: ok | focus
-step: 1. Gap | A gap means the question is missing. | focus: 0
-step: 2. Ask | Ask which signal. | focus: 1
-step: 3. Add | Add the metric later. | focus: 2
-:::
-
 If you only have CPU and no error metric, you are not seeing user pain. Add an error counter first. In the sample that counter is a lesson line, not an app. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 Traffic without errors is also incomplete. If 50 of 100 requests fail, both high traffic and high errors should show. That scenario was not measured here. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 3. Units
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Units
-subtitle: Like Swiggy showing seconds and counts
-nodes: Seconds | Total | Queue
-captions: seconds | total | queue
-pill: ok | focus
-step: 1. Seconds | Seconds means latency. | focus: 0
-step: 2. Total | Total means a counter. | focus: 1
-step: 3. Queue | Queue means a gauge. | focus: 2
-:::
-
 ### 3.1 Names
-
-:::steps
-title: Names
-subtitle: Like Swiggy and Names
-nodes: Seconds | Total | Queue
-captions: seconds | total | queue
-pill: ok | focus
-step: 1. Seconds | Seconds means latency. | focus: 0
-step: 2. Total | Total means a counter. | focus: 1
-step: 3. Queue | Queue means a gauge. | focus: 2
-:::
 
 http_request_duration_seconds should be a histogram. The sample has a TYPE comment. checkout_errors_total is a counter. Do not name a queue in seconds. The wrong unit makes the wrong alert. Treat the number as a lesson line, not a live scrape, because no server was scraped here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -160,53 +51,13 @@ A HELP comment is optional. The sample has one HELP line that says sample line. 
 
 ### 3.2 No p99
 
-:::steps
-title: No p99
-subtitle: Like Swiggy and No p99
-nodes: Bucket | Later | Now
-captions: bucket | later | now
-pill: ok | focus
-step: 1. Bucket | No buckets yet. | focus: 0
-step: 2. Later | Later, from data. | focus: 1
-step: 3. Now | The question is enough now. | focus: 2
-:::
-
 A p99 is computed when histogram buckets exist. The sample does not give buckets. There is no 200 ms p99. It is not a Swiggy number. Do not put a secret or an account id in a metric label. This page does not start Prometheus. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 Do not make average latency the golden signal. One slow request pulls it. A percentile is better when you have data. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 4. Read the text
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Read the text
-subtitle: Like Swiggy showing sample lines
-nodes: Type | Error | Total
-captions: type | error | total
-pill: ok | focus
-step: 1. Type | The type comment is histogram. | focus: 0
-step: 2. Error | The error total is 1. | focus: 1
-step: 3. Total | The request total is 3. | focus: 2
-:::
-
 ### 4.1 Lines
-
-:::steps
-title: Lines
-subtitle: Like Swiggy and Lines
-nodes: Type | Error | Total
-captions: type | error | total
-pill: ok | focus
-step: 1. Type | The type comment is histogram. | focus: 0
-step: 2. Error | The error total is 1. | focus: 1
-step: 3. Total | The request total is 3. | focus: 2
-:::
 
 The text has a TYPE histogram, a HELP sample line, then two counters. The example output says lesson lines and no scrape. Do not turn 1 and 3 into a ratio and call it live. The output below is an example. This site did not start a Grafana or Prometheus process. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -214,54 +65,15 @@ The dashboard chapter will put these signals in panels, without numbers. First r
 
 ### 4.2 Order of learning
 
-:::steps
-title: Order of learning
-subtitle: Like Swiggy and Order of learning
-nodes: Type | Scrape | Signal
-captions: type | scrape | signal
-pill: ok | focus
-step: 1. Type | You learned types first. | focus: 0
-step: 2. Scrape | The scrape config came next. | focus: 1
-step: 3. Signal | Signals are the four questions now. | focus: 2
-:::
-
 The order was: type, scrape, dashboard, app counter, SLI, alert, and now signals. Signals give all of that one checklist. The checklist is not a number. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 The Swiggy box is not a claim about their order latency. It is the homepage. Ask the four questions of your own demo service. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 5. Commands and config
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Config
-subtitle: Like Swiggy reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Swiggy keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This golden signal sample lines is the shape of real config or exposition. If you see a number, treat it as a lesson line, not a live dashboard. This site does not start Prometheus or Grafana.
 
@@ -281,16 +93,6 @@ no p99 and no scrape
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Swiggy running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

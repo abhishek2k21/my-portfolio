@@ -14,53 +14,13 @@ Both programs print a correlation id. A correlation id is the name of one reques
 
 ## 1. API and implementation
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: API and implementation
-subtitle: Like Swiggy showing one logger interface
-nodes: API | Impl | Line
-captions: api | impl | line
-pill: ok | focus
-step: 1. API | The API is the interface. | focus: 0
-step: 2. Impl | The implementation can be Logback. | focus: 1
-step: 3. Line | The line is still one line. | focus: 2
-:::
-
 ### 1.1 Two jars, one habit
-
-:::steps
-title: Two jars, one habit
-subtitle: Like Swiggy and Two jars, one habit
-nodes: API | Impl | Line
-captions: api | impl | line
-pill: ok | focus
-step: 1. API | The API is the interface. | focus: 0
-step: 2. Impl | The implementation can be Logback. | focus: 1
-step: 3. Line | The line is still one line. | focus: 2
-:::
 
 Your business code asks SLF4J's LoggerFactory for a logger. Which implementation sits on the classpath is a runtime choice. That classpath is not on this page, so we show the same idea with the JDK logger: level, id, and message. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
 
 If you keep Logback and another implementation together, you get a binding warning and the line can go to the wrong place. Keep one implementation. The choice here is the JDK, because it does not ask for an extra download. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ### 1.2 The pattern
-
-:::steps
-title: The pattern
-subtitle: Like Swiggy and The pattern
-nodes: Level | Cid | Msg
-captions: level | cid | msg
-pill: ok | focus
-step: 1. Level | The level is INFO or ERROR. | focus: 0
-step: 2. Cid | The cid is the request name. | focus: 1
-step: 3. Msg | The msg is the human line. | focus: 2
-:::
 
 The Logback pattern %level cid=%X{cid} %msg is a common shape. %X{cid} comes from MDC, a small map on the request thread. We do not run MDC in the program, because that class is in Logback. The hand-rolled line prints cid directly. The output below is an example. This site did not run a log cluster.
 
@@ -86,53 +46,13 @@ INFO cid=ord-1042 order placed
 
 ## 2. JDK stand-in
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: JDK stand-in
-subtitle: Like Swiggy showing one stable line
-nodes: Cid | Level | Print
-captions: cid | level | print
-pill: ok | focus
-step: 1. Cid | The cid is ord-1042. | focus: 0
-step: 2. Level | The level is INFO. | focus: 1
-step: 3. Print | Print is one line. | focus: 2
-:::
-
 ### 2.1 Hand-rolled line
-
-:::steps
-title: Hand-rolled line
-subtitle: Like Swiggy and Hand-rolled line
-nodes: Cid | Level | Print
-captions: cid | level | print
-pill: ok | focus
-step: 1. Cid | The cid is ord-1042. | focus: 0
-step: 2. Level | The level is INFO. | focus: 1
-step: 3. Print | Print is one line. | focus: 2
-:::
 
 CorrLog joins a string and calls println. It is not a framework. It shows that the line should contain the id. The output is exact: INFO cid=ord-1042 order placed. There is no time, so the test stays stable. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 In a real app, do not join this string by hand in every place. Use the API. The lesson joins it by hand so you can see the shape of the line without hiding inside a library. Move on when you can say the level order without looking back at the file.
 
 ### 2.2 java.util.logging
-
-:::steps
-title: java.util.logging
-subtitle: Like Swiggy and java.util.logging
-nodes: Logger | Format | Flush
-captions: logger | format | flush
-pill: ok | focus
-step: 1. Logger | The logger belongs to the JDK. | focus: 0
-step: 2. Format | The format removes the time. | focus: 1
-step: 3. Flush | Flush empties the buffer. | focus: 2
-:::
 
 JulLine uses Logger.getLogger and turns parent handlers off, or an extra default line can also appear. The custom Formatter writes only the level and the message. StreamHandler buffers, so flush is required. Read the line out loud and point at the level and the message separately, because they do different jobs. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -175,36 +95,7 @@ INFO cid=pay-77 captured
 
 ## 3. What not to log
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: What not to log
-subtitle: Like Swiggy showing one safe line
-nodes: Card | Token | Body
-captions: card | token | body
-pill: ok | focus
-step: 1. Card | Do not write a card number. | focus: 0
-step: 2. Token | Do not write a token. | focus: 1
-step: 3. Body | Do not write the whole body. | focus: 2
-:::
-
 ### 3.1 No secrets
-
-:::steps
-title: No secrets
-subtitle: Like Swiggy and No secrets
-nodes: Card | Token | Body
-captions: card | token | body
-pill: ok | focus
-step: 1. Card | Do not write a card number. | focus: 0
-step: 2. Token | Do not write a token. | focus: 1
-step: 3. Body | Do not write the whole body. | focus: 2
-:::
 
 A log line is often visible to many people and it stays in backups. Do not write a card number, a password, an OTP, or a whole customer body. An order id and a service name are enough. There is no sample of real customer data here. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
 
@@ -212,53 +103,13 @@ If you want the whole JSON on debug, keep that only on a local machine and keep 
 
 ### 3.2 One line, one event
 
-:::steps
-title: One line, one event
-subtitle: Like Swiggy and One line, one event
-nodes: Event | Line | Search
-captions: event | line | search
-pill: ok | focus
-step: 1. Event | An event is one action. | focus: 0
-step: 2. Line | The line is its record. | focus: 1
-step: 3. Search | Search uses the cid. | focus: 2
-:::
-
 Every important event should have one line: order placed, payment captured, or an error. Do not stuff ten events into one line. Later, Elasticsearch will treat that line as a document. For now it is only text, not a document. The output below is an example. This site did not run a log cluster.
 
 Keep the message stable so a search can find it. 'something broke' finds nothing useful. 'order placed' does. Keep the id like a separate field, not hidden in the middle of the message, until you write structured JSON. The docs link is there so you can check a field name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 4. Read the XML
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Read the XML
-subtitle: Like Swiggy showing a pattern file
-nodes: Appender | Root | Pattern
-captions: appender | root | pattern
-pill: ok | focus
-step: 1. Appender | The appender is the console. | focus: 0
-step: 2. Root | Root is INFO. | focus: 1
-step: 3. Pattern | The pattern asks for cid. | focus: 2
-:::
-
 ### 4.1 Appender and root
-
-:::steps
-title: Appender and root
-subtitle: Like Swiggy and Appender and root
-nodes: Appender | Root | Pattern
-captions: appender | root | pattern
-pill: ok | focus
-step: 1. Appender | The appender is the console. | focus: 0
-step: 2. Root | Root is INFO. | focus: 1
-step: 3. Pattern | The pattern asks for cid. | focus: 2
-:::
 
 In the XML, the STDOUT appender writes to the console. The root level is INFO, so DEBUG does not go out by default. The pattern asks for level, cid, and message. This file works when Logback is on the classpath. It is not here. A correlation id belongs on every line, not only on an error.
 
@@ -266,54 +117,15 @@ The example output shows the XML pattern, not a live log. The runnable programs 
 
 ### 4.2 Layout docs
 
-:::steps
-title: Layout docs
-subtitle: Like Swiggy and Layout docs
-nodes: Docs | Pattern | Keep
-captions: docs | pattern | keep
-pill: ok | focus
-step: 1. Docs | The docs list patterns. | focus: 0
-step: 2. Pattern | Keep the pattern short. | focus: 1
-step: 3. Keep | Keep secrets out. | focus: 2
-:::
-
 The list of pattern tokens is on [Logback layouts](https://logback.qos.ch/manual/layouts.html). %X is MDC. %n is a new line. Those tokens are enough. You do not need to memorize the whole layout page. Read the line out loud and point at the level and the message separately, because they do different jobs. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 When you add the jar later, the shape of the line should stay the same: level, cid, message. Changing the library should not make the id disappear. In a test, assert one line, not a full timestamp. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
 
 ## 5. Commands and config
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Config
-subtitle: Like Swiggy reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Swiggy keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This Logback XML pattern is the shape of real config. No cluster stat was invented. The output below is an example, because this site does not start Elasticsearch, Logstash, or Kibana.
 
@@ -337,16 +149,6 @@ INFO cid=ord-1042 order placed
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Swiggy running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

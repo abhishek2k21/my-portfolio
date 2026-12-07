@@ -15,36 +15,7 @@ Retire this slip before it becomes a habit. The cart HTML is cached like the cat
 
 ## 1. Hit and miss
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a public menu cached for a short time, and a cart that is not. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Hit and miss
-subtitle: Like Flipkart showing how the menu comes from the store the second time
-nodes: Miss | Hit | Expire
-captions: v1 | same | v2
-pill: ok | focus
-step: 1. Miss | The first call runs the loader. | focus: 0
-step: 2. Hit | Time 5 returns the old body. | focus: 1
-step: 3. Expire | Time 11 loads a new body. | focus: 2
-:::
-
 ### 1.1 TTL
-
-:::steps
-title: TTL
-subtitle: Like Flipkart and TTL
-nodes: Miss | Hit | Expire
-captions: v1 | same | v2
-pill: ok | focus
-step: 1. Miss | The first call runs the loader. | focus: 0
-step: 2. Hit | Time 5 returns the old body. | focus: 1
-step: 3. Expire | Time 11 loads a new body. | focus: 2
-:::
 
 Time to live is the idea to name first. TTL is how long the stored body stays valid. Inside that window the call is a hit. After it, the call is a miss and runs the loader. Flipkart's menu is menu-v1 at time 0 and 5, and menu-v2 at time 11. expires is now plus ttl. A later now that is greater or equal should miss. The sample uses a Map. A real host may use a CDN or the framework cache. The clock idea is the same. When you speak, keep a hit separate from a miss.
 
@@ -79,53 +50,13 @@ miss:menu-v2
 
 ### 1.2 revalidate
 
-:::steps
-title: revalidate
-subtitle: Like Flipkart and revalidate
-nodes: Window | Fresh | Zero
-captions: ttl | after | always
-pill: ok | focus
-step: 1. Window | revalidate is the length of the window. | focus: 0
-step: 2. Fresh | After the window there is a fresh read. | focus: 1
-step: 3. Zero | Zero can keep every request fresh. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is revalidate. revalidate is the number of seconds you will serve the cached copy before asking for a new one. Flipkart can revalidate the catalogue every few minutes and revalidate a price page sooner. revalidate 0 means you do not want a long-lived shared copy. This is not the same as the browser's back-button cache. That is the router cache. When you speak, keep revalidate separate from the router cache.
 
 Say the trap out loud so you can hear it. Every page sets revalidate to a huge number because it made the demo fast. The demo hid the cost: stale prices and stale stock. Set revalidate per page from how fast that data changes. A Flipkart stock count should refresh sooner than a help article. revalidate matches how fast the data changes. One giant number is not a default.
 
 ## 2. What not to cache
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a public menu cached for a short time, and a cart that is not. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: What not to cache
-subtitle: Like Flipkart showing how the cart stays apart from the catalogue
-nodes: Public | Cart | Token
-captions: yes | no | reject
-pill: ok | focus
-step: 1. Public | The catalogue is cache:yes. | focus: 0
-step: 2. Cart | The cart is cache:no. | focus: 1
-step: 3. Token | A token is rejected. | focus: 2
-:::
-
 ### 2.1 Private data
-
-:::steps
-title: Private data
-subtitle: Like Flipkart and Private data
-nodes: Public | Cart | Token
-captions: yes | no | reject
-pill: ok | focus
-step: 1. Public | The catalogue is cache:yes. | focus: 0
-step: 2. Cart | The cart is cache:no. | focus: 1
-step: 3. Token | A token is rejected. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Public only. Cache a response that is the same for many people. Do not cache a cart, a balance, or a token. Flipkart prints cache:yes, cache:no, and rejected. If the HTML contains a person's name, it is probably not a shared cache entry. Cookies and authorisation headers usually make a page dynamic. When you speak, keep public separate from private.
 
@@ -156,53 +87,13 @@ rejected
 
 ### 2.2 A tag
 
-:::steps
-title: A tag
-subtitle: Like Flipkart and A tag
-nodes: Group | Save | Next
-captions: menu | price | miss
-pill: ok | focus
-step: 1. Group | A tag groups menu pages. | focus: 0
-step: 2. Save | Saving a price expires that tag. | focus: 1
-step: 3. Next | The next request is a miss. | focus: 2
-:::
-
 Start with the definition, then place it on a real screen. This definition is A cache tag. A tag names a group of cached entries. Revalidating the tag drops them so the next read is fresh. Flipkart can tag the catalogue as menu and revalidate menu when a price is saved. Use a narrow tag. A tag named all will clear the whole site. The ttl still exists. The tag is an early end to that window. When you speak, keep the tag separate from the ttl.
 
 In review, hunt for this pattern first. Every product shares one tag, so one price edit rebuilds the entire catalogue at once. The group was too wide. Tag a section, such as shoes, or one product id. A Flipkart shoe price should not force every book page to miss. I revalidate a narrow tag when that data changes.
 
 ## 3. The router cache
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a public menu cached for a short time, and a cart that is not. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: The router cache
-subtitle: Like Flipkart showing how the back button is a different cache from the server
-nodes: Visit | Back | Refresh
-captions: store | fast | server
-pill: ok | focus
-step: 1. Visit | A visit can keep a payload in the browser. | focus: 0
-step: 2. Back | Back can show immediately. | focus: 1
-step: 3. Refresh | A refresh can fetch anew from the server. | focus: 2
-:::
-
 ### 3.1 In the browser
-
-:::steps
-title: In the browser
-subtitle: Like Flipkart and In the browser
-nodes: Visit | Back | Refresh
-captions: store | fast | server
-pill: ok | focus
-step: 1. Visit | A visit can keep a payload in the browser. | focus: 0
-step: 2. Back | Back can show immediately. | focus: 1
-step: 3. Refresh | A refresh can fetch anew from the server. | focus: 2
-:::
 
 Router cache is the idea to name first. The router cache keeps a recent page in the browser so back and forward can feel instant. It is not the server CDN cache. A Flipkart shopper who opens a product and presses back can see the list from the router cache. A full refresh should still be allowed to hit the server. Do not rely on the router cache for a cart total. It can be stale in the tab. When you speak, keep the router cache separate from the server cache.
 
@@ -210,70 +101,19 @@ Retire this slip before it becomes a habit. A private order page stays in the ro
 
 ### 3.2 Static or dynamic
 
-:::steps
-title: Static or dynamic
-subtitle: Like Flipkart and Static or dynamic
-nodes: Same | User | Cookie
-captions: html | request | dynamic
-pill: ok | focus
-step: 1. Same | Static HTML is the same for many people. | focus: 0
-step: 2. User | Dynamic HTML is built per request for that user. | focus: 1
-step: 3. Cookie | Reading a cookie can make the page dynamic. | focus: 2
-:::
-
 Give the picture a name before you touch the tools. The name is Static or dynamic. A static page is one HTML for many users. A dynamic page is built for the request, often because it reads cookies or a cart. Flipkart's catalogue can be static. The cart page is dynamic. If you read cookies in a layout, you may force many pages to be dynamic. Put cookie reads in the pages that need them, not in the root layout by habit. When you speak, keep static separate from dynamic.
 
 Say the trap out loud so you can hear it. The root layout reads the session cookie, so the whole shop becomes dynamic. Every page under that layout now depends on the user. Read the session only on pages that show private data. A Flipkart help article should stay static even if the cart is dynamic. I keep public pages static. I read cookies only where the page is personal.
 
 ## 4. How to say it
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. In this lesson, it handles a public menu cached for a short time, and a cart that is not. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: How to say it
-subtitle: Like Flipkart showing how to say hit, miss, and private data
-nodes: Hit | Private | Tag
-captions: fast | no | fresh
-pill: ok | focus
-step: 1. Hit | A hit is fast and can be slightly old. | focus: 0
-step: 2. Private | The cart is not cached. | focus: 1
-step: 3. Tag | A tag can make it fresh early. | focus: 2
-:::
-
 ### 4.1 Three points
-
-:::steps
-title: Three points
-subtitle: Like Flipkart and Three points
-nodes: Hit | Private | Tag
-captions: fast | no | fresh
-pill: ok | focus
-step: 1. Hit | A hit is fast and can be slightly old. | focus: 0
-step: 2. Private | The cart is not cached. | focus: 1
-step: 3. Tag | A tag can make it fresh early. | focus: 2
-:::
 
 One case you can retell is enough to show that you understand Three points. Say hit versus miss, say what you refuse to cache, and say how you revalidate. Flipkart's two files cover the clock and the yes or no. Do not quote a company hit rate. You do not have one. Mention the router cache only as the browser back button, separate from the server. When you speak, keep the server cache separate from the router cache.
 
 Write the wrong move down, then replace it. The answer says we cache everything for speed. Everything includes the cart and the token. Name the public catalogue and the private cart. A Flipkart interview fails if the cart is cached to look fast. I cache public data for a chosen time. I do not cache private data.
 
 ### 4.2 The model
-
-:::steps
-title: The model
-subtitle: Like Flipkart and The model
-nodes: Map | Next | Comment
-captions: clock | more | model
-pill: ok | focus
-step: 1. Map | The model is a Map and a clock. | focus: 0
-step: 2. Next | The real Next cache is larger than this. | focus: 1
-step: 3. Comment | The comment says concept-model. | focus: 2
-:::
 
 Start with the definition, then place it on a real screen. This definition is The stand-in. The stand-in shows hit, miss, and what must not be stored. It is not the framework's full cache. MenuCache.js and CacheKind.js are the Flipkart lesson. menu-v1 is a label, not a live catalogue. In the app, set revalidate or a tag on the public fetch and keep the cart dynamic. When you speak, keep the model separate from the framework cache.
 

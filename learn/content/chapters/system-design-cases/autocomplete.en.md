@@ -12,40 +12,17 @@ In this chapter you design prefix suggestions from a small catalog, the way a sh
 
 The numbers are a lesson assumption. multiply 2000 by 5 to get 10000. The unit is suggestion slots per second. The first quantity means one prefix query The second quantity means five suggestion slots reserved for that query The deep dive has a separate number, 3. shoe, shirt, and shop start with sh. bag does not. The match count is 3. Do not attach these to private Flipkart traffic. You can compute them on paper, and the program is the checkpoint. The seven sections stay in this order: requirements, estimation, API, data model, high-level design, deep dive, and trade-offs.
 
+:::diagram
+title: The query is a prefix, not the whole word
+caption: The query is the prefix ca, not the whole word. The structure returns words that start with those letters, such as cat and car.
+lane: prefix ca | index | cat | car
+:::
+
 ## 1. Requirements
-
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Requirements
-subtitle: Like Flipkart showing the prefix sh matching catalog phrases
-nodes: Person | Job | Done
-captions: who | action | result
-pill: ok | focus
-step: 1. Person | A person has typed the letters sh into search., so the design starts from their job. | focus: 0
-step: 2. Job | Three jobs are written, because the scope is more than one job. | focus: 1
-step: 3. Done | The job is done when the result is right, not only when the status is 200. | focus: 2
-:::
 
 Requirements split in two, and the first part is functional, meaning which jobs a person can finish. For prefix suggestions from a small catalog there are three jobs. Accept a prefix query. Return phrases that start with that prefix. Cap the list at the top scores, here five slots. If the first job passes and the second returns the wrong result, the product is broken, even when the machines are up. The second part is non-functional: how long, how much load, and which mistake you refuse. Suggestions should appear while the person is still typing. This is not a private requirements list from Flipkart. It is the scope of the lesson, so you do not add a microservice tour outside this scope yet.
 
 ### 1.1 Functional jobs
-
-:::steps
-title: Functional jobs
-subtitle: Like Flipkart and Functional jobs
-nodes: Person | Job | Done
-captions: who | action | result
-pill: ok | focus
-step: 1. Person | A person has typed the letters sh into search., so the design starts from their job. | focus: 0
-step: 2. Job | Three jobs are written, because the scope is more than one job. | focus: 1
-step: 3. Done | The job is done when the result is right, not only when the status is 200. | focus: 2
-:::
 
 Write the functional list as verbs, not as boxes. Accept a prefix query. Without that, you start choosing a database while the question is what the person receives. Return phrases that start with that prefix. Cap the list at the top scores, here five slots. Say the three in one breath, then stop. If the interviewer asks what else, say the third job, the failure or expiry case, is already in scope, not a new product. This is not a copy of a Flipkart feature announcement, because we are building a small lesson system.
 
@@ -53,72 +30,21 @@ A wrong functional answer is 'the system should scale.' That is a non-functional
 
 ### 1.2 Non-functional limits
 
-:::steps
-title: Non-functional limits
-subtitle: Like Flipkart and Non-functional limits
-nodes: Wait | Rate | Miss
-captions: latency | throughput | failure
-pill: ok | focus
-step: 1. Wait | Latency is the wait for one request. This lesson does not leave it as a vague feeling. | focus: 0
-step: 2. Rate | Throughput is work finished in one second, here suggestion slots per second. | focus: 1
-step: 3. Miss | The mistake you refuse is this: returning a phrase that does not start with the typed prefix. | focus: 2
-:::
-
 Non-functional lines need a number, or they are slogans. Suggestions should appear while the person is still typing. This lesson serves 5 slots for each of 2000 queries a second. returning a phrase that does not start with the typed prefix. Latency means the wait for one request. Throughput means how many jobs finish in one second. Do not melt both into the word fast. There is no private Flipkart SLA here. The number will come from the next section's lesson assumption, so here you name the unit and there you multiply.
 
 Another non-functional point is availability, but do not leave it half-said with a partition story before the CAP ideas are in place. In this case it is enough that This lesson serves 5 slots for each of 2000 queries a second. Do not invent a percent uptime and attribute it to Flipkart. Say lesson assumption, and say the condition where you accept a failure. The difference between failing open and failing closed belongs in the deep dive or the trade-off. Here, write which wrong result the person must not see.
 
 ## 2. Estimation
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Estimation
-subtitle: Like Flipkart showing the arithmetic of a lesson assumption
-nodes: Writes | Each | Rate
-captions: 2000 | 5 | 10000
-pill: ok | focus
-step: 1. First | The first quantity is 2000, because that is the start of the lesson. | focus: 0
-step: 2. Second | The second quantity is 5, so this is what you multiply or divide by. | focus: 1
-step: 3. Result | The result is 10000, meaning suggestion slots per second. | focus: 2
-:::
-
 The first sentence of an estimation is the assumption, not a dashboard. The first quantity means one prefix query The second quantity means five suggestion slots reserved for that query The lesson assumption says: multiply 2000 by 5 to get 10000. The result is 10000 suggestion slots per second. The program prints 10000. This is not Flipkart traffic. Do not turn 10000 into a headcount without a unit. Throughput is a rate, not a census.
 
 ### 2.1 Compute on paper
-
-:::steps
-title: Compute on paper
-subtitle: Like Flipkart and Compute on paper
-nodes: Writes | Each | Rate
-captions: 2000 | 5 | 10000
-pill: ok | focus
-step: 1. First | The first quantity is 2000, because that is the start of the lesson. | focus: 0
-step: 2. Second | The second quantity is 5, so this is what you multiply or divide by. | focus: 1
-step: 3. Result | The result is 10000, meaning suggestion slots per second. | focus: 2
-:::
 
 On paper write three lines. multiply 2000 by 5 to get 10000. 2000 prefix queries each second and 5 slots each, so 10000 slots each second. If the result is off by a zero, you applied the wrong operator. Do not blame the program. This arithmetic is not a concept model. It is integer arithmetic. It was not copied from an internal monitoring file at Flipkart.
 
 If the first quantity doubles to 4000 and the second stays 5, the new result is 20000. Remembering the old 10000 is useless once the assumption changes. So remember the formula, not a recited output. A peak would be a separate assumption. The number in this lesson is the straight arithmetic you were given. Do not quietly hide a peak inside 10000.
 
 ### 2.2 Check with the program
-
-:::steps
-title: Check with the program
-subtitle: Like Flipkart and Check with the program
-nodes: Source | Run | Match
-captions: fixed ints | java | 10000
-pill: ok | focus
-step: 1. Source | The numbers are fixed in the source, so every run is the same. | focus: 0
-step: 2. Run | The program does not prompt, because the output must not depend on typed input. | focus: 1
-step: 3. Match | Stdout is 10000. Match it to the paper. | focus: 2
-:::
 
 The program is worth trusting only after you have the same number on paper. 2000 prefix queries each second and 5 slots each, so 10000 slots each second. The output 10000 is a checkpoint, not a revelation. If you run the program first and memorize the number, you will freeze on the next assumption. Read the comment. It states the lesson assumption. The name Flipkart is not a claim inside that comment.
 
@@ -143,38 +69,9 @@ public class SuggestSlots {
 
 ## 3. API
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: API
-subtitle: Like Flipkart showing the paths a client can call
-nodes: Create | Read | Code
-captions: write | read | status
-pill: ok | focus
-step: 1. Create | The create call is the write: one prefix query | focus: 0
-step: 2. Read | The read call is the one whose rate is 10000, because reads dominate. | focus: 1
-step: 3. Code | The status code is separate from the body, so a client can branch without parsing the body. | focus: 2
-:::
-
 An API is made of resource names, not of verbs stuffed into the path. The two calls in this case are these. GET /suggest?q=sh returns up to five phrases. The status code tells the client what to do next. 400 means the query is empty. 404 is unused here because an empty match list is still a 200. Do not put a secret in the path, because logs keep the URL. This is not a real public API document from Flipkart. It is a small lesson contract, so two calls are enough.
 
 ### 3.1 Two resources
-
-:::steps
-title: Two resources
-subtitle: Like Flipkart and Two resources
-nodes: Create | Read | Code
-captions: write | read | status
-pill: ok | focus
-step: 1. Create | The create call is the write: one prefix query | focus: 0
-step: 2. Read | The read call is the one whose rate is 10000, because reads dominate. | focus: 1
-step: 3. Code | The status code is separate from the body, so a client can branch without parsing the body. | focus: 2
-:::
 
 Do not glue create and read onto one path where the method difference disappears. GET /suggest?q=sh returns up to five phrases. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
 
@@ -182,55 +79,15 @@ The response should carry the fields the client needs for the next step, not the
 
 ### 3.2 Bad input and a missing row
 
-:::steps
-title: Bad input and a missing row
-subtitle: Like Flipkart and Bad input and a missing row
-nodes: 400 | 404 | Client
-captions: bad input | missing | next step
-pill: ok | focus
-step: 1. 400 | 400 is for input that is wrong. The prefix query is empty. | focus: 0
-step: 2. 404 | 404 is for a resource that is not there. This lesson does not use 404 for zero matches. An empty list is a successful read. | focus: 1
-step: 3. Client | The client should learn from the message whether to retry or to change input, because the code alone is incomplete. | focus: 2
-:::
-
 Do not merge 400 and 404 into one word, error. 400 means the query is empty. 404 is unused here because an empty match list is still a 200. On a 400, a retry with the same input is useless. On a 404, a retry is useless until someone creates the resource. 500 means the server itself broke. Do not disguise it as 400, because the client cannot beat a 500 by fixing input. This lesson is not counting 500s. It is keeping the client's mistakes separate.
 
 Keep a short code and one sentence in the body that names the next action. The prefix query is empty. This lesson does not use 404 for zero matches. An empty list is a successful read. Do not give the client a stack trace. A stack trace reveals an internal path and does not tell the person the next step. Idempotency, meaning a repeated request does not do the work twice, is a separate API rule. Mention it when a write can be retried. In this case the retry risk on the write is: a repeated suggest call is a read and should not write a new phrase.
 
 ## 4. Data model
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Data model
-subtitle: Like Flipkart showing the row and its key
-nodes: Table | Fields | Call
-captions: name | columns | who reads
-pill: ok | focus
-step: 1. Table | The table's job is this: A phrase row holds the phrase, a score, and is found by prefix. | focus: 0
-step: 2. Fields | Keep only fields some call reads or writes, because an extra column is baggage. | focus: 1
-step: 3. Call | Next to each field, decide which API call will use it. | focus: 2
-:::
-
 The data model is the rows the two API calls stand on. A phrase row holds the phrase, a score, and is found by prefix. The primary key is the column that keeps one row distinct from another. The phrase itself is unique. The read path searches by prefix, so a prefix index matters. Without a key you will treat two rows as one, or one row as two. This is not a schema dump from Flipkart. It is the smallest table for the lesson, so add a column only when some call reads it.
 
 ### 4.1 Which row
-
-:::steps
-title: Which row
-subtitle: Like Flipkart and Which row
-nodes: Table | Fields | Call
-captions: name | columns | who reads
-pill: ok | focus
-step: 1. Table | The table's job is this: A phrase row holds the phrase, a score, and is found by prefix. | focus: 0
-step: 2. Fields | Keep only fields some call reads or writes, because an extra column is baggage. | focus: 1
-step: 3. Call | Next to each field, decide which API call will use it. | focus: 2
-:::
 
 Map the row to the API. The create call inserts the row. The read call finds that row by key. A phrase row holds the phrase, a score, and is found by prefix. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. A score can be refreshed on a schedule. The typed prefix does not need a timestamp. Keep names plain. A clever abbreviation will stall you next week.
 
@@ -238,55 +95,15 @@ Do not stuff two facts into one row when their lives differ. The catalog phrase 
 
 ### 4.2 Key and lookup
 
-:::steps
-title: Key and lookup
-subtitle: Like Flipkart and Key and lookup
-nodes: Key | Lookup | Miss
-captions: unique | read path | 404
-pill: ok | focus
-step: 1. Key | The key is: The phrase itself is unique. The read path searches by prefix, so a prefix index matters. | focus: 0
-step: 2. Lookup | The read call asks for the row by this key, so think of the index on it too. | focus: 1
-step: 3. Miss | If the key is absent, that is a 404, not an empty success. | focus: 2
-:::
-
 When you choose the key, ask whether the read path has that value. The phrase itself is unique. The read path searches by prefix, so a prefix index matters. If the client has only a different identifier, you either add a second index or the API must return the first key. The difference between a random key and a sequential key belongs in the deep dive when order or guessability matters. Here, the key must be unique. A duplicate key should fail the insert, not silently create a second row.
 
 Do not make the lookup a full table scan. At 10000 suggestion slots per second, a scan is expensive, because every read touches every row. An index on the key takes you straight to the row. That idea belongs to the SQL course. This is only a reminder. If you choose the wrong key, the index lands on the wrong column and the read path gets slow. So the key and the most common read should be the same.
 
 ## 5. High-level design
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: High-level design
-subtitle: Like Flipkart showing a path across three boxes
-nodes: Client | Service | Store
-captions: calls | decides | remembers
-pill: ok | focus
-step: 1. Client | A person has typed the letters sh into search. is the client. | focus: 0
-step: 2. Service | The service applies rules, such as validation and building the key. | focus: 1
-step: 3. Store | The store remembers. The three boxes are the suggest API, an in-memory list of phrases, and the catalog that rebuilds that list. | focus: 2
-:::
-
 A high-level design should fit in three boxes, or you will get lost in detail. The three boxes are the suggest API, an in-memory list of phrases, and the catalog that rebuilds that list. Write path: read the prefix, walk phrases that start with it, and return the top scores up to five. The read path reads that same data by key, and if there is a cache box it looks there first. Do not say 'then magic happens' on the line between boxes. 10000 suggestion slots per second sit on the read path, and writes are 2000 per second. This is not an architecture diagram from Flipkart.
 
 ### 5.1 Three boxes
-
-:::steps
-title: Three boxes
-subtitle: Like Flipkart and Three boxes
-nodes: Client | Service | Store
-captions: calls | decides | remembers
-pill: ok | focus
-step: 1. Client | A person has typed the letters sh into search. is the client. | focus: 0
-step: 2. Service | The service applies rules, such as validation and building the key. | focus: 1
-step: 3. Store | The store remembers. The three boxes are the suggest API, an in-memory list of phrases, and the catalog that rebuilds that list. | focus: 2
-:::
 
 Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the suggest API, an in-memory list of phrases, and the catalog that rebuilds that list. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 10000 and writes are 2000, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
 
@@ -294,72 +111,21 @@ Say failure with the box. If the store is down, writes stop. If the service is d
 
 ### 5.2 Write path and read path
 
-:::steps
-title: Write path and read path
-subtitle: Like Flipkart and Write path and read path
-nodes: Write | Store | Read
-captions: create | row | fetch
-pill: ok | focus
-step: 1. Write | Write path: read the prefix, walk phrases that start with it, and return the top scores up to five. | focus: 0
-step: 2. Store | Treat the store as committed only when the key is unique, because a duplicate hides. | focus: 1
-step: 3. Read | The read path comes in by key, and 10000 suggestion slots per second pass through here. | focus: 2
-:::
-
 Say the write path as numbered steps. read the prefix, walk phrases that start with it, and return the top scores up to five. Validation should stop at The prefix query is empty. and should not reach the store. The read path is the reverse: take the key, load the row, and if it is missing, This lesson does not use 404 for zero matches. An empty list is a successful read. Show the two paths as separate arrows. One arrow will mix create and the later read.
 
 Do not make the read path as heavy as the write path. Reads are 5 times the writes in this assumption, so their path should be short. If every read asks another service for permission, you created 10000 extra calls. Do not run a full catalog scan on every keystroke if a prefix structure can narrow it. Keep a permission check or an extra lookup only when the wrong result would otherwise reach the person. Otherwise do it once on the write path and store the result in the row.
 
 ## 6. Deep dive
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Deep dive
-subtitle: Like Flipkart showing walking phrases for the prefix sh
-nodes: Input | Rule | Risk
-captions: given | step | break
-pill: ok | focus
-step: 1. Input | The input is the lesson numbers, not a live feed from the company. | focus: 0
-step: 2. Rule | The rule is: For each phrase, keep it when it starts with sh. shoe, shirt, and shop stay. bag does not. | focus: 1
-step: 3. Risk | The risk is: A contains check would keep a phrase like cashmere for the prefix sh if you are careless with the test. This catalog does not include that trap, but the rule is starts-with. | focus: 2
-:::
-
 The deep dive stops at the one place the design can break. The hard part is counting only phrases that start with the prefix, not phrases that merely contain those letters. The program computes this part's number, 3. shoe, shirt, and shop start with sh. bag does not. The match count is 3. Do not draw the other boxes again here. The interviewer accepted the high-level picture. Now they want to see you run one mechanism in steps. This is not a claim about an internal Flipkart algorithm.
 
 ### 6.1 The one mechanism
-
-:::steps
-title: The one mechanism
-subtitle: Like Flipkart and The one mechanism
-nodes: Input | Rule | Risk
-captions: given | step | break
-pill: ok | focus
-step: 1. Input | The input is the lesson numbers, not a live feed from the company. | focus: 0
-step: 2. Rule | The rule is: For each phrase, keep it when it starts with sh. shoe, shirt, and shop stay. bag does not. | focus: 1
-step: 3. Risk | The risk is: A contains check would keep a phrase like cashmere for the prefix sh if you are careless with the test. This catalog does not include that trap, but the rule is starts-with. | focus: 2
-:::
 
 The hard part is counting only phrases that start with the prefix, not phrases that merely contain those letters. Do not spread it past three steps. Step one is the input. Step two is the rule. Step three is the output 3. For each phrase, keep it when it starts with sh. shoe, shirt, and shop stay. bag does not. If you open a new database, a new queue, and a new cache here together, you are giving a second high-level design, not a deep dive. Pick one mechanism and run it to the end. A second mechanism waits until the first one is finished.
 
 Tie the risk to a number. A contains check would keep a phrase like cashmere for the prefix sh if you are careless with the test. This catalog does not include that trap, but the rule is starts-with. If the risk is rare, say how rare, using the lesson assumption, not the phrase 'sometimes'. If you hide the risk and only show the happy number 3, the interviewer will ask for the edge and you will have no line ready. Write the edge now. It returns in the practice.
 
 ### 6.2 Check the number
-
-:::steps
-title: Check the number
-subtitle: Like Flipkart and Check the number
-nodes: Paper | Program | 3
-captions: by hand | java | stdout
-pill: ok | focus
-step: 1. Paper | On paper, shoe, shirt, and shop start with sh. bag does not. The match count is 3. | focus: 0
-step: 2. Program | PrefixMatches.java runs that same rule. It is a concept model only if the comment says so. | focus: 1
-step: 3. 3 | Match output 3, because that is the checkpoint. | focus: 2
-:::
 
 shoe, shirt, and shop start with sh. bag does not. The match count is 3. Write this walk before the program. The output 3 means something only if you can say which line produced it. If the code has a loop, write one iteration on paper, not all of them, until the pattern shows. Then match the full output. This is not a screenshot of a Flipkart production metric.
 
@@ -388,55 +154,15 @@ public class PrefixMatches {
 
 ## 7. Trade-offs
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Trade-offs
-subtitle: Like Flipkart showing one choice and its cost
-nodes: Choice | Gain | Number
-captions: pick | good | lesson
-pill: ok | focus
-step: 1. Choice | The choice is: the three matches for sh come from a direct starts-with test | focus: 0
-step: 2. Gain | Tie the gain to the person's job, not to the name of a box. | focus: 1
-step: 3. Number | Say whether the number 10000 suggestion slots per second justifies the gain. | focus: 2
-:::
-
 A trade-off means you accept a loss along with a gain. An in-memory walk is fast for a small catalog and uses RAM. A database lookup is smaller in RAM and slower per keystroke. Do not call either side best without a cost. The interviewer will ask for the cost. The lesson numbers, 2000 writes and 10000 suggestion slots per second, show which side is expensive. This is not an internal policy of Flipkart. You state the choice with the assumption, so if the assumption changes tomorrow the choice can change too.
 
 ### 7.1 What you gain
-
-:::steps
-title: What you gain
-subtitle: Like Flipkart and What you gain
-nodes: Choice | Gain | Number
-captions: pick | good | lesson
-pill: ok | focus
-step: 1. Choice | The choice is: the three matches for sh come from a direct starts-with test | focus: 0
-step: 2. Gain | Tie the gain to the person's job, not to the name of a box. | focus: 1
-step: 3. Number | Say whether the number 10000 suggestion slots per second justifies the gain. | focus: 2
-:::
 
 the three matches for sh come from a direct starts-with test The gain shows up when Return phrases that start with that prefix. If the gain is only 'our system is modern,' it is a slogan, not a gain. Tie it to 10000 or to 3. Do not write a gain you cannot justify with a number. Do not say that Flipkart made this choice. You do not have that fact.
 
 Say the gain in one sentence, then wait for the cost. A long list of benefits hides the cost. the three matches for sh come from a direct starts-with test That is enough. The next subsection names the loss. Keep both in mind, or you become a lawyer for one side.
 
 ### 7.2 What you give up
-
-:::steps
-title: What you give up
-subtitle: Like Flipkart and What you give up
-nodes: Cost | When | Switch
-captions: loss | assumption | other side
-pill: ok | focus
-step: 1. Cost | The cost is: the phrase list sits in memory on the suggest machine | focus: 0
-step: 2. When | This cost grows when the lesson assumption's ratio changes. | focus: 1
-step: 3. Switch | Take the other side when the catalog no longer fits in memory and you accept a slower lookup | focus: 2
-:::
 
 the phrase list sits in memory on the suggest machine Do not change 10000 just to make this cost look small. If the cost shows the person a wrong result, it can be larger than latency. A contains check would keep a phrase like cashmere for the prefix sh if you are careless with the test. This catalog does not include that trap, but the rule is starts-with. Say which person feels the cost: A person has typed the letters sh into search. If no person feels it, you may have chosen the wrong cost and you are turning an infrastructure inconvenience into a product loss.
 

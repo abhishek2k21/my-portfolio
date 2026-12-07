@@ -15,36 +15,7 @@ Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. JSX ko HTML ki string maan
 
 ## 1. Tags aur call
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. In this lesson, it handles a product title shown as a tag and text. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Tags aur call
-subtitle: Jaise Myntra h2 tag element call kaise banti hai dikhaye
-nodes: Tag | Text | Call
-captions: h2 | Kurta | print
-pill: ok | focus
-step: 1. Tag | h2 tag type hai. | focus: 0
-step: 2. Text | Kurta child text hai. | focus: 1
-step: 3. Call | Print h2 aur Kurta hai. | focus: 2
-:::
-
 ### 1.1 Syntax
-
-:::steps
-title: Syntax
-subtitle: Jaise Myntra aur Syntax
-nodes: Tag | Text | Call
-captions: h2 | Kurta | print
-pill: ok | focus
-step: 1. Tag | h2 tag type hai. | focus: 0
-step: 2. Text | Kurta child text hai. | focus: 1
-step: 3. Call | Print h2 aur Kurta hai. | focus: 2
-:::
 
 The compiled call woh idea hai jiska naam pehle lena chahiye. Compiled form ek call hai jisme type aur children hain, jise sample haath se createElement ke roop mein likhta hai. Myntra heading jo h2 ke andar Kurta shabd ho, h2 print karti hai aur phir Kurta. Inline example `function Title(props) { return <h2>{props.name}</h2>; }` ko print se milao: tag ka naam h2 hai aur text child hai. props null ho sakte hain jab tag pe koi attribute na ho, isliye sample null pass karta hai. Bolte waqt tag ko call se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -72,53 +43,13 @@ Kurta
 
 ### 1.2 Children
 
-:::steps
-title: Children
-subtitle: Jaise Myntra aur Children
-nodes: One | Many | Empty
-captions: text | array | none
-pill: ok | focus
-step: 1. One | Ek child text ho sakta hai. | focus: 0
-step: 2. Many | Kai children array mein rehte hain. | focus: 1
-step: 3. Empty | Bina children ke tag bhi ban sakta hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam Children hai. Children woh values hain jo opening tag aur closing tag ke beech hoti hain, aur woh element ki children array ban jaati hain. Myntra ki price line mein text Rs aur phir number ho sakta hai, ek paragraph ke do children. Doosra sample children ko Rs 799 mein jodta hai, jo dikhata hai do tukde ek line bane. Ek child text ho sakta hai. Kai children phir bhi ek element hain, kyunki parent tag hi return value hai. Bolte waqt parent tag ko children se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Do sibling tags comma ke saath bina parent ke return kar diye jaate hain, jo ek value nahi hai. Function ek value return karti hai. Do elements ko parent element ya fragment chahiye. Unhe ek parent mein lapeto, ya fragment mein jo real React mein bina extra DOM node ke jodta hai. Myntra card title aur price ko ek section mein lapet sakta hai, jo single return hai. JSX ek element return karti hai. Siblings ko parent ya fragment chahiye.
 
 ## 2. Expressions
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. In this lesson, it handles a product title shown as a tag and text. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Expressions
-subtitle: Jaise Myntra price aur stock text mein kaise aate hain dikhaye
-nodes: Text | Expr | Join
-captions: Rs | 799 | line
-pill: ok | focus
-step: 1. Text | Rs seedha text hai. | focus: 0
-step: 2. Expr | Price expression 799 hai. | focus: 1
-step: 3. Join | Join se Rs 799 banta hai. | focus: 2
-:::
-
 ### 2.1 Curly braces
-
-:::steps
-title: Curly braces
-subtitle: Jaise Myntra aur Curly braces
-nodes: Text | Expr | Join
-captions: Rs | 799 | line
-pill: ok | focus
-step: 1. Text | Rs seedha text hai. | focus: 0
-step: 2. Expr | Price expression 799 hai. | focus: 1
-step: 3. Join | Join se Rs 799 banta hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki An expression kya hai. Curly braces JavaScript expression ko mark karti hain, jaise variable ya ternary, aur result child ban jaata hai. Myntra paragraph Rs 799 print karta hai, aur doosri line in stock print karti hai kyunki price zero se badi hai. Aap price ko tag ke andar `{price}` likhoge. Model uski jagah String(price) child banata hai. Expression ek value hai. Yeh poore if block ya for loop ki jagah nahi hai. Bolte waqt plain text ko expression se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -148,53 +79,13 @@ in stock
 
 ### 2.2 className
 
-:::steps
-title: className
-subtitle: Jaise Myntra aur className
-nodes: HTML | JS | JSX
-captions: class | keyword | className
-pill: ok | focus
-step: 1. HTML | HTML attribute class hota hai. | focus: 0
-step: 2. JS | class JavaScript ka keyword hai. | focus: 1
-step: 3. JSX | JSX mein className likhte hain. | focus: 2
-:::
-
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition className hai. className JSX ka naam hai HTML class attribute ke liye, kyunki class JavaScript mein pehle se keyword hai. Myntra sale badge className sale le sakta hai, jo asli element pe class attribute ban jaata hai. Agar aap JSX mein class likho, use galti maano aur className kar do. Aur naam bhi badalte hain, jaise label pe htmlFor, kyunki for bhi keyword hai. Bolte waqt class ko className se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Review mein pehle yahi pattern dhoondo, kyunki yahin se bug nikalta hai. Copy kiya hua HTML snippet class rakhta hai, aur style kabhi nahi lagti. Compiler JSX mein class ko CSS ka hook nahi maanta. Jab snippet component mein aaye, class ko className se badal do. Static page se copy kiya Myntra card badge pe className maangta hai, tab sale colour aata hai. JSX mein main className likhta hoon, kyunki class JavaScript ka keyword hai.
 
 ## 3. Text safe rehta hai
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. In this lesson, it handles a product title shown as a tag and text. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Text safe rehta hai
-subtitle: Jaise Myntra user ke text ko tag banne se kaise rokें dikhaye
-nodes: User | Child | Raw
-captions: text | escaped | avoid
-pill: ok | focus
-step: 1. User | User ka text string hai. | focus: 0
-step: 2. Child | Expression text ki tarah escape hoti hai. | focus: 1
-step: 3. Raw | Raw HTML alag aur khatarnak rasta hai. | focus: 2
-:::
-
 ### 3.1 Escape
-
-:::steps
-title: Escape
-subtitle: Jaise Myntra aur Escape
-nodes: User | Child | Raw
-captions: text | escaped | avoid
-pill: ok | focus
-step: 1. User | User ka text string hai. | focus: 0
-step: 2. Child | Expression text ki tarah escape hoti hai. | focus: 1
-step: 3. Raw | Raw HTML alag aur khatarnak rasta hai. | focus: 2
-:::
 
 Escaped text woh idea hai jiska naam pehle lena chahiye. Braces mein rakha text escape hota hai, isliye jo characters tags jaise lagen woh elements nahi, characters bankar dikhte hain. Jo Myntra review mein less-than sign ho woh naye tag ke bajaye dikhta hua text rehta hai. Model String(price) ko children mein rakhta hai, jo text hai, HTML ka tukda nahi. Yahi wajah hai JSX haath se HTML strings jodne se safer hai. Bolte waqt escaped text ko asli tag se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
@@ -202,70 +93,19 @@ Is slip ko pehle chhod do, warna yeh aadat ban sakti hai. Review string raw HTML
 
 ### 3.2 Ek parent
 
-:::steps
-title: Ek parent
-subtitle: Jaise Myntra aur Ek parent
-nodes: Return | Wrap | Fragment
-captions: one | parent | group
-pill: ok | focus
-step: 1. Return | Return ek value hoti hai. | focus: 0
-step: 2. Wrap | Do tags ek parent maangte hain. | focus: 1
-step: 3. Fragment | Fragment extra node ke bina group karta hai. | focus: 2
-:::
-
 Tools se pehle picture ka naam lo. Naam One parent hai. JSX ko ek value deni hoti hai, isliye bagal ki tags parent element ya fragment mein lapeti jaati hain. Myntra card ek article return karta hai jisme image aur price hon, dono ko siblings ki tarah return karne ki jagah. Agar compile error adjacent elements kahe, to wrapper jodo. Fragment woh wrapper hai jab aap layout mein extra box nahi chahte. Bolte waqt ek return ko do siblings se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Trap ko zor se bolo taaki aap sun sako. Yeh trap hai. Elements ki array bina key plan ke return kar di jaati hai, aur list baad mein bigadti hai. Array ek value ho sakti hai, lekin list children ko stable identity chahiye, jo keys wala chapter hai. Fixed pair ko ab parent mein lapeto, aur lambi list map karne se pehle keys seekho. Myntra card ka title aur price fixed pair hai. Products ki list baad ki problem hai. Main adjacent tags ke liye ek parent return karta hoon. Mapped list ko keys bhi chahiye.
 
 ## 4. Roz ka padhna
 
-:::company
-name: Myntra
-url: https://www.myntra.com
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. In this lesson, it handles a product title shown as a tag and text. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Roz ka padhna
-subtitle: Jaise Myntra JSX line ko call ki tarah kaise padhein dikhaye
-nodes: Name | Attrs | Body
-captions: tag | props | children
-pill: ok | focus
-step: 1. Name | Pehle tag ya component ka naam dekho. | focus: 0
-step: 2. Attrs | Attributes props hain. | focus: 1
-step: 3. Body | Beech ka hissa children hai. | focus: 2
-:::
-
 ### 4.1 Line padhna
-
-:::steps
-title: Line padhna
-subtitle: Jaise Myntra aur Line padhna
-nodes: Name | Attrs | Body
-captions: tag | props | children
-pill: ok | focus
-step: 1. Name | Pehle tag ya component ka naam dekho. | focus: 0
-step: 2. Attrs | Attributes props hain. | focus: 1
-step: 3. Body | Beech ka hissa children hai. | focus: 2
-:::
 
 Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three parts kya hai. JSX line ko naam, phir props, phir children ki tarah padho. Yahi order compiled call ka hai. Label wala Myntra button mein component ka naam hota hai, shayad className prop, aur label child hota hai. `function Title(props) { return <h2>{props.name}</h2>; }` pe har hissa dikhao: Title naam hai, props.name expression hai, h2 tag hai. Agar naam capital ho to yeh aapka component hai. Agar chhota ho to yeh host tag hai. Bolte waqt naam ko children se alag rakho, kyunki yeh dono ek cheez nahi hote.
 
 Galat move likh lo, phir use badal do. Yeh isliye karo. Lamba JSX block sirf HTML ki tarah pada jaata hai, isliye curly expression chhoot jaati hai. Tags jaani pehchani hain, aur braces wahi hissa hai jo asal mein JavaScript hai. Jab screen pe galat number ho, debug karte waqt pehle braces dhoondo. Jo Myntra price blank dikhe usme aksar khaali expression hoti hai, toota hua tag naam nahi. Main JSX ko naam, props, children ki tarah padhta hoon, aur value galat ho to braces dekhta hoon.
 
 ### 4.2 Model ki seema
-
-:::steps
-title: Model ki seema
-subtitle: Jaise Myntra aur Model ki seema
-nodes: Prose | Node | Real
-captions: tags | call | compile
-pill: ok | focus
-step: 1. Prose | Tags prose mein inline hain. | focus: 0
-step: 2. Node | Node sirf call chalata hai. | focus: 1
-step: 3. Real | Asli app compiler use karti hai. | focus: 2
-:::
 
 Pehle definition rakho, phir use asli screen pe baithao. Yeh definition Two views hai. Aap tag syntax lesson ke text mein dekhte ho, aur call Node mein chalate ho, kyunki yahi do cheezein yeh site surakshit tareeke se sikha sakti hai. Myntra title `function Title(props) { return <h2>{props.name}</h2>; }` ki tarah describe hoti hai, aur TitleElement.js h2 aur Kurta print karta hai. Angle brackets ko js file mein paste karke yeh expect mat karo ki CI unhe compile karegi. concept-model comment file ko compiled output ka stand-in batata hai, JSX parser nahi. Bolte waqt prose ko Node file se alag rakho, kyunki yeh dono ek cheez nahi hote.
 

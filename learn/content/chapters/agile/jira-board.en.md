@@ -15,38 +15,7 @@ Keep this practice order. Say the line. Then look at how it is built. Then say t
 
 ## 1. Say the line first
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Say the line first
-subtitle: Like Flipkart showing the line a person says first
-nodes: To do | Doing | Review | Done
-captions: wait | one | other | pass
-pill: ok | focus
-step: 1. To do | Not started. | focus: 0
-step: 2. Doing | One card. | focus: 1
-step: 3. Review | Another person. | focus: 2
-step: 4. Done | Acceptance passed. | focus: 3
-:::
-
 ### 1.1 The line in your mouth
-
-:::steps
-title: The line in your mouth
-subtitle: Like Flipkart and The line in your mouth
-nodes: To do | Doing | Review | Done
-captions: wait | one | other | pass
-pill: ok | focus
-step: 1. To do | Not started. | focus: 0
-step: 2. Doing | One card. | focus: 1
-step: 3. Review | Another person. | focus: 2
-step: 4. Done | Acceptance passed. | focus: 3
-:::
 
 Say this first: "To do, in progress, in review, done. One card in progress". To do, in progress, in review, done. One card in progress at a time.
 
@@ -54,56 +23,13 @@ The board might be Jira or another tool. The columns are the same. This is not a
 
 ### 1.2 Walk the flow
 
-:::steps
-title: Walk the flow
-subtitle: Like Flipkart and Walk the flow
-nodes: To do | Doing | Review | Done
-captions: wait | one | other | pass
-pill: ok | focus
-step: 1. To do | Not started. | focus: 0
-step: 2. Doing | One card. | focus: 1
-step: 3. Review | Another person. | focus: 2
-step: 4. Done | Acceptance passed. | focus: 3
-:::
-
 Before you speak, land on the point in this flow that matches your sentence. The wrong point makes the time word sound odd.
 
 To do: Not started. Doing: One card. Review: Another person. Done: Acceptance passed. Say the line that belongs to the matching point. If you stall, use "Let me think." and then say "To do, in progress, in review, done. One card in progress" again.
 
 ## 2. How the line is built
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: How the line is built
-subtitle: Like Flipkart showing the pieces of the line
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
-
 ### 2.1 The pieces
-
-:::steps
-title: The pieces
-subtitle: Like Flipkart and The pieces
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Who it is comes first. The name, or I, sits here. | focus: 0
-step: 2. Verb | The verb comes next, and the time shows up on this piece. | focus: 1
-step: 3. Rest | Then add one detail, such as a place, a time, or a result. | focus: 2
-step: 4. Stop | End the line. Do not add a second topic. | focus: 3
-:::
 
 A card has a story id, a title, an owner.
 
@@ -111,56 +37,13 @@ One in progress. Review is a tester or another developer. Done when acceptance p
 
 ### 2.2 The second piece
 
-:::steps
-title: The second piece
-subtitle: Like Flipkart and The second piece
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Put a card in done when it is in production or the environment the team agreed. Running on your laptop is not done. | focus: 0
-step: 2. Example | Example line: To do, in progress, in review, done. One card in progress | focus: 1
-step: 3. Slow | Say it slowly first, with each word separate. | focus: 2
-step: 4. Normal | Then say the same line at a normal pace. | focus: 3
-:::
-
 Put a card in done when it is in production or the environment the team agreed.
 
 Put a card in done when it is in production or the environment the team agreed. Running on your laptop is not done. Say it once slowly and once at a normal pace. If you stall, say "Let me think." and then return to "To do, in progress, in review, done. One card in progress".
 
 ## 3. Three situations, one fact
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Three situations, one fact
-subtitle: Like Flipkart showing the same fact in three situations
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: Refund status is in progress. | focus: 0
-step: 2. Line 2 | Say this line: The receipt story is in review. | focus: 1
-step: 3. Line 3 | Say this line: The font idea is in to do. | focus: 2
-step: 4. Line 4 | Say this line: The tax fix is done. | focus: 3
-:::
-
 ### 3.1 A short turn
-
-:::steps
-title: A short turn
-subtitle: Like Flipkart and A short turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Say this line: Refund status is in progress. | focus: 0
-step: 2. Line 2 | Say this line: The receipt story is in review. | focus: 1
-step: 3. Line 3 | Say this line: The font idea is in to do. | focus: 2
-step: 4. Line 4 | Say this line: The tax fix is done. | focus: 3
-:::
 
 A four-line turn is enough. Do not look at notes.
 
@@ -168,56 +51,13 @@ Here is the turn: Refund status is in progress. The receipt story is in review. 
 
 ### 3.2 Who is listening
 
-:::steps
-title: Who is listening
-subtitle: Like Flipkart and Who is listening
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Use this with a teammate or a manager. Say: I move the card when the work moves, not at the end of the day in a batch. | focus: 0
-step: 2. Street | Use this outside, with a driver, a shop, or a stranger. Say: A queue with one person cooking moves faster than five half-made plates. | focus: 1
-step: 3. Home | Use this at home, with family or the people you live with. Say: I will draw four columns and put one real task in progress. | focus: 2
-step: 4. Ask | Then ask a return question: What do you think? | focus: 3
-:::
-
 The fact can stay, while the line changes with the listener.
 
 Office: "I move the card when the work moves, not at the end of the day in a batch." Street: "A queue with one person cooking moves faster than five half-made plates." Home: "I will draw four columns and put one real task in progress." Use this with a teammate or a manager. Use this outside, with a driver, a shop, or a stranger. Use this at home, with family or the people you live with. Pick one situation today. Do not stack all three in the same breath.
 
 ## 4. The mistake and the repair
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: The mistake and the repair
-subtitle: Like Flipkart showing a wrong line repaired out loud
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I have five cards in progress so I look busy | focus: 0
-step: 2. Why | Five cards finish nothing. One card can finish. | focus: 1
-step: 3. Right | Say this instead: One card in progress. The others stay in to do | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
-
 ### 4.1 The wrong line
-
-:::steps
-title: The wrong line
-subtitle: Like Flipkart and The wrong line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | People say this: I have five cards in progress so I look busy | focus: 0
-step: 2. Why | Five cards finish nothing. One card can finish. | focus: 1
-step: 3. Right | Say this instead: One card in progress. The others stay in to do | focus: 2
-step: 4. Keep | Tomorrow, start from the right line. | focus: 3
-:::
 
 Do not keep "I have five cards in progress so I look busy". Keep "One card in progress. The others stay in to do".
 
@@ -225,69 +65,19 @@ Five cards finish nothing. One card can finish.  The line comes from translating
 
 ### 4.2 Repair it out loud
 
-:::steps
-title: Repair it out loud
-subtitle: Like Flipkart and Repair it out loud
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Say the wrong line once, quietly, so your ear can hear it. | focus: 0
-step: 2. Twice | Say the right line twice: One card in progress. The others stay in to do | focus: 1
-step: 3. Pattern | Then the main line: To do, in progress, in review, done. One card in progress | focus: 2
-step: 4. Stop | After that, stop the recording. | focus: 3
-:::
-
 Wrong line once, right line twice. The second pass is the one that should stay in your mouth.
 
 If you stall on the repair, say "Let me think." and then "To do, in progress, in review, done. One card in progress". Add a blocked column if a card sits sad in progress. Do not hide it.
 
 ## 5. Mistakes to drop
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Wrong then right
-subtitle: Like Flipkart catching a wrong phrase
-nodes: Wrong | Why | Right
-captions: slip | reason | fix
-pill: ok | focus
-step: 1. Wrong | The first line is the one people say by habit. | focus: 0
-step: 2. Why | The middle line shows where a word-for-word translation stuck. | focus: 1
-step: 3. Right | The last line is the one a listener understands at once. | focus: 2
-:::
-
 Read the wrong line out loud once, then the right line twice. The second time is the one you want in your mouth. The reason in the middle is there so you do not slide back to the old line tomorrow.
 
 ### 5.1 The slip and the fix
 
-:::steps
-title: Slip
-subtitle: Like Flipkart marking a slip
-nodes: Slip | Fix
-captions: old | new
-pill: ok | focus
-step: 1. Slip | The old line is here. | focus: 0
-step: 2. Fix | The new line is here. | focus: 1
-:::
-
 People say "I have five cards in progress so I look busy". Say "One card in progress. The others stay in to do" instead. Five cards finish nothing. One card can finish.
 
 ### 5.2 Say the right line
-
-:::steps
-title: Say it
-subtitle: Like Flipkart hearing the right line
-nodes: Hear | Repeat
-captions: ear | mouth
-pill: ok | focus
-step: 1. Hear | Hear the right line first. | focus: 0
-step: 2. Repeat | Then say that same line yourself. | focus: 1
-:::
 
 :::speak
 voice: en-US

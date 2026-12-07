@@ -20,39 +20,9 @@ Zomato uses the same count on a dish name: how many times each letter appears, a
 
 ## 1. A count of letters
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: dish name ke letters ki ginti 26 slots mein rakhta hai aur order ko bhool hai.
-en: Google Maps counts the letters in a dish name with 26 slots and ignore the order of those letters. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Letter counts
-subtitle: Like Google Maps keeping a count of every letter in a dish name
-nodes: a | b | c
-captions: 2 | 2 | 1
-pill: ok | 26 slots
-step: 1. Slot | letter minus a, and a sits at index 0 | focus: 0
-step: 3. aabbc | a twice, b twice, c once | focus: 2
-step: 3. The rest | A letter that never arrived stays at zero | focus: 2
-step: 2. b | In "Letter counts", b sits between a and c. The note "2" is what you check on this stop: b means 2 at this moment. | focus: 1
-:::
-
 Frequency means a count. Forget the order of the letters. Remember only who arrived how many times. Order is not needed later for the anagram either.
 
 ### 1.1 26 slots
-
-:::steps
-title: 26 slots
-subtitle: Like a worked trace of 26 slots
-nodes: 26 | a | z | new int[26]
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 26 | There are 26 lowercase English letters from a to z. | focus: 0
-step: 2. a | A letter that never arrived keeps a count of 0. | focus: 1
-step: 3. z | You do not need to fill in advance. | focus: 2
-step: 4. new int[26] | How does the index come from the letter? | focus: 3
-:::
 
 There are `26` lowercase English letters from `a` to `z`. `new int[26]` builds `26` rooms for them. Index `0` means `a`. Index `1` means `b`. Index `25` means `z`. New `int` slots start at `0`. A letter that never arrived keeps a count of `0`. You do not need to fill `0` in advance.
 
@@ -104,42 +74,9 @@ The word is `aabbc`. `count[0]` is the letter `a`, twice. `count[1]` is the lett
 
 ## 2. Anagrams
 
-:::company
-name: Zomato
-hi: Zomato yeh khule mein karta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai. Diagram yahi dikhata hai: do dish names ko same maanta hai jab letter counts match karein, chahe spelling ka order alag ho.
-en: Zomato treats two dish names as the same letters when the counts match, even if the order of letters differs. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Plus then minus
-subtitle: Like Zomato matching the letter counts of two dish names
-nodes: l | i | s | t | e | n
-captions: slot | slot | slot | slot | slot | slot
-pill: ok | all zero
-step: 3. First name | Plus one in each letter's slot | focus: 2
-step: 2. Second name | Minus one in that same slot | focus: 1
-step: 3. Anagram | True when every slot is left at zero | focus: 2
-step: 1. l | In "Plus then minus", l is the first stop, before i. The note "slot" is what you check on this stop: l means slot at this moment. | focus: 0
-step: 4. t | In "Plus then minus", t sits between s and e. The note "slot" is what you check on this stop: t means slot at this moment. | focus: 3
-step: 5. e | In "Plus then minus", e sits between t and n. The note "slot" is what you check on this stop: e means slot at this moment. | focus: 4
-step: 6. n | In "Plus then minus", n is the last stop, after e. The note "slot" is what you check on this stop: n means slot at this moment. | focus: 5
-:::
-
 An anagram means two strings hold the same letters, in the same counts, in any order. Places can change. An extra letter cannot arrive. A letter cannot go missing.
 
 ### 2.1 Same letters
-
-:::steps
-title: Same letters
-subtitle: Like a worked trace of Same letters
-nodes: listen | silent | l, i, s, t, e, n | rat
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. listen | Read and in different orders. | focus: 0
-step: 2. silent | Only the line is shuffled. | focus: 1
-step: 3. l, i, s, t, e, n | In rat and car, a and r look common. | focus: 2
-step: 4. rat | Length is the first gate. | focus: 3
-:::
 
 Read `listen` and `silent` in different orders. Both have `l, i, s, t, e, n` once each. No double, no absence. Only the line is shuffled. That is an anagram. In `rat` and `car`, `a` and `r` look common. Even so, `rat` has `t` and `car` has `c`. The counts do not match. That is not an anagram.
 
@@ -201,38 +138,9 @@ The first line is `listen` and `silent`. Same letters, same counts. It is an ana
 
 ## 3. Limits
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: sirf a se z ke dish letters pe 26 slots use kare, aur mixed text pe map safer maan le.
-en: Swiggy uses 26 slots only for dish letters from a to z, and a map when the name mixes other characters. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Alphabet promise
-subtitle: Like Swiggy keeping an array for a to z and a map for the rest
-nodes: a–z | A | map
-captions: 26 slots | out of range | any key
-pill: warn | lowercase
-step: 1. Lowercase letter | letter minus a is a direct slot | focus: 0
-step: 2. Capital A | The index falls outside 0 to 25 and the array crashes | focus: 1
-step: 3. Map | An unknown character becomes a new key | focus: 2
-:::
-
 This array stands on a promise. If the promise breaks, the array goes to the wrong slot, or it falls outright. Failing to recognize the promise is the limit of this tool.
 
 ### 3.1 Lowercase only here
-
-:::steps
-title: Lowercase only here
-subtitle: Like a worked trace of Lowercase only here
-nodes: 'A' - 'a' | A | 0 | 25
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. 'A' - 'a' | Capital sits before lowercase in the encoding. | focus: 0
-step: 2. A | The difference is negative, or at least outside 0 through 25. | focus: 1
-step: 3. 0 | The program does not return false. | focus: 2
-step: 4. 25 | is not an allowed input for this method. | focus: 3
-:::
 
 `'A' - 'a'` is not zero. Capital `A` sits before lowercase `a` in the encoding. The difference is negative, or at least outside `0` through `25`. `count[negative]` crashes. An `ArrayIndexOutOfBoundsException` arrives. The program does not return `false`. It falls in the middle. `"Listen"` is not an allowed input for this method.
 
@@ -243,18 +151,6 @@ If the problem says case does not matter, first turn both strings into lowercase
 If both strings are empty, the lengths match, the loop does not run, every slot is zero, and the answer is `true`. You can treat two empty strings as an anagram. No letters, so no difference. This edge case comes out of the method's rule. It did not need a separate write-up.
 
 ### 3.2 When a map is safer
-
-:::steps
-title: When a map is safer
-subtitle: Like a worked trace of When a map is safer
-nodes: HashMap | 26 | n | O(n)
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. HashMap | Take a map when you do not know which characters will arrive. | focus: 0
-step: 2. 26 | A keeps, as the key, the character that actually appeared. | focus: 1
-step: 3. n | It does not need the promise of 26. | focus: 2
-step: 4. O(n) | A digit, a space, a letter outside this alphabet, or an emoji, whatever arrives, can become an entry. | focus: 3
-:::
 
 Take a map when you do not know which characters will arrive. A `HashMap` keeps, as the key, the character that actually appeared. It does not need the promise of `26`. A digit, a space, a letter outside this alphabet, or an emoji, whatever arrives, can become an entry. The array falls on those. The map does not. It builds a new key.
 

@@ -15,36 +15,7 @@ Parameter woh naam hai jo call ki value pakadta hai. width aur height parameters
 
 ## 1. Declare aur call
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha jaisa screen ek chhote function se quantity aur price ka amount nikal sakta hai. Yeh Zerodha ka private formula nahi hai, sirf seekhne ka example hai.
-en: A screen like Zerodha can get an amount from a small function of quantity and price. This is a teaching example, not a private formula from Zerodha.
-:::
-
-:::steps
-title: Declare aur call
-subtitle: Jaise Zerodha ek area function dikhaye
-nodes: Name | Params | Body
-captions: area | width height | return
-pill: ok | focus
-step: 1. Name | function area naam banata hai. | focus: 0
-step: 2. Parameters | Parentheses inputs ke naam hain. | focus: 1
-step: 3. Body | Curly braces ke andar kaam hai. | focus: 2
-:::
-
 ### 1.1 Declaration
-
-:::steps
-title: Declaration
-subtitle: Jaise Zerodha aur Declaration
-nodes: Name | Params | Body
-captions: area | width height | return
-pill: ok | focus
-step: 1. Name | function area naam banata hai. | focus: 0
-step: 2. Parameters | Parentheses inputs ke naam hain. | focus: 1
-step: 3. Body | Curly braces ke andar kaam hai. | focus: 2
-:::
 
 function area(width, height) { return width * height; } ek declaration hai. Naam area file mein function ban jata hai. Declaration hoist hoti hai: aap use line se pehle bhi call kar sakte ho, kyunki poora function upar chala jata hai. Function expression const area = function () {} aise hoist nahi hota. Use pehle call karna error hai, let ki tarah. Nayi file mein declaration ya const arrow rakho. Naam verb rakho jab kaam ho, jaise area ya total. Noun tab jab value ban rahi ho.
 
@@ -70,53 +41,13 @@ console.log(area(2, 2));
 
 ### 1.2 Kitne arguments
 
-:::steps
-title: Kitne arguments
-subtitle: Jaise Zerodha aur Kitne arguments
-nodes: Fewer | More | Rest
-captions: undefined | ignored | array
-pill: ok | focus
-step: 1. Fewer | Kam arguments missing parameter ko undefined dete hain. | focus: 0
-step: 2. More | Extra arguments chup chap ignore hote hain. | focus: 1
-step: 3. Rest | Teen dots extra arguments ko array mein rakhte hain. | focus: 2
-:::
-
 Agar aap area(4) call karo, height undefined hai aur return NaN hai, kyunki number * undefined NaN hota hai. Default parameter yeh rokta hai: height = 1. Tab area(4) 4 hota hai. Extra argument area(4, 5, 9) mein 9 ignore hota hai jab tak aap rest na likho. function sum(...nums) saare arguments ek array nums mein rakhta hai. Rest aakhri parameter hona chahiye. Shuruat mein fixed do parameters rakho, jaise width aur height. Rest tab jab count pata na ho.
 
 Arguments object purana hai aur arrow function mein hota hi nahi. Rest use karo. Default aur rest ek saath ho sakte hain, lekin default rest se pehle aata hai. Parameter ka naam body ke bahar nahi dikhta. Woh local hai. Bahar koi width ho to andar wala width use chhupa deta hai. Is chhupane ko shadowing kehte hain. Shadowing se bachne ke liye alag naam rakho. Sample ke parameters width aur height file ke kisi aur naam se nahi takrate.
 
 ## 2. Return
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha jaisa screen ek chhote function se quantity aur price ka amount nikal sakta hai. Yeh Zerodha ka private formula nahi hai, sirf seekhne ka example hai.
-en: A screen like Zerodha can get an amount from a small function of quantity and price. This is a teaching example, not a private formula from Zerodha.
-:::
-
-:::steps
-title: Return
-subtitle: Jaise Zerodha ek product dikhaye
-nodes: return | undefined | Use
-captions: sends | forgot | caller
-pill: ok | focus
-step: 1. Send it back | return value ko caller ko deta hai. | focus: 0
-step: 2. Forgot | Bina return ke result undefined hai. | focus: 1
-step: 3. Use it | Caller us value ko variable mein rakh sakta hai. | focus: 2
-:::
-
 ### 2.1 Value wapas
-
-:::steps
-title: Value wapas
-subtitle: Jaise Zerodha aur Value wapas
-nodes: return | undefined | Use
-captions: sends | forgot | caller
-pill: ok | focus
-step: 1. Send it back | return value ko caller ko deta hai. | focus: 0
-step: 2. Forgot | Bina return ke result undefined hai. | focus: 1
-step: 3. Use it | Caller us value ko variable mein rakh sakta hai. | focus: 2
-:::
 
 return function ko wahin rok deta hai aur value bahar bhejta hai. const result = area(4, 5) result ko 20 banata hai. Agar aap sirf area(4, 5) likho aur use save na karo, value calculate hokar drop ho jati hai. Print ke liye console.log(area(4, 5)) theek hai. Do cheezein return nahi kar sakte. Ek object return karo: return { width, height, area: width * height }. Arrays chapter list return karega. Abhi ek number ya ek string kaafi hai. Early return if ke andar ho sakta hai: if (width <= 0) return 0.
 
@@ -124,53 +55,13 @@ console.log return nahi hai. Woh side effect hai, screen pe text. Function jo si
 
 ### 2.2 Scope
 
-:::steps
-title: Scope
-subtitle: Jaise Zerodha aur Scope
-nodes: Inside | Outside | Block
-captions: local | visible | braces
-pill: ok | focus
-step: 1. Inside | Parameter aur andar ka let body tak rehte hain. | focus: 0
-step: 2. Outside | Bahar ka const andar dikhta hai. | focus: 1
-step: 3. Block | if ke andar ka let if ke bahar nahi dikhta. | focus: 2
-:::
-
 Function ka body ek scope hai. Uske andar ka let bahar nahi dikhta. Bahar ka const andar dikhta hai, jab tak andar wahi naam shadow na kare. Parameter bhi andar ka let jaisa hai. Do calls ke parameters ek dusre ko nahi dekhte. Pehli call ka width 4 doosri call mein nahi bachta. Yahi wajah hai ki area pure hai: same inputs, same output, bahar ki changing value pe depend nahi. Bahar ki let ko andar se badalna chalega, lekin woh function ko padhne mein mushkil banata hai. Input parameter se lo, output return se do.
 
 Block scope if aur for ke andar bhi hai. function ke andar for (let i = 0...) ka i function ke baad nahi, loop ke baad bhi nahi dikhta. var dikhta. Isliye loop ke andar bhi let. Nested function baad ke chapter mein apna scope lakar aayegi. Abhi ek function, uske parameters, aur return. Global let, file ke top pe, har function ko dikhti hai. Use kam rakho. Sample files mein global sirf woh const hai jo function ko hold karti hai, jaise greet. Numbers function ke andar aate hain.
 
 ## 3. Arrow
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha jaisa screen ek chhote function se quantity aur price ka amount nikal sakta hai. Yeh Zerodha ka private formula nahi hai, sirf seekhne ka example hai.
-en: A screen like Zerodha can get an amount from a small function of quantity and price. This is a teaching example, not a private formula from Zerodha.
-:::
-
-:::steps
-title: Arrow
-subtitle: Jaise Zerodha ek greeting dikhaye
-nodes: Const | Arrow | Return
-captions: name | => | value
-pill: ok | focus
-step: 1. Bind the name | const greet naam ko function se jodta hai. | focus: 0
-step: 2. The arrow | => parameters ko body se jodata hai. | focus: 1
-step: 3. Return | Body mein return value bhejta hai. | focus: 2
-:::
-
 ### 3.1 Syntax
-
-:::steps
-title: Syntax
-subtitle: Jaise Zerodha aur Syntax
-nodes: Const | Arrow | Return
-captions: name | => | value
-pill: ok | focus
-step: 1. Bind the name | const greet naam ko function se jodta hai. | focus: 0
-step: 2. The arrow | => parameters ko body se jodata hai. | focus: 1
-step: 3. Return | Body mein return value bhejta hai. | focus: 2
-:::
 
 const greet = (name = "guest") => { return "Hello " + name; } ek arrow hai. Ek parameter ho to parentheses optional hain: name => name. Zero ya kai parameters pe parentheses zaroori hain. Body ek expression ho to braces aur return hata sakte ho: (name = "guest") => "Hello " + name. Dono forms same value dete hain. Braces wali form tab chahiye jab body mein do lines hon. Sample braces rakhti hai taaki return dikhe. Default guest tab lagta hai jab greet() bina argument ke chale.
 
@@ -196,70 +87,19 @@ Hello guest
 
 ### 3.2 this briefly
 
-:::steps
-title: this briefly
-subtitle: Jaise Zerodha aur this briefly
-nodes: Dot | Method | Arrow
-captions: object | own this | outer this
-pill: ok | focus
-step: 1. The dot | obj.method() mein this obj hai. | focus: 0
-step: 2. A method | Normal function call se apna this leti hai. | focus: 1
-step: 3. An arrow | Arrow bahar wala this rakhti hai. | focus: 2
-:::
-
 this ek parameter nahi hai jo aap parentheses mein likhte ho. Woh call ke tareeke se set hota hai. obj.add() mein this obj hai, add ke andar. const fn = obj.add; fn() mein this obj nahi rehta, kyunki dot hat gayi. Yeh objects chapter ka main example hoga. Arrow function apna this set nahi karti. Woh bahar wale function ka this use karti hai. Isliye object ka method arrow mat banao agar use this chahiye. Callback jo sirf value return kare, arrow theek hai. greet ko this ki zarurat nahi, isliye arrow sahi hai.
 
 arguments, super, aur new bhi arrow pe alag hain. new greet() error hai. Aap arrow se constructor nahi banate. Classes chapter constructor dikhayegi. Abhi itna kaafi hai ki arrow chhota function hai, default parameter le sakti hai, aur this ko call se nahi leti. Sample do calls se yeh sabit karti hai: argument ho to wahi naam, na ho to guest. Functions ka agla rukna yahan theek hai. Arrays agle chapter mein list ke upar yahi functions chalayenge, jaise map jo har item pe ek function call karta hai.
 
 ## 4. Ek chhota design
 
-:::company
-name: Zerodha
-url: https://zerodha.com
-hi: Zerodha jaisa screen ek chhote function se quantity aur price ka amount nikal sakta hai. Yeh Zerodha ka private formula nahi hai, sirf seekhne ka example hai.
-en: A screen like Zerodha can get an amount from a small function of quantity and price. This is a teaching example, not a private formula from Zerodha.
-:::
-
-:::steps
-title: Ek chhota design
-subtitle: Jaise Zerodha ek pure function dikhaye
-nodes: In | Work | Out
-captions: args | math | return
-pill: ok | focus
-step: 1. Inputs | Saara data parameters se aaye. | focus: 0
-step: 2. Work | Body sirf hisaab kare. | focus: 1
-step: 3. Output | return value de, print nahi. | focus: 2
-:::
-
 ### 4.1 Pure rakho
-
-:::steps
-title: Pure rakho
-subtitle: Jaise Zerodha aur Pure rakho
-nodes: In | Work | Out
-captions: args | math | return
-pill: ok | focus
-step: 1. Inputs | Saara data parameters se aaye. | focus: 0
-step: 2. Work | Body sirf hisaab kare. | focus: 1
-step: 3. Output | return value de, print nahi. | focus: 2
-:::
 
 Pure function bahar ki let ko nahi badalti aur same arguments pe same value deti hai. area aisi hai. Aise function ko test karna seedha hai: do calls, do numbers. Impure function console.log karti hai ya global total badalti hai. Woh bhi zaroori hai, lekin use kinare rakho. Sample course ke liye print karti hai kyunki output file ka hissa hai. Aap assignment mein area ko return pe chhod kar print ko bahar rakh sakte ho. Yeh split padhne mein madad karta hai. Ek function ek kaam kare. area discount bhi na nikale.
 
 Naam itna lamba rakho ki call padh kar kaam samajh aaye. a(4, 5) kuch nahi kehta. area(4, 5) kehta hai. Parameters bhi. w aur h se width aur height better hain jab tak formula book ka ek letter na ho. Magic numbers ko const naam do function ke bahar ya parameter banao. 18 ko tax rate mat chhodo. const taxRate = 18 parameter ya const ho. Function body mein sirf woh number jo us call ka hai. Yeh chhoti aadatein baad ke bade code ko padhne layak rakhti hain.
 
 ### 4.2 Ek call doosri ka wait karti hai
-
-:::steps
-title: Ek call doosri ka wait karti hai
-subtitle: Jaise Zerodha aur Ek call doosri ka wait karti hai
-nodes: Caller | Callee | Back
-captions: log | area | 20
-pill: ok | focus
-step: 1. Caller | console.log function ko call karta hai. | focus: 0
-step: 2. Callee | area chalti hai aur return karti hai. | focus: 1
-step: 3. Back | log ko 20 milta hai aur woh print hota hai. | focus: 2
-:::
 
 Jab ek function doosri ko call karti hai, pehli rukti hai jab tak doosri return na kare. console.log(area(4, 5)) pehle area chalti hai, 20 deti hai, phir log us 20 ko print karta hai. Yahi order hai. Aap ise andar se bahar padh sakte ho: sabse andar ka call pehle finish hota hai. Baad ka chapter is list ko ek naam dega. Abhi order yaad rakho. Area ke andar phir se area call karna recursion hai. Shuruat mein recursion mat likho jab tak rukne ki condition saaf na ho. Warna wahi infinite loop hai, function ke roop mein.
 

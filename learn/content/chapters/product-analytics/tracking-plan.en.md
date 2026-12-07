@@ -15,36 +15,7 @@ The sample JSON keeps properties city, item_count, and payment_method. required 
 
 ## 1. Name the event
 
-:::company
-name: Myntra
-url: https://www.myntra.com/
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Name the event
-subtitle: Like Myntra showing one name
-nodes: Verb | Object | Once
-captions: verb | object | once
-pill: ok | focus
-step: 1. Verb | The verb is the action. | focus: 0
-step: 2. Object | The object is the thing. | focus: 1
-step: 3. Once | Once means one place. | focus: 2
-:::
-
 ### 1.1 Verb object
-
-:::steps
-title: Verb object
-subtitle: Like Myntra and Verb object
-nodes: Verb | Object | Once
-captions: verb | object | once
-pill: ok | focus
-step: 1. Verb | The verb is the action. | focus: 0
-step: 2. Object | The object is the thing. | focus: 1
-step: 3. Once | Once means one place. | focus: 2
-:::
 
 order_placed is one complete action in the past tense. Do not mix order_click and order_placed. A click can be a separate event. If you need both, write both in the plan. Do not send a new name from code on a guess. Do not put a personal detail in the event. A city or a count is enough when the plan says so.
 
@@ -52,53 +23,13 @@ Keep the name in snake_case so tools match. OrderPlaced and order_placed become 
 
 ### 1.2 Properties
 
-:::steps
-title: Properties
-subtitle: Like Myntra and Properties
-nodes: Need | Extra | PII
-captions: need | extra | pii
-pill: ok | focus
-step: 1. Need | Need means required. | focus: 0
-step: 2. Extra | Extra means optional. | focus: 1
-step: 3. PII | Do not add PII. | focus: 2
-:::
-
 Without required properties the event is weak, because a funnel or a split will not form. city and item_count are required. payment_method is optional in this lesson. Your plan can differ. The output below is an example shape. Mixpanel or GA does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 Do not make email, phone, or a full address a property. A city is enough if you need location. There is no sample of a Myntra customer record. The docs link is there so you can check the tool name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 2. When it fires
 
-:::company
-name: Myntra
-url: https://www.myntra.com/
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: When it fires
-subtitle: Like Myntra showing one success
-nodes: Server | Client | Once
-captions: server | client | once
-pill: ok | focus
-step: 1. Server | After the server confirms. | focus: 0
-step: 2. Client | The client can be early. | focus: 1
-step: 3. Once | Once means no double count. | focus: 2
-:::
-
 ### 2.1 After success
-
-:::steps
-title: After success
-subtitle: Like Myntra and After success
-nodes: Server | Client | Once
-captions: server | client | once
-pill: ok | focus
-step: 1. Server | After the server confirms. | focus: 0
-step: 2. Client | The client can be early. | focus: 1
-step: 3. Once | Once means no double count. | focus: 2
-:::
 
 Fire order_placed when the server accepts the order. If you fire on the button click, a failed order gets counted too. Keep a client event under a different name if you need it. Even a small difference in an A/B test needs a sample size. Do not write a winner. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -106,53 +37,13 @@ A double fire inflates a funnel. Send it in an idempotent way, so the same order
 
 ### 2.2 Version the plan
 
-:::steps
-title: Version the plan
-subtitle: Like Myntra and Version the plan
-nodes: Change | Old | Note
-captions: change | old | note
-pill: ok | focus
-step: 1. Change | Write the change in the plan. | focus: 0
-step: 2. Old | Do not break the old event. | focus: 1
-step: 3. Note | Note why it changed. | focus: 2
-:::
-
 Removing a property can break an old report. Adding a new optional property is safer. You will write the date of change in the plan. The sample has no date. This number is a lesson assumption, not a live reading from a dashboard, so do not turn it into a fact. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 Do not give one event two meanings. order_placed is only placed, not shipped. Shipped will be a separate event when it is in the plan. The event name should come from the tracking plan. Do not invent a new name on the spot. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 3. Who owns it
 
-:::company
-name: Myntra
-url: https://www.myntra.com/
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Who owns it
-subtitle: Like Myntra showing one owner
-nodes: Role | Review | Code
-captions: role | review | code
-pill: ok | focus
-step: 1. Role | A role owns the plan. | focus: 0
-step: 2. Review | Review on a change. | focus: 1
-step: 3. Code | Code comes after the plan. | focus: 2
-:::
-
 ### 3.1 Owner
-
-:::steps
-title: Owner
-subtitle: Like Myntra and Owner
-nodes: Role | Review | Code
-captions: role | review | code
-pill: ok | focus
-step: 1. Role | A role owns the plan. | focus: 0
-step: 2. Review | Review on a change. | focus: 1
-step: 3. Code | Code comes after the plan. | focus: 2
-:::
 
 The owner is a role, such as product-analytics, not a person's name. There is no Myntra employee list. Do not merge a new event without review. Do not put a personal detail in the event. A city or a count is enough when the plan says so. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -160,53 +51,13 @@ Write code when the name is in the plan. If you reverse that, junk events will f
 
 ### 3.2 QA the event
 
-:::steps
-title: QA the event
-subtitle: Like Myntra and QA the event
-nodes: Dev | See | Fix
-captions: dev | see | fix
-pill: ok | focus
-step: 1. Dev | Dev sends one test event. | focus: 0
-step: 2. See | See it in the tool. | focus: 1
-step: 3. Fix | Fix a wrong name. | focus: 2
-:::
-
 Send a test event and see that required properties arrived. The tool might be Mixpanel or GA. Later chapters cover the concept. Here there is only the plan. There is no live event stream. The output below is an example shape. Mixpanel or GA does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 A wrong type, such as item_count as a string, breaks a report. You can write the type in the plan. The sample implies it: count is a number, city is a string. You can add an explicit type. The docs link is there so you can check the tool name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 4. Read the JSON
 
-:::company
-name: Myntra
-url: https://www.myntra.com/
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Read the JSON
-subtitle: Like Myntra showing three keys
-nodes: Event | Props | Required
-captions: event | props | required
-pill: ok | focus
-step: 1. Event | Event is the name. | focus: 0
-step: 2. Props | Props are the list. | focus: 1
-step: 3. Required | Required is the subset. | focus: 2
-:::
-
 ### 4.1 Keys
-
-:::steps
-title: Keys
-subtitle: Like Myntra and Keys
-nodes: Event | Props | Required
-captions: event | props | required
-pill: ok | focus
-step: 1. Event | Event is the name. | focus: 0
-step: 2. Props | Props are the list. | focus: 1
-step: 3. Required | Required is the subset. | focus: 2
-:::
 
 Three keys: event, properties, and required. required should be a subset of properties. The example output says that and says a live count is not included. Even a small difference in an A/B test needs a sample size. Do not write a winner. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
@@ -214,54 +65,15 @@ payment_method is not required in this lesson. You can require it if you need a 
 
 ### 4.2 Next
 
-:::steps
-title: Next
-subtitle: Like Myntra and Next
-nodes: Funnel | Steps | Assume
-captions: funnel | steps | assume
-pill: ok | focus
-step: 1. Funnel | The funnel is next. | focus: 0
-step: 2. Steps | Steps use this event. | focus: 1
-step: 3. Assume | Assumed numbers come later. | focus: 2
-:::
-
 The next chapter's funnel will put these events in order. The numbers will be assumptions, not a dashboard. Stabilize the names first. This number is a lesson assumption, not a live reading from a dashboard, so do not turn it into a fact. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 There is no number here for a Myntra fashion funnel. order_placed is a generic lesson. Take your event name from your own product. The event name should come from the tracking plan. Do not invent a new name on the spot. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 
 ## 5. Commands and config
 
-:::company
-name: Myntra
-url: https://www.myntra.com/
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Config
-subtitle: Like Myntra reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Myntra keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This tracking plan is a lesson shape. If you see a count, treat it as an assumption, not a live Mixpanel or Google Analytics dashboard. This site does not start those tools.
 
@@ -283,16 +95,6 @@ no live count
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Myntra running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

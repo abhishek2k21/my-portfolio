@@ -14,36 +14,7 @@ DNS ka matlab Domain Name System hai. Yeh naam ko address mein badalta hai. exam
 
 ## 1. A record
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: A record
-subtitle: Jaise Google ek naam ko ek dotted address se jod kar dikhaye
-nodes: Ask | Zone | Answer
-captions: A example.local | map | 203.0.113.10
-pill: ok | focus
-step: 1. Ask | Ask line question A example.local hai. | focus: 0
-step: 2. Zone | Zone map mein naam se address pada hai. | focus: 1
-step: 3. Answer | Answer 203.0.113.10 print hota hai. | focus: 2
-:::
-
 ### 1.1 Sawal aur jawab
-
-:::steps
-title: Sawal aur jawab
-subtitle: Jaise Google aur Sawal aur jawab
-nodes: Ask | Zone | Answer
-captions: A example.local | map | 203.0.113.10
-pill: ok | focus
-step: 1. Ask | Ask line question A example.local hai. | focus: 0
-step: 2. Zone | Zone map mein naam se address pada hai. | focus: 1
-step: 3. Answer | Answer 203.0.113.10 print hota hai. | focus: 2
-:::
 
 DnsLookupDemo do line print karta hai: question A example.local, phir answer 203.0.113.10. A ka matlab IPv4 address chahiye. AAAA IPv6 ke liye hota, yahan nahi. Map LinkedHashMap hai taaki order stable rahe. Get seedha key se value deta hai. Yeh recursive resolver nahi hai. Recursive ka matlab hota resolver aage ke servers se poochhta rahe jab tak jawab na mile. Hamne poora zone ek map mein rakh diya, isliye doosra round nahi hai. Packet laptop se bahar nahi jaata.
 
@@ -73,53 +44,13 @@ answer 203.0.113.10
 
 ### 1.2 Documentation range
 
-:::steps
-title: Documentation range
-subtitle: Jaise Google aur Documentation range
-nodes: Range | Not | Safe
-captions: 203.0.113 | not a shop | example
-pill: ok | focus
-step: 1. Range | Range 203.0.113 examples ke liye rakha gaya hai. | focus: 0
-step: 2. Not | Not yeh Google ka machine nahi hai. | focus: 1
-step: 3. Safe | Safe isliye hai kyunki koi sachchi site nahi chhui. | focus: 2
-:::
-
 Test networks woh addresses hain jo examples mein likhe jaate hain taaki koi asli machine target na bane. 203.0.113.10 usi family se hai. Agar aap is number par packet bhejo, woh kisi lesson ki dukaan tak nahi pahunchega. Hamne packet bheja bhi nahi. Google ke homepage ka address yahan nahi hai. Company ka naam sirf yeh batane ke liye hai ki ek bada system naam resolve karta hai. Unka zone file is repo mein nahi hai.
 
 CNAME ek naam ko doosre naam par bhejta hai, address par nahi. MX mail ke liye hota hai. NS zone ke servers ke naam hain. TXT chhoti text rows hain. Hamne sirf A record rakha, kyunki sawal IP tha. Interview mein yeh char naam ek line mein bolo, phir kaho is program mein sirf A hai. Extra types ka code mat banao jab question A ho.
 
 ## 2. NXDOMAIN
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: NXDOMAIN
-subtitle: Jaise Google gayab naam par koi address na bana kar dikhaye
-nodes: Ask | Null | Nx
-captions: missing.local | no row | NXDOMAIN
-pill: ok | focus
-step: 1. Ask | Ask missing.local hai. | focus: 0
-step: 2. Null | Null map.get se aata hai. | focus: 1
-step: 3. Nx | Nx line answer NXDOMAIN hai. | focus: 2
-:::
-
 ### 2.1 Naam nahi mila
-
-:::steps
-title: Naam nahi mila
-subtitle: Jaise Google aur Naam nahi mila
-nodes: Ask | Null | Nx
-captions: missing.local | no row | NXDOMAIN
-pill: ok | focus
-step: 1. Ask | Ask missing.local hai. | focus: 0
-step: 2. Null | Null map.get se aata hai. | focus: 1
-step: 3. Nx | Nx line answer NXDOMAIN hai. | focus: 2
-:::
 
 DnsMissDemo zone mein example.local rakhta hai, phir missing.local poochhta hai. map.get null deta hai. Null ko address mat banao. Program null ko answer NXDOMAIN print karta hai. NXDOMAIN ka matlab naam exist nahi karta, server down nahi. SERVFAIL tab hota jab resolver khud fail ho. Hum SERVFAIL print nahi karte, kyunki map ne kaam kiya aur row gayab thi. Yeh farq interview mein clear rakho. Galat code null ko 0.0.0.0 bana deta hai, jo jhoot hai.
 
@@ -150,53 +81,13 @@ answer NXDOMAIN
 
 ### 2.2 Negative cache
 
-:::steps
-title: Negative cache
-subtitle: Jaise Google aur Negative cache
-nodes: Miss | Remember | Ask
-captions: NXDOMAIN | for a while | again later
-pill: ok | focus
-step: 1. Miss | Miss ek baar NXDOMAIN hai. | focus: 0
-step: 2. Remember | Remember cache us miss ko thodi der rakh sakta hai. | focus: 1
-step: 3. Ask | Ask baad mein phir hona chahiye jab record aa jaye. | focus: 2
-:::
-
 Negative cache ka matlab hai galat naam ka jawab bhi thodi der yaad rakho, taaki har click par poora sawal na jaaye. TTL, time to live, woh seconds hain jitni der cache answer rakhe. NXDOMAIN ka bhi TTL ho sakta hai. Hamne TTL print nahi kiya, kyunki map mein time nahi hai. Bolo: lesson mein cache nahi, sirf ek get. Asli resolver TTL ke baad dubara poochhta hai. Purana NXDOMAIN hamesha ke liye mat chipkao.
 
 Agar koi naam baad mein add ho aur aapka cache purana NXDOMAIN pakde, aapko site nahi dikhegi jab tak TTL khatam na ho. Yeh bug lagta hai, par design hai. Debug mein pehle cache flush socho, phir zone. Hamara program har run fresh map hai, isliye yeh bug yahan nahi aata. Interview mein example do, code mat badlo. Clock ke bina TTL jhoot hota.
 
 ## 3. Cache aur TTL
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Cache aur TTL
-subtitle: Jaise Google jawab ko seconds ke hisaab se rakh kar dikhaye
-nodes: Row | Seconds | Stale
-captions: A record | TTL | old
-pill: ok | focus
-step: 1. Row | Row A record hai. | focus: 0
-step: 2. Seconds | Seconds TTL batata hai kitni der rakhna hai. | focus: 1
-step: 3. Stale | Stale tab hai jab seconds khatam ho chuke hon. | focus: 2
-:::
-
 ### 3.1 TTL kya hai
-
-:::steps
-title: TTL kya hai
-subtitle: Jaise Google aur TTL kya hai
-nodes: Row | Seconds | Stale
-captions: A record | TTL | old
-pill: ok | focus
-step: 1. Row | Row A record hai. | focus: 0
-step: 2. Seconds | Seconds TTL batata hai kitni der rakhna hai. | focus: 1
-step: 3. Stale | Stale tab hai jab seconds khatam ho chuke hon. | focus: 2
-:::
 
 Resolver jawab ko cache mein rakhta hai taaki agla page jaldi khule. TTL chhota ho to badlav jaldi dikhe, sawal zyada hon. TTL lamba ho to sawal kam, purana address der tak chale. Lesson mein hum TTL choose nahi karte. Google jaisa system apna TTL rakh sakta hai. Hum unka number nahi likh rahe, kyunki woh private ya badalta rehta hai. Bolo: TTL ek tradeoff hai, koi ek sahi second nahi.
 
@@ -204,70 +95,19 @@ Authoritative server woh hai jiske paas zone ki asli copy hai. Cache server copy
 
 ### 3.2 Resolver kahan baithta hai
 
-:::steps
-title: Resolver kahan baithta hai
-subtitle: Jaise Google aur Resolver kahan baithta hai
-nodes: App | Stub | Full
-captions: browser | asks | walks
-pill: ok | focus
-step: 1. App | App browser naam deta hai. | focus: 0
-step: 2. Stub | Stub chhota resolver OS ke paas hota hai. | focus: 1
-step: 3. Full | Full recursive resolver aage servers se poochhta hai. | focus: 2
-:::
-
 Browser khud zone file nahi rakhta. Woh stub se poochhta hai, stub recursive resolver se, resolver root se shuru karke zone tak ja sakta hai. Root, TLD jaise .com, phir authoritative. Yeh walk hamne print nahi kiya. Ek get kaafi hai lesson ke sawal ke liye. Interview mein walk ke naam bolo, phir kaho code mein sirf map.get hai. Poora walk banana alag project hai, aur server chahiye jo yahan nahi hai.
 
 Hosts file ek local override hai jo DNS se pehle mil sakta hai. Agar example.local hosts mein kisi aur number par ho, map ka 203.0.113.10 use nahi hoga. Hamne hosts file nahi chhui. Bolo: lesson ka source of truth yeh Java map hai, machine ki file nahi. Dono ko mix karoge to print aur browser alag jawab denge.
 
 ## 4. Yeh server nahi hai
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Yeh server nahi hai
-subtitle: Jaise Google map ko resolver se alag rakh kar dikhaye
-nodes: Hit | Miss | Stop
-captions: 203.0.113.10 | NXDOMAIN | no TCP
-pill: ok | focus
-step: 1. Hit | Hit example.local ka address hai. | focus: 0
-step: 2. Miss | Miss missing.local ka NXDOMAIN hai. | focus: 1
-step: 3. Stop | Stop yahan hai, TCP is chapter mein nahi khulta. | focus: 2
-:::
-
 ### 4.1 Kya print hua
-
-:::steps
-title: Kya print hua
-subtitle: Jaise Google aur Kya print hua
-nodes: Hit | Miss | Stop
-captions: 203.0.113.10 | NXDOMAIN | no TCP
-pill: ok | focus
-step: 1. Hit | Hit example.local ka address hai. | focus: 0
-step: 2. Miss | Miss missing.local ka NXDOMAIN hai. | focus: 1
-step: 3. Stop | Stop yahan hai, TCP is chapter mein nahi khulta. | focus: 2
-:::
 
 Do prints yaad rakho. Hit: question A example.local, answer 203.0.113.10. Miss: question A missing.local, answer NXDOMAIN. Dono concept-model hain. Google ka public naam is output mein nahi hai. Unka TTL nahi hai. Agla chapter TCP aur UDP hai, jahan connection aur datagram alag hain. DNS ka jawab TCP se pehle aana chahiye, warna aap number ke bina handshake shuru karoge.
 
 Agar interviewer poochhe recursive walk, naam bolo: stub, recursive, root, TLD, authoritative, cache, TTL, NXDOMAIN, SERVFAIL. Phir kaho is file ne sirf map.get dikhaya. Zyada code us sawal ko dhundla karta hai. Chhota print, saaf farq. Yahi chapter ka hisaab hai. Pehle naam, phir ek line code ki, yaad rakho.
 
 ### 4.2 Jo nahi karna
-
-:::steps
-title: Jo nahi karna
-subtitle: Jaise Google aur Jo nahi karna
-nodes: Invent | Live | Mix
-captions: no 0.0.0.0 | no socket | no company zone
-pill: ok | focus
-step: 1. Invent | Invent null ko address mat banao. | focus: 0
-step: 2. Live | Live DNS server mat chalao is lesson mein. | focus: 1
-step: 3. Mix | Mix company ke zone ko is map se mat jodo. | focus: 2
-:::
 
 0.0.0.0 aur 127.0.0.1 ko missing name ka jawab mat banao. 127.0.0.1 loopback hai, aapki apni machine. Woh NXDOMAIN nahi hai. Galat mapping aapko khud se baat karwa deti hai jab aap soch rahe the door door ki site. Is program ne yeh nahi kiya. Null seedha NXDOMAIN bana. Yeh line interview mein dohrao.
 

@@ -15,36 +15,7 @@ Sample JSON properties city, item_count, aur payment_method rakhta hai. required
 
 ## 1. Name the event
 
-:::company
-name: Myntra
-url: https://www.myntra.com/
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Name the event
-subtitle: Jaise Myntra ek naam dikhaye
-nodes: Verb | Object | Once
-captions: verb | object | once
-pill: ok | focus
-step: 1. Verb | Verb action hai. | focus: 0
-step: 2. Object | Object cheez hai. | focus: 1
-step: 3. Once | Once ek jagah. | focus: 2
-:::
-
 ### 1.1 Verb object
-
-:::steps
-title: Verb object
-subtitle: Jaise Myntra aur Verb object
-nodes: Verb | Object | Once
-captions: verb | object | once
-pill: ok | focus
-step: 1. Verb | Verb action hai. | focus: 0
-step: 2. Object | Object cheez hai. | focus: 1
-step: 3. Once | Once ek jagah. | focus: 2
-:::
 
 order_placed past tense mein ek complete action hai. order_click aur order_placed ko mix mat karo. Click alag event ho sakta hai. Plan mein dono likho agar dono chahiye, code mein andaaz se naya naam mat bhejo. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe.
 
@@ -52,53 +23,13 @@ Naam snake_case rakho taaki tools match karein. OrderPlaced aur order_placed do 
 
 ### 1.2 Properties
 
-:::steps
-title: Properties
-subtitle: Jaise Myntra aur Properties
-nodes: Need | Extra | PII
-captions: need | extra | pii
-pill: ok | focus
-step: 1. Need | Need required hai. | focus: 0
-step: 2. Extra | Extra optional hai. | focus: 1
-step: 3. PII | PII mat jodo. | focus: 2
-:::
-
 required properties ke bina event bekaar hai, kyunki funnel ya split nahi banega. city aur item_count required hain. payment_method optional hai is lesson mein. Aapka plan alag ho sakta hai. Neeche ka output example shape hai. Mixpanel ya GA yahan start nahi hote. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Email, phone, ya full address property mat banao. City kaafi hai agar location chahiye. Myntra ke customer record ka sample nahi hai. Docs link isliye hai taaki tool ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 2. When it fires
 
-:::company
-name: Myntra
-url: https://www.myntra.com/
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: When it fires
-subtitle: Jaise Myntra ek success dikhaye
-nodes: Server | Client | Once
-captions: server | client | once
-pill: ok | focus
-step: 1. Server | Server confirm ke baad. | focus: 0
-step: 2. Client | Client jaldi ho sakta hai. | focus: 1
-step: 3. Once | Once double count nahi. | focus: 2
-:::
-
 ### 2.1 After success
-
-:::steps
-title: After success
-subtitle: Jaise Myntra aur After success
-nodes: Server | Client | Once
-captions: server | client | once
-pill: ok | focus
-step: 1. Server | Server confirm ke baad. | focus: 0
-step: 2. Client | Client jaldi ho sakta hai. | focus: 1
-step: 3. Once | Once double count nahi. | focus: 2
-:::
 
 order_placed tab fire karo jab server order accept kar le. Button click pe fire karoge to fail order bhi count ho jayega. Client event alag naam se rakho agar uski zaroorat ho. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -106,53 +37,13 @@ Double fire se funnel phool jaata hai. Idempotent bhejna, yaani same order id do
 
 ### 2.2 Version the plan
 
-:::steps
-title: Version the plan
-subtitle: Jaise Myntra aur Version the plan
-nodes: Change | Old | Note
-captions: change | old | note
-pill: ok | focus
-step: 1. Change | Change plan mein likho. | focus: 0
-step: 2. Old | Old event mat todna. | focus: 1
-step: 3. Note | Note kyun badla. | focus: 2
-:::
-
 Property hatane se purani report toot sakti hai. Naya optional property jodna safer hai. Plan mein date of change aap likhoge. Sample mein date nahi hai. Yeh number lesson assumption hai, kisi dashboard ki live reading nahi, isliye use fact mat banana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Ek event ko do matlab mat do. order_placed sirf placed hai, shipped nahi. Shipped alag event hoga jab plan mein ho. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 3. Who owns it
 
-:::company
-name: Myntra
-url: https://www.myntra.com/
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Who owns it
-subtitle: Jaise Myntra ek owner dikhaye
-nodes: Role | Review | Code
-captions: role | review | code
-pill: ok | focus
-step: 1. Role | Role plan ka owner. | focus: 0
-step: 2. Review | Review change pe. | focus: 1
-step: 3. Code | Code plan ke baad. | focus: 2
-:::
-
 ### 3.1 Owner
-
-:::steps
-title: Owner
-subtitle: Jaise Myntra aur Owner
-nodes: Role | Review | Code
-captions: role | review | code
-pill: ok | focus
-step: 1. Role | Role plan ka owner. | focus: 0
-step: 2. Review | Review change pe. | focus: 1
-step: 3. Code | Code plan ke baad. | focus: 2
-:::
 
 Owner ek role hai, jaise product-analytics, insaan ka naam nahi. Myntra employee list nahi hai. Review ke bina naya event merge mat karo. User ki personal detail event mein mat daalna. City ya count kaafi hai jab plan yeh kehe. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ Code tab likho jab plan mein naam ho. Ulta karoge to production mein kachra even
 
 ### 3.2 QA the event
 
-:::steps
-title: QA the event
-subtitle: Jaise Myntra aur QA the event
-nodes: Dev | See | Fix
-captions: dev | see | fix
-pill: ok | focus
-step: 1. Dev | Dev ek test event. | focus: 0
-step: 2. See | See tool mein. | focus: 1
-step: 3. Fix | Fix naam galat ho to. | focus: 2
-:::
-
 Test event bhej kar dekho ki required properties aayi. Tool Mixpanel ya GA ho sakta hai, agle chapters mein concept hai. Yahan sirf plan hai. Live event stream nahi hai. Neeche ka output example shape hai. Mixpanel ya GA yahan start nahi hote. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Galat type, jaise item_count string, report ko todta hai. Plan mein type likh sakte ho. Sample mein type implied hai: count number, city string. Explicit type aap jod sakte ho. Docs link isliye hai taaki tool ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 4. Read the JSON
 
-:::company
-name: Myntra
-url: https://www.myntra.com/
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Read the JSON
-subtitle: Jaise Myntra teen keys dikhaye
-nodes: Event | Props | Required
-captions: event | props | required
-pill: ok | focus
-step: 1. Event | Event naam hai. | focus: 0
-step: 2. Props | Props list hai. | focus: 1
-step: 3. Required | Required subset hai. | focus: 2
-:::
-
 ### 4.1 Keys
-
-:::steps
-title: Keys
-subtitle: Jaise Myntra aur Keys
-nodes: Event | Props | Required
-captions: event | props | required
-pill: ok | focus
-step: 1. Event | Event naam hai. | focus: 0
-step: 2. Props | Props list hai. | focus: 1
-step: 3. Required | Required subset hai. | focus: 2
-:::
 
 Teen keys: event, properties, required. required properties ka subset hona chahiye. Example output yahi kehta hai aur live count not included. A/B mein chhota farak bhi sample size maangta hai. Winner mat likho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
@@ -214,54 +65,15 @@ payment_method required nahi hai is lesson mein. Aap use required kar sakte ho a
 
 ### 4.2 Next
 
-:::steps
-title: Next
-subtitle: Jaise Myntra aur Next
-nodes: Funnel | Steps | Assume
-captions: funnel | steps | assume
-pill: ok | focus
-step: 1. Funnel | Funnel agla hai. | focus: 0
-step: 2. Steps | Steps isi event se. | focus: 1
-step: 3. Assume | Assume numbers baad mein. | focus: 2
-:::
-
 Agle chapter ka funnel in events ko order mein rakhega. Numbers assumptions honge, dashboard nahi. Pehle naam stable karo. Yeh number lesson assumption hai, kisi dashboard ki live reading nahi, isliye use fact mat banana. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Myntra ke fashion funnel ka number yahan nahi hai. order_placed generic lesson hai. Apna event naam apne product se lo. Event ka naam tracking plan se aana chahiye. Naya naam andaaz se mat banao. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 5. Commands aur config
 
-:::company
-name: Myntra
-url: https://www.myntra.com/
-hi: Myntra ki public site https://www.myntra.com/ kapde ka product price aur size ke saath dikhati hai. Is chapter ke numbers lesson values hain, Myntra ka private data nahi.
-en: Myntra's public site at https://www.myntra.com/ shows a clothing product with a price and a size. The numbers in this chapter are lesson values, not private data from Myntra.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Myntra config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Myntra config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh tracking plan lesson ka shape hai. Jo count dikhe use assumption samajhna, live Mixpanel ya Google Analytics dashboard nahi. Yeh site un tools ko start nahi karti.
 
@@ -283,16 +95,6 @@ no live count
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Myntra ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

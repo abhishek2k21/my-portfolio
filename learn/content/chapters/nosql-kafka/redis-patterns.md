@@ -12,38 +12,16 @@ Redis types ke baad teen patterns aate hain jo roz dikhte hain. Cache-aside ka m
 
 Pehla program menu:1 pehli baar miss karta hai aur idli store se bharata hai. Doosri baar hit menu:1=idli. Doosra program seat:A1 par req-1 lock leta hai, req-2 busy sunta hai, phir unlock. Uske baad allowed 1/2, allowed 2/2, aur rate limited. Fixed window hai, sliding window nahi. Ek process ki map hai, kai machines ka shared Redis nahi. Yeh seema pehle bolo.
 
+:::diagram
+title: Cache-aside: app cache bharta hai
+caption: Cache-aside mein cache khud database nahi likhta. App pehle cache dekhta hai. Miss pe database padhta hai aur cache ko value de deta hai.
+lane: app | cache | miss
+lane: app | database | write cache | return value
+:::
+
 ## 1. Cache-aside
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Cache-aside
-subtitle: Jaise Razorpay menu:1 ko miss ke baad hit banakar dikhaye
-nodes: Look | Miss | Fill
-captions: cache | store | put
-pill: ok | focus
-step: 1. Look | Look cache mein key dhoondhta hai. | focus: 0
-step: 2. Miss | Miss par store se idli aata hai. | focus: 1
-step: 3. Fill | Fill us value ko cache mein rakh deta hai. | focus: 2
-:::
-
 ### 1.1 Pehle cache, phir store
-
-:::steps
-title: Pehle cache, phir store
-subtitle: Jaise Razorpay aur Pehle cache, phir store
-nodes: Look | Miss | Fill
-captions: cache | store | put
-pill: ok | focus
-step: 1. Look | Look cache mein key dhoondhta hai. | focus: 0
-step: 2. Miss | Miss par store se idli aata hai. | focus: 1
-step: 3. Fill | Fill us value ko cache mein rakh deta hai. | focus: 2
-:::
 
 Cache-aside mein cache khud store ko nahi jaanti. Application jaati hai. Isliye naam aside hai, cache ke bagal mein app. LRU chapter ka get sirf andar dekhta tha aur miss par insert nahi karta tha. Yahan miss par store se bharte hain. Dono alag hain. LRU yeh decide karta hai kaun nikle. Cache-aside yeh decide karta hai miss par kya ho. Ek class dono rakh sakti hai. Pehle alag samjho. Print pehli line miss menu:1 fill=idli hai.
 
@@ -80,53 +58,13 @@ hit menu:1=idli
 
 ### 1.2 Write cache-aside nahi hai
 
-:::steps
-title: Write cache-aside nahi hai
-subtitle: Jaise Razorpay aur Write cache-aside nahi hai
-nodes: Read | Write | Delete
-captions: fill | store first | drop key
-pill: ok | focus
-step: 1. Read | Read aside miss par bharta hai. | focus: 0
-step: 2. Write | Write pehle store mein hona chahiye. | focus: 1
-step: 3. Delete | Delete cache key taaki agla read naya sach laaye. | focus: 2
-:::
-
 Agar aap cache mein likho aur store bhool jao, restart par data gaya. Cache-aside write ka rule ulta hai read se: pehle store, phir cache key delete, ya store ke baad cache update. Delete safe hai kyunki agla read store se bharega. Update cache khud karoge to do writers do values likh sakte hain. Is program mein write hai hi nahi. Sirf read. Bolo yeh seema. Write-through alag pattern hai jismein cache store ko khud likhta hai. Hum woh nahi dikha rahe.
 
 Stampede tab hota hai jab kai requests ek saath miss hon aur sab store par jaayein. Ek lock ya single flight isko rokta hai. Hamare paas ek thread hai, stampede nahi dikhega. Naam yaad rakho. Jab load ho, miss par sirf ek reader store ko chhue. Baaki wait karein. Yeh agle section ke lock se judta hai, menu key par. Abhi code nahi.
 
 ## 2. Lock
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Lock
-subtitle: Jaise Razorpay seat:A1 ko ek owner dekar dikhaye
-nodes: First | Second | Free
-captions: req-1 | busy | unlock
-pill: ok | focus
-step: 1. First | First req-1 lock le leta hai. | focus: 0
-step: 2. Second | Second req-2 busy sunta hai. | focus: 1
-step: 3. Free | Free unlock tabhi hai jab owner wahi ho. | focus: 2
-:::
-
 ### 2.1 Ek owner
-
-:::steps
-title: Ek owner
-subtitle: Jaise Razorpay aur Ek owner
-nodes: First | Second | Free
-captions: req-1 | busy | unlock
-pill: ok | focus
-step: 1. First | First req-1 lock le leta hai. | focus: 0
-step: 2. Second | Second req-2 busy sunta hai. | focus: 1
-step: 3. Free | Free unlock tabhi hai jab owner wahi ho. | focus: 2
-:::
 
 Lock ek key hai jiski value owner hai. seat:A1 par req-1 pehli baar ok. Doosri baar key maujood hai, busy. Unlock tabhi key mitaata hai jab owner req-1 ho. Koi aur unlock kare to denied, hamare code mein. Print lock ok, lock busy, unlock. Yeh seat booking wale race ko ek process mein rokta hai. Do machines par yahi map kaafi nahi, kyunki doosri machine ki map alag hai. Shared Redis tab lock banata hai jab sab usi key ko dekhen. Yahan ek map hai. Bolo yeh.
 
@@ -134,53 +72,13 @@ Lock ko TTL dena zaroori hai jab owner crash ho jaaye aur unlock na kare. Bina T
 
 ### 2.2 Compare aur delete
 
-:::steps
-title: Compare aur delete
-subtitle: Jaise Razorpay aur Compare aur delete
-nodes: Check | Owner | Deny
-captions: same | req-1 | other
-pill: ok | focus
-step: 1. Check | Check unlock se pehle owner padhta hai. | focus: 0
-step: 2. Owner | Owner match kare tab hi key mitao. | focus: 1
-step: 3. Deny | Deny tab jab koi aur mitaane aaye. | focus: 2
-:::
-
 Galat unlock tab hota hai jab aap bina owner dekhe DEL kar do. Pehla lock expire hua, doosra owner aa gaya, pehla process jaag kar DEL kar de aur doosre ka lock gir jaaye. Isliye value owner honi chahiye aur delete compare ke saath. Hamara unlock yahi karta hai. Redis mein yeh Lua ya atomic command se hota hai taaki beech mein koi aur na chale. Hamari ek thread mein beech nahi hai. Phir bhi compare rakha hai taaki rule dikhe. Atomic ka matlab ek saath, beech ka state bahar na dikhe.
 
 Lock ko business lock aur thread lock mat milao. synchronized ek process ke andar hai. Redis lock kai processes ke liye hai. Yahan hum Redis lock ka shape ek map se dikha rahe hain, processes kai nahi hain. Naam bolo: yeh distributed lock ka model hai, distributed system nahi. Do JVMs nahi chale. Ek class chali. Interview mein diagram par do boxes tab banao jab aap sach mein do processes ki baat karo.
 
 ## 3. Rate limit
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Rate limit
-subtitle: Jaise Razorpay do allows ke baad teesri request rok kar dikhaye
-nodes: One | Two | Stop
-captions: 1/2 | 2/2 | limited
-pill: ok | focus
-step: 1. One | One pehli request allowed hai. | focus: 0
-step: 2. Two | Two doosri bhi allowed hai. | focus: 1
-step: 3. Stop | Stop teesri rate limited hai. | focus: 2
-:::
-
 ### 3.1 Fixed window 2
-
-:::steps
-title: Fixed window 2
-subtitle: Jaise Razorpay aur Fixed window 2
-nodes: One | Two | Stop
-captions: 1/2 | 2/2 | limited
-pill: ok | focus
-step: 1. One | One pehli request allowed hai. | focus: 0
-step: 2. Two | Two doosri bhi allowed hai. | focus: 1
-step: 3. Stop | Stop teesri rate limited hai. | focus: 2
-:::
 
 Fixed window ek ginti hai jo window ke shuru mein zero hoti hai aur limit tak badhti hai. Limit 2 hai. Pehli hit allowed 1/2, doosri allowed 2/2, teesri rate limited aur ginti nahi badhti. Print yahi hai, lock ke baad. Window ka time is program mein nahi hai. Hum sirf count dikha rahe hain. Asli window 1 second ya 1 minute hoti hai aur phir count reset. Clock yahan nahi. Bolo: yeh count hai, time window ka simulation nahi.
 
@@ -239,70 +137,19 @@ rate limited
 
 ### 3.2 Kaun si key
 
-:::steps
-title: Kaun si key
-subtitle: Jaise Razorpay aur Kaun si key
-nodes: User | Route | Share
-captions: who | what | one counter
-pill: ok | focus
-step: 1. User | User alag ho to alag counter. | focus: 0
-step: 2. Route | Route alag ho to alag counter, agar rule alag ho. | focus: 1
-step: 3. Share | Share ek counter tab jab sab par ek limit ho. | focus: 2
-:::
-
 Rate key soch kar banao. user:7 alag hai user:8 se. Warna ek user doosre ko limit kar dega. Route /pay aur /menu alag ho sakte hain agar unki limit alag ho. Hamara demo ek hi counter hai, koi user id nahi. Yeh chhota hai. Interview mein key ka format bolo: rate:user:7:pay. Window id bhi key mein aa sakti hai, jaise minute number, taaki reset nayi key ho. Purani key TTL se mite. TTL phir se clock hai, code mein nahi.
 
 Limit cross par kya karna hai, yeh alag faisla hai. 429 jaisa response, ya queue, ya drop. Hamara print rate limited hai, HTTP status nahi. Client ko retry ka time dena ho to window ka bacha hua second chahiye. Woh clock ke bina nahi nikalta. Isliye hum sirf shabd dete hain. Algorithm fixed window hai. Behavior, client kya kare, product ka hai. Dono ko ek function mein mat gholna.
 
 ## 4. Teen patterns, ek process
 
-:::company
-name: Razorpay
-url: https://razorpay.com
-hi: Razorpay ki public site https://razorpay.com/ payment links aur orders ka public description deti hai. Is chapter ke numbers lesson values hain, Razorpay ka private data nahi.
-en: Razorpay's public site at https://razorpay.com/ describes payment links and orders a business can create. The numbers in this chapter are lesson values, not private data from Razorpay.
-:::
-
-:::steps
-title: Teen patterns, ek process
-subtitle: Jaise Razorpay map ko cluster mat keh kar dikhaye
-nodes: Aside | Lock | Rate
-captions: hit | busy | 2
-pill: ok | focus
-step: 1. Aside | Aside doosri read store nahi chhuti. | focus: 0
-step: 2. Lock | Lock doosre owner ko busy kehta hai. | focus: 1
-step: 3. Rate | Rate teesri request ko rokta hai. | focus: 2
-:::
-
 ### 4.1 Kya sach hai
-
-:::steps
-title: Kya sach hai
-subtitle: Jaise Razorpay aur Kya sach hai
-nodes: Aside | Lock | Rate
-captions: hit | busy | 2
-pill: ok | focus
-step: 1. Aside | Aside doosri read store nahi chhuti. | focus: 0
-step: 2. Lock | Lock doosre owner ko busy kehta hai. | focus: 1
-step: 3. Rate | Rate teesri request ko rokta hai. | focus: 2
-:::
 
 Teen natije yaad rakho. menu:1 miss phir hit. seat:A1 ok phir busy phir unlock. allowed do baar phir limited. Inke peeche ek hi Java map hai. Kai servers ka Redis nahi. Stampede ka code nahi. Sliding window ka code nahi. TTL ka code nahi. In naam ko jhoot mein mat badalna. Naam bolo aur code mein kya hai woh bolo. Interviewer ko yahi chahiye.
 
 Cache ko source of truth mat banao. Store source hai, cache copy hai. Lock source of booking nahi, woh mutual exclusion hai. Rate source of payment nahi, woh ginti hai. Teeno helpers hain. Business row kahin aur hai. Razorpay jaisa system in helpers ko rakh sakta hai. Hum unka traffic number nahi likh rahe. 2 ek padhai ki limit hai.
 
 ### 4.2 Agla log hai
-
-:::steps
-title: Agla log hai
-subtitle: Jaise Razorpay aur Agla log hai
-nodes: Topic | Keep | Go
-captions: append | three | kafka
-pill: ok | focus
-step: 1. Topic | Topic agle chapter mein ek list hai jo sirf aage badhti hai. | focus: 0
-step: 2. Keep | Keep teen patterns ke numbers yaad rakho. | focus: 1
-step: 3. Go | Go Redis server ke bina bhi shapes ke saath. | focus: 2
-:::
 
 Redis patterns yahin khatam. Cache-aside read hai. Lock ek owner hai. Rate ek ginti hai. Agla hissa Kafka hai, jo log hai, cache nahi. Topic append-only hota hai. Redis list pop karti hai, topic nahi pop karta consumers ke liye usi tarah. Woh farq agle chapter mein khulega. Yahan pop aur hit ko topic mat kehna.
 

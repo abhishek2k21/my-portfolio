@@ -18,37 +18,7 @@ Programs do hain. Pehla dabba do types ke saath. Doosra ek method jo compare kar
 
 ## 1. Why generics
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: ek box mein kabhi String aur kabhi Integer rakhta hai, type ke saath.
-en: IRCTC keeps a typed box of items. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: A typed box
-subtitle: Jaise IRCTC ek box ko sirf books ke liye lock kare
-nodes: Box | Book | Count
-captions: T | String | Integer
-pill: ok | type safe
-step: 1. Box of books | Galat cheez andar nahi jaati | focus: 0
-step: 1. Box of counts | Integer alag box hai | focus: 0
-step: 2. Book | "A typed box" mein Book Box aur Count ke beech hai. Neeche likha "String" batata hai ki is stop pe kya dekhna hai: Book ka matlab yahan String hai. | focus: 1
-step: 3. Count | "A typed box" mein Count aakhri stop hai, Book ke baad. Neeche likha "Integer" batata hai ki is stop pe kya dekhna hai: Count ka matlab yahan Integer hai. | focus: 2
-:::
-
 ### 1.1 Raw types lose the type
-
-:::steps
-title: Raw types lose the type
-subtitle: Jaise Raw types lose the type ko chhote example se trace karo
-nodes: Object | String | ClassCastException | Box
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. Object | Generics se pehle collections rakhte the. | focus: 0
-step: 2. String | Aap daalte, nikalte, aur khud cast karte. | focus: 1
-step: 3. ClassCastException | Cast galat ho to runtime pe aati. | focus: 2
-step: 4. Box | Program compile ho chuka hota tha. | focus: 3
-:::
 
 Generics se pehle collections `Object` rakhte the. Aap `String` daalte, `Object` nikalte, aur khud cast karte. Cast sahi ho to chalta. Cast galat ho to `ClassCastException` runtime pe aati. Program compile ho chuka hota tha. Customer ke request pe girta tha.
 
@@ -78,36 +48,7 @@ Warning ko ignore karke raw aur generic milaoge to compiler "unchecked" bolega. 
 
 ## 2. A generic class
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek box mein kabhi String aur kabhi Integer rakhta hai, type ke saath.
-en: Uber keeps a typed box of items. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Store, do not construct
-subtitle: Jaise Uber box ko value bahar se de, andar new T na ho
-nodes: Caller | Box | Field
-captions: value | T | final
-pill: ok | stored
-step: 1. Caller value deta hai | String aur Integer pehle se bane hain | focus: 0
-step: 2. Box reference rakhta hai | new T() compile nahi hota | focus: 1
-step: 3. Field | "Store, do not construct" mein Field aakhri stop hai, Box ke baad. Neeche likha "final" batata hai ki is stop pe kya dekhna hai: Field ka matlab yahan final hai. | focus: 2
-:::
-
 ### 2.1 Box of T
-
-:::steps
-title: Box of T
-subtitle: Jaise Box of T ko chhote example se trace karo
-nodes: T | <T> | Box | String
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. T | Class ke naam ke baad likhte hi class ke andar ek type ki tarah chalta hai. | focus: 0
-step: 2. <T> | Box use store karti hai, return karti hai, aur yeh nahi jaanti ki T String hai ya Integer. | focus: 1
-step: 3. Box | Constructor ko milta hai. | focus: 2
-step: 4. String | pehle autobox hoke banta hai, phir dabbe mein jaata hai. | focus: 3
-:::
 
 `T` type parameter hai. Class ke naam ke baad `<T>` likhte hi class ke andar `T` ek type ki tarah chalta hai. `Box` use store karti hai, return karti hai, aur yeh nahi jaanti ki `T` `String` hai ya `Integer`. Jo `new` karega, woh batayega.
 
@@ -168,37 +109,7 @@ Array bhi `new T[10]` se nahi banta. Erasure ko array ka runtime component type 
 
 ## 3. Bounds
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: ek box mein kabhi String aur kabhi Integer rakhta hai, type ke saath.
-en: Google Maps keeps a typed box of items. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: The bigger value
-subtitle: Jaise Google Maps do prices mein se badi chune, bound ke saath
-nodes: Left | Bound | Right
-captions: compare | extends | winner
-pill: ok | bounded
-step: 2. Bound compare kholta hai | Comparable type hi method mein aata hai | focus: 1
-step: 2. Bada result lautata hai | 8 aur jdk jeet te hain | focus: 1
-step: 1. Left | "The bigger value" mein Left pehla stop hai, Bound se pehle. Neeche likha "compare" batata hai ki is stop pe kya dekhna hai: Left ka matlab yahan compare hai. | focus: 0
-step: 3. Right | "The bigger value" mein Right aakhri stop hai, Bound ke baad. Neeche likha "winner" batata hai ki is stop pe kya dekhna hai: Right ka matlab yahan winner hai. | focus: 2
-:::
-
 ### 3.1 extends Comparable
-
-:::steps
-title: extends Comparable
-subtitle: Jaise extends Comparable ko chhote example se trace karo
-nodes: <T extends Comparable<T>> | T | Comparable | extends
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. <T extends Comparable<T>> | Bound type parameter ko seema deta hai. | focus: 0
-step: 2. T | ka matlab hai: aisa type ho jo apne jaise type se compare ho sake. | focus: 1
-step: 3. Comparable | Generic bound mein phir bhi likhte hain, nahi. | focus: 2
-step: 4. extends | negative deta hai jab baaya chhota ho, zero jab barabar ho, positive jab baaya bada ho. | focus: 3
-:::
 
 Bound type parameter ko seema deta hai. `<T extends Comparable<T>>` ka matlab hai: `T` aisa type ho jo apne jaise type se compare ho sake. `Comparable` ek interface hai. Generic bound mein phir bhi `extends` likhte hain, `implements` nahi. Yeh likhai ka rule hai. `implements` yahan compile nahi hoga.
 
@@ -237,18 +148,6 @@ Bina bound ke `T` pe `compareTo` nahi milta. Compiler sirf itna jaanta hai ki `T
 `null` pe `compareTo` gir jayega. `bigger` null check nahi karta. Caller se non-null maango, ya method ke andar check likho. Do card fees ho to unhe `Integer` ki tarah is method mein de sakte ho. Do UPI ids text hon to `String` wala rasta chalega. `"java"` aur `"jdk"` isi text compare ka chhota demo hain. Case alag ho to order alag hoga, kyunki `compareTo` character codes dekhta hai.
 
 ### 3.2 A one-line note on wildcards
-
-:::steps
-title: A one-line note on wildcards
-subtitle: Jaise A one-line note on wildcards ko chhote example se trace karo
-nodes: ? | List<?> | String | ? extends Number
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. ? | Wildcard ka matlab hai "koi type, jiska naam main nahi le raha". | focus: 0
-step: 2. List<?> | ek aisi list hai jisme item ka type anjaan hai. | focus: 1
-step: 3. String | Aap size poochh sakte ho. | focus: 2
-step: 4. ? extends Number | Aap andar nahi daal sakte, kyunki compiler ko nahi pata us jagah legal hai ya nahi. | focus: 3
-:::
 
 Wildcard `?` ka matlab hai "koi type, jiska naam main nahi le raha". `List<?>` ek aisi list hai jisme item ka type anjaan hai. Aap size poochh sakte ho. Aap `String` andar nahi daal sakte, kyunki compiler ko nahi pata us jagah `String` legal hai ya nahi.
 

@@ -14,36 +14,7 @@ UDP ka matlab User Datagram Protocol hai. Datagram ek chhota packet hai jo akela
 
 ## 1. Teen steps
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Teen steps
-subtitle: Jaise WhatsApp SYN se ACK tak connection establish karke dikhaye
-nodes: Syn | SynAck | Ack
-captions: seq 100 | ack 101 | ack 501
-pill: ok | focus
-step: 1. Syn | Syn client seq=100 bhejta hai. | focus: 0
-step: 2. SynAck | SynAck server seq=500 aur ack=101 deta hai. | focus: 1
-step: 3. Ack | Ack client ack=501 bhejta hai, phir connection established. | focus: 2
-:::
-
 ### 1.1 Handshake
-
-:::steps
-title: Handshake
-subtitle: Jaise WhatsApp aur Handshake
-nodes: Syn | SynAck | Ack
-captions: seq 100 | ack 101 | ack 501
-pill: ok | focus
-step: 1. Syn | Syn client seq=100 bhejta hai. | focus: 0
-step: 2. SynAck | SynAck server seq=500 aur ack=101 deta hai. | focus: 1
-step: 3. Ack | Ack client ack=501 bhejta hai, phir connection established. | focus: 2
-:::
 
 TcpHandshakeDemo char line hai. client SYN seq=100. server SYN-ACK seq=500 ack=101. client ACK ack=501. connection established. ack=101 isliye hai kyunki client ka agla expected byte 100 ke baad 101 hai. ack=501 server ke 500 ke baad hai. Yahi sequence ka chhota hisaab hai. Asli TCP options, window, aur checksum yahan nahi hain. Interview mein teen naam bolo, phir yahi numbers. Capture ka dump mat gadhna.
 
@@ -74,53 +45,13 @@ connection established
 
 ### 1.2 Sequence number
 
-:::steps
-title: Sequence number
-subtitle: Jaise WhatsApp aur Sequence number
-nodes: Start | Next | Ack
-captions: 100 | 101 | 501
-pill: ok | focus
-step: 1. Start | Start client ka pehla number 100 hai. | focus: 0
-step: 2. Next | Next server 101 expect karta hai. | focus: 1
-step: 3. Ack | Ack client server ke 500 ke baad 501 bolta hai. | focus: 2
-:::
-
 Sequence number byte ki ginti hai, packet ki serial nahi, is simple picture mein. Har naya byte number badhata hai. Ack batata hai mujhe is number tak chahiye ab. Isliye 100 ka ack 101 hai, 100 dubara nahi. Log yahin ulajhte hain. Yaad rakho: ack agla chahiye hua number hai, last mila hua nahi. Lesson ne 100 aur 500 isliye chune kyunki hisaab saaf dikhe. Random number nahi, taaki print har run same rahe.
 
 ISN, initial sequence number, asli TCP mein guess karna mushkil hota hai, security ke liye. Hamne 100 aur 500 fix rakhe. Bolo: yeh ISN nahi, yeh board ke numbers hain. Agar koi poochhe real ISN kahan hai, kaho is file mein nahi. Security ka chapter alag hota. Yahan sirf teen messages ka order hai.
 
 ## 2. TCP kya vaada karta hai
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: TCP kya vaada karta hai
-subtitle: Jaise WhatsApp order aur retry ko handshake se alag rakh kar dikhaye
-nodes: Send | Miss | Again
-captions: bytes | timeout | retransmit
-pill: ok | focus
-step: 1. Send | Send bytes sequence ke saath jaate hain. | focus: 0
-step: 2. Miss | Miss par receiver gap dekhta hai. | focus: 1
-step: 3. Again | Again sender timeout par wahi bytes bhejta hai. | focus: 2
-:::
-
 ### 2.1 Order aur loss
-
-:::steps
-title: Order aur loss
-subtitle: Jaise WhatsApp aur Order aur loss
-nodes: Send | Miss | Again
-captions: bytes | timeout | retransmit
-pill: ok | focus
-step: 1. Send | Send bytes sequence ke saath jaate hain. | focus: 0
-step: 2. Miss | Miss par receiver gap dekhta hai. | focus: 1
-step: 3. Again | Again sender timeout par wahi bytes bhejta hai. | focus: 2
-:::
 
 TCP ka vaada hai: jo bytes pahunche, woh order mein hon, ya gap bhara jaaye. Retransmit ka matlab wahi bytes dubara bhejo jab ack time par na aaye. Timeout woh der hai jitni wait kiya. Hamne timeout print nahi kiya, kyunki clock nahi hai. Handshake wala program sirf setup hai. Reliability ka code is file mein nahi. Interview mein vaada bolo, phir kaho print mein retry ki line nahi hai. Jhoot mat jodo.
 
@@ -128,53 +59,13 @@ Flow control window hai: receiver kehta hai itne bytes aur bhej sakte ho. Conges
 
 ### 2.2 Band karna
 
-:::steps
-title: Band karna
-subtitle: Jaise WhatsApp aur Band karna
-nodes: Fin | Ack | Half
-captions: close | confirm | one side
-pill: ok | focus
-step: 1. Fin | Fin ek side band karna chahti hai. | focus: 0
-step: 2. Ack | Ack doosri side confirm karti hai. | focus: 1
-step: 3. Half | Half tab hai jab ek side band ho aur doosri abhi bhej rahi ho. | focus: 2
-:::
-
 Close aksar FIN se hota hai, chaar messages tak, kyunki dono side alag band hote hain. Half-close ka matlab ek direction band, doosri khuli. Hamne FIN print nahi kiya. Handshake kholna aur band karna alag sawal hain. Interview mein bolo teen steps kholte hain, FIN band karta hai, is file mein FIN nahi. RST tab hota hai jab koi side turant tod de. RST bhi print nahi hua.
 
 TIME_WAIT ek chhoti der hai jab port dubara use karna jaldi nahi hota, taaki purana packet nayi connection mein na ghus jaaye. Naam yaad rakho, number mat gadhna. Hamne wait print nahi kiya. Port agle chapter mein khulega. Yahan sirf itna: band karne ke baad bhi purane bytes raste par ho sakte hain.
 
 ## 3. UDP
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: UDP
-subtitle: Jaise WhatsApp datagram bhej kar ack ka wait na karke dikhaye
-nodes: One | Two | Lost
-captions: sent | sent | no retry
-pill: ok | focus
-step: 1. One | One datagram 1 sent hai. | focus: 0
-step: 2. Two | Two datagram 2 sent hai. | focus: 1
-step: 3. Lost | Lost datagram 2 is kahani mein kho gaya, sender retry nahi karta. | focus: 2
-:::
-
 ### 3.1 Bhejo aur aage badho
-
-:::steps
-title: Bhejo aur aage badho
-subtitle: Jaise WhatsApp aur Bhejo aur aage badho
-nodes: One | Two | Lost
-captions: sent | sent | no retry
-pill: ok | focus
-step: 1. One | One datagram 1 sent hai. | focus: 0
-step: 2. Two | Two datagram 2 sent hai. | focus: 1
-step: 3. Lost | Lost datagram 2 is kahani mein kho gaya, sender retry nahi karta. | focus: 2
-:::
 
 UdpSendDemo paanch line hai. datagram 1 sent. datagram 2 sent. no ack waited. datagram 2 lost in this story. sender does not retry. Loss ko program ne khud choose kiya, random se nahi, taaki output har run same rahe. Asli network kabhi 2 ko giraaye, kabhi nahi. Lesson ek kahani fix karti hai. Bolo: yeh probability nahi, yeh ek likha hua loss hai. UDP khud retry nahi karta. App chahe to upar se retry kare.
 
@@ -207,70 +98,19 @@ sender does not retry
 
 ### 3.2 Kab UDP
 
-:::steps
-title: Kab UDP
-subtitle: Jaise WhatsApp aur Kab UDP
-nodes: Live | File | App
-captions: no wait | handshake | retry above
-pill: ok | focus
-step: 1. Live | Live chhoti line bina wait ke ja sakti hai. | focus: 0
-step: 2. File | File ko order chahiye, isliye TCP socho. | focus: 1
-step: 3. App | App UDP ke upar khud retry laga sakti hai. | focus: 2
-:::
-
 Voice aur live location aksar purana packet nahi chahte. Doosra packet naya hai, purana retry sirf der badhata hai. UDP wahan fit baithta hai. File, payment, aur menu page ko order chahiye, TCP fit baithta hai. WhatsApp jaisa system dono tarah ki line rakh sakta hai. Hum nahi jaante unki har line kaun si hai, aur number nahi likh rahe. Sawal transport ka choice hai, company ka dump nahi.
 
 QUIC ek aur transport hai jo UDP ke upar connection jaisa vyavhaar laata hai, aksar HTTP ke saath. Naam itna kaafi hai. Hamne QUIC print nahi kiya. Use handshake wale TCP se mat milao is chapter mein. Jab koi poochhe, bolo: QUIC alag hai, yahan TCP teen steps aur UDP ka loss hai. Bas.
 
 ## 4. Choice
 
-:::company
-name: WhatsApp
-url: https://www.whatsapp.com
-hi: WhatsApp ki public site https://www.whatsapp.com/ contact ko message bhejne ka public description deti hai. Is chapter ke numbers lesson values hain, WhatsApp ka private data nahi.
-en: WhatsApp's public site at https://www.whatsapp.com/ describes sending a message to a contact. The numbers in this chapter are lesson values, not private data from WhatsApp.
-:::
-
-:::steps
-title: Choice
-subtitle: Jaise WhatsApp handshake aur loss ko alag prints mein rakh kar dikhaye
-nodes: Tcp | Udp | Pick
-captions: established | lost | by job
-pill: ok | focus
-step: 1. Tcp | Tcp connection established par rukta hai. | focus: 0
-step: 2. Udp | Udp datagram 2 lost aur no retry dikhata hai. | focus: 1
-step: 3. Pick | Pick kaam se hota hai, company ke naam se nahi. | focus: 2
-:::
-
 ### 4.1 Do prints
-
-:::steps
-title: Do prints
-subtitle: Jaise WhatsApp aur Do prints
-nodes: Tcp | Udp | Pick
-captions: established | lost | by job
-pill: ok | focus
-step: 1. Tcp | Tcp connection established par rukta hai. | focus: 0
-step: 2. Udp | Udp datagram 2 lost aur no retry dikhata hai. | focus: 1
-step: 3. Pick | Pick kaam se hota hai, company ke naam se nahi. | focus: 2
-:::
 
 Menu page, seat book, payment: TCP, kyunki loss chhupna nahi chahiye aur order matter karta hai. Live dot on a map, ek voice blip: UDP soch sakte ho, kyunki purana blip bekaar hai. Dono programs concept-model hain. WhatsApp ka message id is output mein nahi. Unki port list nahi. Agla bada walk URL chapter hai, jahan DNS ke baad yahi handshake aata hai, phir TLS.
 
 Agar aap UDP par payment bhejo bina apne retry aur idempotency ke, paisa do baar ya zero baar ho sakta hai. TCP bhi exactly-once nahi hai application ke liye. Woh bytes dubara bhej sakta hai. App ko phir bhi same payment id ignore karni pad sakti hai. Woh delivery wala idea hai. Transport use akela nahi khatam karta.
 
 ### 4.2 Jo file mein nahi hai
-
-:::steps
-title: Jo file mein nahi hai
-subtitle: Jaise WhatsApp aur Jo file mein nahi hai
-nodes: NoSock | NoRand | NoCo
-captions: local | fixed | public story
-pill: ok | focus
-step: 1. NoSock | NoSock koi port bind nahi hua. | focus: 0
-step: 2. NoRand | NoRand loss aur sequence fix hain. | focus: 1
-step: 3. NoCo | NoCo company ka protocol yahan nahi likha. | focus: 2
-:::
 
 Socket, bind, aur port number agle chapters mein aayenge, URL ke baad. Yahan 443 bhi print nahi hua. Handshake kisi address par nahi gaya, kyunki address DNS chapter mein tha aur is program ne use nahi kiya. Dono ko jodna URL wale walk ka kaam hai. Is file ko wahan copy mat samajhna. Yahan sirf teen messages aur ek lost datagram hai.
 

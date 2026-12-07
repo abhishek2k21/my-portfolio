@@ -15,38 +15,7 @@ Practice ka order yaad rakho. Line bolo. Phir dekho line kaise banti hai. Phir t
 
 ## 1. Pehle line bolo
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Pehle line bolo
-subtitle: Jaise Google Maps yeh line timeline ya flow pe dikhaye
-nodes: Place | Landmark | Pay | Stop
-captions: name | see | how | two
-pill: ok | focus
-step: 1. Place | Society ya station ka naam. | focus: 0
-step: 2. Landmark | Jo dikhe: metro, board, gate. | focus: 1
-step: 3. Pay | App ya cash. | focus: 2
-step: 4. Stop | Do lines, phir chup. | focus: 3
-:::
-
 ### 1.1 Muh ki line
-
-:::steps
-title: Muh ki line
-subtitle: Jaise Google Maps aur Muh ki line
-nodes: Place | Landmark | Pay | Stop
-captions: name | see | how | two
-pill: ok | focus
-step: 1. Place | Society ya station ka naam. | focus: 0
-step: 2. Landmark | Jo dikhe: metro, board, gate. | focus: 1
-step: 3. Pay | App ya cash. | focus: 2
-step: 4. Stop | Do lines, phir chup. | focus: 3
-:::
 
 Pehle yeh bolo: "Please drop me at the gate, not on the main road". Gate pe utaaro, main road pe nahi. Jagah ka naam badal dena.
 
@@ -54,56 +23,13 @@ Cab, bus, dukaan, khana, address. Landmark apna lagao. Blue board ko apne gate k
 
 ### 1.2 Flow dekho
 
-:::steps
-title: Flow dekho
-subtitle: Jaise Google Maps aur Flow dekho
-nodes: Place | Landmark | Pay | Stop
-captions: name | see | how | two
-pill: ok | focus
-step: 1. Place | Society ya station ka naam. | focus: 0
-step: 2. Landmark | Jo dikhe: metro, board, gate. | focus: 1
-step: 3. Pay | App ya cash. | focus: 2
-step: 4. Stop | Do lines, phir chup. | focus: 3
-:::
-
 Bolne se pehle flow ke sahi point pe aao. Galat point pe time word ajeeb lagega.
 
 Place: Society ya station ka naam. Landmark: Jo dikhe: metro, board, gate. Pay: App ya cash. Stop: Do lines, phir chup. Jo point match kare, wahi line bolo. Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 
 ## 2. Line kaise banti hai
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Line kaise banti hai
-subtitle: Jaise Google Maps line ke hisse alag karke dikhaye
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
-
 ### 2.1 Hisse
-
-:::steps
-title: Hisse
-subtitle: Jaise Google Maps aur Hisse
-nodes: Subject | Verb | Rest | Stop
-captions: who | action | detail | end
-pill: ok | focus
-step: 1. Subject | Kaun hai, woh pehla hissa hai. Naam ya I yahin aata hai. | focus: 0
-step: 2. Verb | Verb uske baad aata hai, aur time isi pe dikhta hai. | focus: 1
-step: 3. Rest | Phir ek hi detail jodo, jaise jagah, time, ya result. | focus: 2
-step: 4. Stop | Line khatam karo. Doosra topic mat jodo. | focus: 3
-:::
 
 Pehle jagah, phir landmark, phir payment.
 
@@ -111,56 +37,13 @@ Palm Residency ki jagah apna society. Metro ki jagah apna stop. Price wali lines
 
 ### 2.2 Doosra hissa
 
-:::steps
-title: Doosra hissa
-subtitle: Jaise Google Maps aur Doosra hissa
-nodes: Piece | Example | Slow | Normal
-captions: idea | line | 0.75 | 1x
-pill: ok | focus
-step: 1. Piece | Price wali lines tab, jab dukaan pe rate likha hua final na ho. Online fixed price pe bargain mat karo. | focus: 0
-step: 2. Example | Example line: Please drop me at the gate, not on the main road | focus: 1
-step: 3. Slow | Pehle dheere bolo, har shabd alag. | focus: 2
-step: 4. Normal | Phir normal raftaar pe wahi line bolo. | focus: 3
-:::
-
 Price wali lines tab, jab dukaan pe rate likha hua final na ho.
 
 Price wali lines tab, jab dukaan pe rate likha hua final na ho. Online fixed price pe bargain mat karo. Ek baar dheere bolo, ek baar normal. Agar atak jao to "Let me think." bolo, phir "Please drop me at the gate, not on the main road" pe wapas aao.
 
 ## 3. Teen jagah, ek fact
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Teen jagah, ek fact
-subtitle: Jaise Google Maps wahi baat teen jagah bolte hue dikhaye
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: Please take a left. | focus: 0
-step: 2. Line 2 | Yeh line bolo: Drop me at the gate. | focus: 1
-step: 3. Line 3 | Yeh line bolo: How much is this? | focus: 2
-step: 4. Line 4 | Yeh line bolo: I need a receipt. | focus: 3
-:::
-
 ### 3.1 Chhota turn
-
-:::steps
-title: Chhota turn
-subtitle: Jaise Google Maps aur Chhota turn
-nodes: Line 1 | Line 2 | Line 3 | Line 4
-captions: open | fact | detail | edge
-pill: ok | focus
-step: 1. Line 1 | Yeh line bolo: Please take a left. | focus: 0
-step: 2. Line 2 | Yeh line bolo: Drop me at the gate. | focus: 1
-step: 3. Line 3 | Yeh line bolo: How much is this? | focus: 2
-step: 4. Line 4 | Yeh line bolo: I need a receipt. | focus: 3
-:::
 
 Char line ka chhota turn kaafi hai. Notes mat dekho.
 
@@ -168,74 +51,19 @@ Left lijiye, gate pe utaarna, kitne ka hai, receipt chahiye. English mein wahi t
 
 ### 3.2 Kaun sun raha hai
 
-:::steps
-title: Kaun sun raha hai
-subtitle: Jaise Google Maps aur Kaun sun raha hai
-nodes: Office | Street | Home | Ask
-captions: one | two | three | return
-pill: ok | focus
-step: 1. Office | Visitor parking left pe hai. | focus: 0
-step: 2. Street | Station tak kitna? | focus: 1
-step: 3. Home | Pahunch ke call kar dena. | focus: 2
-step: 4. Ask | Phone band ho jaye to landmark kya hai? | focus: 3
-:::
-
 Sunne wale ke hisaab se ek hi fact ki line badal sakti hai.
 
 Office: "Visitor parking is on the left." — Visitor parking left pe hai. Street: "How much to the station?" — Station tak kitna? Home: "Please call when you arrive." — Pahunch ke call kar dena. Aaj sirf ek jagah chuno. Teenon ek saath mat bolo.
 
 ## 4. Galti aur repair
 
-:::company
-name: Google Maps
-url: https://maps.google.com
-hi: Google Maps https://maps.google.com/ do jagah ke beech route dikhata hai. Is chapter ke numbers lesson values hain, Google Maps ka private data nahi.
-en: Google Maps at https://maps.google.com/ shows a route between two places you type. The numbers in this chapter are lesson values, not private data from Google Maps.
-:::
-
-:::steps
-title: Galti aur repair
-subtitle: Jaise Google Maps galat line pakad kar sahi line bolte hue dikhaye
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I will recite every direction line in the cab | focus: 0
-step: 2. Why | Driver ko do lines chahiye, bees nahi. | focus: 1
-step: 3. Right | Iski jagah bolo: Please drop me at the gate. It is near the metro | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
-
 ### 4.1 Galat line
-
-:::steps
-title: Galat line
-subtitle: Jaise Google Maps aur Galat line
-nodes: Wrong | Why | Right | Keep
-captions: habit | reason | say | tomorrow
-pill: ok | focus
-step: 1. Wrong | Log yeh bol dete hain: I will recite every direction line in the cab | focus: 0
-step: 2. Why | Driver ko do lines chahiye, bees nahi. | focus: 1
-step: 3. Right | Iski jagah bolo: Please drop me at the gate. It is near the metro | focus: 2
-step: 4. Keep | Kal seedha sahi line se shuru karo. | focus: 3
-:::
 
 "I will recite every direction line in the cab" mat bolo. "Please drop me at the gate. It is near the metro" bolo.
 
 Driver ko do lines chahiye, bees nahi.  Yeh character ki galti nahi hai. Yeh translate karne ki aadat hai.
 
 ### 4.2 Zor se repair
-
-:::steps
-title: Zor se repair
-subtitle: Jaise Google Maps aur Zor se repair
-nodes: Once | Twice | Pattern | Stop
-captions: hear it | replace it | main line | enough
-pill: ok | focus
-step: 1. Once | Galat line ek baar dheere bolo, taaki kaan sun le. | focus: 0
-step: 2. Twice | Sahi line do baar bolo: Please drop me at the gate. It is near the metro | focus: 1
-step: 3. Pattern | Phir asli line: Please drop me at the gate, not on the main road | focus: 2
-step: 4. Stop | Uske baad record band karo. | focus: 3
-:::
 
 Galat line ek baar, sahi line do baar. Doosri baar muh mein rukni chahiye.
 

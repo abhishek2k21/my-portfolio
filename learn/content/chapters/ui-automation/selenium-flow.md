@@ -14,38 +14,7 @@ Page object is flow ko ek method mein band karta hai. Test addToCart kehta hai. 
 
 ## 1. Char steps
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Char steps
-subtitle: Jaise Flipkart cart button ka flow dikhaye
-nodes: Open | Find | Wait | Click
-captions: page | css | state | done
-pill: ok | focus
-step: 1. Open | Pehle page khulta hai. | focus: 0
-step: 2. Find | Phir css #cart dhundha jata hai. | focus: 1
-step: 3. Wait | Hidden pe waiting print hota hai. | focus: 2
-step: 4. Click | Visible pe clicked print hota hai. | focus: 3
-:::
-
 ### 1.1 Order
-
-:::steps
-title: Order
-subtitle: Jaise Flipkart aur Order
-nodes: Open | Find | Wait | Click
-captions: page | css | state | done
-pill: ok | focus
-step: 1. Open | Pehle page khulta hai. | focus: 0
-step: 2. Find | Phir css #cart dhundha jata hai. | focus: 1
-step: 3. Wait | Hidden pe waiting print hota hai. | focus: 2
-step: 4. Click | Visible pe clicked print hota hai. | focus: 3
-:::
 
 SeleniumFlow do calls karta hai, dono css #cart pe. Pehli hidden hai, isliye waiting. Doosri visible hai, isliye clicked. Click hidden pe nahi hota. Yahi wait chapter ka niyam is flow mein ghus gaya hai. Locator chapter ka css prefix bhi yahin hai. Teen chapters ek line mein jud gaye. Flipkart jaisi listing pe button late paint ho sakta hai. Aap unka paint time nahi maapte. Aap state dete ho. Concept-model comment batata hai ki driver nahi chala. Print wahi hai jo driver baad mein karega, fixed order mein.
 
@@ -82,18 +51,6 @@ clicked css #cart
 
 ### 1.2 Numbered result
 
-:::steps
-title: Numbered result
-subtitle: Jaise Flipkart aur Numbered result
-nodes: One | Two | Three | Done
-captions: open | find | wait | click
-pill: ok | focus
-step: 1. One | Step 1 open hai. | focus: 0
-step: 2. Two | Step 2 find css #cart hai. | focus: 1
-step: 3. Three | Step 3 wait visible hai. | focus: 2
-step: 4. Done | Step 4 click aur result clicked. | focus: 3
-:::
-
 SeleniumResult char steps ek array mein rakhta hai aur unhe 1 se 4 print karta hai, phir result clicked. Array ka order hi flow ka order hai. Aap isse whiteboard pe likh sakte ho. Koi loop race nahi karta. Index badlega to output badlega, isliye array ko mat hilana. Flipkart jaisi cart journey mein aur steps ho sakte hain, jaise quantity. Unhe is array mein mat ghusaao. Quantity alag case hai. Yeh flow sirf button tak hai. Ek behaviour, char steps. StepCount wala heuristic yahin pass hota hai, kyunki char focused hai.
 
 Result clicked tabhi sach hai jab step 3 visible tha. Agar aap step 3 skip karke clicked likho to model jhootha ho jayega. Isliye dono programs hain. SeleniumFlow state dikhata hai. SeleniumResult order dikhata hai. Dono ko alag mat padho. Interview mein pehle order bolo, phir bolo hidden waiting deta hai aur visible clicked. Flipkart ka naam sirf itna hai ki cart button ek aam action hai. Private session ka log yahan nahi hai. Print hi log hai.
@@ -125,38 +82,7 @@ result clicked
 
 ## 2. Test mein kya dikhe
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Test mein kya dikhe
-subtitle: Jaise Flipkart addToCart ek line dikhaye
-nodes: Test | Page | State | Word
-captions: thin | method | if | clicked
-pill: ok | focus
-step: 1. Test | Test addToCart kehta hai. | focus: 0
-step: 2. Page | Page method char steps rakhta hai. | focus: 1
-step: 3. State | State if ke andar hai. | focus: 2
-step: 4. Word | Wapas clicked ya waiting aata hai. | focus: 3
-:::
-
 ### 2.1 Ek call
-
-:::steps
-title: Ek call
-subtitle: Jaise Flipkart aur Ek call
-nodes: Test | Page | State | Word
-captions: thin | method | if | clicked
-pill: ok | focus
-step: 1. Test | Test addToCart kehta hai. | focus: 0
-step: 2. Page | Page method char steps rakhta hai. | focus: 1
-step: 3. State | State if ke andar hai. | focus: 2
-step: 4. Word | Wapas clicked ya waiting aata hai. | focus: 3
-:::
 
 Test ko char steps dikhane ki zaroorat nahi. Ek call kaafi hai. Page object chapter ne yahi kaha tha. Selenium flow us call ka andar hai. Agar test mein find css #cart likha hai to aap page object bhool gaye. Use wapas method mein le jao. Flipkart jaisi site pe kai tests ek hi button use karte hain. Ek method un sab ko bachata hai. Concept-model mein method SeleniumFlow.run hai. Naam baad mein addToCart ho sakta hai. Abhi run theek hai kyunki aap flow dekh rahe ho, screen ka naam nahi.
 
@@ -164,56 +90,13 @@ Return word test ke expected se milna chahiye. clicked expected hai jab state vi
 
 ### 2.2 Kya import nahi karna
 
-:::steps
-title: Kya import nahi karna
-subtitle: Jaise Flipkart aur Kya import nahi karna
-nodes: Jar | Driver | Sleep | Model
-captions: missing | no | no | if
-pill: ok | focus
-step: 1. Jar | Selenium jar is machine pe nahi hai. | focus: 0
-step: 2. Driver | WebDriver import compile tod dega. | focus: 1
-step: 3. Sleep | Thread.sleep deterministic nahi rakhta. | focus: 2
-step: 4. Model | If aur print kaafi hain. | focus: 3
-:::
-
 Real Selenium seekhne ka time baad mein hai, jab aapke paas project ho. Is page pe import org.openqa.selenium mat likho. Javac class nahi dhundhega aur chapter ka sample toot jayega. Concept-model ka matlab yahi hai. Aap flow seekhte ho, binary nahi. Flipkart ke automation repo ka pom yahan nahi hai. Aap version number invent nahi karte. Jab aap apna project banao, tab official Selenium docs se version lo. Yahan version ki jagah order hai: open, find, wait, click.
 
 Sleep is flow mein mat daalo. 2000 millisecond ka sleep kabhi pass kabhi fail karega aur output check bhi toot jayega kyunki time badalta hai. Is course ko exact output chahiye. State string exact hai. Flipkart jaisi slow image pe bhi aap condition likhte ho, sleep nahi. Agar aap assignment mein sleep lagaoge to main use reject karta hoon, kyunki rule yahi hai. Nayi class mein bhi sleep nahi. Comment concept-model hoga. Output teen ya char lines, fixed.
 
 ## 3. Failure ka naam
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Failure ka naam
-subtitle: Jaise Flipkart waiting alag clicked alag dikhaye
-nodes: Bad | Wait | Click | Write
-captions: prefix | hidden | visible | report
-pill: ok | focus
-step: 1. Bad | Galat prefix bad locator hai. | focus: 0
-step: 2. Wait | Hidden waiting hai. | focus: 1
-step: 3. Click | Visible clicked hai. | focus: 2
-step: 4. Write | Report mein teeno ka alag title hai. | focus: 3
-:::
-
 ### 3.1 Teen results
-
-:::steps
-title: Teen results
-subtitle: Jaise Flipkart aur Teen results
-nodes: Bad | Wait | Click | Write
-captions: prefix | hidden | visible | report
-pill: ok | focus
-step: 1. Bad | Galat prefix bad locator hai. | focus: 0
-step: 2. Wait | Hidden waiting hai. | focus: 1
-step: 3. Click | Visible clicked hai. | focus: 2
-step: 4. Write | Report mein teeno ka alag title hai. | focus: 3
-:::
 
 Teen results teen bugs hain. bad locator ka title: cart hook is not a css id. waiting ka title: cart stayed hidden within the lesson. clicked galat waqt pe aaye to title: click happened while the lesson state was hidden. Aap inhe ek Selenium failed mein mat milao. Flipkart jaisi team ko pata hona chahiye kaun sa layer toota. Aapka classroom report wahi karta hai. Program ki line ko actual result banao. Expected line ko pehle se likho. Dono match na karen to fail sach hai. Match karen to pass sach hai.
 
@@ -221,74 +104,19 @@ Page object return ko in teen shabdon mein rakho taaki test switch kar sake. Nay
 
 ### 3.2 Cart alag hai quantity se
 
-:::steps
-title: Cart alag hai quantity se
-subtitle: Jaise Flipkart aur Cart alag hai quantity se
-nodes: Button | Qty | Price | Split
-captions: click | number | sheet | cases
-pill: ok | focus
-step: 1. Button | Button ka flow char steps hai. | focus: 0
-step: 2. Qty | Quantity ka case boundary hai. | focus: 1
-step: 3. Price | Price ka case sheet se match hai. | focus: 2
-step: 4. Split | Teen cases teen rules hain. | focus: 3
-:::
-
 Add to cart ke flow mein quantity mat ghusaao. Quantity 1 se 5 classroom boundary hai, pehle wale track ka kaam. Price 100 sheet se match kare, yeh functional case hai. Button ka click yeh Selenium flow hai. Teen cases. Ek script mein teen expects fail ko dhundla karte hain. Flipkart jaisi product page pe yeh teeno saath dikhte hain. Saath dikhna ek case hone ka proof nahi. Alag rules alag cases. Page object teen methods de sakta hai: setQty, readPrice, addToCart. Test unhe alag call kare.
 
 Data-driven baad mein teen cities chalayega. Har city ka addToCart same flow hai, data alag. Aap flow ko data ke andar mat likho. Flow ek hai. Rows kai hain. Yahi agle data-driven chapter ka niyam hai. SeleniumResult ka array flow hai, data nahi. Use cities se mat bharo. Flipkart ke real SKUs yahan nahi aayenge. Lesson cart id cart hi rahega. Jab aap apni class likho, flow aur data ko do arrays mein rakho, ek mein nahi.
 
 ## 4. Interview line
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Interview line
-subtitle: Jaise Flipkart char steps ek saans mein dikhaye
-nodes: Steps | State | Page | Jar
-captions: four | if | method | later
-pill: ok | focus
-step: 1. Steps | Open, find, wait, click. | focus: 0
-step: 2. State | Hidden waiting, visible clicked. | focus: 1
-step: 3. Page | Test sirf addToCart kehta hai. | focus: 2
-step: 4. Jar | Driver is machine pe nahi hai. | focus: 3
-:::
-
 ### 4.1 Bolna
-
-:::steps
-title: Bolna
-subtitle: Jaise Flipkart aur Bolna
-nodes: Steps | State | Page | Jar
-captions: four | if | method | later
-pill: ok | focus
-step: 1. Steps | Open, find, wait, click. | focus: 0
-step: 2. State | Hidden waiting, visible clicked. | focus: 1
-step: 3. Page | Test sirf addToCart kehta hai. | focus: 2
-step: 4. Jar | Driver is machine pe nahi hai. | focus: 3
-:::
 
 Ek minute ka jawab: Selenium flow open, find, wait, click hai. Main hidden pe wait karta hoon aur visible pe click. Locator css id hai, absolute xpath nahi. Yeh steps page method ke andar hain. Test addToCart kehta hai. Yahan driver nahi hai isliye concept-model print karta hai. Flipkart jaisa cart is example ka bahana hai, unka DOM nahi. Phir aap SeleniumResult ki numbered lines bolo. Itna kaafi hai. Lamba code whiteboard pe mat likho. Order likho. Order yaad rahe to code baad mein aa jayega.
 
 Agar woh Playwright se compare karein to bolo agla chapter auto-wait dikhata hai. Idea same hai: ready hone se pehle click nahi. Syntax alag ho sakta hai. Aap tool ki ladai mein mat padna. Dono ko stable locator aur condition chahiye. Flipkart pe koi bhi tool chal sakta hai. Aapka job flow hai. Tool team choose karegi. Aap dono ko model kar sakte ho kyunki dono ka print aapke paas hai. Yeh flexibility fresher ko strong banati hai.
 
 ### 4.2 Assignment
-
-:::steps
-title: Assignment
-subtitle: Jaise Flipkart aur Assignment
-nodes: New | Prefix | Order | Match
-captions: class | css | steps | out
-pill: ok | focus
-step: 1. New | Nayi class, purani file nahi. | focus: 0
-step: 2. Prefix | css na ho to bad locator. | focus: 1
-step: 3. Order | Steps ka order mat badlo. | focus: 2
-step: 4. Match | Output run se match karo. | focus: 3
-:::
 
 Assignment: ek nayi class jo wishlist button pe same flow chalaye. css #wish hidden pe waiting, visible pe clicked. Galat prefix pe bad locator. Concept-model, no sleep, no selenium import. SeleniumFlow.java mat chhedna. Flipkart ka real wish icon mat dhundo. Classroom id wish kaafi hai. Output teen lines. Public class ka naam file jaisa. Jab yeh chal jaye, aap playwright chapter mein wahi button ko auto-wait se dekho ge. Tool badla, flow nahi.
 

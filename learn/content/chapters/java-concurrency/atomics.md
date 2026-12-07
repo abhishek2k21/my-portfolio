@@ -14,40 +14,11 @@ Is chapter mein char stops hain: AtomicInteger, addAndGet, compareAndSet, volati
 
 ## 1. AtomicInteger
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: AtomicInteger
-subtitle: Jaise Zerodha order 12 ka count atomic ho dikhaye
-nodes: Read | Add | Write
-captions: inside | one call | no gap
-pill: ok | focus
-step: 1. Read | Order 12 aur amount 100 is node Read pe rakho. Ek step ka matlab hai doosra thread aadha update nahi dekhta. | focus: 0
-step: 2. Add | Ab Add pe jao aur sample chalao. Order 12 pe 50 plus 50 atomic add se 100 banate hain. | focus: 1
-step: 3. Write | Akhiri node Write pe boundary check karo. Plain int ka plus plus ek step nahi hai. Use atomic se replace karo jab share ho. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. AtomicInteger ek class hai jiske update hardware ke ek step jaisa behave karte hain. Execution chhoti hai: order 12, amount 100. Do threads 50 aur 50 jodte hain, order 12 ka count 100 hota hai. Uske baad AtomicInteger woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. get aur phir set alag alag atomic hain, unka joda atomic nahi. Beech mein koi aur likh sakta hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe AtomicInteger kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 Ek step
-
-:::steps
-title: Ek step
-subtitle: Jaise Zerodha aur Ek step
-nodes: Read | Add | Write
-captions: inside | one call | no gap
-pill: ok | focus
-step: 1. Read | Order 12 aur amount 100 is node Read pe rakho. Ek step ka matlab hai doosra thread aadha update nahi dekhta. | focus: 0
-step: 2. Add | Ab Add pe jao aur sample chalao. Order 12 pe 50 plus 50 atomic add se 100 banate hain. | focus: 1
-step: 3. Write | Akhiri node Write pe boundary check karo. Plain int ka plus plus ek step nahi hai. Use atomic se replace karo jab share ho. | focus: 2
-:::
 
 Ek step ka matlab yeh hai. Ek step ka matlab hai doosra thread aadha update nahi dekhta. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 pe 50 plus 50 atomic add se 100 banate hain. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
@@ -79,40 +50,11 @@ count 100 order 12
 
 ### 1.2 get aur set alag
 
-:::steps
-title: get aur set alag
-subtitle: Jaise Zerodha aur get aur set alag
-nodes: Get | Think | Set
-captions: saw 100 | gap | someone else
-pill: ok | focus
-step: 1. Get | Order 12 aur amount 100 is node Get pe rakho. get value de deta hai. set use badal deta hai. Dono ke beech koi aur set kar sakta hai. | focus: 0
-step: 2. Think | Ab Think pe jao aur sample chalao. Order 12 amount 100 get karke baad mein set karna race hai, addAndGet nahi. | focus: 1
-step: 3. Set | Akhiri node Set pe boundary check karo. Is pattern ko check then act kehte hain. Atomic class iske liye compareAndSet deti hai. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 get karke baad mein set karna race hai, addAndGet nahi. Is walk ka naam get aur set alag hai. get value de deta hai. set use badal deta hai. Dono ke beech koi aur set kar sakta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Is pattern ko check then act kehte hain. Atomic class iske liye compareAndSet deti hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. get aur set alag ko edge ke bina chhodna nahi chahiye.
 
 ## 2. addAndGet
-
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: addAndGet
-subtitle: Jaise Zerodha order 12 pe 50 aur 50 dikhaye
-nodes: Old | Add | New
-captions: 0 | 50 | 50
-pill: ok | focus
-step: 1. Old | Order 12 aur amount 100 is node Old pe rakho. Return naya value hai, purana nahi. Agli line usi naya number se chal sakti hai. | focus: 0
-step: 2. Add | Ab Add pe jao aur sample chalao. Order 12 pe do addAndGet 50 ke baad total 100 hota hai. | focus: 1
-step: 3. New | Akhiri node New pe boundary check karo. Negative add bhi atomic hai. Galti se minus bhejoge to total ghat jayega, race se nahi. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. addAndGet number jodta hai aur naya total lautata hai, ek hi call mein. Hisaab ya status check zor se bolo. Pehla 50 jodta hai, doosra 50, order 12 ka count 100 hota hai. Amount 100 wala yeh concrete line hi addAndGet padhne ka matlab hai.
 
@@ -120,33 +62,11 @@ Page band karne se pehle break bina dekhe bolo. Return value ko ignore karke pur
 
 ### 2.1 Jodo aur naya do
 
-:::steps
-title: Jodo aur naya do
-subtitle: Jaise Zerodha aur Jodo aur naya do
-nodes: Old | Add | New
-captions: 0 | 50 | 50
-pill: ok | focus
-step: 1. Old | Order 12 aur amount 100 is node Old pe rakho. Return naya value hai, purana nahi. Agli line usi naya number se chal sakti hai. | focus: 0
-step: 2. Add | Ab Add pe jao aur sample chalao. Order 12 pe do addAndGet 50 ke baad total 100 hota hai. | focus: 1
-step: 3. New | Akhiri node New pe boundary check karo. Negative add bhi atomic hai. Galti se minus bhejoge to total ghat jayega, race se nahi. | focus: 2
-:::
-
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Return naya value hai, purana nahi. Agli line usi naya number se chal sakti hai. Safe walk mein order 12 aur amount 100 hai. Order 12 pe do addAndGet 50 ke baad total 100 hota hai. Yahi Jodo aur naya do hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Negative add bhi atomic hai. Galti se minus bhejoge to total ghat jayega, race se nahi. Amount 100 ko Jodo aur naya do ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
 ### 2.2 Join phir print
-
-:::steps
-title: Join phir print
-subtitle: Jaise Zerodha aur Join phir print
-nodes: Start | Join | 100
-captions: both | wait | then print
-pill: ok | focus
-step: 1. Start | Order 12 aur amount 100 is node Start pe rakho. Atomic add khatam hone ka wait nahi karta. Join ya future woh wait hai. | focus: 0
-step: 2. Join | Ab Join pe jao aur sample chalao. Order 12 ka 100 tab print karo jab dono threads join ho chuke hon. | focus: 1
-step: 3. 100 | Akhiri node 100 pe boundary check karo. Atomic hone ke baad bhi bina join ke 0 se 100 kuch bhi dikh sakta hai. | focus: 2
-:::
 
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ka 100 tab print karo jab dono threads join ho chuke hon. Right side pe naam Join phir print likho. Atomic add khatam hone ka wait nahi karta. Join ya future woh wait hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
@@ -154,40 +74,11 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Atomic 
 
 ## 3. compareAndSet
 
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: compareAndSet
-subtitle: Jaise Zerodha order 12 pe pehla CAS jeete dikhaye
-nodes: Expect | See | Set
-captions: 100 | still 100 | 80
-pill: ok | focus
-step: 1. Expect | Order 12 aur amount 100 is node Expect pe rakho. CAS do cheezein ek saath karta hai: compare aur set. Beech mein koi nahi ghus sakta. | focus: 0
-step: 2. See | Ab See pe jao aur sample chalao. Order 12 pe pehli call amount 100 ko 80 karti hai. | focus: 1
-step: 3. Set | Akhiri node Set pe boundary check karo. Loop mein false pe dubara try karna common hai. Bina limit ke woh CPU kha sakta hai. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Pehla CAS 100 ko 80 banata hai aur true hota hai. Doosra 100 expect karke false hota hai, order 12. Is walk ka naam compareAndSet hai. compareAndSet tabhi badalta hai jab abhi wahi value ho jo aapne dekhi thi. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. False ko ignore karke aage badhna lost update wapas le aata hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. compareAndSet ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Tabhi jab value wahi ho
-
-:::steps
-title: Tabhi jab value wahi ho
-subtitle: Jaise Zerodha aur Tabhi jab value wahi ho
-nodes: Expect | See | Set
-captions: 100 | still 100 | 80
-pill: ok | focus
-step: 1. Expect | Order 12 aur amount 100 is node Expect pe rakho. CAS do cheezein ek saath karta hai: compare aur set. Beech mein koi nahi ghus sakta. | focus: 0
-step: 2. See | Ab See pe jao aur sample chalao. Order 12 pe pehli call amount 100 ko 80 karti hai. | focus: 1
-step: 3. Set | Akhiri node Set pe boundary check karo. Loop mein false pe dubara try karna common hai. Bina limit ke woh CPU kha sakta hai. | focus: 2
-:::
 
 Reviewer poochta hai ki Tabhi jab value wahi ho ek request pe kya badalta hai. CAS do cheezein ek saath karta hai: compare aur set. Beech mein koi nahi ghus sakta. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe pehli call amount 100 ko 80 karti hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
@@ -215,40 +106,11 @@ first true second false now 80 order 12
 
 ### 3.2 Doosra fail
 
-:::steps
-title: Doosra fail
-subtitle: Jaise Zerodha aur Doosra fail
-nodes: First | Second | Now
-captions: true | false | 80
-pill: ok | focus
-step: 1. First | Order 12 aur amount 100 is node First pe rakho. Doosra CAS purani expectation 100 le kar aata hai, lekin value 80 ho chuki hai, isliye false. | focus: 0
-step: 2. Second | Ab Second pe jao aur sample chalao. Order 12 pe now 80 rehta hai. 70 nahi likha jata. Is case ke saath sample order 12 aur amount 100 bhi rakho. | focus: 1
-step: 3. Now | Akhiri node Now pe boundary check karo. False ka matlab bug hamesha nahi hota. Kabhi iska matlab hai kisi aur ne pehle update kar diya. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Doosra CAS purani expectation 100 le kar aata hai, lekin value 80 ho chuki hai, isliye false. Execution chhoti hai: order 12, amount 100. Order 12 pe now 80 rehta hai. 70 nahi likha jata. Is case ke saath sample order 12 aur amount 100 bhi rakho. Uske baad Doosra fail woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. False ka matlab bug hamesha nahi hota. Kabhi iska matlab hai kisi aur ne pehle update kar diya. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Doosra fail kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ## 4. volatile kaafi nahi
-
-:::company
-name: Zerodha
-url: https://zerodha.com/
-hi: Zerodha ki public site https://zerodha.com/ broker site hai jahan account khol kar order place hota hai. Is chapter ke numbers lesson values hain, Zerodha ka private data nahi.
-en: Zerodha's public site at https://zerodha.com/ is a broker site where a person can open an account and place an order. The numbers in this chapter are lesson values, not private data from Zerodha.
-:::
-
-:::steps
-title: volatile kaafi nahi
-subtitle: Jaise Zerodha order 12 ka counter volatile se nahi bachta dikhaye
-nodes: Write | Volatile | Read
-captions: published | visible | new value
-pill: ok | focus
-step: 1. Write | Order 12 aur amount 100 is node Write pe rakho. volatile ka wada visibility hai. Purani cache copy nahi dikhegi. | focus: 0
-step: 2. Volatile | Ab Volatile pe jao aur sample chalao. Order 12 ka flag amount 100 ke baad true ho, to reader ko true dikhega. | focus: 1
-step: 3. Read | Akhiri node Read pe boundary check karo. Visibility ka matlab atomic increment nahi. Dono shabd interview mein alag rakho. | focus: 2
-:::
 
 Whiteboard pe left side order 12 aur amount 100 likho. Dono threads amount 100 ko latest maan kar bhi ek hi 100 se 101 likh sakte hain, order 12 ke counter pe. Right side pe naam volatile kaafi nahi likho. volatile latest write dikhata hai. Woh teen steps ko ek step nahi banata. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
@@ -256,33 +118,11 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Ek writ
 
 ### 4.1 Latest value
 
-:::steps
-title: Latest value
-subtitle: Jaise Zerodha aur Latest value
-nodes: Write | Volatile | Read
-captions: published | visible | new value
-pill: ok | focus
-step: 1. Write | Order 12 aur amount 100 is node Write pe rakho. volatile ka wada visibility hai. Purani cache copy nahi dikhegi. | focus: 0
-step: 2. Volatile | Ab Volatile pe jao aur sample chalao. Order 12 ka flag amount 100 ke baad true ho, to reader ko true dikhega. | focus: 1
-step: 3. Read | Akhiri node Read pe boundary check karo. Visibility ka matlab atomic increment nahi. Dono shabd interview mein alag rakho. | focus: 2
-:::
-
 Shabd aur asar alag karo. Shabd Latest value hai. volatile ka wada visibility hai. Purani cache copy nahi dikhegi. Order 12 ka flag amount 100 ke baad true ho, to reader ko true dikhega. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
 Result ke bagal mein boundary rakho. Visibility ka matlab atomic increment nahi. Dono shabd interview mein alag rakho. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Latest value ko handle karna hai. Naam Latest value ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 4.2 Counter ke liye atomic
-
-:::steps
-title: Counter ke liye atomic
-subtitle: Jaise Zerodha aur Counter ke liye atomic
-nodes: Read | Add | Lost
-captions: same 100 | both +1 | one lost
-pill: ok | focus
-step: 1. Read | Order 12 aur amount 100 is node Read pe rakho. Counter ko atomic chahiye kyunki do latest reads ek hi number dekh sakte hain. | focus: 0
-step: 2. Add | Ab Add pe jao aur sample chalao. Order 12 pe dono ne 100 dekha aur dono ne 101 likha to ek increment kho gaya. | focus: 1
-step: 3. Lost | Akhiri node Lost pe boundary check karo. volatile int++ ko theek nahi karta. AtomicInteger.incrementAndGet karta hai. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Counter ko atomic chahiye kyunki do latest reads ek hi number dekh sakte hain. Hisaab ya status check zor se bolo. Order 12 pe dono ne 100 dekha aur dono ne 101 likha to ek increment kho gaya. Amount 100 wala yeh concrete line hi Counter ke liye atomic padhne ka matlab hai.
 

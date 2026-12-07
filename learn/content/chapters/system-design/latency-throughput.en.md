@@ -12,57 +12,23 @@ Latency means how long one request waits, from the send until the response arriv
 
 In interviews people fold both ideas into the single word performance. Then they have one number and the question had two. Say latency first, by adding the hops. Then say throughput, as the gap between capacity and arrival. The queue rule is small: when people stand in line, each new person waits longer, but the counter does not get faster until you add a counter. The same thing happens in computers.
 
+:::diagram
+title: The sum of three hops
+caption: Latency of this path is 20 + 30 + 40 = 90 ms. Throughput is how many of these paths finish in one second. That is a different number.
+lane: client 20 ms | app 30 ms | database 40 ms
+:::
+
 ## 1. Latency: the wait for one request
-
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Latency: the wait for one request
-subtitle: Like IRCTC showing the hops of one ticket request
-nodes: App | Database | Network
-captions: 20 ms | 40 ms | 15 ms
-pill: ok | focus
-step: 1. App | The app's share is 20 ms, because the request is parsed here. | focus: 0
-step: 2. Database | The database takes 40 ms, so it is the largest hop in this lesson. | focus: 1
-step: 3. Network | The network is 15 ms. Drop it and the sum becomes 60, which is wrong. | focus: 2
-:::
 
 Do not leave latency in seconds when the hops are in milliseconds. This lesson has three hops. The app spends 20 milliseconds reading the request and building the response. The database spends 40 milliseconds finding the row. The network spends 15 milliseconds on the path between them. The sum is 75 milliseconds. The user feels 75, even if a slide shows only the database's 40. A hop you skip does not make that wait disappear.
 
 ### 1.1 The hops are separate
-
-:::steps
-title: The hops are separate
-subtitle: Like IRCTC and The hops are separate
-nodes: App | Database | Network
-captions: 20 ms | 40 ms | 15 ms
-pill: ok | focus
-step: 1. App | The app's share is 20 ms, because the request is parsed here. | focus: 0
-step: 2. Database | The database takes 40 ms, so it is the largest hop in this lesson. | focus: 1
-step: 3. Network | The network is 15 ms. Drop it and the sum becomes 60, which is wrong. | focus: 2
-:::
 
 Each hop has its own reason. If the app is slow, look at code or a lock. If the database is slow, look at the query or an index, which belongs to the SQL course. If the network is slow, look at distance or an extra round trip. Do not melt all three into 'the server is slow.' The interviewer will ask which hop. You should have three numbers and their sum. You can add 20, 40, and 15 without a calculator, because they are small integers.
 
 Percentiles belong here only as a warning that an average can lie. If 99 requests arrive in 75 ms and one request waits 2 seconds, the average rises a little and that one user is still unhappy. This chapter's program does not compute an average. It adds these three lesson numbers. When you later say p95, you mean 95 percent of requests finish inside that wait. Call 75 the total latency for this example, not a p95, because we did not measure a distribution.
 
 ### 1.2 Check the sum
-
-:::steps
-title: Check the sum
-subtitle: Like IRCTC and Check the sum
-nodes: 20 ms | 40 ms | 75 ms
-captions: app | database | total
-pill: ok | focus
-step: 1. 20 ms | Write the app's 20 first, because that is the first part of the request. | focus: 0
-step: 2. 40 ms | Then add the database's 40, so the middle total is 60. | focus: 1
-step: 3. 75 ms | Adding the network's 15 makes the total 75, which is what the program prints. | focus: 2
-:::
 
 On paper make three rows: app, database, network. Draw a line and add. After 60, add 15, and you have 75. The usual mistake is the unit: someone writes 20 seconds. Twenty seconds would ruin a ticket page, while 20 milliseconds is a normal lesson number. The program assumes milliseconds and does not print the unit, only 75. You put the unit back in the sentence: 75 milliseconds. Without a unit, 75 could mean anything.
 
@@ -90,55 +56,15 @@ public class LatencyBudget {
 
 ## 2. Throughput: work finished in one second
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Throughput: work finished in one second
-subtitle: Like IRCTC showing arrivals above capacity
-nodes: Arrival | Capacity | Gap
-captions: 720 | 500 | 220
-pill: ok | focus
-step: 1. Arrival | 720 requests arrive each second. That is the lesson assumption. | focus: 0
-step: 2. Capacity | The system finishes 500, so this is the throughput ceiling. | focus: 1
-step: 3. Gap | 720 minus 500 = 220, and that many join the queue each second. | focus: 2
-:::
-
 Throughput is the rate at which work finishes, not the rate at which people arrive. In this lesson assumption the system can finish 500 requests per second. Arrival is 720. The gap is 220. Those 220 join a queue every second, until you raise capacity or lower arrival. A latency of 75 ms does not close this gap. A fast request and a small capacity can exist together.
 
 ### 2.1 Arrival and capacity
-
-:::steps
-title: Arrival and capacity
-subtitle: Like IRCTC and Arrival and capacity
-nodes: Arrival | Capacity | Gap
-captions: 720 | 500 | 220
-pill: ok | focus
-step: 1. Arrival | 720 requests arrive each second. That is the lesson assumption. | focus: 0
-step: 2. Capacity | The system finishes 500, so this is the throughput ceiling. | focus: 1
-step: 3. Gap | 720 minus 500 = 220, and that many join the queue each second. | focus: 2
-:::
 
 Do not treat capacity as peak CPU until you have measured it. Here 500 is a given assumption, so the subtraction stays simple. If a real system does 500 only while the database is healthy, and the database slows down, capacity falls. Then the gap grows. In the interview say: given capacity 500 and arrival 720, the uncovered rate is 220 per second. The word given keeps the assumption visible.
 
 Do not turn 220 into 220 users. Maybe 100 users are clicking very fast. Throughput is not a count of users. It is completed requests per second. Saying 'we have 720 users' breaks this calculation. The right line is that 720 requests arrive per second. A user count is a different assumption, as in the estimation chapter, where you multiply users by actions to get requests.
 
 ### 2.2 The gap program
-
-:::steps
-title: The gap program
-subtitle: Like IRCTC and The gap program
-nodes: 720 | 500 | 220 left
-captions: in | done | queued
-pill: ok | focus
-step: 1. 720 | Write arrival on top, because that is the demand. | focus: 0
-step: 2. 500 | Write capacity underneath, so finished work stays separate. | focus: 1
-step: 3. 220 left | Subtract. The leftover is 220, and that is the output. | focus: 2
-:::
 
 The program only subtracts capacity from arrival. It does not simulate a queue and it is not a stand-in for a cluster, because there is no play-acting of a distributed system here. It is integer subtraction. The output is 220. If you compute 720 minus 500 and write 2200, you added a zero. That is the same estimation mistake. Check zeros even on a small number. 720 minus 500 should be 220 in your hand before you trust the program.
 
@@ -165,38 +91,9 @@ public class ThroughputGap {
 
 ## 3. A queue raises latency
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: A queue raises latency
-subtitle: Like IRCTC showing what a longer line does
-nodes: Queue | Service | User wait
-captions: grows | 75 ms | sum
-pill: ok | focus
-step: 1. Queue | Line wait grows when arrival is above capacity, so the gap matters. | focus: 0
-step: 2. Service | Service time is 75 ms, once the request has reached the counter. | focus: 1
-step: 3. User wait | The user feels both added together, not service time alone. | focus: 2
-:::
-
 When the gap is 220, 220 extra requests stand in line every second. One request's service time can be 75 ms, but before that it has to wait in line. That extra wait joins latency, because the user counts time from send until response. Service time stays the same until you make the work faster. The line's wait grows on its own. So 'we are at 75 ms' becomes false once a queue exists.
 
 ### 3.1 Service time and queue time
-
-:::steps
-title: Service time and queue time
-subtitle: Like IRCTC and Service time and queue time
-nodes: Queue | Service | User wait
-captions: grows | 75 ms | sum
-pill: ok | focus
-step: 1. Queue | Line wait grows when arrival is above capacity, so the gap matters. | focus: 0
-step: 2. Service | Service time is 75 ms, once the request has reached the counter. | focus: 1
-step: 3. User wait | The user feels both added together, not service time alone. | focus: 2
-:::
 
 Do a small dry run. At second 1 there are 220 requests in line and no older line. Capacity is 500, but arrival was 720, so 220 remain. If the next second has the same gap, the line becomes 440. Latency cannot stay '75 ms' then, because the wait of 440 requests will exceed the service time. I am not asking for an exact queue-delay formula here. I want the direction right: a longer line, a longer wait, and throughput still 500.
 
@@ -204,72 +101,21 @@ The fixes are also separate. To cut service-time latency, remove a hop, such as 
 
 ### 3.2 What not to mix
 
-:::steps
-title: What not to mix
-subtitle: Like IRCTC and What not to mix
-nodes: Milliseconds | Per second | Sentence
-captions: latency | throughput | both units
-pill: ok | focus
-step: 1. Milliseconds | The unit of latency is time, milliseconds in this lesson. | focus: 0
-step: 2. Per second | The unit of throughput is count per second, so it is not a time. | focus: 1
-step: 3. Sentence | Say both units in one sentence, or the listener will hear a single number. | focus: 2
-:::
-
 Do not add 75 and 220 to make 295. That number is not a thing. 75 milliseconds is one request's service budget. 220 requests per second is a rate gap. Adding them is the same mistake as adding 5 kilometers and 5 hours. An interviewer will notice at once. Write them on separate lines. Latency on the left. Throughput on the right. Between them, a queue arrow that shows the gap can increase latency.
 
 Practice the spoken line. One request waits 75 milliseconds on this path. The system finishes 500 per second, and 720 arrive, so 220 per second are not covered. Those wait in a queue, which adds latency beyond 75. That line has three facts and no private IRCTC number. If you only say the site is slow, you named neither the hop nor the gap. Slow is a complaint. 75 and 220 are a diagnosis.
 
 ## 4. Both numbers together
 
-:::company
-name: IRCTC
-url: https://www.irctc.co.in
-hi: IRCTC ki public site https://www.irctc.co.in/ train ticket bechti hai aur booking ke baad PNR dikhati hai. Is chapter ke numbers lesson values hain, IRCTC ka private data nahi.
-en: IRCTC's public site at https://www.irctc.co.in/ sells train tickets and shows a PNR after booking. The numbers in this chapter are lesson values, not private data from IRCTC.
-:::
-
-:::steps
-title: Both numbers together
-subtitle: Like IRCTC showing two separate lines in an interview
-nodes: Define latency | Define throughput | Then numbers
-captions: one wait | per second | 75 and 220
-pill: ok | focus
-step: 1. Define latency | Latency is the wait for one request. Say that first, because the word may be new. | focus: 0
-step: 2. Define throughput | Throughput is the requests that finish in one second, so it is a rate. | focus: 1
-step: 3. Then numbers | After that, bring in 75 and 220, or the number hangs without a definition. | focus: 2
-:::
-
 Keep the order of the answer fixed. First define latency, then this path's 75 ms. Then define throughput, then 500, 720, and the gap of 220. Then one line: a queue pushes latency past 75 when the gap is positive. Then stop. If they ask which hop is largest, say the database at 40 ms. If they ask for the fix, say close the gap or cut hops, and say those are different.
 
 ### 4.1 Definition first
-
-:::steps
-title: Definition first
-subtitle: Like IRCTC and Definition first
-nodes: Define latency | Define throughput | Then numbers
-captions: one wait | per second | 75 and 220
-pill: ok | focus
-step: 1. Define latency | Latency is the wait for one request. Say that first, because the word may be new. | focus: 0
-step: 2. Define throughput | Throughput is the requests that finish in one second, so it is a rate. | focus: 1
-step: 3. Then numbers | After that, bring in 75 and 220, or the number hangs without a definition. | focus: 2
-:::
 
 A beginner often says the number first because the number is what they remember. 75 is weak until you say it is the sum of three hops. 220 is weak until you say it is arrival minus capacity. The definition gives the number a source. Without a source, the interviewer may think you saw a company's internal dashboard. You added a lesson assumption. That difference is credibility.
 
 Do not open cache, shard, and microservices in one breath. The scope of this question is two numbers and the direction of the queue. Later chapters give cache and shard their own numbers. Naming them here only means this: cutting a hop is a latency job, and adding machines is a throughput job, and only when the request can be split. That link is enough. Do not redraw a whole design here.
 
 ### 4.2 Say the assumption out loud
-
-:::steps
-title: Say the assumption out loud
-subtitle: Like IRCTC and Say the assumption out loud
-nodes: Lesson numbers | Not a dashboard | Your sum
-captions: 20, 40, 15 | no private QPS | 75
-pill: ok | focus
-step: 1. Lesson numbers | Call 20, 40, 15, 500, and 720 a lesson assumption, because they are not a private number. | focus: 0
-step: 2. Not a dashboard | This is not a private IRCTC dashboard, so you do not claim it is. | focus: 1
-step: 3. Your sum | 75 is the number you added, not their measured SLA. | focus: 2
-:::
 
 The company name is here because a ticket-like flow makes both latency and throughput easy to see. The wait for one request is separate from how many requests finish in a busy minute. You do not know their real p95, and you should not sound confident about a guess. Call a guess an assumption and keep it small enough to do by hand. A large round number is also fine when you call it an assumption.
 

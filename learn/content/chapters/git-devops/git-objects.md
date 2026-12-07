@@ -15,36 +15,7 @@ Agar aap sirf git save yaad rakhte ho to interview mein jawab dhundhla lagta hai
 
 ## 1. Teen objects
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Ek team jaise Google apna source Git objects mein rakh sakti hai. Yeh Google ka private design nahi hai, sirf ordinary Git model hai.
-en: A team like Google can keep source code in Git objects. This is not a private design from Google. It is the ordinary Git model.
-:::
-
-:::steps
-title: Teen objects
-subtitle: Jaise Google Teen objects dikhaye
-nodes: Bytes | Name | Hash
-captions: file | tree | id
-pill: ok | focus
-step: 1. Bytes | Blob ke andar sirf file ke bytes hain. | focus: 0
-step: 2. Name | File ka naam tree mein hota hai, blob mein nahi. | focus: 1
-step: 3. Hash | Same bytes ka matlab same blob id hai. | focus: 2
-:::
-
 ### 1.1 Blob kya rakhta hai
-
-:::steps
-title: Blob kya rakhta hai
-subtitle: Jaise Google aur Blob kya rakhta hai
-nodes: Bytes | Name | Hash
-captions: file | tree | id
-pill: ok | focus
-step: 1. Bytes | Blob ke andar sirf file ke bytes hain. | focus: 0
-step: 2. Name | File ka naam tree mein hota hai, blob mein nahi. | focus: 1
-step: 3. Hash | Same bytes ka matlab same blob id hai. | focus: 2
-:::
 
 Blob ek file ka content hai, uska naam nahi. Git blob ko compress karke .git/objects mein rakhta hai. Hash sirf raw file ka nahi hota. Git pehle ek header lagata hai, jaise blob, phir size, phir ek null byte, phir bytes, aur us pure object ka hash id banata hai. Isliye git hash-object ka result raw sha1sum se alag hota hai. Agar do files ke bytes same hain, chahe naam alag ho, dono ek hi blob share karti hain. Rename pe content nahi badla to naya blob nahi banta, sirf naya tree banta hai.
 
@@ -52,53 +23,13 @@ Interview mein yeh galat line mat bolo ki Git har commit pe poori file ki nayi c
 
 ### 1.2 Tree aur commit kisko point karte hain
 
-:::steps
-title: Tree aur commit kisko point karte hain
-subtitle: Jaise Google aur Tree aur commit kisko point karte hain
-nodes: Tree | Commit | Parent
-captions: names | root | history
-pill: ok | focus
-step: 1. Tree | Tree naam ko blob ya doosri tree se jodti hai. | focus: 0
-step: 2. Commit | Commit sirf root tree ko point karta hai. | focus: 1
-step: 3. Parent | Parent pointer history ko peeche le jaata hai. | focus: 2
-:::
-
 Tree ek folder ka snapshot hai. Har entry mein mode, naam, aur object id hoti hai. Regular file ka mode 100644 hota hai, executable ka 100755, symlink ka 120000, aur folder ka 040000. Nested folder ek alag tree object hai. Root tree poore project ka top folder hai. Commit us root tree ki id rakhta hai, saari files ki list khud nahi rakhta. Jab aap git show chalate ho to Git commit se tree tak jaata hai, phir tree se blob tak, phir blob ke bytes dikhata hai. Yeh chain words mein yaad rakho.
 
 Commit object mein tree line, zero ya zyada parent lines, author, committer, aur message hota hai. Pehli commit ka parent nahi hota. Merge commit ke do ya zyada parents hote hain. Author aur committer alag ho sakte hain, jaise rebase ke baad, kyunki replay pe committer badal sakta hai. Message blank line ke baad aata hai. Branch is commit ka naam nahi hai. Branch ek ref hai jo is commit ki id ko hold karti hai. Agli commit nayi id leti hai aur branch label aage khisak jaata hai. Purani commit id tab bhi valid rehti hai.
 
 ## 2. Object database
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Ek team jaise Google apna source Git objects mein rakh sakti hai. Yeh Google ka private design nahi hai, sirf ordinary Git model hai.
-en: A team like Google can keep source code in Git objects. This is not a private design from Google. It is the ordinary Git model.
-:::
-
-:::steps
-title: Object database
-subtitle: Jaise Google Object database dikhaye
-nodes: Header | SHA | Reuse
-captions: prefix | hash | same
-pill: ok | focus
-step: 1. Header | Header blob size aur null byte hai. | focus: 0
-step: 2. SHA | Id header plus bytes ka hash hai. | focus: 1
-step: 3. Reuse | Same object dubara store nahi hota. | focus: 2
-:::
-
 ### 2.1 Content address
-
-:::steps
-title: Content address
-subtitle: Jaise Google aur Content address
-nodes: Header | SHA | Reuse
-captions: prefix | hash | same
-pill: ok | focus
-step: 1. Header | Header blob size aur null byte hai. | focus: 0
-step: 2. SHA | Id header plus bytes ka hash hai. | focus: 1
-step: 3. Reuse | Same object dubara store nahi hota. | focus: 2
-:::
 
 Git content-addressed storage hai. Id content se aati hai, kisi central counter se nahi. Aap object ko uski id se hi dhoondhte ho. Id badalni ho to content badalna padta hai. Isliye koi silently file ko object ke andar nahi badal sakta, kyunki id match nahi karegi. Default repos SHA-1 use karte hain. Naye repos SHA-256 use kar sakte hain. Interview mein algorithm ka naam lo, lekin design ko hash function se mat uljhao. Design yeh hai ki naam content se banta hai. Folder .git/objects/ab/cdef... pehle do hex digits ko directory banata hai.
 
@@ -106,53 +37,13 @@ hash-object bina -w ke object ko database mein likhta nahi hai. Woh sirf id prin
 
 ### 2.2 Loose objects aur pack files
 
-:::steps
-title: Loose objects aur pack files
-subtitle: Jaise Google aur Loose objects aur pack files
-nodes: Loose | Pack | Gc
-captions: file | bundle | clean
-pill: ok | focus
-step: 1. Loose | Naya object aksar ek alag file hota hai. | focus: 0
-step: 2. Pack | Pack kai objects ko ek file mein rakhta hai. | focus: 1
-step: 3. Gc | git gc unreachable objects hata sakta hai. | focus: 2
-:::
-
 Jab aap commit karte ho, Git aksar pehle loose object likhta hai. Loose object .git/objects ke andar ek chhoti compressed file hai. Bahut saare loose objects dheeme ho jaate hain, isliye Git unhe pack file mein jod deta hai. Pack deltas use kar sakta hai, matlab similar objects ko diff ki tarah store karna. git clone aur git fetch packfiles bhejte hain, har object ko alag file ki tarah nahi. Aapko pack ka binary format yaad karne ki zaroorat nahi. Itna yaad rakho ki id wahi rehti hai, storage ka shape badal sakta hai.
 
 git gc garbage collection chalata hai. Jo object kisi ref se reachable nahi hai, woh pack se bahar reh sakta hai aur baad mein delete ho sakta hai. Reflog abhi bhi us object ko reachable rakh sakta hai, isliye galti se kiya hua commit turant gayab nahi hota. Reachable ka matlab hai branch, tag, ya HEAD se parent chain chalte hue us tak pahunchna. Force push ke baad purani commit remote se hat sakti hai, lekin local reflog mein kuch din reh sakti hai. gc ko roz haath se chalane ki aadat mat banao. Git khud chalata hai jab zaroorat hoti hai.
 
 ## 3. Refs aur HEAD
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Ek team jaise Google apna source Git objects mein rakh sakti hai. Yeh Google ka private design nahi hai, sirf ordinary Git model hai.
-en: A team like Google can keep source code in Git objects. This is not a private design from Google. It is the ordinary Git model.
-:::
-
-:::steps
-title: Refs aur HEAD
-subtitle: Jaise Google Refs aur HEAD dikhaye
-nodes: Commit | Branch | HEAD
-captions: object | ref | current
-pill: ok | focus
-step: 1. Commit | Commit object database mein rehta hai. | focus: 0
-step: 2. Branch | Branch us commit ki id store karti hai. | focus: 1
-step: 3. HEAD | HEAD batata hai aap kis branch pe ho. | focus: 2
-:::
-
 ### 3.1 Branch ek label hai
-
-:::steps
-title: Branch ek label hai
-subtitle: Jaise Google aur Branch ek label hai
-nodes: Commit | Branch | HEAD
-captions: object | ref | current
-pill: ok | focus
-step: 1. Commit | Commit object database mein rehta hai. | focus: 0
-step: 2. Branch | Branch us commit ki id store karti hai. | focus: 1
-step: 3. HEAD | HEAD batata hai aap kis branch pe ho. | focus: 2
-:::
 
 refs/heads/main ek file ho sakti hai jisme sirf commit hash ho, ya packed-refs mein ek line ho. Naya branch banana files ki copy nahi hai. git switch -c feature sirf ek naya ref likhta hai jo abhi wali commit ko point karta hai. main koi special object nahi hai. Yeh convention hai. Purana default naam master tha. Dono sirf refs hain. Tag bhi ek ref hai, lekin tag aksar ek commit pe tik kar rehta hai, jabki branch aage badhti hai. Annotated tag ek alag object bhi hota hai. Abhi branch aur HEAD ka farq kaafi hai.
 
@@ -160,53 +51,13 @@ HEAD normally ek symbolic ref hai, jaise ref: refs/heads/main. Jab aap commit ka
 
 ### 3.2 Detached HEAD
 
-:::steps
-title: Detached HEAD
-subtitle: Jaise Google aur Detached HEAD
-nodes: Hash | HEAD | Branch
-captions: raw | now | save
-pill: ok | focus
-step: 1. Hash | HEAD seedha commit hash hold kar sakta hai. | focus: 0
-step: 2. HEAD | Tab koi branch current nahi hoti. | focus: 1
-step: 3. Branch | git switch -c us commit ko bacha leta hai. | focus: 2
-:::
-
 Detached HEAD bura state nahi hai. Aap history dekhne ke liye purani commit pe jaate ho. Sirf nayi commit wahan karna risky hai agar aap branch nahi banate. git switch -c rescue us current commit pe branch bana deta hai, chahe HEAD detached ho. Uske baad woh commit reachable rehti hai. git checkout bhi yeh kaam karta tha. Aaj kal git switch aur git restore alag commands hain. switch branch badalta hai. restore files badalta hai. Interview mein purana checkout bhi accept hai, lekin naya split bolo taaki file restore aur branch switch mix na ho.
 
 Remote-tracking ref, jaise refs/remotes/origin/main, bhi ek label hai. Woh aapki local branch nahi hai. git fetch us label ko update karta hai. Aapki local main tab tak nahi hilti jab tak aap merge ya rebase na karo. Isliye fetch aur pull alag hain. pull fetch karke phir merge ya rebase karta hai. Objects tab tak share hote hain jab tak unki id same hai. Do log same blob ko alag commits mein use kar sakte hain. Yahi wajah hai ki Git history ko cheap tarike se branch kar sakta hai. Copy poori directory ki nahi hoti.
 
 ## 4. Teen trees
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Ek team jaise Google apna source Git objects mein rakh sakti hai. Yeh Google ka private design nahi hai, sirf ordinary Git model hai.
-en: A team like Google can keep source code in Git objects. This is not a private design from Google. It is the ordinary Git model.
-:::
-
-:::steps
-title: Teen trees
-subtitle: Jaise Google Teen trees dikhaye
-nodes: Work | Index | HEAD
-captions: files | stage | last
-pill: ok | focus
-step: 1. Work | Working tree woh files hain jo aap editor mein dekhte ho. | focus: 0
-step: 2. Index | Index woh snapshot hai jo agla commit record karega. | focus: 1
-step: 3. HEAD | HEAD last commit ki tree hai. | focus: 2
-:::
-
 ### 4.1 Working tree aur index
-
-:::steps
-title: Working tree aur index
-subtitle: Jaise Google aur Working tree aur index
-nodes: Work | Index | HEAD
-captions: files | stage | last
-pill: ok | focus
-step: 1. Work | Working tree woh files hain jo aap editor mein dekhte ho. | focus: 0
-step: 2. Index | Index woh snapshot hai jo agla commit record karega. | focus: 1
-step: 3. HEAD | HEAD last commit ki tree hai. | focus: 2
-:::
 
 Git ke teen trees yaad rakho, bhale hi tree word object ke liye bhi use hota hai. Working tree disk pe aapki files hain. Index, jise staging area bhi kehte hain, agle commit ka planned snapshot hai. HEAD woh commit hai jo abhi current hai. git add index ko update karta hai. git commit index se tree banata hai, working tree se directly nahi. Isliye jo change add nahi hua, woh commit mein nahi jaata. git status in teen ko compare karta hai. Staged ka matlab index HEAD se alag hai. Unstaged ka matlab working tree index se alag hai.
 
@@ -214,54 +65,15 @@ git add -p hunks choose karne deta hai, poori file nahi. Yeh tab useful hai jab 
 
 ### 4.2 Plumbing commands
 
-:::steps
-title: Plumbing commands
-subtitle: Jaise Google aur Plumbing commands
-nodes: hash-object | cat-file | rev-parse
-captions: id | read | resolve
-pill: ok | focus
-step: 1. hash-object | hash-object bytes se blob id banata hai. | focus: 0
-step: 2. cat-file | cat-file type ya pretty content dikhata hai. | focus: 1
-step: 3. rev-parse | rev-parse ek naam ko commit id mein resolve karta hai. | focus: 2
-:::
-
 Porcelain commands woh hain jo log roz chalate hain: status, commit, log, switch. Plumbing commands objects ko directly padhte hain: hash-object, cat-file, rev-parse, update-ref. Interview mein aapko plumbing se kaam chalana zaroori nahi, lekin unka naam mechanism samjhata hai. cat-file -t type batata hai, jaise blob, tree, ya commit. cat-file -p pretty print karta hai. Tree ka pretty print mode, type, hash, aur naam dikhata hai. Commit ka pretty print tree, parent, author, aur message dikhata hai. Yeh text storage format ka human view hai, raw binary nahi.
 
 rev-parse HEAD raw commit id deta hai. rev-parse --abbrev-ref HEAD branch ka naam deta hai, ya HEAD jab aap detached ho. HEAD^{tree} current commit ki root tree hai. Yeh syntax pehle commit resolve karta hai, phir uska tree nikalta hai. Example output mein hashes demo hain. Unhe kisi company ka real object mat samajhna. Jab aap khud command chalaoge, aapke repo ki ids alag hongi. Agar cat-file kehta hai ki object nahi mila, to ya to aap repo ke bahar ho, ya -w bhool gaye, ya id galat copy hui hai.
 
 ## 5. Commands aur config
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Ek team jaise Google apna source Git objects mein rakh sakti hai. Yeh Google ka private design nahi hai, sirf ordinary Git model hai.
-en: A team like Google can keep source code in Git objects. This is not a private design from Google. It is the ordinary Git model.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Google config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Google config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Pehle git init kiya hua repo chahiye. -w object ko save karta hai. Bina -w ke cat-file use nahi dhoondh paayega. Hash hello plus newline ka known blob id hai.
 
@@ -295,16 +107,6 @@ main
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Google ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

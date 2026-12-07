@@ -14,38 +14,7 @@ Fresher negative ko ek hi 400 maan leta hai. 400 family hai. Andar ka reason ala
 
 ## 1. Teen rows
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Teen rows
-subtitle: Jaise Ola required type range dikhaye
-nodes: Empty | Type | Range | Split
-captions: required | abc | qty | three
-pill: ok | focus
-step: 1. Empty | Khali amount required hai. | focus: 0
-step: 2. Type | abc type hai. | focus: 1
-step: 3. Range | qty -1 range hai. | focus: 2
-step: 4. Split | Teen lines teen bugs hain. | focus: 3
-:::
-
 ### 1.1 Alag shabd
-
-:::steps
-title: Alag shabd
-subtitle: Jaise Ola aur Alag shabd
-nodes: Empty | Type | Range | Split
-captions: required | abc | qty | three
-pill: ok | focus
-step: 1. Empty | Khali amount required hai. | focus: 0
-step: 2. Type | abc type hai. | focus: 1
-step: 3. Range | qty -1 range hai. | focus: 2
-step: 4. Split | Teen lines teen bugs hain. | focus: 3
-:::
 
 NegativeCase field aur value leta hai. amount aur khali string required. amount aur abc type. qty aur -1 range. Baaki pass, sample mein nahi chalta. Ola jaisi fare request mein amount aur qty dono hote hain. Aap ek hi field mein teeno galat mat daalo. Teen calls, teen lines. Expected status in sab pe 400 ho sakta hai, lekin message alag hona chahiye. Sirf 400 assert karoge to type bug required jaisa dikhega. Message ya code ke andar ka reason likho. Program reason print karta hai, sirf 400 nahi.
 
@@ -87,18 +56,6 @@ fail qty range
 
 ### 1.2 Missing aur empty
 
-:::steps
-title: Missing aur empty
-subtitle: Jaise Ola aur Missing aur empty
-nodes: Miss | Blank | Full | Word
-captions: no key | amount= | 100 | clear
-pill: ok | focus
-step: 1. Miss | id=1 mein amount key nahi. | focus: 0
-step: 2. Blank | amount=; khali value hai. | focus: 1
-step: 3. Full | amount=100 pass hai. | focus: 2
-step: 4. Word | Teen shabd alag hain. | focus: 3
-:::
-
 EmptyField pehle amount= dhundhta hai. Na mile to fail missing amount. Mile aur amount=; ho ya end amount= ho to fail empty amount. Warna pass amount present. id=1 missing hai. amount=;id=1 empty hai. amount=100;id=1 pass hai. Ola jaisi request mein dono bugs aate hain. Client ne key bhooli, ya key bheji aur value nahi. Server ka fix alag hai. Aapka assert alag hai. BodyCheck wala missing name yahi idea hai. Yahan amount pe detail hai. Dono programs ek kahani hain.
 
 amount=0 empty nahi hai. Woh value 0 hai, range ka sawal. Sample use empty nahi maanta kyunki 0 ke baad digit hai, khaali nahi. Ola fare 0 alag bug ho sakta hai. Use required mat kaho. Aap nayi class mein amount=0 ko range fail kar sakte ho. Yahan pass amount present hoga agar aap check sirf presence ka chalao. Isliye do programs hain. EmptyField presence. NegativeCase meaning. Presence ke bina meaning jhooth ho sakta hai. Pehle key, phir value ka matlab.
@@ -136,38 +93,7 @@ pass amount present
 
 ## 2. Ek galat cheez
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Ek galat cheez
-subtitle: Jaise Ola ek row ek bug dikhaye
-nodes: Row | Second | Hide | Split
-captions: one | later | no | cases
-pill: ok | focus
-step: 1. Row | Ek row mein ek galat value. | focus: 0
-step: 2. Second | Doosri galti doosri row. | focus: 1
-step: 3. Hide | Dono ek saath chhup jaate hain. | focus: 2
-step: 4. Split | Teen rows teen fixes. | focus: 3
-:::
-
 ### 2.1 Mat milao
-
-:::steps
-title: Mat milao
-subtitle: Jaise Ola aur Mat milao
-nodes: Row | Second | Hide | Split
-captions: one | later | no | cases
-pill: ok | focus
-step: 1. Row | Ek row mein ek galat value. | focus: 0
-step: 2. Second | Doosri galti doosri row. | focus: 1
-step: 3. Hide | Dono ek saath chhup jaate hain. | focus: 2
-step: 4. Split | Teen rows teen fixes. | focus: 3
-:::
 
 amount abc aur qty -1 ek hi body mein hon to aap nahi jaante kaun sa error pehle aaya. Server ek hi message de sakta hai. Doosra bug chhoot jayega. Ola jaisi validation pehli error pe ruk sakti hai. Aap teen alag bodies bhejte ho, model mein teen alag calls. Har call ek bug. Fix ke baad sirf wahi row pass hoti hai, baaki nahi. Ek mixed body pass ho jaye to aap sochoge sab theek hai. Jhooth. Split rows sach dikhati hain.
 
@@ -175,56 +101,13 @@ Happy path ko negative row mat banao. amount=100 alag hai. Use NegativeCase mein
 
 ### 2.2 Expected error
 
-:::steps
-title: Expected error
-subtitle: Jaise Ola aur Expected error
-nodes: Code | Word | Crash | Write
-captions: 400 | reason | no | both
-pill: ok | focus
-step: 1. Code | 400 expected ho sakta hai. | focus: 0
-step: 2. Word | Reason alag hona chahiye. | focus: 1
-step: 3. Crash | Crash expected nahi hai. | focus: 2
-step: 4. Write | Dono likho, code aur reason. | focus: 3
-:::
-
 Negative ka pass yeh hai ki error wahi hai jo aapne likha. 500 aana fail hai, kyunki aapne client error expect kiya. Ola server crash ko negative pass mat kaho. Woh alag bug hai. Aapka assert do cheezein maange: status 400 aur reason amount required. Ek ho aur doosra na ho to fail. Program abhi reason print karta hai, status number nahi, kyunki number pichhle chapter mein hai. Aap note mein 400 jod do. Dono milakar poora expected hain. Sirf reason ya sirf 400 adhoora hai.
 
 Crash ka matlab stack trace. Use expected mat banao. Ola app crash kare to woh bug hai, negative case ka pass nahi. Aap stack ko report mein poora paste mat karo. Pehli line aur request ka naam. Token nahi. Classroom mein stack hai hi nahi. Program fail amount required deta hai, exception nahi. Agar aap throw lagaoge to output badlega aur test crash dikhega. Mat lagana. Return string. String assert hai.
 
 ## 3. Contract se pehle
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Contract se pehle
-subtitle: Jaise Ola kaun si key honi chahiye dikhaye
-nodes: Need | Miss | List | Pass
-captions: three | amount | names | all
-pill: ok | focus
-step: 1. Need | id state amount teeno chahiye. | focus: 0
-step: 2. Miss | Jo gayab ho uska naam aayega. | focus: 1
-step: 3. List | Ek se zyada comma se judenge. | focus: 2
-step: 4. Pass | Teeno hon to pass contract. | focus: 3
-:::
-
 ### 3.1 Keys
-
-:::steps
-title: Keys
-subtitle: Jaise Ola aur Keys
-nodes: Need | Miss | List | Pass
-captions: three | amount | names | all
-pill: ok | focus
-step: 1. Need | id state amount teeno chahiye. | focus: 0
-step: 2. Miss | Jo gayab ho uska naam aayega. | focus: 1
-step: 3. List | Ek se zyada comma se judenge. | focus: 2
-step: 4. Pass | Teeno hon to pass contract. | focus: 3
-:::
 
 Agle chapter ka contract teen keys maangega. Negative is chapter mein value galat hai. Contract mein key gayab hai. Dono paas hain aur alag hain. Ola ride response mein id aur state hone chahiye. Aap amount bhi maangte ho classroom mein. Program missing names print karega. Aap pehle negative values saaf karo. Phir keys ki list. List ke bina aap har response ko dekh kar naya assert likhte rahoge. List ek baar likhi jati hai.
 
@@ -232,74 +115,19 @@ Value galat aur key gayab ek saath ho to do rows. amount=abc ek row. amount key 
 
 ### 3.2 Assignment
 
-:::steps
-title: Assignment
-subtitle: Jaise Ola aur Assignment
-nodes: New | Zero | Word | No
-captions: class | range | reason | url
-pill: ok | focus
-step: 1. New | Nayi class. | focus: 0
-step: 2. Zero | amount=0 range fail. | focus: 1
-step: 3. Word | Reason print karo. | focus: 2
-step: 4. No | URL nahi. | focus: 3
-:::
-
 Assignment: amount=0 ko fail qty ya amount range print karo, abc ko type, khali ko required. Seedha Java. Ola URL nahi. NegativeCase.java mat badalna. Teen lines. 0 ko required mat kaho. Type pehle sochna, phir range. Aap order comment mein likho. Output fixed. Real fare mat likhna. 0 classroom hai.
 
 Is chapter ka close: teen reasons, missing alag empty se, ek row ek bug, 500 negative ka pass nahi. Ola story hai. Call nahi. Agla chapter contract ki list hai. Wahan keys ka naam aayega jo honi chahiye, value ke sahi hone se pehle. Pehle key maujood, phir value theek. Yahi order EmptyField aur NegativeCase milkar dikhate hain.
 
 ## 4. Bolna
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Bolna
-subtitle: Jaise Ola teen shabd dikhaye
-nodes: Three | Split | Empty | No
-captions: rows | bugs | key | call
-pill: ok | focus
-step: 1. Three | required type range. | focus: 0
-step: 2. Split | Ek row ek bug. | focus: 1
-step: 3. Empty | missing aur empty alag. | focus: 2
-step: 4. No | Call nahi. | focus: 3
-:::
-
 ### 4.1 Minute
-
-:::steps
-title: Minute
-subtitle: Jaise Ola aur Minute
-nodes: Three | Split | Empty | No
-captions: rows | bugs | key | call
-pill: ok | focus
-step: 1. Three | required type range. | focus: 0
-step: 2. Split | Ek row ek bug. | focus: 1
-step: 3. Empty | missing aur empty alag. | focus: 2
-step: 4. No | Call nahi. | focus: 3
-:::
 
 Ek minute: negative tests expect a clear client error, not a crash. I split required, type, and range. I also split a missing key from an empty value. I do not send the request. Ola is the story. Phir NegativeCase ki teen lines aur EmptyField ki teen lines. Itna kaafi hai. Sirf 400 bolna adhoora hai. Reason bolo.
 
 Agar woh poorein kitne negative kaafi hain, to bolo jitne alag reasons hon. Infinite strings nahi. abc ek type ka representative hai. -1 ek range ka. Khali ek required ka. Equivalence yahan bhi hai. Ola ke saare galat inputs aapka homework nahi. Teen representatives aur missing versus empty. Yahi set hai.
 
 ### 4.2 Aage list
-
-:::steps
-title: Aage list
-subtitle: Jaise Ola aur Aage list
-nodes: Keys | Names | Allow | Done
-captions: id | missing | states | track
-pill: ok | focus
-step: 1. Keys | id state amount. | focus: 0
-step: 2. Names | Gayab naam print hoga. | focus: 1
-step: 3. Allow | PLACED aur PAID allow hain. | focus: 2
-step: 4. Done | Phir API track band. | focus: 3
-:::
 
 Contract chapter last hai is track ka. Woh batayega kaun si keys honi chahiye aur kaun se state allow hain. Ola ride PLACED ya PAID ho sakti hai classroom mein. UNKNOWN fail. Aap negative values ke baad yeh list padhoge. List bina negative ke adhoori hai, negative bina list ke bhi. Dono chahiye. Phir API track khatam. JUnit agle track mein inhi checks ko annotation ka naam dega, bina jar ke.
 

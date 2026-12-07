@@ -14,38 +14,7 @@ You will hear two styles. Two-point writes only the minimum and the maximum. Thr
 
 ## 1. Six points
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: Six points
-subtitle: Like Paytm showing the edge of a range
-nodes: Min | Just in | Max | Out
-captions: edge | next | edge | neighbour
-pill: ok | focus
-step: 1. Min | The minimum is included when the range is closed. | focus: 0
-step: 2. Just in | Minimum plus one is an inside sample. | focus: 1
-step: 3. Max | The maximum is included in this lesson too. | focus: 2
-step: 4. Out | Minimum minus one and maximum plus one are excluded. | focus: 3
-:::
-
 ### 1.1 Inside and outside
-
-:::steps
-title: Inside and outside
-subtitle: Like Paytm and Inside and outside
-nodes: Min | Just in | Max | Out
-captions: edge | next | edge | neighbour
-pill: ok | focus
-step: 1. Min | The minimum is included when the range is closed. | focus: 0
-step: 2. Just in | Minimum plus one is an inside sample. | focus: 1
-step: 3. Max | The maximum is included in this lesson too. | focus: 2
-step: 4. Out | Minimum minus one and maximum plus one are excluded. | focus: 3
-:::
 
 A closed range includes both ends. The lesson amount allows 1 through 100, so 1 and 100 are included. 0 is excluded because it is one below the minimum. 101 is excluded because it is one above the maximum. 2 and 99 sit inside, and they are not the edge itself. You still write them so the off-by-one is not only at the end. A single check at 50 can pass even when the sign is wrong. The bug appears when a user sends exactly 1 or exactly 100. That is why the boundary list comes before the happy path in the middle.
 
@@ -53,56 +22,13 @@ An open range is different. If the rule says the amount must be less than 100, t
 
 ### 1.2 A bug in the sign
 
-:::steps
-title: A bug in the sign
-subtitle: Like Paytm and A bug in the sign
-nodes: Want | Code | Miss | Case
-captions: rule | sign | min | list
-pill: ok | focus
-step: 1. Want | The rule says the value runs from min to max. | focus: 0
-step: 2. Code | Code sometimes writes only greater-than. | focus: 1
-step: 3. Miss | The minimum value gets rejected. | focus: 2
-step: 4. Case | The included minimum case catches that bug. | focus: 3
-:::
-
 The most common boundary bug is an off-by-one. A developer writes value greater than min when the rule was value greater than or equal to min. The minimum input returns an error and minimum plus one passes. If your cases hold only minimum plus one, the bug escapes. That is why the included minimum is its own case. At the maximum the mirror happens: value less than max throws the maximum out when the rule wanted it inside. The excluded neighbour proves you closed the range on both sides. Picture three messages: too small, ok, and too big. Each boundary value maps to one of those messages.
 
 Put both the value and the expected message in the case title. 'amount 0 shows too small' and 'amount 1 shows ok' are different cases. Keep only the number in the data column so that if the range later becomes 1 to 200 you can recompute the six values. Remember the formula: min minus 1, min, min plus 1, max minus 1, max, max plus 1. A range whose minimum is greater than its maximum is a separate negative case, not this list. If the field is not an integer, write the type case first, then the boundary. The text abc is not a boundary amount. It belongs to an invalid class, which is the next chapter. Stay on the numeric edge here.
 
 ## 2. A program that prints the list
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: A program that prints the list
-subtitle: Like Paytm showing printing included and excluded
-nodes: Below | Min | Max | Above
-captions: 0 | 1 | 100 | 101
-pill: ok | focus
-step: 1. Below | 0 prints as excluded. | focus: 0
-step: 2. Min | 1 and 2 print as included. | focus: 1
-step: 3. Max | 99 and 100 print as included. | focus: 2
-step: 4. Above | 101 prints as excluded. | focus: 3
-:::
-
 ### 2.1 Amount 1 to 100
-
-:::steps
-title: Amount 1 to 100
-subtitle: Like Paytm and Amount 1 to 100
-nodes: Below | Min | Max | Above
-captions: 0 | 1 | 100 | 101
-pill: ok | focus
-step: 1. Below | 0 prints as excluded. | focus: 0
-step: 2. Min | 1 and 2 print as included. | focus: 1
-step: 3. Max | 99 and 100 print as included. | focus: 2
-step: 4. Above | 101 prints as excluded. | focus: 3
-:::
 
 The first program, BoundaryCheck, keeps a method named mark. If the value sits between min and max with both ends included, mark returns included. Otherwise it returns excluded. Main builds six samples: min minus 1, min, min plus 1, max minus 1, max, and max plus 1. A loop prints them in a fixed order. There is no Scanner, no random source, and no socket. The output stays the same on every run. You can compile with javac, run java BoundaryCheck, and match the lines below. This is not a concept model. It is the same comparison you write in the case.
 
@@ -144,18 +70,6 @@ public class BoundaryCheck {
 
 ### 2.2 Password length
 
-:::steps
-title: Password length
-subtitle: Like Paytm and Password length
-nodes: Short | Min | Max | Long
-captions: 7 | 8 | 16 | 17
-pill: ok | focus
-step: 1. Short | 7 is excluded. | focus: 0
-step: 2. Min | 8 and 9 are included. | focus: 1
-step: 3. Max | 15 and 16 are included. | focus: 2
-step: 4. Long | 17 is excluded. | focus: 3
-:::
-
 The second program puts the same idea on a length. The lesson rule says a password length runs from 8 to 16 with both ends included. 7 is too short and 17 is too long. 9 and 15 show that one step inside the edge is still included. The program does not inspect characters, only the length. A special-character rule is a different case. Keep it out of this boundary list. This is not a real password policy from an app like Paytm. Read 8 and 16 as classroom numbers. The output uses the words included and excluded again so you can compare both programs at a glance.
 
 The two programs stay separate so you do not bind the formula to a single example. Amount and length both need a minimum, a maximum, and the neighbours. If an interviewer changes the range, apply the formula again instead of reciting the old list. If they ask whether two-point is enough, say that three-point shows the excluded neighbour and two-point shows only the ends. Both styles are valid. This page uses three-point because the excluded value should print. Build a small table yourself: value, included or excluded, and the message. Each program line is one row of that table.
@@ -194,38 +108,7 @@ public class PasswordLength {
 
 ## 3. How you write the case
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: How you write the case
-subtitle: Like Paytm showing one value one row
-nodes: Value | Expect | Message | Split
-captions: number | word | text | row
-pill: ok | focus
-step: 1. Value | Each row holds one number. | focus: 0
-step: 2. Expect | Included or excluded sits on that same row. | focus: 1
-step: 3. Message | The text the user sees is its own column. | focus: 2
-step: 4. Split | Keep 0 and 1 out of one case. | focus: 3
-:::
-
 ### 3.1 One value, one row
-
-:::steps
-title: One value, one row
-subtitle: Like Paytm and One value, one row
-nodes: Value | Expect | Message | Split
-captions: number | word | text | row
-pill: ok | focus
-step: 1. Value | Each row holds one number. | focus: 0
-step: 2. Expect | Included or excluded sits on that same row. | focus: 1
-step: 3. Message | The text the user sees is its own column. | focus: 2
-step: 4. Split | Keep 0 and 1 out of one case. | focus: 3
-:::
 
 A boundary case is weak when one step says try 0, 1, and 100. A fail will not say which number broke. Each number needs its own row and its own expected message. 0 expects too small. 1 expects ok. 100 expects ok. 101 expects too big. In preconditions, write that the demo account is signed in and the field starts empty. The steps only fill the amount and press submit. The expected result is the exact message. If the requirement has no message yet, open an analysis question and skip the assumed pass. That is the same STLC habit from the first chapter.
 
@@ -233,74 +116,19 @@ When two fields both sit on a boundary, the combinations grow. Six values for am
 
 ### 3.2 What is not a boundary
 
-:::steps
-title: What is not a boundary
-subtitle: Like Paytm and What is not a boundary
-nodes: Type | Empty | Middle | Class
-captions: abc | blank | 50 | set
-pill: ok | focus
-step: 1. Type | abc is a type case. | focus: 0
-step: 2. Empty | An empty field is a required-field case. | focus: 1
-step: 3. Middle | 50 is a happy path, not the edge. | focus: 2
-step: 4. Class | Many too-small numbers form one class. | focus: 3
-:::
-
 Not every bad input is a boundary. abc is a type mismatch. An empty string is a required-field case. 50 is a valid middle, not an edge. 0 is a boundary because it is the neighbour of the minimum. -1000 is also too small, and it sits in the same class as 0. You run -1000 extra only when the class hides a second rule, such as overflow. Otherwise 0 is enough as the representative, and 0 is also the boundary. The next chapter goes deeper on the equivalence class. For now, a boundary is the edge of a class, not every member of that class.
 
 Write a boundary fail like this: input 1, expected ok, actual too small, the build id, and the rule text '1 to 100 inclusive, lesson'. The developer can see the sign. 'Amount validation failed' is thin. You may attach the program output because it prints the same comparison. If the product uses different words, write the expected result in the product's words, not only in the program's words. The program teaches included and excluded. The product might show too small and ok. Map them. Do not copy one onto the other without looking. That care is part of becoming a careful fresher.
 
 ## 4. A whiteboard habit
 
-:::company
-name: Paytm
-url: https://paytm.com
-hi: Paytm ki public site https://paytm.com/ pe recharge aur payment options browser mein dikhte hain. Is chapter ke numbers lesson values hain, Paytm ka private data nahi.
-en: Paytm's public site at https://paytm.com/ shows recharge and payment options a person can start in the browser. The numbers in this chapter are lesson values, not private data from Paytm.
-:::
-
-:::steps
-title: A whiteboard habit
-subtitle: Like Paytm showing writing six numbers from the formula
-nodes: Read | Ends | Neighbours | Say
-captions: rule | min max | plus minus | aloud
-pill: ok | focus
-step: 1. Read | First decide inclusive or exclusive. | focus: 0
-step: 2. Ends | Then write min and max. | focus: 1
-step: 3. Neighbours | Then compute the four neighbours. | focus: 2
-step: 4. Say | Say the message for each number out loud. | focus: 3
-:::
-
 ### 4.1 The formula
-
-:::steps
-title: The formula
-subtitle: Like Paytm and The formula
-nodes: Read | Ends | Neighbours | Say
-captions: rule | min max | plus minus | aloud
-pill: ok | focus
-step: 1. Read | First decide inclusive or exclusive. | focus: 0
-step: 2. Ends | Then write min and max. | focus: 1
-step: 3. Neighbours | Then compute the four neighbours. | focus: 2
-step: 4. Say | Say the message for each number out loud. | focus: 3
-:::
 
 On an interview whiteboard, write the formula, then the numbers. Ask whether the range is inclusive. If they do not say, state the assumption and continue: you will treat both ends as included unless told otherwise. Then write the six numbers and an expected result for each. Add a middle number when they ask for a happy path. Do not call 50 a boundary. Also say that abc is a separate case. The interviewer then sees that you keep edges and invalid types apart. Paytm's public site shows recharge amounts. The limit numbers on the whiteboard are the lesson, not a Paytm limit.
 
 When time is short, say at least four values: min minus 1 excluded, min included, max included, max plus 1 excluded. Add min plus 1 and max minus 1 when time allows. Four values still beat zero values. A happy path alone is not boundary testing. Keep a small box in your notes with the formula so a new range does not cause a panic. The program is that box running on a machine. You can run the box by hand too. Matching the two outputs on a new range is today's assignment.
 
 ### 4.2 A weak list
-
-:::steps
-title: A weak list
-subtitle: Like Paytm and A weak list
-nodes: Only mid | Only ends | Mixed | Fix
-captions: 50 | 1 100 | abc | six
-pill: ok | focus
-step: 1. Only mid | 50 alone is not a boundary list. | focus: 0
-step: 2. Only ends | 1 and 100 alone hide the excluded side. | focus: 1
-step: 3. Mixed | Keep abc out of the number list. | focus: 2
-step: 4. Fix | Write the six lines again from the formula. | focus: 3
-:::
 
 You can spot a weak list by a missing excluded value. If your notes hold only 1, 50, and 100, you never checked the outside sign. Add 0 and 101. Another weak list marks 1 as excluded without a requirement that says so. In the closed lesson, 1 is included. A third weak list joins numbers and abc under one expected result. Split them. You can run the program and see 0 print as excluded and 1 print as included. If your handwritten table disagrees, the table is the piece to fix. The program states the lesson rule directly.
 

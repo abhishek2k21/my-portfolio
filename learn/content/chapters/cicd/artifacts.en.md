@@ -15,36 +15,7 @@ In the sample, sh creates a small text file build/app.txt, then archiveArtifacts
 
 ## 1. What you save
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com/
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: What you save
-subtitle: Like PhonePe showing one saved file
-nodes: Build | File | Save
-captions: build | file | save
-pill: ok | focus
-step: 1. Build | The build creates the file. | focus: 0
-step: 2. File | The file is bytes. | focus: 1
-step: 3. Save | Save means archive. | focus: 2
-:::
-
 ### 1.1 Bytes, not a folder story
-
-:::steps
-title: Bytes, not a folder story
-subtitle: Like PhonePe and Bytes, not a folder story
-nodes: Build | File | Save
-captions: build | file | save
-pill: ok | focus
-step: 1. Build | The build creates the file. | focus: 0
-step: 2. File | The file is bytes. | focus: 1
-step: 3. Save | Save means archive. | focus: 2
-:::
 
 The log does not prove you finished the work. The saved file does. If the pipeline ends with no jar, zip, or report archived, the next stage has nothing to keep. In a demo order service, think of app.txt as the receipt that will go forward. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
 
@@ -52,53 +23,13 @@ Do not call the source code an artifact. Source keeps changing, and git is its h
 
 ### 1.2 Build once
 
-:::steps
-title: Build once
-subtitle: Like PhonePe and Build once
-nodes: Once | Same | Deploy
-captions: once | same | deploy
-pill: ok | focus
-step: 1. Once | Once means you do not compile again. | focus: 0
-step: 2. Same | The same bytes get deployed. | focus: 1
-step: 3. Deploy | Deploy can happen on another machine. | focus: 2
-:::
-
 The right habit is: build once, save the artifact, and let deploy use that same file. Do not compile again on the production machine. A second compile can make the tested file and the shipped file differ, and you will believe the tests saw this file. If a step can fail, write down that the next step does nothing until that failure is fixed.
 
 The text file in the sample is not a real jar. It shows the pattern: create the file, then archive it. In your repo the path might look like build/libs/*.jar. Until the pattern matches at least one file, the archive step should fail, not succeed in silence. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
 
 ## 2. archiveArtifacts
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com/
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: archiveArtifacts
-subtitle: Like PhonePe showing an archive step
-nodes: Path | Match | Fail
-captions: path | match | fail
-pill: ok | focus
-step: 1. Path | The path is a pattern. | focus: 0
-step: 2. Match | Match looks for a file. | focus: 1
-step: 3. Fail | Fail when nothing is found. | focus: 2
-:::
-
 ### 2.1 The path pattern
-
-:::steps
-title: The path pattern
-subtitle: Like PhonePe and The path pattern
-nodes: Path | Match | Fail
-captions: path | match | fail
-pill: ok | focus
-step: 1. Path | The path is a pattern. | focus: 0
-step: 2. Match | Match looks for a file. | focus: 1
-step: 3. Fail | Fail when nothing is found. | focus: 2
-:::
 
 archiveArtifacts artifacts: 'build/app.txt' tells Jenkins to archive that relative path. The path has to be inside the workspace. If you write the wrong folder, the step finds no file. The default is that no match fails the build, which is a useful gate. A green line with a skipped check is not a success, so name the check that must actually run.
 
@@ -106,53 +37,13 @@ sh 'mkdir -p build && echo demo > build/app.txt' creates the directory first and
 
 ### 2.2 fingerprint
 
-:::steps
-title: fingerprint
-subtitle: Like PhonePe and fingerprint
-nodes: File | Hash | Build
-captions: file | hash | build
-pill: ok | focus
-step: 1. File | The file is saved. | focus: 0
-step: 2. Hash | The hash is the checksum. | focus: 1
-step: 3. Build | It links to the build number. | focus: 2
-:::
-
 fingerprint: true tells Jenkins to record a checksum of the file. Later you can see which build those bytes came from. It is not a magic deploy. It is identity. You can archive without a fingerprint, but tracking gets harder. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
 
 Do not treat the checksum as a secret. It is a hash of the file contents, not a password. The sample file contains only the word demo. The hash of your real jar can also show up in a public build log. Do not hide a secret in that hash. A secret should not be in the file at all. Point at one line in the file and say what job that line has, then do the same for the next line.
 
 ## 3. What not to archive
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com/
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: What not to archive
-subtitle: Like PhonePe showing the wrong file
-nodes: Jar | Secret | Log
-captions: jar | secret | log
-pill: ok | focus
-step: 1. Jar | A jar can be archived. | focus: 0
-step: 2. Secret | Do not archive a secret. | focus: 1
-step: 3. Log | A log is a different thing. | focus: 2
-:::
-
 ### 3.1 Secrets and junk
-
-:::steps
-title: Secrets and junk
-subtitle: Like PhonePe and Secrets and junk
-nodes: Jar | Secret | Log
-captions: jar | secret | log
-pill: ok | focus
-step: 1. Jar | A jar can be archived. | focus: 0
-step: 2. Secret | Do not archive a secret. | focus: 1
-step: 3. Log | A log is a different thing. | focus: 2
-:::
 
 Do not put a password file, a key, or a customer export in the artifact. A team can often download the archive. Whatever the pattern matches gets saved. Keep the pattern small: one jar or one report. Do not archive an entire home directory. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
 
@@ -160,53 +51,13 @@ Keeping a test report as an artifact is useful because detail gets lost in a scr
 
 ### 3.2 Do not rebuild to deploy
 
-:::steps
-title: Do not rebuild to deploy
-subtitle: Like PhonePe and Do not rebuild to deploy
-nodes: Tested | Saved | Shipped
-captions: tested | saved | shipped
-pill: ok | focus
-step: 1. Tested | Tested means that build. | focus: 0
-step: 2. Saved | Saved means the artifact file. | focus: 1
-step: 3. Shipped | Shipped means those same bytes. | focus: 2
-:::
-
 The deploy stage should not run sh './gradlew build' again. It should take the archived file from the earlier stage. Otherwise you ship a file the tests never saw. The rule is simple, and it stops a lot of release bugs. If a step can fail, write down that the next step does nothing until that failure is fixed.
 
 If the artifact is huge, storage is a separate question. Do not ignore it, but choose the right file first. The sample app.txt is small so the idea shows. A real jar will be larger. The pattern should bring only the file you mean to deploy, not the sources. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
 
 ## 4. Read the sample
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com/
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Read the sample
-subtitle: Like PhonePe showing a file that archives
-nodes: Make | Archive | Mark
-captions: make | archive | mark
-pill: ok | focus
-step: 1. Make | Make creates the file. | focus: 0
-step: 2. Archive | Archive saves the path. | focus: 1
-step: 3. Mark | Mark is the fingerprint. | focus: 2
-:::
-
 ### 4.1 Two lines inside steps
-
-:::steps
-title: Two lines inside steps
-subtitle: Like PhonePe and Two lines inside steps
-nodes: Make | Archive | Mark
-captions: make | archive | mark
-pill: ok | focus
-step: 1. Make | Make creates the file. | focus: 0
-step: 2. Archive | Archive saves the path. | focus: 1
-step: 3. Mark | Mark is the fingerprint. | focus: 2
-:::
 
 The stage name is Package. In steps, the first line creates the file and the second archives it. Both sit in one stage so another stage does not delete the file in between. While you read, find the path build/app.txt in both lines. They should match. A green line with a skipped check is not a success, so name the check that must actually run.
 
@@ -214,54 +65,15 @@ The example output shows Archived build/app.txt and a fingerprint line, then Fin
 
 ### 4.2 Replace the placeholder
 
-:::steps
-title: Replace the placeholder
-subtitle: Like PhonePe and Replace the placeholder
-nodes: Demo | Jar | Check
-captions: demo | jar | check
-pill: ok | focus
-step: 1. Demo | Demo is a text file. | focus: 0
-step: 2. Jar | A jar can be the real product. | focus: 1
-step: 3. Check | Check that the pattern matches. | focus: 2
-:::
-
 When you copy this, replace echo demo with your build command, and change the path to the file that command creates. Do not make the pattern so wide that logs and keys come along. Look at the file name in a local workspace once, then write the pattern. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
 
 If archive fails, check the path first, not Jenkins as a whole. Whether the file was created shows up in the sh exit. Then check the pattern. Think about the fingerprint after archive is green. The file has to exist first. Point at one line in the file and say what job that line has, then do the same for the next line.
 
 ## 5. Commands and config
 
-:::company
-name: PhonePe
-url: https://www.phonepe.com/
-hi: PhonePe ki public site https://www.phonepe.com/ UPI payment ka public description deti hai. Is chapter ke numbers lesson values hain, PhonePe ka private data nahi.
-en: PhonePe's public site at https://www.phonepe.com/ describes UPI payments a person sends from a phone. The numbers in this chapter are lesson values, not private data from PhonePe.
-:::
-
-:::steps
-title: Config
-subtitle: Like PhonePe reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like PhonePe keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This Jenkins archiveArtifacts step is real config syntax. The output under it is an example, because this site does not start Jenkins or GitHub Actions while it builds. Replace demo names with your own, and do not paste a secret into the file.
 
@@ -288,16 +100,6 @@ Finished: SUCCESS
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like PhonePe running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

@@ -14,40 +14,11 @@ Is chapter mein char stops hain: Boot kya jodta hai, Embedded server, Main class
 
 ## 1. Boot kya jodta hai
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Boot kya jodta hai
-subtitle: Jaise Flipkart order 12 starter ke saath boot ho dikhaye
-nodes: Need | Starter | Jars
-captions: web app | one dependency | many jars
-pill: ok | focus
-step: 1. Need | Order 12 aur amount 100 is node Need pe rakho. Starter ek dependency hai jo kai jars ek saath laati hai, taaki aap har jar ka version khud na chunoin. | focus: 0
-step: 2. Starter | Ab Starter pe jao aur sample chalao. Order 12 ke web starter ke baad app GET /orders/12 pe amount 100 lauta sakti hai. | focus: 1
-step: 3. Jars | Akhiri node Jars pe boundary check karo. Extra starter jo aap use nahi karte woh bhi auto-config chala sakta hai, isliye unused starter hatao. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Boot plain Spring se yeh jodta hai ki common setup classpath dekh kar default laga deta hai, jise auto-configuration kehte hain. Execution chhoti hai: order 12, amount 100. Order 12 wali app starter se web jars leti hai aur port 8080 pe amount 100 ka route ready karti hai. Uske baad Boot kya jodta hai woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Agar starter missing ho to auto-config server start nahi karegi, aur aapko lagta hai code theek hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Boot kya jodta hai kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 Starter bundle
-
-:::steps
-title: Starter bundle
-subtitle: Jaise Flipkart aur Starter bundle
-nodes: Need | Starter | Jars
-captions: web app | one dependency | many jars
-pill: ok | focus
-step: 1. Need | Order 12 aur amount 100 is node Need pe rakho. Starter ek dependency hai jo kai jars ek saath laati hai, taaki aap har jar ka version khud na chunoin. | focus: 0
-step: 2. Starter | Ab Starter pe jao aur sample chalao. Order 12 ke web starter ke baad app GET /orders/12 pe amount 100 lauta sakti hai. | focus: 1
-step: 3. Jars | Akhiri node Jars pe boundary check karo. Extra starter jo aap use nahi karte woh bhi auto-config chala sakta hai, isliye unused starter hatao. | focus: 2
-:::
 
 Starter bundle ka matlab yeh hai. Starter ek dependency hai jo kai jars ek saath laati hai, taaki aap har jar ka version khud na chunoin. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 ke web starter ke baad app GET /orders/12 pe amount 100 lauta sakti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
@@ -73,40 +44,11 @@ listen 8080 GET /orders/12 amount 100
 
 ### 1.2 Auto-configuration
 
-:::steps
-title: Auto-configuration
-subtitle: Jaise Flipkart aur Auto-configuration
-nodes: Classpath | Condition | Default
-captions: jars present | class found | bean created
-pill: ok | focus
-step: 1. Classpath | Order 12 aur amount 100 is node Classpath pe rakho. Auto-configuration ka matlab hai Boot tabhi default bean banata hai jab classpath pe koi class maujood ho. | focus: 0
-step: 2. Condition | Ab Condition pe jao aur sample chalao. Order 12 ki app mein web jar hai, isliye server bean banta hai aur amount 100 wala route bind ho sakta hai. | focus: 1
-step: 3. Default | Akhiri node Default pe boundary check karo. Agar aap khud wahi bean bana doge, to Boot ka default hatt sakta hai aur aapka bean jeetega. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki app mein web jar hai, isliye server bean banta hai aur amount 100 wala route bind ho sakta hai. Is walk ka naam Auto-configuration hai. Auto-configuration ka matlab hai Boot tabhi default bean banata hai jab classpath pe koi class maujood ho. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Agar aap khud wahi bean bana doge, to Boot ka default hatt sakta hai aur aapka bean jeetega. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Auto-configuration ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Embedded server
-
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Embedded server
-subtitle: Jaise Flipkart order 12 usi process mein sunai de dikhaye
-nodes: Process | Port | Request
-captions: one jvm | 8080 | order 12
-pill: ok | focus
-step: 1. Process | Order 12 aur amount 100 is node Process pe rakho. Embedded server ka matlab hai HTTP listener usi JVM mein hai jisme aapka code hai, doosri install ki zaroorat nahi. | focus: 0
-step: 2. Port | Ab Port pe jao aur sample chalao. Order 12 amount 100 tab dikhta hai jab request usi process ke port 8080 pe pahunchti hai. | focus: 1
-step: 3. Request | Akhiri node Request pe boundary check karo. Process kill karoge to server bhi mar jata hai. Alag server process peeche nahi chhodta. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Embedded server alag machine pe install nahi hota. Woh aapki Java process ke andar listen karta hai. Hisaab ya status check zor se bolo. Order 12 ka GET port 8080 pe aata hai aur body mein amount 100 jaata hai. Amount 100 wala yeh concrete line hi Embedded server padhne ka matlab hai.
 
@@ -114,33 +56,11 @@ Page band karne se pehle break bina dekhe bolo. Port pehle se busy ho to process
 
 ### 2.1 Process ke andar server
 
-:::steps
-title: Process ke andar server
-subtitle: Jaise Flipkart aur Process ke andar server
-nodes: Process | Port | Request
-captions: one jvm | 8080 | order 12
-pill: ok | focus
-step: 1. Process | Order 12 aur amount 100 is node Process pe rakho. Embedded server ka matlab hai HTTP listener usi JVM mein hai jisme aapka code hai, doosri install ki zaroorat nahi. | focus: 0
-step: 2. Port | Ab Port pe jao aur sample chalao. Order 12 amount 100 tab dikhta hai jab request usi process ke port 8080 pe pahunchti hai. | focus: 1
-step: 3. Request | Akhiri node Request pe boundary check karo. Process kill karoge to server bhi mar jata hai. Alag server process peeche nahi chhodta. | focus: 2
-:::
-
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Embedded server ka matlab hai HTTP listener usi JVM mein hai jisme aapka code hai, doosri install ki zaroorat nahi. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 tab dikhta hai jab request usi process ke port 8080 pe pahunchti hai. Yahi Process ke andar server hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Process kill karoge to server bhi mar jata hai. Alag server process peeche nahi chhodta. Amount 100 ko Process ke andar server ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
 ### 2.2 Path aur 404
-
-:::steps
-title: Path aur 404
-subtitle: Jaise Flipkart aur Path aur 404
-nodes: Path | Match | Status
-captions: /orders/12 | exact | 200 or 404
-pill: ok | focus
-step: 1. Path | Order 12 aur amount 100 is node Path pe rakho. Route tab match hota hai jab method aur path dono milen. Galat path 404 hai, amount galat hone se alag. | focus: 0
-step: 2. Match | Ab Match pe jao aur sample chalao. GET /orders/12 amount 100 ke saath 200 deta hai, aur /orders/99 404 deta hai. | focus: 1
-step: 3. Status | Akhiri node Status pe boundary check karo. Trailing slash ya galat case kabhi match nahi hota, isliye client aur server ka path ek jaisa hona chahiye. | focus: 2
-:::
 
 Whiteboard pe left side order 12 aur amount 100 likho. GET /orders/12 amount 100 ke saath 200 deta hai, aur /orders/99 404 deta hai. Right side pe naam Path aur 404 likho. Route tab match hota hai jab method aur path dono milen. Galat path 404 hai, amount galat hone se alag. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
@@ -169,40 +89,11 @@ public class BootRouteMatch {
 
 ## 3. Main class
 
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Main class
-subtitle: Jaise Flipkart order 12 scan se bean bane dikhaye
-nodes: Config | Auto | Scan
-captions: your beans | defaults | packages
-pill: ok | focus
-step: 1. Config | Order 12 aur amount 100 is node Config pe rakho. Main annotation configuration banati hai, auto-config on karti hai, aur neeche ke packages scan karti hai. | focus: 0
-step: 2. Auto | Ab Auto pe jao aur sample chalao. Order 12 ka controller scan mein aata hai, isliye amount 100 wala mapping startup pe register hota hai. | focus: 1
-step: 3. Scan | Akhiri node Scan pe boundary check karo. Agar main class bahut niche ke package mein ho, to upar ki classes scan se bahar reh jati hain. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ka controller tabhi milta hai jab woh main class ke package ke andar ya neeche ho, aur amount 100 wala method map ho. Is walk ka naam Main class hai. SpringBootApplication teen kaam ek saath lagata hai: configuration, auto-config, aur component scan. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Scan ke bahar padi class bean nahi banti, isliye route 404 rehta hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Main class ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Teen annotations ek saath
-
-:::steps
-title: Teen annotations ek saath
-subtitle: Jaise Flipkart aur Teen annotations ek saath
-nodes: Config | Auto | Scan
-captions: your beans | defaults | packages
-pill: ok | focus
-step: 1. Config | Order 12 aur amount 100 is node Config pe rakho. Main annotation configuration banati hai, auto-config on karti hai, aur neeche ke packages scan karti hai. | focus: 0
-step: 2. Auto | Ab Auto pe jao aur sample chalao. Order 12 ka controller scan mein aata hai, isliye amount 100 wala mapping startup pe register hota hai. | focus: 1
-step: 3. Scan | Akhiri node Scan pe boundary check karo. Agar main class bahut niche ke package mein ho, to upar ki classes scan se bahar reh jati hain. | focus: 2
-:::
 
 Reviewer poochta hai ki Teen annotations ek saath ek request pe kya badalta hai. Main annotation configuration banati hai, auto-config on karti hai, aur neeche ke packages scan karti hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 ka controller scan mein aata hai, isliye amount 100 wala mapping startup pe register hota hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
@@ -210,40 +101,11 @@ Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Teen annotations e
 
 ### 3.2 Startup pe kya hota hai
 
-:::steps
-title: Startup pe kya hota hai
-subtitle: Jaise Flipkart aur Startup pe kya hota hai
-nodes: Main | Refresh | Listen
-captions: entry | beans built | port open
-pill: ok | focus
-step: 1. Main | Order 12 aur amount 100 is node Main pe rakho. Startup pe main context refresh karta hai: bean bante hain, phir server listen karna shuru karta hai. | focus: 0
-step: 2. Refresh | Ab Refresh pe jao aur sample chalao. Jab tak refresh khatam na ho, order 12 amount 100 serve nahi hota, chahe main return kar chuka ho. | focus: 1
-step: 3. Listen | Akhiri node Listen pe boundary check karo. Bean creation mein exception aaye to port open nahi hota. Aadha server up nahi chhodna chahiye. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Startup pe main context refresh karta hai: bean bante hain, phir server listen karna shuru karta hai. Execution chhoti hai: order 12, amount 100. Jab tak refresh khatam na ho, order 12 amount 100 serve nahi hota, chahe main return kar chuka ho. Uske baad Startup pe kya hota hai woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Bean creation mein exception aaye to port open nahi hota. Aadha server up nahi chhodna chahiye. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Startup pe kya hota hai kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ## 4. Pehla route
-
-:::company
-name: Flipkart
-url: https://www.flipkart.com/
-hi: Flipkart ki public site https://www.flipkart.com/ product page pe price aur delivery date dikhati hai. Is chapter ke numbers lesson values hain, Flipkart ka private data nahi.
-en: Flipkart's public site at https://www.flipkart.com/ shows a product price and a delivery date on the product page. The numbers in this chapter are lesson values, not private data from Flipkart.
-:::
-
-:::steps
-title: Pehla route
-subtitle: Jaise Flipkart order 12 ka GET body de dikhaye
-nodes: GET | Id | Body
-captions: verb | 12 | 100
-pill: ok | focus
-step: 1. GET | Order 12 aur amount 100 is node GET pe rakho. GET read ke liye hota hai. Woh body mein maujood order ka amount dikhata hai, naya row nahi banata. | focus: 0
-step: 2. Id | Ab Id pe jao aur sample chalao. Order 12 ka GET amount 100 return karta hai aur database mein naya row nahi likhta. | focus: 1
-step: 3. Body | Akhiri node Body pe boundary check karo. GET pe side effect rakhoge to refresh ya retry dubara paisa kaat sakta hai, isliye GET ko safe rakho. | focus: 2
-:::
 
 Whiteboard pe left side order 12 aur amount 100 likho. GET /orders/12 body mein amount 100 deta hai jab id mil jaye. Right side pe naam Pehla route likho. Pehla route ek method hai jo HTTP verb aur path se juda hai, aur body return karta hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
@@ -251,33 +113,11 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Path va
 
 ### 4.1 GET body
 
-:::steps
-title: GET body
-subtitle: Jaise Flipkart aur GET body
-nodes: GET | Id | Body
-captions: verb | 12 | 100
-pill: ok | focus
-step: 1. GET | Order 12 aur amount 100 is node GET pe rakho. GET read ke liye hota hai. Woh body mein maujood order ka amount dikhata hai, naya row nahi banata. | focus: 0
-step: 2. Id | Ab Id pe jao aur sample chalao. Order 12 ka GET amount 100 return karta hai aur database mein naya row nahi likhta. | focus: 1
-step: 3. Body | Akhiri node Body pe boundary check karo. GET pe side effect rakhoge to refresh ya retry dubara paisa kaat sakta hai, isliye GET ko safe rakho. | focus: 2
-:::
-
 Shabd aur asar alag karo. Shabd GET body hai. GET read ke liye hota hai. Woh body mein maujood order ka amount dikhata hai, naya row nahi banata. Order 12 ka GET amount 100 return karta hai aur database mein naya row nahi likhta. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
 Result ke bagal mein boundary rakho. GET pe side effect rakhoge to refresh ya retry dubara paisa kaat sakta hai, isliye GET ko safe rakho. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo GET body ko handle karna hai.
 
 ### 4.2 Galat path
-
-:::steps
-title: Galat path
-subtitle: Jaise Flipkart aur Galat path
-nodes: Client | Path | 404
-captions: typed url | no match | not found
-pill: ok | focus
-step: 1. Client | Order 12 aur amount 100 is node Client pe rakho. 404 ka matlab route mila hi nahi. 400 ka matlab route mila lekin input galat tha. | focus: 0
-step: 2. Path | Ab Path pe jao aur sample chalao. Order 12 sahi path pe amount 100 deta hai, aur /order/12 jaise galat path pe 404 aata hai. | focus: 1
-step: 3. 404 | Akhiri node 404 pe boundary check karo. Client ko 200 aur empty body dekar missing order chhupana galat hai, kyunki caller sochta hai success hui. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. 404 ka matlab route mila hi nahi. 400 ka matlab route mila lekin input galat tha. Hisaab ya status check zor se bolo. Order 12 sahi path pe amount 100 deta hai, aur /order/12 jaise galat path pe 404 aata hai. Amount 100 wala yeh concrete line hi Galat path padhne ka matlab hai.
 

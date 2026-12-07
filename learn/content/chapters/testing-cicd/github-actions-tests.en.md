@@ -15,38 +15,7 @@ The Jenkins Groovy had the same command, inside stage Test. Here the job is veri
 
 ## 1. Shape of the YAML
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Shape of the YAML
-subtitle: Like Google showing job, step, command
-nodes: On | Job | Runner | Off
-captions: push | verify | ubuntu | not started
-pill: ok | focus
-step: 1. On | On push to branch main. | focus: 0
-step: 2. Job | The job name is verify. | focus: 1
-step: 3. Runner | ubuntu-latest is text. | focus: 2
-step: 4. Off | The runner does not start. | focus: 3
-:::
-
 ### 1.1 The job
-
-:::steps
-title: The job
-subtitle: Like Google and The job
-nodes: On | Job | Runner | Off
-captions: push | verify | ubuntu | not started
-pill: ok | focus
-step: 1. On | On push to branch main. | focus: 0
-step: 2. Job | The job name is verify. | focus: 1
-step: 3. Runner | ubuntu-latest is text. | focus: 2
-step: 4. Off | The runner does not start. | focus: 3
-:::
 
 on push means it would run on every push, when a server exists. There is no server here, so no push triggers this file. The only branch is main. Adding another branch can be the assignment, not an edit of the old file. You do not know internal branch names at Google. ubuntu-latest is a label that would pick a runner image when a runner exists. You do not download an image. You read the label.
 
@@ -54,56 +23,13 @@ The job name verify exists so a report can see this is a test job, not a deploy.
 
 ### 1.2 The steps
 
-:::steps
-title: The steps
-subtitle: Like Google and The steps
-nodes: Checkout | Unit | Run | Same
-captions: action | name | mvn | jenkins
-pill: ok | focus
-step: 1. Checkout | The first step is checkout. | focus: 0
-step: 2. Unit | The second step is unit. | focus: 1
-step: 3. Run | run is mvn -B test. | focus: 2
-step: 4. Same | It is the Jenkins command. | focus: 3
-:::
-
 The checkout action would fetch code when a runner exists. uses actions/checkout@v4 is version text. Do not invent @v99. Keep what the file already has. The unit step's run tells maven to test. -B is batch, so there is no prompt. A prompt can stall CI, so remember -B, whether maven runs or not. Here it does not run. There is no Google monorepo path here. Adding a path invites a lie.
 
 The indent is two spaces. A tab can break YAML. There is no anchor, which means no & and no *, in this file. A list item starts with - name. Do not leave an odd indent. In the assignment's new file, keep two spaces too. There is no claim about a Google linter. You give the classroom parser a clean file.
 
 ## 2. What you skip
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: What you skip
-subtitle: Like Google showing no secret and no result
-nodes: Key | Env | Skip | Say
-captions: none | none | good | not run
-pill: ok | focus
-step: 1. Key | There is no API key. | focus: 0
-step: 2. Env | There is no secret env. | focus: 1
-step: 3. Skip | Do not add them. | focus: 2
-step: 4. Say | Say not run. | focus: 3
-:::
-
 ### 2.1 A secret
-
-:::steps
-title: A secret
-subtitle: Like Google and A secret
-nodes: Key | Env | Skip | Say
-captions: none | none | good | not run
-pill: ok | focus
-step: 1. Key | There is no API key. | focus: 0
-step: 2. Env | There is no secret env. | focus: 1
-step: 3. Skip | Do not add them. | focus: 2
-step: 4. Say | Say not run. | focus: 3
-:::
 
 The workflow has no token. There is no env block. That is on purpose. A Google key does not belong in this lesson. If someone adds env SECRET, you remove it. There is no curl inside run either. The network stays closed. Write no secret in the example output. The Jenkins file was secret-free too. Keep both that way.
 
@@ -111,56 +37,13 @@ Assignment: a new yaml whose job name is search, whose step name is unit, whose 
 
 ### 2.2 Not a result
 
-:::steps
-title: Not a result
-subtitle: Like Google and Not a result
-nodes: Tick | Count | Mix | File
-captions: none | later | no | source
-pill: ok | focus
-step: 1. Tick | There is no green tick. | focus: 0
-step: 2. Count | 12 tests do not belong to this file. | focus: 1
-step: 3. Mix | There is no Jenkins log here. | focus: 2
-step: 4. File | The source is this yaml. | focus: 3
-:::
-
 The next chapter will have 12 tests, 1 failed, and 0 skipped as a lesson assumption. That is not a run of this workflow. Do not join it to a Google test count. Do not call the Jenkins stage the output of this yaml either. The two shared a command, not a result. A result exists when a runner gives a log. There is no log. You write not run and you keep the file name as the source.
 
 The pyramid comes later. A test pyramid is a shape: many fast unit checks, fewer service checks, and very few slow UI checks. This yaml has only the text of a unit command. There are no service or UI steps. Do not add them yet. A quality gate also comes later: a pipeline rule that stops a release when a chosen check fails. This workflow does not stop a release, because it never ran.
 
 ## 3. How you read it
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: How you read it
-subtitle: Like Google showing keys in order
-nodes: Name | On | Job | Step
-captions: tests | main | verify | unit
-pill: ok | focus
-step: 1. Name | The file name is tests. | focus: 0
-step: 2. On | The trigger is push on main. | focus: 1
-step: 3. Job | The job is verify. | focus: 2
-step: 4. Step | The unit step holds the command. | focus: 3
-:::
-
 ### 3.1 The order
-
-:::steps
-title: The order
-subtitle: Like Google and The order
-nodes: Name | On | Job | Step
-captions: tests | main | verify | unit
-pill: ok | focus
-step: 1. Name | The file name is tests. | focus: 0
-step: 2. On | The trigger is push on main. | focus: 1
-step: 3. Job | The job is verify. | focus: 2
-step: 4. Step | The unit step holds the command. | focus: 3
-:::
 
 Top to bottom. name, on, jobs, verify, runs-on, steps, checkout, unit. There is no extra matrix from Google here. If you add a matrix, it becomes a claim about many operating systems. One runner label is enough, and even that is text. You can say the job of each key in one line. That is the reading.
 
@@ -168,56 +51,13 @@ If the indent breaks, the parser stops. You can treat this file as readable by t
 
 ### 3.2 One minute
 
-:::steps
-title: One minute
-subtitle: Like Google and One minute
-nodes: Yaml | Cmd | Off | No
-captions: shape | mvn | runner | tick
-pill: ok | focus
-step: 1. Yaml | This is the shape of a workflow. | focus: 0
-step: 2. Cmd | The command is mvn -B test. | focus: 1
-step: 3. Off | The runner is off. | focus: 2
-step: 4. No | There is no tick. | focus: 3
-:::
-
 One minute: the Actions job verify has the text mvn -B test on the step unit. The runner did not start. It is not a Google workflow. There is no secret. The state is not run. You do not show a tick. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
 
 The Jenkins stage is a cousin. The command is the same. The result is not shared. The next page will show report numbers, with an assumption. Do not join them to this yaml. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
 
 ## 4. Remember
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Remember
-subtitle: Like Google showing four lines
-nodes: Indent | Cmd | Secret | State
-captions: 2 spaces | mvn | none | not run
-pill: ok | focus
-step: 1. Indent | Two spaces, no tabs. | focus: 0
-step: 2. Cmd | mvn -B test. | focus: 1
-step: 3. Secret | There is no key. | focus: 2
-step: 4. State | not run. | focus: 3
-:::
-
 ### 4.1 Checklist
-
-:::steps
-title: Checklist
-subtitle: Like Google and Checklist
-nodes: Indent | Cmd | Secret | State
-captions: 2 spaces | mvn | none | not run
-pill: ok | focus
-step: 1. Indent | Two spaces, no tabs. | focus: 0
-step: 2. Cmd | mvn -B test. | focus: 1
-step: 3. Secret | There is no key. | focus: 2
-step: 4. State | not run. | focus: 3
-:::
 
 Four checks. Indent is two spaces. The command is mvn -B test. There is no secret. The state is not run. Google is the story. The source is the yaml. There is no runner. That is the Actions chapter. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
 
@@ -225,55 +65,15 @@ If someone asks whether the tests passed, say not run. Even if a parser read the
 
 ### 4.2 Next
 
-:::steps
-title: Next
-subtitle: Like Google and Next
-nodes: Report | Pyramid | Gate | Apart
-captions: counts | shape | rule | files
-pill: ok | focus
-step: 1. Report | 12 and 1 are next. | focus: 0
-step: 2. Pyramid | Many unit checks, few UI checks. | focus: 1
-step: 3. Gate | A gate stops a release. | focus: 2
-step: 4. Apart | None of the three is a result of this file. | focus: 3
-:::
-
 Ahead are the report, the pyramid, and the gate. None of them is a measured result of this yaml. You will read them on separate pages. Remember the command here. Leave the numbers where they are. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
 
 The chapter closes. You can show the yaml, count the indent, and say not run. You do not need a Google account. You do not need a runner. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
 
 ## 5. Commands and config
 
-:::company
-name: Google
-url: https://www.google.com
-hi: Google ki public site https://www.google.com/ query leti hai aur results ki list dikhati hai. Is chapter ke numbers lesson values hain, Google ka private data nahi.
-en: Google's public site at https://www.google.com/ takes a query and shows a list of results. The numbers in this chapter are lesson values, not private data from Google.
-:::
-
-:::steps
-title: Config
-subtitle: Like Google reading a config file
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | The file is text, not a live server yet. | focus: 0
-step: 2. Check | The build checks the syntax. | focus: 1
-step: 3. Run | The output is an example. CI does not run it. | focus: 2
-:::
-
 These samples are real commands and real config shapes. The output under them is example output. This site does not start Docker, Kubernetes, Jenkins, or AWS while it builds.
 
 ### 5.1 The file
-
-:::steps
-title: File
-subtitle: Like Google keeping config in git
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Write the file locally first. | focus: 0
-step: 2. Commit | Then keep it in git. | focus: 1
-:::
 
 This is GitHub Actions YAML. The runner does not start. The command is mvn -B test.
 
@@ -305,16 +105,6 @@ not a Google workflow
 ```
 
 ### 5.2 What you type next
-
-:::steps
-title: Next command
-subtitle: Like Google running one command
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Type one command. | focus: 0
-step: 2. Result | Match it with the example result. | focus: 1
-:::
 
 When you have the tool installed, run the command yourself and compare. If a name in the example is demo, replace it with your own resource name. Do not copy a secret into the file.
 

@@ -12,40 +12,17 @@ Is chapter mein aap woh system design karte ho jisme ek ride jo ek map cell ke s
 
 Numbers lesson assumption hain. 20000 ko 4 se divide karke 5000 milta hai. Unit location updates per second hai. Pehli quantity ka matlab hai is city lesson mein gina hua ek driver Doosri ka matlab hai us driver ke do location updates ke beech ke seconds Deep dive ka alag number 1 hai. Dooriyan 800, 150, aur 400 meter hain, aur sabse chhoti 150 index 1 pe hai. Inhe Ola ke private traffic se mat jodo. Aap inhe paper pe nikal sakte ho, aur program checkpoint hai. Saat sections ka order fix hai: requirements, estimation, API, data model, high-level design, deep dive, trade-offs.
 
+:::diagram
+title: Phone har driver scan nahi karta
+caption: Match service driver locations padhti hai aur ek nearby driver choose karti hai. Rider ka phone har driver khud scan nahi karta.
+lane: rider request | match service | nearby driver
+:::
+
 ## 1. Requirements
-
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Requirements
-subtitle: Jaise Ola ek rider ek map cell ke andar match hote hue dikhaye
-nodes: Person | Job | Done
-captions: who | action | result
-pill: ok | focus
-step: 1. Person | Ek rider apni jagah se car maang raha hai., isliye design unke kaam se shuru hota hai. | focus: 0
-step: 2. Job | Teen kaam likhe hain, kyunki scope ek se zyada hai. | focus: 1
-step: 3. Done | Kaam tab done hai jab result sahi ho, sirf 200 status se nahi. | focus: 2
-:::
 
 Requirements do hisse mein bat'te hain, aur pehla hissa functional hai, matlab user kaun sa kaam khatam kar sake. Is ek ride jo ek map cell ke sabse nazdeek driver se milti hai mein teen kaam hain. Ek ride request banao. Driver ki location update accept karo. Request ko us cell ke sabse nazdeek driver se milao. Agar pehla kaam pass ho jaaye aur doosra galat result de, to product toota hua hai, chahe machines up hon. Doosra hissa non-functional hai: kitni der, kitna load, aur kaun si galti bardasht nahi. Match tab tak return ho jab tak rider app band karke chala na jaaye. Yeh Ola ki private requirement list nahi hai. Yeh lesson ka scope hai, isliye aap isi scope ke bahar microservices ka naam abhi nahi jodte.
 
 ### 1.1 Functional kaam
-
-:::steps
-title: Functional kaam
-subtitle: Jaise Ola aur Functional kaam
-nodes: Person | Job | Done
-captions: who | action | result
-pill: ok | focus
-step: 1. Person | Ek rider apni jagah se car maang raha hai., isliye design unke kaam se shuru hota hai. | focus: 0
-step: 2. Job | Teen kaam likhe hain, kyunki scope ek se zyada hai. | focus: 1
-step: 3. Done | Kaam tab done hai jab result sahi ho, sirf 200 status se nahi. | focus: 2
-:::
 
 Functional list ko verb se likho, box se nahi. Ek ride request banao. Iske bina aap database choose karne lagte ho jabki sawal yeh hai ki user ko kya milta hai. Driver ki location update accept karo. Request ko us cell ke sabse nazdeek driver se milao. Teeno ko ek sentence mein bolo, phir ruko. Agar interviewer poochhe aur kya, to bolo expiry ya failure wala teesra kaam already scope mein hai, naya product nahi. Yeh Ola ke feature announcement ka copy nahi hai, kyunki hum ek chhota lesson system bana rahe hain.
 
@@ -53,72 +30,21 @@ Ek galat functional jawab yeh hai ki 'system scalable ho'. Woh non-functional li
 
 ### 1.2 Non-functional seema
 
-:::steps
-title: Non-functional seema
-subtitle: Jaise Ola aur Non-functional seema
-nodes: Wait | Rate | Miss
-captions: latency | throughput | failure
-pill: ok | focus
-step: 1. Wait | Latency ek request ka wait hai, is lesson mein use hum feel ke naam se nahi chhodte. | focus: 0
-step: 2. Rate | Throughput ek second mein finish hone wala kaam hai, yahan location updates per second. | focus: 1
-step: 3. Miss | Jo galti bardasht nahi, woh yeh hai: aisi driver se match karna jiska aakhri point doosre cell mein hai. | focus: 2
-:::
-
 Non-functional lines ko number chahiye, warna woh slogan hain. Match tab tak return ho jab tak rider app band karke chala na jaaye. Yeh lesson 20000 drivers ko 4 seconds se divide karke har second 5000 location updates nikalta hai. aisi driver se match karna jiska aakhri point doosre cell mein hai. Latency ka matlab ek request ka wait hai. Throughput ka matlab ek second mein kitne kaam finish hote hain. In dono ko ek word 'fast' mein mat ghulao. Ola ka private SLA yahan nahi hai. Jo number hai woh agle section ki lesson assumption se aayega, isliye yahan aap unit ka naam lete ho aur wahan aap multiply karte ho.
 
 Ek aur non-functional point availability ka hai, lekin use CAP chapter ke bina adhoora mat chhodo agar aap partition ki baat karte ho. Is case mein itna kaafi hai ki Yeh lesson 20000 drivers ko 4 seconds se divide karke har second 5000 location updates nikalta hai. Aap percent uptime invent karke Ola ka mat banao. Bolo 'lesson assumption' aur woh condition jisme aap fail karna accept karte ho. Fail-open aur fail-closed ka farak deep dive ya trade-off mein aayega. Yahan sirf yeh likho ki kaun sa galat result user ko nahi dikhana.
 
 ## 2. Estimation
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Estimation
-subtitle: Jaise Ola lesson assumption ka hisaab dikhaye
-nodes: Writes | Each | Rate
-captions: 20000 | 4 | 5000
-pill: ok | focus
-step: 1. First | Pehli quantity 20000 hai, kyunki yahi lesson ki shuruaat hai. | focus: 0
-step: 2. Second | Doosri quantity 4 hai, isliye isi se multiply ya divide hota hai. | focus: 1
-step: 3. Result | Result 5000 hai, matlab location updates per second. | focus: 2
-:::
-
 Estimation ka pehla sentence assumption hai, dashboard nahi. Pehli quantity ka matlab hai is city lesson mein gina hua ek driver Doosri quantity ka matlab hai us driver ke do location updates ke beech ke seconds Lesson assumption: 20000 ko 4 se divide karke 5000 milta hai. Result 5000 location updates per second hai. Program yahi 5000 print karta hai. Yeh Ola ka traffic nahi hai. Aap unit likhe bina 5000 ko logo ki sankhya mat bana dena. Throughput ek rate hai, headcount nahi.
 
 ### 2.1 Paper pe hisaab
-
-:::steps
-title: Paper pe hisaab
-subtitle: Jaise Ola aur Paper pe hisaab
-nodes: Writes | Each | Rate
-captions: 20000 | 4 | 5000
-pill: ok | focus
-step: 1. First | Pehli quantity 20000 hai, kyunki yahi lesson ki shuruaat hai. | focus: 0
-step: 2. Second | Doosri quantity 4 hai, isliye isi se multiply ya divide hota hai. | focus: 1
-step: 3. Result | Result 5000 hai, matlab location updates per second. | focus: 2
-:::
 
 Paper pe teen lines likho. 20000 ko 4 se divide karke 5000 milta hai. 20000 drivers har 4 second mein ek point bhejte hain, isliye update rate 20000 ko 4 se divide karke 5000 hai. Agar result ek zero se alag hai, aapne operator galat lagaya, program ko blame mat karo. Yeh hisaab concept-model nahi hai. Yeh integer arithmetic hai. Ola ke andar ki monitoring file se copy nahi hui.
 
 Agar pehli quantity 40000 ho jaaye aur divisor 4 rahe, to naya result 10000 hai. Purana 5000 yaad rakhna bekaar hai jab assumption badle. Isliye aap formula yaad rakho, output ko ratta mat banao. Peak alag assumption hogi. Is lesson mein diya hua number average jaisa seedha hisaab hai, peak ko chupke se 5000 ke andar mat gino.
 
 ### 2.2 Program se check
-
-:::steps
-title: Program se check
-subtitle: Jaise Ola aur Program se check
-nodes: Source | Run | Match
-captions: fixed ints | java | 5000
-pill: ok | focus
-step: 1. Source | Numbers source mein fixed hain, isliye har run same hai. | focus: 0
-step: 2. Run | Program scanner nahi chalata, kyunki input se output badalta nahi chahiye. | focus: 1
-step: 3. Match | Stdout 5000 hai, use paper se milao. | focus: 2
-:::
 
 Program tabhi trust ke layak hai jab aapne pehle paper pe wahi number nikal liya ho. 20000 drivers har 4 second mein ek point bhejte hain, isliye update rate 20000 ko 4 se divide karke 5000 hai. Output 5000 ek checkpoint hai, naya revelation nahi. Agar aap program ko pehle chala kar number yaad karte ho, aap agle assumption pe atak jaoge. Comment padho. Wahan lesson assumption likha hai. Ola ka naam comment mein claim ki tarah nahi hai.
 
@@ -145,38 +71,9 @@ public class DriverUpdates {
 
 ## 3. API
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: API
-subtitle: Jaise Ola client ko dikhne wale paths dikhaye
-nodes: Create | Read | Code
-captions: write | read | status
-pill: ok | focus
-step: 1. Create | Create wala call write hai: is city lesson mein gina hua ek driver | focus: 0
-step: 2. Read | Read wala call woh hai jiska rate 5000 hai, kyunki reads zyada hain. | focus: 1
-step: 3. Code | Status code body se alag hai, isliye client bina body parse kiye bhi branch kar sake. | focus: 2
-:::
-
 API resources ke naam se banti hai, verbs ke path se nahi. Is case ki do calls yeh hain. POST /rides request banata hai. POST /locations driver ka point store karta hai. GET /rides/{id} match deta hai. Status code batata hai client agla kya kare. 400 ka matlab point mein cell nahi hai. 404 ka matlab woh ride id hai hi nahi. Path mein secret mat daalo, kyunki logs URL ko rakh lete hain. Yeh Ola ka asli public API document nahi hai. Yeh lesson ka chhota contract hai, isliye do calls kaafi hain.
 
 ### 3.1 Do resources
-
-:::steps
-title: Do resources
-subtitle: Jaise Ola aur Do resources
-nodes: Create | Read | Code
-captions: write | read | status
-pill: ok | focus
-step: 1. Create | Create wala call write hai: is city lesson mein gina hua ek driver | focus: 0
-step: 2. Read | Read wala call woh hai jiska rate 5000 hai, kyunki reads zyada hain. | focus: 1
-step: 3. Code | Status code body se alag hai, isliye client bina body parse kiye bhi branch kar sake. | focus: 2
-:::
 
 Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /rides request banata hai. POST /locations driver ka point store karta hai. GET /rides/{id} match deta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
 
@@ -184,55 +81,15 @@ Response mein wahi fields hon jo client ko agle step ke liye chahiye, poori row 
 
 ### 3.2 Galat input aur missing row
 
-:::steps
-title: Galat input aur missing row
-subtitle: Jaise Ola aur Galat input aur missing row
-nodes: 400 | 404 | Client
-captions: bad input | missing | next step
-pill: ok | focus
-step: 1. 400 | 400 tab hai jab input hi galat ho. Location mein cell id nahi hai. | focus: 0
-step: 2. 404 | 404 tab hai jab resource na mile. Us id ki ride row nahi hai. | focus: 1
-step: 3. Client | Client ko message se pata chalna chahiye ki retry kare ya input badle, kyunki code akela adhoora hota hai. | focus: 2
-:::
-
 400 aur 404 ko ek 'error' mein mat milaao. 400 ka matlab point mein cell nahi hai. 404 ka matlab woh ride id hai hi nahi. 400 pe retry bina badle hue input ke bekaar hai. 404 pe retry tab tak bekaar hai jab tak koi create na ho. 500 tab hai jab server khud toot jaaye. Use 400 mat banao, kyunki client apna input theek karke 500 ko nahi hara payega. Is lesson mein hum 500 ko count nahi kar rahe. Hum client ki galtiyon ko alag rakh rahe hain.
 
 Body mein ek short code aur ek sentence rakho jo next action bole. Location mein cell id nahi hai. Us id ki ride row nahi hai. Stack trace client ko mat do. Stack trace aapka internal path bataati hai aur user ko agla step nahi batati. Idempotency, matlab same request dobara karne se kaam do baar na ho, API ka alag rule hai. Yahan use tab mention karo jab write retry ho sakti hai. Is case mein write retry ka risk yeh hai: bina key ke ride request retry ek rider ke do rides khol sakti hai.
 
 ## 4. Data model
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Data model
-subtitle: Jaise Ola row aur uski key dikhaye
-nodes: Table | Fields | Call
-captions: name | columns | who reads
-pill: ok | focus
-step: 1. Table | Table ka kaam yeh hai: Ride row mein id, rider, cell, status, aur driver id hai. Location row mein driver, cell, aur latest point hai. | focus: 0
-step: 2. Fields | Sirf woh fields rakho jinhe koi call padhti ya likhti hai, kyunki extra column bhoj hai. | focus: 1
-step: 3. Call | Har field ke saamne yeh socho ki kaun sa API call use karega. | focus: 2
-:::
-
 Data model woh rows hain jinpe API ke dono calls tikte hain. Ride row mein id, rider, cell, status, aur driver id hai. Location row mein driver, cell, aur latest point hai. Primary key woh column hai jo ek row ko doosri se alag karti hai. Ride id primary key hai jise rider poll karta hai. Locations driver id se keyed hain. Bina key ke aap do rows ko ek maan loge ya ek row ko do. Yeh Ola ka schema dump nahi hai. Yeh lesson ki kam se kam table hai, isliye extra columns tabhi jodna jab koi call unhe padhti ho.
 
 ### 4.1 Kaun si row
-
-:::steps
-title: Kaun si row
-subtitle: Jaise Ola aur Kaun si row
-nodes: Table | Fields | Call
-captions: name | columns | who reads
-pill: ok | focus
-step: 1. Table | Table ka kaam yeh hai: Ride row mein id, rider, cell, status, aur driver id hai. Location row mein driver, cell, aur latest point hai. | focus: 0
-step: 2. Fields | Sirf woh fields rakho jinhe koi call padhti ya likhti hai, kyunki extra column bhoj hai. | focus: 1
-step: 3. Call | Har field ke saamne yeh socho ki kaun sa API call use karega. | focus: 2
-:::
 
 Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Ride row mein id, rider, cell, status, aur driver id hai. Location row mein driver, cell, aur latest point hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Location time batata hai ki point match ke liye kaafi fresh hai ya nahi. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
 
@@ -240,55 +97,15 @@ Ek row mein do alag facts mat ghusaao agar unki life alag hai. Ride status trip 
 
 ### 4.2 Key aur lookup
 
-:::steps
-title: Key aur lookup
-subtitle: Jaise Ola aur Key aur lookup
-nodes: Key | Lookup | Miss
-captions: unique | read path | 404
-pill: ok | focus
-step: 1. Key | Key yeh hai: Ride id primary key hai jise rider poll karta hai. Locations driver id se keyed hain. | focus: 0
-step: 2. Lookup | Read call isi key se row maangti hai, isliye index bhi isi pe socho. | focus: 1
-step: 3. Miss | Key na mile to 404 hai, khaali row nahi. | focus: 2
-:::
-
 Key choose karte waqt yeh poochho ki read path ke paas woh value hai ya nahi. Ride id primary key hai jise rider poll karta hai. Locations driver id se keyed hain. Agar client ke paas sirf doosra identifier hai, to ya to aap doosra index banate ho ya API ko pehli key wapas deni padti hai. Random key aur sequential key ka farak deep dive mein hai jab order ya guessability matter kare. Yahan itna hai ki key unique honi chahiye. Duplicate key pe insert fail hona chahiye, chup chaap doosri row nahi.
 
 Lookup ko poori table scan mat banana. 5000 location updates per second pe scan mahanga hai, kyunki har read saari rows ko chhuta hai. Key pe index se aap seedha row pe pahunchte ho. Yeh SQL course wala idea hai, yahan sirf itna yaad dilana hai. Agar aap key galat choose karte ho, index bhi galat column pe lag jaayega aur read path slow ho jayega. Isliye key aur sabse common read ek hi hone chahiye.
 
 ## 5. High-level design
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: High-level design
-subtitle: Jaise Ola teen boxes ka rasta dikhaye
-nodes: Client | Service | Store
-captions: calls | decides | remembers
-pill: ok | focus
-step: 1. Client | Ek rider apni jagah se car maang raha hai. client hai. | focus: 0
-step: 2. Service | Service rule lagati hai, jaise validation aur key banana. | focus: 1
-step: 3. Store | Store yaad rakhta hai. Teen boxes hain: ride API, drivers ka cell index, aur location writer. | focus: 2
-:::
-
 High-level design teen boxes mein fit hona chahiye, warna aap detail mein kho jaoge. Teen boxes hain: ride API, drivers ka cell index, aur location writer. Write path: request ko cell mein store karo, us cell ke drivers padho, aur sabse chhoti doori rakho. Read path usi data ko key se padhta hai, aur agar cache box hai to pehle cache. Boxes ke beech ek hi line se yeh mat kaho ki 'phir magic hota hai'. 5000 location updates per second read path pe hain, writes 20000 per second. Yeh Ola ka architecture diagram nahi hai.
 
 ### 5.1 Teen boxes
-
-:::steps
-title: Teen boxes
-subtitle: Jaise Ola aur Teen boxes
-nodes: Client | Service | Store
-captions: calls | decides | remembers
-pill: ok | focus
-step: 1. Client | Ek rider apni jagah se car maang raha hai. client hai. | focus: 0
-step: 2. Service | Service rule lagati hai, jaise validation aur key banana. | focus: 1
-step: 3. Store | Store yaad rakhta hai. Teen boxes hain: ride API, drivers ka cell index, aur location writer. | focus: 2
-:::
 
 Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: ride API, drivers ka cell index, aur location writer. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 5000 hai aur writes 20000 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
 
@@ -296,72 +113,21 @@ Failure bhi box ke saath bolo. Store down ho to writes rukte hain. Service down 
 
 ### 5.2 Write aur read ka rasta
 
-:::steps
-title: Write aur read ka rasta
-subtitle: Jaise Ola aur Write aur read ka rasta
-nodes: Write | Store | Read
-captions: create | row | fetch
-pill: ok | focus
-step: 1. Write | Write path: request ko cell mein store karo, us cell ke drivers padho, aur sabse chhoti doori rakho. | focus: 0
-step: 2. Store | Store tabhi commit maano jab key unique ho, kyunki duplicate chup jaata hai. | focus: 1
-step: 3. Read | Read path key se aata hai aur 5000 location updates per second yahin se guzarte hain. | focus: 2
-:::
-
 Write path ko numbered steps mein bolo. request ko cell mein store karo, us cell ke drivers padho, aur sabse chhoti doori rakho. Beech mein validation Location mein cell id nahi hai. pe rukni chahiye, store tak mat jaane do. Read path ulta hai: key lo, row nikaalo, na mile to Us id ki ride row nahi hai. Dono paths ko ek diagram mein alag arrows se dikhao. Ek hi arrow se aap create aur redirect ko mix kar doge.
 
 Read path ko write path jitna bhaari mat banao. Reads 4 guna zyada hain is assumption mein, isliye unka rasta chhota hona chahiye. Agar har read pe aap doosri service se permission poochhte ho, aapne 5000 extra calls bana di. Jab cell ne set limit kar diya ho, sheher ke har driver ko scan mat karo. Permission ya extra lookup tabhi rakho jab bina uske galat result user tak pahunchta ho. Warna use write path pe ek baar karo aur row mein result rakh do.
 
 ## 6. Deep dive
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Deep dive
-subtitle: Jaise Ola cell ki sabse chhoti doori chunte hue dikhaye
-nodes: Input | Rule | Risk
-captions: given | step | break
-pill: ok | focus
-step: 1. Input | Input lesson numbers hain, Ola ka live feed nahi. | focus: 0
-step: 2. Rule | Rule yeh hai: Index 0 se shuru karo. Pick tab badlo jab baad ki doori strictly chhoti ho. 150, 800 se chhoti hai aur 400 usse chhoti nahi, isliye pick 1 rehta hai. | focus: 1
-step: 3. Risk | Risk yeh hai: List ka pehla driver lene se 800 meter wali car ja sakti hai jab 150 meter wali khali ho. | focus: 2
-:::
-
 Deep dive us ek jagah pe rukta hai jahan design toot sakta hai. Mushkil hissa ek cell ke andar minimum doori chunna hai, jo pehla driver padh mein aa jaaye woh nahi. Program is hisse ka number 1 nikalta hai. Dooriyan 800, 150, aur 400 meter hain, aur sabse chhoti 150 index 1 pe hai. Baaki boxes ko yahan dobara mat draw karo. Interviewer ne high-level maan liya. Ab woh yeh dekhna chahta hai ki aap ek mechanism ko steps mein chala sakte ho. Yeh Ola ka internal algorithm claim nahi hai.
 
 ### 6.1 Woh ek mechanism
-
-:::steps
-title: Woh ek mechanism
-subtitle: Jaise Ola aur Woh ek mechanism
-nodes: Input | Rule | Risk
-captions: given | step | break
-pill: ok | focus
-step: 1. Input | Input lesson numbers hain, Ola ka live feed nahi. | focus: 0
-step: 2. Rule | Rule yeh hai: Index 0 se shuru karo. Pick tab badlo jab baad ki doori strictly chhoti ho. 150, 800 se chhoti hai aur 400 usse chhoti nahi, isliye pick 1 rehta hai. | focus: 1
-step: 3. Risk | Risk yeh hai: List ka pehla driver lene se 800 meter wali car ja sakti hai jab 150 meter wali khali ho. | focus: 2
-:::
 
 Mushkil hissa ek cell ke andar minimum doori chunna hai, jo pehla driver padh mein aa jaaye woh nahi. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 1. Index 0 se shuru karo. Pick tab badlo jab baad ki doori strictly chhoti ho. 150, 800 se chhoti hai aur 400 usse chhoti nahi, isliye pick 1 rehta hai. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
 
 Risk ko number se jodo. List ka pehla driver lene se 800 meter wali car ja sakti hai jab 150 meter wali khali ho. Agar yeh risk rare hai, bolo kitni rare, lesson assumption ke hisaab se, na ki 'kabhi kabhi'. Agar aap risk ko chhupa kar sirf happy number 1 dikhate ho, interviewer edge poochhega aur aapke paas line nahi hogi. Edge ko abhi likh lo, practice mein bhi yahi aayega.
 
 ### 6.2 Number check
-
-:::steps
-title: Number check
-subtitle: Jaise Ola aur Number check
-nodes: Paper | Program | 1
-captions: by hand | java | stdout
-pill: ok | focus
-step: 1. Paper | Paper pe Dooriyan 800, 150, aur 400 meter hain, aur sabse chhoti 150 index 1 pe hai. | focus: 0
-step: 2. Program | NearestDriver.java wahi rule chalata hai, concept-model tabhi jab comment mein likha ho. | focus: 1
-step: 3. 1 | Output 1 se match karo, kyunki yahi checkpoint hai. | focus: 2
-:::
 
 Dooriyan 800, 150, aur 400 meter hain, aur sabse chhoti 150 index 1 pe hai. Is walk ko program se pehle likho. Output 1 tabhi meaningful hai jab aap bata sako kaun si line ne use banaya. Agar code mein loop hai, loop ki ek iteration paper pe likho, saari nahi, jab tak pattern na dikhe. Phir poora output milao. Yeh Ola ke production metric ka screenshot nahi hai.
 
@@ -391,55 +157,15 @@ public class NearestDriver {
 
 ## 7. Trade-offs
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Trade-offs
-subtitle: Jaise Ola ek choice aur uski keemat dikhaye
-nodes: Choice | Gain | Number
-captions: pick | good | lesson
-pill: ok | focus
-step: 1. Choice | Choice yeh hai: rider ko us cell ki abhi sabse nazdeek car milti hai | focus: 0
-step: 2. Gain | Gain ko user ke kaam se jodo, box ke naam se nahi. | focus: 1
-step: 3. Number | Number 5000 location updates per second is gain ko justify karta hai ya nahi, yeh bolo. | focus: 2
-:::
-
 Trade-off ka matlab hai aap ek achhai ke saath ek nuksan maan ke chalte ho. Bar-bar location updates match ko fresh banati hain aur is lesson mein 5000 writes per second lagti hain. Kam updates sasti aur purani hoti hain. Dono taraf ko bina cost ke 'best' mat kaho. Interviewer cost poochhega. Is lesson ke numbers, 20000 writes aur 5000 location updates per second, batate hain kaun si taraf mehengi hai. Yeh Ola ki internal policy nahi hai. Aap assumption ke saath choice bolte ho, isliye kal assumption badle to choice bhi badal sakti hai.
 
 ### 7.1 Jo milta hai
-
-:::steps
-title: Jo milta hai
-subtitle: Jaise Ola aur Jo milta hai
-nodes: Choice | Gain | Number
-captions: pick | good | lesson
-pill: ok | focus
-step: 1. Choice | Choice yeh hai: rider ko us cell ki abhi sabse nazdeek car milti hai | focus: 0
-step: 2. Gain | Gain ko user ke kaam se jodo, box ke naam se nahi. | focus: 1
-step: 3. Number | Number 5000 location updates per second is gain ko justify karta hai ya nahi, yeh bolo. | focus: 2
-:::
 
 rider ko us cell ki abhi sabse nazdeek car milti hai Yeh gain tab dikhta hai jab Driver ki location update accept karo. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 5000 ya 1 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. Ola ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
 
 Gain ko ek sentence mein bolo, phir cost ka intezaar karo. Lambi list of benefits se aap cost chhupaate ho. rider ko us cell ki abhi sabse nazdeek car milti hai Itna kaafi hai. Agla subsection nuksan batata hai. Dono ko ek saath yaad rakho, warna aap ek taraf ke lawyer ban jaate ho.
 
 ### 7.2 Jo dena padta hai
-
-:::steps
-title: Jo dena padta hai
-subtitle: Jaise Ola aur Jo dena padta hai
-nodes: Cost | When | Switch
-captions: loss | assumption | other side
-pill: ok | focus
-step: 1. Cost | Cost yeh hai: drivers har 4 second mein point bhejte hain, jo 20000 drivers pe 5000 updates per second hai | focus: 0
-step: 2. When | Yeh cost tab badhti hai jab lesson assumption ka ratio badle. | focus: 1
-step: 3. Switch | Doosri taraf tab lo jab update rate location store ko bhar de, aur aap purana point seh sako, isliye yahi focus hai. | focus: 2
-:::
 
 drivers har 4 second mein point bhejte hain, jo 20000 drivers pe 5000 updates per second hai Is cost ko chhota dikhane ke liye 5000 ko mat badlo. Agar cost user ko galat result dikhati hai, to woh latency se bhi badi ho sakti hai. List ka pehla driver lene se 800 meter wali car ja sakti hai jab 150 meter wali khali ho. Bolo kaun sa user is cost ko mehsoos karta hai: Ek rider apni jagah se car maang raha hai. Agar koi user mehsoos nahi karta, shayad cost galat choose hui hai aur aap infrastructure ki inconvenience ko product ka nuksan bana rahe ho.
 

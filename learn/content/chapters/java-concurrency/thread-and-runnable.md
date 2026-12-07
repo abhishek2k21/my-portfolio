@@ -14,40 +14,11 @@ Is chapter mein char stops hain: Runnable, Thread, join, start turant return. Ha
 
 ## 1. Runnable
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Runnable
-subtitle: Jaise Ola order 12 ka task amount set kare dikhaye
-nodes: Task | Run | Box
-captions: runnable | writes | 100
-pill: ok | focus
-step: 1. Task | Order 12 aur amount 100 is node Task pe rakho. Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti. | focus: 0
-step: 2. Run | Ab Run pe jao aur sample chalao. Order 12 ka task amount 100 box mein rakhta hai. | focus: 1
-step: 3. Box | Akhiri node Box pe boundary check karo. Task ko do baar alag threads pe start kar sakte ho. Ek hi task object share ho to uske fields pe race ho sakti hai. | focus: 2
-:::
-
 Rule ko ek baar chala kar seekho. Runnable ek interface hai jisme run method hota hai. Woh kuch return nahi karta. Execution chhoti hai: order 12, amount 100. Task order 12 ke box mein amount 100 likhta hai. Uske baad Runnable woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. Runnable se result wapas nahi aata. Result chahiye to shared box ya Future use karo. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Runnable kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 Task
-
-:::steps
-title: Task
-subtitle: Jaise Ola aur Task
-nodes: Task | Run | Box
-captions: runnable | writes | 100
-pill: ok | focus
-step: 1. Task | Order 12 aur amount 100 is node Task pe rakho. Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti. | focus: 0
-step: 2. Run | Ab Run pe jao aur sample chalao. Order 12 ka task amount 100 box mein rakhta hai. | focus: 1
-step: 3. Box | Akhiri node Box pe boundary check karo. Task ko do baar alag threads pe start kar sakte ho. Ek hi task object share ho to uske fields pe race ho sakti hai. | focus: 2
-:::
 
 Task ka matlab yeh hai. Task woh lambda ya class hai jo batati hai kya karna hai. Woh khud schedule nahi hoti. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 ka task amount 100 box mein rakhta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
@@ -77,40 +48,11 @@ order 12 amount 100
 
 ### 1.2 Return nahi
 
-:::steps
-title: Return nahi
-subtitle: Jaise Ola aur Return nahi
-nodes: Run | Void | Box
-captions: method | no result | side write
-pill: ok | focus
-step: 1. Run | Order 12 aur amount 100 is node Run pe rakho. run void hai. Aap result nahi return kar sakte. Likhne ke liye heap pe box chahiye. | focus: 0
-step: 2. Void | Ab Void pe jao aur sample chalao. Order 12 amount 100 box mein likha jata hai, return value mein nahi. | focus: 1
-step: 3. Box | Akhiri node Box pe boundary check karo. Box ke bina main ko pata nahi chalega task ne kya kiya, chahe join kar lo. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 box mein likha jata hai, return value mein nahi. Is walk ka naam Return nahi hai. run void hai. Aap result nahi return kar sakte. Likhne ke liye heap pe box chahiye. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. Box ke bina main ko pata nahi chalega task ne kya kiya, chahe join kar lo. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Return nahi ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Thread
-
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Thread
-subtitle: Jaise Ola order 12 ka worker start ho dikhaye
-nodes: Thread | Start | Task
-captions: worker | schedule | run
-pill: ok | focus
-step: 1. Thread | Order 12 aur amount 100 is node Thread pe rakho. Worker OS ko bolta hai is task ko alag stack pe chalao. | focus: 0
-step: 2. Start | Ab Start pe jao aur sample chalao. Order 12 ka worker start hone ke baad amount 100 likhta hai. | focus: 1
-step: 3. Task | Akhiri node Task pe boundary check karo. Thread object banana start nahi hai. new Thread ke baad start bhoolna common bug hai. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. Thread worker hai. start naya thread schedule karta hai. run seedha isi thread pe task chala deta hai. Hisaab ya status check zor se bolo. Order 12 amount 100 tabhi worker pe likhta hai jab start call ho. Amount 100 wala yeh concrete line hi Thread padhne ka matlab hai.
 
@@ -118,33 +60,11 @@ Page band karne se pehle break bina dekhe bolo. start ko do baar same thread pe 
 
 ### 2.1 Worker
 
-:::steps
-title: Worker
-subtitle: Jaise Ola aur Worker
-nodes: Thread | Start | Task
-captions: worker | schedule | run
-pill: ok | focus
-step: 1. Thread | Order 12 aur amount 100 is node Thread pe rakho. Worker OS ko bolta hai is task ko alag stack pe chalao. | focus: 0
-step: 2. Start | Ab Start pe jao aur sample chalao. Order 12 ka worker start hone ke baad amount 100 likhta hai. | focus: 1
-step: 3. Task | Akhiri node Task pe boundary check karo. Thread object banana start nahi hai. new Thread ke baad start bhoolna common bug hai. | focus: 2
-:::
-
 Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Worker OS ko bolta hai is task ko alag stack pe chalao. Safe walk mein order 12 aur amount 100 hai. Order 12 ka worker start hone ke baad amount 100 likhta hai. Yahi Worker hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Thread object banana start nahi hai. new Thread ke baad start bhoolna common bug hai. Amount 100 ko Worker ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai. Naam Worker ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
 
 ### 2.2 start, run nahi
-
-:::steps
-title: start, run nahi
-subtitle: Jaise Ola aur start, run nahi
-nodes: start | run | Where
-captions: new thread | same thread | different
-pill: ok | focus
-step: 1. start | Order 12 aur amount 100 is node start pe rakho. start naya thread banwata hai. run ko aap khud call karo to woh current thread pe hi chalta hai. | focus: 0
-step: 2. run | Ab run pe jao aur sample chalao. Order 12 amount 100 start se worker pe likhta hai. run se wahi likhai main pe ho jati. | focus: 1
-step: 3. Where | Akhiri node Where pe boundary check karo. run se test pass ho sakta hai aur production pe concurrency dikhegi hi nahi. | focus: 2
-:::
 
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 start se worker pe likhta hai. run se wahi likhai main pe ho jati. Right side pe naam start, run nahi likho. start naya thread banwata hai. run ko aap khud call karo to woh current thread pe hi chalta hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
@@ -152,57 +72,17 @@ Jo service sirf success path rehearse karti hai, woh bug ship karti hai. run se 
 
 ## 3. join
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: join
-subtitle: Jaise Ola order 12 pehle phir doosra dikhaye
-nodes: Start | Join | Print
-captions: go | wait | then see
-pill: ok | focus
-step: 1. Start | Order 12 aur amount 100 is node Start pe rakho. join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai. | focus: 0
-step: 2. Join | Ab Join pe jao aur sample chalao. Order 12 amount 100 tab print karo jab join return kar de. | focus: 1
-step: 3. Print | Akhiri node Print pe boundary check karo. Timeout wala join false ya partial kaam chhod sakta hai. Check karo thread zinda to nahi. | focus: 2
-:::
-
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Pehla thread first likhta hai, join ke baad doosra second likhta hai, phir order 12 print hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Is walk ka naam join hai. join tab tak rukta hai jab tak woh thread khatam na ho. Start ke turant baad print karna race hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
 Ab sample ko jaan boojh kar todo. join ke bina log ka order badal sakta hai. Output ko exam mein guarantee mat do. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. join ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Kaam khatam hone ka wait
 
-:::steps
-title: Kaam khatam hone ka wait
-subtitle: Jaise Ola aur Kaam khatam hone ka wait
-nodes: Start | Join | Print
-captions: go | wait | then see
-pill: ok | focus
-step: 1. Start | Order 12 aur amount 100 is node Start pe rakho. join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai. | focus: 0
-step: 2. Join | Ab Join pe jao aur sample chalao. Order 12 amount 100 tab print karo jab join return kar de. | focus: 1
-step: 3. Print | Akhiri node Print pe boundary check karo. Timeout wala join false ya partial kaam chhod sakta hai. Check karo thread zinda to nahi. | focus: 2
-:::
-
 Reviewer poochta hai ki Kaam khatam hone ka wait ek request pe kya badalta hai. join ek wait hai. Woh lock nahi hai. Woh sirf us thread ke end ka wait karta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 tab print karo jab join return kar de. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
 
 Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Kaam khatam hone ka wait ka happy path hai. Phir yeh break lagao: Timeout wala join false ya partial kaam chhod sakta hai. Check karo thread zinda to nahi. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 Do tasks ka order
-
-:::steps
-title: Do tasks ka order
-subtitle: Jaise Ola aur Do tasks ka order
-nodes: First | Join | Second
-captions: write | wait | then next
-pill: ok | focus
-step: 1. First | Order 12 aur amount 100 is node First pe rakho. Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai. | focus: 0
-step: 2. Join | Ab Join pe jao aur sample chalao. Pehle first likhta hai, phir second, phir line order 12 ke saath print hoti hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. | focus: 1
-step: 3. Second | Akhiri node Second pe boundary check karo. Dono ko ek saath start karke order expect karna galat hai. Scheduler order ka wada nahi karta. | focus: 2
-:::
 
 Rule ko ek baar chala kar seekho. Agar doosra start pehle ke join ke baad karo, to order fixed ho jata hai. Execution chhoti hai: order 12, amount 100. Pehle first likhta hai, phir second, phir line order 12 ke saath print hoti hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Uske baad Do tasks ka order woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
@@ -234,57 +114,17 @@ first second order 12
 
 ## 4. start turant return
 
-:::company
-name: Ola
-url: https://www.olacabs.com/
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: start turant return
-subtitle: Jaise Ola order 12 start ke baad abhi nahi dikhaye
-nodes: start | Return | Maybe
-captions: ask | now | work later
-pill: ok | focus
-step: 1. start | Order 12 aur amount 100 is node start pe rakho. start caller ko turant control deta hai. Worker parallel mein chal sakta hai. | focus: 0
-step: 2. Return | Ab Return pe jao aur sample chalao. Order 12 amount 100 isliye join ke baad padho, start ke turant baad nahi. | focus: 1
-step: 3. Maybe | Akhiri node Maybe pe boundary check karo. Agar CPU busy ho to worker start ke bahut baad chal sakta hai. Timing pe depend mat karo. | focus: 2
-:::
-
 Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 start ke return se pehle bhi likh sakta hai aur baad mein bhi. Join pakka karta hai. Right side pe naam start turant return likho. start return iska matlab nahi ki kaam ho gaya. Iska matlab kaam schedule ho gaya. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
 Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Sleep se order pakka nahi hota. Sleep and hope race chhupata hai, mitata nahi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap start turant return samjha rahe ho.
 
 ### 4.1 Schedule hua, khatam nahi
 
-:::steps
-title: Schedule hua, khatam nahi
-subtitle: Jaise Ola aur Schedule hua, khatam nahi
-nodes: start | Return | Maybe
-captions: ask | now | work later
-pill: ok | focus
-step: 1. start | Order 12 aur amount 100 is node start pe rakho. start caller ko turant control deta hai. Worker parallel mein chal sakta hai. | focus: 0
-step: 2. Return | Ab Return pe jao aur sample chalao. Order 12 amount 100 isliye join ke baad padho, start ke turant baad nahi. | focus: 1
-step: 3. Maybe | Akhiri node Maybe pe boundary check karo. Agar CPU busy ho to worker start ke bahut baad chal sakta hai. Timing pe depend mat karo. | focus: 2
-:::
-
 Shabd aur asar alag karo. Shabd Schedule hua, khatam nahi hai. start caller ko turant control deta hai. Worker parallel mein chal sakta hai. Order 12 amount 100 isliye join ke baad padho, start ke turant baad nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
 Result ke bagal mein boundary rakho. Agar CPU busy ho to worker start ke bahut baad chal sakta hai. Timing pe depend mat karo. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Schedule hua, khatam nahi ko handle karna hai.
 
 ### 4.2 sleep se order nahi
-
-:::steps
-title: sleep se order nahi
-subtitle: Jaise Ola aur sleep se order nahi
-nodes: Hope | Sleep | Race
-captions: still there | hides it | not a fix
-pill: ok | focus
-step: 1. Hope | Order 12 aur amount 100 is node Hope pe rakho. sleep current thread ko rokta hai. Woh doosre thread ko pehle khatam karne ka wada nahi deta. | focus: 0
-step: 2. Sleep | Ab Sleep pe jao aur sample chalao. Order 12 amount 100 ke liye sleep 10 lagana kabhi pass kabhi fail test banata hai. | focus: 1
-step: 3. Race | Akhiri node Race pe boundary check karo. Interview mein sleep ko synchronization mat bolna. Join ya lock bolo. | focus: 2
-:::
 
 Ek hi order ki kahani rakho. sleep current thread ko rokta hai. Woh doosre thread ko pehle khatam karne ka wada nahi deta. Hisaab ya status check zor se bolo. Order 12 amount 100 ke liye sleep 10 lagana kabhi pass kabhi fail test banata hai. Amount 100 wala yeh concrete line hi sleep se order nahi padhne ka matlab hai.
 

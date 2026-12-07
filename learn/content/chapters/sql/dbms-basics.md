@@ -16,37 +16,7 @@ Neeche ki SQL scripts SQLite pe chalti hain. `node learn/build.mjs` unke output 
 
 ## 1. Database and DBMS
 
-:::company
-name: Swiggy
-hi: Swiggy yeh khule mein karta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai. Diagram yahi dikhata hai: train code se ek row dhoondh hai, kyunki data ek DBMS ke table mein pada hai.
-en: Swiggy looks up a train code because the data sits in a DBMS table. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: Ask, do not loop
-subtitle: Jaise Swiggy se train code poochho, file khud mat ghumao
-nodes: You | SQL | DBMS | Row
-captions: question | language | engine | answer
-pill: ok | one row
-step: 1. Sawal | Code 12301 chahiye | focus: 0
-step: 2. SQL | SELECT woh sawal likhta hai | focus: 1
-step: 3. DBMS | Engine row laata hai | focus: 2
-step: 4. Row | "Ask, do not loop" mein Row aakhri stop hai, DBMS ke baad. Neeche likha "answer" batata hai ki is stop pe kya dekhna hai: Row ka matlab yahan answer hai. | focus: 3
-:::
-
 ### 1.1 Three words people mix up
-
-:::steps
-title: Three words people mix up
-subtitle: Jaise Three words people mix up ko chhote example se trace karo
-nodes: 12301 | Howrah Rajdhani | Three | words
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 12301 | Database un facts ka rakha hua set hai. | focus: 0
-step: 2. Howrah Rajdhani | DBMS woh program hai jo database ko sambhalta hai. | focus: 1
-step: 3. Three | SQLite, MySQL, aur PostgreSQL teen DBMS hain. | focus: 2
-step: 4. words | Unke andar jo file ya disk block pada hai, woh database hai. | focus: 3
-:::
 
 Data facts hain. `12301` aur `Howrah Rajdhani` data hain. Database un facts ka rakha hua set hai. DBMS woh program hai jo database ko sambhalta hai. SQLite, MySQL, aur PostgreSQL teen DBMS hain. Unke andar jo file ya disk block pada hai, woh database hai. Dono ko ek naam mat do.
 
@@ -130,37 +100,7 @@ Java program H2 se wahi do rows padhta hai. Baad ka JDBC chapter connection ko a
 
 ## 2. Tables, rows, and columns
 
-:::company
-name: Netflix
-hi: Netflix yeh khule mein karta hai: viewer play dabata hai aur woh title stream hona shuru hota hai. Diagram yahi dikhata hai: ek order ko ek row maanta hai aur restaurant id ko ek column.
-en: Netflix treats one order as one row and the restaurant id as one column. In public, a viewer presses play and that title starts streaming.
-:::
-
-:::steps
-title: One order, one row
-subtitle: Jaise Netflix ek order ko ek row mein rakhe
-nodes: Row | code | name | seats
-captions: record | key | text | number
-pill: ok | degree 3
-step: 1. Row | Ek train ka poora record | focus: 0
-step: 2. Column | Har fact ka apna slot | focus: 1
-step: 3. Cell | Ek row aur ek column ka cross | focus: 2
-step: 4. seats | "One order, one row" mein seats aakhri stop hai, name ke baad. Neeche likha "number" batata hai ki is stop pe kya dekhna hai: seats ka matlab yahan number hai. | focus: 3
-:::
-
 ### 2.1 Words for the same idea
-
-:::steps
-title: Words for the same idea
-subtitle: Jaise Words for the same idea ko chhote example se trace karo
-nodes: 12301 | SELECT | SELECT name, code | SELECT *
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 12301 | Table ko relation bhi kehte hain. | focus: 0
-step: 2. SELECT | Row ko tuple ya record kehte hain. | focus: 1
-step: 3. SELECT name, code | Column ko attribute ya field kehte hain. | focus: 2
-step: 4. SELECT * | Cell ek row aur ek column ka meeting point hai. | focus: 3
-:::
 
 Table ko relation bhi kehte hain. Row ko tuple ya record kehte hain. Column ko attribute ya field kehte hain. Cell ek row aur ek column ka meeting point hai. Interview mein yeh chaar naam ghoomte hain. Matlab ek hi hai.
 
@@ -178,36 +118,7 @@ Header row data nahi hai. `code|name|seats` naam hain. Unke neeche ki lines data
 
 ## 3. Why a file ledger breaks
 
-:::company
-name: IRCTC
-hi: IRCTC yeh khule mein karta hai: passenger train book karta hai aur site us booking ka PNR dikhati hai. Diagram yahi dikhata hai: ek balance ko do logon se ek saath likhwane se rok hai.
-en: IRCTC stops two writers from changing one balance at the same time. In public, a passenger books a train and the site shows that booking's PNR.
-:::
-
-:::steps
-title: Two clerks, one notebook
-subtitle: Jaise IRCTC ek balance ko do likhai se bachaye
-nodes: Clerk A | File | Clerk B
-captions: writes 70 | torn page | writes 90
-pill: bad | lost write
-step: 1. Dono padhte hain | Dono ko balance 100 dikhta hai | focus: 0
-step: 2. Dono likhte hain | Aakhri likhai jeet ti hai | focus: 1
-step: 3. DBMS | Transaction ek likhai ko poora ya rollback karta hai | focus: 2
-:::
-
 ### 3.1 What a notebook cannot promise
-
-:::steps
-title: What a notebook cannot promise
-subtitle: Jaise What a notebook cannot promise ko chhote example se trace karo
-nodes: 100 | 30 | 70 | 10
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. 100 | Do clerks ek hi file kholte hain. | focus: 0
-step: 2. 30 | Pehla kaat ke likhta hai. | focus: 1
-step: 3. 70 | Doosra purane se kaat ke likhta hai. | focus: 2
-step: 4. 10 | Isse lost update kehte hain. | focus: 3
-:::
 
 Socho balance `100` hai. Do clerks ek hi file kholte hain. Dono `100` padhte hain. Pehla `30` kaat ke `70` likhta hai. Doosra purane `100` se `10` kaat ke `90` likhta hai. File mein `90` bachega. Pehli katoti gayab hai. Isse lost update kehte hain. Transactions chapter ise lock aur ACID se pakdega. Yahan masla yeh hai ki file ko pata hi nahi ki do likhai ek dusre ko kaat rahi hain.
 
@@ -225,36 +136,7 @@ Concurrency ka matlab hai kai log ek saath. Isolation ka matlab hai ek ko doosre
 
 ## 4. Types and NULL
 
-:::company
-name: Uber
-hi: Uber yeh khule mein karta hai: rider trip maangta hai aur paas ka driver accept karta hai. Diagram yahi dikhata hai: ek amount ko number rakhe aur ek pending payment ko NULL rakhe, zero nahi.
-en: Uber stores an amount as a number and a pending payment as NULL, not as zero. In public, a rider requests a trip and a nearby driver accepts it.
-:::
-
-:::steps
-title: Unknown is not zero
-subtitle: Jaise Uber pending amount ko zero na likhe
-nodes: 512 | NULL | ''
-captions: known seats | unknown | empty text
-pill: warn | three meanings
-step: 1. 512 | Seats pata hain | focus: 0
-step: 2. NULL | Seats pata nahi, zero nahi | focus: 1
-step: 3. Empty text | Text hai, lambai zero, unknown nahi | focus: 2
-:::
-
 ### 4.1 Common types
-
-:::steps
-title: Common types
-subtitle: Jaise Common types ko chhote example se trace karo
-nodes: INT | INTEGER | TEXT | VARCHAR(n)
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. INT | kai engines mein maximum length hai. | focus: 0
-step: 2. INTEGER | SQLite type ko loosely rakhta hai, lekin aap ko column ka matlab pakka rakhna chahiye. | focus: 1
-step: 3. TEXT | decimal jaisa point wala number hai. | focus: 2
-step: 4. VARCHAR(n) | Paise ko mein mat rakho agar aapko exact paise chahiye, kyunki binary fraction ko thoda tedha rakh sakta hai. | focus: 3
-:::
 
 `INT` ya `INTEGER` poora number hai. `TEXT` ya `VARCHAR(n)` text hai. `n` kai engines mein maximum length hai. SQLite type ko loosely rakhta hai, lekin aap ko column ka matlab pakka rakhna chahiye. `REAL` decimal jaisa point wala number hai. Paise ko `REAL` mein mat rakho agar aapko exact paise chahiye, kyunki binary fraction `0.1` ko thoda tedha rakh sakta hai. Lesson mein seats integer hain, isliye yeh masla yahan nahi khulta. Production mein paise ko integer paise (rupee ka sauwa hissa) ya ek exact decimal type mein rakho.
 
@@ -376,37 +258,7 @@ Java mein `null == null` true hota hai. SQL mein wahi comparison unknown hota ha
 
 ## 5. DDL, DML, DCL, and TCL
 
-:::company
-name: Google Maps
-hi: Google Maps yeh khule mein karta hai: koi jagah search karta hai aur map route dikhata hai. Diagram yahi dikhata hai: hle table ka shape banaye, phir orders likhe, aur permission alag rakhe.
-en: Google Maps creates the table shape first, write orders second, and keep permissions separate. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Four families of SQL
-subtitle: Jaise Google Maps shape, rows, permission, aur commit alag rakhe
-nodes: DDL | DML | DCL | TCL
-captions: shape | rows | rights | commit
-pill: ok | four jobs
-step: 1. DDL | CREATE aur DROP shape badalte hain | focus: 0
-step: 2. DML | INSERT, UPDATE, DELETE, SELECT rows | focus: 1
-step: 4. DCL aur TCL | Rights, aur COMMIT ya ROLLBACK | focus: 3
-step: 3. DCL | "Four families of SQL" mein DCL DML aur TCL ke beech hai. Neeche likha "rights" batata hai ki is stop pe kya dekhna hai: DCL ka matlab yahan rights hai. | focus: 2
-:::
-
 ### 5.1 What each family touches
-
-:::steps
-title: What each family touches
-subtitle: Jaise What each family touches ko chhote example se trace karo
-nodes: CREATE TABLE | ALTER TABLE | DROP TABLE | INSERT
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. CREATE TABLE | DDL (data definition language) shape badalta hai: CREATE TABLE, ALTER TABLE, DROP TABLE. | focus: 0
-step: 2. ALTER TABLE | DML (data manipulation language) rows badalta ya padhta hai: INSERT, UPDATE, DELETE, SELECT. | focus: 1
-step: 3. DROP TABLE | Kuch log ko alag query language kehte hain. | focus: 2
-step: 4. INSERT | Rozmarra mein use DML ke saath hi padhte hain. | focus: 3
-:::
 
 DDL (data definition language) shape badalta hai: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`. DML (data manipulation language) rows badalta ya padhta hai: `INSERT`, `UPDATE`, `DELETE`, `SELECT`. Kuch log `SELECT` ko alag query language kehte hain. Rozmarra mein use DML ke saath hi padhte hain. DCL (data control language) haq deta hai: `GRANT`, `REVOKE`. TCL (transaction control language) kaam ko pakka ya radd karta hai: `BEGIN`, `COMMIT`, `ROLLBACK`.
 
@@ -416,18 +268,6 @@ DDL (data definition language) shape badalta hai: `CREATE TABLE`, `ALTER TABLE`,
 
 ### 5.2 Who runs which statement
 
-:::steps
-title: Who runs which statement
-subtitle: Jaise Who runs which statement ko chhote example se trace karo
-nodes: DROP | SELECT | INSERT | = NULL
-captions: shuru | check | result | edge
-pill: ok | trace
-step: 1. DROP | Ek application user ko roz nahi dena chahiye. | focus: 0
-step: 2. SELECT | Uske paas aur limited ho sakta hai. | focus: 1
-step: 3. INSERT | Admin ke paas DDL hota hai. | focus: 2
-step: 4. = NULL | Yeh separation baad mein production ko bachati hai. | focus: 3
-:::
-
 Ek application user ko roz `DROP` nahi dena chahiye. Uske paas `SELECT` aur limited `INSERT` ho sakta hai. Admin ke paas DDL hota hai. Yeh separation baad mein production ko bachati hai. Lesson scripts ek hi connection se sab chalati hain, taaki example chhota rahe. Asal service mein login alag hote hain.
 
 Client SQL bhejta hai. Engine plan banati hai, data padhti hai, aur result lautati hai. Aap loop nahi likhte. Aap condition likhte ho. Yeh tab bhi loop hai, lekin loop engine ke andar hai. Index us loop ko chhota kar sakta hai. Indexes chapter yeh dikhata hai ki kab engine poori table scan karti hai aur kab seedha slot pe jaati hai.
@@ -435,23 +275,6 @@ Client SQL bhejta hai. Engine plan banati hai, data padhti hai, aur result lauta
 > Yaad rakho: database data hai, DBMS software hai, SQL bhasha hai. NULL unknown hai. `= NULL` rows nahi laata. `IS NULL` laata hai.
 
 ## 6. MySQL and Postgres, the dialects a backend meets
-
-:::company
-name: Zomato
-hi: Zomato wahi sawal MySQL pe aur Postgres pe thode alag likhta hai. Table ka matlab same rehta hai. Yeh khule mein dikhta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai.
-en: Zomato asks the same question on MySQL and on Postgres with a slightly different spelling. The table means the same thing. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Same question, two spellings
-subtitle: Jaise Zomato limit ko do dialect mein likhe
-nodes: LIMIT | FETCH | IDENTITY
-captions: MySQL | Postgres | both
-pill: ok | dialect
-step: 1. LIMIT | MySQL pehli rows LIMIT 2 se kaat-ta hai | focus: 0
-step: 2. FETCH | Postgres standard FETCH FIRST 2 ROWS ONLY bhi jaanta hai | focus: 1
-step: 3. IDENTITY | Dono naya id khud bhar sakte hain, keyword alag hai | focus: 2
-:::
 
 H2 is chapter ke Java programs chalata hai. Job pe table aksar MySQL ya Postgres hota hai. Sawal same hota hai. Likhne ka tarika thoda badalta hai.
 

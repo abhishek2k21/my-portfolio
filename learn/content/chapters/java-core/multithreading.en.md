@@ -20,36 +20,7 @@ Big Billion Days is a public sale name used by Flipkart. The threading picture i
 
 ## 1. Thread and Runnable
 
-:::company
-name: Google Maps
-hi: Big Billion Days Google Maps ka public sale naam hai. Thread wali tasveer sirf analogy hai. Google Maps kai workers se kaam baant hai. Yeh khule mein dikhta hai: koi jagah search karta hai aur map route dikhata hai.
-en: Big Billion Days is a public sale name. The threading picture is an analogy. Google Maps gives work to many workers during that sale. In public, a person searches a place and the map draws a route.
-:::
-
-:::steps
-title: Many workers
-subtitle: Like Google Maps sending work to many workers in an analogy
-nodes: Sale | Worker | Task
-captions: public name | thread | Runnable
-pill: ok | analogy
-step: 1. The sale name | Big Billion Days is a public name | focus: 0
-step: 2. A separate worker | start asks for a new thread, run does not | focus: 1
-step: 3. Task | In "Many workers", Task is the last stop, after Worker. The note "Runnable" is what you check on this stop: Task means Runnable at this moment. | focus: 2
-:::
-
 ### 1.1 A thread is not a process
-
-:::steps
-title: A thread is not a process
-subtitle: Like a worked trace of A thread is not a process
-nodes: JoinDemo | main | new Thread(...) | System.out
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. JoinDemo | A process means the whole program. | focus: 0
-step: 2. main | It has its own address space. | focus: 1
-step: 3. new Thread(...) | Another process does not write that memory directly. | focus: 2
-step: 4. System.out | A thread lives inside that process. | focus: 3
-:::
 
 A process means the whole program. It has its own address space. Another process does not write that memory directly. A thread lives inside that process. `JoinDemo` is one process. A `main` thread is already inside it, because the `main` method runs on a thread. `new Thread(...)` is the preparation for a second thread. Both can see the same `System.out`. Both can see the same static `count`, when that variable exists.
 
@@ -83,36 +54,7 @@ Do not call `Thread.stop`. It is an old method, it is deprecated, and it is unsa
 
 ## 2. join
 
-:::company
-name: Zomato
-hi: Big Billion Days Zomato ka public sale naam hai. Join wali tasveer analogy hai. Zomato main ko tab tak rok sake jab tak worker khatam na ho. Yeh khule mein dikhta hai: diner restaurant se order karta hai aur delivery partner wahi order laata hai.
-en: Big Billion Days is a public sale name. The join picture is an analogy. Zomato waits until a worker finishes before the main flow continues. In public, a diner orders from a restaurant and a delivery partner brings that order.
-:::
-
-:::steps
-title: Wait for the worker
-subtitle: Like Zomato waiting until a worker finishes in an analogy
-nodes: Start | Join | Main
-captions: worker | wait | then print
-pill: ok | order held
-step: 1. The worker starts | After start the worker writes its word | focus: 0
-step: 2. Join waits | main prints only after the worker has finished | focus: 1
-step: 3. Main | In "Wait for the worker", Main is the last stop, after Join. The note "then print" is what you check on this stop: Main means then print at this moment. | focus: 2
-:::
-
 ### 2.1 Wait until work finishes
-
-:::steps
-title: Wait until work finishes
-subtitle: Like a worked trace of Wait until work finishes
-nodes: worker.join() | worker | join | main
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. worker.join() | says: stay on this line until the worker is terminated. | focus: 0
-step: 2. worker | The worker's lambda prints worker, then the method ends, then the thread is terminated. | focus: 1
-step: 3. join | So the first line of output is worker and the second is main. | focus: 2
-step: 4. main | That order is the promise of join, not luck. | focus: 3
-:::
 
 `worker.join()` says: stay on this line until the worker is terminated. The worker's lambda prints `worker`, then the method ends, then the thread is terminated. Then `join` returns. After that, `main` prints `main`. So the first line of output is `worker` and the second is `main`. That order is the promise of `join`, not luck.
 
@@ -164,36 +106,7 @@ The picture of waiting for a worker during Big Billion Days is an analogy. Big B
 
 ## 3. Shared data
 
-:::company
-name: Swiggy
-hi: Big Billion Days Swiggy ka public sale naam hai. Shared count ki tasveer analogy hai. Swiggy ek counter ko synchronized se exact rakhe. Yeh khule mein dikhta hai: customer khana order karta hai, restaurant accept karta hai, aur delivery partner wahi order le jaata hai.
-en: Big Billion Days is a public sale name. The shared-count picture is an analogy. Swiggy keeps one counter exact with synchronized. In public, a customer places a food order, the restaurant accepts it, and a delivery partner carries that order.
-:::
-
-:::steps
-title: One exact count
-subtitle: Like Swiggy keeping one count exact across workers in an analogy
-nodes: Workers | Lock | Count
-captions: two threads | synchronized | exact total
-pill: ok | no lost update
-step: 1. Both add | Each add runs inside one lock | focus: 0
-step: 2. After join | The print happens when both loops have finished | focus: 1
-step: 3. Count | In "One exact count", Count is the last stop, after Lock. The note "exact total" is what you check on this stop: Count means exact total at this moment. | focus: 2
-:::
-
 ### 3.1 A race in words
-
-:::steps
-title: A race in words
-subtitle: Like a worked trace of A race in words
-nodes: count = count + 1 | SafeCount | synchronized | JoinDemo
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. count = count + 1 | For the CPU it is three steps. | focus: 0
-step: 2. SafeCount | Two threads can do these three steps at the same time. | focus: 1
-step: 3. synchronized | Two adds should have happened, and the number grew only once. | focus: 2
-step: 4. JoinDemo | The result depends on how the steps interleave this time. | focus: 3
-:::
 
 `count = count + 1` looks like one line. For the CPU it is three steps. Read the number. Add one. Write it back. Two threads can do these three steps at the same time. Both read 10. Both write 11. Two adds should have happened, and the number grew only once. One update was lost. That is called a race. The result depends on how the steps interleave this time.
 
@@ -206,18 +119,6 @@ A race exists when both threads write the same variable. Only reading, into sepa
 The shared-count picture is an analogy. Big Billion Days is a public sale name. Flipkart keeps one counter exact when many workers update it. The sample's 2000 is the lesson's arithmetic, 1000 plus 1000. It is not a Flipkart figure.
 
 ### 3.2 synchronized
-
-:::steps
-title: synchronized
-subtitle: Like a worked trace of synchronized
-nodes: static synchronized void add | SafeCount | this | add
-captions: start | check | result | edge
-pill: ok | trace
-step: 1. static synchronized void add | means: the body of this method is inside a lock, and the lock is the class object. | focus: 0
-step: 2. SafeCount | On a static method the lock is not this, because there is no instance. | focus: 1
-step: 3. this | The lock is the class object. | focus: 2
-step: 4. add | The thread that is inside makes the other one wait at the door. | focus: 3
-:::
 
 `static synchronized void add` means: the body of this method is inside a lock, and the lock is the `SafeCount` class object. On a static method the lock is not `this`, because there is no instance. The lock is the class object. The thread that is inside `add` makes the other one wait at the door. Its state can be blocked until the first thread leaves the method. Then the second one enters. The read and the write are not split by the other thread in the middle. Every `+ 1` survives.
 

@@ -12,40 +12,18 @@ In this chapter you design an order event delivered on the channels a user allow
 
 The numbers are a lesson assumption. multiply 300 by 3 to get 900. The unit is channel jobs per second. The first quantity means one order event accepted The second quantity means one channel job, and this lesson uses 3 channels The deep dive has a separate number, 3. The ids e1, e1, e2, e3, e2 contain 3 distinct values, so 3 sends happen. Do not attach these to private Swiggy traffic. You can compute them on paper, and the program is the checkpoint. The seven sections stay in this order: requirements, estimation, API, data model, high-level design, deep dive, and trade-offs.
 
+:::diagram
+title: One event, two channels
+caption: One event can go to push and to email. Those are separate sends. A failure in email does not by itself undo the push.
+lane: event | notification service | push
+lane: notification service | email
+:::
+
 ## 1. Requirements
-
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Requirements
-subtitle: Like Swiggy showing one order event fanning out to channels
-nodes: Person | Job | Done
-captions: who | action | result
-pill: ok | focus
-step: 1. Person | A person is waiting to hear that an order moved., so the design starts from their job. | focus: 0
-step: 2. Job | Three jobs are written, because the scope is more than one job. | focus: 1
-step: 3. Done | The job is done when the result is right, not only when the status is 200. | focus: 2
-:::
 
 Requirements split in two, and the first part is functional, meaning which jobs a person can finish. For an order event delivered on the channels a user allowed there are three jobs. Accept an order event. Read which channels that user allowed. Record a delivery attempt and skip an event id already sent. If the first job passes and the second returns the wrong result, the product is broken, even when the machines are up. The second part is non-functional: how long, how much load, and which mistake you refuse. A duplicate event must not buzz the phone twice. This is not a private requirements list from Swiggy. It is the scope of the lesson, so you do not add a microservice tour outside this scope yet.
 
 ### 1.1 Functional jobs
-
-:::steps
-title: Functional jobs
-subtitle: Like Swiggy and Functional jobs
-nodes: Person | Job | Done
-captions: who | action | result
-pill: ok | focus
-step: 1. Person | A person is waiting to hear that an order moved., so the design starts from their job. | focus: 0
-step: 2. Job | Three jobs are written, because the scope is more than one job. | focus: 1
-step: 3. Done | The job is done when the result is right, not only when the status is 200. | focus: 2
-:::
 
 Write the functional list as verbs, not as boxes. Accept an order event. Without that, you start choosing a database while the question is what the person receives. Read which channels that user allowed. Record a delivery attempt and skip an event id already sent. Say the three in one breath, then stop. If the interviewer asks what else, say the third job, the failure or expiry case, is already in scope, not a new product. This is not a copy of a Swiggy feature announcement, because we are building a small lesson system.
 
@@ -53,72 +31,21 @@ A wrong functional answer is 'the system should scale.' That is a non-functional
 
 ### 1.2 Non-functional limits
 
-:::steps
-title: Non-functional limits
-subtitle: Like Swiggy and Non-functional limits
-nodes: Wait | Rate | Miss
-captions: latency | throughput | failure
-pill: ok | focus
-step: 1. Wait | Latency is the wait for one request. This lesson does not leave it as a vague feeling. | focus: 0
-step: 2. Rate | Throughput is work finished in one second, here channel jobs per second. | focus: 1
-step: 3. Miss | The mistake you refuse is this: sending the same event id on a second delivery. | focus: 2
-:::
-
 Non-functional lines need a number, or they are slogans. A duplicate event must not buzz the phone twice. This lesson turns one event into 3 channel jobs. sending the same event id on a second delivery. Latency means the wait for one request. Throughput means how many jobs finish in one second. Do not melt both into the word fast. There is no private Swiggy SLA here. The number will come from the next section's lesson assumption, so here you name the unit and there you multiply.
 
 Another non-functional point is availability, but do not leave it half-said with a partition story before the CAP ideas are in place. In this case it is enough that This lesson turns one event into 3 channel jobs. Do not invent a percent uptime and attribute it to Swiggy. Say lesson assumption, and say the condition where you accept a failure. The difference between failing open and failing closed belongs in the deep dive or the trade-off. Here, write which wrong result the person must not see.
 
 ## 2. Estimation
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Estimation
-subtitle: Like Swiggy showing the arithmetic of a lesson assumption
-nodes: Writes | Each | Rate
-captions: 300 | 3 | 900
-pill: ok | focus
-step: 1. First | The first quantity is 300, because that is the start of the lesson. | focus: 0
-step: 2. Second | The second quantity is 3, so this is what you multiply or divide by. | focus: 1
-step: 3. Result | The result is 900, meaning channel jobs per second. | focus: 2
-:::
-
 The first sentence of an estimation is the assumption, not a dashboard. The first quantity means one order event accepted The second quantity means one channel job, and this lesson uses 3 channels The lesson assumption says: multiply 300 by 3 to get 900. The result is 900 channel jobs per second. The program prints 900. This is not Swiggy traffic. Do not turn 900 into a headcount without a unit. Throughput is a rate, not a census.
 
 ### 2.1 Compute on paper
-
-:::steps
-title: Compute on paper
-subtitle: Like Swiggy and Compute on paper
-nodes: Writes | Each | Rate
-captions: 300 | 3 | 900
-pill: ok | focus
-step: 1. First | The first quantity is 300, because that is the start of the lesson. | focus: 0
-step: 2. Second | The second quantity is 3, so this is what you multiply or divide by. | focus: 1
-step: 3. Result | The result is 900, meaning channel jobs per second. | focus: 2
-:::
 
 On paper write three lines. multiply 300 by 3 to get 900. 300 events each second and 3 channel jobs for each event, so 900 jobs each second. If the result is off by a zero, you applied the wrong operator. Do not blame the program. This arithmetic is not a concept model. It is integer arithmetic. It was not copied from an internal monitoring file at Swiggy.
 
 If the first quantity doubles to 600 and the second stays 3, the new result is 1800. Remembering the old 900 is useless once the assumption changes. So remember the formula, not a recited output. A peak would be a separate assumption. The number in this lesson is the straight arithmetic you were given. Do not quietly hide a peak inside 900.
 
 ### 2.2 Check with the program
-
-:::steps
-title: Check with the program
-subtitle: Like Swiggy and Check with the program
-nodes: Source | Run | Match
-captions: fixed ints | java | 900
-pill: ok | focus
-step: 1. Source | The numbers are fixed in the source, so every run is the same. | focus: 0
-step: 2. Run | The program does not prompt, because the output must not depend on typed input. | focus: 1
-step: 3. Match | Stdout is 900. Match it to the paper. | focus: 2
-:::
 
 The program is worth trusting only after you have the same number on paper. 300 events each second and 3 channel jobs for each event, so 900 jobs each second. The output 900 is a checkpoint, not a revelation. If you run the program first and memorize the number, you will freeze on the next assumption. Read the comment. It states the lesson assumption. The name Swiggy is not a claim inside that comment.
 
@@ -143,38 +70,9 @@ public class NotifyJobs {
 
 ## 3. API
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: API
-subtitle: Like Swiggy showing the paths a client can call
-nodes: Create | Read | Code
-captions: write | read | status
-pill: ok | focus
-step: 1. Create | The create call is the write: one order event accepted | focus: 0
-step: 2. Read | The read call is the one whose rate is 900, because reads dominate. | focus: 1
-step: 3. Code | The status code is separate from the body, so a client can branch without parsing the body. | focus: 2
-:::
-
 An API is made of resource names, not of verbs stuffed into the path. The two calls in this case are these. POST /events accepts an event id and a user. GET /preferences returns the allowed channels. The status code tells the client what to do next. 400 means the event id or the user is missing. 404 means that user has no preference row yet. Do not put a secret in the path, because logs keep the URL. This is not a real public API document from Swiggy. It is a small lesson contract, so two calls are enough.
 
 ### 3.1 Two resources
-
-:::steps
-title: Two resources
-subtitle: Like Swiggy and Two resources
-nodes: Create | Read | Code
-captions: write | read | status
-pill: ok | focus
-step: 1. Create | The create call is the write: one order event accepted | focus: 0
-step: 2. Read | The read call is the one whose rate is 900, because reads dominate. | focus: 1
-step: 3. Code | The status code is separate from the body, so a client can branch without parsing the body. | focus: 2
-:::
 
 Do not glue create and read onto one path where the method difference disappears. POST /events accepts an event id and a user. GET /preferences returns the allowed channels. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
 
@@ -182,55 +80,15 @@ The response should carry the fields the client needs for the next step, not the
 
 ### 3.2 Bad input and a missing row
 
-:::steps
-title: Bad input and a missing row
-subtitle: Like Swiggy and Bad input and a missing row
-nodes: 400 | 404 | Client
-captions: bad input | missing | next step
-pill: ok | focus
-step: 1. 400 | 400 is for input that is wrong. The event id or the user id is missing. | focus: 0
-step: 2. 404 | 404 is for a resource that is not there. No preference row exists for that user. | focus: 1
-step: 3. Client | The client should learn from the message whether to retry or to change input, because the code alone is incomplete. | focus: 2
-:::
-
 Do not merge 400 and 404 into one word, error. 400 means the event id or the user is missing. 404 means that user has no preference row yet. On a 400, a retry with the same input is useless. On a 404, a retry is useless until someone creates the resource. 500 means the server itself broke. Do not disguise it as 400, because the client cannot beat a 500 by fixing input. This lesson is not counting 500s. It is keeping the client's mistakes separate.
 
 Keep a short code and one sentence in the body that names the next action. The event id or the user id is missing. No preference row exists for that user. Do not give the client a stack trace. A stack trace reveals an internal path and does not tell the person the next step. Idempotency, meaning a repeated request does not do the work twice, is a separate API rule. Mention it when a write can be retried. In this case the retry risk on the write is: the queue can deliver the same event twice, which is why the id must be stored.
 
 ## 4. Data model
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Data model
-subtitle: Like Swiggy showing the row and its key
-nodes: Table | Fields | Call
-captions: name | columns | who reads
-pill: ok | focus
-step: 1. Table | The table's job is this: An event row holds the event id, the user, and a status. A preference row holds the user and the channels. | focus: 0
-step: 2. Fields | Keep only fields some call reads or writes, because an extra column is baggage. | focus: 1
-step: 3. Call | Next to each field, decide which API call will use it. | focus: 2
-:::
-
 The data model is the rows the two API calls stand on. An event row holds the event id, the user, and a status. A preference row holds the user and the channels. The primary key is the column that keeps one row distinct from another. The primary key is the event id, because dedupe looks up that id. Without a key you will treat two rows as one, or one row as two. This is not a schema dump from Swiggy. It is the smallest table for the lesson, so add a column only when some call reads it.
 
 ### 4.1 Which row
-
-:::steps
-title: Which row
-subtitle: Like Swiggy and Which row
-nodes: Table | Fields | Call
-captions: name | columns | who reads
-pill: ok | focus
-step: 1. Table | The table's job is this: An event row holds the event id, the user, and a status. A preference row holds the user and the channels. | focus: 0
-step: 2. Fields | Keep only fields some call reads or writes, because an extra column is baggage. | focus: 1
-step: 3. Call | Next to each field, decide which API call will use it. | focus: 2
-:::
 
 Map the row to the API. The create call inserts the row. The read call finds that row by key. An event row holds the event id, the user, and a status. A preference row holds the user and the channels. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. A created time explains retry delay, but the id alone decides the duplicate. Keep names plain. A clever abbreviation will stall you next week.
 
@@ -238,55 +96,15 @@ Do not stuff two facts into one row when their lives differ. The preference chan
 
 ### 4.2 Key and lookup
 
-:::steps
-title: Key and lookup
-subtitle: Like Swiggy and Key and lookup
-nodes: Key | Lookup | Miss
-captions: unique | read path | 404
-pill: ok | focus
-step: 1. Key | The key is: The primary key is the event id, because dedupe looks up that id. | focus: 0
-step: 2. Lookup | The read call asks for the row by this key, so think of the index on it too. | focus: 1
-step: 3. Miss | If the key is absent, that is a 404, not an empty success. | focus: 2
-:::
-
 When you choose the key, ask whether the read path has that value. The primary key is the event id, because dedupe looks up that id. If the client has only a different identifier, you either add a second index or the API must return the first key. The difference between a random key and a sequential key belongs in the deep dive when order or guessability matters. Here, the key must be unique. A duplicate key should fail the insert, not silently create a second row.
 
 Do not make the lookup a full table scan. At 900 channel jobs per second, a scan is expensive, because every read touches every row. An index on the key takes you straight to the row. That idea belongs to the SQL course. This is only a reminder. If you choose the wrong key, the index lands on the wrong column and the read path gets slow. So the key and the most common read should be the same.
 
 ## 5. High-level design
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: High-level design
-subtitle: Like Swiggy showing a path across three boxes
-nodes: Client | Service | Store
-captions: calls | decides | remembers
-pill: ok | focus
-step: 1. Client | A person is waiting to hear that an order moved. is the client. | focus: 0
-step: 2. Service | The service applies rules, such as validation and building the key. | focus: 1
-step: 3. Store | The store remembers. The three boxes are the event API, a queue, and one worker per channel. | focus: 2
-:::
-
 A high-level design should fit in three boxes, or you will get lost in detail. The three boxes are the event API, a queue, and one worker per channel. Write path: store the event id, read preferences, and enqueue one job per allowed channel. The read path reads that same data by key, and if there is a cache box it looks there first. Do not say 'then magic happens' on the line between boxes. 900 channel jobs per second sit on the read path, and writes are 300 per second. This is not an architecture diagram from Swiggy.
 
 ### 5.1 Three boxes
-
-:::steps
-title: Three boxes
-subtitle: Like Swiggy and Three boxes
-nodes: Client | Service | Store
-captions: calls | decides | remembers
-pill: ok | focus
-step: 1. Client | A person is waiting to hear that an order moved. is the client. | focus: 0
-step: 2. Service | The service applies rules, such as validation and building the key. | focus: 1
-step: 3. Store | The store remembers. The three boxes are the event API, a queue, and one worker per channel. | focus: 2
-:::
 
 Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the event API, a queue, and one worker per channel. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 900 and writes are 300, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
 
@@ -294,72 +112,21 @@ Say failure with the box. If the store is down, writes stop. If the service is d
 
 ### 5.2 Write path and read path
 
-:::steps
-title: Write path and read path
-subtitle: Like Swiggy and Write path and read path
-nodes: Write | Store | Read
-captions: create | row | fetch
-pill: ok | focus
-step: 1. Write | Write path: store the event id, read preferences, and enqueue one job per allowed channel. | focus: 0
-step: 2. Store | Treat the store as committed only when the key is unique, because a duplicate hides. | focus: 1
-step: 3. Read | The read path comes in by key, and 900 channel jobs per second pass through here. | focus: 2
-:::
-
 Say the write path as numbered steps. store the event id, read preferences, and enqueue one job per allowed channel. Validation should stop at The event id or the user id is missing. and should not reach the store. The read path is the reverse: take the key, load the row, and if it is missing, No preference row exists for that user. Show the two paths as separate arrows. One arrow will mix create and the later read.
 
 Do not make the read path as heavy as the write path. Reads are 3 times the writes in this assumption, so their path should be short. If every read asks another service for permission, you created 900 extra calls. Do not read the whole order history just to send one status line. Keep a permission check or an extra lookup only when the wrong result would otherwise reach the person. Otherwise do it once on the write path and store the result in the row.
 
 ## 6. Deep dive
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Deep dive
-subtitle: Like Swiggy showing a repeated event id being dropped
-nodes: Input | Rule | Risk
-captions: given | step | break
-pill: ok | focus
-step: 1. Input | The input is the lesson numbers, not a live feed from the company. | focus: 0
-step: 2. Rule | The rule is: Insert the id into a set. The set grows only when the id is new. The size of the set is the send count. | focus: 1
-step: 3. Risk | The risk is: Without the set, five deliveries become five buzzes, including the two repeated ids. | focus: 2
-:::
-
 The deep dive stops at the one place the design can break. The hard part is sending an event id once even when the queue hands you the same id again. The program computes this part's number, 3. The ids e1, e1, e2, e3, e2 contain 3 distinct values, so 3 sends happen. Do not draw the other boxes again here. The interviewer accepted the high-level picture. Now they want to see you run one mechanism in steps. This is not a claim about an internal Swiggy algorithm.
 
 ### 6.1 The one mechanism
-
-:::steps
-title: The one mechanism
-subtitle: Like Swiggy and The one mechanism
-nodes: Input | Rule | Risk
-captions: given | step | break
-pill: ok | focus
-step: 1. Input | The input is the lesson numbers, not a live feed from the company. | focus: 0
-step: 2. Rule | The rule is: Insert the id into a set. The set grows only when the id is new. The size of the set is the send count. | focus: 1
-step: 3. Risk | The risk is: Without the set, five deliveries become five buzzes, including the two repeated ids. | focus: 2
-:::
 
 The hard part is sending an event id once even when the queue hands you the same id again. Do not spread it past three steps. Step one is the input. Step two is the rule. Step three is the output 3. Insert the id into a set. The set grows only when the id is new. The size of the set is the send count. If you open a new database, a new queue, and a new cache here together, you are giving a second high-level design, not a deep dive. Pick one mechanism and run it to the end. A second mechanism waits until the first one is finished.
 
 Tie the risk to a number. Without the set, five deliveries become five buzzes, including the two repeated ids. If the risk is rare, say how rare, using the lesson assumption, not the phrase 'sometimes'. If you hide the risk and only show the happy number 3, the interviewer will ask for the edge and you will have no line ready. Write the edge now. It returns in the practice.
 
 ### 6.2 Check the number
-
-:::steps
-title: Check the number
-subtitle: Like Swiggy and Check the number
-nodes: Paper | Program | 3
-captions: by hand | java | stdout
-pill: ok | focus
-step: 1. Paper | On paper, The ids e1, e1, e2, e3, e2 contain 3 distinct values, so 3 sends happen. | focus: 0
-step: 2. Program | NotifyDedupe.java runs that same rule. It is a concept model only if the comment says so. | focus: 1
-step: 3. 3 | Match output 3, because that is the checkpoint. | focus: 2
-:::
 
 The ids e1, e1, e2, e3, e2 contain 3 distinct values, so 3 sends happen. Write this walk before the program. The output 3 means something only if you can say which line produced it. If the code has a loop, write one iteration on paper, not all of them, until the pattern shows. Then match the full output. This is not a screenshot of a Swiggy production metric.
 
@@ -388,55 +155,15 @@ public class NotifyDedupe {
 
 ## 7. Trade-offs
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Trade-offs
-subtitle: Like Swiggy showing one choice and its cost
-nodes: Choice | Gain | Number
-captions: pick | good | lesson
-pill: ok | focus
-step: 1. Choice | The choice is: a repeated event id does not buzz the phone again | focus: 0
-step: 2. Gain | Tie the gain to the person's job, not to the name of a box. | focus: 1
-step: 3. Number | Say whether the number 900 channel jobs per second justifies the gain. | focus: 2
-:::
-
 A trade-off means you accept a loss along with a gain. At least once delivery can buzz twice unless the id is stored. Exactly once is harder and not this lesson. Do not call either side best without a cost. The interviewer will ask for the cost. The lesson numbers, 300 writes and 900 channel jobs per second, show which side is expensive. This is not an internal policy of Swiggy. You state the choice with the assumption, so if the assumption changes tomorrow the choice can change too.
 
 ### 7.1 What you gain
-
-:::steps
-title: What you gain
-subtitle: Like Swiggy and What you gain
-nodes: Choice | Gain | Number
-captions: pick | good | lesson
-pill: ok | focus
-step: 1. Choice | The choice is: a repeated event id does not buzz the phone again | focus: 0
-step: 2. Gain | Tie the gain to the person's job, not to the name of a box. | focus: 1
-step: 3. Number | Say whether the number 900 channel jobs per second justifies the gain. | focus: 2
-:::
 
 a repeated event id does not buzz the phone again The gain shows up when Read which channels that user allowed. If the gain is only 'our system is modern,' it is a slogan, not a gain. Tie it to 900 or to 3. Do not write a gain you cannot justify with a number. Do not say that Swiggy made this choice. You do not have that fact.
 
 Say the gain in one sentence, then wait for the cost. A long list of benefits hides the cost. a repeated event id does not buzz the phone again That is enough. The next subsection names the loss. Keep both in mind, or you become a lawyer for one side.
 
 ### 7.2 What you give up
-
-:::steps
-title: What you give up
-subtitle: Like Swiggy and What you give up
-nodes: Cost | When | Switch
-captions: loss | assumption | other side
-pill: ok | focus
-step: 1. Cost | The cost is: you store every sent id, and a worker must read that set before each send | focus: 0
-step: 2. When | This cost grows when the lesson assumption's ratio changes. | focus: 1
-step: 3. Switch | Take the other side when the product can tolerate a second buzz and you want to drop the dedupe read | focus: 2
-:::
 
 you store every sent id, and a worker must read that set before each send Do not change 900 just to make this cost look small. If the cost shows the person a wrong result, it can be larger than latency. Without the set, five deliveries become five buzzes, including the two repeated ids. Say which person feels the cost: A person is waiting to hear that an order moved. If no person feels it, you may have chosen the wrong cost and you are turning an infrastructure inconvenience into a product loss.
 

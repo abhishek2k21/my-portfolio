@@ -15,36 +15,7 @@ Sample text checkout_errors_total 1 aur http_requests_total 3 dikhata hai. Dono 
 
 ## 1. Four questions
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Four questions
-subtitle: Jaise Swiggy char sawal dikhaye
-nodes: Latency | Traffic | Unit
-captions: latency | traffic | unit
-pill: ok | focus
-step: 1. Latency | Latency time hai. | focus: 0
-step: 2. Traffic | Traffic demand hai. | focus: 1
-step: 3. Unit | Unit mix mat karo. | focus: 2
-:::
-
 ### 1.1 Latency and traffic
-
-:::steps
-title: Latency and traffic
-subtitle: Jaise Swiggy aur Latency and traffic
-nodes: Latency | Traffic | Unit
-captions: latency | traffic | unit
-pill: ok | focus
-step: 1. Latency | Latency time hai. | focus: 0
-step: 2. Traffic | Traffic demand hai. | focus: 1
-step: 3. Unit | Unit mix mat karo. | focus: 2
-:::
 
 Latency seconds mein hoti hai. Traffic requests per second ho sakta hai, lekin woh rate hai jo counter se nikalta hai. Sample mein sirf totals hain, rate nahi. 3 ko per second mat padhna. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -52,53 +23,13 @@ Success latency aur error latency alag rakhna useful hai. Ek slow error average 
 
 ### 1.2 Errors and saturation
 
-:::steps
-title: Errors and saturation
-subtitle: Jaise Swiggy aur Errors and saturation
-nodes: Errors | Full | Queue
-captions: errors | full | queue
-pill: ok | focus
-step: 1. Errors | Errors fail hui requests. | focus: 0
-step: 2. Full | Full resource hai. | focus: 1
-step: 3. Queue | Queue saturation dikha sakti hai. | focus: 2
-:::
-
 Errors ko total requests se ratio mein dekho, sirf count se nahi. 1 error aur 3 requests lesson lines hain, ratio 1/3 claim mat karna jaise woh live ho. Woh text hai. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Saturation ka matlab CPU, memory, ya queue kitni bhari hai. Queue gauge hai. 100 percent CPU hamesha user pain nahi hota. Pehle errors aur latency dekho. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 2. What to page on
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: What to page on
-subtitle: Jaise Swiggy user pain dikhaye
-nodes: User | Error | Ticket
-captions: user | error | ticket
-pill: ok | focus
-step: 1. User | User error pe page. | focus: 0
-step: 2. Error | Error ratio SLI ke kareeb. | focus: 1
-step: 3. Ticket | Ticket saturation pe. | focus: 2
-:::
-
 ### 2.1 Page errors
-
-:::steps
-title: Page errors
-subtitle: Jaise Swiggy aur Page errors
-nodes: User | Error | Ticket
-captions: user | error | ticket
-pill: ok | focus
-step: 1. User | User error pe page. | focus: 0
-step: 2. Error | Error ratio SLI ke kareeb. | focus: 1
-step: 3. Ticket | Ticket saturation pe. | focus: 2
-:::
 
 Page tab jab error ratio ya latency user ko dukh de. Saturation pe aksar ticket kaafi hai, jab tak queue user ko wait na kara de. Alert chapter yahi kehta tha. Yahan koi fire nahi. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -106,53 +37,13 @@ Char signals ka matlab char pages nahi. Ek page error ya latency pe, baaki dashb
 
 ### 2.2 Missing signal
 
-:::steps
-title: Missing signal
-subtitle: Jaise Swiggy aur Missing signal
-nodes: Gap | Ask | Add
-captions: gap | ask | add
-pill: ok | focus
-step: 1. Gap | Gap matlab sawal nahi. | focus: 0
-step: 2. Ask | Ask kaun sa signal. | focus: 1
-step: 3. Add | Add metric baad mein. | focus: 2
-:::
-
 Agar sirf CPU hai aur error metric nahi, to aap user pain nahi dekh rahe. Pehle error counter add karo. Sample mein woh counter lesson line hai, app nahi. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Traffic bina error ke bhi adhura hai. 100 requests mein 50 fail hon to traffic high aur error high dono dikhne chahiye. Yahan aisa scenario measure nahi hua. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 ## 3. Units
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Units
-subtitle: Jaise Swiggy seconds and counts dikhaye
-nodes: Seconds | Total | Queue
-captions: seconds | total | queue
-pill: ok | focus
-step: 1. Seconds | Seconds latency hai. | focus: 0
-step: 2. Total | Total counter hai. | focus: 1
-step: 3. Queue | Queue gauge hai. | focus: 2
-:::
-
 ### 3.1 Names
-
-:::steps
-title: Names
-subtitle: Jaise Swiggy aur Names
-nodes: Seconds | Total | Queue
-captions: seconds | total | queue
-pill: ok | focus
-step: 1. Seconds | Seconds latency hai. | focus: 0
-step: 2. Total | Total counter hai. | focus: 1
-step: 3. Queue | Queue gauge hai. | focus: 2
-:::
 
 http_request_duration_seconds histogram hona chahiye, sample mein TYPE comment hai. checkout_errors_total counter hai. Queue ko seconds mat naam do. Unit galat hone se alert galat hota hai. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -160,53 +51,13 @@ HELP comment optional hai. Sample mein ek HELP line hai jo kehti hai sample line
 
 ### 3.2 No p99
 
-:::steps
-title: No p99
-subtitle: Jaise Swiggy aur No p99
-nodes: Bucket | Later | Now
-captions: bucket | later | now
-pill: ok | focus
-step: 1. Bucket | Bucket abhi nahi. | focus: 0
-step: 2. Later | Later data se. | focus: 1
-step: 3. Now | Now sawal kaafi hai. | focus: 2
-:::
-
 p99 tab nikalta hai jab histogram buckets hon. Sample buckets nahi deta. Koi 200 ms p99 nahi hai. Swiggy ka number nahi hai. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Average latency ko golden signal mat banao. Ek lambi request use kheenchti hai. Percentile better hai jab data ho. Pehle type bolo: counter, gauge, ya histogram. Phir number dekho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 4. Read the text
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Read the text
-subtitle: Jaise Swiggy sample lines dikhaye
-nodes: Type | Error | Total
-captions: type | error | total
-pill: ok | focus
-step: 1. Type | Type histogram comment hai. | focus: 0
-step: 2. Error | Error total 1 hai. | focus: 1
-step: 3. Total | Total requests 3 hai. | focus: 2
-:::
-
 ### 4.1 Lines
-
-:::steps
-title: Lines
-subtitle: Jaise Swiggy aur Lines
-nodes: Type | Error | Total
-captions: type | error | total
-pill: ok | focus
-step: 1. Type | Type histogram comment hai. | focus: 0
-step: 2. Error | Error total 1 hai. | focus: 1
-step: 3. Total | Total requests 3 hai. | focus: 2
-:::
 
 Text mein TYPE histogram, HELP sample line, phir do counters. Example output lesson lines kehta hai aur no scrape. 1 aur 3 ko ratio mat bana ke live bolo. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
@@ -214,54 +65,15 @@ Dashboard chapter in signals ko panels mein rakhega, numbers ke bina. Pehle char
 
 ### 4.2 Order of learning
 
-:::steps
-title: Order of learning
-subtitle: Jaise Swiggy aur Order of learning
-nodes: Type | Scrape | Signal
-captions: type | scrape | signal
-pill: ok | focus
-step: 1. Type | Type pehle seekha. | focus: 0
-step: 2. Scrape | Scrape config thi. | focus: 1
-step: 3. Signal | Signal ab char sawal hain. | focus: 2
-:::
-
 Order yeh raha: type, scrape, dashboard, app counter, SLI, alert, ab signals. Signals un sab ko ek checklist dete hain. Checklist number nahi hai. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
 
 Swiggy box unke order latency ka claim nahi. Homepage hai. Aap apne demo service pe char sawal poochho. SLI measurement hai. SLO target hai. Dono ko ek mat bolo. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna. Aage badhne se pehle placeholder aur asli value ka farak yaad rakho.
 
 ## 5. Commands aur config
 
-:::company
-name: Swiggy
-url: https://www.swiggy.com/
-hi: Swiggy ki public site https://www.swiggy.com/ checkout se pehle restaurant menu aur cart total dikhati hai. Is chapter ke numbers lesson values hain, Swiggy ka private data nahi.
-en: Swiggy's public site at https://www.swiggy.com/ shows a restaurant menu and a cart total before checkout. The numbers in this chapter are lesson values, not private data from Swiggy.
-:::
-
-:::steps
-title: Config
-subtitle: Jaise Swiggy config file padhe
-nodes: File | Check | Run
-captions: text | syntax | example
-pill: ok | focus
-step: 1. File | File text hai, abhi server nahi. | focus: 0
-step: 2. Check | Build syntax check karti hai. | focus: 1
-step: 3. Run | Output example hai, CI mein nahi chalta. | focus: 2
-:::
-
 Yeh samples asli commands aur asli config ka shape hain. Neeche ka output example output hai. Yeh site build ke time Docker, Kubernetes, Jenkins, ya AWS start nahi karti.
 
 ### 5.1 File
-
-:::steps
-title: File
-subtitle: Jaise Swiggy config git mein rakhe
-nodes: Write | Commit
-captions: local | git
-pill: ok | focus
-step: 1. Write | Pehle file local likho. | focus: 0
-step: 2. Commit | Phir git mein rakho. | focus: 1
-:::
 
 Yeh golden signal sample lines asli config ya exposition ka shape hai. Jo number dikhe use lesson line samajhna, live dashboard nahi. Yeh site Prometheus ya Grafana start nahi karti.
 
@@ -281,16 +93,6 @@ no p99 and no scrape
 ```
 
 ### 5.2 Aap agla kya type karte ho
-
-:::steps
-title: Next command
-subtitle: Jaise Swiggy ek command chalaye
-nodes: Command | Result
-captions: type | see
-pill: ok | focus
-step: 1. Command | Ek command type karo. | focus: 0
-step: 2. Result | Example result se milao. | focus: 1
-:::
 
 Jab tool install ho, command khud chalao aur compare karo. Example mein naam demo ho to apna resource naam laga dena. Secret ko file mein copy mat karna.
 

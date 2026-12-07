@@ -14,38 +14,7 @@ Severity aur priority alag shabd hain. Severity impact hai: crash kitne logo ke 
 
 ## 1. States
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: States
-subtitle: Jaise Ola ek bug ka rasta dikhaye
-nodes: New | Owner | Fix | Again
-captions: write | name | change | retest
-pill: ok | focus
-step: 1. New | Report likhte hi state New hoti hai. | focus: 0
-step: 2. Owner | Assigned tab hota hai jab naam lag jaye. | focus: 1
-step: 3. Fix | Fixed ka matlab retest abhi baaki hai. | focus: 2
-step: 4. Again | Fail pe Reopened, pass pe Closed. | focus: 3
-:::
-
 ### 1.1 Naam aur matlab
-
-:::steps
-title: Naam aur matlab
-subtitle: Jaise Ola aur Naam aur matlab
-nodes: New | Owner | Fix | Again
-captions: write | name | change | retest
-pill: ok | focus
-step: 1. New | Report likhte hi state New hoti hai. | focus: 0
-step: 2. Owner | Assigned tab hota hai jab naam lag jaye. | focus: 1
-step: 3. Fix | Fixed ka matlab retest abhi baaki hai. | focus: 2
-step: 4. Again | Fail pe Reopened, pass pe Closed. | focus: 3
-:::
 
 States ko emotion mat banao. Fixed ka matlab bug mar gaya nahi. Fixed ka matlab developer ne change diya aur tester ka retest baki hai. Bahut si teams Fixed ko Resolved bhi kehti hain. Lesson mein shabd Fixed hai. Aap apni team ka shabd use kar sakte ho jab tak meaning same ho: retest pending. Closed tab likho jab aapne wahi steps, wahi data, nayi build pe chala kar expected dekh liya ho. Bina retest ke Closed karna trust todta hai. Reopened ko sharm ka state mat samjho. Woh yeh kehta hai fix ne rule nahi pakda. Naya bug tab kholo jab symptom alag ho.
 
@@ -53,56 +22,13 @@ Duplicate aur not-a-bug bhi states ya resolutions ho sakte hain. Duplicate ka ma
 
 ### 1.2 Report ke hisson
 
-:::steps
-title: Report ke hisson
-subtitle: Jaise Ola aur Report ke hisson
-nodes: Title | Steps | Expect | Build
-captions: what | how | should | id
-pill: ok | focus
-step: 1. Title | Title symptom bolta hai. | focus: 0
-step: 2. Steps | Steps wahi hain jo aapne chalaye. | focus: 1
-step: 3. Expect | Expected aur actual dono likhe hote hain. | focus: 2
-step: 4. Build | Build id ke bina retest mushkil hai. | focus: 3
-:::
-
 Ek useful report chhota hota hai. Title: lesson cab shows fare 90 when the sheet says 100. Steps: open the lesson booking, request the lesson route, read the fare. Expected: 100. Actual: 90. Build: lesson-42. Environment: demo. Severity aur priority alag lines. Attachment tab jab text kam pade. Screenshot expected ki jagah nahi leta. Aap Ola ke real fare ko yahan invent nahi karte. 90 aur 100 classroom hain. Developer in lines se reproduce kar sake, yahi test hai. Agar aap 'fare wrong' likhoge to woh New state mein atak jayega kyunki owner ko pata nahi kahan dekhe.
 
 Steps mein apna guess mat milao. 'I think the API times 0.9' ek hypothesis hai, use alag line mein rakho, steps mein nahi. Steps woh hain jo doosra insaan bina aapke chala sake. Data exact rakho: route Lesson A to Lesson B, distance flag 4. Agar data shared environment mein badalta hai to bug flaky lagega. Flaky ka matlab test ya bug bina product change ke kabhi dikhe kabhi na dikhe. Yahan product bug ke liye data ko stable rakho. Apna lesson row use karo, kisi aur tester ki live booking nahi. Is se Reopened ka reason sach mein fix hota hai, data drift nahi.
 
 ## 2. Ek fixed path
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Ek fixed path
-subtitle: Jaise Ola assign open fix fail dikhaye
-nodes: Assign | Open | Fix | Fail
-captions: owner | work | change | back
-pill: ok | focus
-step: 1. Assign | New se Assigned print hota hai. | focus: 0
-step: 2. Open | Assigned se Open print hota hai. | focus: 1
-step: 3. Fix | Open se Fixed print hota hai. | focus: 2
-step: 4. Fail | Fixed se Reopened print hota hai. | focus: 3
-:::
-
 ### 2.1 BugFlow
-
-:::steps
-title: BugFlow
-subtitle: Jaise Ola aur BugFlow
-nodes: Assign | Open | Fix | Fail
-captions: owner | work | change | back
-pill: ok | focus
-step: 1. Assign | New se Assigned print hota hai. | focus: 0
-step: 2. Open | Assigned se Open print hota hai. | focus: 1
-step: 3. Fix | Open se Fixed print hota hai. | focus: 2
-step: 4. Fail | Fixed se Reopened print hota hai. | focus: 3
-:::
 
 BugFlow ek method next rakhta hai jo state aur event se agla state deta hai. New plus assign Assigned banata hai. Assigned plus open Open banata hai. Open plus fix Fixed banata hai. Fixed plus fail Reopened banata hai. Fixed plus pass Closed banata hai, lekin yeh run woh event nahi bhejta. Main New se shuru karta hai aur char events ki array chalata hai: assign, open, fix, fail. Har step pe naya state print hota hai. Koi thread nahi hai, isliye order hilta nahi. Yeh concept-model nahi hai. Yeh ek chhota state machine hai jo aap whiteboard pe bhi chala sakte ho. Galat event pe state wahi rehti hai, kyunki method current state return karta hai.
 
@@ -154,56 +80,13 @@ fail -> Reopened
 
 ### 2.2 Retest ka rule
 
-:::steps
-title: Retest ka rule
-subtitle: Jaise Ola aur Retest ka rule
-nodes: Same | Build | Data | State
-captions: steps | new | row | word
-pill: ok | focus
-step: 1. Same | Wahi steps dubara chalao. | focus: 0
-step: 2. Build | Nayi build id likho. | focus: 1
-step: 3. Data | Wahi lesson row use karo. | focus: 2
-step: 4. State | Pass pe Closed, fail pe Reopened. | focus: 3
-:::
-
 Retest naya exploratory session nahi hai. Aap bug ke steps ko nayi build pe chalate ho. Agar aap beech mein naya step jod kar pass mark karte ho, to aap alag rule test kar rahe ho. Original steps fail ho sakte hain. Isliye sanity chapter ne kaha tha: same data, phir ek neighbour. Neighbour alag case hai, original retest nahi. Original pass hone pe state Closed. Neighbour fail hone pe naya bug, purana Closed reh sakta hai agar uska symptom alag hai. Dono ko ek id pe mat chipkao. Ola jaisi booking pe route change karna data change hai. Retest mein route wahi rakho jo report mein tha.
 
 Blocked retest alag hai. Agar nayi build deploy hi nahi hui to aap Closed ya Reopened nahi likhte. Aap retest blocked likhte ho aur state Fixed pe rehti hai, kyunki fix ka claim abhi check nahi hua. Program is event ko nahi jaanta. Aap use report ki line mein likhte ho. Entry criteria yahan phir kaam aati hai: build id maujood hai ya nahi. Nahi hai to execution blocked hai, product fail nahi. Yeh pehle chapter ka farq bug state pe bhi lagta hai. Fresher aksar blocked build ko Reopened bol deta hai aur developer ko galat signal milta hai.
 
 ## 3. Severity aur priority
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Severity aur priority
-subtitle: Jaise Ola impact alag order alag dikhaye
-nodes: Crash | Typo | Banner | Order
-captions: both high | both low | mixed | today
-pill: ok | focus
-step: 1. Crash | Crash high severity aur high priority hai. | focus: 0
-step: 2. Typo | Typo low severity aur low priority hai. | focus: 1
-step: 3. Banner | Banner low severity aur high priority ho sakta hai. | focus: 2
-step: 4. Order | Launch day order ko badal sakti hai. | focus: 3
-:::
-
 ### 3.1 Teen lesson bugs
-
-:::steps
-title: Teen lesson bugs
-subtitle: Jaise Ola aur Teen lesson bugs
-nodes: Crash | Typo | Banner | Order
-captions: both high | both low | mixed | today
-pill: ok | focus
-step: 1. Crash | Crash high severity aur high priority hai. | focus: 0
-step: 2. Typo | Typo low severity aur low priority hai. | focus: 1
-step: 3. Banner | Banner low severity aur high priority ho sakta hai. | focus: 2
-step: 4. Order | Launch day order ko badal sakti hai. | focus: 3
-:::
 
 SeverityNote teen kinds rakhta hai. Crash returns severity-high priority-high. Typo returns severity-low priority-low. Banner returns severity-low priority-high. Main unhe crash, typo, banner ke order mein print karta hai. Banner isliye interesting hai kyunki log severity aur priority ko ek number samajh lete hain. Cosmetic bug bhi aaj fix ho sakta hai agar woh launch screen pe ho. Crash kal tak nahi rukta, isliye dono high hain. Typo help text mein ho to dono low ho sakte hain. Aap product owner se priority pooch sakte ho. Severity aap impact se suggest karte ho. Dono ko ek dropdown mat bana dena agar team unhe alag rakhti hai.
 
@@ -246,74 +129,19 @@ banner severity-low priority-high
 
 ### 3.2 Galat ranking
 
-:::steps
-title: Galat ranking
-subtitle: Jaise Ola aur Galat ranking
-nodes: One | Anger | Hide | Split
-captions: number | mood | low | two
-pill: ok | focus
-step: 1. One | Ek hi number dono shabdon ke liye kamzor hai. | focus: 0
-step: 2. Anger | Gussa severity nahi hai. | focus: 1
-step: 3. Hide | Low priority se bug gayab nahi hota. | focus: 2
-step: 4. Split | Do lines likho: impact aur order. | focus: 3
-:::
-
 Weak ranking woh hai jisme aap likho severity 1 kyunki aap gussa ho. Team ko scale chahiye jo pehle se likha ho, jaise high, medium, low. Lesson scale yahi hai. Aap naya scale invent karke report mat bhejo. Agar aap sure nahi, to high suggest karo aur likho why: user can be charged the wrong lesson fare. Why ke bina high cheap ho jata hai aur log use ignore karte hain. Low priority likhne ka matlab bug delete karna nahi hai. Woh backlog mein rehta hai. Closed sirf retest pass pe hota hai, priority low hone pe nahi.
 
 Do bugs same severity ke hon to priority unka order hai. Dono high hon to owner poochhta hai kaun sa pehle. Aap business reason likho, personal preference nahi. Launch banner aaj, typo agle sprint. Yeh decision aap akela nahi lete jab priority product ki ho. Aap impact suggest karte ho aur order confirm karte ho. Interview mein yahi bolo. Program ki teesri line yahi point hai: banner severity-low priority-high. Use yaad rakho. Ola ka naam sirf itna hai ki ek ride screen pe banner aur fare dono ho sakte hain. Aap unke private queue ka order claim nahi karte.
 
 ## 4. Achhi report
 
-:::company
-name: Ola
-url: https://www.olacabs.com
-hi: Ola ki public site https://www.olacabs.com/ pe rider pickup set karke cab request karta hai. Is chapter ke numbers lesson values hain, Ola ka private data nahi.
-en: Ola's public site at https://www.olacabs.com/ lets a rider set a pickup and request a cab. The numbers in this chapter are lesson values, not private data from Ola.
-:::
-
-:::steps
-title: Achhi report
-subtitle: Jaise Ola reproduce ho sake dikhaye
-nodes: Title | Pair | Build | Level
-captions: symptom | two results | id | where
-pill: ok | focus
-step: 1. Title | Symptom ek line mein hai. | focus: 0
-step: 2. Pair | Expected aur actual dono hain. | focus: 1
-step: 3. Build | Build id likhi hai. | focus: 2
-step: 4. Level | Aapne kaun sa level dekha woh likha hai. | focus: 3
-:::
-
 ### 4.1 Checklist
-
-:::steps
-title: Checklist
-subtitle: Jaise Ola aur Checklist
-nodes: Title | Pair | Build | Level
-captions: symptom | two results | id | where
-pill: ok | focus
-step: 1. Title | Symptom ek line mein hai. | focus: 0
-step: 2. Pair | Expected aur actual dono hain. | focus: 1
-step: 3. Build | Build id likhi hai. | focus: 2
-step: 4. Level | Aapne kaun sa level dekha woh likha hai. | focus: 3
-:::
 
 Checklist char sawal hai. Kya title bina aapke samajh aata hai? Kya expected aur actual dono numbers ya text hain? Kya build id hai? Kya aapne likha hai ki aapne system level dekha aur unit nahi chala? Char haan hon to report Assigned hone layak hai. Ek bhi na ho to aap use New mein rakho aur khud poora karo, developer ke paas adhoora mat bhejo. Adhoora report wapas aata hai aur cycle lambi ho jati hai. Ola jaisi app ka tester bhi yahi chahta hai: reproduce. Aap classroom fare se woh practice karte ho. Private logs paste nahi karte.
 
 Severity line aur priority line checklist ke baad aati hain, unki jagah nahi. Pehle fact, phir ranking. Fact galat ho to ranking bekaar hai. Aap steps ko numbered rakho taaki retest unhi numbers pe chale. Ek step mein kai actions mat daalo. 'Login and book and pay' teen bugs chhupa sakta hai. Alag steps. Expected ko aakhri step se jodo. Is habit se BugFlow ka fail event clear rehta hai: aap jaante ho kaun sa step ab bhi 90 dikhata hai. Closed tab hai jab wahi step 100 dikhaye.
 
 ### 4.2 Jo mat likho
-
-:::steps
-title: Jo mat likho
-subtitle: Jaise Ola aur Jo mat likho
-nodes: Blame | Secret | Guess | Novel
-captions: name | password | maybe | long
-pill: ok | focus
-step: 1. Blame | Developer ka naam ilzaam ki tarah mat likho. | focus: 0
-step: 2. Secret | Password ya token report mein mat daalo. | focus: 1
-step: 3. Guess | Hypothesis ko steps se alag rakho. | focus: 2
-step: 4. Novel | Lambi kahani ki jagah chhote steps rakho. | focus: 3
-:::
 
 Report mein blame nahi hota. 'Rahul ne toda' useless hai aur galat bhi ho sakta hai. Aap behaviour likhte ho. Secret nahi hota. Demo password chat ya bug tool mein paste nahi karte. Aap likhte ho demo user from the team note. Guess steps mein nahi hota. Novel nahi hota. Paanch pages ka bug padha nahi jata. Ek screen ka path kaafi hai. Agar aapko lagta hai kai bugs hain to kai ids kholo. Ek id mein fare aur banner dono chipka doge to Fixed ka matlab dhundla ho jayega. Kaun sa symptom retest hoga?
 
