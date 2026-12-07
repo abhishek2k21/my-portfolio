@@ -1,284 +1,141 @@
 ---
-description: "Async ko ek chhota example se samjho, kyunki caller ko turant jawab milta hai aur dheema kaam worker pe hota hai."
 title: "Async kaam"
 slug: async
 section: spring
-
-tags: [async, executor, accepted]
+description: "Async ko ek chhota example se samjho, kyunki caller ko turant jawab milta hai aur dheema kaam worker pe hota hai."
+tags: ["async","executor","accepted"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Async kaam woh rule hai jo backend interview mein zor se bolna chahiye. Async ka matlab hai method caller ke thread se alag worker pe chale, aur caller ko turant control wapas mile. Ek tasveer jo madad karti hai: counter token de deta hai, receipt baad mein print hoti hai, line wahi nahi rukti. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file TicketNotifier.java hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
 
-Is chapter mein char stops hain: Async ka idea, Pool, Result, Kya async na karein. Jo edge notes mein rehni chahiye woh yeh hai: bina shutdown ya bounded pool ke worker badhte rahenge aur process ya to atak jayega ya memory khatam karega. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. Async ka idea
+Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. TicketNotifier.java usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
 
-Rule ko ek baar chala kar seekho. Async annotation method ko worker pe bhejti hai. Caller return kar chuka hota hai jab kaam abhi chal raha ho. Execution chhoti hai: order 12, amount 100. Order 12 ki mail amount 100 worker pe jaati hai, aur caller ko turant 202 mil sakta hai. Uske baad Async ka idea woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+## Example
 
-Failure mode feature ka hissa hai. Exception worker pe aaye to caller use apne try catch mein nahi dekhega jab tak future na ho. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Async ka idea kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
 
-### 1.1 Caller ko wapas
+```java project:src/main/java/dev/learn/foodorder/notify/TicketNotifier.java
+package dev.learn.foodorder.notify;
 
-Caller ko wapas ka matlab yeh hai. Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Agar caller phir bhi future.get kare, to woh sync ban jata hai aur async ka fayda khatam. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Caller ko wapas poora nahi hota.
+@Service
+public class TicketNotifier {
 
-### 1.2 Doosre thread pe kaam
+    private final AtomicReference<String> threadName = new AtomicReference<>();
+    private final CountDownLatch done = new CountDownLatch(1);
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki mail amount 100 worker ke andar print karti hai, main thread usse pehle return kar sakta hai. Is walk ka naam Doosre thread pe kaam hai. Kaam doosre thread pe hota hai. Shared mutable data us thread tak safe nahi hai jab tak aap use protect na karo. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+    @Async
+    public void printed(Long orderId) {
+        threadName.set(Thread.currentThread().getName());
+        done.countDown();
+    }
 
-Ab sample ko jaan boojh kar todo. Request scope wala bean worker pe nahi milega, kyunki woh scope caller thread se judi hoti hai. Doosre thread pe kaam ko edge ke bina chhodna nahi chahiye.
+    public boolean await() throws InterruptedException {
+        return done.await(3, TimeUnit.SECONDS);
+    }
 
-## 2. Pool
-
-Ek hi order ki kahani rakho. Pool pehle se bane workers hain. Unbounded default har task pe naya thread bana sakta hai. Hisaab ya status check zor se bolo. Order 12 ki mail ek single worker pe amount 100 ke saath chalti hai aur shutdown ke baad program rukta hai. Amount 100 wala yeh concrete line hi Pool padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Pool full ho to naya task reject ya queue hota hai. Chup chaap infinite thread mat banao. Phir success sample dobara bolo: order 12, amount 100, naam Pool. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 Bounded pool
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai. Order 12 amount 100 ek worker pe chalta hai, doosra task usi worker ke free hone ka wait karta hai. Yahi Bounded pool hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Queue unlimited ho to memory phir bhi khatam ho sakti hai. Queue ka size bhi cap karo. Amount 100 ko Bounded pool ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-### 2.2 Naam wala pool
-
-Order 12 ki mail apne pool pe amount 100 ke saath jaati hai, payment ka pool alag rehta hai. Right side pe naam Naam wala pool likho. Naam wala pool alag kaam ko alag workers deta hai, taaki mail ki bheed payment ko na roke. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Ek hi common pool pe mail aur payment rakhoge to dheemi mail payment ko late kar degi. Good input ke neeche bad input likho.
-
-Yeh program Naam wala pool ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java AsyncMailWait.java run
-public class AsyncMailWait {
-    public static void main(String[] args) throws Exception {
-        // concept-model runs the mail task on one worker and waits so the program can finish
-        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newSingleThreadExecutor();
-        java.util.concurrent.Future<Integer> future = pool.submit(() -> 100);
-        int amount = future.get();
-        pool.shutdown();
-        System.out.println("order 12 mailed amount " + amount);
+    public String threadName() {
+        return threadName.get();
     }
 }
 ```
 
-**Expected output**
+ TicketNotifier.java ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
 
-```output
-order 12 mailed amount 100
-```
+List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
 
-## 3. Result
+Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 accept hote hi 202 milta hai, mail amount 100 baad mein jaati hai. Is walk ka naam Result hai. 202 ka matlab kaam accept ho gaya, complete nahi hua. Baad ki failure alag se batani padti hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. TicketNotifier.java us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
 
-Ab sample ko jaan boojh kar todo. 202 ke baad failure chhup jaye to user sochta hai mail chali gayi. Result ko edge ke bina chhodna nahi chahiye.
+## Dry run
 
-### 3.1 202 accepted
+Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
 
-Reviewer poochta hai ki 202 accepted ek request pe kya badalta hai. 202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ke liye 202 tab aata hai jab mail baad mein bhejni ho.
+## Common mistakes
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh 202 accepted ka happy path hai. Phir yeh break lagao: 201 aur 202 ko mix mat karo. 201 resource ban gaya. 202 kaam baad mein hoga. Dono check boli hui answer mein hone chahiye.
-
-Yeh program 202 accepted ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java AsyncAccepted.java run
-public class AsyncAccepted {
-    public static void main(String[] args) {
-        // concept-model returns 202 for order 12 while the slow mail job is not on this line
-        boolean accepted = true;
-        System.out.println(accepted ? "202 order 12" : "500 order 12");
-    }
-}
-```
-
-**Expected output**
-
-```output
-202 order 12
-```
-
-### 3.2 Baad mein failure
-
-Rule ko ek baar chala kar seekho. Baad ki failure HTTP response mein nahi aati kyunki response ja chuka hota hai. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 ki mail fail ho to 202 pehle hi ja chuka hota hai. Status kahin aur likho. Uske baad Baad mein failure woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Sirf log likh kar bhool jana user ko andha rakhata hai. Ek status row ya retry queue rakho. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Baad mein failure kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. Kya async na karein
-
-Order 12 ki payment amount 100 ka result abhi chahiye. Mail baad mein ho sakti hai. Right side pe naam Kya async na karein likho. Jo jawab user abhi screen pe dekh raha hai, use async mat banao. Jo baad mein ho sakta hai, use banao. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Async payment pe user ko success dikh jata hai aur paisa baad mein fail hota hai. Good input ke neeche bad input likho.
-
-### 4.1 Payment jo user dekh raha hai
-
-Shabd aur asar alag karo. Shabd Payment jo user dekh raha hai hai. User jis result ka wait kar raha hai woh sync rehna chahiye, taaki screen sach bole. Order 12 amount 100 ki payment ka jawab abhi chahiye, 202 se kaam nahi chalega. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Timeout phir bhi lagao. Sync ka matlab hamesha ke liye wait karna nahi hai. Company ka private number mat ghado.
-
-### 4.2 Mail jo wait kar sakti hai
-
-Ek hi order ki kahani rakho. Mail, receipt copy, ya analytics baad mein ho sakte hain. User ka next click unpe rukta nahi. Hisaab ya status check zor se bolo. Order 12 amount 100 confirm hone ke baad mail async chal sakti hai. Amount 100 wala yeh concrete line hi Mail jo wait kar sakti hai padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Mail ko itna late mat karo ki user do baar order kar de. Status dikhana phir bhi zaroori hai. Phir success sample dobara bolo: order 12, amount 100, naam Mail jo wait kar sakti hai. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta.
-line: Kaam doosre thread pe hota hai. Shared mutable data us thread tak safe nahi hai jab tak aap use protect na karo.
-line: Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai.
-line: Naam wala pool alag kaam ko alag workers deta hai, taaki mail ki bheed payment ko na roke.
-line: 202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai.
-line: Baad ki failure HTTP response mein nahi aati kyunki response ja chuka hota hai.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- TicketNotifier.java ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
+- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
+- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
+- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
 
 ## Summary
 
-- **1. Async ka idea.** Caller ko wapas ka matlab yeh hai. Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Pool.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai. Order 12 amount 100 ek worker pe chalta hai, doosra task usi worker ke free hone ka wait karta hai. Yahi Bounded pool hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Result.** Reviewer poochta hai ki 202 accepted ek request pe kya badalta hai. 202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ke liye 202 tab aata hai jab mail baad mein bhejni ho.
-- **4. Kya async na karein.** Shabd aur asar alag karo. Shabd Payment jo user dekh raha hai hai. User jis result ka wait kar raha hai woh sync rehna chahiye, taaki screen sach bole. Order 12 amount 100 ki payment ka jawab abhi chahiye, 202 se kaam nahi chalega. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Agar caller phir bhi future.get kare, to woh sync ban jata hai aur async ka fayda khatam. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- TicketNotifier.java food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
+- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
+- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
+- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
+- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta. Sample: Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Call yahi sample hai.
-2. Rule lagao: Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta.
-3. Sample ka result nikaalo: Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai.
-4. Uske baad boundary likho: Agar caller phir bhi future.get kare, to woh sync ban jata hai aur async ka fayda khatam.
-
-**Edges:** Boundary: Agar caller phir bhi future.get kare, to woh sync ban jata hai aur async ka fayda khatam. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Doosre thread pe kaam ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. food-order test TicketNotifier.java ke baare mein kya sabit karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Kaam doosre thread pe hota hai. Shared mutable data us thread tak safe nahi hai jab tak aap use protect na karo. Sample: Order 12 ki mail amount 100 worker ke andar print karti hai, main thread usse pehle return kar sakta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Worker yahi sample hai.
-2. Rule lagao: Kaam doosre thread pe hota hai. Shared mutable data us thread tak safe nahi hai jab tak aap use protect na karo.
-3. Sample ka result nikaalo: Order 12 ki mail amount 100 worker ke andar print karti hai, main thread usse pehle return kar sakta hai.
-4. Uske baad boundary likho: Request scope wala bean worker pe nahi milega, kyunki woh scope caller thread se judi hoti hai.
-
-**Edges:** Boundary: Request scope wala bean worker pe nahi milega, kyunki woh scope caller thread se judi hoti hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Maven test Spring context boot karta hai aur API call karta hai. TicketNotifier.java us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
 :::
 
-3. Bounded pool amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Token na ho to status kya hai, aur dish khaali ho to?
 
 :::answer
-**Jawab:** Seedha jawab: Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai. Sample: Order 12 amount 100 ek worker pe chalta hai, doosra task usi worker ke free hone ka wait karta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Size yahi sample hai.
-2. Rule lagao: Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai.
-3. Sample ka result nikaalo: Order 12 amount 100 ek worker pe chalta hai, doosra task usi worker ke free hone ka wait karta hai.
-4. Uske baad boundary likho: Queue unlimited ho to memory phir bhi khatam ho sakti hai. Queue ka size bhi cap karo.
-
-**Edges:** Boundary: Queue unlimited ho to memory phir bhi khatam ho sakti hai. Queue ka size bhi cap karo. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
 :::
 
-4. Naam wala pool ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Order ke page pe item names kyun aate hain?
 
 :::answer
-**Jawab:** Seedha jawab: Naam wala pool alag kaam ko alag workers deta hai, taaki mail ki bheed payment ko na roke. Sample: Order 12 ki mail apne pool pe amount 100 ke saath jaati hai, payment ka pool alag rehta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Name yahi sample hai.
-2. Rule lagao: Naam wala pool alag kaam ko alag workers deta hai, taaki mail ki bheed payment ko na roke.
-3. Sample ka result nikaalo: Order 12 ki mail apne pool pe amount 100 ke saath jaati hai, payment ka pool alag rehta hai.
-4. Uske baad boundary likho: Ek hi common pool pe mail aur payment rakhoge to dheemi mail payment ko late kar degi.
-
-**Edges:** Boundary: Ek hi common pool pe mail aur payment rakhoge to dheemi mail payment ko late kar degi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
 :::
 
-5. 202 accepted ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: 202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai. Sample: Order 12 amount 100 ke liye 202 tab aata hai jab mail baad mein bhejni ho.
-
-1. Inputs likho: order id 12 aur amount 100. Node Accept yahi sample hai.
-2. Rule lagao: 202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai.
-3. Sample ka result nikaalo: Order 12 amount 100 ke liye 202 tab aata hai jab mail baad mein bhejni ho.
-4. Uske baad boundary likho: 201 aur 202 ko mix mat karo. 201 resource ban gaya. 202 kaam baad mein hoga.
-
-**Edges:** Boundary: 201 aur 202 ko mix mat karo. 201 resource ban gaya. 202 kaam baad mein hoga. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Baad mein failure sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Baad ki failure HTTP response mein nahi aati kyunki response ja chuka hota hai. Sample: Order 12 amount 100 ki mail fail ho to 202 pehle hi ja chuka hota hai. Status kahin aur likho.
-
-1. Inputs likho: order id 12 aur amount 100. Node Worker yahi sample hai.
-2. Rule lagao: Baad ki failure HTTP response mein nahi aati kyunki response ja chuka hota hai.
-3. Sample ka result nikaalo: Order 12 amount 100 ki mail fail ho to 202 pehle hi ja chuka hota hai. Status kahin aur likho.
-4. Uske baad boundary likho: Sirf log likh kar bhool jana user ko andha rakhata hai. Ek status row ya retry queue rakho.
-
-**Edges:** Boundary: Sirf log likh kar bhool jana user ko andha rakhata hai. Ek status row ya retry queue rakho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Async kaam pe ek chhota note likho. Kam se kam char line hon, aur WhatsApp ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Bounded pool kya hai, ek aisi definition mein jo fresher dohra sake?
+TicketNotifier.java kahan rehta hai?
 ---
-Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai. Order 12 amount 100 ek worker pe chalta hai, doosra task usi worker ke free hone ka wait karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Queue unlimited ho to memory phir bhi khatam ho sakti hai. Queue ka size bhi cap karo. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Naam wala pool ko ek chhota example pe kaise dry-run karoge?
+Yeh project kaun se annotations sach mein use karta hai?
 ---
-Naam wala pool alag kaam ko alag workers deta hai, taaki mail ki bheed payment ko na roke. Order 12 ki mail apne pool pe amount 100 ke saath jaati hai, payment ka pool alag rehta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Ek hi common pool pe mail aur payment rakhoge to dheemi mail payment ko late kar degi. Happy path aur break dono chahiye.
+OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
 :::
 
 :::qa
-Agar team 202 accepted ki boundary ignore kare to kaun sa bug ship hota hai?
+Flyway yahan kya karta hai?
 ---
-202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai. Order 12 amount 100 ke liye 202 tab aata hai jab mail baad mein bhejni ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. 201 aur 202 ko mix mat karo. 201 resource ban gaya. 202 kaam baad mein hoga. Happy path aur break dono chahiye.
+V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
 :::
 
 :::qa
-Baad mein failure ke liye sirf happy path interview mein kamzor jawab kyun hai?
+JWT filter faisla kaise karta hai?
 ---
-Baad ki failure HTTP response mein nahi aati kyunki response ja chuka hota hai. Order 12 amount 100 ki mail fail ho to 202 pehle hi ja chuka hota hai. Status kahin aur likho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Sirf log likh kar bhool jana user ko andha rakhata hai. Ek status row ya retry queue rakho. Happy path aur break dono chahiye.
+Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
 :::
 
 :::qa
-Caller ko wapas samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Stale version pe kya fail hota hai?
 ---
-Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta. Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Agar caller phir bhi future.get kare, to woh sync ban jata hai aur async ka fayda khatam. Happy path aur break dono chahiye.
+KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
 :::
 
-:::qa
-Doosre thread pe kaam ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Kaam doosre thread pe hota hai. Shared mutable data us thread tak safe nahi hai jab tak aap use protect na karo. Order 12 ki mail amount 100 worker ke andar print karti hai, main thread usse pehle return kar sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Request scope wala bean worker pe nahi milega, kyunki woh scope caller thread se judi hoti hai. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

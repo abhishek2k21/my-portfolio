@@ -1171,6 +1171,7 @@ function hasRunnableCode(blocks) {
         if ((lang === "java" || lang === "junit" || lang === "js" || lang === "javascript" || lang === "ts") && /\brun\b/.test(block.meta || "")) {
           found = true;
         }
+        if (/project:/.test(block.meta || "")) found = true;
         if (lang === "sql" && !/\billustrative\b/i.test(block.meta || "") && attachedOutput(list, index)) {
           found = true;
         }
@@ -1234,7 +1235,7 @@ function validateCourseTemplate(file, blocks) {
   const slug = chapterKeyFromFile(file).split("/")[1] || "";
   const qa = sectionBlocks(blocks, "interview q&a");
   const qaCount = qa ? qa.filter((block) => block.type === "qa").length : 0;
-  const capstone = slug === "interview-patterns" || slug === "junit-mockito";
+  const capstone = slug === "interview-patterns" || slug === "junit-mockito" || slug === "service-calls";
   if (capstone) {
     if (qaCount < 15 || qaCount > 20) errors.push(`${slug} needs 15 to 20 :::qa model answers, found ${qaCount}`);
   } else if (qaCount < 5 || qaCount > 8) {
@@ -1252,6 +1253,10 @@ function validateCourseTemplate(file, blocks) {
     const tags = problemText.match(/\b(Easy|Medium|Hard)\b/g) || [];
     if (links.length < 5 || links.length > 8) errors.push(`Problems needs 5 to 8 LeetCode or GFG links, found ${links.length}`);
     if (tags.length < links.length) errors.push("every problem link needs an Easy, Medium, or Hard tag");
+  } else if (course === "spring") {
+    const links = problemText.match(/https:\/\/docs\.spring\.io\/\S+|https:\/\/spring\.io\/\S+|https:\/\/jakarta\.ee\/\S+|https:\/\/flywaydb\.org\/\S+/gi) || [];
+    if (links.length < 5 || links.length > 8) errors.push(`Problems needs 5 to 8 Spring, Jakarta, or Flyway doc links, found ${links.length}`);
+    errors.push(...projectFenceErrors(blocks));
   } else {
     const links = problemText.match(/https:\/\/docs\.oracle\.com\/\S+|https:\/\/www\.slf4j\.org\/\S+|https:\/\/junit\.org\/\S+|https:\/\/site\.mockito\.org\/\S+|https:\/\/maven\.apache\.org\/\S+|https:\/\/docs\.gradle\.org\/\S+/gi) || [];
     if (links.length < 5 || links.length > 8) errors.push(`Problems needs 5 to 8 official doc links, found ${links.length}`);
@@ -1259,10 +1264,44 @@ function validateCourseTemplate(file, blocks) {
   return errors;
 }
 
+function projectFenceErrors(blocks) {
+  const errors = [];
+  let found = 0;
+  for (const block of blocks) {
+    if (block.type !== "code" || !/project:/.test(block.meta || "")) continue;
+    const rel = (block.meta.match(/project:(\S+)/) || [])[1];
+    if (!rel) {
+      errors.push("a project fence needs project:path");
+      continue;
+    }
+    const full = path.join(ROOT, "projects/food-order", rel);
+    if (!fs.existsSync(full)) {
+      errors.push(`missing food-order file ${rel}`);
+      continue;
+    }
+    const disk = fs.readFileSync(full, "utf8").replace(/\r\n/g, "\n").trim();
+    const shown = block.text.replace(/\r\n/g, "\n").trim();
+    if (disk !== shown) errors.push(`project fence does not match ${rel}`);
+    found += 1;
+  }
+  if (found < 1) errors.push("a Spring chapter must show at least one file from the food-order project");
+  return errors;
+}
+
+async function checkFoodOrder() {
+  const dir = path.join(ROOT, "projects/food-order");
+  const ran = await runCmd(path.join(dir, "mvnw"), ["-q", "test"], dir, 360000);
+  if (ran.code !== 0) {
+    const tail = `${ran.stdout}\n${ran.stderr}`.trim().split("\n").slice(-40).join("\n");
+    return [`food-order Maven test failed\n${tail}`];
+  }
+  return [];
+}
+
 function validateChapter(file, blocks, codeKind, lang = "hi") {
   const errors = [];
   const courseKey = chapterKeyFromFile(file);
-  const usesCourseTemplate = courseKey.startsWith("dsa/") || courseKey.startsWith("java-core/");
+  const usesCourseTemplate = courseKey.startsWith("dsa/") || courseKey.startsWith("java-core/") || courseKey.startsWith("spring/");
   if (usesCourseTemplate) {
     errors.push(...validateCourseTemplate(file, blocks));
   } else {
@@ -2719,6 +2758,7 @@ async function main() {
     await ensureH2();
     await ensureSlf4j();
     const javaErrors = await checkJava(jobs);
+    errors.push(...await checkFoodOrder());
     errors.push(...javaErrors);
     const sqlErrors = await checkSql(sqlJobs);
     errors.push(...sqlErrors);

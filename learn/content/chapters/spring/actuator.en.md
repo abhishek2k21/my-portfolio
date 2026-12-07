@@ -1,285 +1,143 @@
 ---
-description: "Learn Actuator by tracing a health flag and a counter around a small example."
-title: Actuator
+title: "Actuator"
 slug: actuator
 section: spring
-
-tags: [actuator, health, metrics]
+description: "Learn Actuator by tracing a health flag and a counter around a small example."
+tags: ["actuator","health","metrics"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Actuator is a rule you should be able to say out loud in a backend interview. Actuator is the set of endpoints that give operational data about the app, such as health and metrics, not business JSON. A picture that helps: the shop board says open or closed, and a counter says how many people came today. By the end you should trace those two numbers without guessing.
+The food-order API is one Spring Boot project, and this chapter is the piece named SecurityConfig.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
 
-The chapter walks four stops: Health, Info and metrics, What you expose, and Using it on call. The edge case that should stay in your notes is this: exposing the env endpoint in public can leak a password. Health is different from env. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. Health
+Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. SecurityConfig.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
 
-Learn the rule by executing it once. The health endpoint says whether the app can take traffic. If a dependency fails, it should be DOWN. The execution is small on purpose: order 12, amount 100. When the database is up the result is UP, when it is down the result is DOWN, with sample order 12 beside it. After that execution, Health is a thing you did, not a heading you memorised.
+## Example
 
-The failure mode is part of the feature. Always returning UP is not health. It is a lie. If you describe only the green case, a reviewer will ask what Health does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
 
-### 1.1 UP and DOWN
+```java project:src/main/java/dev/learn/foodorder/config/SecurityConfig.java
+package dev.learn.foodorder.config;
 
-UP and DOWN means this in plain words. UP means the required dependencies are fine. DOWN means at least one required dependency failed. Walk the numbers before you add tool names. The service that owns order 12 shows UP when the database is up and DOWN when the database is down. If you cannot recompute that by hand, the definition is still foggy.
+import dev.learn.foodorder.security.JwtAuthFilter;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-The boundary for UP and DOWN is the case people skip. Ignoring a full disk and staying UP keeps traffic coming while writes keep failing. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
+@Configuration
+public class SecurityConfig {
 
-This program shows UP and DOWN with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java HealthFlag.java run
-public class HealthFlag {
-    public static void main(String[] args) {
-        // concept-model of health UP when the database flag is true, DOWN when it is false
-        boolean dbUp = true;
-        boolean dbDown = false;
-        String up = dbUp ? "UP" : "DOWN";
-        String down = dbDown ? "UP" : "DOWN";
-        System.out.println(up + " " + down + " order 12");
+    @Bean
+    SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwt) throws Exception {
+        return http
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/menu/**").permitAll()
+                        .anyRequest().authenticated())
+                .addFilterBefore(jwt, UsernamePasswordAuthenticationFilter.class)
+                .build();
     }
 }
 ```
 
-**Expected output**
+Read SecurityConfig.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
 
-```output
-UP DOWN order 12
-```
+The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
 
-### 1.2 A dependency check
+Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
 
-Start from the sample, then attach the name. Order 12 carries amount 100. Run a ping or a tiny select. Call this part A dependency check. A dependency check should be small. A long query makes health itself slow. A fresher should be able to repeat those two sentences without a slide.
+Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. SecurityConfig.java is on that path even when the method you are reading is not the one that throws.
 
-Now break the sample on purpose. If the check is too slow, the load balancer will fail requests while it waits for health. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave A dependency check unfinished if you skip that line.
+## Dry run
 
-## 2. Info and metrics
+Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
 
-Hold the helper story to one order. A metric is a number that changes over time, such as a request count. Info is static text, such as a version. Do the arithmetic or the status check out loud. That concrete line is the whole point of studying Info and metrics with amount 100.
+## Common mistakes
 
-Before you close the page, say the break without looking. A counter without a label will not tell you which path is slow. Then say the success sample again: order 12, amount 100, under the name Info and metrics. If either sentence is missing, the revision is not done.
-
-### 2.1 A request counter
-
-Read this as a bug you want to prevent. A counter only goes up. It is not an average. You add one on each request. That is A request counter with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. A process restart sets the counter back to 0. Treat it as a total since launch, not a lifetime total. Keep amount 100 as the good input for A request counter, then show the input that must not follow the same branch. That pair is the answer.
-
-This program shows A request counter with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java MetricCounter.java run
-public class MetricCounter {
-    public static void main(String[] args) {
-        // concept-model increments a request counter once for amount 100
-        int requests = 0;
-        requests += 1;
-        System.out.println("http.server.requests " + requests + " amount 100");
-    }
-}
-```
-
-**Expected output**
-
-```output
-http.server.requests 1 amount 100
-```
-
-### 2.2 A tag on the metric
-
-Picture a whiteboard. A tag for the order 12 path keeps a separate count, so the route that returns amount 100 does not melt into the other routes. On the right write the name A tag on the metric. A tag splits a metric into slices, such as by path. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Do not use a user id as a tag. High cardinality tags blow up storage. Write the bad input under the good one.
-
-## 3. What you expose
-
-Start from the sample, then attach the name. Order 12 carries amount 100. Health for the service that owns order 12 can be outside, but the env that holds the database password for amount 100 cannot. Call this part What you expose. Exposure says which endpoint is visible outside. Health is often wanted. Env and beans usually are not. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. Exposing every endpoint is a default convenience, not a production choice. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave What you expose unfinished if you skip that line.
-
-### 3.1 Do not expose everything
-
-A reviewer asks what Do not expose everything changes for a single request. Actuator has many urls. Do not open the ones meant for debugging on the public internet. You answer with the sample, not with a diagram full of arrows. You can show health for order 12. Keep the env url that would reveal secrets around amount 100 closed.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Do not expose everything. Then apply this break: Hiding the port is not enough if someone inside opens the full base path. Both checks belong in the spoken answer.
-
-### 3.2 Health versus env
-
-Learn the rule by executing it once. Health is a status. Env is a config dump. Do not give them one security rule. The execution is small on purpose: order 12, amount 100. For order 12, health UP or DOWN is enough. The TAX value used on amount 100 should stay in env, not in the response. After that execution, Health versus env is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. Open env on an admin network only with an audit, and do not make a permanent public URL. If you describe only the green case, a reviewer will ask what Health versus env does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-## 4. Using it on call
-
-Picture a whiteboard. If order 12 looks failed and health is DOWN, do not blame the code for amount 100 first. Look at the dependency. On the right write the name Using it on call. The first url on call should be health, then metrics. Logs come after that. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. If health is UP and errors still happen, this is a business bug, not an infra outage. Write the bad input under the good one.
-
-### 4.1 The first URL
-
-Separate the word from the effect. The word is The first URL. The effect on the sample is next. The first URL is health because it tells you in seconds whether a dependency is alive. On an alert for order 12, open health. If it is DOWN, look at the database before the logic for amount 100.
-
-Put the boundary next to the result. Reading health from the wrong environment is a common mistake. Match the host name to the alert. Do not invent a private metric for a company while you explain it.
-
-### 4.2 What DOWN means
-
-Hold the helper story to one order. DOWN means do not send new traffic. It does not always mean the process has crashed. Do the arithmetic or the status check out loud. If the service for order 12 is DOWN, requests for amount 100 will fail until the dependency returns. That concrete line is the whole point of studying What DOWN means with amount 100.
-
-Before you close the page, say the break without looking. Do not ignore DOWN and start a retry storm. Fix the dependency first. Then say the success sample again: order 12, amount 100, under the name What DOWN means. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: UP means the required dependencies are fine. DOWN means at least one required dependency failed.
-line: A dependency check should be small. A long query makes health itself slow.
-line: A counter only goes up. It is not an average. You add one on each request.
-line: A tag splits a metric into slices, such as by path.
-line: Actuator has many urls. Do not open the ones meant for debugging on the public internet.
-line: Health is a status. Env is a config dump. Do not give them one security rule.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Editing SecurityConfig.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
+- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
+- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
+- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
 
 ## Summary
 
-- **1. Health.** UP and DOWN means this in plain words. UP means the required dependencies are fine. DOWN means at least one required dependency failed. Walk the numbers before you add tool names. The service that owns order 12 shows UP when the database is up and DOWN when the database is down. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Info and metrics.** Read this as a bug you want to prevent. A counter only goes up. It is not an average. You add one on each request. That is A request counter with the numbers still visible, not a definition floating alone.
-- **3. What you expose.** A reviewer asks what Do not expose everything changes for a single request. Actuator has many urls. Do not open the ones meant for debugging on the public internet. You answer with the sample, not with a diagram full of arrows. You can show health for order 12. Keep the env url that would reveal secrets around amount 100 closed.
-- **4. Using it on call.** Separate the word from the effect. The word is The first URL. The effect on the sample is next. The first URL is health because it tells you in seconds whether a dependency is alive. On an alert for order 12, open health. If it is DOWN, look at the database before the logic for amount 100.
-- **5. Edge.** Boundary: Ignoring a full disk and staying UP keeps traffic coming while writes keep failing. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- SecurityConfig.java is source in the food-order Maven project, and the site build runs that project's tests.
+- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
+- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
+- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
+- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: UP means the required dependencies are fine. DOWN means at least one required dependency failed. Sample: The service that owns order 12 shows UP when the database is up and DOWN when the database is down.
-
-1. Write the inputs: order id 12 and amount 100. The node Check holds that sample.
-2. Apply the rule: UP means the required dependencies are fine. DOWN means at least one required dependency failed.
-3. Compute the sample result: The service that owns order 12 shows UP when the database is up and DOWN when the database is down.
-4. After that, write the boundary: Ignoring a full disk and staying UP keeps traffic coming while writes keep failing.
-
-**Edges:** Boundary: Ignoring a full disk and staying UP keeps traffic coming while writes keep failing. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run A dependency check. Start from order 12 with amount 100. What do you write on the page?
+1. What does the food-order test prove about SecurityConfig.java?
 
 :::answer
-**Answer:** Direct answer: A dependency check should be small. A long query makes health itself slow. Run a ping or a tiny select.
-
-1. Write the inputs: order id 12 and amount 100. The node Db holds that sample.
-2. Apply the rule: A dependency check should be small. A long query makes health itself slow.
-3. Run a ping or a tiny select.
-4. After that, write the boundary: If the check is too slow, the load balancer will fail requests while it waits for health.
-
-**Edges:** Boundary: If the check is too slow, the load balancer will fail requests while it waits for health. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The Maven test boots the Spring context and calls the API. SecurityConfig.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
 :::
 
-3. Why does A request counter change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What is the status when the token is missing, and when the dish is blank?
 
 :::answer
-**Answer:** Direct answer: A counter only goes up. It is not an average. You add one on each request.
-
-1. Write the inputs: order id 12 and amount 100. The node Zero holds that sample.
-2. Apply the rule: A counter only goes up. It is not an average. You add one on each request.
-3.
-4. After that, write the boundary: A process restart sets the counter back to 0. Treat it as a total since launch, not a lifetime total.
-
-**Edges:** Boundary: A process restart sets the counter back to 0. Treat it as a total since launch, not a lifetime total. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
 :::
 
-4. Walk A tag on the metric by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why does the page of orders include item names?
 
 :::answer
-**Answer:** Direct answer: A tag splits a metric into slices, such as by path. Sample: A tag for the order 12 path keeps a separate count, so the route that returns amount 100 does not melt into the other routes.
-
-1. Write the inputs: order id 12 and amount 100. The node Name holds that sample.
-2. Apply the rule: A tag splits a metric into slices, such as by path.
-3. Compute the sample result: A tag for the order 12 path keeps a separate count, so the route that returns amount 100 does not melt into the other routes.
-4. After that, write the boundary: Do not use a user id as a tag. High cardinality tags blow up storage.
-
-**Edges:** Boundary: Do not use a user id as a tag. High cardinality tags blow up storage. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
 :::
 
-5. In a code reading of Do not expose everything, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: Actuator has many urls. Do not open the ones meant for debugging on the public internet. Sample: You can show health for order 12. Keep the env url that would reveal secrets around amount 100 closed.
-
-1. Write the inputs: order id 12 and amount 100. The node List holds that sample.
-2. Apply the rule: Actuator has many urls. Do not open the ones meant for debugging on the public internet.
-3. Compute the sample result: You can show health for order 12. Keep the env url that would reveal secrets around amount 100 closed.
-4. After that, write the boundary: Hiding the port is not enough if someone inside opens the full base path.
-
-**Edges:** Boundary: Hiding the port is not enough if someone inside opens the full base path. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach Health versus env to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: Health is a status. Env is a config dump. Do not give them one security rule. Sample: For order 12, health UP or DOWN is enough. The TAX value used on amount 100 should stay in env, not in the response.
-
-1. Write the inputs: order id 12 and amount 100. The node Health holds that sample.
-2. Apply the rule: Health is a status. Env is a config dump. Do not give them one security rule.
-3. Compute the sample result: For order 12, health UP or DOWN is enough. The TAX value used on amount 100 should stay in env, not in the response.
-4. After that, write the boundary: Open env on an admin network only with an audit, and do not make a permanent public URL.
-
-**Edges:** Boundary: Open env on an admin network only with an audit, and do not make a permanent public URL. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Actuator. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Netflix.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is A request counter, in one definition a fresher can repeat?
+Where does SecurityConfig.java live?
 ---
-A counter only goes up. It is not an average. You add one on each request. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. A process restart sets the counter back to 0. Treat it as a total since launch, not a lifetime total. The success case and the break both belong in the answer.
+It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
 :::
 
 :::qa
-How do you dry-run A tag on the metric on order 12 with amount 100?
+Which annotations does this project actually use?
 ---
-A tag splits a metric into slices, such as by path. The sample for this answer is order 12 with amount 100. A tag for the order 12 path keeps a separate count, so the route that returns amount 100 does not melt into the other routes. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Do not use a user id as a tag. High cardinality tags blow up storage. The success case and the break both belong in the answer.
+OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Do not expose everything?
+What does Flyway do here?
 ---
-Actuator has many urls. Do not open the ones meant for debugging on the public internet. The sample for this answer is order 12 with amount 100. You can show health for order 12. Keep the env url that would reveal secrets around amount 100 closed. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Hiding the port is not enough if someone inside opens the full base path. The success case and the break both belong in the answer.
+V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for Health versus env?
+How does the JWT filter decide?
 ---
-Health is a status. Env is a config dump. Do not give them one security rule. The sample for this answer is order 12 with amount 100. For order 12, health UP or DOWN is enough. The TAX value used on amount 100 should stay in env, not in the response. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Open env on an admin network only with an audit, and do not make a permanent public URL. The success case and the break both belong in the answer.
+It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining UP and DOWN?
+What fails on a stale version?
 ---
-UP means the required dependencies are fine. DOWN means at least one required dependency failed. The sample for this answer is order 12 with amount 100. The service that owns order 12 shows UP when the database is up and DOWN when the database is down. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Ignoring a full disk and staying UP keeps traffic coming while writes keep failing. The success case and the break both belong in the answer.
+KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
 :::
 
-:::qa
-Which small numbers do you write for A dependency check, and why those numbers?
----
-A dependency check should be small. A long query makes health itself slow. The sample for this answer is order 12 with amount 100. Run a ping or a tiny select. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. If the check is too slow, the load balancer will fail requests while it waits for health. The success case and the break both belong in the answer.
-:::
+Read these next. They are the official pages for the libraries this project uses.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

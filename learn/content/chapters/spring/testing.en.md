@@ -3,281 +3,223 @@ title: "Testing with JUnit, Mockito, MockMvc, and Testcontainers"
 slug: testing
 section: spring
 description: "Learn JUnit, Mockito, MockMvc, and the Testcontainers idea."
-tags: [junit, mockito, mockmvc, testcontainers]
+tags: ["junit","mockito","mockmvc","testcontainers"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Testing with JUnit, Mockito, MockMvc, and Testcontainers is a rule you should be able to say out loud in a backend interview. A test is a small program that compares an expected result with the actual result. Different tools belong to different layers. A picture that helps: a parcel weight of 100 is checked first on a dummy scale, and later on the real machine. By the end you should trace those two numbers without guessing.
+The food-order API is one Spring Boot project, and this chapter is the piece named OrderApiTest.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
 
-The chapter walks four stops: JUnit, Mockito, MockMvc, and The Testcontainers idea. The edge case that should stay in your notes is this: a stub alone does not catch a SQL bug. A query needs a real database. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. JUnit
+Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. OrderApiTest.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
 
-Learn the rule by executing it once. JUnit runs a test method. An assertion compares expected and actual and turns the test red on a mismatch. The execution is small on purpose: order 12, amount 100. The expected amount for order 12 is 100. When the actual amount is also 100, the test passes. After that execution, JUnit is a thing you did, not a heading you memorised.
+## Example
 
-The failure mode is part of the feature. Without an assertion the test can stay green even when the method does nothing. If you describe only the green case, a reviewer will ask what JUnit does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
 
-### 1.1 A test method
+```java project:src/test/java/dev/learn/foodorder/OrderApiTest.java
+package dev.learn.foodorder;
 
-A test method means this in plain words. A test method has three parts: arrange the data, act by calling, and assert by checking. Walk the numbers before you add tool names. Arrange order 12, ask for the amount in the act step, and assert that 100 came back. If you cannot recompute that by hand, the definition is still foggy.
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-The boundary for A test method is the case people skip. Five asserts in one test mix different bugs into one failure. Keep one behavior in one test. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
+import dev.learn.foodorder.menu.MenuService;
+import dev.learn.foodorder.notify.TicketNotifier;
+import dev.learn.foodorder.order.KitchenOrder;
+import dev.learn.foodorder.order.OrderRepository;
+import dev.learn.foodorder.security.JwtService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
-### 1.2 Assert equals
+@SpringBootTest
+@AutoConfigureMockMvc
+class OrderApiTest {
 
-Start from the sample, then attach the name. Order 12 carries amount 100. For order 12, expected 100 and actual 100 produce a pass. Call this part Assert equals. Assert equals passes when both values are equal. Put the expected value first in the message. A fresher should be able to repeat those two sentences without a slide.
+    @Autowired
+    private MockMvc mockMvc;
 
-Now break the sample on purpose. An assert that is always true, such as 1 equals 1, does not check amount 100. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Assert equals unfinished if you skip that line.
+    @Autowired
+    private JwtService tokens;
 
-## 2. Mockito
+    @Autowired
+    private MenuService menu;
 
-Hold the helper story to one order. Mockito builds a fake collaborator. A stub returns a fixed answer. Verify checks whether a method was called. Do the arithmetic or the status check out loud. The stub returns amount 100 for order 12, the test passes, and no database call happens. That concrete line is the whole point of studying Mockito with amount 100.
+    @Autowired
+    private TicketNotifier tickets;
 
-Before you close the page, say the break without looking. A stub that returns anything, with no verify, hides a call to the wrong method. Then say the success sample again: order 12, amount 100, under the name Mockito. If either sentence is missing, the revision is not done.
+    @Autowired
+    private OrderRepository orders;
 
-### 2.1 Stub a repository
+    @Autowired
+    private PlatformTransactionManager txManager;
 
-Read this as a bug you want to prevent. A stub means when this method runs with this argument, return this fixed value. The stub returns amount 100 for id 12, so the test for order 12 passes. That is Stub a repository with the numbers still visible, not a definition floating alone.
+    private TransactionTemplate tx() {
+        return new TransactionTemplate(txManager);
+    }
 
-Interviews stall on the edge, not on the definition. A very loose argument matcher will also return 100 for id 99, and the test will lie. Keep amount 100 as the good input for Stub a repository, then show the input that must not follow the same branch. That pair is the answer.
+    @Test
+    void placesAPagedOrderAndRejectsABlankDish() throws Exception {
+        mockMvc.perform(post("/api/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"dish\":\"dosa\",\"priceRupees\":120,\"items\":[\"dosa\"]}"))
+                .andExpect(status().isUnauthorized());
 
-This program shows Stub a repository with the JDK only. It is a concept-model because the framework jars are not on the classpath.
+        String token = tokens.issue("cook");
+        mockMvc.perform(post("/api/orders")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"dish\":\"dosa\",\"priceRupees\":120,\"items\":[\"dosa\",\"sambar\"]}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.dish").value("dosa"))
+                .andExpect(jsonPath("$.priceRupees").value(120))
+                .andExpect(jsonPath("$.items[1]").value("sambar"));
 
-```java StubReturn.java run
-public class StubReturn {
-    public static void main(String[] args) {
-        // concept-model of a stub that returns amount 100 for order 12
-        int stubbed = 100;
-        int actual = stubbed;
-        System.out.println(actual == 100 ? "pass order 12" : "fail order 12");
+        mockMvc.perform(get("/api/orders?page=0&size=10").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].dish", hasItem("dosa")))
+                .andExpect(jsonPath("$.content[?(@.dish=='dosa')].items[0]", hasItem("dosa")));
+
+        mockMvc.perform(post("/api/orders")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"dish\":\"\",\"priceRupees\":120,\"items\":[\"dosa\"]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("invalid dish"));
+
+        mockMvc.perform(get("/actuator/health")).andExpect(status().isOk());
+    }
+
+    @Test
+    void cacheLoadsOnceAndAsyncLeavesTheCallerThread() throws Exception {
+        assertThat(menu.priceOf("dosa")).isEqualTo(120);
+        assertThat(menu.priceOf("dosa")).isEqualTo(120);
+        assertThat(menu.loads()).isEqualTo(1);
+
+        String caller = Thread.currentThread().getName();
+        tickets.printed(1L);
+        assertThat(tickets.await()).isTrue();
+        assertThat(tickets.threadName()).isNotEqualTo(caller);
+    }
+
+    @Test
+    void secondSaveWithAStaleVersionFails() {
+        Long id = tx().execute(status -> {
+            KitchenOrder order = new KitchenOrder();
+            order.setDish("idli");
+            order.setPriceRupees(40);
+            order.addItem("idli");
+            return orders.save(order).getId();
+        });
+        KitchenOrder stale = tx().execute(status -> orders.findById(id).orElseThrow());
+        tx().executeWithoutResult(status -> orders.findById(id).orElseThrow().setPriceRupees(50));
+        org.junit.jupiter.api.Assertions.assertThrows(OptimisticLockingFailureException.class, () ->
+                tx().executeWithoutResult(status -> {
+                    stale.setPriceRupees(60);
+                    orders.save(stale);
+                }));
     }
 }
 ```
 
-**Expected output**
+Read OrderApiTest.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
 
-```output
-pass order 12
-```
+The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
 
-### 2.2 Verify a call
+Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
 
-Picture a whiteboard. Saving order 12 with amount 100 should happen once, not twice. On the right write the name Verify a call. Verify checks how many times a collaborator method ran. The two sides belong together, or the answer is only a slogan.
+Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. OrderApiTest.java is on that path even when the method you are reading is not the one that throws.
 
-A service that only rehearses the success path will ship the bug. Without verify, a stub only returns a value. You will not know whether save ran. Write the bad input under the good one.
+## Dry run
 
-## 3. MockMvc
+Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
 
-Start from the sample, then attach the name. Order 12 carries amount 100. GET for order 12 expects status 200 and body amount 100. Call this part MockMvc. MockMvc sends an HTTP request to the controller without starting a server, and it asserts status and body. A fresher should be able to repeat those two sentences without a slide.
+## Common mistakes
 
-Now break the sample on purpose. Checking only the status and skipping the body can leave a green test when the amount is 0. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave MockMvc unfinished if you skip that line.
-
-### 3.1 Perform a GET
-
-A reviewer asks what Perform a GET changes for a single request. Perform builds the request and takes it to the controller without opening a socket. You answer with the sample, not with a diagram full of arrows. GET /orders/12 reaches the handler for order 12 where amount 100 is ready.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Perform a GET. Then apply this break: Calling a real port 8080 is not MockMvc. That is a different integration test. Both checks belong in the spoken answer.
-
-### 3.2 Status and body
-
-Learn the rule by executing it once. Assert both the status and the body. One without the other is incomplete. The execution is small on purpose: order 12, amount 100. When status 200 and body amount 100 both match, the test passes. After that execution, Status and body is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. Do not write a pass for 200 and body 0. That paints a bug green. If you describe only the green case, a reviewer will ask what Status and body does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-This program shows Status and body with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java StatusAssert.java run
-public class StatusAssert {
-    public static void main(String[] args) {
-        // concept-model asserts status 200 and body amount 100
-        int status = 200;
-        int body = 100;
-        boolean pass = status == 200 && body == 100;
-        System.out.println(pass ? "pass status 200 amount 100" : "fail");
-    }
-}
-```
-
-**Expected output**
-
-```output
-pass status 200 amount 100
-```
-
-## 4. The Testcontainers idea
-
-Picture a whiteboard. On the right write the name The Testcontainers idea. Testcontainers starts a real database container during the test and removes it afterwards. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Without Docker this test will skip or fail. The CI machine needs Docker. Write the bad input under the good one.
-
-### 4.1 A real database
-
-Separate the word from the effect. The word is A real database. The effect on the sample is next. A real database means the same engine production uses, with only a small data set. Insert order 12 with amount 100 and run the same select the app runs.
-
-Put the boundary next to the result. A query that passes on H2 can fail on the production engine, so match the engine. Do not invent a private metric for a company while you explain it.
-
-### 4.2 A fake is not enough for SQL
-
-Hold the helper story to one order. A repository stub never runs SQL. A wrong column name stays green inside a stub. Do the arithmetic or the status check out loud. The stub returns amount 100 for order 12 whether the column is amount or amt. The container query fails on amt. That concrete line is the whole point of studying A fake is not enough for SQL with amount 100.
-
-Before you close the page, say the break without looking. Do not start a container for every test. Use it for SQL tests, and keep the rest on stubs so the suite stays fast. Then say the success sample again: order 12, amount 100, under the name A fake is not enough for SQL. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A test method has three parts: arrange the data, act by calling, and assert by checking.
-line: Assert equals passes when both values are equal. Put the expected value first in the message.
-line: A stub means when this method runs with this argument, return this fixed value.
-line: Verify checks how many times a collaborator method ran.
-line: Perform builds the request and takes it to the controller without opening a socket.
-line: Assert both the status and the body. One without the other is incomplete.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Editing OrderApiTest.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
+- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
+- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
+- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
 
 ## Summary
 
-- **1. JUnit.** A test method means this in plain words. A test method has three parts: arrange the data, act by calling, and assert by checking. Walk the numbers before you add tool names. Arrange order 12, ask for the amount in the act step, and assert that 100 came back. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Mockito.** Read this as a bug you want to prevent. A stub means when this method runs with this argument, return this fixed value. The stub returns amount 100 for id 12, so the test for order 12 passes. That is Stub a repository with the numbers still visible, not a definition floating alone.
-- **3. MockMvc.** A reviewer asks what Perform a GET changes for a single request. Perform builds the request and takes it to the controller without opening a socket. You answer with the sample, not with a diagram full of arrows. GET /orders/12 reaches the handler for order 12 where amount 100 is ready.
-- **4. The Testcontainers idea.** Separate the word from the effect. The word is A real database. The effect on the sample is next. A real database means the same engine production uses, with only a small data set. Insert order 12 with amount 100 and run the same select the app runs.
-- **5. Edge.** Boundary: Five asserts in one test mix different bugs into one failure. Keep one behavior in one test. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- OrderApiTest.java is source in the food-order Maven project, and the site build runs that project's tests.
+- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
+- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
+- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
+- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: A test method has three parts: arrange the data, act by calling, and assert by checking. Sample: Arrange order 12, ask for the amount in the act step, and assert that 100 came back.
-
-1. Write the inputs: order id 12 and amount 100. The node Arrange holds that sample.
-2. Apply the rule: A test method has three parts: arrange the data, act by calling, and assert by checking.
-3. Compute the sample result: Arrange order 12, ask for the amount in the act step, and assert that 100 came back.
-4. After that, write the boundary: Five asserts in one test mix different bugs into one failure. Keep one behavior in one test.
-
-**Edges:** Boundary: Five asserts in one test mix different bugs into one failure. Keep one behavior in one test. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run Assert equals. Start from order 12 with amount 100. What do you write on the page?
+1. What does the food-order test prove about OrderApiTest.java?
 
 :::answer
-**Answer:** Direct answer: Assert equals passes when both values are equal. Put the expected value first in the message. Sample: For order 12, expected 100 and actual 100 produce a pass.
-
-1. Write the inputs: order id 12 and amount 100. The node Expected holds that sample.
-2. Apply the rule: Assert equals passes when both values are equal. Put the expected value first in the message.
-3. Compute the sample result: For order 12, expected 100 and actual 100 produce a pass.
-4. After that, write the boundary: An assert that is always true, such as 1 equals 1, does not check amount 100.
-
-**Edges:** Boundary: An assert that is always true, such as 1 equals 1, does not check amount 100. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The Maven test boots the Spring context and calls the API. OrderApiTest.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
 :::
 
-3. Why does Stub a repository change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What is the status when the token is missing, and when the dish is blank?
 
 :::answer
-**Answer:** Direct answer: A stub means when this method runs with this argument, return this fixed value. Sample: The stub returns amount 100 for id 12, so the test for order 12 passes.
-
-1. Write the inputs: order id 12 and amount 100. The node Fake holds that sample.
-2. Apply the rule: A stub means when this method runs with this argument, return this fixed value.
-3. Compute the sample result: The stub returns amount 100 for id 12, so the test for order 12 passes.
-4. After that, write the boundary: A very loose argument matcher will also return 100 for id 99, and the test will lie.
-
-**Edges:** Boundary: A very loose argument matcher will also return 100 for id 99, and the test will lie. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
 :::
 
-4. Walk Verify a call by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why does the page of orders include item names?
 
 :::answer
-**Answer:** Direct answer: Verify checks how many times a collaborator method ran. Sample: Saving order 12 with amount 100 should happen once, not twice.
-
-1. Write the inputs: order id 12 and amount 100. The node Call holds that sample.
-2. Apply the rule: Verify checks how many times a collaborator method ran.
-3. Compute the sample result: Saving order 12 with amount 100 should happen once, not twice.
-4. After that, write the boundary: Without verify, a stub only returns a value. You will not know whether save ran.
-
-**Edges:** Boundary: Without verify, a stub only returns a value. You will not know whether save ran. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
 :::
 
-5. In a code reading of Perform a GET, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: Perform builds the request and takes it to the controller without opening a socket. Sample: GET /orders/12 reaches the handler for order 12 where amount 100 is ready.
-
-1. Write the inputs: order id 12 and amount 100. The node Request holds that sample.
-2. Apply the rule: Perform builds the request and takes it to the controller without opening a socket.
-3. Compute the sample result: GET /orders/12 reaches the handler for order 12 where amount 100 is ready.
-4. After that, write the boundary: Calling a real port 8080 is not MockMvc. That is a different integration test.
-
-**Edges:** Boundary: Calling a real port 8080 is not MockMvc. That is a different integration test. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach Status and body to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: Assert both the status and the body. One without the other is incomplete. Sample: When status 200 and body amount 100 both match, the test passes.
-
-1. Write the inputs: order id 12 and amount 100. The node Status holds that sample.
-2. Apply the rule: Assert both the status and the body. One without the other is incomplete.
-3. Compute the sample result: When status 200 and body amount 100 both match, the test passes.
-4. After that, write the boundary: Do not write a pass for 200 and body 0. That paints a bug green.
-
-**Edges:** Boundary: Do not write a pass for 200 and body 0. That paints a bug green. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Testing with JUnit, Mockito, MockMvc, and Testcontainers. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Amazon.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is Stub a repository, in one definition a fresher can repeat?
+Where does OrderApiTest.java live?
 ---
-A stub means when this method runs with this argument, return this fixed value. The sample for this answer is order 12 with amount 100. The stub returns amount 100 for id 12, so the test for order 12 passes. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. A very loose argument matcher will also return 100 for id 99, and the test will lie. The success case and the break both belong in the answer.
+It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
 :::
 
 :::qa
-How do you dry-run Verify a call on order 12 with amount 100?
+Which annotations does this project actually use?
 ---
-Verify checks how many times a collaborator method ran. The sample for this answer is order 12 with amount 100. Saving order 12 with amount 100 should happen once, not twice. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Without verify, a stub only returns a value. You will not know whether save ran. The success case and the break both belong in the answer.
+OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Perform a GET?
+What does Flyway do here?
 ---
-Perform builds the request and takes it to the controller without opening a socket. The sample for this answer is order 12 with amount 100. GET /orders/12 reaches the handler for order 12 where amount 100 is ready. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Calling a real port 8080 is not MockMvc. That is a different integration test. The success case and the break both belong in the answer.
+V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for Status and body?
+How does the JWT filter decide?
 ---
-Assert both the status and the body. One without the other is incomplete. The sample for this answer is order 12 with amount 100. When status 200 and body amount 100 both match, the test passes. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Do not write a pass for 200 and body 0. That paints a bug green. The success case and the break both belong in the answer.
+It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining A test method?
+What fails on a stale version?
 ---
-A test method has three parts: arrange the data, act by calling, and assert by checking. The sample for this answer is order 12 with amount 100. Arrange order 12, ask for the amount in the act step, and assert that 100 came back. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Five asserts in one test mix different bugs into one failure. Keep one behavior in one test. The success case and the break both belong in the answer.
+KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
 :::
 
-:::qa
-Which small numbers do you write for Assert equals, and why those numbers?
----
-Assert equals passes when both values are equal. Put the expected value first in the message. The sample for this answer is order 12 with amount 100. For order 12, expected 100 and actual 100 produce a pass. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. An assert that is always true, such as 1 equals 1, does not check amount 100. The success case and the break both belong in the answer.
-:::
+Read these next. They are the official pages for the libraries this project uses.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

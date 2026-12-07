@@ -3,281 +3,119 @@ title: "Config and profiles"
 slug: config-profiles
 section: spring
 description: "Learn config and profiles across dev and prod settings."
-tags: [config, profiles, environment]
+tags: ["config","profiles","environment"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Config and profiles is a rule you should be able to say out loud in a backend interview. Config is the set of values that live outside the code, and a profile is the name of the value set that is active for one environment. A picture that helps: the lock is the same shape, but the house key and the office key stay in different pockets. By the end you should trace those two numbers without guessing.
+The food-order API is one Spring Boot project, and this chapter is the piece named application.properties. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
 
-The chapter walks four stops: Binding properties, Profiles, Environment override, and Secrets. The edge case that should stay in your notes is this: committing a prod password into git is the biggest config bug. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. Binding properties
+Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. application.properties is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
 
-Learn the rule by executing it once. A property is a key and a value. Binding converts that string into the field type and fills the object. The execution is small on purpose: order 12, amount 100. For order 12 the tax key binds as 5, and tax on amount 100 becomes 5. After that execution, Binding properties is a thing you did, not a heading you memorised.
+## Example
 
-The failure mode is part of the feature. A wrong type, such as text where a tax number is required, should fail at startup. If you describe only the green case, a reviewer will ask what Binding properties does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
 
-### 1.1 Key and value
-
-Key and value means this in plain words. A properties file is text. The key name must match the field in code, or the value goes nowhere. Walk the numbers before you add tool names. For order 12, tax=5 applies 5 percent to amount 100. If you cannot recompute that by hand, the definition is still foggy.
-
-The boundary for Key and value is the case people skip. A mistyped key can be ignored and tax stays 0, so check required keys at startup. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
-
-### 1.2 Type conversion
-
-Start from the sample, then attach the name. Order 12 carries amount 100. Order 12 multiplies amount 100 by the int tax 5 and gets 5, not a string join that would look like 1005. Call this part Type conversion. Conversion means turning the string 5 into the int 5 so you can multiply with it. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. Converting an empty string to a number fails. Do not quietly turn that into a default of 0. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Type conversion unfinished if you skip that line.
-
-This program shows Type conversion with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java TaxBind.java run
-public class TaxBind {
-    public static void main(String[] args) {
-        // concept-model binds tax 5 and applies it to amount 100
-        int taxPercent = 5;
-        int amount = 100;
-        int tax = amount * taxPercent / 100;
-        System.out.println("order 12 tax " + tax);
-    }
-}
+```properties project:src/main/resources/application.properties
+spring.application.name=food-order
+spring.datasource.url=jdbc:h2:mem:food;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+spring.datasource.username=sa
+spring.datasource.password=
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.open-in-view=false
+spring.flyway.enabled=true
+app.jwt.secret=food-order-lesson-secret-key-32b
 ```
 
-**Expected output**
+Read application.properties as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
 
-```output
-order 12 tax 5
-```
+The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
 
-## 2. Profiles
+Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
 
-Hold the helper story to one order. A profile is a name, such as dev or prod, that activates a different property file. Do the arithmetic or the status check out loud. When the profile is dev, order 12 uses db-dev and amount 100 stays on the local database. That concrete line is the whole point of studying Profiles with amount 100.
+Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. application.properties is on that path even when the method you are reading is not the one that throws.
 
-Before you close the page, say the break without looking. If no active profile is set, the wrong file, often the default, runs with the wrong host. Then say the success sample again: order 12, amount 100, under the name Profiles. If either sentence is missing, the revision is not done.
+## Dry run
 
-### 2.1 Dev and prod files
+Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
 
-Read this as a bug you want to prevent. application-dev and application-prod are different files. The active profile lays one of them on top. Order 12 with the dev profile chooses db-dev, and amount 100 goes to that url. That is Dev and prod files with the numbers still visible, not a definition floating alone.
+## Common mistakes
 
-Interviews stall on the edge, not on the definition. When both files contain the same key, the profile value wins, not the base file. Keep amount 100 as the good input for Dev and prod files, then show the input that must not follow the same branch. That pair is the answer.
-
-This program shows Dev and prod files with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java ProfilePick.java run
-public class ProfilePick {
-    public static void main(String[] args) {
-        // concept-model picks db-dev unless the profile name is prod
-        String profile = "dev";
-        String url = profile.equals("prod") ? "db-prod" : "db-dev";
-        System.out.println(profile + " " + url + " order 12 amount 100");
-    }
-}
-```
-
-**Expected output**
-
-```output
-dev db-dev order 12 amount 100
-```
-
-### 2.2 Active profile flag
-
-Picture a whiteboard. Order 12 uses db-dev when the flag is dev, and amount 100 follows that same choice. On the right write the name Active profile flag. The active profile is a flag given when the process starts, not an if statement buried in business code. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Hard-coding the profile name in code sticks both the test run and prod on one file. Write the bad input under the good one.
-
-## 3. Environment override
-
-Start from the sample, then attach the name. Order 12 carries amount 100. If the TAX environment value for order 12 is 5, tax on amount 100 is 5 even when the file says something else. Call this part Environment override. An environment variable overrides a property. What is set outside the process sits above the file. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. A missing required environment value should stop the app at startup, not on the first request. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Environment override unfinished if you skip that line.
-
-### 3.1 Env above the file
-
-A reviewer asks what Env above the file changes for a single request. An override means the environment value for the same key replaces the file value. You answer with the sample, not with a diagram full of arrows. If the file says tax 0 and the environment says 5, order 12 applies tax 5 to amount 100.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Env above the file. Then apply this break: A wrong environment name, TAXES instead of TAX, does not override, and the old file value stays. Both checks belong in the spoken answer.
-
-### 3.2 Missing environment value
-
-Learn the rule by executing it once. When required config is missing, startup should fail, or the app takes traffic with a wrong default. The execution is small on purpose: order 12, amount 100. Order 12 should apply tax to amount 100 only when TAX is present, and it should refuse to start when TAX is blank. After that execution, Missing environment value is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. An empty string and a missing key are different. Do not treat an empty string as a valid zero. If you describe only the green case, a reviewer will ask what Missing environment value does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-## 4. Secrets
-
-Picture a whiteboard. A local run of order 12 can use a default password, but the prod run that handles amount 100 takes the password from the environment. On the right write the name Secrets. A secret is a value that causes harm if it leaks, such as a password or a token. It must not live in git. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. If you write a real password into the example file, it gets committed. Write the bad input under the good one.
-
-### 4.1 No password in git
-
-Separate the word from the effect. The word is No password in git. The effect on the sample is next. What enters git once stays in history. Stop writing passwords there. Keep the example password for order 12 as changeme, and keep the prod secret that protects amount 100 in the environment.
-
-Put the boundary next to the result. Deleting the password from the file later is not enough, because an old commit still shows it. Do not invent a private metric for a company while you explain it.
-
-### 4.2 Local default versus prod
-
-Hold the helper story to one order. A local default is only for a developer machine. Do not give production that same default. Do the arithmetic or the status check out loud. Locally, order 12 can send amount 100 to a fake gateway, while prod uses a different secret for the real gateway. That concrete line is the whole point of studying Local default versus prod with amount 100.
-
-Before you close the page, say the break without looking. If the prod profile also uses the default password, anyone can guess it. Then say the success sample again: order 12, amount 100, under the name Local default versus prod. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A properties file is text. The key name must match the field in code, or the value goes nowhere.
-line: Conversion means turning the string 5 into the int 5 so you can multiply with it.
-line: application-dev and application-prod are different files. The active profile lays one of them on top.
-line: The active profile is a flag given when the process starts, not an if statement buried in business code.
-line: An override means the environment value for the same key replaces the file value.
-line: When required config is missing, startup should fail, or the app takes traffic with a wrong default.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Editing application.properties in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
+- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
+- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
+- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
 
 ## Summary
 
-- **1. Binding properties.** Key and value means this in plain words. A properties file is text. The key name must match the field in code, or the value goes nowhere. Walk the numbers before you add tool names. For order 12, tax=5 applies 5 percent to amount 100. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Profiles.** Read this as a bug you want to prevent. application-dev and application-prod are different files. The active profile lays one of them on top. Order 12 with the dev profile chooses db-dev, and amount 100 goes to that url. That is Dev and prod files with the numbers still visible, not a definition floating alone.
-- **3. Environment override.** A reviewer asks what Env above the file changes for a single request. An override means the environment value for the same key replaces the file value. You answer with the sample, not with a diagram full of arrows. If the file says tax 0 and the environment says 5, order 12 applies tax 5 to amount 100.
-- **4. Secrets.** Separate the word from the effect. The word is No password in git. The effect on the sample is next. What enters git once stays in history. Stop writing passwords there. Keep the example password for order 12 as changeme, and keep the prod secret that protects amount 100 in the environment.
-- **5. Edge.** Boundary: A mistyped key can be ignored and tax stays 0, so check required keys at startup. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- application.properties is source in the food-order Maven project, and the site build runs that project's tests.
+- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
+- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
+- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
+- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: A properties file is text. The key name must match the field in code, or the value goes nowhere. Sample: For order 12, tax=5 applies 5 percent to amount 100.
-
-1. Write the inputs: order id 12 and amount 100. The node File holds that sample.
-2. Apply the rule: A properties file is text. The key name must match the field in code, or the value goes nowhere.
-3. Compute the sample result: For order 12, tax=5 applies 5 percent to amount 100.
-4. After that, write the boundary: A mistyped key can be ignored and tax stays 0, so check required keys at startup.
-
-**Edges:** Boundary: A mistyped key can be ignored and tax stays 0, so check required keys at startup. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run Type conversion. Start from order 12 with amount 100. What do you write on the page?
+1. What does the food-order test prove about application.properties?
 
 :::answer
-**Answer:** Direct answer: Conversion means turning the string 5 into the int 5 so you can multiply with it. Sample: Order 12 multiplies amount 100 by the int tax 5 and gets 5, not a string join that would look like 1005.
-
-1. Write the inputs: order id 12 and amount 100. The node Text holds that sample.
-2. Apply the rule: Conversion means turning the string 5 into the int 5 so you can multiply with it.
-3. Compute the sample result: Order 12 multiplies amount 100 by the int tax 5 and gets 5, not a string join that would look like 1005.
-4. After that, write the boundary: Converting an empty string to a number fails. Do not quietly turn that into a default of 0.
-
-**Edges:** Boundary: Converting an empty string to a number fails. Do not quietly turn that into a default of 0. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The Maven test boots the Spring context and calls the API. application.properties is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
 :::
 
-3. Why does Dev and prod files change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What is the status when the token is missing, and when the dish is blank?
 
 :::answer
-**Answer:** Direct answer: application-dev and application-prod are different files. The active profile lays one of them on top. Sample: Order 12 with the dev profile chooses db-dev, and amount 100 goes to that url.
-
-1. Write the inputs: order id 12 and amount 100. The node Name holds that sample.
-2. Apply the rule: application-dev and application-prod are different files. The active profile lays one of them on top.
-3. Compute the sample result: Order 12 with the dev profile chooses db-dev, and amount 100 goes to that url.
-4. After that, write the boundary: When both files contain the same key, the profile value wins, not the base file.
-
-**Edges:** Boundary: When both files contain the same key, the profile value wins, not the base file. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
 :::
 
-4. Walk Active profile flag by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why does the page of orders include item names?
 
 :::answer
-**Answer:** Direct answer: The active profile is a flag given when the process starts, not an if statement buried in business code. Sample: Order 12 uses db-dev when the flag is dev, and amount 100 follows that same choice.
-
-1. Write the inputs: order id 12 and amount 100. The node Flag holds that sample.
-2. Apply the rule: The active profile is a flag given when the process starts, not an if statement buried in business code.
-3. Compute the sample result: Order 12 uses db-dev when the flag is dev, and amount 100 follows that same choice.
-4. After that, write the boundary: Hard-coding the profile name in code sticks both the test run and prod on one file.
-
-**Edges:** Boundary: Hard-coding the profile name in code sticks both the test run and prod on one file. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
 :::
 
-5. In a code reading of Env above the file, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: An override means the environment value for the same key replaces the file value. Sample: If the file says tax 0 and the environment says 5, order 12 applies tax 5 to amount 100.
-
-1. Write the inputs: order id 12 and amount 100. The node File holds that sample.
-2. Apply the rule: An override means the environment value for the same key replaces the file value.
-3. Compute the sample result: If the file says tax 0 and the environment says 5, order 12 applies tax 5 to amount 100.
-4. After that, write the boundary: A wrong environment name, TAXES instead of TAX, does not override, and the old file value stays.
-
-**Edges:** Boundary: A wrong environment name, TAXES instead of TAX, does not override, and the old file value stays. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach Missing environment value to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: When required config is missing, startup should fail, or the app takes traffic with a wrong default. Sample: Order 12 should apply tax to amount 100 only when TAX is present, and it should refuse to start when TAX is blank.
-
-1. Write the inputs: order id 12 and amount 100. The node Required holds that sample.
-2. Apply the rule: When required config is missing, startup should fail, or the app takes traffic with a wrong default.
-3. Compute the sample result: Order 12 should apply tax to amount 100 only when TAX is present, and it should refuse to start when TAX is blank.
-4. After that, write the boundary: An empty string and a missing key are different. Do not treat an empty string as a valid zero.
-
-**Edges:** Boundary: An empty string and a missing key are different. Do not treat an empty string as a valid zero. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Config and profiles. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Paytm.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is Dev and prod files, in one definition a fresher can repeat?
+Where does application.properties live?
 ---
-application-dev and application-prod are different files. The active profile lays one of them on top. The sample for this answer is order 12 with amount 100. Order 12 with the dev profile chooses db-dev, and amount 100 goes to that url. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. When both files contain the same key, the profile value wins, not the base file. The success case and the break both belong in the answer.
+It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
 :::
 
 :::qa
-How do you dry-run Active profile flag on order 12 with amount 100?
+Which annotations does this project actually use?
 ---
-The active profile is a flag given when the process starts, not an if statement buried in business code. The sample for this answer is order 12 with amount 100. Order 12 uses db-dev when the flag is dev, and amount 100 follows that same choice. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Hard-coding the profile name in code sticks both the test run and prod on one file. The success case and the break both belong in the answer.
+OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Env above the file?
+What does Flyway do here?
 ---
-An override means the environment value for the same key replaces the file value. The sample for this answer is order 12 with amount 100. If the file says tax 0 and the environment says 5, order 12 applies tax 5 to amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. A wrong environment name, TAXES instead of TAX, does not override, and the old file value stays. The success case and the break both belong in the answer.
+V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for Missing environment value?
+How does the JWT filter decide?
 ---
-When required config is missing, startup should fail, or the app takes traffic with a wrong default. The sample for this answer is order 12 with amount 100. Order 12 should apply tax to amount 100 only when TAX is present, and it should refuse to start when TAX is blank. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. An empty string and a missing key are different. Do not treat an empty string as a valid zero. The success case and the break both belong in the answer.
+It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining Key and value?
+What fails on a stale version?
 ---
-A properties file is text. The key name must match the field in code, or the value goes nowhere. The sample for this answer is order 12 with amount 100. For order 12, tax=5 applies 5 percent to amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. A mistyped key can be ignored and tax stays 0, so check required keys at startup. The success case and the break both belong in the answer.
+KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
 :::
 
-:::qa
-Which small numbers do you write for Type conversion, and why those numbers?
----
-Conversion means turning the string 5 into the int 5 so you can multiply with it. The sample for this answer is order 12 with amount 100. Order 12 multiplies amount 100 by the int tax 5 and gets 5, not a string join that would look like 1005. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. Converting an empty string to a number fails. Do not quietly turn that into a default of 0. The success case and the break both belong in the answer.
-:::
+Read these next. They are the official pages for the libraries this project uses.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

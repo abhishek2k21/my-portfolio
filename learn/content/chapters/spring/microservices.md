@@ -1,17 +1,19 @@
 ---
-description: "Microservices ko ek chhota example se samjho, kyunki order aur payment alag services hain aur client timeout ke saath call karta hai."
 title: "Microservices, Feign, WebClient, discovery"
 slug: microservices
 section: spring
-
-tags: [microservices, webclient, discovery]
+description: "Microservices ko ek chhota example se samjho, kyunki order aur payment alag services hain aur client timeout ke saath call karta hai."
+tags: ["microservices","webclient","discovery"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Microservices, Feign, WebClient, discovery woh rule hai jo backend interview mein zor se bolna chahiye. Microservice ek alag deploy hone wali service hai jo ek business kaam karti hai aur apna data khud rakhti hai. Ek tasveer jo madad karti hai: ek counter sirf order leta hai, doosra counter sirf payment leta hai, dono ek hi desk ke andar nahi baithe. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file KitchenClientConfig.java hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
 
-Is chapter mein char stops hain: Business se split, HTTP client, Discovery, Data ownership. Jo edge notes mein rehni chahiye woh yeh hai: shared database pe dono services likhein to split jhoot ho jata hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
+
+Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. KitchenClientConfig.java usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
 
 :::diagram
 title: Do services, alag data
@@ -19,279 +21,121 @@ caption: Gateway orders ko call karta hai. Orders ek event publish karta hai. In
 lane: gateway | orders | topic order-placed | inventory
 :::
 
-## 1. Business se split
+## Example
 
-Rule ko ek baar chala kar seekho. Split business capability pe hota hai, random class pe nahi. Order aur payment alag reasons se badalte hain. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 order service mein rehta hai, charge payment service se poocha jata hai. Uske baad Business se split woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
 
-Failure mode feature ka hissa hai. Har class ko service bana doge to network calls ki bheed ho jayegi aur ek hi team ke andar latency badh jayegi. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Business se split kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+```java project:src/main/java/dev/learn/foodorder/config/KitchenClientConfig.java
+package dev.learn.foodorder.config;
 
-### 1.1 Order aur payment
+import java.time.Duration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
 
-Order aur payment ka matlab yeh hai. Order service order rakhti hai. Payment service paise rakhti hai. Beech mein HTTP call hoti hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 order service se payment ko bheja jata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+@Configuration
+public class KitchenClientConfig {
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Dono ko ek hi table mein rakhoge to alag deploy ka fayda nahi milta. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Order aur payment poora nahi hota.
-
-### 1.2 Random class nahi
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 ke tax helper ko alag service mat banao agar woh sirf ek method hai. Is walk ka naam Random class nahi hai. Service itni badi honi chahiye ki ek team use samajh sake, aur itni chhoti ki ek reason se change ho. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Bahut chhoti services network failure ko har method pe le aati hain. Random class nahi ko edge ke bina chhodna nahi chahiye.
-
-## 2. HTTP client
-
-Ek hi order ki kahani rakho. Feign aur WebClient dono HTTP clients hain. Feign interface se call dikhata hai. WebClient request ko compose karta hai. Hisaab ya status check zor se bolo. GET payment order 12 amount 100 timeout 300 milliseconds ke saath jaata hai. Amount 100 wala yeh concrete line hi HTTP client padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Timeout na ho to ek dheema payment poore order service ko rok deta hai. Phir success sample dobara bolo: order 12, amount 100, naam HTTP client. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 Client call
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Client call doosri service ka URL banati hai aur response padhti hai. Yeh local method call nahi hai. Order 12 amount 100 payment service ko GET se bheja jata hai. Yahi Client call hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Local method ki tarah exception expect mat karo. Network pe timeout, 500, aur connection reset alag hain. Amount 100 ko Client call ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-Yeh program Client call ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java PayClientCall.java run
-public class PayClientCall {
-    public static void main(String[] args) {
-        // concept-model of a client calling payment for order 12 with a timeout budget
-        String service = "payment";
-        int amount = 100;
-        int timeoutMs = 300;
-        System.out.println("GET " + service + " order 12 amount " + amount + " timeoutMs " + timeoutMs);
+    @Bean
+    RestClient kitchenClient() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofMillis(200));
+        factory.setReadTimeout(Duration.ofMillis(500));
+        return RestClient.builder()
+                .baseUrl("http://127.0.0.1:9")
+                .requestFactory(factory)
+                .build();
     }
 }
 ```
 
-**Expected output**
+ KitchenClientConfig.java ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
 
-```output
-GET payment order 12 amount 100 timeoutMs 300
-```
+List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
 
-### 2.2 Timeout zaroori hai
+Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
 
-Order 12 amount 100 ki call 300 milliseconds se zyada nahi rukti. Right side pe naam Timeout zaroori hai likho. Timeout woh upper limit hai jitni der aap doosri service ka wait karoge. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. KitchenClientConfig.java us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Timeout ke baad payment ho chuki ho sakti hai. Retry se doosri charge mat kaatna. Good input ke neeche bad input likho.
+## Dry run
 
-## 3. Discovery
+Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. pay-a down hai, pay-b up hai, isliye order 12 pay-b se jaata hai. Is walk ka naam Discovery hai. Discovery ek registry hai jisme services apna host register karti hain. Client naam se healthy instance chunta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+## Common mistakes
 
-Ab sample ko jaan boojh kar todo. Registry purani ho to client ek dead host ko healthy maan sakta hai. Discovery ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 Registry
-
-Reviewer poochta hai ki Registry ek request pe kya badalta hai. Registry naam ko hosts ki list se jodti hai. IP ko code mein mat likho. Jawab sample se do, arrow wale diagram se nahi. Order 12 payment naam se hosts dhundhta hai, amount 100 uske baad call pe jata hai.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Registry ka happy path hai. Phir yeh break lagao: Khali list pe call mat chalao. Turant fail karo, hamesha wait mat karo. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 Healthy instance
-
-Rule ko ek baar chala kar seekho. Healthy ka matlab hai registry ya health check us host ko up maan raha hai. Execution chhoti hai: order 12, amount 100. Order 12 pay-a ko skip karta hai kyunki woh down hai, aur pay-b choosta hai. Uske baad Healthy instance woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Sirf list ka pehla host lo aur health mat dekho, to down host pe request waste hogi. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Healthy instance kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-Yeh program Healthy instance ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java PickHealthyHost.java run
-public class PickHealthyHost {
-    public static void main(String[] args) {
-        // concept-model skips a down host and picks the first healthy one
-        String[] hosts = {"pay-a", "pay-b"};
-        boolean[] up = {false, true};
-        String chosen = "none";
-        for (int i = 0; i < hosts.length; i++) {
-            if (up[i]) {
-                chosen = hosts[i];
-                break;
-            }
-        }
-        System.out.println("order 12 via " + chosen);
-    }
-}
-```
-
-**Expected output**
-
-```output
-order 12 via pay-b
-```
-
-## 4. Data ownership
-
-Order 12 amount 100 order table mein hai. Payment apni charge table mein hai. Right side pe naam Data ownership likho. Har service apni tables ki malik hai. Doosri service seedha un tables mein nahi likhti. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Shared database pe direct write se transaction boundary aur deploy boundary dono toot te hain. Good input ke neeche bad input likho.
-
-### 4.1 Apni tables
-
-Shabd aur asar alag karo. Shabd Apni tables hai. Ownership ka matlab hai schema change usi team ke deploy ke saath aata hai. Order 12 amount 100 wali column order service ke deploy se badalti hai, payment team se nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Doosri service ko column chahiye to API do, table ka password nahi. Company ka private number mat ghado.
-
-### 4.2 Shared database mat likho
-
-Ek hi order ki kahani rakho. Shared write ka matlab hai do services ek hi table pe depend karti hain aur alag deploy safe nahi rehta. Hisaab ya status check zor se bolo. Order 12 amount 100 ko payment service seedha update kare to order service ki validation skip ho jati hai. Amount 100 wala yeh concrete line hi Shared database mat likho padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Read replica alag baat hai. Likhne ka raasta ek hi service ke paas rakho. Phir success sample dobara bolo: order 12, amount 100, naam Shared database mat likho. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Order service order rakhti hai. Payment service paise rakhti hai. Beech mein HTTP call hoti hai.
-line: Service itni badi honi chahiye ki ek team use samajh sake, aur itni chhoti ki ek reason se change ho.
-line: Client call doosri service ka URL banati hai aur response padhti hai. Yeh local method call nahi hai.
-line: Timeout woh upper limit hai jitni der aap doosri service ka wait karoge.
-line: Registry naam ko hosts ki list se jodti hai. IP ko code mein mat likho.
-line: Healthy ka matlab hai registry ya health check us host ko up maan raha hai.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- KitchenClientConfig.java ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
+- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
+- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
+- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
 
 ## Summary
 
-- **1. Business se split.** Order aur payment ka matlab yeh hai. Order service order rakhti hai. Payment service paise rakhti hai. Beech mein HTTP call hoti hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 order service se payment ko bheja jata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. HTTP client.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Client call doosri service ka URL banati hai aur response padhti hai. Yeh local method call nahi hai. Order 12 amount 100 payment service ko GET se bheja jata hai. Yahi Client call hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Discovery.** Reviewer poochta hai ki Registry ek request pe kya badalta hai. Registry naam ko hosts ki list se jodti hai. IP ko code mein mat likho. Jawab sample se do, arrow wale diagram se nahi. Order 12 payment naam se hosts dhundhta hai, amount 100 uske baad call pe jata hai.
-- **4. Data ownership.** Shabd aur asar alag karo. Shabd Apni tables hai. Ownership ka matlab hai schema change usi team ke deploy ke saath aata hai. Order 12 amount 100 wali column order service ke deploy se badalti hai, payment team se nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Dono ko ek hi table mein rakhoge to alag deploy ka fayda nahi milta. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- KitchenClientConfig.java food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
+- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
+- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
+- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
+- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Order service order rakhti hai. Payment service paise rakhti hai. Beech mein HTTP call hoti hai. Sample: Order 12 amount 100 order service se payment ko bheja jata hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Order yahi sample hai.
-2. Rule lagao: Order service order rakhti hai. Payment service paise rakhti hai. Beech mein HTTP call hoti hai.
-3. Sample ka result nikaalo: Order 12 amount 100 order service se payment ko bheja jata hai.
-4. Uske baad boundary likho: Dono ko ek hi table mein rakhoge to alag deploy ka fayda nahi milta.
-
-**Edges:** Boundary: Dono ko ek hi table mein rakhoge to alag deploy ka fayda nahi milta. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Random class nahi ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. food-order test KitchenClientConfig.java ke baare mein kya sabit karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Service itni badi honi chahiye ki ek team use samajh sake, aur itni chhoti ki ek reason se change ho. Sample: Order 12 amount 100 ke tax helper ko alag service mat banao agar woh sirf ek method hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Capability yahi sample hai.
-2. Rule lagao: Service itni badi honi chahiye ki ek team use samajh sake, aur itni chhoti ki ek reason se change ho.
-3. Sample ka result nikaalo: Order 12 amount 100 ke tax helper ko alag service mat banao agar woh sirf ek method hai.
-4. Uske baad boundary likho: Bahut chhoti services network failure ko har method pe le aati hain.
-
-**Edges:** Boundary: Bahut chhoti services network failure ko har method pe le aati hain. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Maven test Spring context boot karta hai aur API call karta hai. KitchenClientConfig.java us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
 :::
 
-3. Client call amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Token na ho to status kya hai, aur dish khaali ho to?
 
 :::answer
-**Jawab:** Seedha jawab: Client call doosri service ka URL banati hai aur response padhti hai. Yeh local method call nahi hai. Sample: Order 12 amount 100 payment service ko GET se bheja jata hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Name yahi sample hai.
-2. Rule lagao: Client call doosri service ka URL banati hai aur response padhti hai. Yeh local method call nahi hai.
-3. Sample ka result nikaalo: Order 12 amount 100 payment service ko GET se bheja jata hai.
-4. Uske baad boundary likho: Local method ki tarah exception expect mat karo. Network pe timeout, 500, aur connection reset alag hain.
-
-**Edges:** Boundary: Local method ki tarah exception expect mat karo. Network pe timeout, 500, aur connection reset alag hain. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
 :::
 
-4. Timeout zaroori hai ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Order ke page pe item names kyun aate hain?
 
 :::answer
-**Jawab:** Seedha jawab: Timeout woh upper limit hai jitni der aap doosri service ka wait karoge. Sample: Order 12 amount 100 ki call 300 milliseconds se zyada nahi rukti.
-
-1. Inputs likho: order id 12 aur amount 100. Node Budget yahi sample hai.
-2. Rule lagao: Timeout woh upper limit hai jitni der aap doosri service ka wait karoge.
-3. Sample ka result nikaalo: Order 12 amount 100 ki call 300 milliseconds se zyada nahi rukti.
-4. Uske baad boundary likho: Timeout ke baad payment ho chuki ho sakti hai. Retry se doosri charge mat kaatna.
-
-**Edges:** Boundary: Timeout ke baad payment ho chuki ho sakti hai. Retry se doosri charge mat kaatna. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
 :::
 
-5. Registry ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: Registry naam ko hosts ki list se jodti hai. IP ko code mein mat likho. Sample: Order 12 payment naam se hosts dhundhta hai, amount 100 uske baad call pe jata hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Name yahi sample hai.
-2. Rule lagao: Registry naam ko hosts ki list se jodti hai. IP ko code mein mat likho.
-3. Sample ka result nikaalo: Order 12 payment naam se hosts dhundhta hai, amount 100 uske baad call pe jata hai.
-4. Uske baad boundary likho: Khali list pe call mat chalao. Turant fail karo, hamesha wait mat karo.
-
-**Edges:** Boundary: Khali list pe call mat chalao. Turant fail karo, hamesha wait mat karo. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Healthy instance sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Healthy ka matlab hai registry ya health check us host ko up maan raha hai. Sample: Order 12 pay-a ko skip karta hai kyunki woh down hai, aur pay-b choosta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Down yahi sample hai.
-2. Rule lagao: Healthy ka matlab hai registry ya health check us host ko up maan raha hai.
-3. Sample ka result nikaalo: Order 12 pay-a ko skip karta hai kyunki woh down hai, aur pay-b choosta hai.
-4. Uske baad boundary likho: Sirf list ka pehla host lo aur health mat dekho, to down host pe request waste hogi.
-
-**Edges:** Boundary: Sirf list ka pehla host lo aur health mat dekho, to down host pe request waste hogi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Microservices, Feign, WebClient, discovery pe ek chhota note likho. Kam se kam char line hon, aur LinkedIn ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Client call kya hai, ek aisi definition mein jo fresher dohra sake?
+KitchenClientConfig.java kahan rehta hai?
 ---
-Client call doosri service ka URL banati hai aur response padhti hai. Yeh local method call nahi hai. Order 12 amount 100 payment service ko GET se bheja jata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Local method ki tarah exception expect mat karo. Network pe timeout, 500, aur connection reset alag hain. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Timeout zaroori hai ko ek chhota example pe kaise dry-run karoge?
+Yeh project kaun se annotations sach mein use karta hai?
 ---
-Timeout woh upper limit hai jitni der aap doosri service ka wait karoge. Order 12 amount 100 ki call 300 milliseconds se zyada nahi rukti. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Timeout ke baad payment ho chuki ho sakti hai. Retry se doosri charge mat kaatna. Happy path aur break dono chahiye.
+OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
 :::
 
 :::qa
-Agar team Registry ki boundary ignore kare to kaun sa bug ship hota hai?
+Flyway yahan kya karta hai?
 ---
-Registry naam ko hosts ki list se jodti hai. IP ko code mein mat likho. Order 12 payment naam se hosts dhundhta hai, amount 100 uske baad call pe jata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Khali list pe call mat chalao. Turant fail karo, hamesha wait mat karo. Happy path aur break dono chahiye.
+V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
 :::
 
 :::qa
-Healthy instance ke liye sirf happy path interview mein kamzor jawab kyun hai?
+JWT filter faisla kaise karta hai?
 ---
-Healthy ka matlab hai registry ya health check us host ko up maan raha hai. Order 12 pay-a ko skip karta hai kyunki woh down hai, aur pay-b choosta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Sirf list ka pehla host lo aur health mat dekho, to down host pe request waste hogi. Happy path aur break dono chahiye.
+Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
 :::
 
 :::qa
-Order aur payment samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Stale version pe kya fail hota hai?
 ---
-Order service order rakhti hai. Payment service paise rakhti hai. Beech mein HTTP call hoti hai. Order 12 amount 100 order service se payment ko bheja jata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Dono ko ek hi table mein rakhoge to alag deploy ka fayda nahi milta. Happy path aur break dono chahiye.
+KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
 :::
 
-:::qa
-Random class nahi ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Service itni badi honi chahiye ki ek team use samajh sake, aur itni chhoti ki ek reason se change ho. Order 12 amount 100 ke tax helper ko alag service mat banao agar woh sirf ek method hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Bahut chhoti services network failure ko har method pe le aati hain. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

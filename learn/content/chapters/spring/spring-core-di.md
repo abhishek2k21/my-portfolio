@@ -1,289 +1,153 @@
 ---
-description: "IoC aur DI ko ek chhota example se samjho, kyunki container helper deta hai aur class khud new nahi karti."
 title: "IoC aur Dependency Injection"
 slug: spring-core-di
 section: spring
-
-tags: [ioc, dependency-injection, container]
+description: "IoC aur DI ko ek chhota example se samjho, kyunki container helper deta hai aur class khud new nahi karti."
+tags: ["ioc","dependency-injection","container"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-IoC aur Dependency Injection woh rule hai jo backend interview mein zor se bolna chahiye. Inversion of Control, short mein IoC, ka matlab hai ki aapki class helper ko new nahi karti. Dependency Injection, short mein DI, ka matlab hai ki woh helper bahar se pass hota hai. Ek tasveer jo madad karti hai: restaurant order 12 khud plate karta hai, rider ko platform deta hai, restaurant rider ko hire nahi karta. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file OrderService.java hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
 
-Is chapter mein char stops hain: Container new ka malik hai, Pass karne ke do tarike, Interface aur fake, Startup pe fail. Jo edge notes mein rehni chahiye woh yeh hai: agar helper ka naam missing hai to app start hote hi fail honi chahiye, amount 100 ke beech mein nahi. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. Container new ka malik hai
+Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. OrderService.java usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
 
-Rule ko ek baar chala kar seekho. IoC woh shift hai jisme new keyword aapki method se nikal kar container ke paas chala jata hai, aur DI woh tarika hai jis se bana hua helper andar aata hai. Execution chhoti hai: order 12, amount 100. Order 12 ke liye container pehle billing object banata hai, phir tax helper, aur tab amount 100 use hota hai. Uske baad Container new ka malik hai woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+## Example
 
-Failure mode feature ka hissa hai. Agar business method ke andar phir bhi new likha hai, to test us helper ko fake se badal nahi sakta. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Container new ka malik hai kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
 
-### 1.1 Inversion of Control
+```java project:src/main/java/dev/learn/foodorder/order/OrderService.java
+package dev.learn.foodorder.order;
 
-Inversion of Control ka matlab yeh hai. IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 se pehle container billing object aur tax helper bana chuka hota hai, isliye amount 100 request ke andar new nahi hota. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Agar aapka code helper pe new karta rehta hai, to container control mein nahi hai aur test helper ko badal nahi sakta. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Inversion of Control poora nahi hota.
+@Service
+public class OrderService {
 
-### 1.2 Dependency injection
+    private final OrderRepository orders;
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki billing ko tax percent 5 milta hai, amount 100 ka tax 5 banta hai, aur total 105 return hota hai. Is walk ka naam Dependency injection hai. DI ka matlab hai ki zaroori object parameter ki tarah aata hai, isliye class apni zaroorat likhti hai, use khud nahi banati. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Null helper amount 100 ke pehle use pe crash karega, jo startup failure se late hai. Dependency injection ko edge ke bina chhodna nahi chahiye.
-
-Yeh program Dependency injection ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java DiOrderTotal.java run
-public class DiOrderTotal {
-    public static void main(String[] args) {
-        // concept-model of a container that injects a tax percent into billing
-        int amount = 100;
-        int taxPercent = 5;
-        int tax = amount * taxPercent / 100;
-        int total = amount + tax;
-        System.out.println("order 12 total " + total);
+    public OrderService(OrderRepository orders) {
+        this.orders = orders;
     }
-}
-```
 
-**Expected output**
-
-```output
-order 12 total 105
-```
-
-## 2. Pass karne ke do tarike
-
-Ek hi order ki kahani rakho. Constructor injection helper ko zaroori banati hai, setter injection ek khidki chhodti hai jisme object helper ke bina zinda rehta hai. Hisaab ya status check zor se bolo. Order 12 tabhi amount 100 accept karta hai jab tax helper pehle se set ho, nahi to total galat niklega. Amount 100 wala yeh concrete line hi Pass karne ke do tarike padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Private field ko reflection se set karna dependency ko constructor signature se chhupa deta hai. Phir success sample dobara bolo: order 12, amount 100, naam Pass karne ke do tarike. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 Constructor injection
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Constructor injection helper ko constructor argument banati hai, isliye field final reh sakti hai aur object kabhi aadha nahi hota. Order 12 ke liye new Billing(tax) helper store karta hai, phir amount 100 pe 5 percent tax laga kar total 105 deta hai. Yahi Constructor injection hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Argument bhoolna compile error hai, jo pehli order pe null pointer se zyada clear aur pehle aata hai. Amount 100 ko Constructor injection ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-### 2.2 Setter injection
-
-Pehle khaali billing banti hai, phir setTax chalta hai, aur tab order 12 amount 100 leta hai. Right side pe naam Setter injection likho. Setter injection pehle object banati hai aur helper baad mein set karti hai, yeh tabhi theek hai jab helper sach mein optional ho. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Agar request construction aur setter ke beech aa jaye, to amount 100 null helper ke saath chala jata hai. Good input ke neeche bad input likho.
-
-## 3. Interface aur fake
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 pe TaxCalculator.tax 5 return kare, chahe peeche wala object asli ho ya fake. Is walk ka naam Interface aur fake hai. Interface pe depend karne se wahi billing class asli tax client se bhi baat karti hai aur test ke fake se bhi. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Concrete HTTP class pe depend karoge to unit test ko network chahiye padega. Interface aur fake ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 Interface pe likho
-
-Reviewer poochta hai ki Interface pe likho ek request pe kya badalta hai. Interface methods ki list hai bina body ke, aur billing ko interface type rakhna chahiye, ek concrete class nahi. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe TaxCalculator.tax(100) 5 return karta hai, chahe peeche real client ho ya fake.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Interface pe likho ka happy path hai. Phir yeh break lagao: Agar billing seedha HTTP class import kare, to unit test network ke bina nahi chalega. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 Test mein fake
-
-Rule ko ek baar chala kar seekho. Fake ek test object hai jo fixed jawab deta hai, aur injection hi test ko woh fake pass karne deta hai. Execution chhoti hai: order 12, amount 100. Fake amount 100 pe 5 deta hai, isliye order 12 ka test total 105 expect karta hai aur asli service call nahi karta. Uske baad Test mein fake woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Agar fake hamesha 0 de aur production tax 5 ho, to test bug chhupa dega, isliye test ka naam stubbed rate bolna chahiye. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Test mein fake kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. Startup pe fail
-
-Order 12 amount 100 tab tak nahi chalta jab tak taxPercent naam register na ho. Right side pe naam Startup pe fail likho. Achhi failure woh hai jo container start hote waqt aaye, jab app abhi traffic lene se inkaar kar sakti hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Circular dependency ka matlab hai do class ek doosre ko constructor mein maangti hain, isliye koi pehle ban nahi sakti. Good input ke neeche bad input likho.
-
-### 4.1 Missing bean
-
-Shabd aur asar alag karo. Shabd Missing bean hai. Bean woh object hai jise container manage karta hai, aur missing bean ka matlab hai ki jo naam maanga gaya woh register hi nahi tha. Billing taxPercent maangti hai, map mein naam nahi hai, aur order 12 amount 100 ke saath chalta hi nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Naam ki spelling galat ho aur aap default 0 laga do, to yeh baad mein logic bug jaisa dikhega, startup pe nahi. Company ka private number mat ghado.
-
-Yeh program Missing bean ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java DiMissingBean.java run
-public class DiMissingBean {
-    public static void main(String[] args) {
-        // concept-model shows a missing helper failing before order 12 runs
-        java.util.Map<String, Integer> beans = new java.util.HashMap<>();
-        String name = "taxPercent";
-        if (!beans.containsKey(name)) {
-            System.out.println("missing taxPercent for order 12");
-            return;
+    @Transactional
+    public OrderResponse place(OrderRequest request) {
+        KitchenOrder order = new KitchenOrder();
+        order.setDish(request.dish());
+        order.setPriceRupees(request.priceRupees());
+        for (String item : request.items()) {
+            order.addItem(item);
         }
-        System.out.println("ran amount 100");
+        return OrderResponse.from(orders.save(order));
     }
+
+    @Transactional(readOnly = true)
+    public Page<OrderResponse> list(Pageable pageable) {
+        return orders.findAll(pageable).map(OrderResponse::from);
+    }
+
+    @Transactional
+    public OrderResponse changePrice(Long id, int priceRupees) {
+        KitchenOrder order = orders.findById(id).orElseThrow();
+        order.setPriceRupees(priceRupees);
+        return OrderResponse.from(order);
+    }
+
 }
 ```
 
-**Expected output**
+ OrderService.java ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
 
-```output
-missing taxPercent for order 12
-```
+List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
 
-### 4.2 Circular dependency
+Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
 
-Ek hi order ki kahani rakho. Circular dependency ka matlab hai class A constructor mein B maange aur B constructor mein A, isliye container dono ko khatam nahi kar pata. Hisaab ya status check zor se bolo. Order 12 ki billing tax maangti hai aur tax ka constructor billing maangta hai, isliye startup amount 100 se pehle ruk jata hai. Amount 100 wala yeh concrete line hi Circular dependency padhne ka matlab hai.
+Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. OrderService.java us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
 
-Page band karne se pehle break bina dekhe bolo. Setter se cycle kabhi ban jati hai, lekin chhup jati hai. Required helper ke liye constructor cycle ka fail-fast behtar hai. Phir success sample dobara bolo: order 12, amount 100, naam Circular dependency. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
+## Dry run
 
-## Speak it
+Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
 
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
+## Common mistakes
 
-:::speak
-voice: en-US
-line: IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai.
-line: DI ka matlab hai ki zaroori object parameter ki tarah aata hai, isliye class apni zaroorat likhti hai, use khud nahi banati.
-line: Constructor injection helper ko constructor argument banati hai, isliye field final reh sakti hai aur object kabhi aadha nahi hota.
-line: Setter injection pehle object banati hai aur helper baad mein set karti hai, yeh tabhi theek hai jab helper sach mein optional ho.
-line: Interface methods ki list hai bina body ke, aur billing ko interface type rakhna chahiye, ek concrete class nahi.
-line: Fake ek test object hai jo fixed jawab deta hai, aur injection hi test ko woh fake pass karne deta hai.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- OrderService.java ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
+- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
+- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
+- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
 
 ## Summary
 
-- **1. Container new ka malik hai.** Inversion of Control ka matlab yeh hai. IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 se pehle container billing object aur tax helper bana chuka hota hai, isliye amount 100 request ke andar new nahi hota. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Pass karne ke do tarike.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Constructor injection helper ko constructor argument banati hai, isliye field final reh sakti hai aur object kabhi aadha nahi hota. Order 12 ke liye new Billing(tax) helper store karta hai, phir amount 100 pe 5 percent tax laga kar total 105 deta hai. Yahi Constructor injection hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Interface aur fake.** Reviewer poochta hai ki Interface pe likho ek request pe kya badalta hai. Interface methods ki list hai bina body ke, aur billing ko interface type rakhna chahiye, ek concrete class nahi. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe TaxCalculator.tax(100) 5 return karta hai, chahe peeche real client ho ya fake.
-- **4. Startup pe fail.** Shabd aur asar alag karo. Shabd Missing bean hai. Bean woh object hai jise container manage karta hai, aur missing bean ka matlab hai ki jo naam maanga gaya woh register hi nahi tha. Billing taxPercent maangti hai, map mein naam nahi hai, aur order 12 amount 100 ke saath chalta hi nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Agar aapka code helper pe new karta rehta hai, to container control mein nahi hai aur test helper ko badal nahi sakta. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- OrderService.java food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
+- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
+- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
+- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
+- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai. Sample: Order 12 se pehle container billing object aur tax helper bana chuka hota hai, isliye amount 100 request ke andar new nahi hota.
-
-1. Inputs likho: order id 12 aur amount 100. Node Class yahi sample hai.
-2. Rule lagao: IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai.
-3. Sample ka result nikaalo: Order 12 se pehle container billing object aur tax helper bana chuka hota hai, isliye amount 100 request ke andar new nahi hota.
-4. Uske baad boundary likho: Agar aapka code helper pe new karta rehta hai, to container control mein nahi hai aur test helper ko badal nahi sakta.
-
-**Edges:** Boundary: Agar aapka code helper pe new karta rehta hai, to container control mein nahi hai aur test helper ko badal nahi sakta. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Dependency injection ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. food-order test OrderService.java ke baare mein kya sabit karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: DI ka matlab hai ki zaroori object parameter ki tarah aata hai, isliye class apni zaroorat likhti hai, use khud nahi banati. Sample: Order 12 ki billing ko tax percent 5 milta hai, amount 100 ka tax 5 banta hai, aur total 105 return hota hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Billing yahi sample hai.
-2. Rule lagao: DI ka matlab hai ki zaroori object parameter ki tarah aata hai, isliye class apni zaroorat likhti hai, use khud nahi banati.
-3. Sample ka result nikaalo: Order 12 ki billing ko tax percent 5 milta hai, amount 100 ka tax 5 banta hai, aur total 105 return hota hai.
-4. Uske baad boundary likho: Null helper amount 100 ke pehle use pe crash karega, jo startup failure se late hai.
-
-**Edges:** Boundary: Null helper amount 100 ke pehle use pe crash karega, jo startup failure se late hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Maven test Spring context boot karta hai aur API call karta hai. OrderService.java us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
 :::
 
-3. Constructor injection amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Token na ho to status kya hai, aur dish khaali ho to?
 
 :::answer
-**Jawab:** Seedha jawab: Constructor injection helper ko constructor argument banati hai, isliye field final reh sakti hai aur object kabhi aadha nahi hota. Sample: Order 12 ke liye new Billing(tax) helper store karta hai, phir amount 100 pe 5 percent tax laga kar total 105 deta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Args yahi sample hai.
-2. Rule lagao: Constructor injection helper ko constructor argument banati hai, isliye field final reh sakti hai aur object kabhi aadha nahi hota.
-3. Sample ka result nikaalo: Order 12 ke liye new Billing(tax) helper store karta hai, phir amount 100 pe 5 percent tax laga kar total 105 deta hai.
-4. Uske baad boundary likho: Argument bhoolna compile error hai, jo pehli order pe null pointer se zyada clear aur pehle aata hai.
-
-**Edges:** Boundary: Argument bhoolna compile error hai, jo pehli order pe null pointer se zyada clear aur pehle aata hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
 :::
 
-4. Setter injection ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Order ke page pe item names kyun aate hain?
 
 :::answer
-**Jawab:** Seedha jawab: Setter injection pehle object banati hai aur helper baad mein set karti hai, yeh tabhi theek hai jab helper sach mein optional ho. Sample: Pehle khaali billing banti hai, phir setTax chalta hai, aur tab order 12 amount 100 leta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Empty yahi sample hai.
-2. Rule lagao: Setter injection pehle object banati hai aur helper baad mein set karti hai, yeh tabhi theek hai jab helper sach mein optional ho.
-3. Sample ka result nikaalo: Pehle khaali billing banti hai, phir setTax chalta hai, aur tab order 12 amount 100 leta hai.
-4. Uske baad boundary likho: Agar request construction aur setter ke beech aa jaye, to amount 100 null helper ke saath chala jata hai.
-
-**Edges:** Boundary: Agar request construction aur setter ke beech aa jaye, to amount 100 null helper ke saath chala jata hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
 :::
 
-5. Interface pe likho ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: Interface methods ki list hai bina body ke, aur billing ko interface type rakhna chahiye, ek concrete class nahi. Sample: Order 12 pe TaxCalculator.tax(100) 5 return karta hai, chahe peeche real client ho ya fake.
-
-1. Inputs likho: order id 12 aur amount 100. Node Interface yahi sample hai.
-2. Rule lagao: Interface methods ki list hai bina body ke, aur billing ko interface type rakhna chahiye, ek concrete class nahi.
-3. Sample ka result nikaalo: Order 12 pe TaxCalculator.tax(100) 5 return karta hai, chahe peeche real client ho ya fake.
-4. Uske baad boundary likho: Agar billing seedha HTTP class import kare, to unit test network ke bina nahi chalega.
-
-**Edges:** Boundary: Agar billing seedha HTTP class import kare, to unit test network ke bina nahi chalega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Test mein fake sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Fake ek test object hai jo fixed jawab deta hai, aur injection hi test ko woh fake pass karne deta hai. Sample: Fake amount 100 pe 5 deta hai, isliye order 12 ka test total 105 expect karta hai aur asli service call nahi karta.
-
-1. Inputs likho: order id 12 aur amount 100. Node Fake yahi sample hai.
-2. Rule lagao: Fake ek test object hai jo fixed jawab deta hai, aur injection hi test ko woh fake pass karne deta hai.
-3. Sample ka result nikaalo: Fake amount 100 pe 5 deta hai, isliye order 12 ka test total 105 expect karta hai aur asli service call nahi karta.
-4. Uske baad boundary likho: Agar fake hamesha 0 de aur production tax 5 ho, to test bug chhupa dega, isliye test ka naam stubbed rate bolna chahiye.
-
-**Edges:** Boundary: Agar fake hamesha 0 de aur production tax 5 ho, to test bug chhupa dega, isliye test ka naam stubbed rate bolna chahiye. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-IoC aur Dependency Injection pe ek chhota note likho. Kam se kam char line hon, aur Swiggy ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Constructor injection kya hai, ek aisi definition mein jo fresher dohra sake?
+OrderService.java kahan rehta hai?
 ---
-Constructor injection helper ko constructor argument banati hai, isliye field final reh sakti hai aur object kabhi aadha nahi hota. Order 12 ke liye new Billing(tax) helper store karta hai, phir amount 100 pe 5 percent tax laga kar total 105 deta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Argument bhoolna compile error hai, jo pehli order pe null pointer se zyada clear aur pehle aata hai. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Setter injection ko ek chhota example pe kaise dry-run karoge?
+Yeh project kaun se annotations sach mein use karta hai?
 ---
-Setter injection pehle object banati hai aur helper baad mein set karti hai, yeh tabhi theek hai jab helper sach mein optional ho. Pehle khaali billing banti hai, phir setTax chalta hai, aur tab order 12 amount 100 leta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Agar request construction aur setter ke beech aa jaye, to amount 100 null helper ke saath chala jata hai. Happy path aur break dono chahiye.
+OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
 :::
 
 :::qa
-Agar team Interface pe likho ki boundary ignore kare to kaun sa bug ship hota hai?
+Flyway yahan kya karta hai?
 ---
-Interface methods ki list hai bina body ke, aur billing ko interface type rakhna chahiye, ek concrete class nahi. Order 12 pe TaxCalculator.tax(100) 5 return karta hai, chahe peeche real client ho ya fake. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Agar billing seedha HTTP class import kare, to unit test network ke bina nahi chalega. Happy path aur break dono chahiye.
+V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
 :::
 
 :::qa
-Test mein fake ke liye sirf happy path interview mein kamzor jawab kyun hai?
+JWT filter faisla kaise karta hai?
 ---
-Fake ek test object hai jo fixed jawab deta hai, aur injection hi test ko woh fake pass karne deta hai. Fake amount 100 pe 5 deta hai, isliye order 12 ka test total 105 expect karta hai aur asli service call nahi karta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Agar fake hamesha 0 de aur production tax 5 ho, to test bug chhupa dega, isliye test ka naam stubbed rate bolna chahiye. Happy path aur break dono chahiye.
+Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
 :::
 
 :::qa
-Inversion of Control samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Stale version pe kya fail hota hai?
 ---
-IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai. Order 12 se pehle container billing object aur tax helper bana chuka hota hai, isliye amount 100 request ke andar new nahi hota. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Agar aapka code helper pe new karta rehta hai, to container control mein nahi hai aur test helper ko badal nahi sakta. Happy path aur break dono chahiye.
+KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
 :::
 
-:::qa
-Dependency injection ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-DI ka matlab hai ki zaroori object parameter ki tarah aata hai, isliye class apni zaroorat likhti hai, use khud nahi banati. Order 12 ki billing ko tax percent 5 milta hai, amount 100 ka tax 5 banta hai, aur total 105 return hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Null helper amount 100 ke pehle use pe crash karega, jo startup failure se late hai. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

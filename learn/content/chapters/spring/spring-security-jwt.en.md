@@ -3,14 +3,17 @@ title: "Spring Security and JWT"
 slug: spring-security-jwt
 section: spring
 description: "Learn Spring Security and JWT through a token check and a role check."
-tags: [security, jwt, authorization]
+tags: ["security","jwt","authorization"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Spring Security and JWT is a rule you should be able to say out loud in a backend interview. A security filter can stop a request before it reaches the method. A JWT is a token of three parts: header, payload, and signature. A picture that helps: the gate checks the id card first, and only then checks whether that card may enter room 12. By the end you should trace those two numbers without guessing.
+The food-order API is one Spring Boot project, and this chapter is the piece named SecurityConfig.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
 
-The chapter walks four stops: Authentication and authorization, Filter chain, JWT shape, and 401 and 403. The edge case that should stay in your notes is this: no token is 401, and a token with the wrong role is 403. Those are not the same status. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
+
+Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. SecurityConfig.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
 
 :::diagram
 title: The filter runs before the controller
@@ -19,272 +22,170 @@ lane: request | auth filter | token ok | controller
 lane: request | auth filter | token bad | stop
 :::
 
-## 1. Authentication and authorization
+## Example
 
-Learn the rule by executing it once. Authentication is identity. Authorization is permission. First who, then what is allowed. The execution is small on purpose: order 12, amount 100. A USER can read order 12. A GUEST cannot read amount 100 on that same route. After that execution, Authentication and authorization is a thing you did, not a heading you memorised.
+Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
 
-The failure mode is part of the feature. Showing a login page with 403 is wrong when the user is already logged in and only the role is too weak. If you describe only the green case, a reviewer will ask what Authentication and authorization does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+```java project:src/main/java/dev/learn/foodorder/config/SecurityConfig.java
+package dev.learn.foodorder.config;
 
-### 1.1 Who you are
+import dev.learn.foodorder.security.JwtAuthFilter;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-Who you are means this in plain words. Authentication means the server now believes which user this request belongs to. Walk the numbers before you add tool names. Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. If you cannot recompute that by hand, the definition is still foggy.
+@Configuration
+public class SecurityConfig {
 
-The boundary for Who you are is the case people skip. Sending a user id in the body is not authentication, because anyone can type id 12. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
-
-### 1.2 What you may do
-
-Start from the sample, then attach the name. Order 12 carries amount 100. Role GUEST receives 403. Call this part What you may do. Authorization means this identity is or is not allowed to do this action. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. Being an admin does not have to mean seeing every amount. Tie the rule to the action, not only to login. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave What you may do unfinished if you skip that line.
-
-This program shows What you may do with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java JwtRoleCheck.java run
-public class JwtRoleCheck {
-    public static void main(String[] args) {
-        // concept-model allows USER to read order 12 and rejects GUEST
-        String user = "USER";
-        String guest = "GUEST";
-        String allow = (user.equals("USER") || user.equals("ADMIN")) ? "200 order 12" : "403";
-        String deny = (guest.equals("USER") || guest.equals("ADMIN")) ? "200 order 12" : "403";
-        System.out.println(allow + " " + deny);
+    @Bean
+    SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwt) throws Exception {
+        return http
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/menu/**").permitAll()
+                        .anyRequest().authenticated())
+                .addFilterBefore(jwt, UsernamePasswordAuthenticationFilter.class)
+                .build();
     }
 }
 ```
 
-**Expected output**
+```java project:src/main/java/dev/learn/foodorder/security/JwtAuthFilter.java
+package dev.learn.foodorder.security;
 
-```output
-200 order 12 403
-```
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.List;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
 
-## 2. Filter chain
+@Component
+public class JwtAuthFilter extends OncePerRequestFilter {
 
-Hold the helper story to one order. The filter chain is an ordered list. Each filter can pass the request on or stop it. Do the arithmetic or the status check out loud. That concrete line is the whole point of studying Filter chain with amount 100.
+    private final JwtService tokens;
 
-Before you close the page, say the break without looking. If the filter order is wrong, the role check runs before the token and the user is still null. Then say the success sample again: order 12, amount 100, under the name Filter chain. If either sentence is missing, the revision is not done.
+    public JwtAuthFilter(JwtService tokens) {
+        this.tokens = tokens;
+    }
 
-### 2.1 A request passes filters
-
-Read this as a bug you want to prevent. Every request walks the chain from the top. The method is at the end. The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. That is A request passes filters with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. Leaving a health url outside the chain is a separate rule. Do not mix it with the order api rule. Keep amount 100 as the good input for A request passes filters, then show the input that must not follow the same branch. That pair is the answer.
-
-### 2.2 Stop on failure
-
-Picture a whiteboard. The method that would return amount 100 for order 12 does not run when the token is empty. On the right write the name Stop on failure. On failure the filter writes the response and does not continue the chain. The controller is not called. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Skipping a second check inside the controller is wrong when the row level rule is different from the route rule. Write the bad input under the good one.
-
-## 3. JWT shape
-
-Start from the sample, then attach the name. Order 12 carries amount 100. The signature is checked before order 12 is read. Amount 100 is not a secret stored in the payload. Call this part JWT shape. A JWT has a header, a payload, and a signature. The signature shows the payload was not edited. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. The payload is base64, not encrypted. Anything you put there can be read by the client. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave JWT shape unfinished if you skip that line.
-
-### 3.1 Three parts
-
-A reviewer asks what Three parts changes for a single request. The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. You answer with the sample, not with a diagram full of arrows. Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Three parts. Then apply this break: Allowing algorithm none removes the signature, and anyone can build a payload. Both checks belong in the spoken answer.
-
-### 3.2 Do not put the secret in the token
-
-Learn the rule by executing it once. The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret. The execution is small on purpose: order 12, amount 100. After that execution, Do not put the secret in the token is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. Do not write the whole token in the log. A leaked signature can be sent again until it expires. If you describe only the green case, a reviewer will ask what Do not put the secret in the token does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-## 4. 401 and 403
-
-Picture a whiteboard. An empty token on order 12 returns 401. A GUEST role returns 403. Amount 100 is returned in neither case. On the right write the name 401 and 403. 401 means no identity was found. 403 means an identity was found but the action is forbidden. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Turning both into 404 leaves the client unsure whether to log in or to ask for permission. Write the bad input under the good one.
-
-### 4.1 Missing token is 401
-
-Separate the word from the effect. The word is Missing token is 401. The effect on the sample is next. Send 401 when the token is absent, expired, or the signature is wrong. With an empty token, amount 100 for order 12 is not read, and the response is 401 missing token.
-
-Put the boundary next to the result. Do not write in the 401 body that the user does not exist, or you hand out a list of usernames. Do not invent a private metric for a company while you explain it.
-
-This program shows Missing token is 401 with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java JwtNoToken.java run
-public class JwtNoToken {
-    public static void main(String[] args) {
-        // concept-model rejects an empty token before amount 100 is read
-        String token = "";
-        System.out.println(token.isEmpty() ? "401 missing token order 12" : "200 amount 100");
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
+        String header = request.getHeader("Authorization");
+        if (header != null && header.startsWith("Bearer ")) {
+            String subject = tokens.subject(header.substring(7));
+            if (subject != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                var auth = new UsernamePasswordAuthenticationToken(
+                        subject, null, List.of(new SimpleGrantedAuthority("ROLE_COOK")));
+                SecurityContextHolder.getContext().setAuthentication(auth);
+            }
+        }
+        chain.doFilter(request, response);
     }
 }
 ```
 
-**Expected output**
+Read SecurityConfig.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
 
-```output
-401 missing token order 12
-```
+The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
 
-### 4.2 Wrong role is 403
+Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
 
-Hold the helper story to one order. 403 is used when the server knows who you are, but this action is not allowed. Do the arithmetic or the status check out loud. A GUEST cannot read amount 100 for order 12, so the status is 403, not 401. That concrete line is the whole point of studying Wrong role is 403 with amount 100.
+Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. SecurityConfig.java is on that path even when the method you are reading is not the one that throws.
 
-Before you close the page, say the break without looking. A retry does not fix 403. Change the role or do not send the request. Then say the success sample again: order 12, amount 100, under the name Wrong role is 403. If either sentence is missing, the revision is not done.
+## Dry run
 
-## Speak it
+Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
 
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
+## Common mistakes
 
-:::speak
-voice: en-US
-line: Authentication means the server now believes which user this request belongs to.
-line: Authorization means this identity is or is not allowed to do this action.
-line: Every request walks the chain from the top. The method is at the end.
-line: On failure the filter writes the response and does not continue the chain. The controller is not called.
-line: The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret.
-line: The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Editing SecurityConfig.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
+- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
+- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
+- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
 
 ## Summary
 
-- **1. Authentication and authorization.** Who you are means this in plain words. Authentication means the server now believes which user this request belongs to. Walk the numbers before you add tool names. Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Filter chain.** Read this as a bug you want to prevent. Every request walks the chain from the top. The method is at the end. The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. That is A request passes filters with the numbers still visible, not a definition floating alone.
-- **3. JWT shape.** A reviewer asks what Three parts changes for a single request. The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. You answer with the sample, not with a diagram full of arrows. Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read.
-- **4. 401 and 403.** Separate the word from the effect. The word is Missing token is 401. The effect on the sample is next. Send 401 when the token is absent, expired, or the signature is wrong. With an empty token, amount 100 for order 12 is not read, and the response is 401 missing token.
-- **5. Edge.** Boundary: Sending a user id in the body is not authentication, because anyone can type id 12. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- SecurityConfig.java is source in the food-order Maven project, and the site build runs that project's tests.
+- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
+- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
+- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
+- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: Authentication means the server now believes which user this request belongs to. Sample: Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that.
-
-1. Write the inputs: order id 12 and amount 100. The node Token holds that sample.
-2. Apply the rule: Authentication means the server now believes which user this request belongs to.
-3. Compute the sample result: Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that.
-4. After that, write the boundary: Sending a user id in the body is not authentication, because anyone can type id 12.
-
-**Edges:** Boundary: Sending a user id in the body is not authentication, because anyone can type id 12. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run What you may do. Start from order 12 with amount 100. What do you write on the page?
+1. What does the food-order test prove about SecurityConfig.java?
 
 :::answer
-**Answer:** Direct answer: Authorization means this identity is or is not allowed to do this action. Role GUEST receives 403.
-
-1. Write the inputs: order id 12 and amount 100. The node Role holds that sample.
-2. Apply the rule: Authorization means this identity is or is not allowed to do this action.
-3. Role GUEST receives 403.
-4. After that, write the boundary: Being an admin does not have to mean seeing every amount. Tie the rule to the action, not only to login.
-
-**Edges:** Boundary: Being an admin does not have to mean seeing every amount. Tie the rule to the action, not only to login. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The Maven test boots the Spring context and calls the API. SecurityConfig.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
 :::
 
-3. Why does A request passes filters change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What is the status when the token is missing, and when the dish is blank?
 
 :::answer
-**Answer:** Direct answer: Every request walks the chain from the top. The method is at the end. Sample: The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it.
-
-1. Write the inputs: order id 12 and amount 100. The node Enter holds that sample.
-2. Apply the rule: Every request walks the chain from the top. The method is at the end.
-3. Compute the sample result: The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it.
-4. After that, write the boundary: Leaving a health url outside the chain is a separate rule. Do not mix it with the order api rule.
-
-**Edges:** Boundary: Leaving a health url outside the chain is a separate rule. Do not mix it with the order api rule. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
 :::
 
-4. Walk Stop on failure by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why does the page of orders include item names?
 
 :::answer
-**Answer:** Direct answer: On failure the filter writes the response and does not continue the chain. The controller is not called. Sample: The method that would return amount 100 for order 12 does not run when the token is empty.
-
-1. Write the inputs: order id 12 and amount 100. The node Check holds that sample.
-2. Apply the rule: On failure the filter writes the response and does not continue the chain. The controller is not called.
-3. Compute the sample result: The method that would return amount 100 for order 12 does not run when the token is empty.
-4. After that, write the boundary: Skipping a second check inside the controller is wrong when the row level rule is different from the route rule.
-
-**Edges:** Boundary: Skipping a second check inside the controller is wrong when the row level rule is different from the route rule. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
 :::
 
-5. In a code reading of Three parts, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. Sample: Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read.
-
-1. Write the inputs: order id 12 and amount 100. The node Header holds that sample.
-2. Apply the rule: The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret.
-3. Compute the sample result: Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read.
-4. After that, write the boundary: Allowing algorithm none removes the signature, and anyone can build a payload.
-
-**Edges:** Boundary: Allowing algorithm none removes the signature, and anyone can build a payload. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach Do not put the secret in the token to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret.
-
-1. Write the inputs: order id 12 and amount 100. The node Secret holds that sample.
-2. Apply the rule: The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret.
-3.
-4. After that, write the boundary: Do not write the whole token in the log. A leaked signature can be sent again until it expires.
-
-**Edges:** Boundary: Do not write the whole token in the log. A leaked signature can be sent again until it expires. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Spring Security and JWT. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Google.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is A request passes filters, in one definition a fresher can repeat?
+Where does SecurityConfig.java live?
 ---
-Every request walks the chain from the top. The method is at the end. The sample for this answer is order 12 with amount 100. The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Leaving a health url outside the chain is a separate rule. Do not mix it with the order api rule. The success case and the break both belong in the answer.
+It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
 :::
 
 :::qa
-How do you dry-run Stop on failure on order 12 with amount 100?
+Which annotations does this project actually use?
 ---
-On failure the filter writes the response and does not continue the chain. The controller is not called. The sample for this answer is order 12 with amount 100. The method that would return amount 100 for order 12 does not run when the token is empty. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Skipping a second check inside the controller is wrong when the row level rule is different from the route rule. The success case and the break both belong in the answer.
+OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Three parts?
+What does Flyway do here?
 ---
-The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. The sample for this answer is order 12 with amount 100. Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Allowing algorithm none removes the signature, and anyone can build a payload. The success case and the break both belong in the answer.
+V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for Do not put the secret in the token?
+How does the JWT filter decide?
 ---
-The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Do not write the whole token in the log. A leaked signature can be sent again until it expires. The success case and the break both belong in the answer.
+It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining Who you are?
+What fails on a stale version?
 ---
-Authentication means the server now believes which user this request belongs to. The sample for this answer is order 12 with amount 100. Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Sending a user id in the body is not authentication, because anyone can type id 12. The success case and the break both belong in the answer.
+KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
 :::
 
-:::qa
-Which small numbers do you write for What you may do, and why those numbers?
----
-Authorization means this identity is or is not allowed to do this action. The sample for this answer is order 12 with amount 100. Role GUEST receives 403. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. Being an admin does not have to mean seeing every amount. Tie the rule to the action, not only to login. The success case and the break both belong in the answer.
-:::
+Read these next. They are the official pages for the libraries this project uses.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

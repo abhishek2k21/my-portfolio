@@ -1,286 +1,121 @@
 ---
-description: "Jar aur environment deployment ko ek chhota example se samjho, kyunki process ek jar se start hota hai aur port env se aata hai."
 title: "Deployment: jar aur env"
 slug: deployment
 section: spring
-
-tags: [jar, environment, deploy]
+description: "Jar aur environment deployment ko ek chhota example se samjho, kyunki process ek jar se start hota hai aur port env se aata hai."
+tags: ["jar","environment","deploy"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Deployment: jar aur env woh rule hai jo backend interview mein zor se bolna chahiye. Deployment ka matlab hai banaya hua jar kisi machine pe chalana, aur config code mein nahi, environment mein rakhna. Ek tasveer jo madad karti hai: ek dabba jisme poori dukaan hai, aur bahar ka board batata hai aaj ka rate kya hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file application.properties hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
 
-Is chapter mein char stops hain: Runnable jar, Environment, Prod profile, Health on the host. Jo edge notes mein rehni chahiye woh yeh hai: dev password prod jar ke saath chala jaye to woh sabse sasta aur sabse bada incident hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. Runnable jar
+Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. application.properties usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
 
-Rule ko ek baar chala kar seekho. Runnable jar woh file hai jise java -jar se start karte ho. Uske andar classes aur libraries hoti hain. Execution chhoti hai: order 12, amount 100. Order 12 wali app ka jar teen hisson mein socha ja sakta hai: app.jar, classes, aur lib. Uske baad Runnable jar woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+## Example
 
-Failure mode feature ka hissa hai. Sirf classes ka folder copy karke libraries chhod doge to process start hote hi class not found dega. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Runnable jar kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
 
-### 1.1 Ek jar
-
-Ek jar ka matlab yeh hai. Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 usi process se aata hai jo is jar se start hua. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Do alag jars ek hi port pe start karoge to doosra bind fail karega. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Ek jar poora nahi hota.
-
-### 1.2 Jar ke andar
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ka code classes mein hai, amount 100 calculate karne wali library lib mein ho sakti hai. Is walk ka naam Jar ke andar hai. Boot jar ke andar classes aapke code ke liye hoti hain aur lib dependencies ke liye. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Lib ko bahar nikal kar alag version laga doge to jo test hua tha woh nahi chalega. Jar ke andar ko edge ke bina chhodna nahi chahiye.
-
-Yeh program Jar ke andar ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java BootJarParts.java run
-public class BootJarParts {
-    public static void main(String[] args) {
-        // concept-model lists three pieces you expect inside a boot jar
-        String[] parts = {"app.jar", "BOOT-INF/classes", "BOOT-INF/lib"};
-        System.out.println(String.join(" ", parts));
-    }
-}
+```properties project:src/main/resources/application.properties
+spring.application.name=food-order
+spring.datasource.url=jdbc:h2:mem:food;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+spring.datasource.username=sa
+spring.datasource.password=
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.open-in-view=false
+spring.flyway.enabled=true
+app.jwt.secret=food-order-lesson-secret-key-32b
 ```
 
-**Expected output**
+ application.properties ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
 
-```output
-app.jar BOOT-INF/classes BOOT-INF/lib
-```
+List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
 
-## 2. Environment
+Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
 
-Ek hi order ki kahani rakho. Environment process ke bahar ki values hain. Code har machine pe same rehta hai, values badalti hain. Hisaab ya status check zor se bolo. PORT 8080 aur TAX 5 se order 12 amount 100 pe tax 5 banta hai. Amount 100 wala yeh concrete line hi Environment padhne ka matlab hai.
+Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. application.properties us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
 
-Page band karne se pehle break bina dekhe bolo. Machine pe manually file edit karke config rakhoge to agli deploy use mita degi ya bhool jayegi. Phir success sample dobara bolo: order 12, amount 100, naam Environment. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
+## Dry run
 
-### 2.1 Port aur tax
+Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Port batata hai process kahan sunega. Tax batata hai amount pe kitna percent lagega. Order 12 amount 100 pe TAX 5 se tax 5 banta hai aur port 8080 hota hai. Yahi Port aur tax hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+## Common mistakes
 
-Interview definition pe nahi, edge pe atakta hai. Port ko code mein 8080 likh doge to doosri machine pe change ke liye naya build chahiye. Amount 100 ko Port aur tax ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-Yeh program Port aur tax ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java EnvPortTax.java run
-public class EnvPortTax {
-    public static void main(String[] args) {
-        // concept-model reads PORT and TAX from a map instead of hard-coding them in the method
-        java.util.Map<String, String> env = new java.util.HashMap<>();
-        env.put("PORT", "8080");
-        env.put("TAX", "5");
-        int port = Integer.parseInt(env.get("PORT"));
-        int tax = Integer.parseInt(env.get("TAX"));
-        int amount = 100;
-        System.out.println("port " + port + " tax " + (amount * tax / 100) + " order 12");
-    }
-}
-```
-
-**Expected output**
-
-```output
-port 8080 tax 5 order 12
-```
-
-### 2.2 Code aur config alag
-
-Order 12 amount 100 wala jar dev aur prod dono pe wahi hai, TAX value alag hai. Right side pe naam Code aur config alag likho. Ek hi jar kai machines pe chal sakta hai jab config env se aaye. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Config ko jar ke andar bake karoge to secret bhi usi artifact mein chala jayega. Good input ke neeche bad input likho.
-
-## 3. Prod profile
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 prod pe amount 100 asli gateway se jata hai, dev gateway se nahi. Is walk ka naam Prod profile hai. Prod profile woh file ya flag hai jo production values choose karti hai. Dev password usme nahi hota. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Profile flag bhool gaye to prod host dev file se start ho sakta hai. Prod profile ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 Prod flag
-
-Reviewer poochta hai ki Prod flag ek request pe kya badalta hai. Prod flag process start karte waqt milta hai. Code mein if host name se profile mat chuno. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 prod flag ke saath asli rate use karta hai.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Prod flag ka happy path hai. Phir yeh break lagao: Flag galat ho aur app start ho jaye to health up dikhega lekin galat database pe likhega. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 Dev password prod mein nahi
-
-Rule ko ek baar chala kar seekho. Dev password jaan bujh kar kamzor hota hai. Prod pe wahi rakhna khula darwaza hai. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 wali prod service ka password env se aana chahiye, jar se nahi. Uske baad Dev password prod mein nahi woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Example file ko prod profile ka naam de doge to log use asli samajh kar commit kar denge. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Dev password prod mein nahi kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. Health on the host
-
-Order 12 ka process port pe sun raha hai, lekin amount 100 ki database ready na ho to ready nahi hai. Right side pe naam Health on the host likho. Process up hone ka matlab hai JVM zinda hai. Ready hone ka matlab hai traffic lene layak hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Sirf process up dekh kar traffic bhejoge to pehli requests fail hongi. Good input ke neeche bad input likho.
-
-### 4.1 Process up
-
-Shabd aur asar alag karo. Shabd Process up hai. Up ka matlab process crash nahi hua. Isse yeh nahi pata ki dependency theek hai. Order 12 ka jar chal raha hai aur port 8080 bound hai, yeh up hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Deadlock ya full thread pool mein process up reh sakta hai aur phir bhi request na le. Company ka private number mat ghado.
-
-### 4.2 Ready aur live
-
-Ek hi order ki kahani rakho. Live check process ko restart karne ke liye hota hai. Ready check traffic bhejne ke liye hota hai. Hisaab ya status check zor se bolo. Order 12 tab ready hai jab amount 100 wali database query chhoti si pass ho jaye. Amount 100 wala yeh concrete line hi Ready aur live padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Ready ko itna bhari bana doge ki woh khud timeout ho, to load balancer galat restart karega. Phir success sample dobara bolo: order 12, amount 100, naam Ready aur live. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi.
-line: Boot jar ke andar classes aapke code ke liye hoti hain aur lib dependencies ke liye.
-line: Port batata hai process kahan sunega. Tax batata hai amount pe kitna percent lagega.
-line: Ek hi jar kai machines pe chal sakta hai jab config env se aaye.
-line: Prod flag process start karte waqt milta hai. Code mein if host name se profile mat chuno.
-line: Dev password jaan bujh kar kamzor hota hai. Prod pe wahi rakhna khula darwaza hai.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- application.properties ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
+- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
+- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
+- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
 
 ## Summary
 
-- **1. Runnable jar.** Ek jar ka matlab yeh hai. Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 usi process se aata hai jo is jar se start hua. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Environment.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Port batata hai process kahan sunega. Tax batata hai amount pe kitna percent lagega. Order 12 amount 100 pe TAX 5 se tax 5 banta hai aur port 8080 hota hai. Yahi Port aur tax hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Prod profile.** Reviewer poochta hai ki Prod flag ek request pe kya badalta hai. Prod flag process start karte waqt milta hai. Code mein if host name se profile mat chuno. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 prod flag ke saath asli rate use karta hai.
-- **4. Health on the host.** Shabd aur asar alag karo. Shabd Process up hai. Up ka matlab process crash nahi hua. Isse yeh nahi pata ki dependency theek hai. Order 12 ka jar chal raha hai aur port 8080 bound hai, yeh up hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Do alag jars ek hi port pe start karoge to doosra bind fail karega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- application.properties food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
+- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
+- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
+- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
+- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi. Sample: Order 12 amount 100 usi process se aata hai jo is jar se start hua.
-
-1. Inputs likho: order id 12 aur amount 100. Node Build yahi sample hai.
-2. Rule lagao: Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi.
-3. Sample ka result nikaalo: Order 12 amount 100 usi process se aata hai jo is jar se start hua.
-4. Uske baad boundary likho: Do alag jars ek hi port pe start karoge to doosra bind fail karega.
-
-**Edges:** Boundary: Do alag jars ek hi port pe start karoge to doosra bind fail karega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Jar ke andar ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. food-order test application.properties ke baare mein kya sabit karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Boot jar ke andar classes aapke code ke liye hoti hain aur lib dependencies ke liye. Sample: Order 12 ka code classes mein hai, amount 100 calculate karne wali library lib mein ho sakti hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node App yahi sample hai.
-2. Rule lagao: Boot jar ke andar classes aapke code ke liye hoti hain aur lib dependencies ke liye.
-3. Sample ka result nikaalo: Order 12 ka code classes mein hai, amount 100 calculate karne wali library lib mein ho sakti hai.
-4. Uske baad boundary likho: Lib ko bahar nikal kar alag version laga doge to jo test hua tha woh nahi chalega.
-
-**Edges:** Boundary: Lib ko bahar nikal kar alag version laga doge to jo test hua tha woh nahi chalega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Maven test Spring context boot karta hai aur API call karta hai. application.properties us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
 :::
 
-3. Port aur tax amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Token na ho to status kya hai, aur dish khaali ho to?
 
 :::answer
-**Jawab:** Seedha jawab: Port batata hai process kahan sunega. Tax batata hai amount pe kitna percent lagega. Sample: Order 12 amount 100 pe TAX 5 se tax 5 banta hai aur port 8080 hota hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node PORT yahi sample hai.
-2. Rule lagao: Port batata hai process kahan sunega. Tax batata hai amount pe kitna percent lagega.
-3. Sample ka result nikaalo: Order 12 amount 100 pe TAX 5 se tax 5 banta hai aur port 8080 hota hai.
-4. Uske baad boundary likho: Port ko code mein 8080 likh doge to doosri machine pe change ke liye naya build chahiye.
-
-**Edges:** Boundary: Port ko code mein 8080 likh doge to doosri machine pe change ke liye naya build chahiye. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
 :::
 
-4. Code aur config alag ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Order ke page pe item names kyun aate hain?
 
 :::answer
-**Jawab:** Seedha jawab: Ek hi jar kai machines pe chal sakta hai jab config env se aaye. Sample: Order 12 amount 100 wala jar dev aur prod dono pe wahi hai, TAX value alag hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Build yahi sample hai.
-2. Rule lagao: Ek hi jar kai machines pe chal sakta hai jab config env se aaye.
-3. Sample ka result nikaalo: Order 12 amount 100 wala jar dev aur prod dono pe wahi hai, TAX value alag hai.
-4. Uske baad boundary likho: Config ko jar ke andar bake karoge to secret bhi usi artifact mein chala jayega.
-
-**Edges:** Boundary: Config ko jar ke andar bake karoge to secret bhi usi artifact mein chala jayega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
 :::
 
-5. Prod flag ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: Prod flag process start karte waqt milta hai. Code mein if host name se profile mat chuno. Sample: Order 12 amount 100 prod flag ke saath asli rate use karta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Flag yahi sample hai.
-2. Rule lagao: Prod flag process start karte waqt milta hai. Code mein if host name se profile mat chuno.
-3. Sample ka result nikaalo: Order 12 amount 100 prod flag ke saath asli rate use karta hai.
-4. Uske baad boundary likho: Flag galat ho aur app start ho jaye to health up dikhega lekin galat database pe likhega.
-
-**Edges:** Boundary: Flag galat ho aur app start ho jaye to health up dikhega lekin galat database pe likhega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Dev password prod mein nahi sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Dev password jaan bujh kar kamzor hota hai. Prod pe wahi rakhna khula darwaza hai. Sample: Order 12 amount 100 wali prod service ka password env se aana chahiye, jar se nahi.
-
-1. Inputs likho: order id 12 aur amount 100. Node Dev yahi sample hai.
-2. Rule lagao: Dev password jaan bujh kar kamzor hota hai. Prod pe wahi rakhna khula darwaza hai.
-3. Sample ka result nikaalo: Order 12 amount 100 wali prod service ka password env se aana chahiye, jar se nahi.
-4. Uske baad boundary likho: Example file ko prod profile ka naam de doge to log use asli samajh kar commit kar denge.
-
-**Edges:** Boundary: Example file ko prod profile ka naam de doge to log use asli samajh kar commit kar denge. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Deployment: jar aur env pe ek chhota note likho. Kam se kam char line hon, aur Amazon ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Port aur tax kya hai, ek aisi definition mein jo fresher dohra sake?
+application.properties kahan rehta hai?
 ---
-Port batata hai process kahan sunega. Tax batata hai amount pe kitna percent lagega. Order 12 amount 100 pe TAX 5 se tax 5 banta hai aur port 8080 hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Port ko code mein 8080 likh doge to doosri machine pe change ke liye naya build chahiye. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Code aur config alag ko ek chhota example pe kaise dry-run karoge?
+Yeh project kaun se annotations sach mein use karta hai?
 ---
-Ek hi jar kai machines pe chal sakta hai jab config env se aaye. Order 12 amount 100 wala jar dev aur prod dono pe wahi hai, TAX value alag hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Config ko jar ke andar bake karoge to secret bhi usi artifact mein chala jayega. Happy path aur break dono chahiye.
+OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
 :::
 
 :::qa
-Agar team Prod flag ki boundary ignore kare to kaun sa bug ship hota hai?
+Flyway yahan kya karta hai?
 ---
-Prod flag process start karte waqt milta hai. Code mein if host name se profile mat chuno. Order 12 amount 100 prod flag ke saath asli rate use karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Flag galat ho aur app start ho jaye to health up dikhega lekin galat database pe likhega. Happy path aur break dono chahiye.
+V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
 :::
 
 :::qa
-Dev password prod mein nahi ke liye sirf happy path interview mein kamzor jawab kyun hai?
+JWT filter faisla kaise karta hai?
 ---
-Dev password jaan bujh kar kamzor hota hai. Prod pe wahi rakhna khula darwaza hai. Order 12 amount 100 wali prod service ka password env se aana chahiye, jar se nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Example file ko prod profile ka naam de doge to log use asli samajh kar commit kar denge. Happy path aur break dono chahiye.
+Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
 :::
 
 :::qa
-Ek jar samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Stale version pe kya fail hota hai?
 ---
-Ek jar ka matlab hai deploy unit ek file hai. Machine pe alag se server install karne ki zaroorat nahi. Order 12 amount 100 usi process se aata hai jo is jar se start hua. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Do alag jars ek hi port pe start karoge to doosra bind fail karega. Happy path aur break dono chahiye.
+KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
 :::
 
-:::qa
-Jar ke andar ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Boot jar ke andar classes aapke code ke liye hoti hain aur lib dependencies ke liye. Order 12 ka code classes mein hai, amount 100 calculate karne wali library lib mein ho sakti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Lib ko bahar nikal kar alag version laga doge to jo test hua tha woh nahi chalega. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

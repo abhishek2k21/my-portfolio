@@ -1,284 +1,121 @@
 ---
-description: "Config aur profiles ko ek chhota example se samjho, kyunki dev aur prod ki setting alag honi chahiye."
 title: "Config aur profiles"
 slug: config-profiles
 section: spring
-
-tags: [config, profiles, environment]
+description: "Config aur profiles ko ek chhota example se samjho, kyunki dev aur prod ki setting alag honi chahiye."
+tags: ["config","profiles","environment"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Config aur profiles woh rule hai jo backend interview mein zor se bolna chahiye. Config woh values hain jo code ke bahar rehti hain, aur profile un values ka naam hai jo ek environment ke liye active hoti hain. Ek tasveer jo madad karti hai: ek hi lock hai, lekin ghar ki chabi aur office ki chabi alag pocket mein rehti hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file application.properties hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
 
-Is chapter mein char stops hain: Properties bind, Profiles, Environment override, Secrets. Jo edge notes mein rehni chahiye woh yeh hai: prod password ko git mein commit karna sabse bada config bug hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. Properties bind
+Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. application.properties usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
 
-Rule ko ek baar chala kar seekho. Property ek key value pair hai. Binding us string ko field ke type mein badal kar object mein bhar deti hai. Execution chhoti hai: order 12, amount 100. Order 12 pe tax key 5 bind hoti hai, amount 100 ka tax 5 banta hai. Uske baad Properties bind woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+## Example
 
-Failure mode feature ka hissa hai. Galat type, jaise tax ki jagah text, startup pe fail hona chahiye. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Properties bind kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
 
-### 1.1 Key aur value
-
-Key aur value ka matlab yeh hai. Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Typo wali key silently ignore ho sakti hai aur tax 0 reh jata hai, isliye startup pe required key check karo. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Key aur value poora nahi hota.
-
-### 1.2 Type conversion
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 ko int tax 5 se multiply karke 5 deta hai, string jod kar 1005 nahi. Is walk ka naam Type conversion hai. Conversion ka matlab hai string 5 ko int 5 banana, taaki aap uspe multiply kar sako. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Khali string ko number mein convert karna fail hota hai. Default chup chap 0 mat banao. Type conversion ko edge ke bina chhodna nahi chahiye.
-
-Yeh program Type conversion ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java TaxBind.java run
-public class TaxBind {
-    public static void main(String[] args) {
-        // concept-model binds tax 5 and applies it to amount 100
-        int taxPercent = 5;
-        int amount = 100;
-        int tax = amount * taxPercent / 100;
-        System.out.println("order 12 tax " + tax);
-    }
-}
+```properties project:src/main/resources/application.properties
+spring.application.name=food-order
+spring.datasource.url=jdbc:h2:mem:food;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+spring.datasource.username=sa
+spring.datasource.password=
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.open-in-view=false
+spring.flyway.enabled=true
+app.jwt.secret=food-order-lesson-secret-key-32b
 ```
 
-**Expected output**
+ application.properties ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
 
-```output
-order 12 tax 5
-```
+List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
 
-## 2. Profiles
+Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
 
-Ek hi order ki kahani rakho. Profile ek naam hai, jaise dev ya prod, jo alag property file active karta hai. Hisaab ya status check zor se bolo. Order 12 jab profile dev ho to db-dev use karta hai aur amount 100 local database pe rehta hai. Amount 100 wala yeh concrete line hi Profiles padhne ka matlab hai.
+Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. application.properties us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
 
-Page band karne se pehle break bina dekhe bolo. Active profile set na ho to galat file, aksar default, prod secret ke bina ya galat host ke saath chal padti hai. Phir success sample dobara bolo: order 12, amount 100, naam Profiles. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
+## Dry run
 
-### 2.1 Dev aur prod file
+Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai. Order 12 profile dev pe db-dev choosta hai aur amount 100 usi url pe jaata hai. Yahi Dev aur prod file hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+## Common mistakes
 
-Interview definition pe nahi, edge pe atakta hai. Dono files mein same key ho to profile wali value jeetti hai, base file nahi. Amount 100 ko Dev aur prod file ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-Yeh program Dev aur prod file ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java ProfilePick.java run
-public class ProfilePick {
-    public static void main(String[] args) {
-        // concept-model picks db-dev unless the profile name is prod
-        String profile = "dev";
-        String url = profile.equals("prod") ? "db-prod" : "db-dev";
-        System.out.println(profile + " " + url + " order 12 amount 100");
-    }
-}
-```
-
-**Expected output**
-
-```output
-dev db-dev order 12 amount 100
-```
-
-### 2.2 Active profile flag
-
-Order 12 tab db-dev use karta hai jab flag dev ho, aur amount 100 usi choice pe depend karta hai. Right side pe naam Active profile flag likho. Active profile ek flag hai jo process start hote waqt diya jata hai, code ke andar if se nahi. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Code mein profile ka naam hard-code karoge to test aur prod dono ek hi file pe atak jayenge. Good input ke neeche bad input likho.
-
-## 3. Environment override
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki TAX env 5 ho to amount 100 ka tax 5 hai, chahe file mein kuch aur ho. Is walk ka naam Environment override hai. Environment variable property ko override karti hai. Jo process ke bahar set hai, woh file se upar hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Missing required env pe app ko start hote hi rukna chahiye, pehli request pe nahi. Environment override ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 File ke upar env
-
-Reviewer poochta hai ki File ke upar env ek request pe kya badalta hai. Override ka matlab hai same key ki env value file value ko hata deti hai. Jawab sample se do, arrow wale diagram se nahi. File tax 0 kahe aur env 5 de, to order 12 amount 100 pe tax 5 hi lagega.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh File ke upar env ka happy path hai. Phir yeh break lagao: Galat env naam, jaise TAXES ki jagah TAX, override nahi karega aur purani file value chalegi. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 Missing env
-
-Rule ko ek baar chala kar seekho. Required config missing ho to startup fail honi chahiye, warna app galat default ke saath traffic le leti hai. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 tabhi tax lagaye jab TAX maujood ho, khaali hone pe start mat hone do. Uske baad Missing env woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Khali string aur missing key alag hain. Khali string ko valid zero mat samjho. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Missing env kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. Secrets
-
-Order 12 ka local run default password se chal sakta hai, lekin amount 100 wala prod run env se password leta hai. Right side pe naam Secrets likho. Secret woh value hai jo leak hone pe nuksan kare, jaise password ya token. Woh git mein nahi honi chahiye. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Example file mein asli password likh doge to woh commit ho jata hai. Good input ke neeche bad input likho.
-
-### 4.1 Git mein password nahi
-
-Shabd aur asar alag karo. Shabd Git mein password nahi hai. Jo ek baar git mein chala gaya, woh history mein rehta hai. Password wahan likhna band karo. Order 12 ke example mein password changeme rakho, aur amount 100 wale prod secret ko env pe rakho. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Baad mein file se password hata dena kaafi nahi, kyunki purana commit use ab bhi dikhata hai. Company ka private number mat ghado.
-
-### 4.2 Local default
-
-Ek hi order ki kahani rakho. Local default sirf developer machine ke liye hota hai. Prod ko wahi default mat do. Hisaab ya status check zor se bolo. Order 12 local pe amount 100 fake gateway pe ja sakta hai, prod pe asli gateway ka secret alag hota hai. Amount 100 wala yeh concrete line hi Local default padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Agar prod profile bhi default password use kare, to koi bhi woh password guess kar sakta hai. Phir success sample dobara bolo: order 12, amount 100, naam Local default. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati.
-line: Conversion ka matlab hai string 5 ko int 5 banana, taaki aap uspe multiply kar sako.
-line: application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai.
-line: Active profile ek flag hai jo process start hote waqt diya jata hai, code ke andar if se nahi.
-line: Override ka matlab hai same key ki env value file value ko hata deti hai.
-line: Required config missing ho to startup fail honi chahiye, warna app galat default ke saath traffic le leti hai.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- application.properties ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
+- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
+- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
+- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
 
 ## Summary
 
-- **1. Properties bind.** Key aur value ka matlab yeh hai. Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Profiles.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai. Order 12 profile dev pe db-dev choosta hai aur amount 100 usi url pe jaata hai. Yahi Dev aur prod file hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Environment override.** Reviewer poochta hai ki File ke upar env ek request pe kya badalta hai. Override ka matlab hai same key ki env value file value ko hata deti hai. Jawab sample se do, arrow wale diagram se nahi. File tax 0 kahe aur env 5 de, to order 12 amount 100 pe tax 5 hi lagega.
-- **4. Secrets.** Shabd aur asar alag karo. Shabd Git mein password nahi hai. Jo ek baar git mein chala gaya, woh history mein rehta hai. Password wahan likhna band karo. Order 12 ke example mein password changeme rakho, aur amount 100 wale prod secret ko env pe rakho. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Typo wali key silently ignore ho sakti hai aur tax 0 reh jata hai, isliye startup pe required key check karo. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- application.properties food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
+- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
+- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
+- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
+- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati. Sample: Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node File yahi sample hai.
-2. Rule lagao: Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati.
-3. Sample ka result nikaalo: Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai.
-4. Uske baad boundary likho: Typo wali key silently ignore ho sakti hai aur tax 0 reh jata hai, isliye startup pe required key check karo.
-
-**Edges:** Boundary: Typo wali key silently ignore ho sakti hai aur tax 0 reh jata hai, isliye startup pe required key check karo. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Type conversion ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. food-order test application.properties ke baare mein kya sabit karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Conversion ka matlab hai string 5 ko int 5 banana, taaki aap uspe multiply kar sako. Sample: Order 12 amount 100 ko int tax 5 se multiply karke 5 deta hai, string jod kar 1005 nahi.
-
-1. Inputs likho: order id 12 aur amount 100. Node Text yahi sample hai.
-2. Rule lagao: Conversion ka matlab hai string 5 ko int 5 banana, taaki aap uspe multiply kar sako.
-3. Sample ka result nikaalo: Order 12 amount 100 ko int tax 5 se multiply karke 5 deta hai, string jod kar 1005 nahi.
-4. Uske baad boundary likho: Khali string ko number mein convert karna fail hota hai. Default chup chap 0 mat banao.
-
-**Edges:** Boundary: Khali string ko number mein convert karna fail hota hai. Default chup chap 0 mat banao. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Maven test Spring context boot karta hai aur API call karta hai. application.properties us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
 :::
 
-3. Dev aur prod file amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Token na ho to status kya hai, aur dish khaali ho to?
 
 :::answer
-**Jawab:** Seedha jawab: application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai. Sample: Order 12 profile dev pe db-dev choosta hai aur amount 100 usi url pe jaata hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Name yahi sample hai.
-2. Rule lagao: application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai.
-3. Sample ka result nikaalo: Order 12 profile dev pe db-dev choosta hai aur amount 100 usi url pe jaata hai.
-4. Uske baad boundary likho: Dono files mein same key ho to profile wali value jeetti hai, base file nahi.
-
-**Edges:** Boundary: Dono files mein same key ho to profile wali value jeetti hai, base file nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
 :::
 
-4. Active profile flag ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Order ke page pe item names kyun aate hain?
 
 :::answer
-**Jawab:** Seedha jawab: Active profile ek flag hai jo process start hote waqt diya jata hai, code ke andar if se nahi. Sample: Order 12 tab db-dev use karta hai jab flag dev ho, aur amount 100 usi choice pe depend karta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Flag yahi sample hai.
-2. Rule lagao: Active profile ek flag hai jo process start hote waqt diya jata hai, code ke andar if se nahi.
-3. Sample ka result nikaalo: Order 12 tab db-dev use karta hai jab flag dev ho, aur amount 100 usi choice pe depend karta hai.
-4. Uske baad boundary likho: Code mein profile ka naam hard-code karoge to test aur prod dono ek hi file pe atak jayenge.
-
-**Edges:** Boundary: Code mein profile ka naam hard-code karoge to test aur prod dono ek hi file pe atak jayenge. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
 :::
 
-5. File ke upar env ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: Override ka matlab hai same key ki env value file value ko hata deti hai. Sample: File tax 0 kahe aur env 5 de, to order 12 amount 100 pe tax 5 hi lagega.
-
-1. Inputs likho: order id 12 aur amount 100. Node File yahi sample hai.
-2. Rule lagao: Override ka matlab hai same key ki env value file value ko hata deti hai.
-3. Sample ka result nikaalo: File tax 0 kahe aur env 5 de, to order 12 amount 100 pe tax 5 hi lagega.
-4. Uske baad boundary likho: Galat env naam, jaise TAXES ki jagah TAX, override nahi karega aur purani file value chalegi.
-
-**Edges:** Boundary: Galat env naam, jaise TAXES ki jagah TAX, override nahi karega aur purani file value chalegi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Missing env sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Required config missing ho to startup fail honi chahiye, warna app galat default ke saath traffic le leti hai. Sample: Order 12 amount 100 tabhi tax lagaye jab TAX maujood ho, khaali hone pe start mat hone do.
-
-1. Inputs likho: order id 12 aur amount 100. Node Required yahi sample hai.
-2. Rule lagao: Required config missing ho to startup fail honi chahiye, warna app galat default ke saath traffic le leti hai.
-3. Sample ka result nikaalo: Order 12 amount 100 tabhi tax lagaye jab TAX maujood ho, khaali hone pe start mat hone do.
-4. Uske baad boundary likho: Khali string aur missing key alag hain. Khali string ko valid zero mat samjho.
-
-**Edges:** Boundary: Khali string aur missing key alag hain. Khali string ko valid zero mat samjho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Config aur profiles pe ek chhota note likho. Kam se kam char line hon, aur Paytm ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Dev aur prod file kya hai, ek aisi definition mein jo fresher dohra sake?
+application.properties kahan rehta hai?
 ---
-application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai. Order 12 profile dev pe db-dev choosta hai aur amount 100 usi url pe jaata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Dono files mein same key ho to profile wali value jeetti hai, base file nahi. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Active profile flag ko ek chhota example pe kaise dry-run karoge?
+Yeh project kaun se annotations sach mein use karta hai?
 ---
-Active profile ek flag hai jo process start hote waqt diya jata hai, code ke andar if se nahi. Order 12 tab db-dev use karta hai jab flag dev ho, aur amount 100 usi choice pe depend karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Code mein profile ka naam hard-code karoge to test aur prod dono ek hi file pe atak jayenge. Happy path aur break dono chahiye.
+OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
 :::
 
 :::qa
-Agar team File ke upar env ki boundary ignore kare to kaun sa bug ship hota hai?
+Flyway yahan kya karta hai?
 ---
-Override ka matlab hai same key ki env value file value ko hata deti hai. File tax 0 kahe aur env 5 de, to order 12 amount 100 pe tax 5 hi lagega. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Galat env naam, jaise TAXES ki jagah TAX, override nahi karega aur purani file value chalegi. Happy path aur break dono chahiye.
+V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
 :::
 
 :::qa
-Missing env ke liye sirf happy path interview mein kamzor jawab kyun hai?
+JWT filter faisla kaise karta hai?
 ---
-Required config missing ho to startup fail honi chahiye, warna app galat default ke saath traffic le leti hai. Order 12 amount 100 tabhi tax lagaye jab TAX maujood ho, khaali hone pe start mat hone do. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Khali string aur missing key alag hain. Khali string ko valid zero mat samjho. Happy path aur break dono chahiye.
+Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
 :::
 
 :::qa
-Key aur value samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Stale version pe kya fail hota hai?
 ---
-Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati. Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Typo wali key silently ignore ho sakti hai aur tax 0 reh jata hai, isliye startup pe required key check karo. Happy path aur break dono chahiye.
+KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
 :::
 
-:::qa
-Type conversion ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Conversion ka matlab hai string 5 ko int 5 banana, taaki aap uspe multiply kar sako. Order 12 amount 100 ko int tax 5 se multiply karke 5 deta hai, string jod kar 1005 nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Khali string ko number mein convert karna fail hota hai. Default chup chap 0 mat banao. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

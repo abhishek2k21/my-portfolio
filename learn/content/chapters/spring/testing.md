@@ -1,284 +1,225 @@
 ---
-description: "JUnit, Mockito, MockMvc, aur Testcontainers ko ek chhota example se samjho, kyunki har layer ka test alag hota hai."
 title: "Testing: JUnit, Mockito, MockMvc, Testcontainers"
 slug: testing
 section: spring
-
-tags: [junit, mockito, mockmvc, testcontainers]
+description: "JUnit, Mockito, MockMvc, aur Testcontainers ko ek chhota example se samjho, kyunki har layer ka test alag hota hai."
+tags: ["junit","mockito","mockmvc","testcontainers"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Testing: JUnit, Mockito, MockMvc, Testcontainers woh rule hai jo backend interview mein zor se bolna chahiye. Test ek chhota program hai jo expected result se actual result compare karta hai. Alag tools alag layer ke liye hain. Ek tasveer jo madad karti hai: parcel ka wazan 100 pehle dummy scale pe check hota hai, phir asli machine pe. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file OrderApiTest.java hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
 
-Is chapter mein char stops hain: JUnit, Mockito, MockMvc, Testcontainers ka idea. Jo edge notes mein rehni chahiye woh yeh hai: sirf stub se SQL bug nahi pakda jata. Query ke liye asli database chahiye. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. JUnit
+Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. OrderApiTest.java usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
 
-Rule ko ek baar chala kar seekho. JUnit test method chalaata hai. Assertion expected aur actual ko compare karti hai aur fail pe test red karti hai. Execution chhoti hai: order 12, amount 100. Order 12 ka expected amount 100 hai. Actual bhi 100 ho to test pass hota hai. Uske baad JUnit woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+## Example
 
-Failure mode feature ka hissa hai. Assertion na ho to test green reh sakta hai chahe method kuch na kare. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe JUnit kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
 
-### 1.1 Test method
+```java project:src/test/java/dev/learn/foodorder/OrderApiTest.java
+package dev.learn.foodorder;
 
-Test method ka matlab yeh hai. Test method teen hisse hain: arrange data, act se call, assert se check. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Arrange order 12, act se amount maango, assert karo ki 100 aaya. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Ek test mein paanch asserts alag bugs ko ek hi failure mein mila dete hain. Ek behavior ek test rakho. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Test method poora nahi hota.
+import dev.learn.foodorder.menu.MenuService;
+import dev.learn.foodorder.notify.TicketNotifier;
+import dev.learn.foodorder.order.KitchenOrder;
+import dev.learn.foodorder.order.OrderRepository;
+import dev.learn.foodorder.security.JwtService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
-### 1.2 Assert equals
+@SpringBootTest
+@AutoConfigureMockMvc
+class OrderApiTest {
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ke liye expected 100 aur actual 100 ho to pass hota hai. Is walk ka naam Assert equals hai. Assert equals tab pass hota hai jab dono values barabar hon. Message mein expected pehle likho. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+    @Autowired
+    private MockMvc mockMvc;
 
-Ab sample ko jaan boojh kar todo. True assert jo hamesha true ho, jaise 1 barabar 1, amount 100 ko check nahi karta. Assert equals ko edge ke bina chhodna nahi chahiye.
+    @Autowired
+    private JwtService tokens;
 
-## 2. Mockito
+    @Autowired
+    private MenuService menu;
 
-Ek hi order ki kahani rakho. Mockito ek fake collaborator banata hai. Stub fixed jawab deta hai. Verify dekhta hai method call hui ya nahi. Hisaab ya status check zor se bolo. Stub order 12 pe amount 100 deta hai, test pass hota hai, database call nahi hoti. Amount 100 wala yeh concrete line hi Mockito padhne ka matlab hai.
+    @Autowired
+    private TicketNotifier tickets;
 
-Page band karne se pehle break bina dekhe bolo. Stub jo kuch bhi return kare, aur verify na ho, to galat method call chhup jati hai. Phir success sample dobara bolo: order 12, amount 100, naam Mockito. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
+    @Autowired
+    private OrderRepository orders;
 
-### 2.1 Repository stub
+    @Autowired
+    private PlatformTransactionManager txManager;
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Stub ka matlab hai jab yeh method is argument se chale, tab yeh fixed value do. Id 12 pe stub amount 100 deta hai, isliye order 12 ka test pass hota hai. Yahi Repository stub hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+    private TransactionTemplate tx() {
+        return new TransactionTemplate(txManager);
+    }
 
-Interview definition pe nahi, edge pe atakta hai. Argument matcher bahut loose ho to id 99 bhi 100 de dega aur test jhoot bolega. Amount 100 ko Repository stub ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
+    @Test
+    void placesAPagedOrderAndRejectsABlankDish() throws Exception {
+        mockMvc.perform(post("/api/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"dish\":\"dosa\",\"priceRupees\":120,\"items\":[\"dosa\"]}"))
+                .andExpect(status().isUnauthorized());
 
-Yeh program Repository stub ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
+        String token = tokens.issue("cook");
+        mockMvc.perform(post("/api/orders")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"dish\":\"dosa\",\"priceRupees\":120,\"items\":[\"dosa\",\"sambar\"]}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.dish").value("dosa"))
+                .andExpect(jsonPath("$.priceRupees").value(120))
+                .andExpect(jsonPath("$.items[1]").value("sambar"));
 
-```java StubReturn.java run
-public class StubReturn {
-    public static void main(String[] args) {
-        // concept-model of a stub that returns amount 100 for order 12
-        int stubbed = 100;
-        int actual = stubbed;
-        System.out.println(actual == 100 ? "pass order 12" : "fail order 12");
+        mockMvc.perform(get("/api/orders?page=0&size=10").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].dish", hasItem("dosa")))
+                .andExpect(jsonPath("$.content[?(@.dish=='dosa')].items[0]", hasItem("dosa")));
+
+        mockMvc.perform(post("/api/orders")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"dish\":\"\",\"priceRupees\":120,\"items\":[\"dosa\"]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("invalid dish"));
+
+        mockMvc.perform(get("/actuator/health")).andExpect(status().isOk());
+    }
+
+    @Test
+    void cacheLoadsOnceAndAsyncLeavesTheCallerThread() throws Exception {
+        assertThat(menu.priceOf("dosa")).isEqualTo(120);
+        assertThat(menu.priceOf("dosa")).isEqualTo(120);
+        assertThat(menu.loads()).isEqualTo(1);
+
+        String caller = Thread.currentThread().getName();
+        tickets.printed(1L);
+        assertThat(tickets.await()).isTrue();
+        assertThat(tickets.threadName()).isNotEqualTo(caller);
+    }
+
+    @Test
+    void secondSaveWithAStaleVersionFails() {
+        Long id = tx().execute(status -> {
+            KitchenOrder order = new KitchenOrder();
+            order.setDish("idli");
+            order.setPriceRupees(40);
+            order.addItem("idli");
+            return orders.save(order).getId();
+        });
+        KitchenOrder stale = tx().execute(status -> orders.findById(id).orElseThrow());
+        tx().executeWithoutResult(status -> orders.findById(id).orElseThrow().setPriceRupees(50));
+        org.junit.jupiter.api.Assertions.assertThrows(OptimisticLockingFailureException.class, () ->
+                tx().executeWithoutResult(status -> {
+                    stale.setPriceRupees(60);
+                    orders.save(stale);
+                }));
     }
 }
 ```
 
-**Expected output**
+ OrderApiTest.java ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
 
-```output
-pass order 12
-```
+List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
 
-### 2.2 Call verify
+Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
 
-Order 12 amount 100 save ek baar hona chahiye, do baar nahi. Right side pe naam Call verify likho. Verify yeh check karta hai ki collaborator ki method kitni baar chali. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. OrderApiTest.java us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Verify ke bina stub sirf return karta hai. Aap yeh nahi jaan paoge ki save hui bhi ya nahi. Good input ke neeche bad input likho.
+## Dry run
 
-## 3. MockMvc
+Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. GET order 12 pe status 200 aur body amount 100 expect hota hai. Is walk ka naam MockMvc hai. MockMvc server start kiye bina controller ko HTTP request bhejta hai aur status aur body assert karta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+## Common mistakes
 
-Ab sample ko jaan boojh kar todo. Sirf status check karke body chhod doge to amount 0 bhi green test de sakta hai. MockMvc ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 GET perform
-
-Reviewer poochta hai ki GET perform ek request pe kya badalta hai. Perform request banata hai aur controller tak le jata hai, socket khole bina. Jawab sample se do, arrow wale diagram se nahi. GET /orders/12 order 12 ke handler tak jata hai jahan amount 100 ready hai.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh GET perform ka happy path hai. Phir yeh break lagao: Asli port 8080 pe call karna MockMvc nahi hai. Woh integration test alag hai. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 Status aur body
-
-Rule ko ek baar chala kar seekho. Status aur body dono assert karo. Ek ke bina doosra adhoora hai. Execution chhoti hai: order 12, amount 100. Status 200 aur body amount 100 dono match karein to pass hota hai. Uske baad Status aur body woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. 200 aur body 0 ko pass mat likho. Woh bug ko green bana dega. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Status aur body kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-Yeh program Status aur body ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java StatusAssert.java run
-public class StatusAssert {
-    public static void main(String[] args) {
-        // concept-model asserts status 200 and body amount 100
-        int status = 200;
-        int body = 100;
-        boolean pass = status == 200 && body == 100;
-        System.out.println(pass ? "pass status 200 amount 100" : "fail");
-    }
-}
-```
-
-**Expected output**
-
-```output
-pass status 200 amount 100
-```
-
-## 4. Testcontainers ka idea
-
-Order 12 amount 100 wali query us container pe chalti hai, in-memory fake grammar pe nahi. Right side pe naam Testcontainers ka idea likho. Testcontainers test ke dauran ek asli database container start karta hai aur baad mein use hata deta hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Docker na ho to yeh test skip ya fail hoga. CI mein Docker hona chahiye. Good input ke neeche bad input likho.
-
-### 4.1 Asli database
-
-Shabd aur asar alag karo. Shabd Asli database hai. Asli database ka matlab hai wahi engine jo production use karti hai, sirf chhota data. Order 12 amount 100 insert karke wahi select chalao jo app chalati hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. H2 pe pass hone wali query production engine pe fail ho sakti hai, isliye engine match karo. Company ka private number mat ghado.
-
-### 4.2 Fake SQL ke liye kam hai
-
-Ek hi order ki kahani rakho. Repository stub SQL chalaata hi nahi. Galat column name stub mein green rehta hai. Hisaab ya status check zor se bolo. Stub order 12 pe amount 100 dega chahe column amount ho ya amt. Container wali query amt pe fail hogi. Amount 100 wala yeh concrete line hi Fake SQL ke liye kam hai padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Har test ko container mat banao. SQL wale tests ko banao, baaki ko stub pe rakho taaki suite tez rahe. Phir success sample dobara bolo: order 12, amount 100, naam Fake SQL ke liye kam hai. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Test method teen hisse hain: arrange data, act se call, assert se check.
-line: Assert equals tab pass hota hai jab dono values barabar hon. Message mein expected pehle likho.
-line: Stub ka matlab hai jab yeh method is argument se chale, tab yeh fixed value do.
-line: Verify yeh check karta hai ki collaborator ki method kitni baar chali.
-line: Perform request banata hai aur controller tak le jata hai, socket khole bina.
-line: Status aur body dono assert karo. Ek ke bina doosra adhoora hai.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- OrderApiTest.java ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
+- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
+- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
+- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
 
 ## Summary
 
-- **1. JUnit.** Test method ka matlab yeh hai. Test method teen hisse hain: arrange data, act se call, assert se check. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Arrange order 12, act se amount maango, assert karo ki 100 aaya. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Mockito.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Stub ka matlab hai jab yeh method is argument se chale, tab yeh fixed value do. Id 12 pe stub amount 100 deta hai, isliye order 12 ka test pass hota hai. Yahi Repository stub hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. MockMvc.** Reviewer poochta hai ki GET perform ek request pe kya badalta hai. Perform request banata hai aur controller tak le jata hai, socket khole bina. Jawab sample se do, arrow wale diagram se nahi. GET /orders/12 order 12 ke handler tak jata hai jahan amount 100 ready hai.
-- **4. Testcontainers ka idea.** Shabd aur asar alag karo. Shabd Asli database hai. Asli database ka matlab hai wahi engine jo production use karti hai, sirf chhota data. Order 12 amount 100 insert karke wahi select chalao jo app chalati hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Ek test mein paanch asserts alag bugs ko ek hi failure mein mila dete hain. Ek behavior ek test rakho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- OrderApiTest.java food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
+- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
+- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
+- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
+- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Test method teen hisse hain: arrange data, act se call, assert se check. Sample: Arrange order 12, act se amount maango, assert karo ki 100 aaya.
-
-1. Inputs likho: order id 12 aur amount 100. Node Arrange yahi sample hai.
-2. Rule lagao: Test method teen hisse hain: arrange data, act se call, assert se check.
-3. Sample ka result nikaalo: Arrange order 12, act se amount maango, assert karo ki 100 aaya.
-4. Uske baad boundary likho: Ek test mein paanch asserts alag bugs ko ek hi failure mein mila dete hain. Ek behavior ek test rakho.
-
-**Edges:** Boundary: Ek test mein paanch asserts alag bugs ko ek hi failure mein mila dete hain. Ek behavior ek test rakho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Assert equals ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. food-order test OrderApiTest.java ke baare mein kya sabit karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Assert equals tab pass hota hai jab dono values barabar hon. Message mein expected pehle likho. Sample: Order 12 ke liye expected 100 aur actual 100 ho to pass hota hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Expected yahi sample hai.
-2. Rule lagao: Assert equals tab pass hota hai jab dono values barabar hon. Message mein expected pehle likho.
-3. Sample ka result nikaalo: Order 12 ke liye expected 100 aur actual 100 ho to pass hota hai.
-4. Uske baad boundary likho: True assert jo hamesha true ho, jaise 1 barabar 1, amount 100 ko check nahi karta.
-
-**Edges:** Boundary: True assert jo hamesha true ho, jaise 1 barabar 1, amount 100 ko check nahi karta. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Maven test Spring context boot karta hai aur API call karta hai. OrderApiTest.java us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
 :::
 
-3. Repository stub amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Token na ho to status kya hai, aur dish khaali ho to?
 
 :::answer
-**Jawab:** Seedha jawab: Stub ka matlab hai jab yeh method is argument se chale, tab yeh fixed value do. Sample: Id 12 pe stub amount 100 deta hai, isliye order 12 ka test pass hota hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Fake yahi sample hai.
-2. Rule lagao: Stub ka matlab hai jab yeh method is argument se chale, tab yeh fixed value do.
-3. Sample ka result nikaalo: Id 12 pe stub amount 100 deta hai, isliye order 12 ka test pass hota hai.
-4. Uske baad boundary likho: Argument matcher bahut loose ho to id 99 bhi 100 de dega aur test jhoot bolega.
-
-**Edges:** Boundary: Argument matcher bahut loose ho to id 99 bhi 100 de dega aur test jhoot bolega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
 :::
 
-4. Call verify ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Order ke page pe item names kyun aate hain?
 
 :::answer
-**Jawab:** Seedha jawab: Verify yeh check karta hai ki collaborator ki method kitni baar chali. Sample: Order 12 amount 100 save ek baar hona chahiye, do baar nahi.
-
-1. Inputs likho: order id 12 aur amount 100. Node Call yahi sample hai.
-2. Rule lagao: Verify yeh check karta hai ki collaborator ki method kitni baar chali.
-3. Sample ka result nikaalo: Order 12 amount 100 save ek baar hona chahiye, do baar nahi.
-4. Uske baad boundary likho: Verify ke bina stub sirf return karta hai. Aap yeh nahi jaan paoge ki save hui bhi ya nahi.
-
-**Edges:** Boundary: Verify ke bina stub sirf return karta hai. Aap yeh nahi jaan paoge ki save hui bhi ya nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
 :::
 
-5. GET perform ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: Perform request banata hai aur controller tak le jata hai, socket khole bina. Sample: GET /orders/12 order 12 ke handler tak jata hai jahan amount 100 ready hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Request yahi sample hai.
-2. Rule lagao: Perform request banata hai aur controller tak le jata hai, socket khole bina.
-3. Sample ka result nikaalo: GET /orders/12 order 12 ke handler tak jata hai jahan amount 100 ready hai.
-4. Uske baad boundary likho: Asli port 8080 pe call karna MockMvc nahi hai. Woh integration test alag hai.
-
-**Edges:** Boundary: Asli port 8080 pe call karna MockMvc nahi hai. Woh integration test alag hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Status aur body sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Status aur body dono assert karo. Ek ke bina doosra adhoora hai. Sample: Status 200 aur body amount 100 dono match karein to pass hota hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Status yahi sample hai.
-2. Rule lagao: Status aur body dono assert karo. Ek ke bina doosra adhoora hai.
-3. Sample ka result nikaalo: Status 200 aur body amount 100 dono match karein to pass hota hai.
-4. Uske baad boundary likho: 200 aur body 0 ko pass mat likho. Woh bug ko green bana dega.
-
-**Edges:** Boundary: 200 aur body 0 ko pass mat likho. Woh bug ko green bana dega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Testing: JUnit, Mockito, MockMvc, Testcontainers pe ek chhota note likho. Kam se kam char line hon, aur Amazon ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Repository stub kya hai, ek aisi definition mein jo fresher dohra sake?
+OrderApiTest.java kahan rehta hai?
 ---
-Stub ka matlab hai jab yeh method is argument se chale, tab yeh fixed value do. Id 12 pe stub amount 100 deta hai, isliye order 12 ka test pass hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Argument matcher bahut loose ho to id 99 bhi 100 de dega aur test jhoot bolega. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Call verify ko ek chhota example pe kaise dry-run karoge?
+Yeh project kaun se annotations sach mein use karta hai?
 ---
-Verify yeh check karta hai ki collaborator ki method kitni baar chali. Order 12 amount 100 save ek baar hona chahiye, do baar nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Verify ke bina stub sirf return karta hai. Aap yeh nahi jaan paoge ki save hui bhi ya nahi. Happy path aur break dono chahiye.
+OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
 :::
 
 :::qa
-Agar team GET perform ki boundary ignore kare to kaun sa bug ship hota hai?
+Flyway yahan kya karta hai?
 ---
-Perform request banata hai aur controller tak le jata hai, socket khole bina. GET /orders/12 order 12 ke handler tak jata hai jahan amount 100 ready hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Asli port 8080 pe call karna MockMvc nahi hai. Woh integration test alag hai. Happy path aur break dono chahiye.
+V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
 :::
 
 :::qa
-Status aur body ke liye sirf happy path interview mein kamzor jawab kyun hai?
+JWT filter faisla kaise karta hai?
 ---
-Status aur body dono assert karo. Ek ke bina doosra adhoora hai. Status 200 aur body amount 100 dono match karein to pass hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. 200 aur body 0 ko pass mat likho. Woh bug ko green bana dega. Happy path aur break dono chahiye.
+Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
 :::
 
 :::qa
-Test method samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Stale version pe kya fail hota hai?
 ---
-Test method teen hisse hain: arrange data, act se call, assert se check. Arrange order 12, act se amount maango, assert karo ki 100 aaya. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Ek test mein paanch asserts alag bugs ko ek hi failure mein mila dete hain. Ek behavior ek test rakho. Happy path aur break dono chahiye.
+KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
 :::
 
-:::qa
-Assert equals ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Assert equals tab pass hota hai jab dono values barabar hon. Message mein expected pehle likho. Order 12 ke liye expected 100 aur actual 100 ho to pass hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. True assert jo hamesha true ho, jaise 1 barabar 1, amount 100 ko check nahi karta. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

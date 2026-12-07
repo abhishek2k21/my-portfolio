@@ -1,17 +1,19 @@
 ---
-description: "Services ke beech sync aur async ko ek chhota example se samjho, kyunki payment ka wait aur mail ka event alag faisle hain."
 title: "Services ke beech sync aur async"
 slug: service-calls
 section: spring
-
-tags: [sync, async, events]
+description: "Services ke beech sync aur async ko ek chhota example se samjho, kyunki payment ka wait aur mail ka event alag faisle hain."
+tags: ["sync","async","events"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Services ke beech sync aur async woh rule hai jo backend interview mein zor se bolna chahiye. Sync call ka matlab hai caller jawab ka wait karta hai. Async event ka matlab hai message baad mein process hota hai aur caller pehle return kar chuka hota hai. Ek tasveer jo madad karti hai: payment counter pe khade ho to receipt ka wait karte ho. Ghar pahunchne ke baad coupon baad mein aa sakta hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file KitchenClientConfig.java hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
 
-Is chapter mein char stops hain: Sync call, Sync kab sahi hai, Async event, Kaise chunein. Jo edge notes mein rehni chahiye woh yeh hai: event do baar aa sakta hai. Consumer ko same order 12 do baar process karke do mail nahi bhejni chahiye. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
+
+Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. KitchenClientConfig.java usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
 
 :::diagram
 title: Call tab tak wait karti hai
@@ -19,271 +21,210 @@ caption: Orders is call pe payments ka wait karta hai. Payments slow ho to reque
 lane: orders | HTTP call | payments
 :::
 
-## 1. Sync call
+## Example
 
-Rule ko ek baar chala kar seekho. Sync call tab tak return nahi karti jab tak doosri service jawab na de de. Execution chhoti hai: order 12, amount 100. Order 12 payment 100 ka wait karta hai, phir hi confirm hota hai. Uske baad Sync call woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
 
-Failure mode feature ka hissa hai. Sync chain lambi ho to ek dheemi service sabko dheema kar deti hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Sync call kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+```java project:src/main/java/dev/learn/foodorder/config/KitchenClientConfig.java
+package dev.learn.foodorder.config;
 
-### 1.1 Caller wait karta hai
+import java.time.Duration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
 
-Caller wait karta hai ka matlab yeh hai. Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 sync payment pe paid 100 tabhi likhta hai jab payment jawab de de. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+@Configuration
+public class KitchenClientConfig {
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Wait ko timeout do. Bina timeout ke caller hamesha ke liye ruk sakta hai. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Caller wait karta hai poora nahi hota.
-
-Yeh program Caller wait karta hai ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java SyncWaitPay.java run
-public class SyncWaitPay {
-    public static void main(String[] args) {
-        // concept-model waits for payment 100 before it confirms order 12
-        int payment = 100;
-        boolean waited = true;
-        System.out.println("sync order 12 paid " + payment + " waited " + waited);
+    @Bean
+    RestClient kitchenClient() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofMillis(200));
+        factory.setReadTimeout(Duration.ofMillis(500));
+        return RestClient.builder()
+                .baseUrl("http://127.0.0.1:9")
+                .requestFactory(factory)
+                .build();
     }
 }
 ```
 
-**Expected output**
+```java project:src/main/java/dev/learn/foodorder/notify/TicketNotifier.java
+package dev.learn.foodorder.notify;
 
-```output
-sync order 12 paid 100 waited true
-```
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
 
-### 1.2 User spinner pe hai
+@Service
+public class TicketNotifier {
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 ka spinner tab rukta hai jab payment ka sach aa jaye. Is walk ka naam User spinner pe hai hai. Spinner isliye ghoomta hai kyunki user usi jawab ka wait kar raha hai jo sync call laayegi. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+    private final AtomicReference<String> threadName = new AtomicReference<>();
+    private final CountDownLatch done = new CountDownLatch(1);
 
-Ab sample ko jaan boojh kar todo. Spinner ke peeche 202 dekar paid dikha doge to jhoot ho jayega. User spinner pe hai ko edge ke bina chhodna nahi chahiye.
+    @Async
+    public void printed(Long orderId) {
+        threadName.set(Thread.currentThread().getName());
+        done.countDown();
+    }
 
-## 2. Sync kab sahi hai
+    public boolean await() throws InterruptedException {
+        return done.await(3, TimeUnit.SECONDS);
+    }
 
-Ek hi order ki kahani rakho. Sync tab sahi hai jab agla faisla us jawab pe depend karta ho. Hisaab ya status check zor se bolo. Order 12 tabhi confirm hota hai jab amount 100 pay ho chuka ho. Amount 100 wala yeh concrete line hi Sync kab sahi hai padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Jo faisla baad mein badal sake, use sync rakhne ki zaroorat nahi. Phir success sample dobara bolo: order 12, amount 100, naam Sync kab sahi hai. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 Payment se pehle confirm nahi
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Confirm se pehle payment isliye chahiye kyunki bina paise ke order sach nahi hai. Order 12 amount 100 ke bina confirm nahi hota. Yahi Payment se pehle confirm nahi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Payment pending ko confirm dikhana baad mein cancel ki bheed banata hai. Amount 100 ko Payment se pehle confirm nahi ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-### 2.2 Amount abhi pata hona chahiye
-
-Amount 100 pata chale tab order 12 ship branch pe jata hai, warna nahi. Right side pe naam Amount abhi pata hona chahiye likho. Agla branch tabhi chunta hai jab amount pata ho. Andaza kafi nahi. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Default amount laga kar aage badhna galat stock aur galat bill dono banata hai. Good input ke neeche bad input likho.
-
-## 3. Async event
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 place hone pe OrderPlaced event jata hai aur response 202 ho sakta hai. Is walk ka naam Async event hai. Event ek message hai jo kehta hai kuch ho chuka. Consumer use baad mein padhta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Event ko database commit se pehle bhejoge to consumer aisi row padhega jo rollback ho chuki hai. Async event ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 OrderPlaced
-
-Reviewer poochta hai ki OrderPlaced ek request pe kya badalta hai. Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam. Jawab sample se do, arrow wale diagram se nahi. Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh OrderPlaced ka happy path hai. Phir yeh break lagao: Event mein poora order object mat daalo agar amount 100 baad mein badal sakta hai. Id bhejo aur consumer current row padhe. Dono check boli hui answer mein hone chahiye.
-
-Yeh program OrderPlaced ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java EventAccepted.java run
-public class EventAccepted {
-    public static void main(String[] args) {
-        // concept-model accepts the request and names the later event for order 12
-        String event = "OrderPlaced";
-        int id = 12;
-        System.out.println("202 " + event + " id " + id);
+    public String threadName() {
+        return threadName.get();
     }
 }
 ```
 
-**Expected output**
+## Dry run
 
-```output
-202 OrderPlaced id 12
-```
+Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
 
-### 3.2 Mailer baad mein
+## Common mistakes
 
-Rule ko ek baar chala kar seekho. Mailer consumer hai. Woh event padh kar mail bhejta hai, user ke request thread pe nahi. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 confirm hone ke baad mail jaati hai, response se pehle nahi. Uske baad Mailer baad mein woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Mailer down ho to event queue mein rehna chahiye, response ko fail mat karo. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Mailer baad mein kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. Kaise chunein
-
-Order 12 ki payment sync hai kyunki amount 100 ke bina confirm galat hai. Mail event hai. Right side pe naam Kaise chunein likho. Sawal yeh hai: kya agla faisla is jawab ke bina galat ho jayega? Haan ho to sync. Nahi ho to event. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Duplicate event aayega. Consumer ko same kaam do baar karne se nuksan nahi hona chahiye. Good input ke neeche bad input likho.
-
-### 4.1 Ek sawal
-
-Shabd aur asar alag karo. Shabd Ek sawal hai. Ek sawal poochne se design clear hota hai. Jo abhi chahiye sync, jo baad mein ho sake event. Order 12 amount 100 abhi chahiye, isliye payment sync hai. Mail baad mein chal sakti hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Dono ko sync rakhne se system simple dikhta hai lekin ek dheemi mail payment ko rok deti hai. Company ka private number mat ghado.
-
-### 4.2 Do baar delivery
-
-Ek hi order ki kahani rakho. Duplicate delivery ka matlab hai wahi event do baar aa jaye. Consumer ko idempotent hona chahiye. Hisaab ya status check zor se bolo. Order 12 amount 100 ka OrderPlaced do baar aaye to mail ek hi jaani chahiye. Amount 100 wala yeh concrete line hi Do baar delivery padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Sirf memory mein dekh kar duplicate hatana restart pe bhool jata hai. Id ko store karo. Phir success sample dobara bolo: order 12, amount 100, naam Do baar delivery. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye.
-line: Spinner isliye ghoomta hai kyunki user usi jawab ka wait kar raha hai jo sync call laayegi.
-line: Confirm se pehle payment isliye chahiye kyunki bina paise ke order sach nahi hai.
-line: Agla branch tabhi chunta hai jab amount pata ho. Andaza kafi nahi.
-line: Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam.
-line: Mailer consumer hai. Woh event padh kar mail bhejta hai, user ke request thread pe nahi.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- KitchenClientConfig.java ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
+- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
+- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
+- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
 
 ## Summary
 
-- **1. Sync call.** Caller wait karta hai ka matlab yeh hai. Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 sync payment pe paid 100 tabhi likhta hai jab payment jawab de de. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Sync kab sahi hai.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Confirm se pehle payment isliye chahiye kyunki bina paise ke order sach nahi hai. Order 12 amount 100 ke bina confirm nahi hota. Yahi Payment se pehle confirm nahi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Async event.** Reviewer poochta hai ki OrderPlaced ek request pe kya badalta hai. Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam. Jawab sample se do, arrow wale diagram se nahi. Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai.
-- **4. Kaise chunein.** Shabd aur asar alag karo. Shabd Ek sawal hai. Ek sawal poochne se design clear hota hai. Jo abhi chahiye sync, jo baad mein ho sake event. Order 12 amount 100 abhi chahiye, isliye payment sync hai. Mail baad mein chal sakti hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Wait ko timeout do. Bina timeout ke caller hamesha ke liye ruk sakta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- KitchenClientConfig.java food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
+- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
+- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
+- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
+- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye. Sample: Order 12 sync payment pe paid 100 tabhi likhta hai jab payment jawab de de.
-
-1. Inputs likho: order id 12 aur amount 100. Node Call yahi sample hai.
-2. Rule lagao: Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye.
-3. Sample ka result nikaalo: Order 12 sync payment pe paid 100 tabhi likhta hai jab payment jawab de de.
-4. Uske baad boundary likho: Wait ko timeout do. Bina timeout ke caller hamesha ke liye ruk sakta hai.
-
-**Edges:** Boundary: Wait ko timeout do. Bina timeout ke caller hamesha ke liye ruk sakta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer User spinner pe hai ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. food-order test KitchenClientConfig.java ke baare mein kya sabit karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Spinner isliye ghoomta hai kyunki user usi jawab ka wait kar raha hai jo sync call laayegi. Sample: Order 12 amount 100 ka spinner tab rukta hai jab payment ka sach aa jaye.
-
-1. Inputs likho: order id 12 aur amount 100. Node Screen yahi sample hai.
-2. Rule lagao: Spinner isliye ghoomta hai kyunki user usi jawab ka wait kar raha hai jo sync call laayegi.
-3. Sample ka result nikaalo: Order 12 amount 100 ka spinner tab rukta hai jab payment ka sach aa jaye.
-4. Uske baad boundary likho: Spinner ke peeche 202 dekar paid dikha doge to jhoot ho jayega.
-
-**Edges:** Boundary: Spinner ke peeche 202 dekar paid dikha doge to jhoot ho jayega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Maven test Spring context boot karta hai aur API call karta hai. KitchenClientConfig.java us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
 :::
 
-3. Payment se pehle confirm nahi amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Token na ho to status kya hai, aur dish khaali ho to?
 
 :::answer
-**Jawab:** Seedha jawab: Confirm se pehle payment isliye chahiye kyunki bina paise ke order sach nahi hai. Sample: Order 12 amount 100 ke bina confirm nahi hota.
-
-1. Inputs likho: order id 12 aur amount 100. Node Pay yahi sample hai.
-2. Rule lagao: Confirm se pehle payment isliye chahiye kyunki bina paise ke order sach nahi hai.
-3. Sample ka result nikaalo: Order 12 amount 100 ke bina confirm nahi hota.
-4. Uske baad boundary likho: Payment pending ko confirm dikhana baad mein cancel ki bheed banata hai.
-
-**Edges:** Boundary: Payment pending ko confirm dikhana baad mein cancel ki bheed banata hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
 :::
 
-4. Amount abhi pata hona chahiye ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Order ke page pe item names kyun aate hain?
 
 :::answer
-**Jawab:** Seedha jawab: Agla branch tabhi chunta hai jab amount pata ho. Andaza kafi nahi. Sample: Amount 100 pata chale tab order 12 ship branch pe jata hai, warna nahi.
-
-1. Inputs likho: order id 12 aur amount 100. Node Need yahi sample hai.
-2. Rule lagao: Agla branch tabhi chunta hai jab amount pata ho. Andaza kafi nahi.
-3. Sample ka result nikaalo: Amount 100 pata chale tab order 12 ship branch pe jata hai, warna nahi.
-4. Uske baad boundary likho: Default amount laga kar aage badhna galat stock aur galat bill dono banata hai.
-
-**Edges:** Boundary: Default amount laga kar aage badhna galat stock aur galat bill dono banata hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
 :::
 
-5. OrderPlaced ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam. Sample: Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Commit yahi sample hai.
-2. Rule lagao: Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam.
-3. Sample ka result nikaalo: Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai.
-4. Uske baad boundary likho: Event mein poora order object mat daalo agar amount 100 baad mein badal sakta hai. Id bhejo aur consumer current row padhe.
-
-**Edges:** Boundary: Event mein poora order object mat daalo agar amount 100 baad mein badal sakta hai. Id bhejo aur consumer current row padhe. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Mailer baad mein sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Mailer consumer hai. Woh event padh kar mail bhejta hai, user ke request thread pe nahi. Sample: Order 12 amount 100 confirm hone ke baad mail jaati hai, response se pehle nahi.
-
-1. Inputs likho: order id 12 aur amount 100. Node Event yahi sample hai.
-2. Rule lagao: Mailer consumer hai. Woh event padh kar mail bhejta hai, user ke request thread pe nahi.
-3. Sample ka result nikaalo: Order 12 amount 100 confirm hone ke baad mail jaati hai, response se pehle nahi.
-4. Uske baad boundary likho: Mailer down ho to event queue mein rehna chahiye, response ko fail mat karo.
-
-**Edges:** Boundary: Mailer down ho to event queue mein rehna chahiye, response ko fail mat karo. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Services ke beech sync aur async pe ek chhota note likho. Kam se kam char line hon, aur Flipkart ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Payment se pehle confirm nahi kya hai, ek aisi definition mein jo fresher dohra sake?
+SecurityConfig.java kahan rehta hai?
 ---
-Confirm se pehle payment isliye chahiye kyunki bina paise ke order sach nahi hai. Order 12 amount 100 ke bina confirm nahi hota. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Payment pending ko confirm dikhana baad mein cancel ki bheed banata hai. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Amount abhi pata hona chahiye ko ek chhota example pe kaise dry-run karoge?
+OrderController.java kahan rehta hai?
 ---
-Agla branch tabhi chunta hai jab amount pata ho. Andaza kafi nahi. Amount 100 pata chale tab order 12 ship branch pe jata hai, warna nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Default amount laga kar aage badhna galat stock aur galat bill dono banata hai. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Agar team OrderPlaced ki boundary ignore kare to kaun sa bug ship hota hai?
+TicketNotifier.java kahan rehta hai?
 ---
-Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam. Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Event mein poora order object mat daalo agar amount 100 baad mein badal sakta hai. Id bhejo aur consumer current row padhe. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Mailer baad mein ke liye sirf happy path interview mein kamzor jawab kyun hai?
+MenuService.java kahan rehta hai?
 ---
-Mailer consumer hai. Woh event padh kar mail bhejta hai, user ke request thread pe nahi. Order 12 amount 100 confirm hone ke baad mail jaati hai, response se pehle nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Mailer down ho to event queue mein rehna chahiye, response ko fail mat karo. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Caller wait karta hai samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+MenuService.java kahan rehta hai?
 ---
-Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye. Order 12 sync payment pe paid 100 tabhi likhta hai jab payment jawab de de. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Wait ko timeout do. Bina timeout ke caller hamesha ke liye ruk sakta hai. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-User spinner pe hai ke liye kaun se chhote number likhte ho, aur wohi kyun?
+application.properties kahan rehta hai?
 ---
-Spinner isliye ghoomta hai kyunki user usi jawab ka wait kar raha hai jo sync call laayegi. Order 12 amount 100 ka spinner tab rukta hai jab payment ka sach aa jaye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Spinner ke peeche 202 dekar paid dikha doge to jhoot ho jayega. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
+:::qa
+application.properties kahan rehta hai?
+---
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
+:::
+
+:::qa
+OrderExceptionHandler.java kahan rehta hai?
+---
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
+:::
+
+:::qa
+KitchenClientConfig.java kahan rehta hai?
+---
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
+:::
+
+:::qa
+OrderItem.java kahan rehta hai?
+---
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
+:::
+
+:::qa
+KitchenClientConfig.java kahan rehta hai?
+---
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
+:::
+
+:::qa
+OrderController.java kahan rehta hai?
+---
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
+:::
+
+:::qa
+FoodOrderApplication.java kahan rehta hai?
+---
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
+:::
+
+:::qa
+OrderService.java kahan rehta hai?
+---
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
+:::
+
+:::qa
+KitchenOrder.java kahan rehta hai?
+---
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
+:::
+
+:::qa
+SecurityConfig.java kahan rehta hai?
+---
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
+
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

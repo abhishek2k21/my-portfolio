@@ -1,285 +1,143 @@
 ---
-description: "Actuator ko ek chhota example se samjho, kyunki health aur metrics batate hain service zinda hai ya nahi."
-title: Actuator
+title: "Actuator"
 slug: actuator
 section: spring
-
-tags: [actuator, health, metrics]
+description: "Actuator ko ek chhota example se samjho, kyunki health aur metrics batate hain service zinda hai ya nahi."
+tags: ["actuator","health","metrics"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Actuator woh rule hai jo backend interview mein zor se bolna chahiye. Actuator woh endpoints hain jo app ke baare mein operational data dete hain, jaise health aur metrics, business JSON nahi. Ek tasveer jo madad karti hai: dukaan ka board open ya closed dikhata hai, aur ek counter batata hai aaj kitne log aaye. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file SecurityConfig.java hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
 
-Is chapter mein char stops hain: Health, Metrics, Exposure, On call pe use. Jo edge notes mein rehni chahiye woh yeh hai: env endpoint public kar doge to password leak ho sakta hai. Health alag hai, env alag hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. Health
+Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. SecurityConfig.java usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
 
-Rule ko ek baar chala kar seekho. Health endpoint batata hai app traffic lene ke kaabil hai ya nahi. Dependency fail ho to DOWN hona chahiye. Execution chhoti hai: order 12, amount 100. Database up ho to UP order-service, down ho to DOWN, sample order 12 ke saath. Uske baad Health woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+## Example
 
-Failure mode feature ka hissa hai. Hamesha UP return karna health nahi hai. Woh jhoot hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Health kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
 
-### 1.1 UP aur DOWN
+```java project:src/main/java/dev/learn/foodorder/config/SecurityConfig.java
+package dev.learn.foodorder.config;
 
-UP aur DOWN ka matlab yeh hai. UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+import dev.learn.foodorder.security.JwtAuthFilter;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Disk full ko ignore karke UP rakhoge to traffic aata rahega aur writes fail hoti rahengi. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se UP aur DOWN poora nahi hota.
+@Configuration
+public class SecurityConfig {
 
-Yeh program UP aur DOWN ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java HealthFlag.java run
-public class HealthFlag {
-    public static void main(String[] args) {
-        // concept-model of health UP when the database flag is true, DOWN when it is false
-        boolean dbUp = true;
-        boolean dbDown = false;
-        String up = dbUp ? "UP" : "DOWN";
-        String down = dbDown ? "UP" : "DOWN";
-        System.out.println(up + " " + down + " order 12");
+    @Bean
+    SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwt) throws Exception {
+        return http
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/menu/**").permitAll()
+                        .anyRequest().authenticated())
+                .addFilterBefore(jwt, UsernamePasswordAuthenticationFilter.class)
+                .build();
     }
 }
 ```
 
-**Expected output**
+ SecurityConfig.java ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
 
-```output
-UP DOWN order 12
-```
+List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
 
-### 1.2 Dependency check
+Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 wala business query health pe mat chalao. Sirf ping ya chhoti select chalao. Is walk ka naam Dependency check hai. Dependency check chhota hona chahiye. Lambi query health ko hi slow bana deti hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. SecurityConfig.java us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
 
-Ab sample ko jaan boojh kar todo. Check ko itna slow bana doge ki load balancer health ke wait mein requests fail kar dega. Dependency check ko edge ke bina chhodna nahi chahiye.
+## Dry run
 
-## 2. Metrics
+Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
 
-Ek hi order ki kahani rakho. Metric ek number hai jo time ke saath badalta hai, jaise request count. Info static text hai, jaise version. Hisaab ya status check zor se bolo. Ek request order 12 amount 100 counter ko 0 se 1 karti hai. Amount 100 wala yeh concrete line hi Metrics padhne ka matlab hai.
+## Common mistakes
 
-Page band karne se pehle break bina dekhe bolo. Counter ko label ke bina rakhoge to kaun sa path slow hai, pata nahi chalega. Phir success sample dobara bolo: order 12, amount 100, naam Metrics. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 Request counter
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho. Order 12 amount 100 ki ek call ke baad http.server.requests 1 hota hai. Yahi Request counter hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Process restart pe counter 0 ho jata hai. Usko total since launch samjho, lifetime nahi. Amount 100 ko Request counter ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-Yeh program Request counter ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java MetricCounter.java run
-public class MetricCounter {
-    public static void main(String[] args) {
-        // concept-model increments a request counter once for amount 100
-        int requests = 0;
-        requests += 1;
-        System.out.println("http.server.requests " + requests + " amount 100");
-    }
-}
-```
-
-**Expected output**
-
-```output
-http.server.requests 1 amount 100
-```
-
-### 2.2 Tag ya label
-
-Order 12 wale path ka tag alag count rakhta hai, taaki amount 100 wala route baaki routes mein na ghul jaye. Right side pe naam Tag ya label likho. Tag metric ko tukdon mein baantta hai, jaise path ke hisaab se. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. User id ko tag mat banao. Tags high cardinality se storage phat jata hai. Good input ke neeche bad input likho.
-
-## 3. Exposure
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki service ka health bahar ho sakta hai, lekin amount 100 ke database password wala env bahar nahi. Is walk ka naam Exposure hai. Exposure batati hai kaun sa endpoint bahar dikhega. Health aksar chahiye. Env aur beans aksar nahi. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Sab endpoints expose kar dena default convenience hai, production choice nahi. Exposure ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 Sab public nahi
-
-Reviewer poochta hai ki Sab public nahi ek request pe kya badalta hai. Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo. Jawab sample se do, arrow wale diagram se nahi. Order 12 ka health dikha sakte ho. Amount 100 ke secrets wala env url band rakho.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Sab public nahi ka happy path hai. Phir yeh break lagao: Sirf port chhupa dena kaafi nahi agar koi andar se poora base path khol de. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 Health alag, env alag
-
-Rule ko ek baar chala kar seekho. Health status hai. Env config dump hai. Dono ko ek security rule mat do. Execution chhoti hai: order 12, amount 100. Order 12 ke liye health UP ya DOWN kaafi hai. Amount 100 ki TAX value env mein rehni chahiye, response mein nahi. Uske baad Health alag, env alag woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Env ko admin network pe bhi tabhi kholo jab audit ho, permanent public URL mat banao. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Health alag, env alag kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. On call pe use
-
-Order 12 fail dikhe aur health DOWN ho to amount 100 ke code ko pehle se blame mat karo. Dependency dekho. Right side pe naam On call pe use likho. On call ka pehla url health hona chahiye, phir metrics. Log uske baad aate hain. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Health UP ho aur phir bhi errors hon to yeh business bug hai, infra down nahi. Good input ke neeche bad input likho.
-
-### 4.1 Pehla URL
-
-Shabd aur asar alag karo. Shabd Pehla URL hai. Pehla URL health isliye hai kyunki woh secondon mein batata hai dependency zinda hai ya nahi. Order 12 ki alert pe health kholo. DOWN ho to amount 100 wale logic se pehle database dekho. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Galat environment ka health dekhna common galti hai. Host naam alert se match karo. Company ka private number mat ghado.
-
-### 4.2 DOWN ka matlab
-
-Ek hi order ki kahani rakho. DOWN ka matlab hai naya traffic mat bhejo. Iska matlab yeh nahi ki process crash ho chuki hai. Hisaab ya status check zor se bolo. Order 12 ki service DOWN ho to amount 100 wali requests fail hongi jab tak dependency wapas na aaye. Amount 100 wala yeh concrete line hi DOWN ka matlab padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. DOWN ko ignore karke retry storm mat chalao. Pehle dependency theek karo. Phir success sample dobara bolo: order 12, amount 100, naam DOWN ka matlab. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai.
-line: Dependency check chhota hona chahiye. Lambi query health ko hi slow bana deti hai.
-line: Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho.
-line: Tag metric ko tukdon mein baantta hai, jaise path ke hisaab se.
-line: Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo.
-line: Health status hai. Env config dump hai. Dono ko ek security rule mat do.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- SecurityConfig.java ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
+- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
+- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
+- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
 
 ## Summary
 
-- **1. Health.** UP aur DOWN ka matlab yeh hai. UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Metrics.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho. Order 12 amount 100 ki ek call ke baad http.server.requests 1 hota hai. Yahi Request counter hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Exposure.** Reviewer poochta hai ki Sab public nahi ek request pe kya badalta hai. Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo. Jawab sample se do, arrow wale diagram se nahi. Order 12 ka health dikha sakte ho. Amount 100 ke secrets wala env url band rakho.
-- **4. On call pe use.** Shabd aur asar alag karo. Shabd Pehla URL hai. Pehla URL health isliye hai kyunki woh secondon mein batata hai dependency zinda hai ya nahi. Order 12 ki alert pe health kholo. DOWN ho to amount 100 wale logic se pehle database dekho. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Disk full ko ignore karke UP rakhoge to traffic aata rahega aur writes fail hoti rahengi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- SecurityConfig.java food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
+- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
+- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
+- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
+- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. Sample: Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN.
-
-1. Inputs likho: order id 12 aur amount 100. Node Check yahi sample hai.
-2. Rule lagao: UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai.
-3. Sample ka result nikaalo: Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN.
-4. Uske baad boundary likho: Disk full ko ignore karke UP rakhoge to traffic aata rahega aur writes fail hoti rahengi.
-
-**Edges:** Boundary: Disk full ko ignore karke UP rakhoge to traffic aata rahega aur writes fail hoti rahengi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Dependency check ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. food-order test SecurityConfig.java ke baare mein kya sabit karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Dependency check chhota hona chahiye. Lambi query health ko hi slow bana deti hai. Sample: Order 12 amount 100 wala business query health pe mat chalao. Sirf ping ya chhoti select chalao.
-
-1. Inputs likho: order id 12 aur amount 100. Node Db yahi sample hai.
-2. Rule lagao: Dependency check chhota hona chahiye. Lambi query health ko hi slow bana deti hai.
-3. Sample ka result nikaalo: Order 12 amount 100 wala business query health pe mat chalao. Sirf ping ya chhoti select chalao.
-4. Uske baad boundary likho: Check ko itna slow bana doge ki load balancer health ke wait mein requests fail kar dega.
-
-**Edges:** Boundary: Check ko itna slow bana doge ki load balancer health ke wait mein requests fail kar dega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Maven test Spring context boot karta hai aur API call karta hai. SecurityConfig.java us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
 :::
 
-3. Request counter amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Token na ho to status kya hai, aur dish khaali ho to?
 
 :::answer
-**Jawab:** Seedha jawab: Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho. Sample: Order 12 amount 100 ki ek call ke baad http.server.requests 1 hota hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Zero yahi sample hai.
-2. Rule lagao: Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho.
-3. Sample ka result nikaalo: Order 12 amount 100 ki ek call ke baad http.server.requests 1 hota hai.
-4. Uske baad boundary likho: Process restart pe counter 0 ho jata hai. Usko total since launch samjho, lifetime nahi.
-
-**Edges:** Boundary: Process restart pe counter 0 ho jata hai. Usko total since launch samjho, lifetime nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
 :::
 
-4. Tag ya label ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Order ke page pe item names kyun aate hain?
 
 :::answer
-**Jawab:** Seedha jawab: Tag metric ko tukdon mein baantta hai, jaise path ke hisaab se. Sample: Order 12 wale path ka tag alag count rakhta hai, taaki amount 100 wala route baaki routes mein na ghul jaye.
-
-1. Inputs likho: order id 12 aur amount 100. Node Name yahi sample hai.
-2. Rule lagao: Tag metric ko tukdon mein baantta hai, jaise path ke hisaab se.
-3. Sample ka result nikaalo: Order 12 wale path ka tag alag count rakhta hai, taaki amount 100 wala route baaki routes mein na ghul jaye.
-4. Uske baad boundary likho: User id ko tag mat banao. Tags high cardinality se storage phat jata hai.
-
-**Edges:** Boundary: User id ko tag mat banao. Tags high cardinality se storage phat jata hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
 :::
 
-5. Sab public nahi ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo. Sample: Order 12 ka health dikha sakte ho. Amount 100 ke secrets wala env url band rakho.
-
-1. Inputs likho: order id 12 aur amount 100. Node List yahi sample hai.
-2. Rule lagao: Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo.
-3. Sample ka result nikaalo: Order 12 ka health dikha sakte ho. Amount 100 ke secrets wala env url band rakho.
-4. Uske baad boundary likho: Sirf port chhupa dena kaafi nahi agar koi andar se poora base path khol de.
-
-**Edges:** Boundary: Sirf port chhupa dena kaafi nahi agar koi andar se poora base path khol de. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Health alag, env alag sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Health status hai. Env config dump hai. Dono ko ek security rule mat do. Sample: Order 12 ke liye health UP ya DOWN kaafi hai. Amount 100 ki TAX value env mein rehni chahiye, response mein nahi.
-
-1. Inputs likho: order id 12 aur amount 100. Node Health yahi sample hai.
-2. Rule lagao: Health status hai. Env config dump hai. Dono ko ek security rule mat do.
-3. Sample ka result nikaalo: Order 12 ke liye health UP ya DOWN kaafi hai. Amount 100 ki TAX value env mein rehni chahiye, response mein nahi.
-4. Uske baad boundary likho: Env ko admin network pe bhi tabhi kholo jab audit ho, permanent public URL mat banao.
-
-**Edges:** Boundary: Env ko admin network pe bhi tabhi kholo jab audit ho, permanent public URL mat banao. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Actuator pe ek chhota note likho. Kam se kam char line hon, aur Netflix ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Request counter kya hai, ek aisi definition mein jo fresher dohra sake?
+SecurityConfig.java kahan rehta hai?
 ---
-Counter sirf badhta hai. Woh average nahi hai. Har request pe ek jodte ho. Order 12 amount 100 ki ek call ke baad http.server.requests 1 hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Process restart pe counter 0 ho jata hai. Usko total since launch samjho, lifetime nahi. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Tag ya label ko ek chhota example pe kaise dry-run karoge?
+Yeh project kaun se annotations sach mein use karta hai?
 ---
-Tag metric ko tukdon mein baantta hai, jaise path ke hisaab se. Order 12 wale path ka tag alag count rakhta hai, taaki amount 100 wala route baaki routes mein na ghul jaye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. User id ko tag mat banao. Tags high cardinality se storage phat jata hai. Happy path aur break dono chahiye.
+OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
 :::
 
 :::qa
-Agar team Sab public nahi ki boundary ignore kare to kaun sa bug ship hota hai?
+Flyway yahan kya karta hai?
 ---
-Actuator ke kai urls hain. Jo debug ke liye hain unhe public internet pe mat kholo. Order 12 ka health dikha sakte ho. Amount 100 ke secrets wala env url band rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Sirf port chhupa dena kaafi nahi agar koi andar se poora base path khol de. Happy path aur break dono chahiye.
+V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
 :::
 
 :::qa
-Health alag, env alag ke liye sirf happy path interview mein kamzor jawab kyun hai?
+JWT filter faisla kaise karta hai?
 ---
-Health status hai. Env config dump hai. Dono ko ek security rule mat do. Order 12 ke liye health UP ya DOWN kaafi hai. Amount 100 ki TAX value env mein rehni chahiye, response mein nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Env ko admin network pe bhi tabhi kholo jab audit ho, permanent public URL mat banao. Happy path aur break dono chahiye.
+Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
 :::
 
 :::qa
-UP aur DOWN samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Stale version pe kya fail hota hai?
 ---
-UP ka matlab hai zaroori dependencies theek hain. DOWN ka matlab hai kam se kam ek zaroori dependency fail hai. Order 12 wali service db up pe UP dikhati hai aur db down pe DOWN. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Disk full ko ignore karke UP rakhoge to traffic aata rahega aur writes fail hoti rahengi. Happy path aur break dono chahiye.
+KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
 :::
 
-:::qa
-Dependency check ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Dependency check chhota hona chahiye. Lambi query health ko hi slow bana deti hai. Order 12 amount 100 wala business query health pe mat chalao. Sirf ping ya chhoti select chalao. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Check ko itna slow bana doge ki load balancer health ke wait mein requests fail kar dega. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

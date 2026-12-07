@@ -1,283 +1,174 @@
 ---
-description: "Learn the N plus one problem by counting queries around a small example."
 title: "The N plus one query problem"
 slug: n-plus-one
 section: spring
-
-tags: [n-plus-one, join-fetch, lazy]
+description: "Learn the N plus one problem by counting queries around a small example."
+tags: ["n-plus-one","join-fetch","lazy"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-The N plus one query problem is a rule you should be able to say out loud in a backend interview. N plus one means the first query loads N parents, and then one extra query runs for the children of each parent. A picture that helps: the list of three parcels is asked once, and then each parcel bill is requested from the counter separately. By the end you should trace those two numbers without guessing.
+The food-order API is one Spring Boot project, and this chapter is the piece named OrderItem.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
 
-The chapter walks four stops: The extra queries, Why it shows up, Fixes, and How you notice. The edge case that should stay in your notes is this: three orders cost 4 queries, one list plus three children, until a join replaces them. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. The extra queries
+Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. OrderItem.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
 
-Learn the rule by executing it once. An extra query is the one that sneaks to the database from inside a loop. The execution is small on purpose: order 12, amount 100. Three orders cost 1 plus 3 queries, which is 4, and the sample order 12 has amount 100. After that execution, The extra queries is a thing you did, not a heading you memorised.
+## Example
 
-The failure mode is part of the feature. With one order the problem looks small. With one hundred orders the same pattern becomes one hundred extra queries. If you describe only the green case, a reviewer will ask what The extra queries does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
 
-### 1.1 One plus N
+```java project:src/main/java/dev/learn/foodorder/order/OrderItem.java
+package dev.learn.foodorder.order;
 
-One plus N means this in plain words. The formula one plus N is one query for the parent list and one child query per parent. Walk the numbers before you add tool names. For three orders the query count is 4, and the sample order 12 shows amount 100. If you cannot recompute that by hand, the definition is still foggy.
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
-The boundary for One plus N is the case people skip. Treat N as the page size. A bigger page increases the extra queries too. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
+@Entity
+@Table(name = "order_item")
+public class OrderItem {
 
-This program shows One plus N with the JDK only. It is a concept-model because the framework jars are not on the classpath.
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-```java CountNPlusOne.java run
-public class CountNPlusOne {
-    public static void main(String[] args) {
-        // concept-model counts 1 query for the list plus 1 query per order
-        int orders = 3;
-        int queries = 1 + orders;
-        System.out.println("queries " + queries + " sample order 12 amount 100");
+    private String name;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id", nullable = false)
+    private KitchenOrder order;
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public KitchenOrder getOrder() {
+        return order;
+    }
+
+    public void setOrder(KitchenOrder order) {
+        this.order = order;
     }
 }
 ```
 
-**Expected output**
+```java project:src/main/java/dev/learn/foodorder/order/OrderRepository.java
+package dev.learn.foodorder.order;
 
-```output
-queries 4 sample order 12 amount 100
-```
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-### 1.2 Three orders, four queries
+public interface OrderRepository extends JpaRepository<KitchenOrder, Long> {
 
-Start from the sample, then attach the name. Order 12 carries amount 100. Id 12 is among the orders and amount 100 is the sample, but the query count is still 4. Call this part Three orders, four queries. Write the small count on the whiteboard. Three parents, four round trips. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. Testing only one order shows 2 queries and the bug looks small. Count with three. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Three orders, four queries unfinished if you skip that line.
-
-## 2. Why it shows up
-
-Hold the helper story to one order. A lazy association means the child loads the first time you touch it. Do the arithmetic or the status check out loud. A loop over three orders that reads each item makes one of three extra queries for order 12 with amount 100. That concrete line is the whole point of studying Why it shows up with amount 100.
-
-Before you close the page, say the break without looking. A JSON serializer can touch a field and trigger a lazy load even without your own loop. Then say the success sample again: order 12, amount 100, under the name Why it shows up. If either sentence is missing, the revision is not done.
-
-### 2.1 Lazy list
-
-Read this as a bug you want to prevent. A lazy list starts as an empty proxy. Reading it fires a database call. Order 12 with amount 100 is already in the parent query, but its items arrive in a separate query. That is Lazy list with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. Touching a lazy list after the session is closed throws, and you do not even get the extra query. Keep amount 100 as the good input for Lazy list, then show the input that must not follow the same branch. That pair is the answer.
-
-### 2.2 Each item hits the database
-
-Picture a whiteboard. One of three items belongs to order 12 with amount 100, and that item still costs one call. On the right write the name Each item hits the database. Each item gets its own call because the association did not ask for the data up front. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Adding a cache still leaves the first request as N plus 1. A cache helps the second request, not the first. Write the bad input under the good one.
-
-## 3. Fixes
-
-Start from the sample, then attach the name. Order 12 carries amount 100. Three orders now cost 1 query, with sample id 12 included. Call this part Fixes. A join fetch loads parent and child in one SQL statement. An entity graph states the same intent. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. Paging together with a join can duplicate rows and lie about the page size. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Fixes unfinished if you skip that line.
-
-### 3.1 Join fetch
-
-A reviewer asks what Join fetch changes for a single request. Join fetch brings child columns in the same query, so the later loop does not need a separate call. You answer with the sample, not with a diagram full of arrows. Three orders and sample 12 now arrive in one query, and amount 100 is in that same result.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Join fetch. Then apply this break: One join on a huge collection can create a very wide result. Sometimes two queries, parents then children by ids, are better. Both checks belong in the spoken answer.
-
-This program shows Join fetch with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java CountJoinFetch.java run
-public class CountJoinFetch {
-    public static void main(String[] args) {
-        // concept-model of one join query for the same 3 orders
-        int orders = 3;
-        int queries = 1;
-        System.out.println("queries " + queries + " orders " + orders + " sample 12");
-    }
+    @EntityGraph(attributePaths = "items")
+    @Override
+    Page<KitchenOrder> findAll(Pageable pageable);
 }
 ```
 
-**Expected output**
+Read OrderItem.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
 
-```output
-queries 1 orders 3 sample 12
-```
+The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
 
-### 3.2 One query
+Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
 
-Learn the rule by executing it once. One query means one round trip. The data is the same. Only the repeated trips stopped. The execution is small on purpose: order 12, amount 100. Queries 1, orders 3, sample 12. Amount 100 no longer waits on a separate call. After that execution, One query is a thing you did, not a heading you memorised.
+Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. OrderItem.java is on that path even when the method you are reading is not the one that throws.
 
-The failure mode is part of the feature. One query is a lie if some lazy field is still touched afterwards. If you describe only the green case, a reviewer will ask what One query does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+## Dry run
 
-## 4. How you notice
+Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
 
-Picture a whiteboard. On the right write the name How you notice. The way to notice is an SQL log or a test assertion that captures the query count. The two sides belong together, or the answer is only a slogan.
+## Common mistakes
 
-A service that only rehearses the success path will ship the bug. Noticing for the first time in production is expensive. Assert the count in a test. Write the bad input under the good one.
-
-### 4.1 Log the SQL
-
-Separate the word from the effect. The word is Log the SQL. The effect on the sample is next. An SQL log shows each statement. You count them. You do not only look at the time.
-
-Put the boundary next to the result. With the log off, latency alone makes a slow query and N plus 1 look the same. Do not invent a private metric for a company while you explain it.
-
-### 4.2 Count queries in a test
-
-Hold the helper story to one order. The test creates three orders, loads the list, and expects the query count to be 1. Do the arithmetic or the status check out loud. Sample order 12 with amount 100 is one of the three, so the assertion is not running on an empty list. That concrete line is the whole point of studying Count queries in a test with amount 100.
-
-Before you close the page, say the break without looking. A test with one order hides N plus 1 down at 2 queries, and the assertion stays weak. Then say the success sample again: order 12, amount 100, under the name Count queries in a test. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The formula one plus N is one query for the parent list and one child query per parent.
-line: Write the small count on the whiteboard. Three parents, four round trips.
-line: A lazy list starts as an empty proxy. Reading it fires a database call.
-line: Each item gets its own call because the association did not ask for the data up front.
-line: Join fetch brings child columns in the same query, so the later loop does not need a separate call.
-line: One query means one round trip. The data is the same. Only the repeated trips stopped.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Editing OrderItem.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
+- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
+- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
+- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
 
 ## Summary
 
-- **1. The extra queries.** One plus N means this in plain words. The formula one plus N is one query for the parent list and one child query per parent. Walk the numbers before you add tool names. For three orders the query count is 4, and the sample order 12 shows amount 100. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Why it shows up.** Read this as a bug you want to prevent. A lazy list starts as an empty proxy. Reading it fires a database call. Order 12 with amount 100 is already in the parent query, but its items arrive in a separate query. That is Lazy list with the numbers still visible, not a definition floating alone.
-- **3. Fixes.** A reviewer asks what Join fetch changes for a single request. Join fetch brings child columns in the same query, so the later loop does not need a separate call. You answer with the sample, not with a diagram full of arrows. Three orders and sample 12 now arrive in one query, and amount 100 is in that same result.
-- **4. How you notice.** Separate the word from the effect. The word is Log the SQL. The effect on the sample is next. An SQL log shows each statement. You count them. You do not only look at the time.
-- **5. Edge.** Boundary: Treat N as the page size. A bigger page increases the extra queries too. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- OrderItem.java is source in the food-order Maven project, and the site build runs that project's tests.
+- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
+- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
+- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
+- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: The formula one plus N is one query for the parent list and one child query per parent. Sample: For three orders the query count is 4, and the sample order 12 shows amount 100.
-
-1. Write the inputs: order id 12 and amount 100. The node List holds that sample.
-2. Apply the rule: The formula one plus N is one query for the parent list and one child query per parent.
-3. Compute the sample result: For three orders the query count is 4, and the sample order 12 shows amount 100.
-4. After that, write the boundary: Treat N as the page size. A bigger page increases the extra queries too.
-
-**Edges:** Boundary: Treat N as the page size. A bigger page increases the extra queries too. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run Three orders, four queries. Start from order 12 with amount 100. What do you write on the page?
+1. What does the food-order test prove about OrderItem.java?
 
 :::answer
-**Answer:** Direct answer: Write the small count on the whiteboard. Three parents, four round trips. Sample: Id 12 is among the orders and amount 100 is the sample, but the query count is still 4.
-
-1. Write the inputs: order id 12 and amount 100. The node 3 holds that sample.
-2. Apply the rule: Write the small count on the whiteboard. Three parents, four round trips.
-3. Compute the sample result: Id 12 is among the orders and amount 100 is the sample, but the query count is still 4.
-4. After that, write the boundary: Testing only one order shows 2 queries and the bug looks small. Count with three.
-
-**Edges:** Boundary: Testing only one order shows 2 queries and the bug looks small. Count with three. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The Maven test boots the Spring context and calls the API. OrderItem.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
 :::
 
-3. Why does Lazy list change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What is the status when the token is missing, and when the dish is blank?
 
 :::answer
-**Answer:** Direct answer: A lazy list starts as an empty proxy. Reading it fires a database call. Sample: Order 12 with amount 100 is already in the parent query, but its items arrive in a separate query.
-
-1. Write the inputs: order id 12 and amount 100. The node Parent holds that sample.
-2. Apply the rule: A lazy list starts as an empty proxy. Reading it fires a database call.
-3. Compute the sample result: Order 12 with amount 100 is already in the parent query, but its items arrive in a separate query.
-4. After that, write the boundary: Touching a lazy list after the session is closed throws, and you do not even get the extra query.
-
-**Edges:** Boundary: Touching a lazy list after the session is closed throws, and you do not even get the extra query. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
 :::
 
-4. Walk Each item hits the database by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why does the page of orders include item names?
 
 :::answer
-**Answer:** Direct answer: Each item gets its own call because the association did not ask for the data up front. Sample: One of three items belongs to order 12 with amount 100, and that item still costs one call.
-
-1. Write the inputs: order id 12 and amount 100. The node Item holds that sample.
-2. Apply the rule: Each item gets its own call because the association did not ask for the data up front.
-3. Compute the sample result: One of three items belongs to order 12 with amount 100, and that item still costs one call.
-4. After that, write the boundary: Adding a cache still leaves the first request as N plus 1. A cache helps the second request, not the first.
-
-**Edges:** Boundary: Adding a cache still leaves the first request as N plus 1. A cache helps the second request, not the first. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
 :::
 
-5. In a code reading of Join fetch, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: Join fetch brings child columns in the same query, so the later loop does not need a separate call. Sample: Three orders and sample 12 now arrive in one query, and amount 100 is in that same result.
-
-1. Write the inputs: order id 12 and amount 100. The node Parent holds that sample.
-2. Apply the rule: Join fetch brings child columns in the same query, so the later loop does not need a separate call.
-3. Compute the sample result: Three orders and sample 12 now arrive in one query, and amount 100 is in that same result.
-4. After that, write the boundary: One join on a huge collection can create a very wide result. Sometimes two queries, parents then children by ids, are better.
-
-**Edges:** Boundary: One join on a huge collection can create a very wide result. Sometimes two queries, parents then children by ids, are better. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach One query to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: One query means one round trip. The data is the same. Only the repeated trips stopped. Sample: Queries 1, orders 3, sample 12. Amount 100 no longer waits on a separate call.
-
-1. Write the inputs: order id 12 and amount 100. The node Before holds that sample.
-2. Apply the rule: One query means one round trip. The data is the same. Only the repeated trips stopped.
-3. Compute the sample result: Queries 1, orders 3, sample 12. Amount 100 no longer waits on a separate call.
-4. After that, write the boundary: One query is a lie if some lazy field is still touched afterwards.
-
-**Edges:** Boundary: One query is a lie if some lazy field is still touched afterwards. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on The N plus one query problem. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Myntra.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is Lazy list, in one definition a fresher can repeat?
+Where does OrderItem.java live?
 ---
-A lazy list starts as an empty proxy. Reading it fires a database call. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 is already in the parent query, but its items arrive in a separate query. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Touching a lazy list after the session is closed throws, and you do not even get the extra query. The success case and the break both belong in the answer.
+It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
 :::
 
 :::qa
-How do you dry-run Each item hits the database on order 12 with amount 100?
+Which annotations does this project actually use?
 ---
-Each item gets its own call because the association did not ask for the data up front. The sample for this answer is order 12 with amount 100. One of three items belongs to order 12 with amount 100, and that item still costs one call. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Adding a cache still leaves the first request as N plus 1. A cache helps the second request, not the first. The success case and the break both belong in the answer.
+OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Join fetch?
+What does Flyway do here?
 ---
-Join fetch brings child columns in the same query, so the later loop does not need a separate call. The sample for this answer is order 12 with amount 100. Three orders and sample 12 now arrive in one query, and amount 100 is in that same result. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. One join on a huge collection can create a very wide result. Sometimes two queries, parents then children by ids, are better. The success case and the break both belong in the answer.
+V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for One query?
+How does the JWT filter decide?
 ---
-One query means one round trip. The data is the same. Only the repeated trips stopped. The sample for this answer is order 12 with amount 100. Queries 1, orders 3, sample 12. Amount 100 no longer waits on a separate call. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. One query is a lie if some lazy field is still touched afterwards. The success case and the break both belong in the answer.
+It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining One plus N?
+What fails on a stale version?
 ---
-The formula one plus N is one query for the parent list and one child query per parent. The sample for this answer is order 12 with amount 100. For three orders the query count is 4, and the sample order 12 shows amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Treat N as the page size. A bigger page increases the extra queries too. The success case and the break both belong in the answer.
+KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
 :::
 
-:::qa
-Which small numbers do you write for Three orders, four queries, and why those numbers?
----
-Write the small count on the whiteboard. Three parents, four round trips. The sample for this answer is order 12 with amount 100. Id 12 is among the orders and amount 100 is the sample, but the query count is still 4. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. Testing only one order shows 2 queries and the bug looks small. Count with three. The success case and the break both belong in the answer.
-:::
+Read these next. They are the official pages for the libraries this project uses.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

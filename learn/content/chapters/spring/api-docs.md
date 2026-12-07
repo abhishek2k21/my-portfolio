@@ -1,282 +1,168 @@
 ---
-description: "OpenAPI docs ko ek chhota example se samjho, kyunki contract path, method, aur required field likhta hai."
 title: "OpenAPI docs"
 slug: api-docs
 section: spring
-
-tags: [openapi, contract, docs]
+description: "OpenAPI docs ko ek chhota example se samjho, kyunki contract path, method, aur required field likhta hai."
+tags: ["openapi","contract","docs"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-OpenAPI docs woh rule hai jo backend interview mein zor se bolna chahiye. OpenAPI ek text contract hai jo batata hai kaun sa path, kaun sa method, aur kaun se fields hain. Ek tasveer jo madad karti hai: menu card batata hai dish number 12 ki keemat 100 hai, cook ke dimagh ka andaza nahi. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file OrderController.java hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
 
-Is chapter mein char stops hain: Contract file, Example aur required, Doc drift, Client use. Jo edge notes mein rehni chahiye woh yeh hai: amount required hai. Amount gayab ho to example valid nahi, chahe id 12 sahi ho. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. Contract file
+Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. OrderController.java usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
 
-Rule ko ek baar chala kar seekho. Contract file woh document hai jise client aur server dono maanen. Yeh wiki paragraph nahi hai. Execution chhoti hai: order 12, amount 100. GET /orders/{id} example id 12 aur amount 100 dikhata hai. Uske baad Contract file woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+## Example
 
-Failure mode feature ka hissa hai. Contract ke bina client har field try karke seekhta hai aur production pe toot ta hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Contract file kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
 
-### 1.1 Path aur method
+```java project:src/main/java/dev/learn/foodorder/order/OrderController.java
+package dev.learn.foodorder.order;
 
-Path aur method ka matlab yeh hai. Path resource dikhata hai aur method action. Dono milkar operation hote hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. get /orders/{id} ka example id 12 aur amount 100 hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. POST aur GET ko ek hi path pe likhoge to dono ko alag operation ki tarah likho, ek mein mat ghulao. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Path aur method poora nahi hota.
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
 
-Yeh program Path aur method ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
+    private final OrderService orders;
 
-```java OpenApiExample.java run
-public class OpenApiExample {
-    public static void main(String[] args) {
-        // concept-model prints one documented GET path with example id 12 and amount 100
-        String method = "get";
-        String path = "/orders/{id}";
-        System.out.println(method + " " + path + " example id 12 amount 100");
+    public OrderController(OrderService orders) {
+        this.orders = orders;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderResponse place(@Valid @RequestBody OrderRequest request) {
+        return orders.place(request);
+    }
+
+    @GetMapping
+    public Page<OrderResponse> list(Pageable pageable) {
+        return orders.list(pageable);
+    }
+
+    @PostMapping("/{id}/price")
+    public OrderResponse changePrice(@PathVariable Long id, @RequestParam int priceRupees) {
+        return orders.changePrice(id, priceRupees);
     }
 }
 ```
 
-**Expected output**
+```java project:src/main/java/dev/learn/foodorder/order/OrderResponse.java
+package dev.learn.foodorder.order;
 
-```output
-get /orders/{id} example id 12 amount 100
-```
+import java.util.List;
 
-### 1.2 Schema
+public record OrderResponse(Long id, String dish, int priceRupees, Long version, List<String> items) {
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ke example mein amount 100 number hai, quotes wala text nahi. Is walk ka naam Schema hai. Schema field ka type batata hai. Amount integer hai, string nahi. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Type galat ho to generated client compile to ho jata hai lekin runtime pe fail hota hai. Schema ko edge ke bina chhodna nahi chahiye.
-
-## 2. Example aur required
-
-Ek hi order ki kahani rakho. Example ek sample hai. Required ka matlab hai field gayab ho to request invalid hai. Hisaab ya status check zor se bolo. Id 12 ke saath amount missing ho to order 12 invalid hai. Amount 100 hone pe valid hai. Amount 100 wala yeh concrete line hi Example aur required padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Example mein optional field ko required jaisa mat dikhao, warna client hamesha use bhejega. Phir success sample dobara bolo: order 12, amount 100, naam Example aur required. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 Example id aur amount
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Example chhote numbers se hona chahiye taaki reader calculator ke bina padh sake. Example id 12 aur amount 100 ek hi order ki kahani hai, do alag samples nahi. Yahi Example id aur amount hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Example mein asli customer ka phone ya email mat daalo. Fake 12 aur 100 kaafi hain. Amount 100 ko Example id aur amount ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-### 2.2 Required field
-
-Order 12 ke liye amount missing ho to error missing amount hai, default 100 nahi. Right side pe naam Required field likho. Required field ke bina server ko guess nahi karna chahiye. Use reject karo. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Required ko sirf doc mein likhoge aur code mein check nahi karoge to contract jhoot hoga. Good input ke neeche bad input likho.
-
-Yeh program Required field ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java OpenApiMissing.java run
-public class OpenApiMissing {
-    public static void main(String[] args) {
-        // concept-model marks amount required, so a missing amount fails for order 12
-        boolean amountPresent = false;
-        System.out.println(amountPresent ? "valid amount 100" : "missing amount for order 12");
+    public static OrderResponse from(KitchenOrder order) {
+        List<String> names = order.getItems().stream().map(OrderItem::getName).toList();
+        return new OrderResponse(order.getId(), order.getDish(), order.getPriceRupees(), order.getVersion(), names);
     }
 }
 ```
 
-**Expected output**
+ OrderController.java ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
 
-```output
-missing amount for order 12
-```
+List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
 
-## 3. Doc drift
+Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Code amount 100 ko string bana de aur doc integer dikhaye, to order 12 ka client toot jayega. Is walk ka naam Doc drift hai. Drift ka matlab hai code aur document alag ho gaye. Client document padh kar galat call banata hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. OrderController.java us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
 
-Ab sample ko jaan boojh kar todo. Sirf release ke baad doc update karna bhool jata hai. Doc ko usi change ka hissa banao. Doc drift ko edge ke bina chhodna nahi chahiye.
+## Dry run
 
-### 3.1 Code badla doc nahi
+Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
 
-Reviewer poochta hai ki Code badla doc nahi ek request pe kya badalta hai. Jo field code se hat gayi aur doc mein reh gayi, client use bhejta rahega aur server ignore ya 400 karega. Jawab sample se do, arrow wale diagram se nahi. Order 12 ki amount 100 doc mein required hai aur code mein optional ho gayi, to drift ho chuki hai.
+## Common mistakes
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Code badla doc nahi ka happy path hai. Phir yeh break lagao: Drift ko review mein tab pakad sakte ho jab doc ka diff bhi pull request mein ho. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 Code se generate
-
-Rule ko ek baar chala kar seekho. Generate karne ka matlab hai document code ke annotations se bane, haath se copy na ho. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 wala example annotation mein ho to file usi se update hoti hai. Uske baad Code se generate woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Generated file ko haath se edit karoge to agli generate use mita degi. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Code se generate kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. Client use
-
-Client order 12 bhejta hai aur amount 100 integer samajhta hai. Right side pe naam Client use likho. Client contract se URL, type, aur required field padhta hai. Galat type runtime pe fail hoti hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Extra field jo doc mein nahi hai, strict server 400 kar sakta hai. Good input ke neeche bad input likho.
-
-### 4.1 Front end contract padhe
-
-Shabd aur asar alag karo. Shabd Front end contract padhe hai. Front end contract se form banata hai. Amount number input hona chahiye, free text nahi. Order 12 ke form mein amount 100 number hai, isliye user letters nahi bhej pata. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Purana cached contract naya server tod deta hai. Version ya date dikhao. Company ka private number mat ghado.
-
-### 4.2 Galat type
-
-Ek hi order ki kahani rakho. Galat type tab hota hai jab client string bheje aur server integer maange. Hisaab ya status check zor se bolo. Order 12 ke liye amount 100 ko text bhejoge to server 400 de sakta hai. Amount 100 wala yeh concrete line hi Galat type padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Client generator purana spec use kare to naye required field ko bhool jayega. Phir success sample dobara bolo: order 12, amount 100, naam Galat type. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Path resource dikhata hai aur method action. Dono milkar operation hote hain.
-line: Schema field ka type batata hai. Amount integer hai, string nahi.
-line: Example chhote numbers se hona chahiye taaki reader calculator ke bina padh sake.
-line: Required field ke bina server ko guess nahi karna chahiye. Use reject karo.
-line: Jo field code se hat gayi aur doc mein reh gayi, client use bhejta rahega aur server ignore ya 400 karega.
-line: Generate karne ka matlab hai document code ke annotations se bane, haath se copy na ho.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- OrderController.java ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
+- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
+- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
+- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
 
 ## Summary
 
-- **1. Contract file.** Path aur method ka matlab yeh hai. Path resource dikhata hai aur method action. Dono milkar operation hote hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. get /orders/{id} ka example id 12 aur amount 100 hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Example aur required.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Example chhote numbers se hona chahiye taaki reader calculator ke bina padh sake. Example id 12 aur amount 100 ek hi order ki kahani hai, do alag samples nahi. Yahi Example id aur amount hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Doc drift.** Reviewer poochta hai ki Code badla doc nahi ek request pe kya badalta hai. Jo field code se hat gayi aur doc mein reh gayi, client use bhejta rahega aur server ignore ya 400 karega. Jawab sample se do, arrow wale diagram se nahi. Order 12 ki amount 100 doc mein required hai aur code mein optional ho gayi, to drift ho chuki hai.
-- **4. Client use.** Shabd aur asar alag karo. Shabd Front end contract padhe hai. Front end contract se form banata hai. Amount number input hona chahiye, free text nahi. Order 12 ke form mein amount 100 number hai, isliye user letters nahi bhej pata. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: POST aur GET ko ek hi path pe likhoge to dono ko alag operation ki tarah likho, ek mein mat ghulao. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- OrderController.java food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
+- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
+- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
+- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
+- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Path resource dikhata hai aur method action. Dono milkar operation hote hain. Sample: get /orders/{id} ka example id 12 aur amount 100 hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Path yahi sample hai.
-2. Rule lagao: Path resource dikhata hai aur method action. Dono milkar operation hote hain.
-3. Sample ka result nikaalo: get /orders/{id} ka example id 12 aur amount 100 hai.
-4. Uske baad boundary likho: POST aur GET ko ek hi path pe likhoge to dono ko alag operation ki tarah likho, ek mein mat ghulao.
-
-**Edges:** Boundary: POST aur GET ko ek hi path pe likhoge to dono ko alag operation ki tarah likho, ek mein mat ghulao. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Schema ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. food-order test OrderController.java ke baare mein kya sabit karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Schema field ka type batata hai. Amount integer hai, string nahi. Sample: Order 12 ke example mein amount 100 number hai, quotes wala text nahi.
-
-1. Inputs likho: order id 12 aur amount 100. Node Field yahi sample hai.
-2. Rule lagao: Schema field ka type batata hai. Amount integer hai, string nahi.
-3. Sample ka result nikaalo: Order 12 ke example mein amount 100 number hai, quotes wala text nahi.
-4. Uske baad boundary likho: Type galat ho to generated client compile to ho jata hai lekin runtime pe fail hota hai.
-
-**Edges:** Boundary: Type galat ho to generated client compile to ho jata hai lekin runtime pe fail hota hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Maven test Spring context boot karta hai aur API call karta hai. OrderController.java us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
 :::
 
-3. Example id aur amount amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Token na ho to status kya hai, aur dish khaali ho to?
 
 :::answer
-**Jawab:** Seedha jawab: Example chhote numbers se hona chahiye taaki reader calculator ke bina padh sake. Sample: Example id 12 aur amount 100 ek hi order ki kahani hai, do alag samples nahi.
-
-1. Inputs likho: order id 12 aur amount 100. Node Id yahi sample hai.
-2. Rule lagao: Example chhote numbers se hona chahiye taaki reader calculator ke bina padh sake.
-3. Sample ka result nikaalo: Example id 12 aur amount 100 ek hi order ki kahani hai, do alag samples nahi.
-4. Uske baad boundary likho: Example mein asli customer ka phone ya email mat daalo. Fake 12 aur 100 kaafi hain.
-
-**Edges:** Boundary: Example mein asli customer ka phone ya email mat daalo. Fake 12 aur 100 kaafi hain. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
 :::
 
-4. Required field ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Order ke page pe item names kyun aate hain?
 
 :::answer
-**Jawab:** Seedha jawab: Required field ke bina server ko guess nahi karna chahiye. Use reject karo. Sample: Order 12 ke liye amount missing ho to error missing amount hai, default 100 nahi.
-
-1. Inputs likho: order id 12 aur amount 100. Node Present yahi sample hai.
-2. Rule lagao: Required field ke bina server ko guess nahi karna chahiye. Use reject karo.
-3. Sample ka result nikaalo: Order 12 ke liye amount missing ho to error missing amount hai, default 100 nahi.
-4. Uske baad boundary likho: Required ko sirf doc mein likhoge aur code mein check nahi karoge to contract jhoot hoga.
-
-**Edges:** Boundary: Required ko sirf doc mein likhoge aur code mein check nahi karoge to contract jhoot hoga. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
 :::
 
-5. Code badla doc nahi ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: Jo field code se hat gayi aur doc mein reh gayi, client use bhejta rahega aur server ignore ya 400 karega. Sample: Order 12 ki amount 100 doc mein required hai aur code mein optional ho gayi, to drift ho chuki hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Code yahi sample hai.
-2. Rule lagao: Jo field code se hat gayi aur doc mein reh gayi, client use bhejta rahega aur server ignore ya 400 karega.
-3. Sample ka result nikaalo: Order 12 ki amount 100 doc mein required hai aur code mein optional ho gayi, to drift ho chuki hai.
-4. Uske baad boundary likho: Drift ko review mein tab pakad sakte ho jab doc ka diff bhi pull request mein ho.
-
-**Edges:** Boundary: Drift ko review mein tab pakad sakte ho jab doc ka diff bhi pull request mein ho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Code se generate sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Generate karne ka matlab hai document code ke annotations se bane, haath se copy na ho. Sample: Order 12 amount 100 wala example annotation mein ho to file usi se update hoti hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Code yahi sample hai.
-2. Rule lagao: Generate karne ka matlab hai document code ke annotations se bane, haath se copy na ho.
-3. Sample ka result nikaalo: Order 12 amount 100 wala example annotation mein ho to file usi se update hoti hai.
-4. Uske baad boundary likho: Generated file ko haath se edit karoge to agli generate use mita degi.
-
-**Edges:** Boundary: Generated file ko haath se edit karoge to agli generate use mita degi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-OpenAPI docs pe ek chhota note likho. Kam se kam char line hon, aur Razorpay ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Example id aur amount kya hai, ek aisi definition mein jo fresher dohra sake?
+OrderController.java kahan rehta hai?
 ---
-Example chhote numbers se hona chahiye taaki reader calculator ke bina padh sake. Example id 12 aur amount 100 ek hi order ki kahani hai, do alag samples nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Example mein asli customer ka phone ya email mat daalo. Fake 12 aur 100 kaafi hain. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Required field ko ek chhota example pe kaise dry-run karoge?
+Yeh project kaun se annotations sach mein use karta hai?
 ---
-Required field ke bina server ko guess nahi karna chahiye. Use reject karo. Order 12 ke liye amount missing ho to error missing amount hai, default 100 nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Required ko sirf doc mein likhoge aur code mein check nahi karoge to contract jhoot hoga. Happy path aur break dono chahiye.
+OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
 :::
 
 :::qa
-Agar team Code badla doc nahi ki boundary ignore kare to kaun sa bug ship hota hai?
+Flyway yahan kya karta hai?
 ---
-Jo field code se hat gayi aur doc mein reh gayi, client use bhejta rahega aur server ignore ya 400 karega. Order 12 ki amount 100 doc mein required hai aur code mein optional ho gayi, to drift ho chuki hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Drift ko review mein tab pakad sakte ho jab doc ka diff bhi pull request mein ho. Happy path aur break dono chahiye.
+V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
 :::
 
 :::qa
-Code se generate ke liye sirf happy path interview mein kamzor jawab kyun hai?
+JWT filter faisla kaise karta hai?
 ---
-Generate karne ka matlab hai document code ke annotations se bane, haath se copy na ho. Order 12 amount 100 wala example annotation mein ho to file usi se update hoti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Generated file ko haath se edit karoge to agli generate use mita degi. Happy path aur break dono chahiye.
+Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
 :::
 
 :::qa
-Path aur method samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Stale version pe kya fail hota hai?
 ---
-Path resource dikhata hai aur method action. Dono milkar operation hote hain. get /orders/{id} ka example id 12 aur amount 100 hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. POST aur GET ko ek hi path pe likhoge to dono ko alag operation ki tarah likho, ek mein mat ghulao. Happy path aur break dono chahiye.
+KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
 :::
 
-:::qa
-Schema ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Schema field ka type batata hai. Amount integer hai, string nahi. Order 12 ke example mein amount 100 number hai, quotes wala text nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Type galat ho to generated client compile to ho jata hai lekin runtime pe fail hota hai. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

@@ -3,14 +3,17 @@ title: "Microservices, clients, and discovery"
 slug: microservices
 section: spring
 description: "Learn microservices across an order service, a payment client, and discovery."
-tags: [microservices, webclient, discovery]
+tags: ["microservices","webclient","discovery"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Microservices, clients, and discovery is a rule you should be able to say out loud in a backend interview. A microservice is a separately deployed service that does one business job and keeps its own data. A picture that helps: one counter only takes orders, another counter only takes payment, and they do not sit inside one desk. By the end you should trace those two numbers without guessing.
+The food-order API is one Spring Boot project, and this chapter is the piece named KitchenClientConfig.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
 
-The chapter walks four stops: Split by business, HTTP client, Discovery, and Data ownership. The edge case that should stay in your notes is this: if both services write the same database, the split is a lie. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
+
+Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. KitchenClientConfig.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
 
 :::diagram
 title: Two services, separate data
@@ -18,279 +21,121 @@ caption: The gateway calls orders. Orders publishes an event. Inventory reads th
 lane: gateway | orders | topic order-placed | inventory
 :::
 
-## 1. Split by business
+## Example
 
-Learn the rule by executing it once. A split follows a business capability, not a random class. Orders and payments change for different reasons. The execution is small on purpose: order 12, amount 100. Order 12 with amount 100 stays in the order service, and the charge is asked from the payment service. After that execution, Split by business is a thing you did, not a heading you memorised.
+Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
 
-The failure mode is part of the feature. Turning every class into a service creates a crowd of network calls and adds latency inside one team. If you describe only the green case, a reviewer will ask what Split by business does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+```java project:src/main/java/dev/learn/foodorder/config/KitchenClientConfig.java
+package dev.learn.foodorder.config;
 
-### 1.1 Order service and payment service
+import java.time.Duration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
 
-Order service and payment service means this in plain words. The order service owns the order. The payment service owns the money. An HTTP call sits between them. Walk the numbers before you add tool names. Order 12 with amount 100 is sent from the order service to payment. If you cannot recompute that by hand, the definition is still foggy.
+@Configuration
+public class KitchenClientConfig {
 
-The boundary for Order service and payment service is the case people skip. If you keep both in one table, you do not get the benefit of a separate deploy. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
-
-### 1.2 Not a random class split
-
-Start from the sample, then attach the name. Order 12 carries amount 100. Call this part Not a random class split. A service should be big enough for one team to understand, and small enough to change for one reason. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. Very small services bring a network failure onto every method. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Not a random class split unfinished if you skip that line.
-
-## 2. HTTP client
-
-Hold the helper story to one order. Feign and WebClient are both HTTP clients. Feign shows the call as an interface. WebClient composes the request. Do the arithmetic or the status check out loud. That concrete line is the whole point of studying HTTP client with amount 100.
-
-Before you close the page, say the break without looking. Without a timeout, one slow payment call stalls the whole order service. Then say the success sample again: order 12, amount 100, under the name HTTP client. If either sentence is missing, the revision is not done.
-
-### 2.1 A client call
-
-Read this as a bug you want to prevent. A client call builds the URL of another service and reads the response. It is not a local method call. Order 12 with amount 100 is sent to the payment service as a GET. That is A client call with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. Do not expect a local style exception. On the network, timeout, 500, and connection reset are different. Keep amount 100 as the good input for A client call, then show the input that must not follow the same branch. That pair is the answer.
-
-This program shows A client call with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java PayClientCall.java run
-public class PayClientCall {
-    public static void main(String[] args) {
-        // concept-model of a client calling payment for order 12 with a timeout budget
-        String service = "payment";
-        int amount = 100;
-        int timeoutMs = 300;
-        System.out.println("GET " + service + " order 12 amount " + amount + " timeoutMs " + timeoutMs);
+    @Bean
+    RestClient kitchenClient() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofMillis(200));
+        factory.setReadTimeout(Duration.ofMillis(500));
+        return RestClient.builder()
+                .baseUrl("http://127.0.0.1:9")
+                .requestFactory(factory)
+                .build();
     }
 }
 ```
 
-**Expected output**
+Read KitchenClientConfig.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
 
-```output
-GET payment order 12 amount 100 timeoutMs 300
-```
+The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
 
-### 2.2 A timeout must exist
+Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
 
-Picture a whiteboard. On the right write the name A timeout must exist. A timeout is the upper bound on how long you will wait for the other service. The two sides belong together, or the answer is only a slogan.
+Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. KitchenClientConfig.java is on that path even when the method you are reading is not the one that throws.
 
-A service that only rehearses the success path will ship the bug. After a timeout the payment might already have happened. Do not cut a second charge with a blind retry. Write the bad input under the good one.
+## Dry run
 
-## 3. Discovery
+Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
 
-Start from the sample, then attach the name. Order 12 carries amount 100. pay-a is down and pay-b is up, so order 12 goes through pay-b. Call this part Discovery. Discovery is a registry where services register their hosts. The client picks a healthy instance by name. A fresher should be able to repeat those two sentences without a slide.
+## Common mistakes
 
-Now break the sample on purpose. If the registry is stale, the client can treat a dead host as healthy. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Discovery unfinished if you skip that line.
-
-### 3.1 A registry of hosts
-
-A reviewer asks what A registry of hosts changes for a single request. A registry joins a name to a list of hosts. Do not write the IP in code. You answer with the sample, not with a diagram full of arrows. Order 12 looks up hosts by the name payment, and amount 100 goes on the call after that.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of A registry of hosts. Then apply this break: Do not call an empty list. Fail immediately instead of waiting forever. Both checks belong in the spoken answer.
-
-### 3.2 Pick a healthy host
-
-Learn the rule by executing it once. Healthy means the registry or a health check currently treats that host as up. The execution is small on purpose: order 12, amount 100. Order 12 skips pay-a because it is down, and chooses pay-b. After that execution, Pick a healthy host is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. Taking the first host and ignoring health wastes the request on a down host. If you describe only the green case, a reviewer will ask what Pick a healthy host does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-This program shows Pick a healthy host with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java PickHealthyHost.java run
-public class PickHealthyHost {
-    public static void main(String[] args) {
-        // concept-model skips a down host and picks the first healthy one
-        String[] hosts = {"pay-a", "pay-b"};
-        boolean[] up = {false, true};
-        String chosen = "none";
-        for (int i = 0; i < hosts.length; i++) {
-            if (up[i]) {
-                chosen = hosts[i];
-                break;
-            }
-        }
-        System.out.println("order 12 via " + chosen);
-    }
-}
-```
-
-**Expected output**
-
-```output
-order 12 via pay-b
-```
-
-## 4. Data ownership
-
-Picture a whiteboard. Order 12 amount 100 lives in the order table. The payment lives in its own charge table. On the right write the name Data ownership. Each service owns its tables. Another service does not write those tables directly. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. A direct write on a shared database breaks both the transaction boundary and the deploy boundary. Write the bad input under the good one.
-
-### 4.1 Each service owns its tables
-
-Separate the word from the effect. The word is Each service owns its tables. The effect on the sample is next. Ownership means a schema change arrives with that team deploy. The column that holds amount 100 for order 12 changes with the order service deploy, not with the payment team.
-
-Put the boundary next to the result. If another service needs the column, give an API, not the table password. Do not invent a private metric for a company while you explain it.
-
-### 4.2 No shared database writes
-
-Hold the helper story to one order. A shared write means two services depend on one table and a separate deploy is no longer safe. Do the arithmetic or the status check out loud. If the payment service updates amount 100 for order 12 directly, the order service validation is skipped. That concrete line is the whole point of studying No shared database writes with amount 100.
-
-Before you close the page, say the break without looking. A read replica is a different matter. Keep the write path with one service. Then say the success sample again: order 12, amount 100, under the name No shared database writes. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The order service owns the order. The payment service owns the money. An HTTP call sits between them.
-line: A service should be big enough for one team to understand, and small enough to change for one reason.
-line: A client call builds the URL of another service and reads the response. It is not a local method call.
-line: A timeout is the upper bound on how long you will wait for the other service.
-line: A registry joins a name to a list of hosts. Do not write the IP in code.
-line: Healthy means the registry or a health check currently treats that host as up.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Editing KitchenClientConfig.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
+- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
+- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
+- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
 
 ## Summary
 
-- **1. Split by business.** Order service and payment service means this in plain words. The order service owns the order. The payment service owns the money. An HTTP call sits between them. Walk the numbers before you add tool names. Order 12 with amount 100 is sent from the order service to payment. If you cannot recompute that by hand, the definition is still foggy.
-- **2. HTTP client.** Read this as a bug you want to prevent. A client call builds the URL of another service and reads the response. It is not a local method call. Order 12 with amount 100 is sent to the payment service as a GET. That is A client call with the numbers still visible, not a definition floating alone.
-- **3. Discovery.** A reviewer asks what A registry of hosts changes for a single request. A registry joins a name to a list of hosts. Do not write the IP in code. You answer with the sample, not with a diagram full of arrows. Order 12 looks up hosts by the name payment, and amount 100 goes on the call after that.
-- **4. Data ownership.** Separate the word from the effect. The word is Each service owns its tables. The effect on the sample is next. Ownership means a schema change arrives with that team deploy. The column that holds amount 100 for order 12 changes with the order service deploy, not with the payment team.
-- **5. Edge.** Boundary: If you keep both in one table, you do not get the benefit of a separate deploy. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- KitchenClientConfig.java is source in the food-order Maven project, and the site build runs that project's tests.
+- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
+- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
+- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
+- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: The order service owns the order. The payment service owns the money. An HTTP call sits between them. Sample: Order 12 with amount 100 is sent from the order service to payment.
-
-1. Write the inputs: order id 12 and amount 100. The node Order holds that sample.
-2. Apply the rule: The order service owns the order. The payment service owns the money. An HTTP call sits between them.
-3. Compute the sample result: Order 12 with amount 100 is sent from the order service to payment.
-4. After that, write the boundary: If you keep both in one table, you do not get the benefit of a separate deploy.
-
-**Edges:** Boundary: If you keep both in one table, you do not get the benefit of a separate deploy. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run Not a random class split. Start from order 12 with amount 100. What do you write on the page?
+1. What does the food-order test prove about KitchenClientConfig.java?
 
 :::answer
-**Answer:** Direct answer: A service should be big enough for one team to understand, and small enough to change for one reason.
-
-1. Write the inputs: order id 12 and amount 100. The node Capability holds that sample.
-2. Apply the rule: A service should be big enough for one team to understand, and small enough to change for one reason.
-3.
-4. After that, write the boundary: Very small services bring a network failure onto every method.
-
-**Edges:** Boundary: Very small services bring a network failure onto every method. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The Maven test boots the Spring context and calls the API. KitchenClientConfig.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
 :::
 
-3. Why does A client call change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What is the status when the token is missing, and when the dish is blank?
 
 :::answer
-**Answer:** Direct answer: A client call builds the URL of another service and reads the response. It is not a local method call. Sample: Order 12 with amount 100 is sent to the payment service as a GET.
-
-1. Write the inputs: order id 12 and amount 100. The node Name holds that sample.
-2. Apply the rule: A client call builds the URL of another service and reads the response. It is not a local method call.
-3. Compute the sample result: Order 12 with amount 100 is sent to the payment service as a GET.
-4. After that, write the boundary: Do not expect a local style exception. On the network, timeout, 500, and connection reset are different.
-
-**Edges:** Boundary: Do not expect a local style exception. On the network, timeout, 500, and connection reset are different. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
 :::
 
-4. Walk A timeout must exist by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why does the page of orders include item names?
 
 :::answer
-**Answer:** Direct answer: A timeout is the upper bound on how long you will wait for the other service.
-
-1. Write the inputs: order id 12 and amount 100. The node Budget holds that sample.
-2. Apply the rule: A timeout is the upper bound on how long you will wait for the other service.
-3.
-4. After that, write the boundary: After a timeout the payment might already have happened. Do not cut a second charge with a blind retry.
-
-**Edges:** Boundary: After a timeout the payment might already have happened. Do not cut a second charge with a blind retry. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
 :::
 
-5. In a code reading of A registry of hosts, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: A registry joins a name to a list of hosts. Do not write the IP in code. Sample: Order 12 looks up hosts by the name payment, and amount 100 goes on the call after that.
-
-1. Write the inputs: order id 12 and amount 100. The node Name holds that sample.
-2. Apply the rule: A registry joins a name to a list of hosts. Do not write the IP in code.
-3. Compute the sample result: Order 12 looks up hosts by the name payment, and amount 100 goes on the call after that.
-4. After that, write the boundary: Do not call an empty list. Fail immediately instead of waiting forever.
-
-**Edges:** Boundary: Do not call an empty list. Fail immediately instead of waiting forever. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach Pick a healthy host to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: Healthy means the registry or a health check currently treats that host as up. Sample: Order 12 skips pay-a because it is down, and chooses pay-b.
-
-1. Write the inputs: order id 12 and amount 100. The node Down holds that sample.
-2. Apply the rule: Healthy means the registry or a health check currently treats that host as up.
-3. Compute the sample result: Order 12 skips pay-a because it is down, and chooses pay-b.
-4. After that, write the boundary: Taking the first host and ignoring health wastes the request on a down host.
-
-**Edges:** Boundary: Taking the first host and ignoring health wastes the request on a down host. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Microservices, clients, and discovery. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for LinkedIn.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is A client call, in one definition a fresher can repeat?
+Where does KitchenClientConfig.java live?
 ---
-A client call builds the URL of another service and reads the response. It is not a local method call. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 is sent to the payment service as a GET. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Do not expect a local style exception. On the network, timeout, 500, and connection reset are different. The success case and the break both belong in the answer.
+It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
 :::
 
 :::qa
-How do you dry-run A timeout must exist on order 12 with amount 100?
+Which annotations does this project actually use?
 ---
-A timeout is the upper bound on how long you will wait for the other service. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. After a timeout the payment might already have happened. Do not cut a second charge with a blind retry. The success case and the break both belong in the answer.
+OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of A registry of hosts?
+What does Flyway do here?
 ---
-A registry joins a name to a list of hosts. Do not write the IP in code. The sample for this answer is order 12 with amount 100. Order 12 looks up hosts by the name payment, and amount 100 goes on the call after that. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Do not call an empty list. Fail immediately instead of waiting forever. The success case and the break both belong in the answer.
+V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for Pick a healthy host?
+How does the JWT filter decide?
 ---
-Healthy means the registry or a health check currently treats that host as up. The sample for this answer is order 12 with amount 100. Order 12 skips pay-a because it is down, and chooses pay-b. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Taking the first host and ignoring health wastes the request on a down host. The success case and the break both belong in the answer.
+It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining Order service and payment service?
+What fails on a stale version?
 ---
-The order service owns the order. The payment service owns the money. An HTTP call sits between them. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 is sent from the order service to payment. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If you keep both in one table, you do not get the benefit of a separate deploy. The success case and the break both belong in the answer.
+KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
 :::
 
-:::qa
-Which small numbers do you write for Not a random class split, and why those numbers?
----
-A service should be big enough for one team to understand, and small enough to change for one reason. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. Very small services bring a network failure onto every method. The success case and the break both belong in the answer.
-:::
+Read these next. They are the official pages for the libraries this project uses.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

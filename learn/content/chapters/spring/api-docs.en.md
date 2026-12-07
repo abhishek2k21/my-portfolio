@@ -3,279 +3,166 @@ title: "OpenAPI docs"
 slug: api-docs
 section: spring
 description: "Learn OpenAPI docs through a path, a method, and a required field."
-tags: [openapi, contract, docs]
+tags: ["openapi","contract","docs"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-OpenAPI docs is a rule you should be able to say out loud in a backend interview. OpenAPI is a text contract that says which path, which method, and which fields exist. A picture that helps: a menu card says dish number 12 costs 100, instead of guessing what the cook has in mind. By the end you should trace those two numbers without guessing.
+The food-order API is one Spring Boot project, and this chapter is the piece named OrderController.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
 
-The chapter walks four stops: A contract file, Example and required fields, Why docs drift, and How a client uses it. The edge case that should stay in your notes is this: amount is required. If amount is missing, the example is not valid, even when id 12 is correct. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. A contract file
+Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. OrderController.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
 
-Learn the rule by executing it once. A contract file is the document both the client and the server accept. It is not a wiki paragraph. The execution is small on purpose: order 12, amount 100. GET /orders/{id} shows example id 12 and amount 100. After that execution, A contract file is a thing you did, not a heading you memorised.
+## Example
 
-The failure mode is part of the feature. Without a contract the client learns every field by trying, and breaks in production. If you describe only the green case, a reviewer will ask what A contract file does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
 
-### 1.1 Paths and methods
+```java project:src/main/java/dev/learn/foodorder/order/OrderController.java
+package dev.learn.foodorder.order;
 
-Paths and methods means this in plain words. The path shows the resource and the method shows the action. Together they are one operation. Walk the numbers before you add tool names. The example for get /orders/{id} is id 12 and amount 100. If you cannot recompute that by hand, the definition is still foggy.
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
-The boundary for Paths and methods is the case people skip. If POST and GET share a path, write them as separate operations. Do not melt them into one. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
 
-This program shows Paths and methods with the JDK only. It is a concept-model because the framework jars are not on the classpath.
+    private final OrderService orders;
 
-```java OpenApiExample.java run
-public class OpenApiExample {
-    public static void main(String[] args) {
-        // concept-model prints one documented GET path with example id 12 and amount 100
-        String method = "get";
-        String path = "/orders/{id}";
-        System.out.println(method + " " + path + " example id 12 amount 100");
+    public OrderController(OrderService orders) {
+        this.orders = orders;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderResponse place(@Valid @RequestBody OrderRequest request) {
+        return orders.place(request);
+    }
+
+    @GetMapping
+    public Page<OrderResponse> list(Pageable pageable) {
+        return orders.list(pageable);
+    }
+
+    @PostMapping("/{id}/price")
+    public OrderResponse changePrice(@PathVariable Long id, @RequestParam int priceRupees) {
+        return orders.changePrice(id, priceRupees);
     }
 }
 ```
 
-**Expected output**
+```java project:src/main/java/dev/learn/foodorder/order/OrderResponse.java
+package dev.learn.foodorder.order;
 
-```output
-get /orders/{id} example id 12 amount 100
-```
+import java.util.List;
 
-### 1.2 Schema
+public record OrderResponse(Long id, String dish, int priceRupees, Long version, List<String> items) {
 
-Start from the sample, then attach the name. Order 12 carries amount 100. In the example for order 12, amount 100 is a number, not quoted text. Call this part Schema. A schema says the type of a field. Amount is an integer, not a string. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. A wrong type can still let a generated client compile and then fail at runtime. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Schema unfinished if you skip that line.
-
-## 2. Example and required fields
-
-Hold the helper story to one order. An example is a sample. Required means the request is invalid when the field is absent. Do the arithmetic or the status check out loud. If amount is missing beside id 12, order 12 is invalid. It is valid when amount is 100. That concrete line is the whole point of studying Example and required fields with amount 100.
-
-Before you close the page, say the break without looking. Do not show an optional field in the example as if it were required, or the client will always send it. Then say the success sample again: order 12, amount 100, under the name Example and required fields. If either sentence is missing, the revision is not done.
-
-### 2.1 Example id and amount
-
-Read this as a bug you want to prevent. An example should use small numbers so a reader can follow it without a calculator. Example id 12 and amount 100 are one order story, not two unrelated samples. That is Example id and amount with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. Do not put a real customer phone or email in the example. Fake 12 and 100 are enough. Keep amount 100 as the good input for Example id and amount, then show the input that must not follow the same branch. That pair is the answer.
-
-### 2.2 A required field
-
-Picture a whiteboard. If amount is missing for order 12, the error is missing amount, not a default of 100. On the right write the name A required field. The server should not guess when a required field is absent. Reject the request. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. If you mark required only in the doc and do not check it in code, the contract is a lie. Write the bad input under the good one.
-
-This program shows A required field with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java OpenApiMissing.java run
-public class OpenApiMissing {
-    public static void main(String[] args) {
-        // concept-model marks amount required, so a missing amount fails for order 12
-        boolean amountPresent = false;
-        System.out.println(amountPresent ? "valid amount 100" : "missing amount for order 12");
+    public static OrderResponse from(KitchenOrder order) {
+        List<String> names = order.getItems().stream().map(OrderItem::getName).toList();
+        return new OrderResponse(order.getId(), order.getDish(), order.getPriceRupees(), order.getVersion(), names);
     }
 }
 ```
 
-**Expected output**
+Read OrderController.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
 
-```output
-missing amount for order 12
-```
+The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
 
-## 3. Why docs drift
+Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
 
-Start from the sample, then attach the name. Order 12 carries amount 100. If the code turns amount 100 into a string while the doc still says integer, the client for order 12 breaks. Call this part Why docs drift. Drift means the code and the document diverged. The client builds the wrong call from the document. A fresher should be able to repeat those two sentences without a slide.
+Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. OrderController.java is on that path even when the method you are reading is not the one that throws.
 
-Now break the sample on purpose. Updating the doc only after release gets forgotten. Make the doc part of the same change. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Why docs drift unfinished if you skip that line.
+## Dry run
 
-### 3.1 Code changed, doc did not
+Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
 
-A reviewer asks what Code changed, doc did not changes for a single request. A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400. You answer with the sample, not with a diagram full of arrows. If amount 100 for order 12 is required in the doc and optional in code, drift has already happened.
+## Common mistakes
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Code changed, doc did not. Then apply this break: You can catch drift in review when the doc diff is in the same pull request. Both checks belong in the spoken answer.
-
-### 3.2 Generate from code
-
-Learn the rule by executing it once. Generating means the document is built from annotations in code, not copied by hand. The execution is small on purpose: order 12, amount 100. After that execution, Generate from code is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. Hand editing a generated file means the next generate will erase that edit. If you describe only the green case, a reviewer will ask what Generate from code does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-## 4. How a client uses it
-
-Picture a whiteboard. The client sends order 12 and treats amount 100 as an integer. On the right write the name How a client uses it. The client reads the URL, the type, and the required field from the contract. A wrong type fails at runtime. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. An extra field that is not in the doc can make a strict server return 400. Write the bad input under the good one.
-
-### 4.1 A front end reads the contract
-
-Separate the word from the effect. The word is A front end reads the contract. The effect on the sample is next. The front end builds a form from the contract. Amount should be a number input, not free text. In the form for order 12, amount 100 is a number, so the user cannot send letters.
-
-Put the boundary next to the result. An old cached contract breaks against a new server. Show a version or a date. Do not invent a private metric for a company while you explain it.
-
-### 4.2 A wrong type
-
-Hold the helper story to one order. A wrong type happens when the client sends a string and the server expects an integer. Do the arithmetic or the status check out loud. If you send amount 100 as text for order 12, the server can return 400. That concrete line is the whole point of studying A wrong type with amount 100.
-
-Before you close the page, say the break without looking. If the client generator uses an old spec, it will forget a newly required field. Then say the success sample again: order 12, amount 100, under the name A wrong type. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The path shows the resource and the method shows the action. Together they are one operation.
-line: A schema says the type of a field. Amount is an integer, not a string.
-line: An example should use small numbers so a reader can follow it without a calculator.
-line: The server should not guess when a required field is absent. Reject the request.
-line: A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400.
-line: Generating means the document is built from annotations in code, not copied by hand.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Editing OrderController.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
+- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
+- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
+- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
 
 ## Summary
 
-- **1. A contract file.** Paths and methods means this in plain words. The path shows the resource and the method shows the action. Together they are one operation. Walk the numbers before you add tool names. The example for get /orders/{id} is id 12 and amount 100. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Example and required fields.** Read this as a bug you want to prevent. An example should use small numbers so a reader can follow it without a calculator. Example id 12 and amount 100 are one order story, not two unrelated samples. That is Example id and amount with the numbers still visible, not a definition floating alone.
-- **3. Why docs drift.** A reviewer asks what Code changed, doc did not changes for a single request. A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400. You answer with the sample, not with a diagram full of arrows. If amount 100 for order 12 is required in the doc and optional in code, drift has already happened.
-- **4. How a client uses it.** Separate the word from the effect. The word is A front end reads the contract. The effect on the sample is next. The front end builds a form from the contract. Amount should be a number input, not free text. In the form for order 12, amount 100 is a number, so the user cannot send letters.
-- **5. Edge.** Boundary: If POST and GET share a path, write them as separate operations. Do not melt them into one. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- OrderController.java is source in the food-order Maven project, and the site build runs that project's tests.
+- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
+- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
+- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
+- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: The path shows the resource and the method shows the action. Together they are one operation. Sample: The example for get /orders/{id} is id 12 and amount 100.
-
-1. Write the inputs: order id 12 and amount 100. The node Path holds that sample.
-2. Apply the rule: The path shows the resource and the method shows the action. Together they are one operation.
-3. Compute the sample result: The example for get /orders/{id} is id 12 and amount 100.
-4. After that, write the boundary: If POST and GET share a path, write them as separate operations. Do not melt them into one.
-
-**Edges:** Boundary: If POST and GET share a path, write them as separate operations. Do not melt them into one. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run Schema. Start from order 12 with amount 100. What do you write on the page?
+1. What does the food-order test prove about OrderController.java?
 
 :::answer
-**Answer:** Direct answer: A schema says the type of a field. Amount is an integer, not a string. Sample: In the example for order 12, amount 100 is a number, not quoted text.
-
-1. Write the inputs: order id 12 and amount 100. The node Field holds that sample.
-2. Apply the rule: A schema says the type of a field. Amount is an integer, not a string.
-3. Compute the sample result: In the example for order 12, amount 100 is a number, not quoted text.
-4. After that, write the boundary: A wrong type can still let a generated client compile and then fail at runtime.
-
-**Edges:** Boundary: A wrong type can still let a generated client compile and then fail at runtime. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The Maven test boots the Spring context and calls the API. OrderController.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
 :::
 
-3. Why does Example id and amount change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What is the status when the token is missing, and when the dish is blank?
 
 :::answer
-**Answer:** Direct answer: An example should use small numbers so a reader can follow it without a calculator. Sample: Example id 12 and amount 100 are one order story, not two unrelated samples.
-
-1. Write the inputs: order id 12 and amount 100. The node Id holds that sample.
-2. Apply the rule: An example should use small numbers so a reader can follow it without a calculator.
-3. Compute the sample result: Example id 12 and amount 100 are one order story, not two unrelated samples.
-4. After that, write the boundary: Do not put a real customer phone or email in the example. Fake 12 and 100 are enough.
-
-**Edges:** Boundary: Do not put a real customer phone or email in the example. Fake 12 and 100 are enough. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
 :::
 
-4. Walk A required field by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why does the page of orders include item names?
 
 :::answer
-**Answer:** Direct answer: The server should not guess when a required field is absent. Reject the request. Sample: If amount is missing for order 12, the error is missing amount, not a default of 100.
-
-1. Write the inputs: order id 12 and amount 100. The node Present holds that sample.
-2. Apply the rule: The server should not guess when a required field is absent. Reject the request.
-3. Compute the sample result: If amount is missing for order 12, the error is missing amount, not a default of 100.
-4. After that, write the boundary: If you mark required only in the doc and do not check it in code, the contract is a lie.
-
-**Edges:** Boundary: If you mark required only in the doc and do not check it in code, the contract is a lie. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
 :::
 
-5. In a code reading of Code changed, doc did not, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400. Sample: If amount 100 for order 12 is required in the doc and optional in code, drift has already happened.
-
-1. Write the inputs: order id 12 and amount 100. The node Code holds that sample.
-2. Apply the rule: A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400.
-3. Compute the sample result: If amount 100 for order 12 is required in the doc and optional in code, drift has already happened.
-4. After that, write the boundary: You can catch drift in review when the doc diff is in the same pull request.
-
-**Edges:** Boundary: You can catch drift in review when the doc diff is in the same pull request. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach Generate from code to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: Generating means the document is built from annotations in code, not copied by hand.
-
-1. Write the inputs: order id 12 and amount 100. The node Code holds that sample.
-2. Apply the rule: Generating means the document is built from annotations in code, not copied by hand.
-3.
-4. After that, write the boundary: Hand editing a generated file means the next generate will erase that edit.
-
-**Edges:** Boundary: Hand editing a generated file means the next generate will erase that edit. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on OpenAPI docs. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Razorpay.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is Example id and amount, in one definition a fresher can repeat?
+Where does OrderController.java live?
 ---
-An example should use small numbers so a reader can follow it without a calculator. The sample for this answer is order 12 with amount 100. Example id 12 and amount 100 are one order story, not two unrelated samples. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Do not put a real customer phone or email in the example. Fake 12 and 100 are enough. The success case and the break both belong in the answer.
+It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
 :::
 
 :::qa
-How do you dry-run A required field on order 12 with amount 100?
+Which annotations does this project actually use?
 ---
-The server should not guess when a required field is absent. Reject the request. The sample for this answer is order 12 with amount 100. If amount is missing for order 12, the error is missing amount, not a default of 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If you mark required only in the doc and do not check it in code, the contract is a lie. The success case and the break both belong in the answer.
+OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Code changed, doc did not?
+What does Flyway do here?
 ---
-A field removed from code but left in the doc will still be sent by the client, and the server will ignore it or return 400. The sample for this answer is order 12 with amount 100. If amount 100 for order 12 is required in the doc and optional in code, drift has already happened. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. You can catch drift in review when the doc diff is in the same pull request. The success case and the break both belong in the answer.
+V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for Generate from code?
+How does the JWT filter decide?
 ---
-Generating means the document is built from annotations in code, not copied by hand. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Hand editing a generated file means the next generate will erase that edit. The success case and the break both belong in the answer.
+It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining Paths and methods?
+What fails on a stale version?
 ---
-The path shows the resource and the method shows the action. Together they are one operation. The sample for this answer is order 12 with amount 100. The example for get /orders/{id} is id 12 and amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If POST and GET share a path, write them as separate operations. Do not melt them into one. The success case and the break both belong in the answer.
+KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
 :::
 
-:::qa
-Which small numbers do you write for Schema, and why those numbers?
----
-A schema says the type of a field. Amount is an integer, not a string. The sample for this answer is order 12 with amount 100. In the example for order 12, amount 100 is a number, not quoted text. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. A wrong type can still let a generated client compile and then fail at runtime. The success case and the break both belong in the answer.
-:::
+Read these next. They are the official pages for the libraries this project uses.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

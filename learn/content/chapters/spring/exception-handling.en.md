@@ -3,284 +3,137 @@ title: "Exception handling"
 slug: exception-handling
 section: spring
 description: "Learn API exception handling into a stable status and body."
-tags: [exceptions, controller-advice, error-body]
+tags: ["exceptions","controller-advice","error-body"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Exception handling is a rule you should be able to say out loud in a backend interview. Exception handling means catching a failure from a method in one place and building a status and a small body for the client. A picture that helps: when a cab is missing, the counter does not show an engine drawing. It says the cab was not found. By the end you should trace those two numbers without guessing.
+The food-order API is one Spring Boot project, and this chapter is the piece named OrderExceptionHandler.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
 
-The chapter walks four stops: Exceptions inside a request, Status mapping, Error body, and Unexpected errors. The edge case that should stay in your notes is this: an unexpected bug should be 500 with detail in the log, and the response must not contain SQL. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. Exceptions inside a request
+Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. OrderExceptionHandler.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
 
-Learn the rule by executing it once. A controller can throw. Advice, a separate class, catches it and builds the response. The execution is small on purpose: order 12, amount 100. When order 12 is missing the method throws, and advice builds 404, so amount 100 is never returned. After that execution, Exceptions inside a request is a thing you did, not a heading you memorised.
+## Example
 
-The failure mode is part of the feature. A separate try catch in every method copies the body and makes one format change hard. If you describe only the green case, a reviewer will ask what Exceptions inside a request does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
 
-### 1.1 The controller throws
+```java project:src/main/java/dev/learn/foodorder/order/OrderExceptionHandler.java
+package dev.learn.foodorder.order;
 
-The controller throws means this in plain words. The business method should not build a status code. It throws a domain exception, such as order missing. Walk the numbers before you add tool names. If order 12 is not found, the exception carries id 12 and amount 100 is not returned. If you cannot recompute that by hand, the definition is still foggy.
+import java.util.Map;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-The boundary for The controller throws is the case people skip. Returning null and continuing makes the caller read 200, and the missing order stays hidden. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
+@RestControllerAdvice
+public class OrderExceptionHandler {
 
-### 1.2 Advice catches it
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> invalid(MethodArgumentNotValidException ex) {
+        String field = ex.getBindingResult().getFieldErrors().isEmpty()
+                ? "request"
+                : ex.getBindingResult().getFieldErrors().get(0).getField();
+        return ResponseEntity.badRequest().body(Map.of("error", "invalid " + field));
+    }
 
-Start from the sample, then attach the name. Order 12 carries amount 100. The missing exception for order 12 reaches advice, and the response is 404 ORDER_MISSING. Call this part Advice catches it. Controller advice is the class that turns exceptions from many controllers into one format. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. If you catch Exception at the top of advice, the specific 404 handler never runs. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Advice catches it unfinished if you skip that line.
-
-## 2. Status mapping
-
-Hold the helper story to one order. Mapping is the table that says which exception becomes which status. Not found is 404, and bad input is 400. Do the arithmetic or the status check out loud. A missing order 12 returns 404. A broken rule on amount 100 returns 400. That concrete line is the whole point of studying Status mapping with amount 100.
-
-Before you close the page, say the break without looking. Turning both into 500 makes the client retry or shows the user the wrong message. Then say the success sample again: order 12, amount 100, under the name Status mapping. If either sentence is missing, the revision is not done.
-
-### 2.1 Not found to 404
-
-Read this as a bug you want to prevent. 404 is for a valid id with no row. That can be different from a client typing error. Order 12 is not in the database, so the status is 404 and amount 100 is not in the body. That is Not found to 404 with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. Do not mix 404 and 401. 401 means there is no login, not that the row is missing. Keep amount 100 as the good input for Not found to 404, then show the input that must not follow the same branch. That pair is the answer.
-
-This program shows Not found to 404 with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java MissingOrderStatus.java run
-public class MissingOrderStatus {
-    public static void main(String[] args) {
-        // concept-model maps a missing order 12 to status 404
-        int id = 12;
-        boolean found = false;
-        if (!found) {
-            System.out.println("404 ORDER_MISSING id " + id);
-        } else {
-            System.out.println("200 amount 100");
-        }
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, String>> stale(OptimisticLockingFailureException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "stale order"));
     }
 }
 ```
 
-**Expected output**
+Read OrderExceptionHandler.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
 
-```output
-404 ORDER_MISSING id 12
-```
+The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
 
-### 2.2 Bad input to 400
+Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
 
-Picture a whiteboard. If amount 100 is outside the allowed limit, the status is 400 and order 12 is not saved. On the right write the name Bad input to 400. 400 means the client can fix the body and send it again. The two sides belong together, or the answer is only a slogan.
+Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. OrderExceptionHandler.java is on that path even when the method you are reading is not the one that throws.
 
-A service that only rehearses the success path will ship the bug. Retrying a 400 does not help the server, because the same body fails again. Write the bad input under the good one.
+## Dry run
 
-## 3. Error body
+Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
 
-Start from the sample, then attach the name. Order 12 carries amount 100. When order 12 fails a limit at amount 100, the body shows code LIMIT and amount 100. Call this part Error body. An error body has a stable code and a short message. It does not include a stack trace, SQL, or a password. A fresher should be able to repeat those two sentences without a slide.
+## Common mistakes
 
-Now break the sample on purpose. If every exception has a different shape, the client cannot write one parser. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Error body unfinished if you skip that line.
-
-### 3.1 Code and message
-
-A reviewer asks what Code and message changes for a single request. The code is for a machine, and the message is for a person. Do not change the code without telling the client. You answer with the sample, not with a diagram full of arrows.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Code and message. Then apply this break: You can translate the message, but do not turn the code LIMIT into a sentence. Both checks belong in the spoken answer.
-
-### 3.2 Do not leak SQL
-
-Learn the rule by executing it once. You can keep the query in the log. Do not send the table name and the query in the client body. The execution is small on purpose: order 12, amount 100. When order 12 fails at amount 100, the client sees code LIMIT, not a full SQL line. After that execution, Do not leak SQL is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. Copying an exception message straight into the response is often a leak, because the driver puts SQL in that message. If you describe only the green case, a reviewer will ask what Do not leak SQL does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-This program shows Do not leak SQL with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java ErrorJsonBody.java run
-public class ErrorJsonBody {
-    public static void main(String[] args) {
-        // concept-model builds a small error body and does not include a stack trace
-        String code = "LIMIT";
-        int amount = 100;
-        System.out.println("code " + code + " amount " + amount + " order 12");
-    }
-}
-```
-
-**Expected output**
-
-```output
-code LIMIT amount 100 order 12
-```
-
-## 4. Unexpected errors
-
-Picture a whiteboard. On the right write the name Unexpected errors. An exception you did not expect is a 500. Give the client a generic message and keep the detail in the log. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Wrapping a 500 inside a 200 blinds monitoring. Write the bad input under the good one.
-
-### 4.1 What 500 means
-
-Separate the word from the effect. The word is What 500 means. The effect on the sample is next. 500 means the server could not keep its promise. It is not a mistake in the client body.
-
-Put the boundary next to the result. On a 500, do not tell the client to retry the same body immediately. Read the log first. Do not invent a private metric for a company while you explain it.
-
-### 4.2 Log versus response
-
-Hold the helper story to one order. The log is for an engineer. The response is for the user and the client. Do not put the same text in both. Do the arithmetic or the status check out loud. The stack for the failure of order 12 stays in the log, and the client gets a generic 500 plus a reference, not amount details they should not see. That concrete line is the whole point of studying Log versus response with amount 100.
-
-Before you close the page, say the break without looking. Writing a server path or a library version in the response gives an attacker a map. Then say the success sample again: order 12, amount 100, under the name Log versus response. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The business method should not build a status code. It throws a domain exception, such as order missing.
-line: Controller advice is the class that turns exceptions from many controllers into one format.
-line: 404 is for a valid id with no row. That can be different from a client typing error.
-line: 400 means the client can fix the body and send it again.
-line: The code is for a machine, and the message is for a person. Do not change the code without telling the client.
-line: You can keep the query in the log. Do not send the table name and the query in the client body.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Editing OrderExceptionHandler.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
+- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
+- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
+- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
 
 ## Summary
 
-- **1. Exceptions inside a request.** The controller throws means this in plain words. The business method should not build a status code. It throws a domain exception, such as order missing. Walk the numbers before you add tool names. If order 12 is not found, the exception carries id 12 and amount 100 is not returned. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Status mapping.** Read this as a bug you want to prevent. 404 is for a valid id with no row. That can be different from a client typing error. Order 12 is not in the database, so the status is 404 and amount 100 is not in the body. That is Not found to 404 with the numbers still visible, not a definition floating alone.
-- **3. Error body.** A reviewer asks what Code and message changes for a single request. The code is for a machine, and the message is for a person. Do not change the code without telling the client. You answer with the sample, not with a diagram full of arrows.
-- **4. Unexpected errors.** Separate the word from the effect. The word is What 500 means. The effect on the sample is next. 500 means the server could not keep its promise. It is not a mistake in the client body.
-- **5. Edge.** Boundary: Returning null and continuing makes the caller read 200, and the missing order stays hidden. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- OrderExceptionHandler.java is source in the food-order Maven project, and the site build runs that project's tests.
+- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
+- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
+- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
+- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: The business method should not build a status code. It throws a domain exception, such as order missing. Sample: If order 12 is not found, the exception carries id 12 and amount 100 is not returned.
-
-1. Write the inputs: order id 12 and amount 100. The node Find holds that sample.
-2. Apply the rule: The business method should not build a status code. It throws a domain exception, such as order missing.
-3. Compute the sample result: If order 12 is not found, the exception carries id 12 and amount 100 is not returned.
-4. After that, write the boundary: Returning null and continuing makes the caller read 200, and the missing order stays hidden.
-
-**Edges:** Boundary: Returning null and continuing makes the caller read 200, and the missing order stays hidden. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run Advice catches it. Start from order 12 with amount 100. What do you write on the page?
+1. What does the food-order test prove about OrderExceptionHandler.java?
 
 :::answer
-**Answer:** Direct answer: Controller advice is the class that turns exceptions from many controllers into one format. Sample: The missing exception for order 12 reaches advice, and the response is 404 ORDER_MISSING.
-
-1. Write the inputs: order id 12 and amount 100. The node Throw holds that sample.
-2. Apply the rule: Controller advice is the class that turns exceptions from many controllers into one format.
-3. Compute the sample result: The missing exception for order 12 reaches advice, and the response is 404 ORDER_MISSING.
-4. After that, write the boundary: If you catch Exception at the top of advice, the specific 404 handler never runs.
-
-**Edges:** Boundary: If you catch Exception at the top of advice, the specific 404 handler never runs. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The Maven test boots the Spring context and calls the API. OrderExceptionHandler.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
 :::
 
-3. Why does Not found to 404 change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What is the status when the token is missing, and when the dish is blank?
 
 :::answer
-**Answer:** Direct answer: 404 is for a valid id with no row. That can be different from a client typing error. Sample: Order 12 is not in the database, so the status is 404 and amount 100 is not in the body.
-
-1. Write the inputs: order id 12 and amount 100. The node Id holds that sample.
-2. Apply the rule: 404 is for a valid id with no row. That can be different from a client typing error.
-3. Compute the sample result: Order 12 is not in the database, so the status is 404 and amount 100 is not in the body.
-4. After that, write the boundary: Do not mix 404 and 401. 401 means there is no login, not that the row is missing.
-
-**Edges:** Boundary: Do not mix 404 and 401. 401 means there is no login, not that the row is missing. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
 :::
 
-4. Walk Bad input to 400 by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why does the page of orders include item names?
 
 :::answer
-**Answer:** Direct answer: 400 means the client can fix the body and send it again. Sample: If amount 100 is outside the allowed limit, the status is 400 and order 12 is not saved.
-
-1. Write the inputs: order id 12 and amount 100. The node Body holds that sample.
-2. Apply the rule: 400 means the client can fix the body and send it again.
-3. Compute the sample result: If amount 100 is outside the allowed limit, the status is 400 and order 12 is not saved.
-4. After that, write the boundary: Retrying a 400 does not help the server, because the same body fails again.
-
-**Edges:** Boundary: Retrying a 400 does not help the server, because the same body fails again. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
 :::
 
-5. In a code reading of Code and message, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: The code is for a machine, and the message is for a person. Do not change the code without telling the client.
-
-1. Write the inputs: order id 12 and amount 100. The node Code holds that sample.
-2. Apply the rule: The code is for a machine, and the message is for a person. Do not change the code without telling the client.
-3.
-4. After that, write the boundary: You can translate the message, but do not turn the code LIMIT into a sentence.
-
-**Edges:** Boundary: You can translate the message, but do not turn the code LIMIT into a sentence. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach Do not leak SQL to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: You can keep the query in the log. Do not send the table name and the query in the client body. Sample: When order 12 fails at amount 100, the client sees code LIMIT, not a full SQL line.
-
-1. Write the inputs: order id 12 and amount 100. The node Log holds that sample.
-2. Apply the rule: You can keep the query in the log. Do not send the table name and the query in the client body.
-3. Compute the sample result: When order 12 fails at amount 100, the client sees code LIMIT, not a full SQL line.
-4. After that, write the boundary: Copying an exception message straight into the response is often a leak, because the driver puts SQL in that message.
-
-**Edges:** Boundary: Copying an exception message straight into the response is often a leak, because the driver puts SQL in that message. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Exception handling. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Ola.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is Not found to 404, in one definition a fresher can repeat?
+Where does OrderExceptionHandler.java live?
 ---
-404 is for a valid id with no row. That can be different from a client typing error. The sample for this answer is order 12 with amount 100. Order 12 is not in the database, so the status is 404 and amount 100 is not in the body. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Do not mix 404 and 401. 401 means there is no login, not that the row is missing. The success case and the break both belong in the answer.
+It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
 :::
 
 :::qa
-How do you dry-run Bad input to 400 on order 12 with amount 100?
+Which annotations does this project actually use?
 ---
-400 means the client can fix the body and send it again. The sample for this answer is order 12 with amount 100. If amount 100 is outside the allowed limit, the status is 400 and order 12 is not saved. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Retrying a 400 does not help the server, because the same body fails again. The success case and the break both belong in the answer.
+OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Code and message?
+What does Flyway do here?
 ---
-The code is for a machine, and the message is for a person. Do not change the code without telling the client. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. You can translate the message, but do not turn the code LIMIT into a sentence. The success case and the break both belong in the answer.
+V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for Do not leak SQL?
+How does the JWT filter decide?
 ---
-You can keep the query in the log. Do not send the table name and the query in the client body. The sample for this answer is order 12 with amount 100. When order 12 fails at amount 100, the client sees code LIMIT, not a full SQL line. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Copying an exception message straight into the response is often a leak, because the driver puts SQL in that message. The success case and the break both belong in the answer.
+It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining The controller throws?
+What fails on a stale version?
 ---
-The business method should not build a status code. It throws a domain exception, such as order missing. The sample for this answer is order 12 with amount 100. If order 12 is not found, the exception carries id 12 and amount 100 is not returned. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Returning null and continuing makes the caller read 200, and the missing order stays hidden. The success case and the break both belong in the answer.
+KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
 :::
 
-:::qa
-Which small numbers do you write for Advice catches it, and why those numbers?
----
-Controller advice is the class that turns exceptions from many controllers into one format. The sample for this answer is order 12 with amount 100. The missing exception for order 12 reaches advice, and the response is 404 ORDER_MISSING. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. If you catch Exception at the top of advice, the specific 404 handler never runs. The success case and the break both belong in the answer.
-:::
+Read these next. They are the official pages for the libraries this project uses.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)
