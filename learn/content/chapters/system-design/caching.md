@@ -1,57 +1,34 @@
 ---
-title: Caching
+title: "Caching"
 slug: caching
 section: system-design
-description: "Cache ek chhoti tez copy hai. Hit matlab fresh entry mili, miss matlab source tak jaana pada, TTL ke baad entry purani hoti hai, aur invalidation source badalte hi copy hata deta hai."
-tags: [cache, ttl, invalidation, hit-miss]
+description: "TTL 3 ticks wala menu 1 hit aur 3 misses print karta hai. Invalidation phir 2 aur 2 print karta hai."
+tags: ["cache","ttl","invalidation"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Cache kisi mehengi read ki chhoti tez copy hai, jaise menu. Hit ka matlab hai key maujood hai aur uska TTL, time to live, abhi khatam nahi hua. Miss ka matlab hai key nahi hai ya purani hai, isliye aap source padhte ho aur phir result store karte ho. Invalidation source badalte hi copy hata ya badal deta hai, TTL ka intezaar nahi karta. Ek system jaise Zomato ek restaurant ka menu memory mein rakh sakta hai taaki agla open database tak na jaaye. Is chapter ke do programs 1 3 aur 2 2 print karte hain. Dono lesson assumption hain.
+Database source hai. Cache chhoti tez copy hai jiski expiry hai. Hit copy return karta hai aur source ko nahi chhuta. Miss source padhta hai aur cache bharta hai. Agar aap copy ko delete ya expire na karo, user kal ka menu dekhta hai jab kitchen badal chuka ho. TTL ghadi hai. Invalidation seedha delete hai jab source badle. Yeh chapter dono ginta hai.
 
-Keys menu, menu, menu, aur fare ticks 1, 2, 5, aur 5 pe aati hain, TTL 3 hai. Tick 1 menu ko 4 tak store karta hai. Tick 2 hit hai. Tick 5, 4 ke baad hai, isliye menu miss hai aur fare bhi miss hai. Yeh 1 hit aur 3 misses hain. Pehli get miss hoti hai aur v1 store karti hai. Agli get hit hai. Remove key hata deta hai. Uske baad ki get miss hoti hai aur v2 store karti hai. Aakhri get hit hai. Yeh 2 hits aur 2 misses hain. Inhe ek dusre mein mat jodna jab units alag hon. purane menu ko hit maan lena sirf isliye ki key ab bhi map mein hai.
+## Definition
+
+CacheTtl key se us last tick tak ka map hai jab entry fresh hai. TTL 3 hai. Tick 1 pe menu missing hai, isliye miss hai aur expiry 4 banti hai. Tick 2 pe 2 ab bhi 4 ke andar hai, isliye hit hai. Tick 5 pe 5, 4 ke baad hai, isliye menu phir miss hota hai aur expiry 8 banti hai. Tick 5 pe fare pehli baar hai, ek miss. Print 1 hit aur 3 misses hai. CacheInvalidate ghadi use nahi karta. Woh miss, hit, delete, miss, aur hit karta hai. Do hits aur do misses. Stampede ek hi key ke kai misses ek saath hain, sab database padhte hue. Single-flight lock ya chhoti stale-while-revalidate policy aam damper hai. Program stampede nahi dikhata. Woh expiry aur delete dikhata hai.
+
+Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+
+## Example
+
+Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
 
 :::diagram
-title: Hit database nahi chhuta
-caption: Hit database tak nahi jaata. Miss database padhta hai aur result ko TTL ke saath cache mein rakhta hai.
+title: A hit never touches the database
+caption: A hit never reaches the database. A miss reads the database and stores the result in the cache with a TTL.
 lane: request | cache hit | return
 lane: request | cache miss | database | fill cache
 :::
 
-## 1. Hit, miss, aur TTL
-
-Cache kisi mehengi read ki chhoti tez copy hai, jaise menu. Hit ka matlab hai key maujood hai aur uska TTL, time to live, abhi khatam nahi hua. Miss ka matlab hai key nahi hai ya purani hai, isliye aap source padhte ho aur phir result store karte ho. Invalidation source badalte hi copy hata ya badal deta hai, TTL ka intezaar nahi karta. Ek system jaise Zomato ek restaurant ka menu memory mein rakh sakta hai taaki agla open database tak na jaaye. Galat line yeh hai: purane menu ko hit maan lena sirf isliye ki key ab bhi map mein hai.
-
-### 1.1 Shabd ka matlab
-
-Cache kisi mehengi read ki chhoti tez copy hai, jaise menu. Hit ka matlab hai key maujood hai aur uska TTL, time to live, abhi khatam nahi hua. Miss ka matlab hai key nahi hai ya purani hai, isliye aap source padhte ho aur phir result store karte ho. Invalidation source badalte hi copy hata ya badal deta hai, TTL ka intezaar nahi karta. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Zomato ka dashboard dekh liya. Ek system jaise Zomato ek restaurant ka menu memory mein rakh sakta hai taaki agla open database tak na jaaye.
-
-Boundary yeh hai: purane menu ko hit maan lena sirf isliye ki key ab bhi map mein hai. Agar aap yeh line bol doge, aap agla number galat system pe laga doge. Isliye definition aur galat line dono ek saath yaad rakho. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 1.2 Ek request ka rasta
-
-Request menu key maangti hai, cache expiry check karta hai, aur sirf miss database tak jaati hai. Is raste ko teen se zyada boxes mein mat todna jab tak pehla rasta saaf na ho. Ek system jaise Zomato ek restaurant ka menu memory mein rakh sakta hai taaki agla open database tak na jaaye. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin user ka result galat hoga. purane menu ko hit maan lena sirf isliye ki key ab bhi map mein hai. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## 2. TTL wala trace
-
-Pehla program CacheTtl.java output 1 3 deta hai. Keys menu, menu, menu, aur fare ticks 1, 2, 5, aur 5 pe aati hain, TTL 3 hai. Tick 1 menu ko 4 tak store karta hai. Tick 2 hit hai. Tick 5, 4 ke baad hai, isliye menu miss hai aur fare bhi miss hai. Yeh 1 hit aur 3 misses hain.
-
-### 2.1 Paper pe trace
-
-Keys menu, menu, menu, aur fare ticks 1, 2, 5, aur 5 pe aati hain, TTL 3 hai. Tick 1 menu ko 4 tak store karta hai. Tick 2 hit hai. Tick 5, 4 ke baad hai, isliye menu miss hai aur fare bhi miss hai. Yeh 1 hit aur 3 misses hain. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo.
-
-Yeh trace ek menu cache ka checkpoint hai. 1 3 ko ratta mat banao. Input badlega to result badlega, method nahi. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 2.2 Program
-
-Keys menu, menu, menu, aur fare ticks 1, 2, 5, aur 5 pe aati hain, TTL 3 hai. Tick 1 menu ko 4 tak store karta hai. Tick 2 hit hai. Tick 5, 4 ke baad hai, isliye menu miss hai aur fare bhi miss hai. Yeh 1 hit aur 3 misses hain. Comment padho. Wahan lesson numbers ka matlab likha hai. Zomato ka naam wahan claim ki tarah nahi hai.
-
-Agar aap program ko pehle chala kar 1 3 yaad karte ho, agla input aate hi atak jaoge. Isliye paper jeetta hai, program check hai. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program ek menu cache samjhane ke liye hai. Keys menu, menu, menu, aur fare ticks 1, 2, 5, aur 5 pe aati hain, TTL 3 hai. Tick 1 menu ko 4 tak store karta hai. Tick 2 hit hai. Tick 5, 4 ke baad hai, isliye menu miss hai aur fare bhi miss hai. Yeh 1 hit aur 3 misses hain. Output 1 3 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 1 3 se milao.
+Keys aur ticks menu, menu, menu, fare hain, times 1, 2, 5, 5. TTL 3 hai.
 
 ```java CacheTtl.java run
 public class CacheTtl {
@@ -83,23 +60,7 @@ public class CacheTtl {
 1 3
 ```
 
-## 3. Invalidation
-
-Doosra program CacheInvalidate.java output 2 2 deta hai. Pehli get miss hoti hai aur v1 store karti hai. Agli get hit hai. Remove key hata deta hai. Uske baad ki get miss hoti hai aur v2 store karti hai. Aakhri get hit hai. Yeh 2 hits aur 2 misses hain. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.1 Doosra trace
-
-Pehli get miss hoti hai aur v1 store karti hai. Agli get hit hai. Remove key hata deta hai. Uske baad ki get miss hoti hai aur v2 store karti hai. Aakhri get hit hai. Yeh 2 hits aur 2 misses hain. Is trace ko pehle program ke output 1 3 se mat jodo jab tak units same na hon.
-
-Edge: Agar doosri menu read tick 4 pe ho, woh hit hai, kyunki 4 expiry ke barabar hai. Edge ko chhupaoge to interviewer wahi poochhega, isliye use trace ke saath likh kar rakho. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.2 Doosra program
-
-Pehli get miss hoti hai aur v1 store karti hai. Agli get hit hai. Remove key hata deta hai. Uske baad ki get miss hoti hai aur v2 store karti hai. Aakhri get hit hai. Yeh 2 hits aur 2 misses hain. Maujood key hit hai. Remove ke baad agli get miss hai aur nayi value store karti hai. Yahi rule code mein hai. Agar aapka paper alag number de, rule dobara padho, code ko answer key mat banao.
-
-Dono outputs, 1 3 aur 2 2, alag sentences hain. Ek sentence mein unhe plus karke naya metric mat banao. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program ek menu cache samjhane ke liye hai. Pehli get miss hoti hai aur v1 store karti hai. Agli get hit hai. Remove key hata deta hai. Uske baad ki get miss hoti hai aur v2 store karti hai. Aakhri get hit hai. Yeh 2 hits aur 2 misses hain. Output 2 2 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 2 2 se milao.
+Map menu rakhta hai, ek hit deta hai, key delete karta hai, aur use phir se rakhta hai.
 
 ```java CacheInvalidate.java run
 public class CacheInvalidate {
@@ -124,177 +85,90 @@ public class CacheInvalidate {
 2 2
 ```
 
-## 4. Interview mein kaise bolo
+Requirements: fresh menu ki dohrayi read database ko chhode, aur badla hua menu hamesha na reh jaaye. Estimate: 3 ticks ka TTL, chaar lookups. High-level design: request, cache, miss pe database. Deep dive: ek hit, teen misses, phir delete ke baad do aur do. Trade-off: lamba TTL database reads bachata hai aur purana data deta hai. Invalidation tazaa hai aur writer se bharosemand signal maangta hai.
 
-Bolo: Hit fresh key hai. Miss source tak jaati hai. TTL copy ko expire karta hai. Invalidation write pe copy hata deta hai. Phir 1 3 aur 2 2 ko unke units ke saath bolo. Phir ruko. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
 
-### 4.1 Order
+## Dry run
 
-Hit fresh key hai. Miss source tak jaati hai. TTL copy ko expire karta hai. Invalidation write pe copy hata deta hai. Is line mein definition aur number dono hain. Cache kisi mehengi read ki chhoti tez copy hai, jaise menu. Hit ka matlab hai key maujood hai aur uska TTL, time to live, abhi khatam nahi hua. Miss ka matlab hai key nahi hai ya purani hai, isliye aap source padhte ho aur phir result store karte ho. Invalidation source badalte hi copy hata ya badal deta hai, TTL ka intezaar nahi karta.
+Tick 1 menu: miss, 4 tak fresh. Tick 2 menu: hit. Tick 5 menu: miss, 8 tak fresh. Tick 5 fare: miss. 1 3 print karo. Doosri file: miss aur store, hit, delete, miss aur store, hit. 2 2 print karo. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
 
-Rukna hissa hai. Cache, shard, queue, aur microservice ek saans mein mat kholo agar sawal ek menu cache ka hai. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+## Common mistakes
 
-### 4.2 Assumption
-
-purane menu ko hit maan lena sirf isliye ki key ab bhi map mein hai. Us galat line ko assumption se replace karo. TTL 1 hone pe tick 2 ki read miss ban jaati hai, isliye hit count girta hai. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Assignment mein aap ek input badloge aur CacheTtl.java ya CacheInvalidate.java ka naya output paper se milao ge. Purana 1 3 tab galat ho jayega. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A hit is a fresh key. A miss goes to the source. TTL expires the copy. Invalidation deletes it on a write. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: Pehla checkpoint 1 3 print karta hai.
-line: Doosra checkpoint 2 2 print karta hai.
-line: Hit fresh copy hai. Miss source tak ki trip hai.
-line: Yeh figures lesson assumption hain, private measurement nahi.
-line: I will not invent an internal number for Zomato. | Main Zomato ka andar ka number invent nahi karunga.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Hit ko yeh proof maan lena ki value database se milti hai. Woh copy se milti hai, TTL ya delete tak.
+- Yeh bhoolna ki ek expiry pe kai misses database pe stampede kar sakte hain.
+- Har user ke liye alag value ko ek shared key ke neeche cache karna.
+- Database row delete karke cache entry ko waise hi chhod dena.
 
 ## Summary
 
-- **1. Hit, miss, aur TTL.** Cache kisi mehengi read ki chhoti tez copy hai, jaise menu. Hit ka matlab hai key maujood hai aur uska TTL, time to live, abhi khatam nahi hua. Miss ka matlab hai key nahi hai ya purani hai, isliye aap source padhte ho aur phir result store karte ho. Invalidation source badalte hi copy hata ya badal deta hai, TTL ka intezaar nahi karta. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Zomato ka dashboard dekh liya. Ek system jaise Zomato ek restaurant ka menu memory mein rakh sakta hai taaki agla open database tak na jaaye.
-- **2. TTL wala trace.** Keys menu, menu, menu, aur fare ticks 1, 2, 5, aur 5 pe aati hain, TTL 3 hai. Tick 1 menu ko 4 tak store karta hai. Tick 2 hit hai. Tick 5, 4 ke baad hai, isliye menu miss hai aur fare bhi miss hai. Yeh 1 hit aur 3 misses hain. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo.
-- **3. Invalidation.** Pehli get miss hoti hai aur v1 store karti hai. Agli get hit hai. Remove key hata deta hai. Uske baad ki get miss hoti hai aur v2 store karti hai. Aakhri get hit hai. Yeh 2 hits aur 2 misses hain. Is trace ko pehle program ke output 1 3 se mat jodo jab tak units same na hon.
-- **4. Interview mein kaise bolo.** Hit fresh key hai. Miss source tak jaati hai. TTL copy ko expire karta hai. Invalidation write pe copy hata deta hai. Is line mein definition aur number dono hain.
-- **5. Edge.** Agar doosri menu read tick 4 pe ho, woh hit hai, kyunki 4 expiry ke barabar hai.
+- Hit copy return karta hai. Miss source padhta hai aur cache bharta hai.
+- TTL 3 ke saath chaar lookups 1 hit aur 3 misses print karte hain.
+- Invalidation key delete karti hai. Aagli read miss hai. File 2 2 print karti hai.
+- Lamba TTL reads bachata hai aur purana data deta hai.
+- Stampede ek hi key ke kai misses ek hi pal mein hain.
 
-## Practice Questions
+## Practice
 
-1. Pehla program kya print karta hai aur rule kya hai?
-
-:::answer
-**Jawab:** Output 1 3 hai. Rule paper pe likho.
-
-1. Input: menu tick 1, menu tick 2, menu tick 5, fare tick 5, TTL 3
-2. Rule: Hit ke liye stored expiry tick se badi ya barabar honi chahiye. Miss tick plus TTL store karta hai.
-3. Result 1 3 hona chahiye.
-4. Program se milao, program ko pehli answer key mat banao.
-
-**Edges:** Agar doosri menu read tick 4 pe ho, woh hit hai, kyunki 4 expiry ke barabar hai.
-:::
-
-2. Doosra program CacheInvalidate.java kya print karta hai?
+1. CacheTtl kya print karta hai?
 
 :::answer
-**Jawab:** Output 2 2 hai.
-
-1. Input: menu key pe get, get, remove, get, get
-2. Rule: Maujood key hit hai. Remove ke baad agli get miss hai aur nayi value store karti hai.
-3. Paper 2 2 de.
-4. Stdout ki line se milao.
-
-**Edges:** Agar input badle to TTL 1 hone pe tick 2 ki read miss ban jaati hai, isliye hit count girta hai.
+1 3. Sirf tick 2 wali menu lookup expiry ke andar hai. Baaki teen lookups miss hoti hain.
 :::
 
-3. Kya dono outputs ko jodna theek hai?
+2. CacheInvalidate kya print karta hai?
 
 :::answer
-**Jawab:** Tabhi jodo jab units same hon. Warna nahi.
-
-1. Pehla output 1 3 hai.
-2. Doosra output 2 2 hai.
-3. Units: Pehla output pehle hits phir misses hai. Doosra output bhi hits phir misses hai. Compare kar sakte ho. Phir bhi 1 3 aur 2 2 ko ek number mein mat jodo jab tak yeh na kaho kaun sa count hai.
-4. Alag units ka sum bekaar metric hai.
-
-**Edges:** Agar dono outputs same unit ke counts hon, tab sum ka matlab bolo, tab bhi naya naam do.
+2 2. Do reads key dhoondhti hain, aur do reads use missing paati hain, unmein se ek delete ke baad.
 :::
 
-4. Kya yeh numbers Zomato ke dashboard se hain?
+3. Cache stampede kya hai?
 
 :::answer
-**Jawab:** Nahi. Yeh lesson assumption hai.
-
-1. Pehla number 1 3 source mein fixed hai.
-2. Doosra number 2 2 bhi fixed hai.
-3. Zomato sirf example hai.
-4. Aap method bolo, secret QPS nahi.
-
-**Edges:** Agar interviewer asal traffic pooche, bolo ki woh aapke paas nahi hai aur aap assumption likh kar aage badhte ho.
+Kai requests ek hi key ek saath miss karti hain aur sab database padhti hain. Unmein se ek ko cache bharna chahiye, sabko nahi.
 :::
 
-5. Galat line kya hai jo aap nahi bolenge?
-
-:::answer
-**Jawab:** purane menu ko hit maan lena sirf isliye ki key ab bhi map mein hai.
-
-1. Galat: purane menu ko hit maan lena sirf isliye ki key ab bhi map mein hai.
-2. Sahi definition: Hit fresh copy hai. Miss source tak ki trip hai.
-3. Number 1 3 us definition ke andar aata hai.
-4. Dono ko alag sentences mein rakho.
-
-**Edges:** TTL 1 hone pe tick 2 ki read miss ban jaati hai, isliye hit count girta hai.
-:::
-
-6. Input badalne pe aap kya karte ho?
-
-:::answer
-**Jawab:** Purana output chhodo aur rule dubara chalao.
-
-1. Purana pehla output 1 3 tha.
-2. Naya case: TTL 1 hone pe tick 2 ki read miss ban jaati hai, isliye hit count girta hai.
-3. Rule wahi hai, numbers naye hain.
-4. Naya paper, phir program ke numbers badal kar milao.
-
-**Edges:** Agar naya input exact divide ho jaaye to extra round up mat jodna, jab rule round up na kehta ho.
-:::
-
-## Assignment
-
-CacheTtl ka TTL 3 se 1 kar do aur naya hits misses paper pe likho, phir program chala kar milao. Neeche likho ki yeh Zomato ka menu traffic nahi, lesson assumption hai, aur tick 4 equality wala edge alag se ek line mein likho.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Caching ka matlab kya hai?
+Tick 5 menu ko miss kyun karta hai?
 ---
-Cache kisi mehengi read ki chhoti tez copy hai, jaise menu. Hit ka matlab hai key maujood hai aur uska TTL, time to live, abhi khatam nahi hua. Miss ka matlab hai key nahi hai ya purani hai, isliye aap source padhte ho aur phir result store karte ho. Invalidation source badalte hi copy hata ya badal deta hai, TTL ka intezaar nahi karta.
-
-Ek system jaise Zomato ek restaurant ka menu memory mein rakh sakta hai taaki agla open database tak na jaaye. Galat line yeh hai: purane menu ko hit maan lena sirf isliye ki key ab bhi map mein hai.
+Tick 1 pe store hui entry tick 4 tak fresh hai. Tick 5 baad mein hai, isliye copy purani hai aur lookup miss gini jaati hai.
 :::
 
 :::qa
-Pehla program 1 3 kyun print karta hai?
+Cache entry kaun delete kar sakta hai?
 ---
-Keys menu, menu, menu, aur fare ticks 1, 2, 5, aur 5 pe aati hain, TTL 3 hai. Tick 1 menu ko 4 tak store karta hai. Tick 2 hit hai. Tick 5, 4 ke baad hai, isliye menu miss hai aur fare bhi miss hai. Yeh 1 hit aur 3 misses hain. Hit ke liye stored expiry tick se badi ya barabar honi chahiye. Miss tick plus TTL store karta hai.
-
-Yeh Zomato ka dashboard nahi hai. Paper pe input menu tick 1, menu tick 2, menu tick 5, fare tick 5, TTL 3 se yahi number aata hai. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Woh writer jisne source badla, ya TTL. Jo reader sirf hit kare woh akela raasta nahi hona chahiye jo change jaane.
 :::
 
 :::qa
-Doosra program 2 2 kyun print karta hai?
+Ek shared key kya galat karti hai?
 ---
-Pehli get miss hoti hai aur v1 store karti hai. Agli get hit hai. Remove key hata deta hai. Uske baad ki get miss hoti hai aur v2 store karti hai. Aakhri get hit hai. Yeh 2 hits aur 2 misses hain. Maujood key hit hai. Remove ke baad agli get miss hai aur nayi value store karti hai.
-
-Edge yeh hai: Agar doosri menu read tick 4 pe ho, woh hit hai, kyunki 4 expiry ke barabar hai. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Do users jin ke menu alag hon ek doosre ko overwrite karenge. Key mein woh hona chahiye jo value ko alag banata hai.
 :::
 
 :::qa
-Dono numbers ko ek metric kyun nahi banate?
+Kya cache database ki jagah hai?
 ---
-Units yeh hain: Pehla output pehle hits phir misses hai. Doosra output bhi hits phir misses hai. Compare kar sakte ho. Phir bhi 1 3 aur 2 2 ko ek number mein mat jodo jab tak yeh na kaho kaun sa count hai. Alag unit ka sum kisi cheez ka naam nahi hai.
-
-1 3 aur 2 2 alag sentences hain. Interview mein dono bolo, plus karke naya number mat banao. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Nahi. Database source rehta hai. Cache copy hai jise aap gira sakte ho. Girane ke baad agali read miss hoti hai aur phir bharti hai.
 :::
 
 :::qa
-Interview mein pehli line kya hai?
+Lambe TTL ka trade-off kya hai?
 ---
-Hit fresh key hai. Miss source tak jaati hai. TTL copy ko expire karta hai. Invalidation write pe copy hata deta hai. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Uske baad 1 3 aur 2 2 unke units ke saath. Phir ruko. Zomato ka private number invent mat karo. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Kam database reads, aur lambi khidki jisme copy source se alag ho. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
 :::
 
-:::qa
-Input badle to kya karte ho?
----
-TTL 1 hone pe tick 2 ki read miss ban jaati hai, isliye hit count girta hai. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+## Problems
 
-Purana 1 3 ya 2 2 tab automatic sahi nahi rehta. Rule dubara chalao. Yeh lesson assumption ka method hai. Yeh Zomato ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-:::
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

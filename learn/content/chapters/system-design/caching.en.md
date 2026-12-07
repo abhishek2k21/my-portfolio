@@ -1,16 +1,25 @@
 ---
-title: Caching
+title: "Caching"
 slug: caching
 section: system-design
-description: "A cache is a small fast copy. A hit means a fresh entry was found, a miss means the source had to be read, a TTL makes the entry stale, and invalidation deletes the copy when the source changes."
-tags: [cache, ttl, invalidation, hit-miss]
+description: "A menu with a TTL of 3 ticks prints 1 hit and 3 misses. Invalidation then prints 2 and 2."
+tags: ["cache","ttl","invalidation"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL.  The two programs in this chapter print 1 3 and 2 2. Both are lesson assumptions.
+The database is the source. A cache is a small fast copy with an expiry. A hit returns the copy and does not touch the source. A miss reads the source and fills the cache. If you never delete or expire the copy, the user sees yesterday's menu after the kitchen changed it. TTL is a clock. Invalidation is an explicit delete when the source changes. This chapter counts both.
 
-Keys menu, menu, menu, and fare arrive at ticks 1, 2, 5, and 5 with a TTL of 3. Tick 1 stores menu until 4. Tick 2 is a hit. Tick 5 is past 4, so menu misses and fare misses. That is 1 hit and 3 misses. The first get misses and stores v1. The next get hits. A remove drops the key. The following get misses and stores v2. The last get hits. That is 2 hits and 2 misses. Do not add them together when the units differ. treating a stale menu as a hit just because the key is still in the map.
+## Definition
+
+CacheTtl uses a map from key to the last tick the entry is fresh. TTL is 3. At tick 1, menu is missing, so it is a miss and the expiry becomes 4. At tick 2, 2 is still within 4, so it is a hit. At tick 5, 5 is past 4, so menu misses again and the expiry becomes 8. Fare at tick 5 is a first sight, a miss. The print is 1 hit and 3 misses. CacheInvalidate does not use a clock. It misses, hits, deletes, misses, and hits. Two hits and two misses. A stampede is many misses at once for the same key, all reading the database. A single-flight lock or a short stale-while-revalidate policy is the usual damper. The program does not simulate a stampede. It shows expiry and delete.
+
+Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+
+## Example
+
+Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
 
 :::diagram
 title: A hit never touches the database
@@ -19,39 +28,7 @@ lane: request | cache hit | return
 lane: request | cache miss | database | fill cache
 :::
 
-## 1. Hit, miss, and TTL
-
-A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL.  The wrong line is: treating a stale menu as a hit just because the key is still in the map.
-
-### 1.1 What the word means
-
-A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL. Say this definition before the number, or the listener thinks you saw a Zomato dashboard. 
-
-The boundary is: treating a stale menu as a hit just because the key is still in the map. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 1.2 The path of one request
-
-The request asks for a menu key, the cache checks expiry, and only a miss continues to the database. Do not break this path into more than three boxes until the first path is clear. 
-
-If the middle piece fails, a later number can still print, but the person's result is wrong. treating a stale menu as a hit just because the key is still in the map. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## 2. The TTL trace
-
-The first program CacheTtl.java prints 1 3. Keys menu, menu, menu, and fare arrive at ticks 1, 2, 5, and 5 with a TTL of 3. Tick 1 stores menu until 4. Tick 2 is a hit. Tick 5 is past 4, so menu misses and fare misses. That is 1 hit and 3 misses.
-
-### 2.1 Trace on paper
-
-Keys menu, menu, menu, and fare arrive at ticks 1, 2, 5, and 5 with a TTL of 3. Tick 1 stores menu until 4. Tick 2 is a hit. Tick 5 is past 4, so menu misses and fare misses. That is 1 hit and 3 misses. Write this order on paper before the program. If the result is off by a zero, check the operator.
-
-This trace is the checkpoint for a menu cache. Do not memorize 1 3. When the input changes, the result changes, and the method does not. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.2 The program
-
-Keys menu, menu, menu, and fare arrive at ticks 1, 2, 5, and 5 with a TTL of 3. Tick 1 stores menu until 4. Tick 2 is a hit. Tick 5 is past 4, so menu misses and fare misses. That is 1 hit and 3 misses. Read the comment. It states what the lesson numbers mean. The name Zomato is not a claim in that comment.
-
-If you run the program first and memorize 1 3, you freeze when the next input arrives. Paper wins. The program is the check. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches a menu cache. Keys menu, menu, menu, and fare arrive at ticks 1, 2, 5, and 5 with a TTL of 3. Tick 1 stores menu until 4. Tick 2 is a hit. Tick 5 is past 4, so menu misses and fare misses. That is 1 hit and 3 misses. The output is 1 3. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 1 3.
+Keys and ticks are menu, menu, menu, fare at times 1, 2, 5, 5. The TTL is 3.
 
 ```java CacheTtl.java run
 public class CacheTtl {
@@ -83,23 +60,7 @@ public class CacheTtl {
 1 3
 ```
 
-## 3. Invalidation
-
-The second program CacheInvalidate.java prints 2 2. The first get misses and stores v1. The next get hits. A remove drops the key. The following get misses and stores v2. The last get hits. That is 2 hits and 2 misses. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.1 The second trace
-
-The first get misses and stores v1. The next get hits. A remove drops the key. The following get misses and stores v2. The last get hits. That is 2 hits and 2 misses. Do not add this trace to the first output 1 3 unless the units match. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-Edge: If the second menu read is at tick 4, it is still a hit, because 4 is equal to the expiry. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.2 The second program
-
-The first get misses and stores v1. The next get hits. A remove drops the key. The following get misses and stores v2. The last get hits. That is 2 hits and 2 misses. A present key is a hit. After remove, the next get is a miss and stores the new value. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
-
-The two outputs, 1 3 and 2 2, are different sentences. Do not add them into a new metric. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches a menu cache. The first get misses and stores v1. The next get hits. A remove drops the key. The following get misses and stores v2. The last get hits. That is 2 hits and 2 misses. The output is 2 2. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 2 2.
+The map stores menu, serves one hit, deletes the key, and stores it again.
 
 ```java CacheInvalidate.java run
 public class CacheInvalidate {
@@ -124,177 +85,90 @@ public class CacheInvalidate {
 2 2
 ```
 
-## 4. How to say it
+Requirements: a repeated read of a fresh menu should skip the database, and a changed menu must not stay forever. Estimate: TTL of 3 ticks, four lookups. High-level design: request, cache, database on a miss. Deep dive: one hit, three misses, then two and two after a delete. Trade-off: a longer TTL saves database reads and serves staler data. Invalidation is fresher and needs a reliable signal from the writer.
 
-Say: A hit is a fresh key. A miss goes to the source. TTL expires the copy. Invalidation deletes it on a write. Then say 1 3 and 2 2 with their units. Then stop. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
 
-### 4.1 The order
+## Dry run
 
-A hit is a fresh key. A miss goes to the source. TTL expires the copy. Invalidation deletes it on a write. That line has both the definition and the room for the number. A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL.
+Tick 1 menu: miss, fresh until 4. Tick 2 menu: hit. Tick 5 menu: miss, fresh until 8. Tick 5 fare: miss. Print 1 3. Second file: miss and store, hit, delete, miss and store, hit. Print 2 2. Read the print again and check each digit against that walk before you trust the diagram.
 
-Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about a menu cache. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Common mistakes
 
-### 4.2 The assumption
-
-treating a stale menu as a hit just because the key is still in the map. Replace that wrong line with the assumption. a TTL of 1 makes the tick 2 read a miss, so the hit count falls. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-In the assignment you will change one input and match a new output of CacheTtl.java or CacheInvalidate.java on paper. The old 1 3 becomes wrong then. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A hit is a fresh key. A miss goes to the source. TTL expires the copy. Invalidation deletes it on a write. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 1 3.
-line: The second checkpoint prints 2 2.
-line: A hit is a fresh copy. A miss is a trip to the source.
-line: These figures are a lesson assumption, not a private measurement.
-line: I will not invent an internal number for Zomato. | Do not invent an internal number for Zomato.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Treating a hit as proof the value matches the database. It matches the copy until TTL or a delete.
+- Forgetting that many misses at one expiry can stampede the database.
+- Caching a value that is different for every user under one shared key.
+- Deleting the database row and leaving the cache entry in place.
 
 ## Summary
 
-- **1. Hit, miss, and TTL.** A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL. Say this definition before the number, or the listener thinks you saw a Zomato dashboard.
-- **2. The TTL trace.** Keys menu, menu, menu, and fare arrive at ticks 1, 2, 5, and 5 with a TTL of 3. Tick 1 stores menu until 4. Tick 2 is a hit. Tick 5 is past 4, so menu misses and fare misses. That is 1 hit and 3 misses. Write this order on paper before the program. If the result is off by a zero, check the operator.
-- **3. Invalidation.** The first get misses and stores v1. The next get hits. A remove drops the key. The following get misses and stores v2. The last get hits. That is 2 hits and 2 misses. Do not add this trace to the first output 1 3 unless the units match. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **4. How to say it.** A hit is a fresh key. A miss goes to the source. TTL expires the copy. Invalidation deletes it on a write. That line has both the definition and the room for the number.
-- **5. Edge.** If the second menu read is at tick 4, it is still a hit, because 4 is equal to the expiry.
+- A hit returns the copy. A miss reads the source and fills the cache.
+- With TTL 3, the four lookups print 1 hit and 3 misses.
+- Invalidation deletes the key. The next read is a miss. The file prints 2 2.
+- A long TTL saves reads and serves older data.
+- A stampede is many misses for one key at the same moment.
 
-## Practice Questions
+## Practice
 
-1. What does the first program print, and what is the rule?
-
-:::answer
-**Answer:** The output is 1 3. Write the rule on paper.
-
-1. Input: menu at 1, menu at 2, menu at 5, fare at 5, TTL 3
-2. Rule: A hit needs the stored expiry to be greater than or equal to the tick. A miss stores tick plus TTL.
-3. The result should be 1 3.
-4. Match the program. Do not make the program the first answer key.
-
-**Edges:** If the second menu read is at tick 4, it is still a hit, because 4 is equal to the expiry.
-:::
-
-2. What does the second program CacheInvalidate.java print?
+1. What does CacheTtl print?
 
 :::answer
-**Answer:** The output is 2 2.
-
-1. Input: get, get, remove, get, get on the menu key
-2. Rule: A present key is a hit. After remove, the next get is a miss and stores the new value.
-3. Paper should give 2 2.
-4. Match the stdout line.
-
-**Edges:** If the input changes, a TTL of 1 makes the tick 2 read a miss, so the hit count falls.
+1 3. Only the menu lookup at tick 2 is inside the expiry. The other three lookups miss.
 :::
 
-3. Is it correct to add the two outputs?
+2. What does CacheInvalidate print?
 
 :::answer
-**Answer:** Add them only when the units match. Otherwise no.
-
-1. The first output is 1 3.
-2. The second output is 2 2.
-3. Units: The first output is hits then misses. The second output is also hits then misses. You may compare them. You still should not add 1 3 to 2 2 into one number without saying which count you mean.
-4. A sum of different units is a useless metric.
-
-**Edges:** If both outputs are counts in the same unit, you may add them, and you still give the sum a name.
+2 2. Two reads find the key, and two reads find it missing, one of those after the delete.
 :::
 
-4. Do these numbers come from a Zomato dashboard?
+3. What is a cache stampede?
 
 :::answer
-**Answer:** No. They are a lesson assumption.
-
-1. The first number 1 3 is fixed in the source.
-2. The second number 2 2 is fixed too.
-3. Zomato is only the example.
-4. Say the method, not a secret QPS.
-
-**Edges:** If the interviewer asks for real traffic, say you do not have it and you move forward by writing an assumption.
+Many requests miss the same key together and all read the database. One of them should fill the cache, not all of them.
 :::
 
-5. What is the wrong line you will not say?
-
-:::answer
-**Answer:** treating a stale menu as a hit just because the key is still in the map.
-
-1. Wrong: treating a stale menu as a hit just because the key is still in the map.
-2. Right definition: A hit is a fresh copy. A miss is a trip to the source.
-3. The number 1 3 belongs inside that definition.
-4. Keep them in separate sentences.
-
-**Edges:** a TTL of 1 makes the tick 2 read a miss, so the hit count falls.
-:::
-
-6. What do you do when the input changes?
-
-:::answer
-**Answer:** Drop the old output and run the rule again.
-
-1. The old first output was 1 3.
-2. New case: a TTL of 1 makes the tick 2 read a miss, so the hit count falls.
-3. The rule stays. The numbers are new.
-4. New paper, then change the program numbers and match.
-
-**Edges:** If the new input divides exactly, do not add an extra for rounding unless the rule says to round up.
-:::
-
-## Assignment
-
-Change the TTL in CacheTtl from 3 to 1, write the new hits and misses on paper, then run the program and match. Under that, write that this is not Zomato menu traffic, it is a lesson assumption, and write the tick-4 equality edge as its own line.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What does Caching mean?
+Why does tick 5 miss menu?
 ---
-A cache is a small fast copy of something expensive to read, such as a menu. A hit means the key is present and its TTL, the time to live, has not passed. A miss means the key is absent or stale, so you read the source and then store the result. Invalidation deletes or replaces the copy when the source changes, instead of waiting for the TTL.
-
- The wrong line is: treating a stale menu as a hit just because the key is still in the map.
+The entry stored at tick 1 is fresh until tick 4. Tick 5 is later, so the copy is stale and the lookup counts as a miss.
 :::
 
 :::qa
-Why does the first program print 1 3?
+Who is allowed to delete the cache entry?
 ---
-Keys menu, menu, menu, and fare arrive at ticks 1, 2, 5, and 5 with a TTL of 3. Tick 1 stores menu until 4. Tick 2 is a hit. Tick 5 is past 4, so menu misses and fare misses. That is 1 hit and 3 misses. A hit needs the stored expiry to be greater than or equal to the tick. A miss stores tick plus TTL.
-
-This is not a Zomato dashboard. On paper, the input menu at 1, menu at 2, menu at 5, fare at 5, TTL 3 produces this number. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+The writer that changed the source, or a TTL. A reader that only hits should not be the only path that learns about a change.
 :::
 
 :::qa
-Why does the second program print 2 2?
+What does one shared key get wrong?
 ---
-The first get misses and stores v1. The next get hits. A remove drops the key. The following get misses and stores v2. The last get hits. That is 2 hits and 2 misses. A present key is a hit. After remove, the next get is a miss and stores the new value.
-
-The edge is: If the second menu read is at tick 4, it is still a hit, because 4 is equal to the expiry. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Two users with different menus would overwrite each other. The key has to include whatever makes the value different.
 :::
 
 :::qa
-Why not turn both numbers into one metric?
+Does a cache replace the database?
 ---
-The units are: The first output is hits then misses. The second output is also hits then misses. You may compare them. You still should not add 1 3 to 2 2 into one number without saying which count you mean. A sum across different units is not the name of anything.
-
-1 3 and 2 2 are different sentences. Say both in the interview. Do not add them into a new number. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+No. The database remains the source. The cache is a copy you can drop. After a drop, the next read misses and fills again.
 :::
 
 :::qa
-What is the first line in the interview?
+What is the trade-off of a longer TTL?
 ---
-A hit is a fresh key. A miss goes to the source. TTL expires the copy. Invalidation deletes it on a write. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-After that, 1 3 and 2 2 with their units. Then stop. Do not invent a private Zomato number. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Fewer database reads, and a longer window where the copy disagrees with the source.
 :::
 
-:::qa
-What do you do if the input changes?
----
-a TTL of 1 makes the tick 2 read a miss, so the hit count falls. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Problems
 
-The old 1 3 or 2 2 is not automatically still right. Run the rule again. That is the method of a lesson assumption. This is not a private Zomato number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-:::
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

@@ -1,40 +1,33 @@
 ---
-title: "Latency and Throughput"
+title: "Latency and throughput"
 slug: latency-throughput
 section: system-design
-description: "Latency is the wait for one request. Throughput is how many requests finish in one second. They are different, so a queue can raise latency while throughput stays flat."
-tags: [latency, throughput, queueing, performance]
+description: "Three sequential hops add to 75 ms. Arrivals exceed capacity by 220 each second."
+tags: ["latency","throughput","capacity"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Latency means how long one request waits, from the send until the response arrives. Throughput means how many requests finish in one second. These are two different numbers. A page can feel quick and the site can still fall behind if arrivals exceed throughput. This chapter uses a lesson assumption: the app takes 20 ms, the database 40 ms, the network 15 ms, capacity is 500 per second, and arrival is 720 per second. This is not a private IRCTC measurement.
+A user feels one request. The operator counts how many requests finish. Those are different questions, and a design that improves one can hurt the other. Latency is the wait for a single request. Throughput is completions per second. A queue can hold the extra arrivals so the service does not fall over, and the requests at the back of the queue wait longer. Latency went up. Throughput stayed at the speed of the workers. This chapter adds a sequential path, then subtracts capacity from arrivals.
 
-In interviews people fold both ideas into the single word performance. Then they have one number and the question had two. Say latency first, by adding the hops. Then say throughput, as the gap between capacity and arrival. The queue rule is small: when people stand in line, each new person waits longer, but the counter does not get faster until you add a counter. The same thing happens in computers.
+## Definition
+
+On a sequential path, the waits add. The program prints 20 + 40 + 15, which is 75 ms. That sum is wrong for hops that run at the same time. Parallel hops take the slower one, not the total. Read the diagram before you add: these three boxes are one after another, so the sum is the right model. Throughput is not the inverse of that 75 ms unless one worker does nothing else. A worker that takes 75 ms and does one request at a time finishes about 13 a second. Many workers change the throughput. The second program does not convert milliseconds. It takes a stated capacity of 500 and arrivals of 720 and prints 220. Those are lesson assumptions. The gap is how fast a queue would grow if nothing else changed.
+
+Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+
+## Example
+
+Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
 
 :::diagram
 title: The sum of three hops
-caption: Latency of this path is 20 + 30 + 40 = 90 ms. Throughput is how many of these paths finish in one second. That is a different number.
-lane: client 20 ms | app 30 ms | database 40 ms
+caption: Latency of this path is 20 + 40 + 15 = 75 ms. Throughput is how many of these paths finish in one second. That is a different number.
+lane: app 20 ms | database 40 ms | network 15 ms
 :::
 
-## 1. Latency: the wait for one request
-
-Do not leave latency in seconds when the hops are in milliseconds. This lesson has three hops. The app spends 20 milliseconds reading the request and building the response. The database spends 40 milliseconds finding the row. The network spends 15 milliseconds on the path between them. The sum is 75 milliseconds. The user feels 75, even if a slide shows only the database's 40. A hop you skip does not make that wait disappear.
-
-### 1.1 The hops are separate
-
-Each hop has its own reason. If the app is slow, look at code or a lock. If the database is slow, look at the query or an index, which belongs to the SQL course. If the network is slow, look at distance or an extra round trip. Do not melt all three into 'the server is slow.' The interviewer will ask which hop. You should have three numbers and their sum. You can add 20, 40, and 15 without a calculator, because they are small integers.
-
-Percentiles belong here only as a warning that an average can lie. If 99 requests arrive in 75 ms and one request waits 2 seconds, the average rises a little and that one user is still unhappy. This chapter's program does not compute an average. It adds these three lesson numbers. When you later say p95, you mean 95 percent of requests finish inside that wait. Call 75 the total latency for this example, not a p95, because we did not measure a distribution.
-
-### 1.2 Check the sum
-
-On paper make three rows: app, database, network. Draw a line and add. After 60, add 15, and you have 75. The usual mistake is the unit: someone writes 20 seconds. Twenty seconds would ruin a ticket page, while 20 milliseconds is a normal lesson number. The program assumes milliseconds and does not print the unit, only 75. You put the unit back in the sentence: 75 milliseconds. Without a unit, 75 could mean anything.
-
-This sum changes when you add another hop, such as a cache. If the cache costs 5 ms and the database is skipped, the new sum is 20 plus 5 plus 15, which is 40. The old 75 applies when every request reaches the database. Do not merge the two scenes into one number. The program runs only the database scene. You will add the cache scene yourself in practice. Do not call the printed 75 'always.' Call it the total for this path.
-
-This program adds the latency of one request. The lesson assumption is app 20 ms, database 40 ms, and network 15 ms. The sum is 75. This is not a measured IRCTC number. The program does not print the unit, so you say milliseconds in the answer. If you skip a hop, your paper will not match 75. All three numbers are fixed in the source.
+The path is sequential: 20 ms in the app, 40 ms in the database, 15 ms on the network.
 
 ```java LatencyBudget.java run
 public class LatencyBudget {
@@ -54,23 +47,7 @@ public class LatencyBudget {
 75
 ```
 
-## 2. Throughput: work finished in one second
-
-Throughput is the rate at which work finishes, not the rate at which people arrive. In this lesson assumption the system can finish 500 requests per second. Arrival is 720. The gap is 220. Those 220 join a queue every second, until you raise capacity or lower arrival. A latency of 75 ms does not close this gap. A fast request and a small capacity can exist together.
-
-### 2.1 Arrival and capacity
-
-Do not treat capacity as peak CPU until you have measured it. Here 500 is a given assumption, so the subtraction stays simple. If a real system does 500 only while the database is healthy, and the database slows down, capacity falls. Then the gap grows. In the interview say: given capacity 500 and arrival 720, the uncovered rate is 220 per second. The word given keeps the assumption visible.
-
-Do not turn 220 into 220 users. Maybe 100 users are clicking very fast. Throughput is not a count of users. It is completed requests per second. Saying 'we have 720 users' breaks this calculation. The right line is that 720 requests arrive per second. A user count is a different assumption, as in the estimation chapter, where you multiply users by actions to get requests.
-
-### 2.2 The gap program
-
-The program only subtracts capacity from arrival. It does not simulate a queue and it is not a stand-in for a cluster, because there is no play-acting of a distributed system here. It is integer subtraction. The output is 220. If you compute 720 minus 500 and write 2200, you added a zero. That is the same estimation mistake. Check zeros even on a small number. 720 minus 500 should be 220 in your hand before you trust the program.
-
-If arrival is 500, the gap is 0 and the queue does not grow in that second. If arrival is 400, the gap is negative, which means 100 of spare capacity. The program would print a negative too if the numbers were like that, but in this file arrival is larger, so 220 is positive. Do not call a negative gap a problem. It is headroom. A positive gap is the problem, because work waits and forms a line. Say what the sign means, not only the absolute value.
-
-This program computes the throughput gap. The lesson assumption is capacity of 500 requests per second and arrival of 720. The output is 220, meaning that many requests do not finish each second. This is not IRCTC traffic. Do not add this 220 to the latency of 75. The units differ. Subtract on paper first, then match the output.
+Capacity is 500 finished requests a second. Arrivals are 720. The print is the gap.
 
 ```java ThroughputGap.java run
 public class ThroughputGap {
@@ -89,193 +66,90 @@ public class ThroughputGap {
 220
 ```
 
-## 3. A queue raises latency
+Requirements: one request should have a budget you can add up, and the service should say when arrivals exceed what it finishes. Estimate: 20, 40, and 15 ms in a line, and 720 against 500. High-level design: app, then database, then network, as three boxes. Deep dive: the sum is 75. The gap is 220 a second. Trade-off: adding a queue saves the process from refusing everyone, and it spends that saving as extra latency for the requests that wait.
 
-When the gap is 220, 220 extra requests stand in line every second. One request's service time can be 75 ms, but before that it has to wait in line. That extra wait joins latency, because the user counts time from send until response. Service time stays the same until you make the work faster. The line's wait grows on its own. So 'we are at 75 ms' becomes false once a queue exists.
+Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
 
-### 3.1 Service time and queue time
+## Dry run
 
-Do a small dry run. At second 1 there are 220 requests in line and no older line. Capacity is 500, but arrival was 720, so 220 remain. If the next second has the same gap, the line becomes 440. Latency cannot stay '75 ms' then, because the wait of 440 requests will exceed the service time. I am not asking for an exact queue-delay formula here. I want the direction right: a longer line, a longer wait, and throughput still 500.
+Add 20, then 40, then 15. The line is 75. Do not add a fourth hop that runs beside these three. Subtract 500 from 720. The line is 220. That 220 is unfinished work per second, not a latency. Read the print again and check each digit against that walk before you trust the diagram.
 
-The fixes are also separate. To cut service-time latency, remove a hop, such as a useless database round trip. To raise throughput, do more work in parallel, such as the extra machines from the scalability chapter, or move expensive work onto a slow path behind a queue. The two fixes are not one button. If you only upgrade CPU and take service time from 75 ms to 60 ms, while arrival stays 720, capacity may rise a little, but you should not claim victory before you measure the gap.
+## Common mistakes
 
-### 3.2 What not to mix
-
-Do not add 75 and 220 to make 295. That number is not a thing. 75 milliseconds is one request's service budget. 220 requests per second is a rate gap. Adding them is the same mistake as adding 5 kilometers and 5 hours. An interviewer will notice at once. Write them on separate lines. Latency on the left. Throughput on the right. Between them, a queue arrow that shows the gap can increase latency.
-
-Practice the spoken line. One request waits 75 milliseconds on this path. The system finishes 500 per second, and 720 arrive, so 220 per second are not covered. Those wait in a queue, which adds latency beyond 75. That line has three facts and no private IRCTC number. If you only say the site is slow, you named neither the hop nor the gap. Slow is a complaint. 75 and 220 are a diagnosis.
-
-## 4. Both numbers together
-
-Keep the order of the answer fixed. First define latency, then this path's 75 ms. Then define throughput, then 500, 720, and the gap of 220. Then one line: a queue pushes latency past 75 when the gap is positive. Then stop. If they ask which hop is largest, say the database at 40 ms. If they ask for the fix, say close the gap or cut hops, and say those are different.
-
-### 4.1 Definition first
-
-A beginner often says the number first because the number is what they remember. 75 is weak until you say it is the sum of three hops. 220 is weak until you say it is arrival minus capacity. The definition gives the number a source. Without a source, the interviewer may think you saw a company's internal dashboard. You added a lesson assumption. That difference is credibility.
-
-Do not open cache, shard, and microservices in one breath. The scope of this question is two numbers and the direction of the queue. Later chapters give cache and shard their own numbers. Naming them here only means this: cutting a hop is a latency job, and adding machines is a throughput job, and only when the request can be split. That link is enough. Do not redraw a whole design here.
-
-### 4.2 Say the assumption out loud
-
-The company name is here because a ticket-like flow makes both latency and throughput easy to see. The wait for one request is separate from how many requests finish in a busy minute. You do not know their real p95, and you should not sound confident about a guess. Call a guess an assumption and keep it small enough to do by hand. A large round number is also fine when you call it an assumption.
-
-In the assignment you will change a hop and the gap. On the new numbers the old 75 and 220 become wrong. The method should stay: write the hops, add them, write arrival, write capacity, subtract, and keep the units apart. When the method stays, a new scene is not frightening. When you only remember 75, a new scene empties you out. Do not memorize the program. Run it as a check.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Latency is the wait for one request. Throughput is how many finish per second. | Latency is one request's wait. Throughput is how many finish per second.
-line: On this path the hops add up to 75 milliseconds. | The hops on this path add to 75 milliseconds.
-line: Capacity is 500 per second and 720 arrive, so the gap is 220. | Capacity is 500 per second, 720 arrive, and the gap is 220.
-line: I will not add milliseconds to requests per second. | Do not add milliseconds to requests per second.
-line: A queue adds wait on top of the 75 millisecond service time.
-line: These figures are lesson assumptions, not a private measurement.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Adding hops that run at the same time. Parallel work takes the max, not the sum.
+- Treating 1000 divided by 75 ms as the service throughput when many workers run.
+- Calling the 220 a latency. It is arrivals minus capacity.
+- Using 720 as a measured peak. It is a lesson assumption.
 
 ## Summary
 
-- **1. Latency: the wait for one request.** Each hop has its own reason. If the app is slow, look at code or a lock. If the database is slow, look at the query or an index, which belongs to the SQL course. If the network is slow, look at distance or an extra round trip. Do not melt all three into 'the server is slow.' The interviewer will ask which hop. You should have three numbers and their sum. You can add 20, 40, and 15 without a calculator, because they are small integers.
-- **2. Throughput: work finished in one second.** Do not treat capacity as peak CPU until you have measured it. Here 500 is a given assumption, so the subtraction stays simple. If a real system does 500 only while the database is healthy, and the database slows down, capacity falls. Then the gap grows. In the interview say: given capacity 500 and arrival 720, the uncovered rate is 220 per second. The word given keeps the assumption visible.
-- **3. A queue raises latency.** Do a small dry run. At second 1 there are 220 requests in line and no older line. Capacity is 500, but arrival was 720, so 220 remain. If the next second has the same gap, the line becomes 440. Latency cannot stay '75 ms' then, because the wait of 440 requests will exceed the service time. I am not asking for an exact queue-delay formula here. I want the direction right: a longer line, a longer wait, and throughput still 500.
-- **4. Both numbers together.** A beginner often says the number first because the number is what they remember. 75 is weak until you say it is the sum of three hops. 220 is weak until you say it is arrival minus capacity. The definition gives the number a source. Without a source, the interviewer may think you saw a company's internal dashboard. You added a lesson assumption. That difference is credibility.
-- **5. Edge.** If there is no network hop, the sum is 60 ms, but then you must say that is a different scene.
+- Latency is the wait for one request. Throughput is how many finish per second.
+- Sequential hops add. The lesson path prints 75 ms.
+- Parallel hops take the slower hop, not the sum.
+- 720 arrivals and 500 capacity print a gap of 220 each second.
+- A queue can absorb that gap and makes the waiting requests slower.
 
-## Practice Questions
+## Practice
 
-1. The app is 20 ms, the database 40 ms, and the network 15 ms. What is the total latency?
-
-:::answer
-**Answer:** The three hops use the same unit, so add them.
-
-1. 20 plus 40 = 60.
-2. 60 plus 15 = 75.
-3. The unit is milliseconds, not seconds.
-4. The answer is 75 ms of service time on this path.
-
-**Edges:** If there is no network hop, the sum is 60 ms, but then you must say that is a different scene.
-:::
-
-2. Capacity is 500 per second and arrival is 720. What is the gap?
+1. What does LatencyBudget print?
 
 :::answer
-**Answer:** Subtract capacity from arrival. Do not count users.
-
-1. Write 720 minus 500.
-2. The difference is 220.
-3. The unit is requests per second.
-4. These 220 can join the queue each second.
-
-**Edges:** If arrival is 500, the gap is 0. If arrival is 400, there are 100 of spare, which is not a problem.
+75. The hops are 20, 40, and 15 ms, one after another.
 :::
 
-3. A cache costs 5 ms and the database is skipped. What is the new sum if the app stays 20 and the network stays 15?
+2. What does ThroughputGap print, and what unit is it?
 
 :::answer
-**Answer:** Put the cache hop in place of the database, then add.
-
-1. The hops are now 20, 5, and 15.
-2. 20 plus 5 = 25.
-3. 25 plus 15 = 40.
-4. The new service time is 40 ms, not the old 75.
-
-**Edges:** If a cache miss still hits the database, you may add 5 plus 40. The miss path is separate.
+220. It is requests per second that do not finish, because 720 arrive and 500 finish.
 :::
 
-4. The gap stays 220 for two seconds and the line starts empty. How long is the line at the end of the second second?
+3. When would you not add the hops?
 
 :::answer
-**Answer:** Add the gap to the line each second. Do not subtract throughput again. The gap is already the leftover.
-
-1. After second 1 the line is 220.
-2. Second 2 adds another 220.
-3. 220 plus 220 = 440.
-4. Service time is still 75 ms on its own. The line's wait is extra.
-
-**Edges:** If capacity rises in the middle, the gap changes. This dry run assumes a constant gap.
+When they run at the same time. The request then waits for the slower hop, not for the total.
 :::
 
-5. Is it correct to add 75 and 220 to make 295?
-
-:::answer
-**Answer:** The units differ, so the sum is meaningless.
-
-1. 75 is milliseconds.
-2. 220 is requests per second.
-3. Adding them is like adding kilometers and hours.
-4. Answer: no, 295 is not the name of a metric.
-
-**Edges:** You may keep both in one sentence, with their units separate, not fused into one number.
-:::
-
-6. Arrival becomes 400 and capacity stays 500. What does the sign of the gap say?
-
-:::answer
-**Answer:** A smaller arrival means spare capacity. The queue does not grow.
-
-1. 400 minus 500 = -100, or 500 minus 400 = 100 spare.
-2. There is no positive uncovered gap.
-3. The line does not grow this second under this assumption.
-4. Latency is still the sum of the hops. Spare capacity does not automatically make that sum zero.
-
-**Edges:** If arrival returns to 720, the spare is gone and the gap is 220 again.
-:::
-
-## Assignment
-
-In LatencyBudget, change the network hop to 30 and write the new sum on paper. In ThroughputGap, set arrival to 900 and capacity to 600 and write the new gap. Next to both results, write one line that the units differ so you did not add them, and that these are lesson assumptions, not a private IRCTC number.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the difference between latency and throughput?
+Why can latency rise while throughput stays flat?
 ---
-Latency is the wait for one request, from send until response. In this lesson it is the sum of three hops: 20 plus 40 plus 15, which is 75 milliseconds. Throughput is how many requests finish in one second. In this lesson capacity is 500 per second.
-
-They do not replace each other. A request can be fast and arrival can still exceed capacity. Then the gap is 220 per second. In an interview, definition first, then the number, then the unit. Do not hide both inside the single word performance.
+The workers finish a constant number per second. Extra arrivals wait. Waiting is latency. The completion rate did not change.
 :::
 
 :::qa
-How does a queue change latency?
+What does the 75 ms assume about the path?
 ---
-Service time is the part where the request is processed at the counter, 75 ms in this lesson. If there is a line before that, that wait also joins the user's latency. When the gap is 220 per second, the line gets longer every second, so the wait grows while the finish rate stays stuck at 500.
-
-You can say 'we are at 75 ms' only when the queue is empty or very short. With a positive gap that sentence is false. The fix is to raise capacity, lower arrival, or cut hops to shrink service time. Those are three different actions.
+That the app, the database, and the network happen one after another. A parallel call would not be added in.
 :::
 
 :::qa
-Which hop is the largest in this example?
+Is 500 a benchmark from a vendor?
 ---
-The database is 40 milliseconds, the app is 20, and the network is 15. The largest hop is the database. That does not mean the database is the largest hop in every system. It means that on this lesson path you look at the database first if you want to cut service time.
-
-You can name an index or an extra round trip without saying that an IRCTC query is slow. You do not have their query plan. You have three assumption numbers. Say the max among them, then say that on a real system you would confirm it by measuring.
+No. It is a lesson assumption, like 720. The useful part is the subtraction. The lesson number is an assumption you can recompute from the inputs.
 :::
 
 :::qa
-Do these numbers come from an IRCTC dashboard?
+What is a capacity gap?
 ---
-No. 20, 40, 15, 500, and 720 are lesson assumptions. The idea is that a system like IRCTC can show a wait for one ticket request and a finish rate in a busy minute as different things. Their real latency, QPS, or SLA is not the number in this chapter.
-
-Give that disclaimer in the interview. The assumptions are small so you can add and subtract by hand. Inventing a large secret number does not increase credibility. Keep a number you can explain from the hops or from the subtraction.
+Arrivals minus what the service finishes in the same second. Here that is 220. A backlog grows at that rate until arrivals fall or capacity rises.
 :::
 
 :::qa
-Why does adding machines not automatically lower latency?
+How do you spend a latency budget?
 ---
-Extra machines can raise throughput when the work can be split, as in the scalability chapter. The hops of one request shrink only when you remove work from that request's path. Two machines do not automatically make a slow query fast if both still run that same query.
-
-So the first question is whether the problem is service time or the queue. If it is the queue, look at capacity or arrival. If it is service time, look at the largest hop. The wrong fix adds boxes and leaves the 40 ms database hop untouched.
+Give each sequential hop a share of the 75 ms and stop adding hops when the sum would pass the budget. Parallel work spends the max, not another addition.
 :::
 
-:::qa
-In what order do you give the answer?
----
-First the definition of latency, then 75 ms and the three hops. Then the definition of throughput, then 500, 720, and the gap of 220. Then one line that a positive gap adds queue wait. Then stop.
+## Problems
 
-If the next question is about the hop, say the database at 40 ms. If the next question is about the fix, describe the gap and the hops as separate actions. Do not invent a private company number. This order shows the listener that you are not mixing the two metrics.
-:::
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

@@ -1,56 +1,33 @@
 ---
-title: "Back-of-the-envelope Estimation"
+title: "Back-of-the-envelope estimation"
 slug: estimation
 section: system-design
-description: "Estimation assumption likh kar multiply karta hai. Users guna actions requests banate hain, rows guna bytes guna copies storage, kyunki yeh lesson numbers hain, kisi company ka traffic nahi."
-tags: [estimation, back-of-the-envelope, qps, storage]
+description: "1000 users ki 20 actions 20000 requests print karti hain. 20000 rows, 500 bytes, aur 2 copies 20000000 bytes print karti hain."
+tags: ["estimation","assumption","storage"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Back-of-the-envelope estimation assumption likh kar multiply karta hai. Throughput, ek second mein kitni requests finish hoti hain, user count nahi hai. Yahan lesson assumption 1000 users aur har ek ke 20 actions hai, isliye daily requests 20000 hain. Storage rows guna bytes guna copies hai. Replica, data ki copy, isliye copy count 2 hai: primary plus ek replica. Peak alag assumption hai. Yeh lesson average ke andar peak nahi chhupata. Inmein se koi figure kisi company ka private QPS nahi hai. Ek system jaise LinkedIn design ko stated daily action count se shuru kar sakta hai, secret dashboard se nahi. Is chapter ke do programs 20000 aur 20000000 print karte hain. Dono lesson assumption hain.
+Bina number ke design database, cache, ya machine count nahi chun sakta. Estimation woh guna hai jo aap dikhate ho, har input ko assumption ka label dekar. Is lesson mein 1000 users guna 20 actions hai 20000 requests. Yeh measurement nahi hai. 20000 rows guna 500 bytes guna 2 copies hai 20000000 bytes. Assumption badlo aur product badal jaata hai. Yahi skill hai. Jo round number aap nikaal na sako woh unit pehna hua andaza hai.
 
-Lesson assumption 1000 users aur har ek ke 20 actions hai, ek din ke liye. 1000 guna 20 barabar 20000 requests hai. 20000 rows, har ek 500 bytes, aur 2 copies, primary plus ek replica. 20000 guna 500 guna 2 barabar 20000000 bytes hai. Inhe ek dusre mein mat jodna jab units alag hon. bina assumption ke bahut bada QPS bol dena.
+## Definition
+
+DailyRequests 1000 ko 20 se guna karta hai aur 20000 print karta hai. Unit bolo: us period ki requests jo aapne maani, yahan din sirf tab jab aapne kaha ho ki 20 actions roz ki hain. File per second nahi kehti. 86400 se divide mat karo jab tak aap woh step awaaz se na jodo. StorageBytes 20000 rows ko 500 bytes se aur 2 copies se guna karta hai aur 20000000 print karta hai. 2 primary plus ek replica hai. Teesri copy product badal degi. Powers of ten hisaab ko checkable rakhte hain. Multiply ke baad round karo, pehle nahi, warna aap assumption ko rounding ke andar chhupa dete ho. Pehle chapters ke 2500, 75 ms, aur 5 tokens wahi aadat the: input ka label, operation chalao, print padho.
+
+Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+
+## Example
+
+Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
 
 :::diagram
-title: Lesson numbers, company traffic nahi
-caption: Yeh lesson assumptions hain. 1 million accounts mein se 10 percent ek din active hon to 100 thousand daily actives. Baaki estimate is number se shuru hoti hai.
+title: Lesson numbers, not a company's traffic
+caption: These are lesson assumptions. If 10 percent of 1 million accounts are active in a day, that is 100 thousand daily actives. The rest of the estimate starts from that number.
 lane: 1 million users | 10 percent active | 100 thousand a day
 :::
 
-## 1. Pehle assumption
-
-Back-of-the-envelope estimation assumption likh kar multiply karta hai. Throughput, ek second mein kitni requests finish hoti hain, user count nahi hai. Yahan lesson assumption 1000 users aur har ek ke 20 actions hai, isliye daily requests 20000 hain. Storage rows guna bytes guna copies hai. Replica, data ki copy, isliye copy count 2 hai: primary plus ek replica. Peak alag assumption hai. Yeh lesson average ke andar peak nahi chhupata. Inmein se koi figure kisi company ka private QPS nahi hai. Ek system jaise LinkedIn design ko stated daily action count se shuru kar sakta hai, secret dashboard se nahi. Galat line yeh hai: bina assumption ke bahut bada QPS bol dena.
-
-### 1.1 Shabd ka matlab
-
-Back-of-the-envelope estimation assumption likh kar multiply karta hai. Throughput, ek second mein kitni requests finish hoti hain, user count nahi hai. Yahan lesson assumption 1000 users aur har ek ke 20 actions hai, isliye daily requests 20000 hain. Storage rows guna bytes guna copies hai. Replica, data ki copy, isliye copy count 2 hai: primary plus ek replica. Peak alag assumption hai. Yeh lesson average ke andar peak nahi chhupata. Inmein se koi figure kisi company ka private QPS nahi hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne LinkedIn ka dashboard dekh liya. Ek system jaise LinkedIn design ko stated daily action count se shuru kar sakta hai, secret dashboard se nahi.
-
-Boundary yeh hai: bina assumption ke bahut bada QPS bol dena. Agar aap yeh line bol doge, aap agla number galat system pe laga doge. Isliye definition aur galat line dono ek saath yaad rakho. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 1.2 Ek request ka rasta
-
-Users likho, actions se multiply karo, phir rows ko bytes aur copies se multiply karo. Is raste ko teen se zyada boxes mein mat todna jab tak pehla rasta saaf na ho. Ek system jaise LinkedIn design ko stated daily action count se shuru kar sakta hai, secret dashboard se nahi. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin user ka result galat hoga. bina assumption ke bahut bada QPS bol dena. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## 2. Requests
-
-Pehla program DailyRequests.java output 20000 deta hai. Lesson assumption 1000 users aur har ek ke 20 actions hai, ek din ke liye. 1000 guna 20 barabar 20000 requests hai. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 2.1 Paper pe trace
-
-Lesson assumption 1000 users aur har ek ke 20 actions hai, ek din ke liye. 1000 guna 20 barabar 20000 requests hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh trace ek back-of-the-envelope estimate ka checkpoint hai. 20000 ko ratta mat banao. Input badlega to result badlega, method nahi. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 2.2 Program
-
-Lesson assumption 1000 users aur har ek ke 20 actions hai, ek din ke liye. 1000 guna 20 barabar 20000 requests hai. Comment padho. Wahan lesson numbers ka matlab likha hai. LinkedIn ka naam wahan claim ki tarah nahi hai. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Agar aap program ko pehle chala kar 20000 yaad karte ho, agla input aate hi atak jaoge. Isliye paper jeetta hai, program check hai. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program ek back-of-the-envelope estimate samjhane ke liye hai. Lesson assumption 1000 users aur har ek ke 20 actions hai, ek din ke liye. 1000 guna 20 barabar 20000 requests hai. Output 20000 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 20000 se milao.
+Lesson assumption: 1000 users, har ek ki 20 actions. Print product hai.
 
 ```java DailyRequests.java run
 public class DailyRequests {
@@ -70,23 +47,7 @@ public class DailyRequests {
 20000
 ```
 
-## 3. Storage
-
-Doosra program StorageBytes.java output 20000000 deta hai. 20000 rows, har ek 500 bytes, aur 2 copies, primary plus ek replica. 20000 guna 500 guna 2 barabar 20000000 bytes hai. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.1 Doosra trace
-
-20000 rows, har ek 500 bytes, aur 2 copies, primary plus ek replica. 20000 guna 500 guna 2 barabar 20000000 bytes hai. Is trace ko pehle program ke output 20000 se mat jodo jab tak units same na hon. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Edge: Agar replica bhool kar 1 copy lo, storage 10000000 bytes hai, 20000000 ka aadha. Edge ko chhupaoge to interviewer wahi poochhega, isliye use trace ke saath likh kar rakho. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.2 Doosra program
-
-20000 rows, har ek 500 bytes, aur 2 copies, primary plus ek replica. 20000 guna 500 guna 2 barabar 20000000 bytes hai. bytes = rows guna bytesEach guna copies. Yahi rule code mein hai. Agar aapka paper alag number de, rule dobara padho, code ko answer key mat banao. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Dono outputs, 20000 aur 20000000, alag sentences hain. Ek sentence mein unhe plus karke naya metric mat banao. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program ek back-of-the-envelope estimate samjhane ke liye hai. 20000 rows, har ek 500 bytes, aur 2 copies, primary plus ek replica. 20000 guna 500 guna 2 barabar 20000000 bytes hai. Output 20000000 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 20000000 se milao.
+Lesson assumption: 20000 rows, har ek 500 bytes, ek primary aur ek replica.
 
 ```java StorageBytes.java run
 public class StorageBytes {
@@ -106,177 +67,156 @@ public class StorageBytes {
 20000000
 ```
 
-## 4. Interview mein kaise bolo
+Requirements: aap machine count ya disk size ko un inputs se bacha sako jo sunne wala badal sake. Estimate: 1000, 20, 20000 rows, 500 bytes, 2 copies. High-level design: users requests bante hain, rows bytes banti hain, copies bytes ko guna karti hain. Deep dive: 20000 requests, 20000000 bytes. Trade-off: rough multiply bahas mein tez hai aur galat hai jab assumption galat ho. Baad mein naapna assumption ki jagah leta hai. Woh use likhne ki aadat ki jagah nahi leta.
 
-Bolo: Main pehle lesson assumption likhta hoon. Ek hazaar users guna bees actions bees hazaar requests hain. Storage do copies rakhta hai, isliye bytes do crore hain. Phir 20000 aur 20000000 ko unke units ke saath bolo. Phir ruko. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
 
-### 4.1 Order
+## Dry run
 
-Main pehle lesson assumption likhta hoon. Ek hazaar users guna bees actions bees hazaar requests hain. Storage do copies rakhta hai, isliye bytes do crore hain. Is line mein definition aur number dono hain. Back-of-the-envelope estimation assumption likh kar multiply karta hai. Throughput, ek second mein kitni requests finish hoti hain, user count nahi hai. Yahan lesson assumption 1000 users aur har ek ke 20 actions hai, isliye daily requests 20000 hain. Storage rows guna bytes guna copies hai. Replica, data ki copy, isliye copy count 2 hai: primary plus ek replica. Peak alag assumption hai. Yeh lesson average ke andar peak nahi chhupata. Inmein se koi figure kisi company ka private QPS nahi hai.
+1000 guna 20 hai 20000. 20000 print karo. 20000 guna 500 hai 10000000. Guna 2 hai 20000000. 20000000 print karo. Agar replica gayab ho, 2 hatao aur bytes aadhe ho jaayein. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
 
-Rukna hissa hai. Cache, shard, queue, aur microservice ek saans mein mat kholo agar sawal ek back-of-the-envelope estimate ka hai. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+## Common mistakes
 
-### 4.2 Assumption
-
-bina assumption ke bahut bada QPS bol dena. Us galat line ko assumption se replace karo. 2000 users aur 20 actions pe 40000 requests honge, 20000 nahi. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Assignment mein aap ek input badloge aur DailyRequests.java ya StorageBytes.java ka naya output paper se milao ge. Purana 20000 tab galat ho jayega. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: I write the lesson assumption first. One thousand users times twenty actions is twenty thousand requests. Storage keeps two copies, so the bytes are twenty million. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: Pehla checkpoint 20000 print karta hai.
-line: Doosra checkpoint 20000000 print karta hai.
-line: Estimate woh assumption hai jise aap dobara nikal sako, yaad kiya hua traffic chart nahi.
-line: Yeh figures lesson assumption hain, private measurement nahi.
-line: I will not invent an internal number for LinkedIn. | Main LinkedIn ka andar ka number invent nahi karunga.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- 20000 ko dekha hua traffic kehna. Program ne do assumptions guna kiye.
+- 86400 se divide karna bina yeh kahe ki aapko requests per second chahiye the.
+- Multiply se pehle har input round karna, jo asli product chhupa deta hai.
+- Byte count mein replica bhoolna. Do copies program ka 2 hain.
 
 ## Summary
 
-- **1. Pehle assumption.** Back-of-the-envelope estimation assumption likh kar multiply karta hai. Throughput, ek second mein kitni requests finish hoti hain, user count nahi hai. Yahan lesson assumption 1000 users aur har ek ke 20 actions hai, isliye daily requests 20000 hain. Storage rows guna bytes guna copies hai. Replica, data ki copy, isliye copy count 2 hai: primary plus ek replica. Peak alag assumption hai. Yeh lesson average ke andar peak nahi chhupata. Inmein se koi figure kisi company ka private QPS nahi hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne LinkedIn ka dashboard dekh liya. Ek system jaise LinkedIn design ko stated daily action count se shuru kar sakta hai, secret dashboard se nahi.
-- **2. Requests.** Lesson assumption 1000 users aur har ek ke 20 actions hai, ek din ke liye. 1000 guna 20 barabar 20000 requests hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Storage.** 20000 rows, har ek 500 bytes, aur 2 copies, primary plus ek replica. 20000 guna 500 guna 2 barabar 20000000 bytes hai. Is trace ko pehle program ke output 20000 se mat jodo jab tak units same na hon.
-- **4. Interview mein kaise bolo.** Main pehle lesson assumption likhta hoon. Ek hazaar users guna bees actions bees hazaar requests hain. Storage do copies rakhta hai, isliye bytes do crore hain. Is line mein definition aur number dono hain. Storage rows guna bytes guna copies hai. Peak alag assumption hai. Yeh lesson average ke andar peak nahi chhupata.
-- **5. Edge.** Agar replica bhool kar 1 copy lo, storage 10000000 bytes hai, 20000000 ka aadha.
+- Estimate labeled multiply hai. Inputs lesson assumptions hain.
+- 1000 users guna 20 actions 20000 requests print karta hai.
+- 20000 rows guna 500 bytes guna 2 copies 20000000 bytes print karta hai.
+- Daily product ko per second mat banao jab tak aap woh division na jodo.
+- Ek assumption badlo aur naya product bolo. Yahi poori method hai.
 
-## Practice Questions
+## Practice
 
-1. Pehla program kya print karta hai aur rule kya hai?
-
-:::answer
-**Jawab:** Output 20000 hai. Rule paper pe likho.
-
-1. Input: 1000 users aur 20 actions
-2. Rule: requests = users guna actions. Seconds se divide mat karo jab tak sawal per second na pooche.
-3. Result 20000 hona chahiye.
-4. Program se milao, program ko pehli answer key mat banao.
-
-**Edges:** Agar replica bhool kar 1 copy lo, storage 10000000 bytes hai, 20000000 ka aadha.
-:::
-
-2. Doosra program StorageBytes.java kya print karta hai?
+1. DailyRequests kya print karta hai?
 
 :::answer
-**Jawab:** Output 20000000 hai.
-
-1. Input: 20000 rows, 500 bytes, 2 copies
-2. Rule: bytes = rows guna bytesEach guna copies.
-3. Paper 20000000 de.
-4. Stdout ki line se milao.
-
-**Edges:** Agar input badle to 2000 users aur 20 actions pe 40000 requests honge, 20000 nahi.
+20000. Yeh 1000 guna 20 hai, requests ki lesson ginti, naapa hua peak nahi.
 :::
 
-3. Kya dono outputs ko jodna theek hai?
+2. StorageBytes kya print karta hai?
 
 :::answer
-**Jawab:** Tabhi jodo jab units same hon. Warna nahi.
-
-1. Pehla output 20000 hai.
-2. Doosra output 20000000 hai.
-3. Units: 20000 is lesson mein requests per day hai. 20000000 bytes hain. Inhe mat jodo.
-4. Alag units ka sum bekaar metric hai.
-
-**Edges:** Agar dono outputs same unit ke counts hon, tab sum ka matlab bolo, tab bhi naya naam do.
+20000000. Yeh 20000 rows guna 500 bytes guna 2 copies hai.
 :::
 
-4. Kya yeh numbers LinkedIn ke dashboard se hain?
+3. Replica hataoge to kya badlega?
 
 :::answer
-**Jawab:** Nahi. Yeh lesson assumption hai.
-
-1. Pehla number 20000 source mein fixed hai.
-2. Doosra number 20000000 bhi fixed hai.
-3. LinkedIn sirf example hai.
-4. Aap method bolo, secret QPS nahi.
-
-**Edges:** Agar interviewer asal traffic pooche, bolo ki woh aapke paas nahi hai aur aap assumption likh kar aage badhte ho.
+Copies input 1 ban jaata hai, aur byte product aadha hokar 10000000 ho jaata hai. Nayi assumption awaaz se bolo.
 :::
 
-5. Galat line kya hai jo aap nahi bolenge?
-
-:::answer
-**Jawab:** bina assumption ke bahut bada QPS bol dena.
-
-1. Galat: bina assumption ke bahut bada QPS bol dena.
-2. Sahi definition: Estimate woh assumption hai jise aap dobara nikal sako, yaad kiya hua traffic chart nahi.
-3. Number 20000 us definition ke andar aata hai.
-4. Dono ko alag sentences mein rakho.
-
-**Edges:** 2000 users aur 20 actions pe 40000 requests honge, 20000 nahi.
-:::
-
-6. Input badalne pe aap kya karte ho?
-
-:::answer
-**Jawab:** Purana output chhodo aur rule dubara chalao.
-
-1. Purana pehla output 20000 tha.
-2. Naya case: 2000 users aur 20 actions pe 40000 requests honge, 20000 nahi.
-3. Rule wahi hai, numbers naye hain.
-4. Naya paper, phir program ke numbers badal kar milao.
-
-**Edges:** Agar naya input exact divide ho jaaye to extra round up mat jodna, jab rule round up na kehta ho.
-:::
-
-## Assignment
-
-DailyRequests mein users 1000 se 2000 karo aur 40000 paper pe likho. StorageBytes mein copies 2 se 3 karo aur naya bytes likho. Neeche likho ki yeh LinkedIn ka traffic nahi, lesson assumption hai, aur peak is average ke andar nahi hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Back-of-the-envelope Estimation ka matlab kya hai?
+Is course mein estimate kya hai?
 ---
-Back-of-the-envelope estimation assumption likh kar multiply karta hai. Throughput, ek second mein kitni requests finish hoti hain, user count nahi hai. Yahan lesson assumption 1000 users aur har ek ke 20 actions hai, isliye daily requests 20000 hain. Storage rows guna bytes guna copies hai. Replica, data ki copy, isliye copy count 2 hai: primary plus ek replica. Peak alag assumption hai. Yeh lesson average ke andar peak nahi chhupata. Inmein se koi figure kisi company ka private QPS nahi hai.
-
-Ek system jaise LinkedIn design ko stated daily action count se shuru kar sakta hai, secret dashboard se nahi. Galat line yeh hai: bina assumption ke bahut bada QPS bol dena. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Un inputs ka guna jo aapne likhe. 1000 guna 20, 20000 print karta hai. Inputs lesson assumptions hain, kisi company ka traffic nahi.
 :::
 
 :::qa
-Pehla program 20000 kyun print karta hai?
+400 pe 2500 ko kitni machines cover karti hain?
 ---
-Lesson assumption 1000 users aur har ek ke 20 actions hai, ek din ke liye. 1000 guna 20 barabar 20000 requests hai. requests = users guna actions. Seconds se divide mat karo jab tak sawal per second na pooche.
-
-Yeh LinkedIn ka dashboard nahi hai. Paper pe input 1000 users aur 20 actions se yahi number aata hai. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+7. Chhe machines 2400 cover karti hain. Program upar round karta hai taaki remainder ke paas bhi machine ho.
 :::
 
 :::qa
-Doosra program 20000000 kyun print karta hai?
+Sequential path ki latency kya hai?
 ---
-20000 rows, har ek 500 bytes, aur 2 copies, primary plus ek replica. 20000 guna 500 guna 2 barabar 20000000 bytes hai. bytes = rows guna bytesEach guna copies. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Edge yeh hai: Agar replica bhool kar 1 copy lo, storage 10000000 bytes hai, 20000000 ka aadha. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+75 ms. Hops 20, 40, aur 15 hain, ek ke baad ek. Parallel hops max lete. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
 :::
 
 :::qa
-Dono numbers ko ek metric kyun nahi banate?
+10 requests aur 3 servers pe round robin kya print karta hai?
 ---
-Units yeh hain: 20000 is lesson mein requests per day hai. 20000000 bytes hain. Inhe mat jodo. Alag unit ka sum kisi cheez ka naam nahi hai. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-20000 aur 20000000 alag sentences hain. Interview mein dono bolo, plus karke naya number mat banao. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+4 3 3. Das teen se poori tarah divide nahi hota, isliye pehla server ek extra request leta hai.
 :::
 
 :::qa
-Interview mein pehli line kya hai?
+Least connections kaun sa server chunta hai?
 ---
-Main pehle lesson assumption likhta hoon. Ek hazaar users guna bees actions bees hazaar requests hain. Storage do copies rakhta hai, isliye bytes do crore hain. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Uske baad 20000 aur 20000000 unke units ke saath. Phir ruko. LinkedIn ka private number invent mat karo. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Index 1. Open jobs 2, 0, aur 1 hain, aur 0 sabse chhota hai. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
 :::
 
 :::qa
-Input badle to kya karte ho?
+TTL cache kya print karta hai?
 ---
-2000 users aur 20 actions pe 40000 requests honge, 20000 nahi. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Purana 20000 ya 20000000 tab automatic sahi nahi rehta. Rule dubara chalao. Yeh lesson assumption ka method hai. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+1 3. Sirf tick 2 wali menu lookup fresh hai. Baaki teen lookups miss hoti hain. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
 :::
 
+:::qa
+Kitni lesson lookups CDN origin tak jaati hain?
+---
+2. Paanch edge flags mein se do misses hain. 200 KB file ke chhe hits 1200 KB bachaate hain.
+:::
+
+:::qa
+Lesson mein replica lag kya hai?
+---
+6 versions. Primary 40 pe hai aur replica 34 pe hai. Das sample reads mein se saat ka lag zero hai.
+:::
+
+:::qa
+4 shards ke saath user 42 kahan rehta hai?
+---
+Shard 2 pe, kyunki 42 mod 4 hai 2. Chhe sample users sabse garam shard pe 3 keys rakhte hain.
+:::
+
+:::qa
+Do CAP stand-ins kya print karte hain?
+---
+Dono 5 print karte hain. Ek 5 writes mana karta hai. Doosra 5 accept karta hai aur use divergence kehta hai. Woh concept models hain, cluster nahi.
+:::
+
+:::qa
+5 ki majority kya hai?
+---
+3. Yeh 5 over 2 ka floor hai, plus 1. R + W greater than N extra overlap rule hai, aur 3 + 3, 5 se bada hai.
+:::
+
+:::qa
+25 ek second pe 300 ka backlog drain hone mein kitna lagta hai?
+---
+12 seconds. Queue overflow store karti hai. Woh khud zyada jobs ek second mein khatam nahi karti.
+:::
+
+:::qa
+Token bucket kya print karta hai?
+---
+5 2. Paanch calls allowed hain aur do rejected. Leaky bucket phir 3 spilled aur 4 held print karta hai.
+:::
+
+:::qa
+StatusClass kya print karta hai?
+---
+3 2 1. Teen codes safalta hain, do client errors hain, aur ek server error hai. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
+:::
+
+:::qa
+Idempotent total 140 kyun hai?
+---
+Doosra 100 wahi key use karta hai aur nahi judta. 100 plus 40 hai 140. Bina key ke wahi amounts 240 print karte hain.
+:::
+
+:::qa
+Har number ke baad kya bolte ho?
+---
+Woh assumption jisne use banaya, aur trade-off. Cache tez hai aur purana ho sakta hai. Replica zyada padhta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur queries phailata hai.
+:::
+
+## Problems
+
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
+
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

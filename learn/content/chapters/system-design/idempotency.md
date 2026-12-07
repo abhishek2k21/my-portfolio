@@ -1,57 +1,34 @@
 ---
-title: Idempotency
+title: "Idempotency"
 slug: idempotency
 section: system-design
-description: "Idempotency ka matlab hai same request dobara aaye to kaam do baar na ho. Idempotency key pehli call ka result yaad rakhti hai, kyunki timeout ke baad retry double charge kar sakta hai."
-tags: [idempotency, idempotency-key, retry]
+description: "Wahi key 140 charge karti hai. Bina key ke wahi amounts 240 charge karte hain."
+tags: ["idempotency","retry","key"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Idempotency ka matlab hai dohrayi request kaam do baar apply na kare. Idempotency key woh id hai jo client bhejta hai. Server key aur pehla result store karta hai. Us key ka retry pehla result wapas karta hai, dobara charge nahi karta. Bina key ke timeout aur retry do baar kaat sakte hain, kyunki client ko pata nahi chalta pehli call lagi ya nahi. Key wahin store karo jahan charge decide hota hai, sirf us log mein nahi jise agli call padhegi hi nahi. Ek system jaise Zerodha dohrayi order key ko wahi order maan sakta hai, doosri fill nahi. Is chapter ke do programs 140 aur 240 print karte hain. Dono lesson assumption hain.
+Timeout yeh nahi batata ki server ne card charge kiya ya nahi. Client retry karta hai. Agar server phir charge kare, user ek timeout ke liye do baar deta hai. Idempotency key pehle result ki yaad hai. Wahi key woh result return karti hai aur kaam phir nahi karti. Bina key ke teen amounts 100, 100, aur 40, 240 ban jaate hain. Key ke saath doosra 100 wahi k1 hai aur total 140 hai.
 
-Keys k1, k1, aur k2 amounts 100, 100, aur 40 ke saath. Doosra k1 ignore hota hai. 100 plus 40 barabar 140 hai. Wahi amounts 100, 100, aur 40 bina key ke sab judte hain. 100 plus 100 plus 40 barabar 240 hai. Inhe ek dusre mein mat jodna jab units alag hon. key ko log karna aur phir bhi har call pe amount jodna.
+## Definition
+
+IdempotentCharge keys ka set rakhta hai. set.add sirf pehli baar true return karta hai. k1 100 jodta hai, doosra k1 kuch nahi jodta, k2 40 jodta hai. Print 140 hai. DoubleCharge har amount jodta hai kyunki kuch bhi key yaad nahi rakhta. 100 + 100 + 40 hai 240. HTTP mein PUT aur DELETE idempotent methods hain: unhe dohrane se resource wahi state mein rehta hai. POST nahi hai, jab tak aap woh key na jodo jo server store kare. Key kam se kam utni der rehni chahiye jitni der client retry kar sake. Ek second baad bhuli hui key retry ko doosra charge bana deti hai. Woh response store karo jo aap return karoge, sirf boolean nahi, taaki doosri call wahi body dikha sake.
+
+Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+
+## Example
+
+Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
 
 :::diagram
-title: Key K do baar, charge ek baar
-caption: Wahi idempotency key do baar jaati hai. Charge ek baar hota hai. Doosri call rakha hua result lautati hai.
+title: Key K twice, one charge
+caption: The same idempotency key is sent twice. The charge happens once. The second call returns the stored result.
 lane: POST pay key K | charge once | 200
 lane: same POST key K | no second charge | 200 same result
 :::
 
-## 1. Idempotency kya hai
-
-Idempotency ka matlab hai dohrayi request kaam do baar apply na kare. Idempotency key woh id hai jo client bhejta hai. Server key aur pehla result store karta hai. Us key ka retry pehla result wapas karta hai, dobara charge nahi karta. Bina key ke timeout aur retry do baar kaat sakte hain, kyunki client ko pata nahi chalta pehli call lagi ya nahi. Key wahin store karo jahan charge decide hota hai, sirf us log mein nahi jise agli call padhegi hi nahi. Ek system jaise Zerodha dohrayi order key ko wahi order maan sakta hai, doosri fill nahi. Galat line yeh hai: key ko log karna aur phir bhi har call pe amount jodna.
-
-### 1.1 Shabd ka matlab
-
-Idempotency ka matlab hai dohrayi request kaam do baar apply na kare. Idempotency key woh id hai jo client bhejta hai. Server key aur pehla result store karta hai. Us key ka retry pehla result wapas karta hai, dobara charge nahi karta. Bina key ke timeout aur retry do baar kaat sakte hain, kyunki client ko pata nahi chalta pehli call lagi ya nahi. Key wahin store karo jahan charge decide hota hai, sirf us log mein nahi jise agli call padhegi hi nahi. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Zerodha ka dashboard dekh liya. Ek system jaise Zerodha dohrayi order key ko wahi order maan sakta hai, doosri fill nahi.
-
-Boundary yeh hai: key ko log karna aur phir bhi har call pe amount jodna. Agar aap yeh line bol doge, aap agla number galat system pe laga doge. Isliye definition aur galat line dono ek saath yaad rakho. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 1.2 Ek request ka rasta
-
-Client key bhejta hai, server use ek baar insert karta hai, aur doosri call key dekh kar charge chhod deti hai. Is raste ko teen se zyada boxes mein mat todna jab tak pehla rasta saaf na ho. Ek system jaise Zerodha dohrayi order key ko wahi order maan sakta hai, doosri fill nahi. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin user ka result galat hoga. key ko log karna aur phir bhi har call pe amount jodna. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## 2. Key ke saath kitna kata
-
-Pehla program IdempotentCharge.java output 140 deta hai. Keys k1, k1, aur k2 amounts 100, 100, aur 40 ke saath. Doosra k1 ignore hota hai. 100 plus 40 barabar 140 hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 2.1 Paper pe trace
-
-Keys k1, k1, aur k2 amounts 100, 100, aur 40 ke saath. Doosra k1 ignore hota hai. 100 plus 40 barabar 140 hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh trace ek key pe ek hi baar charge ka checkpoint hai. 140 ko ratta mat banao. Input badlega to result badlega, method nahi. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 2.2 Program
-
-Keys k1, k1, aur k2 amounts 100, 100, aur 40 ke saath. Doosra k1 ignore hota hai. 100 plus 40 barabar 140 hai. Comment padho. Wahan lesson numbers ka matlab likha hai. Zerodha ka naam wahan claim ki tarah nahi hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Agar aap program ko pehle chala kar 140 yaad karte ho, agla input aate hi atak jaoge. Isliye paper jeetta hai, program check hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program ek key pe ek hi baar charge samjhane ke liye hai. Keys k1, k1, aur k2 amounts 100, 100, aur 40 ke saath. Doosra k1 ignore hota hai. 100 plus 40 barabar 140 hai. Output 140 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 140 se milao.
+Keys k1, k1, aur k2 hain. Amounts 100, 100, aur 40 hain. Dohrayi key phir nahi jodti.
 
 ```java IdempotentCharge.java run
 public class IdempotentCharge {
@@ -75,23 +52,7 @@ public class IdempotentCharge {
 140
 ```
 
-## 3. Bina key ke double
-
-Doosra program DoubleCharge.java output 240 deta hai. Wahi amounts 100, 100, aur 40 bina key ke sab judte hain. 100 plus 100 plus 40 barabar 240 hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.1 Doosra trace
-
-Wahi amounts 100, 100, aur 40 bina key ke sab judte hain. 100 plus 100 plus 40 barabar 240 hai. Is trace ko pehle program ke output 140 se mat jodo jab tak units same na hon. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Edge: Agar har key unique ho, idempotent sum saare amounts ke sum ke barabar hai. Edge ko chhupaoge to interviewer wahi poochhega, isliye use trace ke saath likh kar rakho. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.2 Doosra program
-
-Wahi amounts 100, 100, aur 40 bina key ke sab judte hain. 100 plus 100 plus 40 barabar 240 hai. Bina key ke har amount jodo, retry ko bhi. Yahi rule code mein hai. Agar aapka paper alag number de, rule dobara padho, code ko answer key mat banao. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Dono outputs, 140 aur 240, alag sentences hain. Ek sentence mein unhe plus karke naya metric mat banao. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program ek key pe ek hi baar charge samjhane ke liye hai. Wahi amounts 100, 100, aur 40 bina key ke sab judte hain. 100 plus 100 plus 40 barabar 240 hai. Output 240 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 240 se milao.
+Wahi amounts, key ki yaad ke bina. Har retry jodta hai.
 
 ```java DoubleCharge.java run
 public class DoubleCharge {
@@ -111,177 +72,90 @@ public class DoubleCharge {
 240
 ```
 
-## 4. Interview mein kaise bolo
+Requirements: ek user action ek baar charge kare, chahe client timeout ke baad use do baar bheje. Estimate: amounts 100, 100, aur 40. High-level design: key K wala POST ek baar charge karta hai, wahi POST stored result return karta hai. Deep dive: key ke saath 140, bina key ke 240. Trade-off: aap keys store karte ho, jo jagah aur lookup maangta hai, aur double charges ruk jaate hain.
 
-Bolo: Idempotency ka matlab hai same key kaam ek baar kare. Key ke saath charge 140 hai. Bina key ke 240 hai. Phir 140 aur 240 ko unke units ke saath bolo. Phir ruko. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
 
-### 4.1 Order
+## Dry run
 
-Idempotency ka matlab hai same key kaam ek baar kare. Key ke saath charge 140 hai. Bina key ke 240 hai. Is line mein definition aur number dono hain. Idempotency ka matlab hai dohrayi request kaam do baar apply na kare. Idempotency key woh id hai jo client bhejta hai. Server key aur pehla result store karta hai. Us key ka retry pehla result wapas karta hai, dobara charge nahi karta. Bina key ke timeout aur retry do baar kaat sakte hain, kyunki client ko pata nahi chalta pehli call lagi ya nahi. Key wahin store karo jahan charge decide hota hai, sirf us log mein nahi jise agli call padhegi hi nahi.
+k1 dekho, 100 jodo, k1 yaad rakho. k1 phir dekho, 0 jodo. k2 dekho, 40 jodo. Total 140. Bina yaad ke: 100, phir 200, phir 240. Doosre program pe 240 print karo. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
 
-Rukna hissa hai. Cache, shard, queue, aur microservice ek saans mein mat kholo agar sawal ek key pe ek hi baar charge ka hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+## Common mistakes
 
-### 4.2 Assumption
-
-key ko log karna aur phir bhi har call pe amount jodna. Us galat line ko assumption se replace karo. k1 ki teesri copy amount 100 ke saath bhi keyed total 140 pe hi rehta hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Assignment mein aap ek input badloge aur IdempotentCharge.java ya DoubleCharge.java ka naya output paper se milao ge. Purana 140 tab galat ho jayega. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Idempotency means the same key does the work once. With the key the charge is 140. Without the key it is 240. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: Pehla checkpoint 140 print karta hai.
-line: Doosra checkpoint 240 print karta hai.
-line: Idempotency ka matlab hai request dobara karne se kaam do baar nahi hota.
-line: Yeh figures lesson assumption hain, private measurement nahi.
-line: I will not invent an internal number for Zerodha. | Main Zerodha ka andar ka number invent nahi karunga.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Key store karke doosri call pe phir bhi charge chalana.
+- Key ko usse pehle bhool jaana jab client retry khatam kare.
+- POST ko idempotent kehna kyunki ek lucky retry ne double charge nahi kiya.
+- Same key pe alag body return karna. Client nahi bata sakta kaun sa result asal hai.
 
 ## Summary
 
-- **1. Idempotency kya hai.** Idempotency ka matlab hai dohrayi request kaam do baar apply na kare. Idempotency key woh id hai jo client bhejta hai. Server key aur pehla result store karta hai. Us key ka retry pehla result wapas karta hai, dobara charge nahi karta. Bina key ke timeout aur retry do baar kaat sakte hain, kyunki client ko pata nahi chalta pehli call lagi ya nahi. Key wahin store karo jahan charge decide hota hai, sirf us log mein nahi jise agli call padhegi hi nahi. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Zerodha ka dashboard dekh liya. Ek system jaise Zerodha dohrayi order key ko wahi order maan sakta hai, doosri fill nahi.
-- **2. Key ke saath kitna kata.** Keys k1, k1, aur k2 amounts 100, 100, aur 40 ke saath. Doosra k1 ignore hota hai. 100 plus 40 barabar 140 hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Bina key ke double.** Wahi amounts 100, 100, aur 40 bina key ke sab judte hain. 100 plus 100 plus 40 barabar 240 hai. Is trace ko pehle program ke output 140 se mat jodo jab tak units same na hon.
-- **4. Interview mein kaise bolo.** Idempotency ka matlab hai same key kaam ek baar kare. Key ke saath charge 140 hai. Bina key ke 240 hai. Is line mein definition aur number dono hain. Idempotency key woh id hai jo client bhejta hai. Server key aur pehla result store karta hai.
-- **5. Edge.** Agar har key unique ho, idempotent sum saare amounts ke sum ke barabar hai.
+- Idempotency key dohrayi request ko pehla result return karwati hai.
+- Keys k1, k1, k2 aur amounts 100, 100, 40, 140 print karte hain.
+- Bina key ke wahi amounts 240 print karte hain.
+- POST tab tak idempotent nahi hai jab tak server key yaad na rakhe.
+- Key, aur stored response, tab tak rakho jab tak retries aa sakti hain.
 
-## Practice Questions
+## Practice
 
-1. Pehla program kya print karta hai aur rule kya hai?
-
-:::answer
-**Jawab:** Output 140 hai. Rule paper pe likho.
-
-1. Input: keys k1 k1 k2 aur amounts 100 100 40
-2. Rule: Amount tabhi jodo jab key pehli baar insert ho.
-3. Result 140 hona chahiye.
-4. Program se milao, program ko pehli answer key mat banao.
-
-**Edges:** Agar har key unique ho, idempotent sum saare amounts ke sum ke barabar hai.
-:::
-
-2. Doosra program DoubleCharge.java kya print karta hai?
+1. IdempotentCharge kya print karta hai?
 
 :::answer
-**Jawab:** Output 240 hai.
-
-1. Input: amounts 100 100 40, key nahi
-2. Rule: Bina key ke har amount jodo, retry ko bhi.
-3. Paper 240 de.
-4. Stdout ki line se milao.
-
-**Edges:** Agar input badle to k1 ki teesri copy amount 100 ke saath bhi keyed total 140 pe hi rehta hai.
+140. Doosra k1 apna 100 nahi jodta. k2 40 jodta hai.
 :::
 
-3. Kya dono outputs ko jodna theek hai?
+2. DoubleCharge kya print karta hai?
 
 :::answer
-**Jawab:** Tabhi jodo jab units same hon. Warna nahi.
-
-1. Pehla output 140 hai.
-2. Doosra output 240 hai.
-3. Units: 140 aur 240 dono isi lesson unit ka paisa hain. Unka farak, 100, k1 ka double charge hai.
-4. Alag units ka sum bekaar metric hai.
-
-**Edges:** Agar dono outputs same unit ke counts hon, tab sum ka matlab bolo, tab bhi naya naam do.
+240. Har amount judta hai, dohraya 100 bhi.
 :::
 
-4. Kya yeh numbers Zerodha ke dashboard se hain?
+3. Doosri call kya return kare?
 
 :::answer
-**Jawab:** Nahi. Yeh lesson assumption hai.
-
-1. Pehla number 140 source mein fixed hai.
-2. Doosra number 240 bhi fixed hai.
-3. Zerodha sirf example hai.
-4. Aap method bolo, secret QPS nahi.
-
-**Edges:** Agar interviewer asal traffic pooche, bolo ki woh aapke paas nahi hai aur aap assumption likh kar aage badhte ho.
+Pehli call ka stored result, naya charge nahi aur alag body nahi.
 :::
 
-5. Galat line kya hai jo aap nahi bolenge?
-
-:::answer
-**Jawab:** key ko log karna aur phir bhi har call pe amount jodna.
-
-1. Galat: key ko log karna aur phir bhi har call pe amount jodna.
-2. Sahi definition: Idempotency ka matlab hai request dobara karne se kaam do baar nahi hota.
-3. Number 140 us definition ke andar aata hai.
-4. Dono ko alag sentences mein rakho.
-
-**Edges:** k1 ki teesri copy amount 100 ke saath bhi keyed total 140 pe hi rehta hai.
-:::
-
-6. Input badalne pe aap kya karte ho?
-
-:::answer
-**Jawab:** Purana output chhodo aur rule dubara chalao.
-
-1. Purana pehla output 140 tha.
-2. Naya case: k1 ki teesri copy amount 100 ke saath bhi keyed total 140 pe hi rehta hai.
-3. Rule wahi hai, numbers naye hain.
-4. Naya paper, phir program ke numbers badal kar milao.
-
-**Edges:** Agar naya input exact divide ho jaaye to extra round up mat jodna, jab rule round up na kehta ho.
-:::
-
-## Assignment
-
-IdempotentCharge mein k2 ki jagah k1 likh do aur naya total paper pe nikalo, sirf pehli 100 bachni chahiye, phir program se milao. DoubleCharge ko mat chhedo, 240 hi rahega. Neeche likho ki yeh Zerodha ka order amount nahi, lesson assumption hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Idempotency ka matlab kya hai?
+Timeout is design ko kyun majboor karta hai?
 ---
-Idempotency ka matlab hai dohrayi request kaam do baar apply na kare. Idempotency key woh id hai jo client bhejta hai. Server key aur pehla result store karta hai. Us key ka retry pehla result wapas karta hai, dobara charge nahi karta. Bina key ke timeout aur retry do baar kaat sakte hain, kyunki client ko pata nahi chalta pehli call lagi ya nahi. Key wahin store karo jahan charge decide hota hai, sirf us log mein nahi jise agli call padhegi hi nahi.
-
-Ek system jaise Zerodha dohrayi order key ko wahi order maan sakta hai, doosri fill nahi. Galat line yeh hai: key ko log karna aur phir bhi har call pe amount jodna.
+Client nahi jaanta server khatam hua ya nahi. Woh retry karta hai. Bina yaad ke server ek koshish ke liye do baar charge kar sakta hai.
 :::
 
 :::qa
-Pehla program 140 kyun print karta hai?
+Total 140 kyun hai, 200 kyun nahi?
 ---
-Keys k1, k1, aur k2 amounts 100, 100, aur 40 ke saath. Doosra k1 ignore hota hai. 100 plus 40 barabar 140 hai. Amount tabhi jodo jab key pehli baar insert ho.
-
-Yeh Zerodha ka dashboard nahi hai. Paper pe input keys k1 k1 k2 aur amounts 100 100 40 se yahi number aata hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Do 100 amounts k1 share karte hain. Sirf pehla add ginta hai. 100 plus nayi key ka 40 hai 140.
 :::
 
 :::qa
-Doosra program 240 kyun print karta hai?
+Yahan PUT POST se kaise alag hai?
 ---
-Wahi amounts 100, 100, aur 40 bina key ke sab judte hain. 100 plus 100 plus 40 barabar 240 hai. Bina key ke har amount jodo, retry ko bhi. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Edge yeh hai: Agar har key unique ho, idempotent sum saare amounts ke sum ke barabar hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Same URL pe PUT dohrane se resource usi state mein rehta hai jo maksud thi. POST naya kaam banata hai jab tak key kuch aur na kahe.
 :::
 
 :::qa
-Dono numbers ko ek metric kyun nahi banate?
+Key kitni der rakhte ho?
 ---
-Units yeh hain: 140 aur 240 dono isi lesson unit ka paisa hain. Unka farak, 100, k1 ka double charge hai. Alag unit ka sum kisi cheez ka naam nahi hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-140 aur 240 alag sentences hain. Interview mein dono bolo, plus karke naya number mat banao. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Kam se kam tab tak jab tak client retry kar sake. Jo key retry window mein expire ho woh doosra charge ban jaati hai.
 :::
 
 :::qa
-Interview mein pehli line kya hai?
+Key ke alawa kya store karte ho?
 ---
-Idempotency ka matlab hai same key kaam ek baar kare. Key ke saath charge 140 hai. Bina key ke 240 hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Uske baad 140 aur 240 unke units ke saath. Phir ruko. Zerodha ka private number invent mat karo. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Woh response jo aap pehle return kar chuke ho. Retry pehli safalta jaisi dikhe, body ke saath.
 :::
 
-:::qa
-Input badle to kya karte ho?
----
-k1 ki teesri copy amount 100 ke saath bhi keyed total 140 pe hi rehta hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+## Problems
 
-Purana 140 ya 240 tab automatic sahi nahi rehta. Rule dubara chalao. Yeh lesson assumption ka method hai. Yeh Zerodha ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-:::
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

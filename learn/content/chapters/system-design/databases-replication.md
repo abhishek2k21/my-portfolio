@@ -1,56 +1,33 @@
 ---
-title: "Database Replication"
+title: "Database replication"
 slug: databases-replication
 section: system-design
-description: "Replica primary database ki copy hai. Lag batata hai copy kitne versions peeche hai, kyunki async copy turant agree nahi karti. Read tabhi safe hai jab lag zero ho."
-tags: [replication, replica, lag, primary]
+description: "Version 34 wali replica primary 40 se 6 peeche hai. Das reads mein se saat lag zero dekhti hain."
+tags: ["replication","replica","lag"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Primary woh database hai jo writes accept karta hai. Replica uski copy hai jo woh changes leti hai. Synchronous copy tab tak wait karti hai jab tak replica ke paas write na ho, jo latency badhata hai, ek request ka wait. Asynchronous copy jaldi return karti hai aur primary mar jaaye to aakhri writes kho sakti hai. Apni likhi hui value tab nahi milti jab aap aisi replica padho jo abhi pakad mein nahi aayi. Ek system jaise Paytm balance ki reads replica pe bhej sakta hai aur writes primary pe rakh sakta hai. Is chapter ke do programs 6 aur 7 print karte hain. Dono lesson assumption hain.
+Ek database ek hi jagah hai kho jaane ki. Replica unhi writes ki doosri copy hai. Copy jaadu nahi hai: agar woh primary ke commit ke baad changes lagati hai, to replica pe read woh write miss kar sakti hai jo aapne abhi kiya. Woh gap lag hai, yahan versions mein gina hua. Jo reads apna write dekhna chahti hain woh primary pe rehti hain. Jo reads ek pal peeche chala sakti hain woh replica use kar sakti hain aur primary ko bacha sakti hain.
 
-Primary version 40 hai aur replica version 34 hai. Lag 40 minus 34 hai, yaani 6 versions. Das reads ke lag 0, 0, 2, 0, 5, 0, 0, 1, 0, 0 hain. Saat lag zero hain, isliye saat reads replica pe safe hain. Inhe ek dusre mein mat jodna jab units alag hon. yeh maan lena ki replica hamesha woh write dikhati hai jo aapne abhi kiya.
+## Definition
+
+ReplicaLag 40 minus 34 print karta hai, jo 6 hai. Chhe versions primary pe commit ho chuke hain aur replica pe apply nahi hue. ReplicaReads das lag samples pe chalta hai aur zeros ginta hai. Is lesson ke rule pe saat reads replica se serve karna safe hai, jahan lag zero hona chahiye. Baaki teen peeche hain. Asynchronous replication writer ko jawab de deti hai usse pehle ki replica ke paas row ho. Synchronous replication replica ka wait karti hai aur write ki latency badhati hai. Failover replica ko promote karta hai. Agar aap usko promote karo jo 6 peeche hai, woh 6 versions woh writes hain jo kho sakte ho. Program failover nahi karta. Woh lag print karta hai jise aap promote kar rahe hoge.
+
+Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+
+## Example
+
+Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
 
 :::diagram
-title: Write pehle primary pe
-caption: Write pehle primary pe landing karti hai. Replica wahi change baad mein apply karta hai. Replica ka read ek pal peeche ho sakta hai.
+title: The write lands on the primary first
+caption: The write lands on the primary first. The replica applies the same change afterwards. A read on the replica can be a moment behind.
 lane: write | primary | replica
 :::
 
-## 1. Replica kya hai
-
-Primary woh database hai jo writes accept karta hai. Replica uski copy hai jo woh changes leti hai. Synchronous copy tab tak wait karti hai jab tak replica ke paas write na ho, jo latency badhata hai, ek request ka wait. Asynchronous copy jaldi return karti hai aur primary mar jaaye to aakhri writes kho sakti hai. Apni likhi hui value tab nahi milti jab aap aisi replica padho jo abhi pakad mein nahi aayi. Ek system jaise Paytm balance ki reads replica pe bhej sakta hai aur writes primary pe rakh sakta hai. Galat line yeh hai: yeh maan lena ki replica hamesha woh write dikhati hai jo aapne abhi kiya.
-
-### 1.1 Shabd ka matlab
-
-Primary woh database hai jo writes accept karta hai. Replica uski copy hai jo woh changes leti hai. Synchronous copy tab tak wait karti hai jab tak replica ke paas write na ho, jo latency badhata hai, ek request ka wait. Asynchronous copy jaldi return karti hai aur primary mar jaaye to aakhri writes kho sakti hai. Apni likhi hui value tab nahi milti jab aap aisi replica padho jo abhi pakad mein nahi aayi. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Paytm ka dashboard dekh liya. Ek system jaise Paytm balance ki reads replica pe bhej sakta hai aur writes primary pe rakh sakta hai.
-
-Boundary yeh hai: yeh maan lena ki replica hamesha woh write dikhati hai jo aapne abhi kiya. Agar aap yeh line bol doge, aap agla number galat system pe laga doge. Isliye definition aur galat line dono ek saath yaad rakho. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 1.2 Ek request ka rasta
-
-Write primary pe girti hai, replica use baad mein lagati hai, aur read purana version dekh sakti hai. Is raste ko teen se zyada boxes mein mat todna jab tak pehla rasta saaf na ho. Ek system jaise Paytm balance ki reads replica pe bhej sakta hai aur writes primary pe rakh sakta hai. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin user ka result galat hoga. yeh maan lena ki replica hamesha woh write dikhati hai jo aapne abhi kiya. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## 2. Lag kitna hai
-
-Pehla program ReplicaLag.java output 6 deta hai. Primary version 40 hai aur replica version 34 hai. Lag 40 minus 34 hai, yaani 6 versions. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 2.1 Paper pe trace
-
-Primary version 40 hai aur replica version 34 hai. Lag 40 minus 34 hai, yaani 6 versions. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh trace ek primary aur ek replica ka checkpoint hai. 6 ko ratta mat banao. Input badlega to result badlega, method nahi. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 2.2 Program
-
-Primary version 40 hai aur replica version 34 hai. Lag 40 minus 34 hai, yaani 6 versions. Comment padho. Wahan lesson numbers ka matlab likha hai. Paytm ka naam wahan claim ki tarah nahi hai. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Agar aap program ko pehle chala kar 6 yaad karte ho, agla input aate hi atak jaoge. Isliye paper jeetta hai, program check hai. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program ek primary aur ek replica samjhane ke liye hai. Primary version 40 hai aur replica version 34 hai. Lag 40 minus 34 hai, yaani 6 versions. Output 6 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 6 se milao.
+Primary version 40 hai. Replica version 34 hai. Print lag hai.
 
 ```java ReplicaLag.java run
 public class ReplicaLag {
@@ -69,23 +46,7 @@ public class ReplicaLag {
 6
 ```
 
-## 3. Kaun si read safe hai
-
-Doosra program ReplicaReads.java output 7 deta hai. Das reads ke lag 0, 0, 2, 0, 5, 0, 0, 1, 0, 0 hain. Saat lag zero hain, isliye saat reads replica pe safe hain. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.1 Doosra trace
-
-Das reads ke lag 0, 0, 2, 0, 5, 0, 0, 1, 0, 0 hain. Saat lag zero hain, isliye saat reads replica pe safe hain. Is trace ko pehle program ke output 6 se mat jodo jab tak units same na hon. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Edge: Agar replica version 40 ho, lag 0 hai aur aisi har read safe hai. Edge ko chhupaoge to interviewer wahi poochhega, isliye use trace ke saath likh kar rakho. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.2 Doosra program
-
-Das reads ke lag 0, 0, 2, 0, 5, 0, 0, 1, 0, 0 hain. Saat lag zero hain, isliye saat reads replica pe safe hain. Read ko safe tabhi gino jab uska lag exactly zero ho. Yahi rule code mein hai. Agar aapka paper alag number de, rule dobara padho, code ko answer key mat banao.
-
-Dono outputs, 6 aur 7, alag sentences hain. Ek sentence mein unhe plus karke naya metric mat banao. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program ek primary aur ek replica samjhane ke liye hai. Das reads ke lag 0, 0, 2, 0, 5, 0, 0, 1, 0, 0 hain. Saat lag zero hain, isliye saat reads replica pe safe hain. Output 7 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 7 se milao.
+Das reads ke saath lag hai. Read tab gini jaati hai jab woh lag zero ho.
 
 ```java ReplicaReads.java run
 public class ReplicaReads {
@@ -105,177 +66,90 @@ public class ReplicaReads {
 7
 ```
 
-## 4. Interview mein kaise bolo
+Requirements: service doosri copy rakhe, aur bilkul naye write ki read purani copy pe na gire. Estimate: primary 40, replica 34, das sample lags. High-level design: write, primary, replica. Deep dive: lag 6 hai. Safe reads 7 hain. Trade-off: async copies read capacity jodti hain aur lag kar sakti hain. Sync copies kam lag karti hain aur writer ko dheema karti hain.
 
-Bolo: Replica primary ki copy hai. Lag 6 ka matlab copy chhe versions peeche hai. Read sirf lag zero pe safe hai. Phir 6 aur 7 ko unke units ke saath bolo. Phir ruko. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
 
-### 4.1 Order
+## Dry run
 
-Replica primary ki copy hai. Lag 6 ka matlab copy chhe versions peeche hai. Read sirf lag zero pe safe hai. Is line mein definition aur number dono hain. Primary woh database hai jo writes accept karta hai. Replica uski copy hai jo woh changes leti hai. Synchronous copy tab tak wait karti hai jab tak replica ke paas write na ho, jo latency badhata hai, ek request ka wait. Asynchronous copy jaldi return karti hai aur primary mar jaaye to aakhri writes kho sakti hai. Apni likhi hui value tab nahi milti jab aap aisi replica padho jo abhi pakad mein nahi aayi.
+40 minus 34 hai 6. 6 print karo. Lags 0, 0, 2, 0, 5, 0, 0, 1, 0, 0. Zeros saat hain. 7 print karo. Lag 2 wali read un saat mein nahi hai. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
 
-Rukna hissa hai. Cache, shard, queue, aur microservice ek saans mein mat kholo agar sawal ek primary aur ek replica ka hai. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+## Common mistakes
 
-### 4.2 Assumption
-
-yeh maan lena ki replica hamesha woh write dikhati hai jo aapne abhi kiya. Us galat line ko assumption se replace karo. primary 50 aur replica 34 pe lag 16 hai, 6 nahi. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Assignment mein aap ek input badloge aur ReplicaLag.java ya ReplicaReads.java ka naya output paper se milao ge. Purana 6 tab galat ho jayega. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A replica is a copy of the primary. Lag of 6 means the copy is six versions behind. A read is safe only at lag zero. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: Pehla checkpoint 6 print karta hai.
-line: Doosra checkpoint 7 print karta hai.
-line: Replica primary ki copy hai. Lag batata hai copy kitni peeche hai.
-line: Yeh figures lesson assumption hain, private measurement nahi.
-line: I will not invent an internal number for Paytm. | Main Paytm ka andar ka number invent nahi karunga.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Apna naya write us replica se padhna jo abhi peeche hai.
+- Replica ko promote karke woh versions bhool jaana jo usne apply nahi kiye.
+- Async aur sync ko ek kehna. Sync wait karta hai. Async nahi.
+- 40 aur 34 ko live metrics kehna. Woh lesson ke versions hain.
 
 ## Summary
 
-- **1. Replica kya hai.** Primary woh database hai jo writes accept karta hai. Replica uski copy hai jo woh changes leti hai. Synchronous copy tab tak wait karti hai jab tak replica ke paas write na ho, jo latency badhata hai, ek request ka wait. Asynchronous copy jaldi return karti hai aur primary mar jaaye to aakhri writes kho sakti hai. Apni likhi hui value tab nahi milti jab aap aisi replica padho jo abhi pakad mein nahi aayi. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Paytm ka dashboard dekh liya. Ek system jaise Paytm balance ki reads replica pe bhej sakta hai aur writes primary pe rakh sakta hai.
-- **2. Lag kitna hai.** Primary version 40 hai aur replica version 34 hai. Lag 40 minus 34 hai, yaani 6 versions. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Kaun si read safe hai.** Das reads ke lag 0, 0, 2, 0, 5, 0, 0, 1, 0, 0 hain. Saat lag zero hain, isliye saat reads replica pe safe hain. Is trace ko pehle program ke output 6 se mat jodo jab tak units same na hon.
-- **4. Interview mein kaise bolo.** Replica primary ki copy hai. Lag 6 ka matlab copy chhe versions peeche hai. Read sirf lag zero pe safe hai. Is line mein definition aur number dono hain. Replica uski copy hai jo woh changes leti hai.
-- **5. Edge.** Agar replica version 40 ho, lag 0 hai aur aisi har read safe hai.
+- Replica primary ki copy hai. Lag yeh hai ki woh copy kitni peeche hai.
+- Version 40 against version 34 lag 6 print karta hai.
+- Das lesson reads mein se saat ka lag zero hai. Woh safe replica reads hain.
+- Async replication writer ko jawab deti hai usse pehle ki replica change apply kare.
+- Peeche chalti replica ko promote karna un versions ko gira sakta hai jo usne apply nahi kiye.
 
-## Practice Questions
+## Practice
 
-1. Pehla program kya print karta hai aur rule kya hai?
-
-:::answer
-**Jawab:** Output 6 hai. Rule paper pe likho.
-
-1. Input: primary 40, replica 34
-2. Rule: Replica version ko primary version mein se ghatao.
-3. Result 6 hona chahiye.
-4. Program se milao, program ko pehli answer key mat banao.
-
-**Edges:** Agar replica version 40 ho, lag 0 hai aur aisi har read safe hai.
-:::
-
-2. Doosra program ReplicaReads.java kya print karta hai?
+1. ReplicaLag kya print karta hai?
 
 :::answer
-**Jawab:** Output 7 hai.
-
-1. Input: lags 0 0 2 0 5 0 0 1 0 0
-2. Rule: Read ko safe tabhi gino jab uska lag exactly zero ho.
-3. Paper 7 de.
-4. Stdout ki line se milao.
-
-**Edges:** Agar input badle to primary 50 aur replica 34 pe lag 16 hai, 6 nahi.
+6. Primary 40 pe hai aur replica 34 pe hai.
 :::
 
-3. Kya dono outputs ko jodna theek hai?
+2. ReplicaReads kya print karta hai?
 
 :::answer
-**Jawab:** Tabhi jodo jab units same hon. Warna nahi.
-
-1. Pehla output 6 hai.
-2. Doosra output 7 hai.
-3. Units: 6 lag ke versions hain. 7 safe reads ki ginati hai. Inhe mat jodo.
-4. Alag units ka sum bekaar metric hai.
-
-**Edges:** Agar dono outputs same unit ke counts hon, tab sum ka matlab bolo, tab bhi naya naam do.
+7. Das lag samples mein se saat zero hain.
 :::
 
-4. Kya yeh numbers Paytm ke dashboard se hain?
+3. Jo write aapne abhi commit kiya uski read kahan jaani chahiye?
 
 :::answer
-**Jawab:** Nahi. Yeh lesson assumption hai.
-
-1. Pehla number 6 source mein fixed hai.
-2. Doosra number 7 bhi fixed hai.
-3. Paytm sirf example hai.
-4. Aap method bolo, secret QPS nahi.
-
-**Edges:** Agar interviewer asal traffic pooche, bolo ki woh aapke paas nahi hai aur aap assumption likh kar aage badhte ho.
+Primary pe, jab tak aapko pata na ho ki replica ne use apply kar liya. Lag wali replica woh write miss kar sakti hai.
 :::
 
-5. Galat line kya hai jo aap nahi bolenge?
-
-:::answer
-**Jawab:** yeh maan lena ki replica hamesha woh write dikhati hai jo aapne abhi kiya.
-
-1. Galat: yeh maan lena ki replica hamesha woh write dikhati hai jo aapne abhi kiya.
-2. Sahi definition: Replica primary ki copy hai. Lag batata hai copy kitni peeche hai.
-3. Number 6 us definition ke andar aata hai.
-4. Dono ko alag sentences mein rakho.
-
-**Edges:** primary 50 aur replica 34 pe lag 16 hai, 6 nahi.
-:::
-
-6. Input badalne pe aap kya karte ho?
-
-:::answer
-**Jawab:** Purana output chhodo aur rule dubara chalao.
-
-1. Purana pehla output 6 tha.
-2. Naya case: primary 50 aur replica 34 pe lag 16 hai, 6 nahi.
-3. Rule wahi hai, numbers naye hain.
-4. Naya paper, phir program ke numbers badal kar milao.
-
-**Edges:** Agar naya input exact divide ho jaaye to extra round up mat jodna, jab rule round up na kehta ho.
-:::
-
-## Assignment
-
-ReplicaLag mein replica version 30 kar do aur naya lag paper pe likho, phir program se milao. ReplicaReads mein ek zero ki jagah 3 likh kar naya safe count nikalo. Neeche likho ki yeh Paytm ka asli lag nahi, lesson assumption hai, aur lag zero wali read hi safe maani jaayegi.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Database Replication ka matlab kya hai?
+Replica lag kya hai?
 ---
-Primary woh database hai jo writes accept karta hai. Replica uski copy hai jo woh changes leti hai. Synchronous copy tab tak wait karti hai jab tak replica ke paas write na ho, jo latency badhata hai, ek request ka wait. Asynchronous copy jaldi return karti hai aur primary mar jaaye to aakhri writes kho sakti hai. Apni likhi hui value tab nahi milti jab aap aisi replica padho jo abhi pakad mein nahi aayi.
-
-Ek system jaise Paytm balance ki reads replica pe bhej sakta hai aur writes primary pe rakh sakta hai. Galat line yeh hai: yeh maan lena ki replica hamesha woh write dikhati hai jo aapne abhi kiya.
+Copy primary se kitne versions peeche hai. Yahan woh 40 minus 34 hai, yaani 6. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
 :::
 
 :::qa
-Pehla program 6 kyun print karta hai?
+User apna write miss kyun kar sakta hai?
 ---
-Primary version 40 hai aur replica version 34 hai. Lag 40 minus 34 hai, yaani 6 versions. Replica version ko primary version mein se ghatao. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh Paytm ka dashboard nahi hai. Paper pe input primary 40, replica 34 se yahi number aata hai. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Write primary pe commit hua. Read us replica pe gayi jisne use abhi apply nahi kiya. Row gayab nahi hai. Woh late hai.
 :::
 
 :::qa
-Doosra program 7 kyun print karta hai?
+Synchronous replication kya badalti hai?
 ---
-Das reads ke lag 0, 0, 2, 0, 5, 0, 0, 1, 0, 0 hain. Saat lag zero hain, isliye saat reads replica pe safe hain. Read ko safe tabhi gino jab uska lag exactly zero ho.
-
-Edge yeh hai: Agar replica version 40 ho, lag 0 hai aur aisi har read safe hai. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Primary tab tak wait karta hai jab tak replica ke paas change na ho. Writer latency deta hai. Us replica ka lag chhota rehta hai.
 :::
 
 :::qa
-Dono numbers ko ek metric kyun nahi banate?
+Failover mein kya risk hai?
 ---
-Units yeh hain: 6 lag ke versions hain. 7 safe reads ki ginati hai. Inhe mat jodo. Alag unit ka sum kisi cheez ka naam nahi hai. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-6 aur 7 alag sentences hain. Interview mein dono bolo, plus karke naya number mat banao. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Koi bhi version jo chuni hui replica ne apply nahi kiya. Jo copy 6 peeche hai use promote karna un 6 ko kho sakta hai.
 :::
 
 :::qa
-Interview mein pehli line kya hai?
+Replica read kab theek hai?
 ---
-Replica primary ki copy hai. Lag 6 ka matlab copy chhe versions peeche hai. Read sirf lag zero pe safe hai. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Uske baad 6 aur 7 unke units ke saath. Phir ruko. Paytm ka private number invent mat karo. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Jab product ek pal purana data dikha sake. Lesson use sirf lag zero pe ginta hai. Product chhota lag allow kar sakta hai. Bolo aap kaun sa matlab rakhte ho.
 :::
 
-:::qa
-Input badle to kya karte ho?
----
-primary 50 aur replica 34 pe lag 16 hai, 6 nahi. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+## Problems
 
-Purana 6 ya 7 tab automatic sahi nahi rehta. Rule dubara chalao. Yeh lesson assumption ka method hai. Yeh Paytm ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-:::
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

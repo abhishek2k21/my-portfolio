@@ -1,16 +1,25 @@
 ---
-title: Sharding
+title: "Sharding"
 slug: sharding
 section: system-design
-description: "A shard is one slice of the data, on its own machine. The shard key decides which slice, because a bad key heats a single shard."
-tags: [shard, shard-key, hot-shard]
+description: "User 42 on 4 shards lands on shard 2. The hottest of these keys holds 3."
+tags: ["shard","shard-key","hot-shard"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key.  The two programs in this chapter print 2 and 3. Both are lesson assumptions.
+A single database eventually holds more rows than one machine wants. A shard is one slice, on its own machine. The shard key picks the slice. A key that sends every celebrity to the same slice creates a hot shard, and the other machines sit idle. A query that does not include the shard key has to ask every shard. That is the bill you pay for the split.
 
-User id 42 and 4 shards. 42 modulo 4 is 2, so the row lives on shard 2. Users 1, 2, 3, 4, 5, and 9 modulo 4 land as 1, 2, 3, 0, 1, and 1. Shard 1 has three users, which is the max. Do not add them together when the units differ. picking a key that is constant for most rows and then wondering why one machine is hot.
+## Definition
+
+ShardIndex prints 42 modulo 4, which is 2. User 42 lives on shard 2 in this lesson. HotShard sends users 1, 2, 3, 4, 5, and 9 through the same remainder. The counts are not even. The busiest shard holds 3 of those 6 keys, and the program prints 3. A hash key spreads leftovers better than a range of sequential ids, and a hash still creates a hot shard when one key is wildly popular. Moving shards later means copying rows and a window where a key could be on two machines. The program does not move anything. It shows the index and the pile.
+
+Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+
+## Example
+
+Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
 
 :::diagram
 title: Id 1 and id 2 live on different shards
@@ -19,39 +28,7 @@ lane: user id 1 | shard A
 lane: user id 2 | shard B
 :::
 
-## 1. Shard and key
-
-A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key.  The wrong line is: picking a key that is constant for most rows and then wondering why one machine is hot.
-
-### 1.1 What the word means
-
-A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key. Say this definition before the number, or the listener thinks you saw a PhonePe dashboard. 
-
-The boundary is: picking a key that is constant for most rows and then wondering why one machine is hot. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 1.2 The path of one request
-
-The user id enters, modulo picks the shard, and the row is read only on that machine. Do not break this path into more than three boxes until the first path is clear.  This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-If the middle piece fails, a later number can still print, but the person's result is wrong. picking a key that is constant for most rows and then wondering why one machine is hot. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## 2. Which shard holds 42
-
-The first program ShardIndex.java prints 2. User id 42 and 4 shards. 42 modulo 4 is 2, so the row lives on shard 2. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.1 Trace on paper
-
-User id 42 and 4 shards. 42 modulo 4 is 2, so the row lives on shard 2. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This trace is the checkpoint for splitting rows by a shard key. Do not memorize 2. When the input changes, the result changes, and the method does not. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.2 The program
-
-User id 42 and 4 shards. 42 modulo 4 is 2, so the row lives on shard 2. Read the comment. It states what the lesson numbers mean. The name PhonePe is not a claim in that comment. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-If you run the program first and memorize 2, you freeze when the next input arrives. Paper wins. The program is the check. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches splitting rows by a shard key. User id 42 and 4 shards. 42 modulo 4 is 2, so the row lives on shard 2. The output is 2. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 2.
+User id 42 and 4 shards. The index is the remainder.
 
 ```java ShardIndex.java run
 public class ShardIndex {
@@ -70,23 +47,7 @@ public class ShardIndex {
 2
 ```
 
-## 3. The hot shard
-
-The second program HotShard.java prints 3. Users 1, 2, 3, 4, 5, and 9 modulo 4 land as 1, 2, 3, 0, 1, and 1. Shard 1 has three users, which is the max. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.1 The second trace
-
-Users 1, 2, 3, 4, 5, and 9 modulo 4 land as 1, 2, 3, 0, 1, and 1. Shard 1 has three users, which is the max. Do not add this trace to the first output 2 unless the units match. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-Edge: If the user id is 0, the shard is 0. That is a real slice, not an error. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.2 The second program
-
-Users 1, 2, 3, 4, 5, and 9 modulo 4 land as 1, 2, 3, 0, 1, and 1. Shard 1 has three users, which is the max. Count users per remainder and keep the largest count. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
-
-The two outputs, 2 and 3, are different sentences. Do not add them into a new metric. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches splitting rows by a shard key. Users 1, 2, 3, 4, 5, and 9 modulo 4 land as 1, 2, 3, 0, 1, and 1. Shard 1 has three users, which is the max. The output is 3. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 3.
+Users 1, 2, 3, 4, 5, and 9 across 4 shards. The print is the busiest count.
 
 ```java HotShard.java run
 public class HotShard {
@@ -109,177 +70,90 @@ public class HotShard {
 3
 ```
 
-## 4. How to say it
+Requirements: each row lives on one slice, and a lookup by user id touches one machine. Estimate: 4 shards, user 42, six sample users. High-level design: user id 1 to shard A, user id 2 to shard B. Deep dive: 42 mod 4 is 2. The hottest count is 3. Trade-off: shards shrink each machine's rows and make a query without the key ask every shard.
 
-Say: A shard is one slice. The shard key picks it. User 42 modulo 4 is shard 2. A hot shard is the slice with the most keys. Then say 2 and 3 with their units. Then stop. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
 
-### 4.1 The order
+## Dry run
 
-A shard is one slice. The shard key picks it. User 42 modulo 4 is shard 2. A hot shard is the slice with the most keys. That line has both the definition and the room for the number. A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key.
+42 divided by 4 is 10 remainder 2. Print 2. Users mod 4: 1, 2, 3, 0, 1, 1. Shard 1 holds three of them. Print 3. Read the print again and check each digit against that walk before you trust the diagram.
 
-Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about splitting rows by a shard key. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Common mistakes
 
-### 4.2 The assumption
-
-picking a key that is constant for most rows and then wondering why one machine is hot. Replace that wrong line with the assumption. eight shards would put user 42 on 42 modulo 8, which is 2 still, but the hot count would be recomputed. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-In the assignment you will change one input and match a new output of ShardIndex.java or HotShard.java on paper. The old 2 becomes wrong then. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A shard is one slice. The shard key picks it. User 42 modulo 4 is shard 2. A hot shard is the slice with the most keys. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 2.
-line: The second checkpoint prints 3.
-line: A shard is one slice of the rows. The shard key picks the slice.
-line: These figures are a lesson assumption, not a private measurement.
-line: I will not invent an internal number for PhonePe. | Do not invent an internal number for PhonePe.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Querying without the shard key and expecting one machine to answer.
+- Using a key that puts all of today's signups on one shard.
+- Assuming a hash removes hot keys. A famous id is still one shard.
+- Resharding as a free rename. Rows have to move.
 
 ## Summary
 
-- **1. Shard and key.** A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key. Say this definition before the number, or the listener thinks you saw a PhonePe dashboard.
-- **2. Which shard holds 42.** User id 42 and 4 shards. 42 modulo 4 is 2, so the row lives on shard 2. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. The hot shard.** Users 1, 2, 3, 4, 5, and 9 modulo 4 land as 1, 2, 3, 0, 1, and 1. Shard 1 has three users, which is the max. Do not add this trace to the first output 2 unless the units match.
-- **4. How to say it.** A shard is one slice. The shard key picks it. User 42 modulo 4 is shard 2. A hot shard is the slice with the most keys. That line has both the definition and the room for the number. A good key spreads rows.
-- **5. Edge.** If the user id is 0, the shard is 0. That is a real slice, not an error.
+- A shard is one slice of the rows on its own machine.
+- User 42 with 4 shards prints index 2, because 42 mod 4 is 2.
+- The six sample users pile 3 keys on the hottest shard.
+- A query without the shard key has to ask every shard.
+- A popular key stays hot under hashing. Resharding copies rows.
 
-## Practice Questions
+## Practice
 
-1. What does the first program print, and what is the rule?
-
-:::answer
-**Answer:** The output is 2. Write the rule on paper.
-
-1. Input: user 42 and 4 shards
-2. Rule: The shard index is user id modulo shard count.
-3. The result should be 2.
-4. Match the program. Do not make the program the first answer key.
-
-**Edges:** If the user id is 0, the shard is 0. That is a real slice, not an error.
-:::
-
-2. What does the second program HotShard.java print?
+1. What does ShardIndex print?
 
 :::answer
-**Answer:** The output is 3.
-
-1. Input: users 1 2 3 4 5 9 and 4 shards
-2. Rule: Count users per remainder and keep the largest count.
-3. Paper should give 3.
-4. Match the stdout line.
-
-**Edges:** If the input changes, eight shards would put user 42 on 42 modulo 8, which is 2 still, but the hot count would be recomputed.
+2. The user id is 42 and there are 4 shards. 42 mod 4 is 2.
 :::
 
-3. Is it correct to add the two outputs?
+2. What does HotShard print?
 
 :::answer
-**Answer:** Add them only when the units match. Otherwise no.
-
-1. The first output is 2.
-2. The second output is 3.
-3. Units: 2 is a shard index. 3 is a count of users on the hottest shard. Do not add them.
-4. A sum of different units is a useless metric.
-
-**Edges:** If both outputs are counts in the same unit, you may add them, and you still give the sum a name.
+3. That is the largest pile when the six users are spread with the same remainder.
 :::
 
-4. Do these numbers come from a PhonePe dashboard?
+3. What query becomes expensive after you shard?
 
 :::answer
-**Answer:** No. They are a lesson assumption.
-
-1. The first number 2 is fixed in the source.
-2. The second number 3 is fixed too.
-3. PhonePe is only the example.
-4. Say the method, not a secret QPS.
-
-**Edges:** If the interviewer asks for real traffic, say you do not have it and you move forward by writing an assumption.
+A query that does not include the shard key. It cannot pick one machine, so it asks all of them.
 :::
 
-5. What is the wrong line you will not say?
-
-:::answer
-**Answer:** picking a key that is constant for most rows and then wondering why one machine is hot.
-
-1. Wrong: picking a key that is constant for most rows and then wondering why one machine is hot.
-2. Right definition: A shard is one slice of the rows. The shard key picks the slice.
-3. The number 2 belongs inside that definition.
-4. Keep them in separate sentences.
-
-**Edges:** eight shards would put user 42 on 42 modulo 8, which is 2 still, but the hot count would be recomputed.
-:::
-
-6. What do you do when the input changes?
-
-:::answer
-**Answer:** Drop the old output and run the rule again.
-
-1. The old first output was 2.
-2. New case: eight shards would put user 42 on 42 modulo 8, which is 2 still, but the hot count would be recomputed.
-3. The rule stays. The numbers are new.
-4. New paper, then change the program numbers and match.
-
-**Edges:** If the new input divides exactly, do not add an extra for rounding unless the rule says to round up.
-:::
-
-## Assignment
-
-Change the user in ShardIndex from 42 to 43 and write the new index. Remove user 9 from HotShard and count the max again. Under that, write that this is not a PhonePe shard count, it is a lesson assumption.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What does Sharding mean?
+What does the shard key decide?
 ---
-A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key.
-
- The wrong line is: picking a key that is constant for most rows and then wondering why one machine is hot.
+Which machine holds the row. A lookup that has the key goes to one shard. A lookup without it goes to every shard.
 :::
 
 :::qa
-Why does the first program print 2?
+Why is shard 2 the home of user 42?
 ---
-User id 42 and 4 shards. 42 modulo 4 is 2, so the row lives on shard 2. The shard index is user id modulo shard count. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This is not a PhonePe dashboard. On paper, the input user 42 and 4 shards produces this number. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Because the lesson uses remainder. 42 divided by 4 leaves 2. A different function would place 42 somewhere else. Say which function you mean.
 :::
 
 :::qa
-Why does the second program print 3?
+What is a hot shard?
 ---
-Users 1, 2, 3, 4, 5, and 9 modulo 4 land as 1, 2, 3, 0, 1, and 1. Shard 1 has three users, which is the max. Count users per remainder and keep the largest count.
-
-The edge is: If the user id is 0, the shard is 0. That is a real slice, not an error. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+The slice that receives more than its share. The sample's busiest slice holds 3 of 6 keys. The other machines do less work.
 :::
 
 :::qa
-Why not turn both numbers into one metric?
+Does hashing guarantee balance?
 ---
-The units are: 2 is a shard index. 3 is a count of users on the hottest shard. Do not add them. A sum across different units is not the name of anything.
-
-2 and 3 are different sentences. Say both in the interview. Do not add them into a new number. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+It spreads sequential ids. It does not split one very popular id. That id is still one row on one shard.
 :::
 
 :::qa
-What is the first line in the interview?
+Why is resharding costly?
 ---
-A shard is one slice. The shard key picks it. User 42 modulo 4 is shard 2. A hot shard is the slice with the most keys. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-After that, 2 and 3 with their units. Then stop. Do not invent a private PhonePe number. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Rows move from one machine to another. During the move a key can be in two places, and reads have to know which place is current.
 :::
 
-:::qa
-What do you do if the input changes?
----
-eight shards would put user 42 on 42 modulo 8, which is 2 still, but the hot count would be recomputed. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Problems
 
-The old 2 or 3 is not automatically still right. Run the rule again. That is the method of a lesson assumption. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-:::
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

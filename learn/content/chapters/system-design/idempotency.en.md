@@ -1,16 +1,25 @@
 ---
-title: Idempotency
+title: "Idempotency"
 slug: idempotency
 section: system-design
-description: "Idempotency means a repeated request does not do the work twice. An idempotency key remembers the first result, because a retry after a timeout can otherwise charge twice."
-tags: [idempotency, idempotency-key, retry]
+description: "The same key charges 140. The same amounts with no key charge 240."
+tags: ["idempotency","retry","key"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read.  The two programs in this chapter print 140 and 240. Both are lesson assumptions.
+A timeout does not tell you whether the server charged the card. The client retries. If the server charges again, the user pays twice for one timeout. An idempotency key is the memory of the first result. The same key returns that result and does not do the work again. Without the key, three amounts 100, 100, and 40 become 240. With the key, the second 100 is the same k1 and the total is 140.
 
-Keys k1, k1, and k2 with amounts 100, 100, and 40. The second k1 is ignored. 100 plus 40 is 140. The same amounts 100, 100, and 40 with no key are all added. 100 plus 100 plus 40 is 240. Do not add them together when the units differ. logging the key and still adding the amount on every call.
+## Definition
+
+IdempotentCharge keeps a set of keys. set.add returns true only the first time. k1 adds 100, the second k1 adds nothing, k2 adds 40. The print is 140. DoubleCharge adds every amount because nothing remembers a key. 100 + 100 + 40 is 240. PUT and DELETE are idempotent methods in HTTP: repeating them leaves the resource in the same state. POST is not, unless you add a key the server stores. The key has to last at least as long as the client might retry. A key forgotten after one second turns the retry into a second charge. Store the response you will return, not only a boolean, so the second call can show the same body.
+
+Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+
+## Example
+
+Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
 
 :::diagram
 title: Key K twice, one charge
@@ -19,39 +28,7 @@ lane: POST pay key K | charge once | 200
 lane: same POST key K | no second charge | 200 same result
 :::
 
-## 1. What idempotency is
-
-Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read.  The wrong line is: logging the key and still adding the amount on every call.
-
-### 1.1 What the word means
-
-Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read. Say this definition before the number, or the listener thinks you saw a Zerodha dashboard. 
-
-The boundary is: logging the key and still adding the amount on every call. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 1.2 The path of one request
-
-The client sends a key, the server inserts it once, and a second call sees the key and skips the charge. Do not break this path into more than three boxes until the first path is clear. 
-
-If the middle piece fails, a later number can still print, but the person's result is wrong. logging the key and still adding the amount on every call. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## 2. How much was charged with a key
-
-The first program IdempotentCharge.java prints 140. Keys k1, k1, and k2 with amounts 100, 100, and 40. The second k1 is ignored. 100 plus 40 is 140. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.1 Trace on paper
-
-Keys k1, k1, and k2 with amounts 100, 100, and 40. The second k1 is ignored. 100 plus 40 is 140. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This trace is the checkpoint for charging once per key. Do not memorize 140. When the input changes, the result changes, and the method does not. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.2 The program
-
-Keys k1, k1, and k2 with amounts 100, 100, and 40. The second k1 is ignored. 100 plus 40 is 140. Read the comment. It states what the lesson numbers mean. The name Zerodha is not a claim in that comment. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-If you run the program first and memorize 140, you freeze when the next input arrives. Paper wins. The program is the check. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches charging once per key. Keys k1, k1, and k2 with amounts 100, 100, and 40. The second k1 is ignored. 100 plus 40 is 140. The output is 140. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 140.
+Keys are k1, k1, and k2. Amounts are 100, 100, and 40. A repeated key does not add again.
 
 ```java IdempotentCharge.java run
 public class IdempotentCharge {
@@ -75,23 +52,7 @@ public class IdempotentCharge {
 140
 ```
 
-## 3. A double without a key
-
-The second program DoubleCharge.java prints 240. The same amounts 100, 100, and 40 with no key are all added. 100 plus 100 plus 40 is 240. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.1 The second trace
-
-The same amounts 100, 100, and 40 with no key are all added. 100 plus 100 plus 40 is 240. Do not add this trace to the first output 140 unless the units match. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-Edge: If every key is unique, the idempotent sum equals the sum of all amounts. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.2 The second program
-
-The same amounts 100, 100, and 40 with no key are all added. 100 plus 100 plus 40 is 240. Without a key, add every amount, including the retry. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
-
-The two outputs, 140 and 240, are different sentences. Do not add them into a new metric. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches charging once per key. The same amounts 100, 100, and 40 with no key are all added. 100 plus 100 plus 40 is 240. The output is 240. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 240.
+The same amounts with no memory of a key. Every retry adds.
 
 ```java DoubleCharge.java run
 public class DoubleCharge {
@@ -111,177 +72,90 @@ public class DoubleCharge {
 240
 ```
 
-## 4. How to say it
+Requirements: one user action charges once, even if the client sends it twice after a timeout. Estimate: amounts 100, 100, and 40. High-level design: POST with key K charges once, the same POST returns the stored result. Deep dive: 140 with the key, 240 without it. Trade-off: you store keys, which costs space and a lookup, and you stop double charges.
 
-Say: Idempotency means the same key does the work once. With the key the charge is 140. Without the key it is 240. Then say 140 and 240 with their units. Then stop. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
 
-### 4.1 The order
+## Dry run
 
-Idempotency means the same key does the work once. With the key the charge is 140. Without the key it is 240. That line has both the definition and the room for the number. Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read.
+See k1, add 100, remember k1. See k1 again, add 0. See k2, add 40. Total 140. Without memory: 100, then 200, then 240. Print 240 on the second program. Read the print again and check each digit against that walk before you trust the diagram.
 
-Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about charging once per key. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Common mistakes
 
-### 4.2 The assumption
-
-logging the key and still adding the amount on every call. Replace that wrong line with the assumption. a third copy of k1 with amount 100 would still leave the keyed total at 140. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-In the assignment you will change one input and match a new output of IdempotentCharge.java or DoubleCharge.java on paper. The old 140 becomes wrong then. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Idempotency means the same key does the work once. With the key the charge is 140. Without the key it is 240. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 140.
-line: The second checkpoint prints 240.
-line: Idempotency means doing the request again does not do the work twice.
-line: These figures are a lesson assumption, not a private measurement.
-line: I will not invent an internal number for Zerodha. | Do not invent an internal number for Zerodha.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Storing the key and still running the charge on the second call.
+- Forgetting the key before the client has finished retrying.
+- Calling POST idempotent because one lucky retry did not double charge.
+- Returning a different body for the same key. The client cannot tell which result is real.
 
 ## Summary
 
-- **1. What idempotency is.** Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read. Say this definition before the number, or the listener thinks you saw a Zerodha dashboard.
-- **2. How much was charged with a key.** Keys k1, k1, and k2 with amounts 100, 100, and 40. The second k1 is ignored. 100 plus 40 is 140. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. A double without a key.** The same amounts 100, 100, and 40 with no key are all added. 100 plus 100 plus 40 is 240. Do not add this trace to the first output 140 unless the units match.
-- **4. How to say it.** Idempotency means the same key does the work once. With the key the charge is 140. Without the key it is 240. That line has both the definition and the room for the number. An idempotency key is an id the client sends. The server stores the key and the first result.
-- **5. Edge.** If every key is unique, the idempotent sum equals the sum of all amounts.
+- An idempotency key makes a repeated request return the first result.
+- Keys k1, k1, k2 and amounts 100, 100, 40 print 140.
+- The same amounts with no key print 240.
+- POST is not idempotent until the server remembers a key.
+- Keep the key, and the stored response, for as long as retries can arrive.
 
-## Practice Questions
+## Practice
 
-1. What does the first program print, and what is the rule?
-
-:::answer
-**Answer:** The output is 140. Write the rule on paper.
-
-1. Input: keys k1 k1 k2 and amounts 100 100 40
-2. Rule: Add the amount only when the key is inserted for the first time.
-3. The result should be 140.
-4. Match the program. Do not make the program the first answer key.
-
-**Edges:** If every key is unique, the idempotent sum equals the sum of all amounts.
-:::
-
-2. What does the second program DoubleCharge.java print?
+1. What does IdempotentCharge print?
 
 :::answer
-**Answer:** The output is 240.
-
-1. Input: amounts 100 100 40 with no key
-2. Rule: Without a key, add every amount, including the retry.
-3. Paper should give 240.
-4. Match the stdout line.
-
-**Edges:** If the input changes, a third copy of k1 with amount 100 would still leave the keyed total at 140.
+140. The second k1 does not add its 100. k2 adds 40.
 :::
 
-3. Is it correct to add the two outputs?
+2. What does DoubleCharge print?
 
 :::answer
-**Answer:** Add them only when the units match. Otherwise no.
-
-1. The first output is 140.
-2. The second output is 240.
-3. Units: 140 and 240 are both money in the same lesson unit. Their difference, 100, is the double charge on k1.
-4. A sum of different units is a useless metric.
-
-**Edges:** If both outputs are counts in the same unit, you may add them, and you still give the sum a name.
+240. Every amount is added, including the repeated 100.
 :::
 
-4. Do these numbers come from a Zerodha dashboard?
+3. What should the second call return?
 
 :::answer
-**Answer:** No. They are a lesson assumption.
-
-1. The first number 140 is fixed in the source.
-2. The second number 240 is fixed too.
-3. Zerodha is only the example.
-4. Say the method, not a secret QPS.
-
-**Edges:** If the interviewer asks for real traffic, say you do not have it and you move forward by writing an assumption.
+The stored result of the first call, not a new charge and not a different body.
 :::
 
-5. What is the wrong line you will not say?
-
-:::answer
-**Answer:** logging the key and still adding the amount on every call.
-
-1. Wrong: logging the key and still adding the amount on every call.
-2. Right definition: Idempotency means doing the request again does not do the work twice.
-3. The number 140 belongs inside that definition.
-4. Keep them in separate sentences.
-
-**Edges:** a third copy of k1 with amount 100 would still leave the keyed total at 140.
-:::
-
-6. What do you do when the input changes?
-
-:::answer
-**Answer:** Drop the old output and run the rule again.
-
-1. The old first output was 140.
-2. New case: a third copy of k1 with amount 100 would still leave the keyed total at 140.
-3. The rule stays. The numbers are new.
-4. New paper, then change the program numbers and match.
-
-**Edges:** If the new input divides exactly, do not add an extra for rounding unless the rule says to round up.
-:::
-
-## Assignment
-
-In IdempotentCharge change k2 to k1 and compute the new total on paper. Only the first 100 should remain. Leave DoubleCharge alone, it stays 240. Under that, write that this is not a Zerodha order amount, it is a lesson assumption.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What does Idempotency mean?
+Why does a timeout force this design?
 ---
-Idempotency means a repeated request does not apply the work twice. An idempotency key is an id the client sends. The server stores the key and the first result. A retry with that key returns the first result instead of charging again. Without a key, a timeout plus a retry can charge twice, because the client cannot tell whether the first call landed. Store the key where the charge is decided, not only in a log the next call will not read.
-
- The wrong line is: logging the key and still adding the amount on every call.
+The client does not know if the server finished. It retries. Without memory, the server may charge twice for one attempt.
 :::
 
 :::qa
-Why does the first program print 140?
+Why is the total 140 and not 200?
 ---
-Keys k1, k1, and k2 with amounts 100, 100, and 40. The second k1 is ignored. 100 plus 40 is 140. Add the amount only when the key is inserted for the first time.
-
-This is not a Zerodha dashboard. On paper, the input keys k1 k1 k2 and amounts 100 100 40 produces this number. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+The two 100 amounts share k1. Only the first add counts. 100 plus the new key's 40 is 140.
 :::
 
 :::qa
-Why does the second program print 240?
+How is PUT different from POST here?
 ---
-The same amounts 100, 100, and 40 with no key are all added. 100 plus 100 plus 40 is 240. Without a key, add every amount, including the retry. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-The edge is: If every key is unique, the idempotent sum equals the sum of all amounts. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Repeating a PUT to the same URL leaves the resource in the intended state. POST creates new work unless a key says otherwise.
 :::
 
 :::qa
-Why not turn both numbers into one metric?
+How long do you keep the key?
 ---
-The units are: 140 and 240 are both money in the same lesson unit. Their difference, 100, is the double charge on k1. A sum across different units is not the name of anything.
-
-140 and 240 are different sentences. Say both in the interview. Do not add them into a new number. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+At least as long as the client is allowed to retry. A key that expires during the retry window becomes a second charge.
 :::
 
 :::qa
-What is the first line in the interview?
+What do you store besides the key?
 ---
-Idempotency means the same key does the work once. With the key the charge is 140. Without the key it is 240. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-After that, 140 and 240 with their units. Then stop. Do not invent a private Zerodha number. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+The response you already returned. The retry should look like the first success, including the body.
 :::
 
-:::qa
-What do you do if the input changes?
----
-a third copy of k1 with amount 100 would still leave the keyed total at 140. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Problems
 
-The old 140 or 240 is not automatically still right. Run the rule again. That is the method of a lesson assumption. This is not a private Zerodha number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-:::
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

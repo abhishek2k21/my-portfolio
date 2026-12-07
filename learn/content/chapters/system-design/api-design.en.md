@@ -1,16 +1,25 @@
 ---
-title: "API Design"
+title: "API design"
 slug: api-design
 section: system-design
-description: "API resources are nouns, such as /orders/12. Status 2xx is success, 4xx is the client's mistake, and 5xx is the server's, because the client needs the next step."
-tags: [api, http, status-codes, resources]
+description: "Six status codes fall into 3 successes, 2 client errors, and 1 server error. Two paths carry a numeric id."
+tags: ["api","http","status"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Design the API as resources, nouns such as /orders/12, and use the HTTP method as the verb. GET reads, POST creates, PUT replaces. 200 and 201 are success. 400 is bad input. 404 means the resource is missing. 409 is a conflict. 429 means too many calls. 500 is the server's fault. The error body should say what the client can do next. Do not put a secret in the URL, because logs keep it. Lists need a page size. Idempotency, meaning a retry does not do the work twice, belongs on writes that the client may repeat.  The two programs in this chapter print 3 2 1 and 2. Both are lesson assumptions.
+An API is a promise about names and statuses, not a pile of verbs. Resources are nouns. GET reads. A 2xx says the call worked. A 4xx says the client sent something the server will not do. A 5xx says the server failed. The client uses that class to decide whether to retry. Retrying a 400 usually sends the same mistake again. Retrying a 500 might be worth it, once, with a limit.
 
-Codes 200, 201, 400, 404, 500, and 200. Three are 2xx, two are 4xx, and one is 5xx. The print is 3 2 1. Paths /orders/12 and /orders/12/items both carry the numeric id 12. /health does not. The count is 2. Do not add them together when the units differ. putting the verb in the path, such as /getOrder, and then guessing the status from a 200 with an error string.
+## Definition
+
+StatusClass walks 200, 201, 400, 404, 500, 200. Two hundreds and one more 200 are three successes. 400 and 404 are two client errors. 500 is one server error. The print is 3 2 1. ResourceIds splits paths on slashes. /orders/12 and /orders/12/items have a numeric third part. /health does not. The print is 2. GET should not charge or create. POST creates and is not safe to repeat unless you add an idempotency key, which is the next chapter. Put the id in the path when the URL names one thing. A list does not need a fake id.
+
+Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+
+## Example
+
+Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
 
 :::diagram
 title: GET reads one order
@@ -18,39 +27,7 @@ caption: The path names one order, 12. The verb is GET, so the call reads. The b
 lane: client | GET /orders/12 | order service | 200 JSON
 :::
 
-## 1. Resource and method
-
-Design the API as resources, nouns such as /orders/12, and use the HTTP method as the verb. GET reads, POST creates, PUT replaces. 200 and 201 are success. 400 is bad input. 404 means the resource is missing. 409 is a conflict. 429 means too many calls. 500 is the server's fault. The error body should say what the client can do next. Do not put a secret in the URL, because logs keep it. Lists need a page size. Idempotency, meaning a retry does not do the work twice, belongs on writes that the client may repeat.  The wrong line is: putting the verb in the path, such as /getOrder, and then guessing the status from a 200 with an error string.
-
-### 1.1 What the word means
-
-Design the API as resources, nouns such as /orders/12, and use the HTTP method as the verb. GET reads, POST creates, PUT replaces. 200 and 201 are success. 400 is bad input. 404 means the resource is missing. 409 is a conflict. 429 means too many calls. 500 is the server's fault. The error body should say what the client can do next. Do not put a secret in the URL, because logs keep it. Lists need a page size. Idempotency, meaning a retry does not do the work twice, belongs on writes that the client may repeat. Say this definition before the number, or the listener thinks you saw a Myntra dashboard. 
-
-The boundary is: putting the verb in the path, such as /getOrder, and then guessing the status from a 200 with an error string. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 1.2 The path of one request
-
-The client calls a noun path, the server picks a status class, and the body names the next step. Do not break this path into more than three boxes until the first path is clear.  This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-If the middle piece fails, a later number can still print, but the person's result is wrong. putting the verb in the path, such as /getOrder, and then guessing the status from a 200 with an error string. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## 2. Status class
-
-The first program StatusClass.java prints 3 2 1. Codes 200, 201, 400, 404, 500, and 200. Three are 2xx, two are 4xx, and one is 5xx. The print is 3 2 1. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.1 Trace on paper
-
-Codes 200, 201, 400, 404, 500, and 200. Three are 2xx, two are 4xx, and one is 5xx. The print is 3 2 1. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This trace is the checkpoint for resources and status codes. Do not memorize 3 2 1. When the input changes, the result changes, and the method does not. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.2 The program
-
-Codes 200, 201, 400, 404, 500, and 200. Three are 2xx, two are 4xx, and one is 5xx. The print is 3 2 1. Read the comment. It states what the lesson numbers mean. The name Myntra is not a claim in that comment. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-If you run the program first and memorize 3 2 1, you freeze when the next input arrives. Paper wins. The program is the check. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches resources and status codes. Codes 200, 201, 400, 404, 500, and 200. Three are 2xx, two are 4xx, and one is 5xx. The print is 3 2 1. The output is 3 2 1. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 3 2 1.
+The codes are 200, 201, 400, 404, 500, and 200. Count each class.
 
 ```java StatusClass.java run
 public class StatusClass {
@@ -76,23 +53,7 @@ public class StatusClass {
 3 2 1
 ```
 
-## 3. Paths that carry an id
-
-The second program ResourceIds.java prints 2. Paths /orders/12 and /orders/12/items both carry the numeric id 12. /health does not. The count is 2. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.1 The second trace
-
-Paths /orders/12 and /orders/12/items both carry the numeric id 12. /health does not. The count is 2. Do not add this trace to the first output 3 2 1 unless the units match. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-Edge: A code 301 is not counted, because it is not 2xx, 4xx, or 5xx in this program. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.2 The second program
-
-Paths /orders/12 and /orders/12/items both carry the numeric id 12. /health does not. The count is 2. Split on slash and treat the path as having an id when the third piece is all digits. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
-
-The two outputs, 3 2 1 and 2, are different sentences. Do not add them into a new metric. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches resources and status codes. Paths /orders/12 and /orders/12/items both carry the numeric id 12. /health does not. The count is 2. The output is 2. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 2.
+The paths are /orders/12, /orders/12/items, and /health. Count paths whose third part is digits.
 
 ```java ResourceIds.java run
 public class ResourceIds {
@@ -115,177 +76,90 @@ public class ResourceIds {
 2
 ```
 
-## 4. How to say it
+Requirements: a client can tell success from its own mistake and from your outage. Estimate: six codes, three paths. High-level design: client, GET /orders/12, order service, 200 JSON. Deep dive: 3 2 1 and 2 paths with an id. Trade-off: a precise 404 helps the client and reveals that the id is missing. A single 400 hides that and is vaguer.
 
-Say: Resources are nouns. 2xx means success, 4xx means the client, 5xx means the server. Two of these three paths carry a numeric id. Then say 3 2 1 and 2 with their units. Then stop. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
 
-### 4.1 The order
+## Dry run
 
-Resources are nouns. 2xx means success, 4xx means the client, 5xx means the server. Two of these three paths carry a numeric id. That line has both the definition and the room for the number. Design the API as resources, nouns such as /orders/12, and use the HTTP method as the verb. GET reads, POST creates, PUT replaces. 200 and 201 are success. 400 is bad input. 404 means the resource is missing. 409 is a conflict. 429 means too many calls. 500 is the server's fault. The error body should say what the client can do next. Do not put a secret in the URL, because logs keep it. Lists need a page size. Idempotency, meaning a retry does not do the work twice, belongs on writes that the client may repeat.
+200 success, 201 success, 400 client, 404 client, 500 server, 200 success. That is 3, 2, 1. Paths: third part of /orders/12 is 12, third part of /orders/12/items is 12, /health has no such part. Print 2. Read the print again and check each digit against that walk before you trust the diagram.
 
-Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about resources and status codes. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Common mistakes
 
-### 4.2 The assumption
-
-putting the verb in the path, such as /getOrder, and then guessing the status from a 200 with an error string. Replace that wrong line with the assumption. adding another 500 would change 3 2 1 into 3 2 2. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-In the assignment you will change one input and match a new output of StatusClass.java or ResourceIds.java on paper. The old 3 2 1 becomes wrong then. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Resources are nouns. 2xx means success, 4xx means the client, 5xx means the server. Two of these three paths carry a numeric id. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 3 2 1.
-line: The second checkpoint prints 2.
-line: A resource is a noun the client can point at. The status code says what to do next.
-line: These figures are a lesson assumption, not a private measurement.
-line: I will not invent an internal number for Myntra. | Do not invent an internal number for Myntra.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Retrying every 4xx. The client will send the same bad request again.
+- Using GET to charge or create. A retry of a read should not do new work.
+- Hiding every failure as 200 with an error field. The status class is the signal.
+- Putting a verb in the path where a noun and the HTTP method already say the action.
 
 ## Summary
 
-- **1. Resource and method.** Design the API as resources, nouns such as /orders/12, and use the HTTP method as the verb. GET reads, POST creates, PUT replaces. 200 and 201 are success. 400 is bad input. 404 means the resource is missing. 409 is a conflict. 429 means too many calls. 500 is the server's fault. The error body should say what the client can do next. Do not put a secret in the URL, because logs keep it. Lists need a page size. Idempotency, meaning a retry does not do the work twice, belongs on writes that the client may repeat. Say this definition before the number, or the listener thinks you saw a Myntra dashboard.
-- **2. Status class.** Codes 200, 201, 400, 404, 500, and 200. Three are 2xx, two are 4xx, and one is 5xx. The print is 3 2 1. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. Paths that carry an id.** Paths /orders/12 and /orders/12/items both carry the numeric id 12. /health does not. The count is 2. Do not add this trace to the first output 3 2 1 unless the units match.
-- **4. How to say it.** Resources are nouns. 2xx means success, 4xx means the client, 5xx means the server. Two of these three paths carry a numeric id. That line has both the definition and the room for the number. GET reads, POST creates, PUT replaces. 200 and 201 are success. 400 is bad input. 404 means the resource is missing. 409 is a conflict. 429 means too many calls. 500 is the server's fault. Lists need a page size.
-- **5. Edge.** A code 301 is not counted, because it is not 2xx, 4xx, or 5xx in this program.
+- 2xx is success, 4xx is the client's request, 5xx is the server. The print is 3 2 1.
+- Retry a 500 with a limit. Do not blindly retry a 400.
+- Two of the three lesson paths carry a numeric id. The print is 2.
+- GET reads. It does not create or charge.
+- A 404 is precise and reveals a missing id. A vague 400 hides that.
 
-## Practice Questions
+## Practice
 
-1. What does the first program print, and what is the rule?
-
-:::answer
-**Answer:** The output is 3 2 1. Write the rule on paper.
-
-1. Input: codes 200 201 400 404 500 200
-2. Rule: Count 200-299 as success, 400-499 as client, and 500 and above as server.
-3. The result should be 3 2 1.
-4. Match the program. Do not make the program the first answer key.
-
-**Edges:** A code 301 is not counted, because it is not 2xx, 4xx, or 5xx in this program.
-:::
-
-2. What does the second program ResourceIds.java print?
+1. What does StatusClass print?
 
 :::answer
-**Answer:** The output is 2.
-
-1. Input: /orders/12, /orders/12/items, /health
-2. Rule: Split on slash and treat the path as having an id when the third piece is all digits.
-3. Paper should give 2.
-4. Match the stdout line.
-
-**Edges:** If the input changes, adding another 500 would change 3 2 1 into 3 2 2.
+3 2 1. Three codes are 2xx, two are 4xx, and one is 5xx.
 :::
 
-3. Is it correct to add the two outputs?
+2. What does ResourceIds print?
 
 :::answer
-**Answer:** Add them only when the units match. Otherwise no.
-
-1. The first output is 3 2 1.
-2. The second output is 2.
-3. Units: 3 2 1 is three counts of status classes. 2 is a count of paths. Do not add the line 3 2 1 to the number 2.
-4. A sum of different units is a useless metric.
-
-**Edges:** If both outputs are counts in the same unit, you may add them, and you still give the sum a name.
+2. /orders/12 and /orders/12/items have a numeric third part. /health does not.
 :::
 
-4. Do these numbers come from a Myntra dashboard?
+3. Which class is worth a careful retry?
 
 :::answer
-**Answer:** No. They are a lesson assumption.
-
-1. The first number 3 2 1 is fixed in the source.
-2. The second number 2 is fixed too.
-3. Myntra is only the example.
-4. Say the method, not a secret QPS.
-
-**Edges:** If the interviewer asks for real traffic, say you do not have it and you move forward by writing an assumption.
+A 5xx, with a limit. A 4xx will usually fail the same way if you send it again unchanged.
 :::
 
-5. What is the wrong line you will not say?
-
-:::answer
-**Answer:** putting the verb in the path, such as /getOrder, and then guessing the status from a 200 with an error string.
-
-1. Wrong: putting the verb in the path, such as /getOrder, and then guessing the status from a 200 with an error string.
-2. Right definition: A resource is a noun the client can point at. The status code says what to do next.
-3. The number 3 2 1 belongs inside that definition.
-4. Keep them in separate sentences.
-
-**Edges:** adding another 500 would change 3 2 1 into 3 2 2.
-:::
-
-6. What do you do when the input changes?
-
-:::answer
-**Answer:** Drop the old output and run the rule again.
-
-1. The old first output was 3 2 1.
-2. New case: adding another 500 would change 3 2 1 into 3 2 2.
-3. The rule stays. The numbers are new.
-4. New paper, then change the program numbers and match.
-
-**Edges:** If the new input divides exactly, do not add an extra for rounding unless the rule says to round up.
-:::
-
-## Assignment
-
-Add one more 500 in StatusClass, write the new 3 2 2, and match the program. In ResourceIds change /health to /orders/9 and check the new count 3. Under that, write that this is not a Myntra API document, these are lesson paths.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What does API Design mean?
+Why are resources nouns?
 ---
-Design the API as resources, nouns such as /orders/12, and use the HTTP method as the verb. GET reads, POST creates, PUT replaces. 200 and 201 are success. 400 is bad input. 404 means the resource is missing. 409 is a conflict. 429 means too many calls. 500 is the server's fault. The error body should say what the client can do next. Do not put a secret in the URL, because logs keep it. Lists need a page size. Idempotency, meaning a retry does not do the work twice, belongs on writes that the client may repeat.
-
- The wrong line is: putting the verb in the path, such as /getOrder, and then guessing the status from a 200 with an error string.
+The URL names the thing. The method names what you do to it. /orders/12 with GET reads that one order. A verb in the path says the same thing twice and drifts.
 :::
 
 :::qa
-Why does the first program print 3 2 1?
+What does 3 2 1 count?
 ---
-Codes 200, 201, 400, 404, 500, and 200. Three are 2xx, two are 4xx, and one is 5xx. The print is 3 2 1. Count 200-299 as success, 400-499 as client, and 500 and above as server.
-
-This is not a Myntra dashboard. On paper, the input codes 200 201 400 404 500 200 produces this number. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Successes, client errors, and server errors in the lesson list 200, 201, 400, 404, 500, 200.
 :::
 
 :::qa
-Why does the second program print 2?
+Why not retry 400?
 ---
-Paths /orders/12 and /orders/12/items both carry the numeric id 12. /health does not. The count is 2. Split on slash and treat the path as having an id when the third piece is all digits.
-
-The edge is: A code 301 is not counted, because it is not 2xx, 4xx, or 5xx in this program. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+The server understood the call and refused it. The same bytes will be refused again. Change the request, or stop.
 :::
 
 :::qa
-Why not turn both numbers into one metric?
+When does a path count as having an id?
 ---
-The units are: 3 2 1 is three counts of status classes. 2 is a count of paths. Do not add the line 3 2 1 to the number 2. A sum across different units is not the name of anything.
-
-3 2 1 and 2 are different sentences. Say both in the interview. Do not add them into a new number. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+When the third part, after the empty split piece and the resource name, is all digits. /health never reaches that shape.
 :::
 
 :::qa
-What is the first line in the interview?
+What is the cost of a precise 404?
 ---
-Resources are nouns. 2xx means success, 4xx means the client, 5xx means the server. Two of these three paths carry a numeric id. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-After that, 3 2 1 and 2 with their units. Then stop. Do not invent a private Myntra number. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+The client knows the id is missing, which is useful, and an attacker learns that the id is not there, which you may not want. A vaguer status hides both.
 :::
 
-:::qa
-What do you do if the input changes?
----
-adding another 500 would change 3 2 1 into 3 2 2. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Problems
 
-The old 3 2 1 or 2 is not automatically still right. Run the rule again. That is the method of a lesson assumption. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-:::
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

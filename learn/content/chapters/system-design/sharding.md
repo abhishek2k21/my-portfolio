@@ -1,57 +1,34 @@
 ---
-title: Sharding
+title: "Sharding"
 slug: sharding
 section: system-design
-description: "Shard data ka ek tukda hai, alag machine pe. Shard key decide karti hai tukda kaun sa hai, kyunki galat key ek hi shard ko garam kar deti hai."
-tags: [shard, shard-key, hot-shard]
+description: "4 shards pe user 42 shard 2 pe girta hai. In keys mein sabse garam ke paas 3 hain."
+tags: ["shard","shard-key","hot-shard"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Shard rows ka ek tukda hai, apni machine pe. Shard key woh value hai jo tukda chunti hai, yahan user id modulo shards ki sankhya. Acchi key rows ko phailati hai. Buri key, jaise country code jo lagbhag sabke liye same ho, hot shard banati hai, woh tukda jise sabse zyada rows milti hain. Jo query har shard maange, woh us query se mushkil hai jo key ka naam leti hai. Ek system jaise PhonePe ek user ki rows us shard pe rakh sakta hai jo user id chune. Is chapter ke do programs 2 aur 3 print karte hain. Dono lesson assumption hain.
+Ek database aakhir mein utni rows rakh leta hai jitni ek machine nahi chahti. Shard ek slice hai, apni machine pe. Shard key slice chunti hai. Jo key har celebrity ko same slice pe bheje woh hot shard banati hai, aur doosri machines khali baithti hain. Jo query shard key na rakhe use har shard se poochna padta hai. Yahi bill hai jo aap split ke liye dete ho.
 
-User id 42 hai aur 4 shards hain. 42 modulo 4 barabar 2 hai, isliye row shard 2 pe hai. Users 1, 2, 3, 4, 5, aur 9 modulo 4 pe 1, 2, 3, 0, 1, aur 1 aate hain. Shard 1 pe teen users hain, yahi max hai. Inhe ek dusre mein mat jodna jab units alag hon. aisi key chunna jo zyadatar rows ke liye constant ho, phir hairaan hona ki ek machine garam kyun hai.
+## Definition
+
+ShardIndex 42 modulo 4 print karta hai, jo 2 hai. Is lesson mein user 42 shard 2 pe rehta hai. HotShard users 1, 2, 3, 4, 5, aur 9 ko usi remainder se bhejta hai. Counts barabar nahi hain. Sabse vyast shard un 6 keys mein se 3 rakhta hai, aur program 3 print karta hai. Hash key sequential ids ke range se leftovers behtar phailati hai, aur hash phir bhi hot shard banata hai jab ek key bahut lokpriya ho. Baad mein shards hilana rows copy karna hai aur ek khidki hai jisme key do machines pe ho sakti hai. Program kuch nahi hilata. Woh index aur dher dikhata hai.
+
+Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+
+## Example
+
+Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
 
 :::diagram
-title: Id 1 aur id 2 alag shard
-caption: Har shard rows ka ek tukda rakhta hai. Is split mein id 1 aur id 2 ek shard pe nahi hain. Dono ki query ko dono shards se poochhna padta hai.
+title: Id 1 and id 2 live on different shards
+caption: Each shard holds one slice of the rows. In this split id 1 and id 2 do not live on the same shard. A query for both has to ask both shards.
 lane: user id 1 | shard A
 lane: user id 2 | shard B
 :::
 
-## 1. Shard aur key
-
-Shard rows ka ek tukda hai, apni machine pe. Shard key woh value hai jo tukda chunti hai, yahan user id modulo shards ki sankhya. Acchi key rows ko phailati hai. Buri key, jaise country code jo lagbhag sabke liye same ho, hot shard banati hai, woh tukda jise sabse zyada rows milti hain. Jo query har shard maange, woh us query se mushkil hai jo key ka naam leti hai. Ek system jaise PhonePe ek user ki rows us shard pe rakh sakta hai jo user id chune. Galat line yeh hai: aisi key chunna jo zyadatar rows ke liye constant ho, phir hairaan hona ki ek machine garam kyun hai.
-
-### 1.1 Shabd ka matlab
-
-Shard rows ka ek tukda hai, apni machine pe. Shard key woh value hai jo tukda chunti hai, yahan user id modulo shards ki sankhya. Acchi key rows ko phailati hai. Buri key, jaise country code jo lagbhag sabke liye same ho, hot shard banati hai, woh tukda jise sabse zyada rows milti hain. Jo query har shard maange, woh us query se mushkil hai jo key ka naam leti hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne PhonePe ka dashboard dekh liya. Ek system jaise PhonePe ek user ki rows us shard pe rakh sakta hai jo user id chune.
-
-Boundary yeh hai: aisi key chunna jo zyadatar rows ke liye constant ho, phir hairaan hona ki ek machine garam kyun hai. Agar aap yeh line bol doge, aap agla number galat system pe laga doge. Isliye definition aur galat line dono ek saath yaad rakho. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 1.2 Ek request ka rasta
-
-User id aati hai, modulo shard chunta hai, aur row sirf us machine pe padhi jaati hai. Is raste ko teen se zyada boxes mein mat todna jab tak pehla rasta saaf na ho. Ek system jaise PhonePe ek user ki rows us shard pe rakh sakta hai jo user id chune. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin user ka result galat hoga. aisi key chunna jo zyadatar rows ke liye constant ho, phir hairaan hona ki ek machine garam kyun hai. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## 2. 42 kis shard pe hai
-
-Pehla program ShardIndex.java output 2 deta hai. User id 42 hai aur 4 shards hain. 42 modulo 4 barabar 2 hai, isliye row shard 2 pe hai. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 2.1 Paper pe trace
-
-User id 42 hai aur 4 shards hain. 42 modulo 4 barabar 2 hai, isliye row shard 2 pe hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh trace rows ko shard key se baantna ka checkpoint hai. 2 ko ratta mat banao. Input badlega to result badlega, method nahi. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 2.2 Program
-
-User id 42 hai aur 4 shards hain. 42 modulo 4 barabar 2 hai, isliye row shard 2 pe hai. Comment padho. Wahan lesson numbers ka matlab likha hai. PhonePe ka naam wahan claim ki tarah nahi hai. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Agar aap program ko pehle chala kar 2 yaad karte ho, agla input aate hi atak jaoge. Isliye paper jeetta hai, program check hai. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program rows ko shard key se baantna samjhane ke liye hai. User id 42 hai aur 4 shards hain. 42 modulo 4 barabar 2 hai, isliye row shard 2 pe hai. Output 2 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 2 se milao.
+User id 42 aur 4 shards. Index remainder hai.
 
 ```java ShardIndex.java run
 public class ShardIndex {
@@ -70,23 +47,7 @@ public class ShardIndex {
 2
 ```
 
-## 3. Garam shard
-
-Doosra program HotShard.java output 3 deta hai. Users 1, 2, 3, 4, 5, aur 9 modulo 4 pe 1, 2, 3, 0, 1, aur 1 aate hain. Shard 1 pe teen users hain, yahi max hai. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.1 Doosra trace
-
-Users 1, 2, 3, 4, 5, aur 9 modulo 4 pe 1, 2, 3, 0, 1, aur 1 aate hain. Shard 1 pe teen users hain, yahi max hai. Is trace ko pehle program ke output 2 se mat jodo jab tak units same na hon. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Edge: Agar user id 0 ho, shard 0 hai. Yeh asli slice hai, error nahi. Edge ko chhupaoge to interviewer wahi poochhega, isliye use trace ke saath likh kar rakho. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.2 Doosra program
-
-Users 1, 2, 3, 4, 5, aur 9 modulo 4 pe 1, 2, 3, 0, 1, aur 1 aate hain. Shard 1 pe teen users hain, yahi max hai. Har remainder pe users gino aur sabse bada count rakho. Yahi rule code mein hai. Agar aapka paper alag number de, rule dobara padho, code ko answer key mat banao.
-
-Dono outputs, 2 aur 3, alag sentences hain. Ek sentence mein unhe plus karke naya metric mat banao. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program rows ko shard key se baantna samjhane ke liye hai. Users 1, 2, 3, 4, 5, aur 9 modulo 4 pe 1, 2, 3, 0, 1, aur 1 aate hain. Shard 1 pe teen users hain, yahi max hai. Output 3 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 3 se milao.
+Users 1, 2, 3, 4, 5, aur 9, 4 shards pe. Print sabse vyast count hai.
 
 ```java HotShard.java run
 public class HotShard {
@@ -109,177 +70,90 @@ public class HotShard {
 3
 ```
 
-## 4. Interview mein kaise bolo
+Requirements: har row ek slice pe rahe, aur user id se lookup ek machine ko chhue. Estimate: 4 shards, user 42, chhe sample users. High-level design: user id 1 shard A pe, user id 2 shard B pe. Deep dive: 42 mod 4 hai 2. Sabse garam count 3 hai. Trade-off: shards har machine ki rows chhoti karte hain aur bina key ki query ko har shard se puchwate hain.
 
-Bolo: Shard ek tukda hai. Shard key use chunti hai. User 42 modulo 4 shard 2 hai. Hot shard woh tukda hai jisme sabse zyada keys hon. Phir 2 aur 3 ko unke units ke saath bolo. Phir ruko. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
 
-### 4.1 Order
+## Dry run
 
-Shard ek tukda hai. Shard key use chunti hai. User 42 modulo 4 shard 2 hai. Hot shard woh tukda hai jisme sabse zyada keys hon. Is line mein definition aur number dono hain. Shard rows ka ek tukda hai, apni machine pe. Shard key woh value hai jo tukda chunti hai, yahan user id modulo shards ki sankhya. Acchi key rows ko phailati hai. Buri key, jaise country code jo lagbhag sabke liye same ho, hot shard banati hai, woh tukda jise sabse zyada rows milti hain. Jo query har shard maange, woh us query se mushkil hai jo key ka naam leti hai.
+42 ko 4 se divide karo to 10 remainder 2. 2 print karo. Users mod 4: 1, 2, 3, 0, 1, 1. Shard 1 unmein se teen rakhta hai. 3 print karo. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
 
-Rukna hissa hai. Cache, shard, queue, aur microservice ek saans mein mat kholo agar sawal rows ko shard key se baantna ka hai. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+## Common mistakes
 
-### 4.2 Assumption
-
-aisi key chunna jo zyadatar rows ke liye constant ho, phir hairaan hona ki ek machine garam kyun hai. Us galat line ko assumption se replace karo. aath shards pe user 42, 42 modulo 8, ab bhi 2 hai, lekin hot count dobara nikalna padega. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Assignment mein aap ek input badloge aur ShardIndex.java ya HotShard.java ka naya output paper se milao ge. Purana 2 tab galat ho jayega. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A shard is one slice. The shard key picks it. User 42 modulo 4 is shard 2. A hot shard is the slice with the most keys. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: Pehla checkpoint 2 print karta hai.
-line: Doosra checkpoint 3 print karta hai.
-line: Shard rows ka ek tukda hai. Shard key tukda chunti hai.
-line: Yeh figures lesson assumption hain, private measurement nahi.
-line: I will not invent an internal number for PhonePe. | Main PhonePe ka andar ka number invent nahi karunga.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Bina shard key ke query karke yeh expect karna ki ek machine jawab degi.
+- Aisi key use karna jo aaj ke saare signups ek shard pe daal de.
+- Yeh maan lena ki hash hot keys hata deta hai. Mashhoor id phir bhi ek shard hai.
+- Resharding ko muft rename samajhna. Rows ko hilna padta hai.
 
 ## Summary
 
-- **1. Shard aur key.** Shard rows ka ek tukda hai, apni machine pe. Shard key woh value hai jo tukda chunti hai, yahan user id modulo shards ki sankhya. Acchi key rows ko phailati hai. Buri key, jaise country code jo lagbhag sabke liye same ho, hot shard banati hai, woh tukda jise sabse zyada rows milti hain. Jo query har shard maange, woh us query se mushkil hai jo key ka naam leti hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne PhonePe ka dashboard dekh liya. Ek system jaise PhonePe ek user ki rows us shard pe rakh sakta hai jo user id chune.
-- **2. 42 kis shard pe hai.** User id 42 hai aur 4 shards hain. 42 modulo 4 barabar 2 hai, isliye row shard 2 pe hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Garam shard.** Users 1, 2, 3, 4, 5, aur 9 modulo 4 pe 1, 2, 3, 0, 1, aur 1 aate hain. Shard 1 pe teen users hain, yahi max hai. Is trace ko pehle program ke output 2 se mat jodo jab tak units same na hon.
-- **4. Interview mein kaise bolo.** Shard ek tukda hai. Shard key use chunti hai. User 42 modulo 4 shard 2 hai. Hot shard woh tukda hai jisme sabse zyada keys hon. Is line mein definition aur number dono hain. Shard rows ka ek tukda hai, apni machine pe. Acchi key rows ko phailati hai.
-- **5. Edge.** Agar user id 0 ho, shard 0 hai. Yeh asli slice hai, error nahi.
+- Shard rows ka ek slice hai apni machine pe.
+- 4 shards ke saath user 42 index 2 print karta hai, kyunki 42 mod 4 hai 2.
+- Chhe sample users sabse garam shard pe 3 keys ka dher lagate hain.
+- Bina shard key ki query ko har shard se poochna padta hai.
+- Lokpriya key hashing ke neeche bhi garam rehti hai. Resharding rows copy karta hai.
 
-## Practice Questions
+## Practice
 
-1. Pehla program kya print karta hai aur rule kya hai?
-
-:::answer
-**Jawab:** Output 2 hai. Rule paper pe likho.
-
-1. Input: user 42 aur 4 shards
-2. Rule: Shard index user id modulo shard count hai.
-3. Result 2 hona chahiye.
-4. Program se milao, program ko pehli answer key mat banao.
-
-**Edges:** Agar user id 0 ho, shard 0 hai. Yeh asli slice hai, error nahi.
-:::
-
-2. Doosra program HotShard.java kya print karta hai?
+1. ShardIndex kya print karta hai?
 
 :::answer
-**Jawab:** Output 3 hai.
-
-1. Input: users 1 2 3 4 5 9 aur 4 shards
-2. Rule: Har remainder pe users gino aur sabse bada count rakho.
-3. Paper 3 de.
-4. Stdout ki line se milao.
-
-**Edges:** Agar input badle to aath shards pe user 42, 42 modulo 8, ab bhi 2 hai, lekin hot count dobara nikalna padega.
+2. User id 42 hai aur 4 shards hain. 42 mod 4 hai 2.
 :::
 
-3. Kya dono outputs ko jodna theek hai?
+2. HotShard kya print karta hai?
 
 :::answer
-**Jawab:** Tabhi jodo jab units same hon. Warna nahi.
-
-1. Pehla output 2 hai.
-2. Doosra output 3 hai.
-3. Units: 2 shard index hai. 3 sabse garam shard pe users ki ginati hai. Inhe mat jodo.
-4. Alag units ka sum bekaar metric hai.
-
-**Edges:** Agar dono outputs same unit ke counts hon, tab sum ka matlab bolo, tab bhi naya naam do.
+3. Yahi sabse bada dher hai jab chhe users usi remainder se phailte hain.
 :::
 
-4. Kya yeh numbers PhonePe ke dashboard se hain?
+3. Shard ke baad kaun si query mehengi ho jaati hai?
 
 :::answer
-**Jawab:** Nahi. Yeh lesson assumption hai.
-
-1. Pehla number 2 source mein fixed hai.
-2. Doosra number 3 bhi fixed hai.
-3. PhonePe sirf example hai.
-4. Aap method bolo, secret QPS nahi.
-
-**Edges:** Agar interviewer asal traffic pooche, bolo ki woh aapke paas nahi hai aur aap assumption likh kar aage badhte ho.
+Jo query shard key na rakhe. Woh ek machine nahi chun sakti, isliye sab se poochti hai.
 :::
 
-5. Galat line kya hai jo aap nahi bolenge?
-
-:::answer
-**Jawab:** aisi key chunna jo zyadatar rows ke liye constant ho, phir hairaan hona ki ek machine garam kyun hai.
-
-1. Galat: aisi key chunna jo zyadatar rows ke liye constant ho, phir hairaan hona ki ek machine garam kyun hai.
-2. Sahi definition: Shard rows ka ek tukda hai. Shard key tukda chunti hai.
-3. Number 2 us definition ke andar aata hai.
-4. Dono ko alag sentences mein rakho.
-
-**Edges:** aath shards pe user 42, 42 modulo 8, ab bhi 2 hai, lekin hot count dobara nikalna padega.
-:::
-
-6. Input badalne pe aap kya karte ho?
-
-:::answer
-**Jawab:** Purana output chhodo aur rule dubara chalao.
-
-1. Purana pehla output 2 tha.
-2. Naya case: aath shards pe user 42, 42 modulo 8, ab bhi 2 hai, lekin hot count dobara nikalna padega.
-3. Rule wahi hai, numbers naye hain.
-4. Naya paper, phir program ke numbers badal kar milao.
-
-**Edges:** Agar naya input exact divide ho jaaye to extra round up mat jodna, jab rule round up na kehta ho.
-:::
-
-## Assignment
-
-ShardIndex ka user 42 se 43 karo aur naya index likho, phir program chala kar milao. HotShard mein user 9 hata kar max dubara gino. Neeche likho ki yeh PhonePe ka shard count nahi, lesson assumption hai, aur key constant ho to hot shard banega.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Sharding ka matlab kya hai?
+Shard key kya decide karti hai?
 ---
-Shard rows ka ek tukda hai, apni machine pe. Shard key woh value hai jo tukda chunti hai, yahan user id modulo shards ki sankhya. Acchi key rows ko phailati hai. Buri key, jaise country code jo lagbhag sabke liye same ho, hot shard banati hai, woh tukda jise sabse zyada rows milti hain. Jo query har shard maange, woh us query se mushkil hai jo key ka naam leti hai.
-
-Ek system jaise PhonePe ek user ki rows us shard pe rakh sakta hai jo user id chune. Galat line yeh hai: aisi key chunna jo zyadatar rows ke liye constant ho, phir hairaan hona ki ek machine garam kyun hai.
+Kaun si machine row rakhti hai. Jis lookup ke paas key ho woh ek shard pe jaati hai. Bina key ke lookup har shard pe jaati hai.
 :::
 
 :::qa
-Pehla program 2 kyun print karta hai?
+User 42 ka ghar shard 2 kyun hai?
 ---
-User id 42 hai aur 4 shards hain. 42 modulo 4 barabar 2 hai, isliye row shard 2 pe hai. Shard index user id modulo shard count hai. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh PhonePe ka dashboard nahi hai. Paper pe input user 42 aur 4 shards se yahi number aata hai. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Kyunki lesson remainder use karta hai. 42 ko 4 se divide karne pe 2 bachta hai. Alag function 42 ko kahin aur rakhega. Bolo aap kaun sa function matlab rakhte ho.
 :::
 
 :::qa
-Doosra program 3 kyun print karta hai?
+Hot shard kya hai?
 ---
-Users 1, 2, 3, 4, 5, aur 9 modulo 4 pe 1, 2, 3, 0, 1, aur 1 aate hain. Shard 1 pe teen users hain, yahi max hai. Har remainder pe users gino aur sabse bada count rakho.
-
-Edge yeh hai: Agar user id 0 ho, shard 0 hai. Yeh asli slice hai, error nahi. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Woh slice jo apne hisse se zyada leti hai. Sample ki sabse vyast slice 6 keys mein se 3 rakhti hai. Doosri machines kam kaam karti hain.
 :::
 
 :::qa
-Dono numbers ko ek metric kyun nahi banate?
+Kya hashing balance ki guarantee deta hai?
 ---
-Units yeh hain: 2 shard index hai. 3 sabse garam shard pe users ki ginati hai. Inhe mat jodo. Alag unit ka sum kisi cheez ka naam nahi hai. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-2 aur 3 alag sentences hain. Interview mein dono bolo, plus karke naya number mat banao. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Woh sequential ids phailata hai. Woh ek bahut lokpriya id ko nahi baantta. Woh id phir bhi ek row ek shard pe hai.
 :::
 
 :::qa
-Interview mein pehli line kya hai?
+Resharding mehenga kyun hai?
 ---
-Shard ek tukda hai. Shard key use chunti hai. User 42 modulo 4 shard 2 hai. Hot shard woh tukda hai jisme sabse zyada keys hon. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Uske baad 2 aur 3 unke units ke saath. Phir ruko. PhonePe ka private number invent mat karo. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Rows ek machine se doosri pe jaati hain. Hilte waqt key do jagah ho sakti hai, aur reads ko pata hona chahiye kaun si jagah current hai.
 :::
 
-:::qa
-Input badle to kya karte ho?
----
-aath shards pe user 42, 42 modulo 8, ab bhi 2 hai, lekin hot count dobara nikalna padega. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+## Problems
 
-Purana 2 ya 3 tab automatic sahi nahi rehta. Rule dubara chalao. Yeh lesson assumption ka method hai. Yeh PhonePe ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-:::
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

@@ -1,16 +1,25 @@
 ---
-title: CAP
+title: "CAP"
 slug: cap
 section: system-design
-description: "During a partition you choose consistency or availability, because the machines cannot talk. This program is a concept model, a small stand-in for a cluster."
-tags: [cap, partition, consistency, availability]
+description: "A partitioned stand-in that prefers consistency refuses 5 writes. One that prefers availability diverges by 5."
+tags: ["cap","partition","availability"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture.  The two programs in this chapter print 5 and 5. Both are lesson assumptions.
+CAP is a choice you face when the network splits, not a slogan for a normal afternoon. During a partition, the two sides cannot talk. If both sides accept writes, the copies can disagree. If you refuse writes on a side that cannot check the other, the copies that still answer stay equal and some clients get a refusal. You do not get every client served and a single up-to-date value while the split lasts. The programs are concept models: one loop, a boolean, a count. They are not a cluster.
 
-Five writes arrive while partition is true and the preference is consistency. All five are refused. The same five writes with availability preferred are accepted, and the divergence count equals those five because the partition is true. Do not add them together when the units differ. saying you picked two of three on a normal day, when the choice appears only during a partition.
+## Definition
+
+CapRefuse sets partition and preferConsistency. All 5 writes take the refuse branch. The print is 5. CapDiverge turns the preference off, so the condition that refuses is false, all 5 writes are accepted, and divergence is 5 because a partition is on. Consistency here means a single value, not 'the replicas usually catch up.' Availability here means the side answers, not 'the vendor dashboard is green.' When there is no partition, CAP does not force the choice. PACELC is the reminder that even then you trade latency against consistency. The files do not model PACELC. They model the partition branch only.
+
+Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+
+## Example
+
+Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
 
 :::diagram
 title: One choice during a partition
@@ -19,39 +28,7 @@ lane: partition | answer both sides | copies may differ
 lane: partition | stop one side | copies stay equal
 :::
 
-## 1. The choice during a partition
-
-CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture.  The wrong line is: saying you picked two of three on a normal day, when the choice appears only during a partition.
-
-### 1.1 What the word means
-
-CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture. Say this definition before the number, or the listener thinks you saw a WhatsApp dashboard. 
-
-The boundary is: saying you picked two of three on a normal day, when the choice appears only during a partition. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 1.2 The path of one request
-
-A write arrives, the partition flag is true, and the preference either refuses it or accepts a diverging copy. Do not break this path into more than three boxes until the first path is clear.  This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-If the middle piece fails, a later number can still print, but the person's result is wrong. saying you picked two of three on a normal day, when the choice appears only during a partition. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## 2. How many writes stop if you choose consistency
-
-The first program CapRefuse.java prints 5. Five writes arrive while partition is true and the preference is consistency. All five are refused. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.1 Trace on paper
-
-Five writes arrive while partition is true and the preference is consistency. All five are refused. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This trace is the checkpoint for a choice during a network partition. Do not memorize 5. When the input changes, the result changes, and the method does not. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.2 The program
-
-Five writes arrive while partition is true and the preference is consistency. All five are refused. Read the comment. It states what the lesson numbers mean. The name WhatsApp is not a claim in that comment. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-If you run the program first and memorize 5, you freeze when the next input arrives. Paper wins. The program is the check. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches a choice during a network partition. Five writes arrive while partition is true and the preference is consistency. All five are refused. The output is 5. The numbers are fixed in the source, so every run matches, and there is no input prompt. The comment says concept-model, because this loop stands in for a partitioned cluster. Walk the steps on paper, then match 5.
+This is a stand-in, not a cluster. A partition and a preference for consistency refuse every write in the loop.
 
 ```java CapRefuse.java run
 public class CapRefuse {
@@ -75,23 +52,7 @@ public class CapRefuse {
 5
 ```
 
-## 3. How much diverges if you choose availability
-
-The second program CapDiverge.java prints 5. The same five writes with availability preferred are accepted, and the divergence count equals those five because the partition is true. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.1 The second trace
-
-The same five writes with availability preferred are accepted, and the divergence count equals those five because the partition is true. Do not add this trace to the first output 5 unless the units match. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-Edge: If the partition flag is false, a consistency preference refuses nothing, and divergence is zero. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.2 The second program
-
-The same five writes with availability preferred are accepted, and the divergence count equals those five because the partition is true. Accept every write when consistency is not preferred. Divergence equals accepted writes only while the partition is true. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
-
-The two outputs, 5 and 5, are different sentences. Do not add them into a new metric. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches a choice during a network partition. The same five writes with availability preferred are accepted, and the divergence count equals those five because the partition is true. The output is 5. The numbers are fixed in the source, so every run matches, and there is no input prompt. The comment says concept-model, because this loop stands in for a partitioned cluster. Walk the steps on paper, then match 5.
+The same loop with consistency turned off accepts the writes. The print is how far the copies may diverge.
 
 ```java CapDiverge.java run
 public class CapDiverge {
@@ -116,177 +77,90 @@ public class CapDiverge {
 5
 ```
 
-## 4. How to say it
+Requirements: during a split, say whether a side may answer. Estimate: 5 writes, one boolean. High-level design: partition, answer both sides, or stop one side. Deep dive: refuse prints 5. Diverge prints 5. Trade-off: refusing protects one value and turns clients away. Answering serves clients and lets the copies disagree until they can talk again.
 
-Say: When a partition happens I choose consistency or availability. CP refuses the writes. AP accepts them and the copies can disagree. Then say 5 and 5 with their units. Then stop. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
 
-### 4.1 The order
+## Dry run
 
-When a partition happens I choose consistency or availability. CP refuses the writes. AP accepts them and the copies can disagree. That line has both the definition and the room for the number. CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture.
+Partition true, prefer consistency true, five passes, each pass increments refused. Print 5. Then prefer consistency false, five passes, each pass accepts, divergence equals the accepted count because the partition is on. Print 5. Read the print again and check each digit against that walk before you trust the diagram.
 
-Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about a choice during a network partition. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Common mistakes
 
-### 4.2 The assumption
-
-saying you picked two of three on a normal day, when the choice appears only during a partition. Replace that wrong line with the assumption. three writes instead of five would print 3 for both programs while the partition stays true. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-In the assignment you will change one input and match a new output of CapRefuse.java or CapDiverge.java on paper. The old 5 becomes wrong then. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: When a partition happens I choose consistency or availability. CP refuses the writes. AP accepts them and the copies can disagree. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 5.
-line: The second checkpoint prints 5.
-line: During a partition you keep consistency or availability, not both.
-line: These figures are a lesson assumption, not a private measurement.
-line: I will not invent an internal number for WhatsApp. | Do not invent an internal number for WhatsApp.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Applying CAP on a quiet network. The choice is about a partition.
+- Using the word availability for a green dashboard. Here it means the partitioned side answers.
+- Treating the loop as a real cluster. The comment says concept-model.
+- Promising both a refusal-free service and identical copies while the split lasts.
 
 ## Summary
 
-- **1. The choice during a partition.** CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture. Say this definition before the number, or the listener thinks you saw a WhatsApp dashboard.
-- **2. How many writes stop if you choose consistency.** Five writes arrive while partition is true and the preference is consistency. All five are refused. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. How much diverges if you choose availability.** The same five writes with availability preferred are accepted, and the divergence count equals those five because the partition is true. Do not add this trace to the first output 5 unless the units match.
-- **4. How to say it.** When a partition happens I choose consistency or availability. CP refuses the writes. AP accepts them and the copies can disagree. That line has both the definition and the room for the number. Availability means the system still answers. You cannot have both while the partition lasts.
-- **5. Edge.** If the partition flag is false, a consistency preference refuses nothing, and divergence is zero.
+- CAP is a partition choice: answer on both sides, or keep one value.
+- The consistency stand-in refuses 5 writes and prints 5.
+- The availability stand-in accepts 5 writes and prints a divergence of 5.
+- These files are concept models. They are not a running cluster.
+- With no partition, CAP does not force that choice. Latency versus consistency remains.
 
-## Practice Questions
+## Practice
 
-1. What does the first program print, and what is the rule?
-
-:::answer
-**Answer:** The output is 5. Write the rule on paper.
-
-1. Input: partition true, prefer consistency, 5 writes
-2. Rule: If partition and prefer consistency, every write is refused.
-3. The result should be 5.
-4. Match the program. Do not make the program the first answer key.
-
-**Edges:** If the partition flag is false, a consistency preference refuses nothing, and divergence is zero.
-:::
-
-2. What does the second program CapDiverge.java print?
+1. What does CapRefuse print?
 
 :::answer
-**Answer:** The output is 5.
-
-1. Input: partition true, prefer availability, 5 writes
-2. Rule: Accept every write when consistency is not preferred. Divergence equals accepted writes only while the partition is true.
-3. Paper should give 5.
-4. Match the stdout line.
-
-**Edges:** If the input changes, three writes instead of five would print 3 for both programs while the partition stays true.
+5. All five writes are refused because the stand-in is partitioned and prefers consistency.
 :::
 
-3. Is it correct to add the two outputs?
+2. What does CapDiverge print?
 
 :::answer
-**Answer:** Add them only when the units match. Otherwise no.
-
-1. The first output is 5.
-2. The second output is 5.
-3. Units: Both outputs are counts of writes, but one count is refused and the other is divergent. Do not add 5 and 5 into 10 as if they happened together.
-4. A sum of different units is a useless metric.
-
-**Edges:** If both outputs are counts in the same unit, you may add them, and you still give the sum a name.
+5. All five writes are accepted, and that count is the divergence while the partition is on.
 :::
 
-4. Do these numbers come from a WhatsApp dashboard?
+3. Why are these programs marked concept-model?
 
 :::answer
-**Answer:** No. They are a lesson assumption.
-
-1. The first number 5 is fixed in the source.
-2. The second number 5 is fixed too.
-3. WhatsApp is only the example.
-4. Say the method, not a secret QPS.
-
-**Edges:** If the interviewer asks for real traffic, say you do not have it and you move forward by writing an assumption.
+A loop and a boolean stand in for a cluster. The build runs them. They do not open sockets or lose packets.
 :::
 
-5. What is the wrong line you will not say?
-
-:::answer
-**Answer:** saying you picked two of three on a normal day, when the choice appears only during a partition.
-
-1. Wrong: saying you picked two of three on a normal day, when the choice appears only during a partition.
-2. Right definition: During a partition you keep consistency or availability, not both.
-3. The number 5 belongs inside that definition.
-4. Keep them in separate sentences.
-
-**Edges:** three writes instead of five would print 3 for both programs while the partition stays true.
-:::
-
-6. What do you do when the input changes?
-
-:::answer
-**Answer:** Drop the old output and run the rule again.
-
-1. The old first output was 5.
-2. New case: three writes instead of five would print 3 for both programs while the partition stays true.
-3. The rule stays. The numbers are new.
-4. New paper, then change the program numbers and match.
-
-**Edges:** If the new input divides exactly, do not add an extra for rounding unless the rule says to round up.
-:::
-
-## Assignment
-
-Set writes to 3 in both programs and keep the partition true. Write both outputs as 3 on paper, then run and match. Under that, write that this is a concept model, not WhatsApp traffic, and that a false partition should refuse zero writes.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What does CAP mean?
+When does CAP apply?
 ---
-CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture.
-
- The wrong line is: saying you picked two of three on a normal day, when the choice appears only during a partition.
+When a partition stops sides from talking. On a healthy network you still choose latency against consistency, and that choice has another name.
 :::
 
 :::qa
-Why does the first program print 5?
+What does the refuse path protect?
 ---
-Five writes arrive while partition is true and the preference is consistency. All five are refused. If partition and prefer consistency, every write is refused. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This is not a WhatsApp dashboard. On paper, the input partition true, prefer consistency, 5 writes produces this number. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+A single value among the copies that still answer. Clients on the refused side do not get a write.
 :::
 
 :::qa
-Why does the second program print 5?
+What does the diverge path allow?
 ---
-The same five writes with availability preferred are accepted, and the divergence count equals those five because the partition is true. Accept every write when consistency is not preferred. Divergence equals accepted writes only while the partition is true.
-
-The edge is: If the partition flag is false, a consistency preference refuses nothing, and divergence is zero. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Both sides answer. The copies can hold different writes until the partition heals. The print is the count of those accepted writes.
 :::
 
 :::qa
-Why not turn both numbers into one metric?
+Why not call this a cluster test?
 ---
-The units are: Both outputs are counts of writes, but one count is refused and the other is divergent. Do not add 5 and 5 into 10 as if they happened together. A sum across different units is not the name of anything.
-
-5 and 5 are different sentences. Say both in the interview. Do not add them into a new number. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Nothing connects two processes. The boolean is the partition. The page should say concept model, and it does.
 :::
 
 :::qa
-What is the first line in the interview?
+What is left when the network is fine?
 ---
-When a partition happens I choose consistency or availability. CP refuses the writes. AP accepts them and the copies can disagree. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-After that, 5 and 5 with their units. Then stop. Do not invent a private WhatsApp number. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+A trade of latency against how soon a read sees a write. PACELC names that 'else' case. These files do not compute it.
 :::
 
-:::qa
-What do you do if the input changes?
----
-three writes instead of five would print 3 for both programs while the partition stays true. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Problems
 
-The old 5 or 5 is not automatically still right. Run the rule again. That is the method of a lesson assumption. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-:::
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)
