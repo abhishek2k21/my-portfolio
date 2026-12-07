@@ -1415,11 +1415,18 @@ async function pool(items, limit, task) {
 async function ensureJar(fileName, url) {
   const jar = path.join(ROOT, "tools", fileName);
   if (fs.existsSync(jar)) return jar;
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`could not download ${fileName} from ${url} (${response.status})`);
-  fs.mkdirSync(path.dirname(jar), { recursive: true });
-  fs.writeFileSync(jar, Buffer.from(await response.arrayBuffer()));
-  return jar;
+  let lastStatus = 0;
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    const response = await fetch(url);
+    if (response.ok) {
+      fs.mkdirSync(path.dirname(jar), { recursive: true });
+      fs.writeFileSync(jar, Buffer.from(await response.arrayBuffer()));
+      return jar;
+    }
+    lastStatus = response.status;
+    await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
+  }
+  throw new Error(`could not download ${fileName} from ${url} (${lastStatus})`);
 }
 
 async function ensureH2() {
