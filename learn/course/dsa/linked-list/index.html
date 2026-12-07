@@ -71,41 +71,29 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 10 of 23</p>
       <p class="lede">Reverse a singly linked list, aur find the middle with slow and fast.</p>
       <ul class="meta">
-        <li>35 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=linked-list">linked-list</a> <a class="tag" href="../../../search/?tag=reverse">reverse</a> <a class="tag" href="../../../search/?tag=two-pointers">two-pointers</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-nodes">1. Nodes</a><ol><li><a href="#hi-11-value-and-next">1.1 value and next</a></li><li><a href="#hi-12-no-random-index">1.2 No random index</a></li></ol></li><li><a href="#hi-2-reverse">2. Reverse</a><ol><li><a href="#hi-21-three-references">2.1 Three references</a></li><li><a href="#hi-22-the-new-head">2.2 The new head</a></li></ol></li><li><a href="#hi-3-slow-and-fast">3. Slow and fast</a><ol><li><a href="#hi-31-middle">3.1 Middle</a></li><li><a href="#hi-32-fast-takes-two-steps">3.2 Fast takes two steps</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-1-nodes">1. Nodes</a></li><li><a href="#hi-2-reverse">2. Reverse</a></li><li><a href="#hi-3-slow-and-fast">3. Slow and fast</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Array mein slots ek line mein saste hain, aur aap <code>a[2]</code> se teesre slot pe seedha pahunch jaate ho. Linked list aisa dabba nahi deti. Har node apna number rakhti hai, aur agle node ka reference rakhti hai. Agla reference <code>null</code> ho to list khatam. Beech ki node tak jaane ka koi shortcut index nahi hota. Aap pehli node se chalte ho, <code>next</code> follow karte ho, phir phir follow karte ho.</p>
 <p>Is chapter mein teen sawal hain. Node mein <code>value</code> aur <code>next</code> kya rakhte hain, aur random index kyun nahi milta? Reverse karte waqt teen references kyun chahiye, aur naya head purana head kyun nahi rehta? Slow pointer ek kadam aur fast pointer do kadam chale, to beech ki node kaise milti hai?</p>
-<p>Pehli list <code>1</code>, phir <code>2</code>, phir <code>3</code> hai. Reverse ke baad wahi nodes <code>3</code>, phir <code>2</code>, phir <code>1</code> ho jaati hain. Program teen lines print karta hai: <code>3</code>, <code>2</code>, <code>1</code>. Doosri list <code>1</code> se <code>5</code> tak hai. Slow aur fast uski beech ki node pe rukte hain, jiski value <code>3</code> hai. Program ek line <code>3</code> print karta hai. Dono files alag hain. Pehli file helper class ko <code>Node</code> kehti hai. Doosri file use <code>ListNode</code> kehti hai. Kaam dono ka same hai: ek number, aur agle node ka reference.</p>
-<p>Main list ko train ke coaches ki tarah padhunga. Har coach pe number likha hai. Coupling sirf agle coach ki taraf hai, pichhle ki taraf nahi. Yeh singly linked list hai. Reverse ka matlab coupling palatna hai, coaches ko tod kar naye array mein copy karna nahi. Middle ka matlab yeh hai ki ek coach ek kadam chale aur doosra do kadam, jab tak tez wala end na chhu le. Dheema wala us waqt aadhe raaste pe hota hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Linked list nodes ki chain hai. Har node ek value aur next node ka reference rakhta hai, ya ant pe null. Yahan index math nahi hai. Reverse chain pe ek baar chalta hai aur har next pointer ko peeche modta hai. Slow aur fast middle dhoondhte hain: slow ek node badhta hai, fast do, aur jab fast nahi badh pata tab slow middle pe hota hai.</p>
 <figure class="fig"><figcaption><strong>Teen nodes, aakhir mein null</strong><span>head pehle node ko naam deta hai, jisme 10 hai. Har next agle node ko naam deta hai. Aakhri next null hai, isliye walk wahin rukti hai.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 520 58" role="img" aria-label="Teen nodes, aakhir mein null"><title>Teen nodes, aakhir mein null</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="182.0" y1="21.0" x2="207.0" y2="21.0" /><polygon class="fig__head" points="214.0,21.0 207.0,25.0 207.0,17.0" /><line class="fig__edge" x1="290.0" y1="21.0" x2="315.0" y2="21.0" /><polygon class="fig__head" points="322.0,21.0 315.0,25.0 315.0,17.0" /><line class="fig__edge" x1="398.0" y1="21.0" x2="423.0" y2="21.0" /><polygon class="fig__head" points="430.0,21.0 423.0,25.0 423.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">head</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="144.0" y="21.0">10</tspan></text><rect class="fig__box" x="216.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="252.0" y="21.0">20</tspan></text><rect class="fig__box" x="324.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="360.0" y="21.0">30</tspan></text><rect class="fig__box" x="432.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="468.0" y="21.0">null</tspan></text></svg></figure>
-<h2 id="hi-1-nodes"><a href="#hi-1-nodes">1. Nodes</a></h2>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force har value ko array mein copy karta hai, array reverse karta hai, aur nayi list banata hai. Yeh sahi hai aur O(n) extra space leta hai. Better aur optimal reverse teen references use karta hai, previous, current, aur next, aur O(n) time aur O(1) extra space mein khatam hota hai. Middle search ka ladder wahi hai: pehle length ginna sahi extra pass hai; slow aur fast ek pass mein kaam karte hain.</p>
+<h3 id="hi-1-nodes"><a href="#hi-1-nodes">1. Nodes</a></h3>
 <p>Node ek chhota object hai. Array ki tarah uske slots ka number pehle se fixed nahi hota. Nayi node <code>new</code> se banti hai, aur purani node ke <code>next</code> mein uska reference daal diya jaata hai.</p>
-<h3 id="hi-11-value-and-next"><a href="#hi-11-value-and-next">1.1 value and next</a></h3>
-<p><code>ReverseList</code> ki helper class <code>Node</code> hai. Uske do fields hain. <code>value</code> ek <code>int</code> hai, yahi coach ka number hai. <code>next</code> ek <code>Node</code> hai, yahi agle coach ka reference hai. Constructor sirf <code>value</code> set karta hai. <code>next</code> us waqt <code>null</code> rehta hai, kyunki aapne use diya nahi. <code>null</code> ka matlab hai agla coach abhi nahi hai. List ka end yahi dikhta hai.</p>
-<p><code>main</code> teen nodes aise jodta hai. <code>head</code> ek node hai jiski value <code>1</code> hai. <code>head.next = new Node(2)</code> doosri node latka deta hai. <code>head.next.next = new Node(3)</code> teesri node latka deta hai. Ab chain <code>1</code> se <code>2</code>, <code>2</code> se <code>3</code>, aur <code>3</code> ka <code>next</code> <code>null</code> hai. Teen objects hain. Ek array nahi hai. Length naam ka field bhi nahi hai. Aapko ginna ho to aap khud chalo aur <code>null</code> tak count karo.</p>
-<p><code>MiddleNode</code> mein class ka naam <code>ListNode</code> hai. Fields wahi hain: <code>value</code> aur <code>next</code>. Naam alag isliye hai kyunki woh doosri file hai aur usne apna naam chuna hai. Padhte waqt dono ko ek hi idea samjho. <code>main</code> pehle value <code>1</code> ki node banata hai, phir <code>cur</code> ko usi pe rakhta hai. Loop <code>v = 2</code> se <code>v = 5</code> tak har baar <code>cur.next</code> pe nayi node latkata hai aur <code>cur</code> ko us nayi node pe sarka deta hai. Loop ke baad chain <code>1-2-3-4-5</code> hai, aur <code>cur</code> aakhri node pe khada hai. <code>head</code> ab bhi pehli node pe hai. <code>cur</code> building ke dauran aage badha, <code>head</code> nahi badha.</p>
+<h4 id="hi-11-value-and-next"><a href="#hi-11-value-and-next">1.1 value and next</a></h4>
 <p>Helper class <code>public</code> nahi hai. File ki public class <code>ReverseList</code> ya <code>MiddleNode</code> hai, isliye file ka naam usi se milta hai. Helper same file mein reh sakti hai. Doosri file use nahi dekh paati, aur is chapter mein dekhne ki zaroorat bhi nahi, kyunki har program akela compile hota hai.</p>
-<h3 id="hi-12-no-random-index"><a href="#hi-12-no-random-index">1.2 No random index</a></h3>
-<p>Array pe <code>a[4]</code> ek jump hai. Linked list pe <code>head[4]</code> likhoge to compile nahi hoga. Node ke paas bracket wala index hai hi nahi. Paanchvi node chahiye ho to <code>head</code> se shuru karo, <code>next</code> ek baar, do baar, teen baar, chaar baar. Har kadam ek reference follow karta hai. Beech ki node ka address aapke paas tab tak nahi hai jab tak aap wahan chal kar na pahunch jao.</p>
-<p>Isliye list ke beech mein insert karna array ke beech mein insert karne se alag soch maangta hai. Array mein beech ka slot dalne pe right ke slots shift hote hain. List mein aap jis node ke baad dalna hai, us tak chalo, phir <code>next</code> ko nayi node ki taraf mod do, aur nayi node ka <code>next</code> purane agle ki taraf kar do. Is chapter ke programs insert practice nahi karte. Woh yeh dikhate hain ki bina index ke bhi reverse aur middle nikal sakte hain, sirf <code>next</code> badal kar ya <code>next</code> follow kar ke.</p>
-<p><code>null</code> pe <code>.value</code> ya <code>.next</code> padhna crash hai. <code>NullPointerException</code> aayega. Isliye loop aksar <code>cur != null</code> tak chalta hai. Aakhri node ka <code>next</code> <code>null</code> hai. Us <code>null</code> ko node samajh kar uska <code>value</code> mat maango. Reverse wala program teesri line ke baad ek aur <code>next</code> nahi padhta, kyunki teesri node ka <code>next</code> <code>null</code> hai. Middle wala program <code>fast.next</code> tab padhta hai jab <code>fast</code> khud <code>null</code> nahi hai. Woh check agle section mein khulega.</p>
-<p>Length na hone ka ek aur asar hai. Aap &quot;beech&quot; nikaalne ke liye pehle poori list gin kar <code>length / 2</code> nahi karte, is program mein. Ginna bhi ek walk hai, phir beech tak doosri walk. Slow aur fast woh beech ek hi walk mein nikalte hain. Reverse bhi ek hi walk hai. Dono programs list ko array mein copy nahi karte.</p>
-<h2 id="hi-2-reverse"><a href="#hi-2-reverse">2. Reverse</a></h2>
+<h3 id="hi-2-reverse"><a href="#hi-2-reverse">2. Reverse</a></h3>
 <p>Reverse ka matlab values ko naye array mein ulta likhna nahi hai. Matlab har node ka <code>next</code> pichhli node ki taraf mod dena hai. Purani aage wali kadi todne se pehle use yaad rakhna padta hai, warna baaki train kho jaati hai.</p>
-<h3 id="hi-21-three-references"><a href="#hi-21-three-references">2.1 Three references</a></h3>
+<h4 id="hi-21-three-references"><a href="#hi-21-three-references">2.1 Three references</a></h4>
 <p>Method teen local variables rakhta hai. <code>prev</code> shuru mein <code>null</code> hai. Yeh woh hissa hai jo palat chuka hai. Shuru mein palta hua hissa khali hai, isliye <code>null</code>. <code>cur</code> shuru mein <code>head</code> hai, yaani jo node abhi palatni hai. <code>nxt</code> loop ke andar banta hai. Yeh agla node hai, jise <code>cur.next</code> badalne se pehle bachana hai.</p>
-<p>Pehli list <code>1 -&gt; 2 -&gt; 3 -&gt; null</code> hai. Pehle chakkar mein <code>cur</code> node <code>1</code> hai. <code>nxt</code> node <code>2</code> ko pakad leta hai. Phir <code>cur.next = prev</code> node <code>1</code> ko <code>null</code> ki taraf mod deta hai. Phir <code>prev</code> node <code>1</code> ban jaata hai. Phir <code>cur</code> node <code>2</code> ban jaata hai. Ab palta hua hissa <code>1 -&gt; null</code> hai, aur baaki chain <code>2 -&gt; 3 -&gt; null</code> abhi seedhi hai.</p>
 <p>Doosre chakkar mein <code>cur</code> node <code>2</code> hai. <code>nxt</code> node <code>3</code> ko bacha leta hai. <code>cur.next = prev</code> node <code>2</code> ko node <code>1</code> ki taraf mod deta hai. <code>prev</code> node <code>2</code> ban jaata hai. <code>cur</code> node <code>3</code> ban jaata hai. Ab chain <code>2 -&gt; 1 -&gt; null</code> hai, aur node <code>3</code> abhi akeli hai, uska <code>next</code> abhi bhi <code>null</code> hai.</p>
-<p>Teesre chakkar mein <code>cur</code> node <code>3</code> hai. <code>nxt</code> <code>null</code> hai, kyunki <code>3</code> ke aage kuch nahi. <code>cur.next = prev</code> node <code>3</code> ko node <code>2</code> ki taraf mod deta hai. <code>prev</code> node <code>3</code> ban jaata hai. <code>cur</code> <code>null</code> ban jaata hai. Loop ki condition <code>cur != null</code> toot jaati hai. Poori chain ab <code>3 -&gt; 2 -&gt; 1 -&gt; null</code> hai.</p>
-<p>Teen references mein se <code>nxt</code> sabse aasaan bhool hai. Agar aap seedha <code>cur.next = prev</code> likh do aur pehle <code>nxt</code> na bachao, to node <code>2</code> ka reference mit jaata hai. <code>cur</code> ko aage badhane ki jagah hi nahi rehti. Baaki list memory mein kisi ke paas nahi rehti. <code>nxt</code> us ek line ka insurance hai. Naam <code>next</code> field se alag rakha hai, <code>nxt</code>, taaki field aur local variable ek doosre pe na chadh jaayein.</p>
-<h3 id="hi-22-the-new-head"><a href="#hi-22-the-new-head">2.2 The new head</a></h3>
-<p>Method <code>prev</code> return karta hai, <code>head</code> nahi. Loop ke baad <code>prev</code> node <code>3</code> pe hai. Wahi naya head hai. Purana <code>head</code> variable, jo <code>main</code> ke paas hai, ab bhi node <code>1</code> ko dikhata hai. Node <code>1</code> ab tail hai, uska <code>next</code> <code>null</code> hai. Aap <code>head.value</code> print karoge to <code>1</code> aayega, aur <code>head.next</code> <code>null</code> hoga. Lagega list ek node ki reh gayi. Nodes gayi nahi hain. Aap tail se padh rahe ho. Naya head <code>rev</code> mein hai, jo method ne return kiya.</p>
+<h4 id="hi-22-the-new-head"><a href="#hi-22-the-new-head">2.2 The new head</a></h4>
 <p><code>main</code> teen lines <code>rev</code> se padhta hai. <code>rev.value</code> <code>3</code> hai. <code>rev.next.value</code> <code>2</code> hai. <code>rev.next.next.value</code> <code>1</code> hai. Chauthi line nahi hai, kyunki <code>rev.next.next.next</code> <code>null</code> hai aur uska <code>value</code> crash karega. Print <code>3</code>, phir <code>2</code>, phir <code>1</code> isi wajah se hai. Reverse ne naye nodes nahi banaye. Usne wahi teen objects ke <code>next</code> palat diye.</p>
-<p>Agar method purana <code>head</code> return karta, to <code>main</code> ka <code>rev</code> node <code>1</code> hota, chahe links palat chuke hon. Pehli line <code>1</code> hoti, aur agla <code>next</code> <code>null</code> hota. Test ko lagta reverse hua hi nahi. Links hue the. Shuru ki jagah galat thi. Isliye return value hisaab ka hissa hai, sirf loop ka side effect nahi. Naya head woh node hai jise aakhri chakkar ne <code>prev</code> banaya, yaani purani list ki aakhri node.</p>
-<p>Khali list pe <code>head</code> <code>null</code> hota. <code>cur</code> <code>null</code> hai, loop nahi chalta, <code>prev</code> <code>null</code> rehta hai, method <code>null</code> return karta hai. Is file mein list khali nahi hai. Ek node ki list pe loop ek baar chalta hai, <code>next</code> <code>null</code> ho jaata hai, aur <code>prev</code> wahi akeli node hai. Reverse ke baad bhi wohi node head hai. Sample teen nodes ka hai, isliye teeno lines alag hain.</p>
 <figure class="code"><figcaption><span>ReverseList.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Node {
     <span class="tok-k">int</span> value;
     Node next;
@@ -139,18 +127,9 @@
 2
 1</code></pre></figure>
 <p>List <code>1-2-3</code> reverse hokar <code>3</code>, phir <code>2</code>, phir <code>1</code> hoti hai. Teen lines teen nodes hain. Naya head <code>3</code> hai. Purana head <code>1</code> ab aakhri hai. Program <code>rev</code> se padhta hai, purane <code>head</code> se nahi.</p>
-<h2 id="hi-3-slow-and-fast"><a href="#hi-3-slow-and-fast">3. Slow and fast</a></h2>
+<h3 id="hi-3-slow-and-fast"><a href="#hi-3-slow-and-fast">3. Slow and fast</a></h3>
 <p>Beech nikalne ke liye do pointers hain. Dono ek hi node se chalte hain. Ek dheema hai, ek tez. Tez wala do kadam leta hai. Jab tez wala aage nahi badh sakta, dheema wala beech mein hota hai.</p>
-<h3 id="hi-31-middle"><a href="#hi-31-middle">3.1 Middle</a></h3>
-<p>List <code>1-2-3-4-5</code> hai. <code>slow</code> aur <code>fast</code> dono shuru mein <code>head</code> pe hain, yaani node <code>1</code> pe. Pehle chakkar mein <code>slow</code> ek kadam chal kar <code>2</code> pe jaata hai. <code>fast</code> do kadam chal kar <code>3</code> pe jaata hai. Doosre chakkar mein <code>slow</code> <code>3</code> pe jaata hai. <code>fast</code> do kadam chal kar <code>5</code> pe jaata hai. Ab <code>fast.next</code> <code>null</code> hai. Loop rukta hai. <code>slow.value</code> <code>3</code> hai. Wahi print hota hai.</p>
-<p>Odd length mein ek hi beech hota hai. Paanch nodes mein teesri node beech hai. Slow ne do kadam liye, fast ne char kadam liye aur paanchvi node pe ruk gaya. Fast list ke end tak pahunch chuka hai. Slow ne usse aadhe kadam liye hain, kyunki har chakkar mein slow ek leta hai aur fast do. Dono saath shuru hue the, isliye slow aadhe raaste pe hai.</p>
-<p>Even length is file mein print nahi hoti. Sochne ke liye list <code>1-2-3-4</code> lo, wahi loop. Pehle chakkar: <code>slow</code> <code>2</code>, <code>fast</code> <code>3</code>. Doosra chakkar: <code>slow</code> <code>3</code>, <code>fast</code> <code>4</code> ke aage <code>null</code> pe chala jaata hai. Loop rukta hai. <code>slow</code> <code>3</code> pe hai. Chaar nodes mein do beech hote hain, <code>2</code> aur <code>3</code>. Yeh loop baad wale beech pe rukta hai. Sample paanch nodes ka hai, isliye yeh sawal print mein nahi aata. <code>3</code> wahan asli ek beech hai. Even list pe &quot;kaun sa beech&quot; sawal alag se poochha jaata hai. Is code ka jawab doosra beech hai.</p>
-<p><code>main</code> middle nikalne se pehle list loop se banata hai. <code>head</code> value <code>1</code> hai. <code>cur</code> usi se start hokar <code>2</code>, <code>3</code>, <code>4</code>, <code>5</code> latkata hai. Phir <code>slow</code> aur <code>fast</code> ko <code>head</code> pe wapas rakha jaata hai. <code>cur</code> us waqt aakhri node pe hai. Use middle ke liye use nahi karte. Naye pointers isliye hain taaki walk shuru se ho, beech se nahi.</p>
-<h3 id="hi-32-fast-takes-two-steps"><a href="#hi-32-fast-takes-two-steps">3.2 Fast takes two steps</a></h3>
-<p>Do kadam ki line <code>fast = fast.next.next</code> hai. Pehla <code>next</code> agla node hai. Doosra <code>next</code> uske baad wala node hai. Yeh tabhi safe hai jab <code>fast</code> <code>null</code> na ho aur <code>fast.next</code> bhi <code>null</code> na ho. Warna doosra <code>next</code> ek <code>null</code> pe method call hai, aur program crash karta hai. Loop ki condition yahi do checks hai: <code>fast != null &amp;&amp; fast.next != null</code>.</p>
-<p><code>&amp;&amp;</code> short-circuit karta hai. Pehli condition false ho to doosri check nahi hoti. <code>fast</code> agar <code>null</code> hai to <code>fast.next</code> padha hi nahi jaata. <code>fast</code> node <code>5</code> pe ho to woh <code>null</code> nahi hai, lekin <code>fast.next</code> <code>null</code> hai, isliye doosri condition false hai aur <code>fast.next.next</code> chalta hi nahi. Loop rukta hai. <code>slow</code> jahan hai wahi answer hai. Condition ke bina do kadam lena end pe crash hai. Check isliye algorithm ka hissa hai, extra caution nahi.</p>
-<p>Ek node ki list pe <code>fast.next</code> turant <code>null</code> hai. Loop ek baar nahi chalta. <code>slow</code> usi akeli node pe rehta hai. Akeli node ka middle wahi node hai. Khali list is program mein hai hi nahi. <code>head</code> <code>null</code> hota to <code>slow</code> bhi <code>null</code> hota, loop nahi chalta, aur <code>slow.value</code> crash karta. Sample <code>1</code> se <code>5</code> tak hai, isliye <code>slow</code> ek asli node hai aur <code>3</code> print hota hai.</p>
-<p>Slow ek kadam isliye hai taaki woh fast ki aadhi raftaar pe ho. Fast ko teen kadam de doge to slow beech pe nahi rukega. Fast ko ek hi kadam de doge to dono saath rahenge aur slow end pe pahunch jaayega, beech pe nahi. Do aur ek ka ratio hi aadha raasta hai. Dono ko har chakkar mein ek saath update karo. Fast ko poori list akele chala kar baad mein slow ko mat chalana. Is loop mein dono ek hi <code>while</code> mein badhte hain.</p>
+<h4 id="hi-32-fast-takes-two-steps"><a href="#hi-32-fast-takes-two-steps">3.2 Fast takes two steps</a></h4>
 <figure class="code"><figcaption><span>MiddleNode.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> ListNode {
     <span class="tok-k">int</span> value;
     ListNode next;
@@ -178,270 +157,15 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
 <p>List <code>1-2-3-4-5</code> hai. Beech ki node <code>3</code> hai. <code>slow</code> wahan rukta hai jab <code>fast</code> node <code>5</code> pe pahunch kar aage nahi badh pata. Ek line hai, kyunki middle ek node hai. Reverse wala program teen lines deta hai. Yeh program sirf beech ki value deta hai.</p>
 <blockquote class="note"><p>Yaad rakho: reverse se pehle agla node <code>nxt</code> mein bacha lo, aur naya head <code>prev</code> hai, purana head nahi. Middle pe slow ek kadam leta hai aur fast do, aur <code>fast.next</code> tabhi padho jab <code>fast</code> null na ho.</p></blockquote>
-<h2 id="hi-complexity"><a href="#hi-complexity">Complexity</a></h2>
-<p>Array mein index seedha slot deta hai, time <code>O(1)</code>. Linked list mein index <code>k</code> tak pahunchne ko <code>k</code> next pointers chahiye. Lambai <code>n</code> ho to beech ya ant <code>O(n)</code> hai. Head pe insert ya delete <code>O(1)</code> hai, kyunki sirf ek link badalta hai. Beech mein insert bhi <code>O(1)</code> hai jab node ka reference pehle se ho. Reference dhoondhna alag se <code>O(n)</code> hai.</p>
-<p>Reverse teen references se ek walk hai. Har node ek baar. Time <code>O(n)</code>, extra space <code>O(1)</code>. Recursion wala reverse stack <code>O(n)</code> leta hai. Slow aur fast middle bhi ek walk hai, time <code>O(n)</code>, space <code>O(1)</code>. Fast do kadam, slow ek. Khali list pe dono null hain, middle nahi. Ek node pe wahi node middle hai. Do nodes pe slow pehle pe rukta hai. Cycle ho to fast slow se mil sakta hai. Is chapter ka reverse cycle nahi maanta. Cycle pe bina <code>seen</code> ke reverse kabhi khatam nahi hota.</p>
-<table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Read by index</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Head se <code>k</code> steps. Random slot nahi hota.</td></tr><tr><td>Insert or delete at head</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Ek link badalta hai. Ant pe karna <code>O(n)</code> hai jab tail na ho.</td></tr><tr><td>Reverse, three references</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Har node ek baar. Khali list null head rehti hai.</td></tr><tr><td>Recursive reverse</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Wahi links, stack frames <code>n</code> tak.</td></tr><tr><td>Slow and fast middle</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Fast do kadam. Ek node pe wahi middle hai.</td></tr></tbody></table>
-<h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
-<p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/reverse-linked-list/" rel="noopener noreferrer" target="_blank">Reverse Linked List</a>. Iterative <code>O(n)</code> time <code>O(1)</code> space. Khali aur ek node same head dete hain.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> naya head <code>3</code> hai. Lines <code>3</code>, <code>2</code>, <code>1</code> hain.</p>
-<p><code>1 → 2 → 3</code>. Pehle <code>nxt</code> node <code>2</code> ko pakadta hai, node <code>1</code> ka next <code>null</code> hota hai, <code>prev</code> node <code>1</code> ban jaata hai. Phir node <code>2</code> node <code>1</code> ki taraf mudta hai. Phir node <code>3</code> node <code>2</code> ki taraf mudta hai. <code>cur</code> <code>null</code> pe loop rukta hai. <code>prev</code> node <code>3</code> hai. Khali list <code>null</code> rehti hai. Ek node ka next <code>null</code> rehta hai, wahi head.</p>
-<figure class="code"><figcaption><span>Dsa10I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10I1 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// three references: save next, turn the link, then step forward</span>
-        Node head = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        head.next = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
-        head.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
-        Node prev = <span class="tok-l">null</span>;
-        Node cur = head;
-        <span class="tok-k">while</span> (cur != <span class="tok-l">null</span>) {
-            Node nxt = cur.next;
-            cur.next = prev;
-            prev = cur;
-            cur = nxt;
-        }
-        System.out.println(prev.value);
-        System.out.println(prev.next.value);
-        System.out.println(prev.next.next.value);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-2
-1</code></pre></figure>
-<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time aur <code>O(1)</code> extra space hai.</p>
-<p><strong>Edges:</strong> Khali list ka head <code>null</code> rehta hai. Ek node wahi head rehti hai. Cycle pe yeh loop rukta nahi, <code>seen</code> alag se chahiye.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/middle-of-the-linked-list/" rel="noopener noreferrer" target="_blank">Middle of the Linked List</a>. Slow-fast <code>O(n)</code>. Do beech hon to doosra middle, even length ka rule padhna.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> middle <code>3</code> hai.</p>
-<p><code>1 → 2 → 3 → 4 → 5</code>. Dono <code>1</code> se shuru. Pehla kadam slow <code>2</code>, fast <code>3</code>. Doosra kadam slow <code>3</code>, fast <code>5</code>. <code>5</code> ka next <code>null</code> hai, loop rukta hai. Slow <code>3</code> pe hai. Even <code>1 → 2 → 3 → 4</code> pe slow <code>3</code> pe rukta hai, pehle beech <code>2</code> pe nahi. Do beech hon to yeh doosra middle hai. Slow-fast <code>O(n)</code>.</p>
-<figure class="code"><figcaption><span>Dsa10I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10I2 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// slow takes one step, fast takes two, stop on the second middle</span>
-        Node head = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        Node cur = head;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v = <span class="tok-n">2</span>; v &lt;= <span class="tok-n">5</span>; v++) {
-            cur.next = <span class="tok-k">new</span> Node(v);
-            cur = cur.next;
-        }
-        Node slow = head;
-        Node fast = head;
-        <span class="tok-k">while</span> (fast != <span class="tok-l">null</span> &amp;&amp; fast.next != <span class="tok-l">null</span>) {
-            slow = slow.next;
-            fast = fast.next.next;
-        }
-        System.out.println(slow.value);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<p><strong>Time and space:</strong> Slow-fast <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali list pe slow <code>null</code> hai, value mat padhna. Ek node wahi middle hai. Even length doosra middle chunti hai. Cycle pe fast slow se mil sakta hai aur loop nahi rukta.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/linked-list-cycle/" rel="noopener noreferrer" target="_blank">Linked List Cycle</a>. Floyd <code>O(n)</code> time <code>O(1)</code> space. Set <code>O(n)</code> space se bhi chalega.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>true</code>.</p>
-<p><code>1 → 2 → 3 → 2</code>. Slow ek kadam, fast do. Pehle slow <code>2</code>, fast <code>3</code>. Phir slow <code>3</code>, fast <code>3.next.next</code>. <code>3</code> ka next <code>2</code> hai, <code>2</code> ka next <code>3</code> hai, fast bhi <code>3</code> pe aa jaata hai. Dono same node hain, cycle hai. Set bhi yahi <code>true</code> dega, par har node store karke <code>O(n)</code> space lega. Floyd extra node nahi rakhta.</p>
-<figure class="code"><figcaption><span>Dsa10I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10I3 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// slow and fast meet inside the cycle 2 -&gt; 3 -&gt; 2</span>
-        Node a = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        Node b = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
-        Node c = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
-        a.next = b;
-        b.next = c;
-        c.next = b;
-        Node slow = a;
-        Node fast = a;
-        <span class="tok-k">boolean</span> cycle = <span class="tok-l">false</span>;
-        <span class="tok-k">while</span> (fast != <span class="tok-l">null</span> &amp;&amp; fast.next != <span class="tok-l">null</span>) {
-            slow = slow.next;
-            fast = fast.next.next;
-            <span class="tok-k">if</span> (slow == fast) { cycle = <span class="tok-l">true</span>; <span class="tok-k">break</span>; }
-        }
-        System.out.println(cycle);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
-<p><strong>Time and space:</strong> Floyd <code>O(n)</code> time aur <code>O(1)</code> space hai. Set <code>O(n)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali list <code>false</code>. Ek node bina loop <code>false</code>. Ek node ka next khud ho to <code>true</code>. Seedhi list <code>1 → 2 → 3</code> pe fast <code>null</code> tak jaata hai aur <code>false</code> rehta hai.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/merge-two-sorted-lists/" rel="noopener noreferrer" target="_blank">Merge Two Sorted Lists</a>. Ek walk <code>O(n + m)</code> time <code>O(1)</code> extra links. Ek list khali ho to doosri seedha judti hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1 1 2 3 4 4</code>.</p>
-<p><code>1 → 2 → 4</code> aur <code>1 → 3 → 4</code>. Dummy tail se judo. Pehle dono <code>1</code> hain, pehli list ka <code>1</code> chhota-ya-barabar hai, woh lagta hai. Phir doosri list ka <code>1</code>. Phir <code>2</code>, phir <code>3</code>, phir pehli <code>4</code>, phir bachi hui <code>4</code> seedha judti hai. Naye value nodes nahi bane. Sirf links bane. Ek list khali ho to doosri poori tail ban jaati hai.</p>
-<figure class="code"><figcaption><span>Dsa10I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10I4 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// reuse the existing nodes, attach the smaller head each time</span>
-        Node a = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        a.next = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
-        a.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
-        Node b = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        b.next = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
-        b.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
-        Node dummy = <span class="tok-k">new</span> Node(<span class="tok-n">0</span>);
-        Node tail = dummy;
-        <span class="tok-k">while</span> (a != <span class="tok-l">null</span> &amp;&amp; b != <span class="tok-l">null</span>) {
-            <span class="tok-k">if</span> (a.value &lt;= b.value) { tail.next = a; a = a.next; }
-            <span class="tok-k">else</span> { tail.next = b; b = b.next; }
-            tail = tail.next;
-        }
-        tail.next = a != <span class="tok-l">null</span> ? a : b;
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">for</span> (Node n = dummy.next; n != <span class="tok-l">null</span>; n = n.next) {
-            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-            sb.append(n.value);
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 1 2 3 4 4</code></pre></figure>
-<p><strong>Time and space:</strong> Ek walk <code>O(n + m)</code> time hai aur extra links <code>O(1)</code> hain.</p>
-<p><strong>Edges:</strong> Dono khali hon to result <code>null</code>. Ek khali ho to doosri list waisi judti hai. Barabar values pe <code>&lt;=</code> pehli list ko pehle rakhta hai.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/" rel="noopener noreferrer" target="_blank">Remove Nth Node From End</a>. Do pointers <code>O(n)</code> ek hi walk. <code>n</code> length ke barabar ho to head hat-ta hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1 2 3 5</code>. Node <code>4</code> hat-ti hai.</p>
-<p><code>1 → 2 → 3 → 4 → 5</code>, <code>n = 2</code>. Dummy se fast do kadam aage, node <code>2</code> pe. Phir dono chalte hain jab tak fast ka next <code>null</code> na ho. Fast <code>5</code> pe rukta hai, slow <code>3</code> pe. <code>3</code> ka next <code>4</code> ko chhod kar <code>5</code> se judta hai. <code>n</code> length <code>5</code> ke barabar ho to slow dummy pe rehta hai aur head <code>1</code> hat-ta hai. Ek hi walk <code>O(n)</code>.</p>
-<figure class="code"><figcaption><span>Dsa10I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10I5 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// fast is n steps ahead, slow.next is the node to drop</span>
-        Node head = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        Node cur = head;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v = <span class="tok-n">2</span>; v &lt;= <span class="tok-n">5</span>; v++) { cur.next = <span class="tok-k">new</span> Node(v); cur = cur.next; }
-        <span class="tok-k">int</span> n = <span class="tok-n">2</span>;
-        Node dummy = <span class="tok-k">new</span> Node(<span class="tok-n">0</span>);
-        dummy.next = head;
-        Node fast = dummy;
-        Node slow = dummy;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) fast = fast.next;
-        <span class="tok-k">while</span> (fast.next != <span class="tok-l">null</span>) {
-            fast = fast.next;
-            slow = slow.next;
-        }
-        slow.next = slow.next.next;
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">for</span> (Node p = dummy.next; p != <span class="tok-l">null</span>; p = p.next) {
-            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-            sb.append(p.value);
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 3 5</code></pre></figure>
-<p><strong>Time and space:</strong> Do pointers <code>O(n)</code> time aur <code>O(1)</code> space hain.</p>
-<p><strong>Edges:</strong> Ek node aur <code>n = 1</code> pe result <code>null</code>. <code>n</code> length ke barabar ho to head hat-ta hai. <code>n</code> length se bada ho to fast <code>null</code> pe gir sakta hai, input galat hai.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/palindrome-linked-list/" rel="noopener noreferrer" target="_blank">Palindrome Linked List</a>. Middle, reverse half, compare. Extra array <code>O(n)</code> space se aasaan hai. In place <code>O(1)</code> space hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>true</code>.</p>
-<p><code>1 → 2 → 2 → 1</code>. Slow-fast doosre <code>2</code> pe rukta hai. Uske aage ka hissa reverse hota hai: <code>1 → 2</code>. Left <code>1, 2</code> right <code>1, 2</code> se milta hai. Values barabar hain. Extra array values copy karke bhi <code>true</code> dega, space <code>O(n)</code>. Yeh in-place reverse <code>O(1)</code> extra space hai.</p>
-<figure class="code"><figcaption><span>Dsa10I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10I6 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// middle, reverse the right half, then compare from both ends</span>
-        <span class="tok-k">int</span>[] vals = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>};
-        Node head = <span class="tok-k">new</span> Node(vals[<span class="tok-n">0</span>]);
-        Node cur = head;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; vals.length; i++) { cur.next = <span class="tok-k">new</span> Node(vals[i]); cur = cur.next; }
-        Node slow = head;
-        Node fast = head;
-        <span class="tok-k">while</span> (fast != <span class="tok-l">null</span> &amp;&amp; fast.next != <span class="tok-l">null</span>) {
-            slow = slow.next;
-            fast = fast.next.next;
-        }
-        Node prev = <span class="tok-l">null</span>;
-        <span class="tok-k">while</span> (slow != <span class="tok-l">null</span>) {
-            Node nxt = slow.next;
-            slow.next = prev;
-            prev = slow;
-            slow = nxt;
-        }
-        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
-        Node left = head;
-        Node right = prev;
-        <span class="tok-k">while</span> (right != <span class="tok-l">null</span>) {
-            <span class="tok-k">if</span> (left.value != right.value) ok = <span class="tok-l">false</span>;
-            left = left.next;
-            right = right.next;
-        }
-        System.out.println(ok);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
-<p><strong>Time and space:</strong> Middle, reverse, aur compare <code>O(n)</code> time hain. In place <code>O(1)</code> extra space hai. Array copy <code>O(n)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali list <code>true</code>. Ek node <code>true</code>. <code>1 → 2</code> <code>false</code>. Reverse list ko badal deta hai. Cycle pe middle loop nahi rukta.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/add-two-numbers/" rel="noopener noreferrer" target="_blank">Add Two Numbers</a>. Dono lists ek saath <code>O(n)</code>. Carry ant mein naya node bana sakta hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>7 0 8</code>. Yeh <code>342 + 465 = 807</code> hai, digits ulta stored hain.</p>
-<p><code>2 → 4 → 3</code> aur <code>5 → 6 → 4</code>. <code>2 + 5 = 7</code>, carry <code>0</code>, node <code>7</code>. <code>4 + 6 = 10</code>, digit <code>0</code>, carry <code>1</code>. <code>3 + 4 + 1 = 8</code>, node <code>8</code>. Carry <code>0</code>, naya node nahi. Agar ant mein carry <code>1</code> bache to ek aur node <code>1</code> banta hai. Dono lists ek saath <code>O(n)</code>.</p>
-<figure class="code"><figcaption><span>Dsa10I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10I7 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// add digits from the head, carry the tens into the next node</span>
-        Node a = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
-        a.next = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
-        a.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
-        Node b = <span class="tok-k">new</span> Node(<span class="tok-n">5</span>);
-        b.next = <span class="tok-k">new</span> Node(<span class="tok-n">6</span>);
-        b.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
-        Node dummy = <span class="tok-k">new</span> Node(<span class="tok-n">0</span>);
-        Node tail = dummy;
-        <span class="tok-k">int</span> carry = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (a != <span class="tok-l">null</span> || b != <span class="tok-l">null</span> || carry != <span class="tok-n">0</span>) {
-            <span class="tok-k">int</span> sum = carry;
-            <span class="tok-k">if</span> (a != <span class="tok-l">null</span>) { sum += a.value; a = a.next; }
-            <span class="tok-k">if</span> (b != <span class="tok-l">null</span>) { sum += b.value; b = b.next; }
-            tail.next = <span class="tok-k">new</span> Node(sum % <span class="tok-n">10</span>);
-            tail = tail.next;
-            carry = sum / <span class="tok-n">10</span>;
-        }
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">for</span> (Node n = dummy.next; n != <span class="tok-l">null</span>; n = n.next) {
-            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-            sb.append(n.value);
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7 0 8</code></pre></figure>
-<p><strong>Time and space:</strong> Dono lists <code>O(n)</code> time hain aur naya result <code>O(n)</code> space hai.</p>
-<p><strong>Edges:</strong> Ek list khali ho to doosri plus carry. Dono khali aur carry <code>0</code> pe result khali. Ant ka carry <code>1</code> ek naya node banata hai, jaise <code>5</code> aur <code>5</code> se <code>0 → 1</code>.</p></div></details>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>Reverse ke baad pehli printed value 3 hai, naye head ki value, phir agla node, phir uske baad wala. Teen printed values ko naye head se naye order ki tarah padho. Middle program 3 print karta hai, woh node jahan slow khada hai jab fast khatam ho jaata hai. Chain khinchoge to us ek number pe bharosa karne se pehle slow aur fast ko paper pe mark karo. Null head reverse hoke null rehta hai. Ek node ki list khud hi rehti hai.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Chain ka baaki hissa khona. node.next ko overwrite karne se pehle save karo.</li><li>Purana head return karna. Reverse ke baad purana head tail hai, aur previous naya head hai.</li><li>fast aur fast.next check kiye bina fast ko do step badhana. Null next agla step nahi le sakta.</li><li>Indexes use karna. Node ke paas next hai, a[i] nahi.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Nodes.</strong> Array ki tarah uske slots ka number pehle se fixed nahi hota.</li><li><strong>2. Reverse.</strong> Reverse ka matlab values ko naye array mein ulta likhna nahi hai.</li><li><strong>3. Slow and fast.</strong> Jab tez wala aage nahi badh sakta, dheema wala beech mein hota hai.</li><li>reverse se pehle agla node <code>nxt</code> mein bacha lo, aur naya head <code>prev</code> hai, purana head nahi. Middle pe slow ek kadam leta hai aur fast do, aur <code>fast.next</code> tabhi padho jab <code>fast</code> null na ho.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li>Node ke <code>value</code> aur <code>next</code> mein kya rehta hai, aur nayi node ka <code>next</code> shuru mein null kyun hota hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>value</code> number rakhta hai, <code>next</code> agle node ka reference. Nayi node ka <code>next</code> <code>null</code> hai kyunki constructor sirf number set karta hai.</p>
-<p><code>new Node(1)</code> pe value <code>1</code> hai aur next abhi kisi node ko nahi dikhata. Baad mein <code>next = new Node(2)</code> se chain banti hai. Shuru ka <code>null</code> list ka ant hai, jab tak koi link na jode.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>value</code> number rakhta hai, <code>next</code> agle node ka reference. Nayi node ka <code>next</code> <code>null</code> hai kyunki constructor sirf number set karta hai. <code>new Node(1)</code> pe value <code>1</code> hai aur next abhi kisi node ko nahi dikhata. Baad mein <code>next = new Node(2)</code> se chain banti hai.</p>
 <figure class="code"><figcaption><span>Dsa10Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10Q1 {
     <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
         <span class="tok-k">int</span> value;
@@ -457,12 +181,9 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-true</code></pre></figure>
-<p><strong>Time and space:</strong> Ek node <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Value <code>0</code> bhi asli number hai, next phir bhi <code>null</code> se shuru hota hai. Khali list ka matlab head hi <code>null</code> hai, node hai hi nahi. Next baad mein jodoge to <code>null</code> hat jaata hai.</p></div></details>
+true</code></pre></figure></div></details>
 <ol start="2"><li><code>head[2]</code> linked list pe kyun nahi likh sakte? Teesri node tak aap kaise pahunchte ho?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>head[2]</code> likhne ki jagah nahi hai. Teesri node <code>head.next.next</code> hai, value <code>3</code>.</p>
-<p><code>1 → 2 → 3</code>. Head node <code>1</code> hai. Ek <code>next</code> node <code>2</code>. Doosra <code>next</code> node <code>3</code>. Index slot nahi hai, isliye seedha teesre dabbe pe jump nahi hota. Do references follow karne padte hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>head[2]</code> likhne ki jagah nahi hai. Teesri node <code>head.next.next</code> hai, value <code>3</code>. <code>1 → 2 → 3</code>. Head node <code>1</code> hai. Ek <code>next</code> node <code>2</code>. Doosra <code>next</code> node <code>3</code>. Index slot nahi hai, isliye seedha teesre dabbe pe jump nahi hota. Do references follow karne padte hain.</p>
 <figure class="code"><figcaption><span>Dsa10Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10Q2 {
     <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
         <span class="tok-k">int</span> value;
@@ -478,12 +199,9 @@ true</code></pre></figure>
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<p><strong>Time and space:</strong> Index <code>k</code> tak <code>O(k)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali head pe <code>next</code> padhna crash hai. Ek node pe doosra <code>next</code> <code>null</code> hai, teesri node hai hi nahi. <code>0</code> value wala node bhi hop se hi milta hai.</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure></div></details>
 <ol start="3"><li>Reverse mein <code>nxt</code> bachaye bina <code>cur.next = prev</code> karne se baaki list kyun kho jaati hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>nxt</code> node <code>2</code> ko bachata hai. Bina uske <code>cur.next = prev</code> node <code>1</code> se node <code>2</code> ka rasta mita deta hai.</p>
-<p><code>1 → 2 → 3</code>, <code>prev</code> <code>null</code>, <code>cur</code> node <code>1</code>. Pehle <code>nxt = cur.next</code>, yeh node <code>2</code> hai. Phir node <code>1</code> ka next <code>null</code>. <code>nxt</code> ab bhi <code>2</code> dikhata hai, isliye baaki list zinda hai. <code>nxt</code> na ho to <code>2</code> tak wapas aane ka reference nahi rehta.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>nxt</code> node <code>2</code> ko bachata hai. Bina uske <code>cur.next = prev</code> node <code>1</code> se node <code>2</code> ka rasta mita deta hai. <code>1 → 2 → 3</code>, <code>prev</code> <code>null</code>, <code>cur</code> node <code>1</code>. Pehle <code>nxt = cur.next</code>, yeh node <code>2</code> hai. Phir node <code>1</code> ka next <code>null</code>.</p>
 <figure class="code"><figcaption><span>Dsa10Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10Q3 {
     <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
         <span class="tok-k">int</span> value;
@@ -506,190 +224,45 @@ true</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 true
-3</code></pre></figure>
-<p><strong>Time and space:</strong> Ek kadam <code>O(1)</code> time aur teen references <code>O(1)</code> space hain.</p>
-<p><strong>Edges:</strong> Ek node pe <code>nxt</code> <code>null</code> hai, khone ko koi baaki list nahi. Khali list pe <code>cur</code> hi <code>null</code> hai, <code>next</code> mat padhna. Cycle ho to <code>nxt</code> bachaane ke baad bhi walk kabhi <code>null</code> nahi milta.</p></div></details>
-<ol start="4"><li><code>1-2-3</code> ke teesre chakkar ke baad <code>prev</code> kaun si node hai, aur <code>main</code> purane <code>head</code> se print kyun nahi karta?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> teesre chakkar ke baad <code>prev</code> node <code>3</code> hai. Purana <code>head</code> node <code>1</code> pe hai aur uska next <code>null</code> hai, isliye wahan se sirf <code>1</code> dikhta.</p>
-<p>Chakkar 1: <code>prev</code> node <code>1</code>, <code>cur</code> node <code>2</code>. Chakkar 2: <code>prev</code> node <code>2</code>, <code>cur</code> node <code>3</code>. Chakkar 3: <code>prev</code> node <code>3</code>, <code>cur</code> <code>null</code>. Return <code>prev</code>. Purana head ab tail hai. <code>rev</code> se <code>3</code>, <code>2</code>, <code>1</code> padhte hain.</p>
-<figure class="code"><figcaption><span>Dsa10Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10Q4 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// prev is 3, the old head is the tail and its next is null</span>
-        Node head = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        head.next = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
-        head.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
-        Node prev = <span class="tok-l">null</span>;
-        Node cur = head;
-        <span class="tok-k">while</span> (cur != <span class="tok-l">null</span>) {
-            Node nxt = cur.next;
-            cur.next = prev;
-            prev = cur;
-            cur = nxt;
-        }
-        System.out.println(prev.value);
-        System.out.println(prev.next.value);
-        System.out.println(prev.next.next.value);
-        System.out.println(head.value);
-        System.out.println(head.next == <span class="tok-l">null</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-2
-1
-1
-true</code></pre></figure>
-<p><strong>Time and space:</strong> Reverse <code>O(n)</code> time aur <code>O(1)</code> extra space hai.</p>
-<p><strong>Edges:</strong> Khali list pe <code>prev</code> <code>null</code> rehta hai, print mat karna. Ek node pe <code>prev</code> wahi node hai aur next <code>null</code> hai. Cycle pe teesra chakkar ant nahi hai.</p></div></details>
-<ol start="5"><li><code>1-2-3-4-5</code> pe slow aur fast ke do chakkar kaun si nodes pe khatam hote hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehla chakkar slow <code>2</code> aur fast <code>3</code> pe khatam hota hai. Doosra chakkar slow <code>3</code> aur fast <code>5</code> pe khatam hota hai.</p>
-<p>Shuru dono <code>1</code>. Pehla kadam slow ek next, fast do next. Doosra kadam phir wahi. Fast <code>5</code> pe hai, uska next <code>null</code>, teesra chakkar shuru nahi hota. Slow <code>3</code> beech hai.</p>
-<figure class="code"><figcaption><span>Dsa10Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10Q5 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lap 1 ends at 2 and 3, lap 2 ends at 3 and 5</span>
-        Node head = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        Node cur = head;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v = <span class="tok-n">2</span>; v &lt;= <span class="tok-n">5</span>; v++) { cur.next = <span class="tok-k">new</span> Node(v); cur = cur.next; }
-        Node slow = head;
-        Node fast = head;
-        slow = slow.next;
-        fast = fast.next.next;
-        System.out.println(slow.value);
-        System.out.println(fast.value);
-        slow = slow.next;
-        fast = fast.next.next;
-        System.out.println(slow.value);
-        System.out.println(fast.value);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
-3
-3
-5</code></pre></figure>
-<p><strong>Time and space:</strong> Do chakkar <code>O(1)</code> hain is fixed list pe. Poori list <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Ek node pe pehla chakkar shuru hi nahi hota, fast ka next <code>null</code> hai. Khali list pe dono <code>null</code>. Even <code>1-2-3-4</code> pe doosra chakkar fast ko <code>null</code> pe le jaata hai.</p></div></details>
-<ol start="6"><li><code>fast != null &amp;&amp; fast.next != null</code> mein pehli condition false ho to doosri kyun nahi dekhi jaati?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>&amp;&amp;</code> pehli condition false pe doosri condition padhta hi nahi. <code>fast</code> <code>null</code> ho to <code>fast.next</code> crash hota, isliye woh line chalti hi nahi.</p>
-<p><code>looked</code> <code>false</code> rehta hai. Matlab doosra hissa assign hua hi nahi. Node <code>5</code> pe <code>fast</code> <code>null</code> nahi hai, lekin <code>fast.next</code> <code>null</code> hai, isliye <code>fast.next.next</code> likha nahi jaata.</p>
-<figure class="code"><figcaption><span>Dsa10Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10Q6 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a null fast skips the second check, so next is never read</span>
-        <span class="tok-k">boolean</span> looked = <span class="tok-l">false</span>;
-        Node fast = <span class="tok-l">null</span>;
-        <span class="tok-k">boolean</span> go = fast != <span class="tok-l">null</span> &amp;&amp; (looked = <span class="tok-l">true</span>);
-        Node end = <span class="tok-k">new</span> Node(<span class="tok-n">5</span>);
-        <span class="tok-k">boolean</span> endGo = end != <span class="tok-l">null</span> &amp;&amp; end.next != <span class="tok-l">null</span>;
-        System.out.println(go);
-        System.out.println(looked);
-        System.out.println(endGo);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
-false
-false</code></pre></figure>
-<p><strong>Time and space:</strong> Condition <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali list pe fast <code>null</code> hai, doosri check nahi hoti. Ek node pe fast maujood hai aur next <code>null</code> hai, do kadam nahi lete. Dono non-null hon tabhi <code>next.next</code> safe hai.</p></div></details>
-<ol start="7"><li>Chaar nodes <code>1-2-3-4</code> pe yahi loop <code>slow</code> ko <code>2</code> pe kyun nahi, <code>3</code> pe kyun rokta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> slow <code>3</code> pe rukta hai, <code>2</code> pe nahi. Doosra chakkar tab bhi chalta hai jab fast node <code>3</code> pe hai, kyunki <code>3</code> ka next node <code>4</code> hai.</p>
-<p>Pehla chakkar: slow <code>2</code>, fast <code>3</code>. Fast <code>null</code> nahi aur next <code>null</code> nahi, isliye loop andar jaata hai. Doosra chakkar: slow <code>3</code>, fast <code>4.next</code> yaani <code>null</code>. Ab condition fail. <code>2</code> beech ka pehla number hai, yeh code doosra beech rakhta hai.</p>
-<figure class="code"><figcaption><span>Dsa10Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10Q7 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the second lap still runs, so slow leaves 2 and stops on 3</span>
-        Node head = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        Node cur = head;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v = <span class="tok-n">2</span>; v &lt;= <span class="tok-n">4</span>; v++) { cur.next = <span class="tok-k">new</span> Node(v); cur = cur.next; }
-        Node slow = head;
-        Node fast = head;
-        <span class="tok-k">while</span> (fast != <span class="tok-l">null</span> &amp;&amp; fast.next != <span class="tok-l">null</span>) {
-            slow = slow.next;
-            fast = fast.next.next;
-        }
-        System.out.println(slow.value);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<p><strong>Time and space:</strong> Loop <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Teen nodes <code>1-2-3</code> pe slow <code>2</code> pe rukta hai, ek hi beech. Ek node pe loop nahi chalta, slow usi pe rehta hai. Khali list pe slow <code>null</code> hai. Cycle pe yeh stop <code>3</code> tak nahi pahunchta, ghumta rehta hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p><code>ListPractice.java</code> likho. Public class file ke naam se milao. Helper class same file mein rakhna, <code>public</code> kiye bina, fields <code>int value</code> aur agla reference. <code>main</code> pehle list <code>5-6-7</code> banao. Reverse method teen references se links palte: pehle agla bachao, phir current ko pichhle ki taraf modo, phir dono pointers aage badhao. Naya head return karo. <code>main</code> teen lines print kare: <code>7</code>, phir <code>6</code>, phir <code>5</code>. Purane head se print mat karna. Chauthi line mat likhna, kyunki tail ka <code>next</code> null hai.</p>
-<p>Uske baad ek aur list <code>10-20-30-40-50</code> banao. Slow aur fast dono head se shuru hon. Jab tak fast aur uska next dono maujood hon, slow ek kadam le aur fast do. Jo value slow pe bachi ho use print karo. Woh <code>30</code> hona chahiye. Loop ki condition mein <code>fast.next.next</code> se pehle yeh dekho ki fast null to nahi aur fast.next null to nahi. Poori file ek <code>main</code> mein dono walks chala sakti hai. Pehle reverse ki teen lines, phir middle ki ek line.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Linked list mein array jaisa index kyun nahi hota?</summary><div class="qa__a prose"><p>Har node sirf apna number aur agle node ka reference jaanti hai. Uske paas slots ki line nahi hoti, isliye <code>head[2]</code> likhne ki jagah hi nahi hai. Teesri node chahiye ho to head se <code>next</code> do baar follow karo. Jab tak wahan chal kar na pahuncho, us node ka reference aapke paas nahi hota.</p>
-<p>Isliye length bhi field ki tarah is chapter mein nahi milti. Aap <code>null</code> tak khud ginte ho, ya slow aur fast se beech nikalte ho bina pehle gine. Array ka jump sasta hota hai kyunki memory ek block hoti hai. List ka jump ek ek reference ka safar hai.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Reverse mein teen references kyun hain?</summary><div class="qa__a prose"><p><code>prev</code> woh hissa hai jo palat chuka hai. Shuru mein woh <code>null</code> hai. <code>cur</code> woh node hai jo is chakkar mein palat rahi hai. <code>nxt</code> agla node hai, jise <code>cur.next</code> badalne se pehle pakadna hai. <code>1-2-3</code> mein pehle <code>nxt</code> node <code>2</code> ko bachata hai, phir node <code>1</code> ka next <code>null</code> ho jaata hai, phir <code>prev</code> node <code>1</code> ban jaata hai aur <code>cur</code> node <code>2</code> pe chala jaata hai.</p>
-<p><code>nxt</code> na ho to node <code>1</code> ko modte hi node <code>2</code> ka rasta mit jaata hai. <code>cur</code> aage nahi badh sakta. Baaki list us reference ke bina kho jaati hai. Teesre chakkar ke baad <code>prev</code> node <code>3</code> hota hai aur <code>cur</code> <code>null</code> ho kar loop rok deta hai. Teen naam teen alag jagah hain. Ek variable se kaam nahi chalta.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Naya head purana head kyun nahi rehta?</summary><div class="qa__a prose"><p>Purana head node <code>1</code> ko dikhata rehta hai. Reverse ke baad node <code>1</code> tail hai, uska <code>next</code> <code>null</code> hai. Wahan se print karoge to sirf <code>1</code> dikhega. Baaki nodes gayi nahi hain. Woh <code>3</code> se <code>2</code> aur <code>2</code> se <code>1</code> judi hain. Shuru ki jagah badal gayi hai.</p>
-<p>Method <code>prev</code> return karta hai. Loop ke baad <code>prev</code> purani aakhri node pe hota hai, sample mein <code>3</code>. <code>main</code> us return ko <code>rev</code> mein rakhta hai aur teen lines wahin se padhta hai: <code>3</code>, <code>2</code>, <code>1</code>. Agar method purana head return kare, to links palat chuke hon tab bhi pehli line <code>1</code> ho aur agla next <code>null</code> ho. Return value galat ho to test ko reverse dikhta hi nahi.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Slow aur fast middle kaise nikalte hain?</summary><div class="qa__a prose"><p>Dono head se saath chalte hain. Har chakkar mein slow ek <code>next</code> leta hai aur fast do <code>next</code> leta hai. Fast jab aage nahi badh pata, tab tak slow ne lagbhag aadhe kadam liye hote hain. <code>1-2-3-4-5</code> mein fast pehle <code>3</code> pe jaata hai, phir <code>5</code> pe. Slow pehle <code>2</code> pe jaata hai, phir <code>3</code> pe. <code>3</code> beech hai, wahi print hota hai.</p>
-<p>Fast ko bhi ek kadam de doge to slow uske saath end tak chala jaayega. Fast ko teen kadam de doge to ratio aadha nahi rahega. Ek aur do ka farq hi is trick ka hai. Dono ek hi loop mein update hote hain. Pehle poori list gin kar <code>length / 2</code> karna bhi sahi ho sakta hai, lekin woh do walk hai. Yeh ek walk hai.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>fast.next.next crash se kaise bachta hai?</summary><div class="qa__a prose"><p>Do kadam tabhi lete hain jab <code>fast</code> khud null na ho aur <code>fast.next</code> bhi null na ho. <code>&amp;&amp;</code> pehli condition false hone pe doosri condition padhta hi nahi. Isliye null pe <code>.next</code> nahi chalta. Node <code>5</code> pe <code>fast</code> null nahi hai, lekin uska next null hai, isliye loop rukta hai aur <code>fast.next.next</code> likha nahi jaata.</p>
-<p>Bina is check ke end ke paas doosra next crash karega. Sample mein fast <code>5</code> pe ruk kar bahar aa jaata hai, aur slow <code>3</code> pe bachta hai. Ek node ki list pe next turant null hota hai, loop nahi chalta, aur slow usi node pe rehta hai. Khali list is file mein hai hi nahi. <code>slow.value</code> tabhi safe hai jab slow ek asli node ho.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Even length ki list pe yahi middle code kya chunta hai?</summary><div class="qa__a prose"><p><code>1-2-3-4</code> pe pehle chakkar slow ko <code>2</code> aur fast ko <code>3</code> pe le jaata hai. Doosra chakkar slow ko <code>3</code> pe le jaata hai aur fast ko end ke baad null pe. Loop rukta hai. Chaar nodes mein <code>2</code> aur <code>3</code> dono beech ke qareeb hain. Yeh code baad wala, <code>3</code>, chunta hai.</p>
-<p>Is chapter ka program woh list print nahi karta. Woh <code>1-2-3-4-5</code> print karta hai, jisme ek hi beech <code>3</code> hai. Even list pe interview kabhi pehla beech maangta hai aur kabhi doosra. Jo code aapke saamne hai, woh doosra chunta hai, kyunki slow tab tak badhta rehta hai jab tak fast do kadam le sakta hai. Sample ka <code>3</code> is sawal se ulajhta nahi, kyunki paanch nodes mein teesri node hi beech hai.</p></div></details></div>
+3</code></pre></figure></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Linked list mein array jaisa index kyun nahi hota?</summary><div class="qa__a prose"><p>Har node sirf apna number aur agle node ka reference jaanti hai. Uske paas slots ki line nahi hoti, isliye <code>head[2]</code> likhne ki jagah hi nahi hai. Teesri node chahiye ho to head se <code>next</code> do baar follow karo. Jab tak wahan chal kar na pahuncho, us node ka reference aapke paas nahi hota.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Reverse mein teen references kyun hain?</summary><div class="qa__a prose"><p><code>prev</code> woh hissa hai jo palat chuka hai. Shuru mein woh <code>null</code> hai. <code>cur</code> woh node hai jo is chakkar mein palat rahi hai. <code>nxt</code> agla node hai, jise <code>cur.next</code> badalne se pehle pakadna hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Naya head purana head kyun nahi rehta?</summary><div class="qa__a prose"><p>Purana head node <code>1</code> ko dikhata rehta hai. Reverse ke baad node <code>1</code> tail hai, uska <code>next</code> <code>null</code> hai. Wahan se print karoge to sirf <code>1</code> dikhega. Baaki nodes gayi nahi hain. Woh <code>3</code> se <code>2</code> aur <code>2</code> se <code>1</code> judi hain. Shuru ki jagah badal gayi hai. Method <code>prev</code> return karta hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Slow aur fast middle kaise nikalte hain?</summary><div class="qa__a prose"><p>Dono head se saath chalte hain. Har chakkar mein slow ek <code>next</code> leta hai aur fast do <code>next</code> leta hai. Fast jab aage nahi badh pata, tab tak slow ne lagbhag aadhe kadam liye hote hain. <code>1-2-3-4-5</code> mein fast pehle <code>3</code> pe jaata hai, phir <code>5</code> pe. Slow pehle <code>2</code> pe jaata hai, phir <code>3</code> pe.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>fast.next.next crash se kaise bachta hai?</summary><div class="qa__a prose"><p>Do kadam tabhi lete hain jab <code>fast</code> khud null na ho aur <code>fast.next</code> bhi null na ho. <code>&amp;&amp;</code> pehli condition false hone pe doosri condition padhta hi nahi. Isliye null pe <code>.next</code> nahi chalta. Node <code>5</code> pe <code>fast</code> null nahi hai, lekin uska next null hai, isliye loop rukta hai aur <code>fast.next.next</code> likha nahi jaata.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
+<ol><li><a href="https://leetcode.com/problems/reverse-linked-list/" rel="noopener noreferrer" target="_blank">Reverse Linked List</a> — Easy</li><li><a href="https://leetcode.com/problems/middle-of-the-linked-list/" rel="noopener noreferrer" target="_blank">Middle of the Linked List</a> — Easy</li><li><a href="https://leetcode.com/problems/linked-list-cycle/" rel="noopener noreferrer" target="_blank">Linked List Cycle</a> — Easy</li><li><a href="https://leetcode.com/problems/merge-two-sorted-lists/" rel="noopener noreferrer" target="_blank">Merge Two Sorted Lists</a> — Easy</li><li><a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/" rel="noopener noreferrer" target="_blank">Remove Nth Node From End of List</a> — Medium</li><li><a href="https://leetcode.com/problems/palindrome-linked-list/" rel="noopener noreferrer" target="_blank">Palindrome Linked List</a> — Easy</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../hashing/"><span>Pichla</span><strong>Hashing</strong></a><a class="pager__next" href="../stack/"><span>Agla</span><strong>Stack</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 10 of 23</p>
       <p class="lede">Reverse a singly linked list, and find the middle with slow and fast.</p>
       <ul class="meta">
-        <li>37 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=linked-list">linked-list</a> <a class="tag" href="../../../search/?tag=reverse">reverse</a> <a class="tag" href="../../../search/?tag=two-pointers">two-pointers</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-nodes">1. Nodes</a><ol><li><a href="#en-11-value-and-next">1.1 value and next</a></li><li><a href="#en-12-no-random-index">1.2 No random index</a></li></ol></li><li><a href="#en-2-reverse">2. Reverse</a><ol><li><a href="#en-21-three-references">2.1 Three references</a></li><li><a href="#en-22-the-new-head">2.2 The new head</a></li></ol></li><li><a href="#en-3-slow-and-fast">3. Slow and fast</a><ol><li><a href="#en-31-middle">3.1 Middle</a></li><li><a href="#en-32-fast-takes-two-steps">3.2 Fast takes two steps</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a><ol><li><a href="#en-1-nodes">1. Nodes</a></li><li><a href="#en-2-reverse">2. Reverse</a></li><li><a href="#en-3-slow-and-fast">3. Slow and fast</a></li></ol></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>In an array the slots sit in a line and they are cheap, and <code>a[2]</code> takes you straight to the third slot. A linked list does not give you that box. Each node keeps its own number, and it keeps a reference to the next node. When the next reference is <code>null</code>, the list is over. There is no shortcut index to a node in the middle. You start at the first node, follow <code>next</code>, and follow it again.</p>
 <p>This chapter asks three questions. What do <code>value</code> and <code>next</code> hold in a node, and why is there no random index? While reversing, why are three references required, and why does the new head not stay the old head? If the slow pointer takes one step and the fast pointer takes two, how is the middle node found?</p>
-<p>The first list is <code>1</code>, then <code>2</code>, then <code>3</code>. After the reverse those same nodes are <code>3</code>, then <code>2</code>, then <code>1</code>. The program prints three lines: <code>3</code>, <code>2</code>, <code>1</code>. The second list runs from <code>1</code> to <code>5</code>. Slow and fast stop on its middle node, whose value is <code>3</code>. The program prints one line, <code>3</code>. The two files are separate. The first file calls the helper class <code>Node</code>. The second file calls it <code>ListNode</code>. The work of both is the same: one number, and a reference to the next node.</p>
-<p>I will read the list as coaches of a train. Each coach has a number written on it. The coupling points only toward the next coach, not toward the previous one. This is a singly linked list. Reverse means turning the coupling around, not breaking the coaches and copying them into a new array. Middle means one coach takes one step and the other takes two, until the fast one touches the end. The slow one is halfway along at that moment.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A linked list is a chain of nodes. Each node holds a value and a reference to the next node, or null at the end. There is no index math. Reverse walks the chain once and turns each next pointer backward. The slow and fast pair finds the middle: slow steps one node, fast steps two, and when fast cannot move, slow is at the middle.</p>
 <figure class="fig"><figcaption><strong>Three nodes, then null</strong><span>head names the first node, which stores 10. Each next field names the following node. The last next is null, so the walk stops there.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 520 58" role="img" aria-label="Three nodes, then null"><title>Three nodes, then null</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="182.0" y1="21.0" x2="207.0" y2="21.0" /><polygon class="fig__head" points="214.0,21.0 207.0,25.0 207.0,17.0" /><line class="fig__edge" x1="290.0" y1="21.0" x2="315.0" y2="21.0" /><polygon class="fig__head" points="322.0,21.0 315.0,25.0 315.0,17.0" /><line class="fig__edge" x1="398.0" y1="21.0" x2="423.0" y2="21.0" /><polygon class="fig__head" points="430.0,21.0 423.0,25.0 423.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">head</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="144.0" y="21.0">10</tspan></text><rect class="fig__box" x="216.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="252.0" y="21.0">20</tspan></text><rect class="fig__box" x="324.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="360.0" y="21.0">30</tspan></text><rect class="fig__box" x="432.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="468.0" y="21.0">null</tspan></text></svg></figure>
-<h2 id="en-1-nodes"><a href="#en-1-nodes">1. Nodes</a></h2>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force copies every value into an array, reverses the array, and builds a new list. That is correct and uses O(n) extra space. The better and optimal reverse uses three references, previous, current, and next, and finishes in O(n) time and O(1) extra space. The middle search has the same ladder: counting the length first is a correct extra pass; slow and fast does it in one pass.</p>
+<h3 id="en-1-nodes"><a href="#en-1-nodes">1. Nodes</a></h3>
 <p>A node is a small object. Unlike an array, the number of its slots is not fixed in advance. A new node is built with <code>new</code>, and its reference is placed in the <code>next</code> of an old node.</p>
-<h3 id="en-11-value-and-next"><a href="#en-11-value-and-next">1.1 value and next</a></h3>
-<p>The helper class of <code>ReverseList</code> is <code>Node</code>. It has two fields. <code>value</code> is an <code>int</code>, and that is the number on the coach. <code>next</code> is a <code>Node</code>, and that is the reference to the next coach. The constructor sets only <code>value</code>. <code>next</code> stays <code>null</code> at that moment, because you did not give it a value. <code>null</code> means there is no next coach yet. The end of the list shows up there.</p>
-<p><code>main</code> joins three nodes like this. <code>head</code> is a node whose value is <code>1</code>. <code>head.next = new Node(2)</code> hangs the second node. <code>head.next.next = new Node(3)</code> hangs the third node. The chain is now <code>1</code> to <code>2</code>, <code>2</code> to <code>3</code>, and the <code>next</code> of <code>3</code> is <code>null</code>. There are three objects. There is no array. There is no field named length either. If you have to count, you walk yourself and count until <code>null</code>.</p>
-<p>In <code>MiddleNode</code> the class name is <code>ListNode</code>. The fields are the same: <code>value</code> and <code>next</code>. The name is different because that is a second file and it chose its own name. While reading, treat both as one idea. <code>main</code> first builds a node of value <code>1</code>, then places <code>cur</code> on that same node. The loop from <code>v = 2</code> through <code>v = 5</code> hangs a new node on <code>cur.next</code> each time and slides <code>cur</code> onto that new node. After the loop the chain is <code>1-2-3-4-5</code>, and <code>cur</code> stands on the last node. <code>head</code> is still on the first node. <code>cur</code> moved forward during the build, and <code>head</code> did not.</p>
+<h4 id="en-11-value-and-next"><a href="#en-11-value-and-next">1.1 value and next</a></h4>
 <p>The helper class is not <code>public</code>. The public class of the file is <code>ReverseList</code> or <code>MiddleNode</code>, so the file name matches that. The helper can stay in the same file. Another file cannot see it, and this chapter has no need to see it, because each program compiles alone.</p>
-<h3 id="en-12-no-random-index"><a href="#en-12-no-random-index">1.2 No random index</a></h3>
-<p>On an array, <code>a[4]</code> is one jump. On a linked list, writing <code>head[4]</code> will not compile. A node has no bracket index at all. If you need the fifth node, start at <code>head</code> and follow <code>next</code> once, twice, three times, four times. Each step follows one reference. You do not have the address of a middle node until you walk there.</p>
-<p>Inserting in the middle of a list asks for a different way of thinking from inserting in the middle of an array. In an array, putting a slot in the middle shifts the slots on the right. In a list you walk to the node after which you want to insert, then turn <code>next</code> toward the new node, and point the <code>next</code> of the new node at the old next node. The programs in this chapter do not practice insert. They show that reverse and middle can still be found without an index, only by changing <code>next</code> or by following <code>next</code>.</p>
-<p>Reading <code>.value</code> or <code>.next</code> on <code>null</code> is a crash. A <code>NullPointerException</code> will arrive. The loop often runs while <code>cur != null</code>. The <code>next</code> of the last node is <code>null</code>. Do not treat that <code>null</code> as a node and ask for its <code>value</code>. The reverse program does not read one more <code>next</code> after the third line, because the <code>next</code> of the third node is <code>null</code>. The middle program reads <code>fast.next</code> only when <code>fast</code> itself is not <code>null</code>. That check opens in the next section.</p>
-<p>Having no length has one more effect. You do not count the whole list first and then take <code>length / 2</code> to find the &quot;middle,&quot; not in this program. Counting is one walk, then a second walk to the middle. Slow and fast pull that middle out in one walk. Reverse is one walk as well. Neither program copies the list into an array.</p>
-<h2 id="en-2-reverse"><a href="#en-2-reverse">2. Reverse</a></h2>
+<h3 id="en-2-reverse"><a href="#en-2-reverse">2. Reverse</a></h3>
 <p>Reverse does not mean writing the values backward into a new array. It means turning the <code>next</code> of every node toward the previous node. Before you break the old forward link, you have to remember it, or the rest of the train is lost.</p>
-<h3 id="en-21-three-references"><a href="#en-21-three-references">2.1 Three references</a></h3>
-<p>The method keeps three local variables. <code>prev</code> starts as <code>null</code>. That is the part that has already been turned. At the start the turned part is empty, so it is <code>null</code>. <code>cur</code> starts as <code>head</code>, which is the node that has to be turned now. <code>nxt</code> is created inside the loop. It is the next node, which must be saved before <code>cur.next</code> changes.</p>
-<p>The first list is <code>1 -&gt; 2 -&gt; 3 -&gt; null</code>. On the first lap <code>cur</code> is node <code>1</code>. <code>nxt</code> grabs node <code>2</code>. Then <code>cur.next = prev</code> turns node <code>1</code> toward <code>null</code>. Then <code>prev</code> becomes node <code>1</code>. Then <code>cur</code> becomes node <code>2</code>. The turned part is now <code>1 -&gt; null</code>, and the remaining chain <code>2 -&gt; 3 -&gt; null</code> is still straight.</p>
+<h4 id="en-21-three-references"><a href="#en-21-three-references">2.1 Three references</a></h4>
 <p>On the second lap <code>cur</code> is node <code>2</code>. <code>nxt</code> saves node <code>3</code>. <code>cur.next = prev</code> turns node <code>2</code> toward node <code>1</code>. <code>prev</code> becomes node <code>2</code>. <code>cur</code> becomes node <code>3</code>. The chain is now <code>2 -&gt; 1 -&gt; null</code>, and node <code>3</code> is still alone, its <code>next</code> still <code>null</code>.</p>
 <p>On the third lap <code>cur</code> is node <code>3</code>. <code>nxt</code> is <code>null</code>, because nothing sits ahead of <code>3</code>. <code>cur.next = prev</code> turns node <code>3</code> toward node <code>2</code>. <code>prev</code> becomes node <code>3</code>. <code>cur</code> becomes <code>null</code>. The loop condition <code>cur != null</code> breaks. The whole chain is now <code>3 -&gt; 2 -&gt; 1 -&gt; null</code>.</p>
-<p>Of the three references, <code>nxt</code> is the easiest to forget. If you write <code>cur.next = prev</code> directly and do not save <code>nxt</code> first, the reference to node <code>2</code> is erased. There is no place left to move <code>cur</code> forward. The rest of the list stays with nobody. <code>nxt</code> is the insurance for that one line. The name is kept apart from the <code>next</code> field, as <code>nxt</code>, so the field and the local variable do not climb onto each other.</p>
-<h3 id="en-22-the-new-head"><a href="#en-22-the-new-head">2.2 The new head</a></h3>
-<p>The method returns <code>prev</code>, not <code>head</code>. After the loop <code>prev</code> is on node <code>3</code>. That is the new head. The old <code>head</code> variable, which <code>main</code> still holds, still points at node <code>1</code>. Node <code>1</code> is now the tail, and its <code>next</code> is <code>null</code>. If you print <code>head.value</code> you get <code>1</code>, and <code>head.next</code> is <code>null</code>. It looks as if the list shrank to one node. The nodes did not leave. You are reading from the tail. The new head is in <code>rev</code>, which the method returned.</p>
+<h4 id="en-22-the-new-head"><a href="#en-22-the-new-head">2.2 The new head</a></h4>
 <p><code>main</code> reads three lines from <code>rev</code>. <code>rev.value</code> is <code>3</code>. <code>rev.next.value</code> is <code>2</code>. <code>rev.next.next.value</code> is <code>1</code>. There is no fourth line, because <code>rev.next.next.next</code> is <code>null</code> and asking for its <code>value</code> would crash. The print is <code>3</code>, then <code>2</code>, then <code>1</code> for that reason. Reverse did not build new nodes. It turned the <code>next</code> of the same three objects.</p>
-<p>If the method returned the old <code>head</code>, the <code>rev</code> in <code>main</code> would be node <code>1</code>, even though the links had been turned. The first line would be <code>1</code>, and the next <code>next</code> would be <code>null</code>. The test would think the reverse never happened. The links had changed. The starting place was wrong. The return value is part of the accounting, not only a side effect of the loop. The new head is the node that the last lap made into <code>prev</code>, which is the last node of the old list.</p>
-<p>On an empty list <code>head</code> is <code>null</code>. <code>cur</code> is <code>null</code>, the loop does not run, <code>prev</code> stays <code>null</code>, and the method returns <code>null</code>. The list in this file is not empty. On a one-node list the loop runs once, <code>next</code> becomes <code>null</code>, and <code>prev</code> is that same lone node. After the reverse that same node is still the head. The sample has three nodes, so the three lines are different.</p>
 <figure class="code"><figcaption><span>ReverseList.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> Node {
     <span class="tok-k">int</span> value;
     Node next;
@@ -723,18 +296,9 @@ false</code></pre></figure>
 2
 1</code></pre></figure>
 <p>The list <code>1-2-3</code> reverses into <code>3</code>, then <code>2</code>, then <code>1</code>. Three lines are three nodes. The new head is <code>3</code>. The old head <code>1</code> is now last. The program reads from <code>rev</code>, not from the old <code>head</code>.</p>
-<h2 id="en-3-slow-and-fast"><a href="#en-3-slow-and-fast">3. Slow and fast</a></h2>
+<h3 id="en-3-slow-and-fast"><a href="#en-3-slow-and-fast">3. Slow and fast</a></h3>
 <p>Finding the middle uses two pointers. Both start from the same node. One is slow, one is fast. The fast one takes two steps. When the fast one cannot move forward, the slow one is in the middle.</p>
-<h3 id="en-31-middle"><a href="#en-31-middle">3.1 Middle</a></h3>
-<p>The list is <code>1-2-3-4-5</code>. <code>slow</code> and <code>fast</code> both start on <code>head</code>, which is node <code>1</code>. On the first lap <code>slow</code> takes one step and goes to <code>2</code>. <code>fast</code> takes two steps and goes to <code>3</code>. On the second lap <code>slow</code> goes to <code>3</code>. <code>fast</code> takes two steps and goes to <code>5</code>. Now <code>fast.next</code> is <code>null</code>. The loop stops. <code>slow.value</code> is <code>3</code>. That is what gets printed.</p>
-<p>An odd length has one middle. Among five nodes the third node is the middle. Slow took two steps, and fast took four steps and stopped on the fifth node. Fast has reached the end of the list. Slow has taken half as many steps, because in every lap slow takes one and fast takes two. They started together, so slow is halfway along.</p>
-<p>An even length is not printed in this file. For thinking, take the list <code>1-2-3-4</code> and the same loop. First lap: <code>slow</code> is <code>2</code>, <code>fast</code> is <code>3</code>. Second lap: <code>slow</code> is <code>3</code>, and <code>fast</code> walks past <code>4</code> onto <code>null</code>. The loop stops. <code>slow</code> is on <code>3</code>. Among four nodes there are two middles, <code>2</code> and <code>3</code>. This loop stops on the later middle. The sample has five nodes, so this question does not appear in the print. There, <code>3</code> is the one real middle. On an even list, &quot;which middle&quot; is asked separately. The answer of this code is the second middle.</p>
-<p>Before finding the middle, <code>main</code> builds the list with a loop. <code>head</code> has value <code>1</code>. <code>cur</code> starts there and hangs <code>2</code>, <code>3</code>, <code>4</code>, <code>5</code>. Then <code>slow</code> and <code>fast</code> are placed back on <code>head</code>. At that moment <code>cur</code> is on the last node. It is not used for the middle. The new pointers exist so the walk starts from the beginning, not from the middle.</p>
-<h3 id="en-32-fast-takes-two-steps"><a href="#en-32-fast-takes-two-steps">3.2 Fast takes two steps</a></h3>
-<p>The line for two steps is <code>fast = fast.next.next</code>. The first <code>next</code> is the next node. The second <code>next</code> is the node after that. This is safe only when <code>fast</code> is not <code>null</code> and <code>fast.next</code> is not <code>null</code> either. Otherwise the second <code>next</code> is a method call on <code>null</code>, and the program crashes. The loop condition is those two checks: <code>fast != null &amp;&amp; fast.next != null</code>.</p>
-<p><code>&amp;&amp;</code> short-circuits. If the first condition is false, the second is not checked. If <code>fast</code> is <code>null</code>, <code>fast.next</code> is never read. If <code>fast</code> is on node <code>5</code>, it is not <code>null</code>, but <code>fast.next</code> is <code>null</code>, so the second condition is false and <code>fast.next.next</code> never runs. The loop stops. Wherever <code>slow</code> is, that is the answer. Taking two steps without the condition is a crash at the end. The check is part of the algorithm, not an extra caution.</p>
-<p>On a one-node list <code>fast.next</code> is <code>null</code> at once. The loop does not run even once. <code>slow</code> stays on that lone node. The middle of a lone node is that node. An empty list is not in this program at all. If <code>head</code> were <code>null</code>, <code>slow</code> would be <code>null</code> too, the loop would not run, and <code>slow.value</code> would crash. The sample runs from <code>1</code> to <code>5</code>, so <code>slow</code> is a real node and <code>3</code> is printed.</p>
-<p>Slow takes one step so that it moves at half the speed of fast. If you give fast three steps, slow will not stop in the middle. If you give fast only one step, the two stay together and slow reaches the end, not the middle. The ratio of two and one is the halfway point. Update both together on every lap. Do not run fast alone through the whole list and then run slow afterward. In this loop both grow inside the same <code>while</code>.</p>
+<h4 id="en-32-fast-takes-two-steps"><a href="#en-32-fast-takes-two-steps">3.2 Fast takes two steps</a></h4>
 <figure class="code"><figcaption><span>MiddleNode.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">class</span> ListNode {
     <span class="tok-k">int</span> value;
     ListNode next;
@@ -762,270 +326,15 @@ false</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
 <p>The list is <code>1-2-3-4-5</code>. The middle node is <code>3</code>. <code>slow</code> stops there when <code>fast</code> reaches node <code>5</code> and cannot move forward. There is one line, because the middle is one node. The reverse program gives three lines. This program gives only the value of the middle.</p>
 <blockquote class="note"><p>Remember this: before a reverse, save the next node in <code>nxt</code>, and the new head is <code>prev</code>, not the old head. For the middle, slow takes one step and fast takes two, and read <code>fast.next</code> only when <code>fast</code> is not null.</p></blockquote>
-<h2 id="en-complexity"><a href="#en-complexity">Complexity</a></h2>
-<p>An array index opens a slot in <code>O(1)</code>. On a linked list, reaching index <code>k</code> follows <code>k</code> next pointers. When the length is <code>n</code>, the middle or the end is <code>O(n)</code>. Insert or delete at the head is <code>O(1)</code>, because only one link changes. Insert in the middle is also <code>O(1)</code> once you already hold the node. Finding that node is a separate <code>O(n)</code>.</p>
-<p>Reverse with three references is one walk. Each node is seen once. Time is <code>O(n)</code> and extra space is <code>O(1)</code>. The recursive reverse spends <code>O(n)</code> stack. Slow and fast for the middle is also one walk, time <code>O(n)</code>, space <code>O(1)</code>. Fast takes two steps, slow takes one. On an empty list both are null, so there is no middle. On one node that node is the middle. On two nodes slow stops on the first. If there is a cycle, fast can meet slow. The reverse in this chapter does not expect a cycle. On a cycle, reverse without a <code>seen</code> mark never ends.</p>
-<table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Read by index</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>It takes <code>k</code> steps from the head. There is no random slot.</td></tr><tr><td>Insert or delete at head</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>One link changes. Doing it at the end is <code>O(n)</code> when you have no tail.</td></tr><tr><td>Reverse, three references</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Each node once. An empty list stays a null head.</td></tr><tr><td>Recursive reverse</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>The same links, with up to <code>n</code> stack frames.</td></tr><tr><td>Slow and fast middle</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Fast takes two steps. On one node that node is the middle.</td></tr></tbody></table>
-<h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
-<p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/reverse-linked-list/" rel="noopener noreferrer" target="_blank">Reverse Linked List</a>. Iterative is <code>O(n)</code> time and <code>O(1)</code> space. Empty and one node return the same head.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The new head is <code>3</code>. The lines are <code>3</code>, <code>2</code>, <code>1</code>.</p>
-<p>On <code>1 → 2 → 3</code>, <code>nxt</code> first holds node <code>2</code>, node <code>1</code> points at <code>null</code>, and <code>prev</code> becomes node <code>1</code>. Then node <code>2</code> turns toward node <code>1</code>. Then node <code>3</code> turns toward node <code>2</code>. <code>cur</code> becomes <code>null</code> and the loop stops. <code>prev</code> is node <code>3</code>. An empty list stays <code>null</code>. One node keeps a <code>null</code> next and stays the head.</p>
-<figure class="code"><figcaption><span>Dsa10I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10I1 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// three references: save next, turn the link, then step forward</span>
-        Node head = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        head.next = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
-        head.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
-        Node prev = <span class="tok-l">null</span>;
-        Node cur = head;
-        <span class="tok-k">while</span> (cur != <span class="tok-l">null</span>) {
-            Node nxt = cur.next;
-            cur.next = prev;
-            prev = cur;
-            cur = nxt;
-        }
-        System.out.println(prev.value);
-        System.out.println(prev.next.value);
-        System.out.println(prev.next.next.value);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-2
-1</code></pre></figure>
-<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time and <code>O(1)</code> extra space.</p>
-<p><strong>Edges:</strong> An empty list keeps a <code>null</code> head. One node stays that same head. On a cycle this loop never stops, so <code>seen</code> is a separate check.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/middle-of-the-linked-list/" rel="noopener noreferrer" target="_blank">Middle of the Linked List</a>. Slow-fast is <code>O(n)</code>. When there are two middles, the problem wants the second one on an even length.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The middle is <code>3</code>.</p>
-<p>On <code>1 → 2 → 3 → 4 → 5</code> both pointers start at <code>1</code>. The first step puts slow on <code>2</code> and fast on <code>3</code>. The second step puts slow on <code>3</code> and fast on <code>5</code>. The next of <code>5</code> is <code>null</code>, so the loop stops. Slow is on <code>3</code>. On the even list <code>1 → 2 → 3 → 4</code>, slow stops on <code>3</code>, not on the earlier middle <code>2</code>. Two middles mean this code keeps the second one. Slow-fast is <code>O(n)</code>.</p>
-<figure class="code"><figcaption><span>Dsa10I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10I2 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// slow takes one step, fast takes two, stop on the second middle</span>
-        Node head = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        Node cur = head;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v = <span class="tok-n">2</span>; v &lt;= <span class="tok-n">5</span>; v++) {
-            cur.next = <span class="tok-k">new</span> Node(v);
-            cur = cur.next;
-        }
-        Node slow = head;
-        Node fast = head;
-        <span class="tok-k">while</span> (fast != <span class="tok-l">null</span> &amp;&amp; fast.next != <span class="tok-l">null</span>) {
-            slow = slow.next;
-            fast = fast.next.next;
-        }
-        System.out.println(slow.value);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<p><strong>Time and space:</strong> Slow-fast is <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> On an empty list slow is <code>null</code>, so do not read a value. One node is its own middle. An even length keeps the second middle. On a cycle fast can meet slow and the loop does not stop.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/linked-list-cycle/" rel="noopener noreferrer" target="_blank">Linked List Cycle</a>. Floyd is <code>O(n)</code> time and <code>O(1)</code> space. A set also works and spends <code>O(n)</code> space.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>true</code>.</p>
-<p>On <code>1 → 2 → 3 → 2</code>, slow takes one step and fast takes two. First, slow is <code>2</code> and fast is <code>3</code>. Next, slow is <code>3</code>, and fast follows <code>3.next.next</code>. The next of <code>3</code> is <code>2</code> and the next of <code>2</code> is <code>3</code>, so fast lands on <code>3</code> too. Both references are the same node, so there is a cycle. A set would also return <code>true</code>, and it stores every node in <code>O(n)</code> space. Floyd stores no extra node.</p>
-<figure class="code"><figcaption><span>Dsa10I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10I3 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// slow and fast meet inside the cycle 2 -&gt; 3 -&gt; 2</span>
-        Node a = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        Node b = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
-        Node c = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
-        a.next = b;
-        b.next = c;
-        c.next = b;
-        Node slow = a;
-        Node fast = a;
-        <span class="tok-k">boolean</span> cycle = <span class="tok-l">false</span>;
-        <span class="tok-k">while</span> (fast != <span class="tok-l">null</span> &amp;&amp; fast.next != <span class="tok-l">null</span>) {
-            slow = slow.next;
-            fast = fast.next.next;
-            <span class="tok-k">if</span> (slow == fast) { cycle = <span class="tok-l">true</span>; <span class="tok-k">break</span>; }
-        }
-        System.out.println(cycle);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
-<p><strong>Time and space:</strong> Floyd is <code>O(n)</code> time and <code>O(1)</code> space. A set is <code>O(n)</code> space.</p>
-<p><strong>Edges:</strong> An empty list is <code>false</code>. One node with no loop is <code>false</code>. One node whose next is itself is <code>true</code>. On the straight list <code>1 → 2 → 3</code>, fast reaches <code>null</code> and the result stays <code>false</code>.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/merge-two-sorted-lists/" rel="noopener noreferrer" target="_blank">Merge Two Sorted Lists</a>. One walk is <code>O(n + m)</code> time and <code>O(1)</code> extra links. When one list is empty the other joins directly.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1 1 2 3 4 4</code>.</p>
-<p>The lists are <code>1 → 2 → 4</code> and <code>1 → 3 → 4</code>. A dummy tail links them. Both heads are <code>1</code>, and <code>&lt;=</code> takes the first list's <code>1</code>. Then the second list's <code>1</code>. Then <code>2</code>, then <code>3</code>, then the first <code>4</code>, and the leftover <code>4</code> joins in one link. No new value nodes are built. Only links change. When one list is empty, the other list becomes the rest of the tail.</p>
-<figure class="code"><figcaption><span>Dsa10I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10I4 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// reuse the existing nodes, attach the smaller head each time</span>
-        Node a = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        a.next = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
-        a.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
-        Node b = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        b.next = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
-        b.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
-        Node dummy = <span class="tok-k">new</span> Node(<span class="tok-n">0</span>);
-        Node tail = dummy;
-        <span class="tok-k">while</span> (a != <span class="tok-l">null</span> &amp;&amp; b != <span class="tok-l">null</span>) {
-            <span class="tok-k">if</span> (a.value &lt;= b.value) { tail.next = a; a = a.next; }
-            <span class="tok-k">else</span> { tail.next = b; b = b.next; }
-            tail = tail.next;
-        }
-        tail.next = a != <span class="tok-l">null</span> ? a : b;
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">for</span> (Node n = dummy.next; n != <span class="tok-l">null</span>; n = n.next) {
-            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-            sb.append(n.value);
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 1 2 3 4 4</code></pre></figure>
-<p><strong>Time and space:</strong> One walk is <code>O(n + m)</code> time and the extra links are <code>O(1)</code>.</p>
-<p><strong>Edges:</strong> Both empty gives <code>null</code>. One empty list joins the other list unchanged. Equal values with <code>&lt;=</code> keep the first list ahead.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/" rel="noopener noreferrer" target="_blank">Remove Nth Node From End</a>. Two pointers are <code>O(n)</code> in one walk. When <code>n</code> equals the length, the head is removed.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1 2 3 5</code>. Node <code>4</code> is removed.</p>
-<p>On <code>1 → 2 → 3 → 4 → 5</code> with <code>n = 2</code>, fast moves two steps from the dummy and lands on node <code>2</code>. Then both move until the next of fast is <code>null</code>. Fast stops on <code>5</code> and slow stops on <code>3</code>. The next of <code>3</code> skips <code>4</code> and points at <code>5</code>. When <code>n</code> equals the length <code>5</code>, slow stays on the dummy and the head <code>1</code> is removed. One walk is <code>O(n)</code>.</p>
-<figure class="code"><figcaption><span>Dsa10I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10I5 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// fast is n steps ahead, slow.next is the node to drop</span>
-        Node head = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        Node cur = head;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v = <span class="tok-n">2</span>; v &lt;= <span class="tok-n">5</span>; v++) { cur.next = <span class="tok-k">new</span> Node(v); cur = cur.next; }
-        <span class="tok-k">int</span> n = <span class="tok-n">2</span>;
-        Node dummy = <span class="tok-k">new</span> Node(<span class="tok-n">0</span>);
-        dummy.next = head;
-        Node fast = dummy;
-        Node slow = dummy;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) fast = fast.next;
-        <span class="tok-k">while</span> (fast.next != <span class="tok-l">null</span>) {
-            fast = fast.next;
-            slow = slow.next;
-        }
-        slow.next = slow.next.next;
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">for</span> (Node p = dummy.next; p != <span class="tok-l">null</span>; p = p.next) {
-            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-            sb.append(p.value);
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2 3 5</code></pre></figure>
-<p><strong>Time and space:</strong> The two pointers are <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> One node with <code>n = 1</code> returns <code>null</code>. When <code>n</code> equals the length, the head is removed. When <code>n</code> is larger than the length, fast can fall on <code>null</code>, and the input is invalid.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/palindrome-linked-list/" rel="noopener noreferrer" target="_blank">Palindrome Linked List</a>. Find the middle, reverse the half, compare. An extra array is easier and uses <code>O(n)</code> space. In place is <code>O(1)</code> space.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>true</code>.</p>
-<p>On <code>1 → 2 → 2 → 1</code>, slow-fast stops on the second <code>2</code>. The half after that reverses into <code>1 → 2</code>. The left side <code>1, 2</code> matches the right side <code>1, 2</code>. The values are equal. Copying the values into an array also returns <code>true</code>, and that copy is <code>O(n)</code> space. This in-place reverse is <code>O(1)</code> extra space.</p>
-<figure class="code"><figcaption><span>Dsa10I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10I6 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// middle, reverse the right half, then compare from both ends</span>
-        <span class="tok-k">int</span>[] vals = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>};
-        Node head = <span class="tok-k">new</span> Node(vals[<span class="tok-n">0</span>]);
-        Node cur = head;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; vals.length; i++) { cur.next = <span class="tok-k">new</span> Node(vals[i]); cur = cur.next; }
-        Node slow = head;
-        Node fast = head;
-        <span class="tok-k">while</span> (fast != <span class="tok-l">null</span> &amp;&amp; fast.next != <span class="tok-l">null</span>) {
-            slow = slow.next;
-            fast = fast.next.next;
-        }
-        Node prev = <span class="tok-l">null</span>;
-        <span class="tok-k">while</span> (slow != <span class="tok-l">null</span>) {
-            Node nxt = slow.next;
-            slow.next = prev;
-            prev = slow;
-            slow = nxt;
-        }
-        <span class="tok-k">boolean</span> ok = <span class="tok-l">true</span>;
-        Node left = head;
-        Node right = prev;
-        <span class="tok-k">while</span> (right != <span class="tok-l">null</span>) {
-            <span class="tok-k">if</span> (left.value != right.value) ok = <span class="tok-l">false</span>;
-            left = left.next;
-            right = right.next;
-        }
-        System.out.println(ok);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true</code></pre></figure>
-<p><strong>Time and space:</strong> Middle, reverse, and compare are <code>O(n)</code> time. In place is <code>O(1)</code> extra space. An array copy is <code>O(n)</code> space.</p>
-<p><strong>Edges:</strong> An empty list is <code>true</code>. One node is <code>true</code>. <code>1 → 2</code> is <code>false</code>. The reverse rewrites the list. On a cycle the middle loop does not stop.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/add-two-numbers/" rel="noopener noreferrer" target="_blank">Add Two Numbers</a>. Both lists together are <code>O(n)</code>. A final carry can build one new node.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>7 0 8</code>. That is <code>342 + 465 = 807</code>, with the digits stored in reverse.</p>
-<p>The lists are <code>2 → 4 → 3</code> and <code>5 → 6 → 4</code>. <code>2 + 5 = 7</code>, carry <code>0</code>, node <code>7</code>. <code>4 + 6 = 10</code>, digit <code>0</code>, carry <code>1</code>. <code>3 + 4 + 1 = 8</code>, node <code>8</code>. The carry is <code>0</code>, so no extra node. A leftover carry of <code>1</code> at the end builds one more node. Both lists together are <code>O(n)</code>.</p>
-<figure class="code"><figcaption><span>Dsa10I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10I7 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// add digits from the head, carry the tens into the next node</span>
-        Node a = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
-        a.next = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
-        a.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
-        Node b = <span class="tok-k">new</span> Node(<span class="tok-n">5</span>);
-        b.next = <span class="tok-k">new</span> Node(<span class="tok-n">6</span>);
-        b.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">4</span>);
-        Node dummy = <span class="tok-k">new</span> Node(<span class="tok-n">0</span>);
-        Node tail = dummy;
-        <span class="tok-k">int</span> carry = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (a != <span class="tok-l">null</span> || b != <span class="tok-l">null</span> || carry != <span class="tok-n">0</span>) {
-            <span class="tok-k">int</span> sum = carry;
-            <span class="tok-k">if</span> (a != <span class="tok-l">null</span>) { sum += a.value; a = a.next; }
-            <span class="tok-k">if</span> (b != <span class="tok-l">null</span>) { sum += b.value; b = b.next; }
-            tail.next = <span class="tok-k">new</span> Node(sum % <span class="tok-n">10</span>);
-            tail = tail.next;
-            carry = sum / <span class="tok-n">10</span>;
-        }
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">for</span> (Node n = dummy.next; n != <span class="tok-l">null</span>; n = n.next) {
-            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-            sb.append(n.value);
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>7 0 8</code></pre></figure>
-<p><strong>Time and space:</strong> Both lists are <code>O(n)</code> time and the new result is <code>O(n)</code> space.</p>
-<p><strong>Edges:</strong> One empty list is the other list plus the carry. Both empty with carry <code>0</code> is an empty result. A final carry of <code>1</code> builds one new node, as <code>5</code> plus <code>5</code> becomes <code>0 → 1</code>.</p></div></details>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>Reverse starts at a node whose value prints as 3 after the turn, then the next node, then the one after that. Read the three printed values as the new order from the new head. The middle program prints 3, the node slow stands on when fast runs out. If you draw the chain, mark slow and fast on paper before you trust that single number. A null head reverses to null. A one-node list reverses to itself.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Losing the rest of the chain. Save node.next before you overwrite it.</li><li>Returning the old head. After reverse, the old head is the tail, and previous is the new head.</li><li>Moving fast by two without checking fast and fast.next. A null next cannot take another step.</li><li>Using indexes. A node has next, not a[i].</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Nodes.</strong> Unlike an array, the number of its slots is not fixed in advance.</li><li><strong>2. Reverse.</strong> Reverse does not mean writing the values backward into a new array.</li><li><strong>3. Slow and fast.</strong> When the fast one cannot move forward, the slow one is in the middle.</li><li>Read the trace again, including the empty input and the one-item case.</li><li><strong>5. Edge.</strong> An empty list keeps a <code>null</code> head. One node stays that same head. On a cycle this loop never stops, so <code>seen</code> is a separate check.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>What stays in <code>value</code> and <code>next</code> of a node, and why is <code>next</code> of a new node null at the start?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>value</code> holds the number, and <code>next</code> holds the reference to the next node. The <code>next</code> of a new node is <code>null</code> because the constructor sets only the number.</p>
-<p><code>new Node(1)</code> has value <code>1</code> and does not point at any node yet. A later <code>next = new Node(2)</code> builds the chain. The starting <code>null</code> is the end of the list until a link is added.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>value</code> holds the number, and <code>next</code> holds the reference to the next node. The <code>next</code> of a new node is <code>null</code> because the constructor sets only the number. <code>new Node(1)</code> has value <code>1</code> and does not point at any node yet.</p>
 <figure class="code"><figcaption><span>Dsa10Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10Q1 {
     <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
         <span class="tok-k">int</span> value;
@@ -1041,12 +350,9 @@ false</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-true</code></pre></figure>
-<p><strong>Time and space:</strong> One node is <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> A value of <code>0</code> is still a real number, and <code>next</code> still starts as <code>null</code>. An empty list means the head itself is <code>null</code>, so there is no node. A later link replaces that <code>null</code>.</p></div></details>
+true</code></pre></figure></div></details>
 <ol start="2"><li>Why can you not write <code>head[2]</code> on a linked list? How do you reach the third node?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> There is no place to write <code>head[2]</code>. The third node is <code>head.next.next</code>, and its value is <code>3</code>.</p>
-<p>On <code>1 → 2 → 3</code> the head is node <code>1</code>. One <code>next</code> is node <code>2</code>. The second <code>next</code> is node <code>3</code>. There is no index slot, so there is no jump straight to the third box. Two references have to be followed.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> There is no place to write <code>head[2]</code>. The third node is <code>head.next.next</code>, and its value is <code>3</code>. On <code>1 → 2 → 3</code> the head is node <code>1</code>. One <code>next</code> is node <code>2</code>. The second <code>next</code> is node <code>3</code>.</p>
 <figure class="code"><figcaption><span>Dsa10Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10Q2 {
     <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
         <span class="tok-k">int</span> value;
@@ -1062,12 +368,9 @@ true</code></pre></figure>
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<p><strong>Time and space:</strong> Reaching index <code>k</code> is <code>O(k)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> Reading <code>next</code> on an empty head crashes. On one node the second <code>next</code> is <code>null</code>, so there is no third node. A node whose value is <code>0</code> is still reached by a hop.</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure></div></details>
 <ol start="3"><li>In a reverse, why is the rest of the list lost if you do <code>cur.next = prev</code> without saving <code>nxt</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>nxt</code> saves node <code>2</code>. Without it, <code>cur.next = prev</code> erases the path from node <code>1</code> to node <code>2</code>.</p>
-<p>On <code>1 → 2 → 3</code>, <code>prev</code> is <code>null</code> and <code>cur</code> is node <code>1</code>. First <code>nxt = cur.next</code>, which is node <code>2</code>. Then the next of node <code>1</code> becomes <code>null</code>. <code>nxt</code> still points at <code>2</code>, so the rest of the list is alive. Without <code>nxt</code> there is no reference left that can get back to <code>2</code>.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>nxt</code> saves node <code>2</code>. Without it, <code>cur.next = prev</code> erases the path from node <code>1</code> to node <code>2</code>. On <code>1 → 2 → 3</code>, <code>prev</code> is <code>null</code> and <code>cur</code> is node <code>1</code>. First <code>nxt = cur.next</code>, which is node <code>2</code>.</p>
 <figure class="code"><figcaption><span>Dsa10Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10Q3 {
     <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
         <span class="tok-k">int</span> value;
@@ -1090,149 +393,16 @@ true</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 true
-3</code></pre></figure>
-<p><strong>Time and space:</strong> One step is <code>O(1)</code> time and the three references are <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> On one node <code>nxt</code> is <code>null</code>, so there is no rest of the list to lose. On an empty list <code>cur</code> itself is <code>null</code>, so do not read <code>next</code>. On a cycle, saving <code>nxt</code> still never finds a <code>null</code>.</p></div></details>
-<ol start="4"><li>After the third lap of <code>1-2-3</code>, which node is <code>prev</code>, and why does <code>main</code> not print from the old <code>head</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After the third lap <code>prev</code> is node <code>3</code>. The old <code>head</code> is node <code>1</code> and its next is <code>null</code>, so a print from there shows only <code>1</code>.</p>
-<p>Lap 1: <code>prev</code> is node <code>1</code>, <code>cur</code> is node <code>2</code>. Lap 2: <code>prev</code> is node <code>2</code>, <code>cur</code> is node <code>3</code>. Lap 3: <code>prev</code> is node <code>3</code>, <code>cur</code> is <code>null</code>. The return is <code>prev</code>. The old head is now the tail. The print from <code>rev</code> reads <code>3</code>, <code>2</code>, <code>1</code>.</p>
-<figure class="code"><figcaption><span>Dsa10Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10Q4 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// prev is 3, the old head is the tail and its next is null</span>
-        Node head = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        head.next = <span class="tok-k">new</span> Node(<span class="tok-n">2</span>);
-        head.next.next = <span class="tok-k">new</span> Node(<span class="tok-n">3</span>);
-        Node prev = <span class="tok-l">null</span>;
-        Node cur = head;
-        <span class="tok-k">while</span> (cur != <span class="tok-l">null</span>) {
-            Node nxt = cur.next;
-            cur.next = prev;
-            prev = cur;
-            cur = nxt;
-        }
-        System.out.println(prev.value);
-        System.out.println(prev.next.value);
-        System.out.println(prev.next.next.value);
-        System.out.println(head.value);
-        System.out.println(head.next == <span class="tok-l">null</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-2
-1
-1
-true</code></pre></figure>
-<p><strong>Time and space:</strong> The reverse is <code>O(n)</code> time and <code>O(1)</code> extra space.</p>
-<p><strong>Edges:</strong> On an empty list <code>prev</code> stays <code>null</code>, so do not print it. On one node <code>prev</code> is that node and its next is <code>null</code>. On a cycle the third lap is not the end.</p></div></details>
-<ol start="5"><li>On <code>1-2-3-4-5</code>, which nodes do the two laps of slow and fast end on?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first lap ends with slow on <code>2</code> and fast on <code>3</code>. The second lap ends with slow on <code>3</code> and fast on <code>5</code>.</p>
-<p>Both start on <code>1</code>. The first step gives slow one <code>next</code> and fast two. The second step does the same again. Fast is on <code>5</code>, its next is <code>null</code>, and a third lap does not start. Slow on <code>3</code> is the middle.</p>
-<figure class="code"><figcaption><span>Dsa10Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10Q5 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// lap 1 ends at 2 and 3, lap 2 ends at 3 and 5</span>
-        Node head = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        Node cur = head;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v = <span class="tok-n">2</span>; v &lt;= <span class="tok-n">5</span>; v++) { cur.next = <span class="tok-k">new</span> Node(v); cur = cur.next; }
-        Node slow = head;
-        Node fast = head;
-        slow = slow.next;
-        fast = fast.next.next;
-        System.out.println(slow.value);
-        System.out.println(fast.value);
-        slow = slow.next;
-        fast = fast.next.next;
-        System.out.println(slow.value);
-        System.out.println(fast.value);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
-3
-3
-5</code></pre></figure>
-<p><strong>Time and space:</strong> Two laps are <code>O(1)</code> on this fixed list. The full list is <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> On one node the first lap never starts, because the next of fast is <code>null</code>. On an empty list both are <code>null</code>. On the even list <code>1-2-3-4</code> the second lap moves fast onto <code>null</code>.</p></div></details>
-<ol start="6"><li>In <code>fast != null &amp;&amp; fast.next != null</code>, why is the second condition not looked at when the first is false?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>&amp;&amp;</code> does not read the second condition when the first one is false. If <code>fast</code> is <code>null</code>, reading <code>fast.next</code> crashes, so that read never runs.</p>
-<p><code>looked</code> stays <code>false</code>. The second part was never assigned. On node <code>5</code>, <code>fast</code> is not <code>null</code>, but <code>fast.next</code> is <code>null</code>, so <code>fast.next.next</code> is not written.</p>
-<figure class="code"><figcaption><span>Dsa10Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10Q6 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a null fast skips the second check, so next is never read</span>
-        <span class="tok-k">boolean</span> looked = <span class="tok-l">false</span>;
-        Node fast = <span class="tok-l">null</span>;
-        <span class="tok-k">boolean</span> go = fast != <span class="tok-l">null</span> &amp;&amp; (looked = <span class="tok-l">true</span>);
-        Node end = <span class="tok-k">new</span> Node(<span class="tok-n">5</span>);
-        <span class="tok-k">boolean</span> endGo = end != <span class="tok-l">null</span> &amp;&amp; end.next != <span class="tok-l">null</span>;
-        System.out.println(go);
-        System.out.println(looked);
-        System.out.println(endGo);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
-false
-false</code></pre></figure>
-<p><strong>Time and space:</strong> The condition is <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> On an empty list fast is <code>null</code>, and the second check does not run. On one node fast exists and its next is <code>null</code>, so two steps are not taken. <code>next.next</code> is safe only when both sides are non-null.</p></div></details>
-<ol start="7"><li>On four nodes <code>1-2-3-4</code>, why does this loop stop <code>slow</code> on <code>3</code> and not on <code>2</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Slow stops on <code>3</code>, not on <code>2</code>. The second lap still runs while fast is on node <code>3</code>, because the next of <code>3</code> is node <code>4</code>.</p>
-<p>The first lap: slow <code>2</code>, fast <code>3</code>. Fast is not <code>null</code> and its next is not <code>null</code>, so the loop body runs again. The second lap: slow <code>3</code>, fast is the next of <code>4</code>, which is <code>null</code>. The condition then fails. <code>2</code> is the earlier middle. This code keeps the later one.</p>
-<figure class="code"><figcaption><span>Dsa10Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa10Q7 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Node {
-        <span class="tok-k">int</span> value;
-        Node next;
-        Node(<span class="tok-k">int</span> value) { <span class="tok-k">this</span>.value = value; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the second lap still runs, so slow leaves 2 and stops on 3</span>
-        Node head = <span class="tok-k">new</span> Node(<span class="tok-n">1</span>);
-        Node cur = head;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v = <span class="tok-n">2</span>; v &lt;= <span class="tok-n">4</span>; v++) { cur.next = <span class="tok-k">new</span> Node(v); cur = cur.next; }
-        Node slow = head;
-        Node fast = head;
-        <span class="tok-k">while</span> (fast != <span class="tok-l">null</span> &amp;&amp; fast.next != <span class="tok-l">null</span>) {
-            slow = slow.next;
-            fast = fast.next.next;
-        }
-        System.out.println(slow.value);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<p><strong>Time and space:</strong> The loop is <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> On three nodes <code>1-2-3</code>, slow stops on <code>2</code>, the only middle. On one node the loop does not run and slow stays there. On an empty list slow is <code>null</code>. On a cycle this stop never arrives at <code>3</code>. The walk keeps spinning.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write <code>ListPractice.java</code>. Match the public class to the file name. Keep the helper class in the same file, without making it <code>public</code>, with fields <code>int value</code> and a next reference. In <code>main</code>, first build the list <code>5-6-7</code>. The reverse method should turn the links with three references: save the next one first, then turn the current node toward the previous one, then move both pointers forward. Return the new head. <code>main</code> should print three lines: <code>7</code>, then <code>6</code>, then <code>5</code>. Do not print from the old head. Do not write a fourth line, because the <code>next</code> of the tail is null.</p>
-<p>After that, build another list <code>10-20-30-40-50</code>. Slow and fast should both start at the head. While fast and its next are both present, slow takes one step and fast takes two. Print the value that remains on slow. It should be <code>30</code>. In the loop condition, before <code>fast.next.next</code>, check that fast is not null and that fast.next is not null. The whole file can run both walks in one <code>main</code>. First the three lines of the reverse, then one line for the middle.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>Why does a linked list have no index like an array?</summary><div class="qa__a prose"><p>Each node knows only its own number and a reference to the next node. It does not have a line of slots, so there is no place to write <code>head[2]</code>. If you need the third node, follow <code>next</code> from the head twice. Until you walk there, you do not hold a reference to that node.</p>
-<p>Length is not available as a field in this chapter either. You count yourself until <code>null</code>, or you pull out the middle with slow and fast without counting first. An array jump is cheap because the memory is one block. A list jump is a trip of one reference at a time.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why are there three references in a reverse?</summary><div class="qa__a prose"><p><code>prev</code> is the part that has already been turned. At the start it is <code>null</code>. <code>cur</code> is the node being turned on this lap. <code>nxt</code> is the next node, which has to be grabbed before <code>cur.next</code> changes. In <code>1-2-3</code>, <code>nxt</code> first saves node <code>2</code>, then the next of node <code>1</code> becomes <code>null</code>, then <code>prev</code> becomes node <code>1</code> and <code>cur</code> moves to node <code>2</code>.</p>
-<p>Without <code>nxt</code>, turning node <code>1</code> erases the path to node <code>2</code>. <code>cur</code> cannot move forward. The rest of the list is lost without that reference. After the third lap <code>prev</code> is node <code>3</code> and <code>cur</code> becomes <code>null</code> and stops the loop. The three names are three different places. One variable cannot do the work.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why does the new head not stay the old head?</summary><div class="qa__a prose"><p>The old head keeps pointing at node <code>1</code>. After the reverse, node <code>1</code> is the tail, and its <code>next</code> is <code>null</code>. Printing from there shows only <code>1</code>. The other nodes did not leave. They are joined from <code>3</code> to <code>2</code> and from <code>2</code> to <code>1</code>. The starting place changed.</p>
-<p>The method returns <code>prev</code>. After the loop <code>prev</code> is on the old last node, <code>3</code> in the sample. <code>main</code> keeps that return in <code>rev</code> and reads three lines from there: <code>3</code>, <code>2</code>, <code>1</code>. If the method returns the old head, the first line is <code>1</code> and the next next is <code>null</code> even though the links were turned. When the return value is wrong, the test never sees the reverse.</p></div></details>
-<details class="note qa" id="en-q4"><summary>How do slow and fast find the middle?</summary><div class="qa__a prose"><p>Both walk together from the head. On every lap slow takes one <code>next</code> and fast takes two <code>next</code> steps. When fast cannot move forward, slow has taken about half as many steps. In <code>1-2-3-4-5</code> fast goes to <code>3</code> first, then to <code>5</code>. Slow goes to <code>2</code> first, then to <code>3</code>. <code>3</code> is the middle, and that is what gets printed.</p>
-<p>If you also give fast one step, slow walks with it all the way to the end. If you give fast three steps, the ratio is no longer half. The gap of one and two is the trick. Both are updated in the same loop. Counting the whole list first and then taking <code>length / 2</code> can also be correct, but that is two walks. This is one walk.</p></div></details>
-<details class="note qa" id="en-q5"><summary>How does fast.next.next stay safe from a crash?</summary><div class="qa__a prose"><p>Two steps are taken only when <code>fast</code> itself is not null and <code>fast.next</code> is not null either. When the first condition of <code>&amp;&amp;</code> is false, the second condition is not read at all. So <code>.next</code> does not run on null. On node <code>5</code>, <code>fast</code> is not null, but its next is null, so the loop stops and <code>fast.next.next</code> is not written.</p>
-<p>Without this check the second next near the end will crash. In the sample fast stops on <code>5</code> and comes out, and slow remains on <code>3</code>. On a one-node list next is null at once, the loop does not run, and slow stays on that node. An empty list is not in this file at all. <code>slow.value</code> is safe only when slow is a real node.</p></div></details>
-<details class="note qa" id="en-q6"><summary>What does this middle code choose on a list of even length?</summary><div class="qa__a prose"><p>On <code>1-2-3-4</code> the first lap takes slow to <code>2</code> and fast to <code>3</code>. The second lap takes slow to <code>3</code> and fast to null past the end. The loop stops. Among four nodes, <code>2</code> and <code>3</code> are both near the middle. This code chooses the later one, <code>3</code>.</p>
-<p>The program in this chapter does not print that list. It prints <code>1-2-3-4-5</code>, which has one middle, <code>3</code>. On an even list an interview sometimes asks for the first middle and sometimes for the second. The code in front of you chooses the second, because slow keeps moving while fast can still take two steps. The sample <code>3</code> does not get mixed up with this question, because among five nodes the third node is the middle.</p></div></details></div>
+3</code></pre></figure></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why does a linked list have no index like an array?</summary><div class="qa__a prose"><p>Each node knows only its own number and a reference to the next node. It does not have a line of slots, so there is no place to write <code>head[2]</code>. If you need the third node, follow <code>next</code> from the head twice. Until you walk there, you do not hold a reference to that node.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why are there three references in a reverse?</summary><div class="qa__a prose"><p><code>prev</code> is the part that has already been turned. At the start it is <code>null</code>. <code>cur</code> is the node being turned on this lap. <code>nxt</code> is the next node, which has to be grabbed before <code>cur.next</code> changes.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why does the new head not stay the old head?</summary><div class="qa__a prose"><p>The old head keeps pointing at node <code>1</code>. After the reverse, node <code>1</code> is the tail, and its <code>next</code> is <code>null</code>. Printing from there shows only <code>1</code>. The other nodes did not leave. They are joined from <code>3</code> to <code>2</code> and from <code>2</code> to <code>1</code>. The starting place changed. The method returns <code>prev</code>.</p></div></details>
+<details class="note qa" id="en-q4"><summary>How do slow and fast find the middle?</summary><div class="qa__a prose"><p>Both walk together from the head. On every lap slow takes one <code>next</code> and fast takes two <code>next</code> steps. When fast cannot move forward, slow has taken about half as many steps. In <code>1-2-3-4-5</code> fast goes to <code>3</code> first, then to <code>5</code>. Slow goes to <code>2</code> first, then to <code>3</code>.</p></div></details>
+<details class="note qa" id="en-q5"><summary>How does fast.next.next stay safe from a crash?</summary><div class="qa__a prose"><p>Two steps are taken only when <code>fast</code> itself is not null and <code>fast.next</code> is not null either. When the first condition of <code>&amp;&amp;</code> is false, the second condition is not read at all. So <code>.next</code> does not run on null.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
+<ol><li><a href="https://leetcode.com/problems/reverse-linked-list/" rel="noopener noreferrer" target="_blank">Reverse Linked List</a> — Easy</li><li><a href="https://leetcode.com/problems/middle-of-the-linked-list/" rel="noopener noreferrer" target="_blank">Middle of the Linked List</a> — Easy</li><li><a href="https://leetcode.com/problems/linked-list-cycle/" rel="noopener noreferrer" target="_blank">Linked List Cycle</a> — Easy</li><li><a href="https://leetcode.com/problems/merge-two-sorted-lists/" rel="noopener noreferrer" target="_blank">Merge Two Sorted Lists</a> — Easy</li><li><a href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/" rel="noopener noreferrer" target="_blank">Remove Nth Node From End of List</a> — Medium</li><li><a href="https://leetcode.com/problems/palindrome-linked-list/" rel="noopener noreferrer" target="_blank">Palindrome Linked List</a> — Easy</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../hashing/"><span>Previous</span><strong>Hashing</strong></a><a class="pager__next" href="../stack/"><span>Next</span><strong>Stack</strong></a></nav>
     </div>
       

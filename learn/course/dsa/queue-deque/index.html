@@ -71,28 +71,26 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 12 of 23</p>
       <p class="lede">A FIFO queue, aur sliding window maximum with a deque of indexes.</p>
       <ul class="meta">
-        <li>33 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=queue">queue</a> <a class="tag" href="../../../search/?tag=deque">deque</a> <a class="tag" href="../../../search/?tag=window">window</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-queue">1. Queue</a><ol><li><a href="#hi-11-first-in-first-out">1.1 First in first out</a></li><li><a href="#hi-12-addlast-and-removefirst">1.2 addLast and removeFirst</a></li></ol></li><li><a href="#hi-2-deque-of-indexes">2. Deque of indexes</a><ol><li><a href="#hi-21-drop-what-left-the-window">2.1 Drop what left the window</a></li><li><a href="#hi-22-drop-smaller-values-at-the-back">2.2 Drop smaller values at the back</a></li></ol></li><li><a href="#hi-3-window-maximum">3. Window maximum</a><ol><li><a href="#hi-31-front-is-the-answer">3.1 Front is the answer</a></li><li><a href="#hi-32-read-the-printed-windows">3.2 Read the printed windows</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-1-queue">1. Queue</a></li><li><a href="#hi-2-deque-of-indexes">2. Deque of indexes</a></li><li><a href="#hi-3-window-maximum">3. Window maximum</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Queue ek line hai jisme jo pehle aaya, woh pehle nikalta hai. Chai ki dukaan pe jo sabse pehle khada hua, uska glass pehle banta hai. Baad wala peeche judta hai. Is rule ka naam first in, first out hai. Stack pe jo baad mein aaya woh pehle nikalta tha. Queue ulta intezam hai. Yahan peeche se entry hai aur aage se exit.</p>
 <p>Is chapter mein teen sawal hain. <code>addLast</code> aur <code>removeFirst</code> queue ko kaise chalate hain, aur print <code>10</code>, <code>20</code>, <code>30</code> us order ko kaise dikhata hai? Window maximum ki deque indexes kyun rakhti hai, window se bahar index aage se kyun hatta hai, aur peeche ki chhoti value kyun hatti hai? Front answer kyun hai, aur printed windows ek line pe kaise padhte hain?</p>
 <p>Pehla program queue hai. <code>10</code> aata hai, phir <code>20</code>. Pehla nikalta <code>10</code> hai. Phir <code>30</code> peeche judta hai. Agle nikalte <code>20</code> aur <code>30</code> hain. Order <code>10</code>, <code>20</code>, <code>30</code> hai, chahe <code>30</code> beech mein aaya ho. Doosra program array <code>1, 3, 2, 5, 4</code> hai aur window ki size <code>3</code> hai. Teen windows ke maximum <code>3</code>, <code>5</code>, aur <code>5</code> hain. Program unhe ek line pe likhta hai: <code>3 5 5</code>.</p>
-<p>Dono programs <code>ArrayDeque</code> use karte hain. Pichhle chapter ne <code>push</code> aur <code>pop</code> se ise stack banaya tha. Yahan queue <code>addLast</code> aur <code>removeFirst</code> se banta hai. Window wali deque dono side se hatati hai: aage se woh index jo window chhod gaya, peeche se woh index jiski value naye number se chhoti ya barabar hai. Same class, alag method, alag rule. Khali deque se <code>removeFirst</code> mat karna. Yeh crash karta hai. Pehla program utni baar hi nikalta hai jitni baar usne daala hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Queue first in, first out hai. Offer peeche jodta hai. Poll aage se hataata hai. Deque dono ends pe jod ya hata sakta hai. Window-maximum deque indexes rakhta hai, values nahi, aur un indexes ko decreasing value order mein rakhta hai. Front index current window ka maximum hai.</p>
 <figure class="fig"><figcaption><strong>Jo pehle aaya, pehle nikalta hai</strong><span>enqueue A, phir B, phir C. dequeue A lautata hai. B naya front hai. C abhi back pe hai.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 304 58" role="img" aria-label="Jo pehle aaya, pehle nikalta hai"><title>Jo pehle aaya, pehle nikalta hai</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="182.0" y1="21.0" x2="207.0" y2="21.0" /><polygon class="fig__head" points="214.0,21.0 207.0,25.0 207.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">front A</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="144.0" y="21.0">B</tspan></text><rect class="fig__box" x="216.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="252.0" y="21.0">C back</tspan></text></svg></figure>
-<h2 id="hi-1-queue"><a href="#hi-1-queue">1. Queue</a></h2>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force har window ka max scan karta hai, lagbhag n guna k comparisons. Better structure candidates ki deque hai. Optimal update un indexes ko hataata hai jo window ke left se bahar gir chuke, un indexes ko hataata hai jinki values naye value se chhoti hain, phir naya index push karta hai. Har index ek baar aata hai aur ek baar jaata hai, isliye pass O(n) time hai. Deque mein zyada se zyada k indexes hote hain.</p>
+<h3 id="hi-1-queue"><a href="#hi-1-queue">1. Queue</a></h3>
 <p>Queue ka front woh hai jo sabse pehle aaya aur abhi tak nahi nikla. Back woh hai jahan naya number judta hai.</p>
-<h3 id="hi-11-first-in-first-out"><a href="#hi-11-first-in-first-out">1.1 First in first out</a></h3>
-<p><code>QueueDemo</code> ek <code>Deque&lt;Integer&gt;</code> banata hai. Shuru mein woh khali hai. <code>addLast(10)</code> <code>10</code> ko peeche rakhta hai. Ab queue mein sirf <code>10</code> hai, wohi front hai aur wohi back hai. <code>addLast(20)</code> <code>20</code> ko <code>10</code> ke peeche rakhta hai. Front ab bhi <code>10</code> hai. Back <code>20</code> hai. <code>removeFirst</code> front hatata hai aur use return karta hai. Pehli <code>println</code> <code>10</code> likhti hai. Queue mein <code>20</code> bacha hai.</p>
+<h4 id="hi-11-first-in-first-out"><a href="#hi-11-first-in-first-out">1.1 First in first out</a></h4>
 <p>Phir <code>addLast(30)</code>. <code>30</code> peeche judta hai. Front <code>20</code> hai, back <code>30</code> hai. Agli <code>removeFirst</code> <code>20</code> print karti hai. Ab sirf <code>30</code> bacha hai. Aakhri <code>removeFirst</code> <code>30</code> print karti hai. Queue khali ho jaati hai. Teen lines <code>10</code>, <code>20</code>, <code>30</code> hain.</p>
-<p><code>30</code> <code>10</code> ke nikalne ke baad aaya, phir bhi <code>30</code> sabse baad mein nikla. Woh peeche juda tha. <code>20</code> usse pehle se line mein tha, isliye <code>20</code> pehle nikla. Yahi first in first out hai. Entry ka order <code>10</code>, phir <code>20</code>, phir <code>30</code> tha. Exit ka order wahi hai. Beech mein ek remove aa gaya, lekin jo andar the unka aapas ka order nahi badla.</p>
-<p>Agar yeh stack hota, do <code>push</code> ke baad pehla <code>pop</code> <code>20</code> deta, kyunki <code>20</code> baad mein aaya tha. Yahan pehla print <code>10</code> hai. Wahi farq hai. Class <code>ArrayDeque</code> dono ban sakti hai. <code>push</code> ek side pe rakhta hai aur <code>pop</code> usi side se hatata hai, isliye last in first out. <code>addLast</code> peeche rakhta hai aur <code>removeFirst</code> aage se hatata hai, isliye first in first out. Naam deque isliye hai kyunki dono ends khul sakte hain. Aap kaun se ends use karte ho, yeh aapke methods batate hain.</p>
-<h3 id="hi-12-addlast-and-removefirst"><a href="#hi-12-addlast-and-removefirst">1.2 addLast and removeFirst</a></h3>
+<h4 id="hi-12-addlast-and-removefirst"><a href="#hi-12-addlast-and-removefirst">1.2 addLast and removeFirst</a></h4>
 <p><code>addLast</code> hamesha back pe likhta hai. <code>removeFirst</code> hamesha front se padhta hai. In dono ko mila kar queue banti hai. <code>addFirst</code> aur <code>removeLast</code> doosra intezam hain. Is demo mein woh nahi hain. Unhe beech mein mila doge to order <code>10</code>, <code>20</code>, <code>30</code> nahi rahega. Method ka naam padh kar socho: last pe add, first se remove.</p>
-<p>Khali queue pe <code>removeFirst</code> exception deta hai. Is <code>main</code> mein pehli remove se pehle do add hain, isliye <code>10</code> pada hai. Doosri remove se pehle <code>20</code> ab bhi hai aur <code>30</code> jud chuka hai. Teesri remove se pehle <code>30</code> pada hai. Teen remove, teen add. Barabar hisaab hai. Ek aur remove likh doge to khali deque pe crash hoga. Sample crash nahi karta.</p>
 <p>Integer deque hai, <code>int</code> khud nahi. <code>10</code> andar <code>Integer</code> ban kar rehta hai. <code>println</code> number dikhata hai, object ka dump nahi. Aapko box karne ki alag line nahi likhni. <code>removeFirst</code> jo number deta hai wahi print ho jaata hai. Order aapne <code>addLast</code> ki calls se pakda hai.</p>
-<p>Yeh chhota demo window maximum se pehle isliye hai taaki front aur back haath mein aa jaayein. Agle program mein bhi front aur back hain, lekin wahan queue numbers ki nahi hai. Wahan indexes ki deque hai, aur dono ends se hataya jaata hai. Pehle seedhe queue ko <code>10</code>, <code>20</code>, <code>30</code> se pakka kar lo. Phir deque ko window pe lagana aasaan hai.</p>
 <figure class="code"><figcaption><span>QueueDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> QueueDemo {
@@ -112,30 +110,12 @@
 20
 30</code></pre></figure>
 <p>Pehli line <code>10</code> hai, jo sabse pehle aaya tha. Doosri line <code>20</code> hai. Teesri line <code>30</code> hai, jo beech mein peeche juda tha aur sabse baad nikla. Queue ne <code>10</code>, phir <code>20</code>, phir <code>30</code> print kiya. Stack hota to pehla number <code>20</code> hota. Yahan pehla number <code>10</code> hai.</p>
-<h2 id="hi-2-deque-of-indexes"><a href="#hi-2-deque-of-indexes">2. Deque of indexes</a></h2>
+<h3 id="hi-2-deque-of-indexes"><a href="#hi-2-deque-of-indexes">2. Deque of indexes</a></h3>
 <p>Window maximum mein har size <code>k</code> ki lagataar window ka sabse bada number chahiye. Deque values nahi, indexes rakhti hai. Front pe us window ke sabse bade number ka index rehta hai.</p>
-<h3 id="hi-21-drop-what-left-the-window"><a href="#hi-21-drop-what-left-the-window">2.1 Drop what left the window</a></h3>
-<p>Array <code>1, 3, 2, 5, 4</code> hai. <code>k</code> <code>3</code> hai. Pehli window indexes <code>0</code>, <code>1</code>, <code>2</code> hai, values <code>1</code>, <code>3</code>, <code>2</code>. Maximum <code>3</code> hai. Doosri window indexes <code>1</code>, <code>2</code>, <code>3</code> hai, values <code>3</code>, <code>2</code>, <code>5</code>. Maximum <code>5</code> hai. Teesri window indexes <code>2</code>, <code>3</code>, <code>4</code> hai, values <code>2</code>, <code>5</code>, <code>4</code>. Maximum <code>5</code> hai. Index <code>0</code> doosri window mein nahi hai. Index <code>1</code> teesri window mein nahi hai. Jo index nikal gaya, uski value answer nahi ban sakti, chahe woh pehle kitni bhi badi ho.</p>
-<p>Deque mein value ki jagah index isliye hai kyunki value apni jagah nahi batati. <code>3</code> yeh nahi kehta ki woh index <code>1</code> pe hai. Do barabar values hon to unke indexes alag hote hain. Ek nikal chuka ho aur doosra abhi andar ho. Sirf value rakhoge to aap yeh faisla nahi kar paoge. Index se value <code>a[index]</code> se nikal aati hai. Index se yeh bhi nikal aata hai ki woh <code>i - k</code> se peeche to nahi.</p>
-<p>Har naye index <code>i</code> pe pehla kaam purane front ko hatana hai. Condition <code>dq.peekFirst() &lt;= i - k</code> hai. Window ka start <code>i - k + 1</code> hota hai. Jo index <code>i - k</code> ya usse chhota hai, woh start se pehle hai, yaani bahar hai. <code>&lt;=</code> use hataata hai. <code>peekFirst</code> hatata nahi, sirf aage dekhta hai. <code>removeFirst</code> hataata hai. Loop tab tak chalta hai jab tak front bahar ho. Is sample mein ek se zyada front ek saath bahar nahi nikalte, lekin loop taiyaar hai.</p>
-<p><code>i = 3</code> pe <code>i - k</code> <code>0</code> hai. Front agar <code>0</code> hota to hatt jaata. Walk mein index <code>0</code> pehle hi peeche se hatt chuka hota hai, isliye is step pe front <code>1</code> hai aur <code>1 &lt;= 0</code> false hai. <code>i = 4</code> pe <code>i - k</code> <code>1</code> hai. Front us waqt <code>3</code> hai, jo <code>1</code> se bada hai, andar hai. Index <code>1</code> bhi pehle hi hatt chuka hota hai, value ke rule se. Dono hatane alag hain. Yeh subsection sirf &quot;window chhod kar nikal gaya&quot; wala hatana hai.</p>
-<h3 id="hi-22-drop-smaller-values-at-the-back"><a href="#hi-22-drop-smaller-values-at-the-back">2.2 Drop smaller values at the back</a></h3>
-<p>Doosra <code>while</code> peeche se hatata hai. <code>a[dq.peekLast()] &lt;= a[i]</code> ho to woh purana index ab kaam ka nahi. Naya index <code>i</code> usse bada ya barabar value rakhta hai, aur naya index baad mein window chhodega, kyunki woh zyada right mein hai. Purana chhota index pehle window chhodega aur tab tak bhi max nahi ban sakta, kyunki naya number usse bada ya barabar hai aur zyada der tak andar rahega. <code>removeLast</code> use hataata hai. Phir naya index <code>addLast</code> se peeche judta hai.</p>
-<p><code>i = 0</code>, value <code>1</code>. Deque khali hai. Dono while nahi chalte. Index <code>0</code> judta hai. <code>i = 1</code>, value <code>3</code>. Front <code>0</code> abhi window mein hai, kyunki <code>0 &lt;= 1 - 3</code> false hai. Peeche <code>a[0]</code> <code>1</code> hai, <code>1 &lt;= 3</code> sach hai, index <code>0</code> hatt jaata hai. Index <code>1</code> judta hai. <code>3</code>, <code>1</code> se bada hai aur baad tak andar rahega. <code>1</code> max nahi ban sakta jab <code>3</code> maujood ho.</p>
-<p><code>i = 2</code>, value <code>2</code>. Front <code>1</code> andar hai. Peeche <code>a[1]</code> <code>3</code> hai. <code>3 &lt;= 2</code> false hai. Index <code>2</code> peeche judta hai. Deque indexes <code>1</code>, <code>2</code> hai. Values <code>3</code>, phir <code>2</code>. Front bada hai, peeche chhota. <code>i = 3</code>, value <code>5</code>. Front <code>1</code> ab bhi <code>i - k</code> se bada hai. Peeche <code>a[2]</code> <code>2</code> hai, <code>2 &lt;= 5</code>, index <code>2</code> hatta hai. Ab peeche <code>a[1]</code> <code>3</code> hai, <code>3 &lt;= 5</code>, index <code>1</code> hatta hai. Index <code>3</code> judta hai. Deque mein sirf <code>3</code> hai. <code>5</code> dono puranon se bada tha.</p>
-<p><code>i = 4</code>, value <code>4</code>. Front <code>3</code> andar hai, <code>3 &lt;= 4 - 3</code> false hai. Peeche <code>a[3]</code> <code>5</code> hai. <code>5 &lt;= 4</code> false hai. Index <code>4</code> judta hai. Deque <code>3</code>, <code>4</code> hai. Values <code>5</code>, phir <code>4</code>. Phir se front bada hai aur peeche chhota. Yahi shape deque ki pehchaan hai: indexes left se right badhte hain, values front se back chhoti hoti jaati hain. Naya bada aaya to peeche ke chhote girte hain, tabhi yeh shape rehti hai.</p>
-<h2 id="hi-3-window-maximum"><a href="#hi-3-window-maximum">3. Window maximum</a></h2>
+<h3 id="hi-3-window-maximum"><a href="#hi-3-window-maximum">3. Window maximum</a></h3>
 <p>Jab window poori ho, tab front ki value us window ka maximum hai. Use print karo. Front se hatao mat, jab tak woh window chhod na de.</p>
-<h3 id="hi-31-front-is-the-answer"><a href="#hi-31-front-is-the-answer">3.1 Front is the answer</a></h3>
-<p>Print tab hota hai jab <code>i &gt;= k - 1</code> ho. <code>k</code> <code>3</code> hai, isliye <code>i &gt;= 2</code>. Index <code>0</code> aur <code>1</code> pe window abhi teen ki nahi hui. Deque bhar rahi hai, print nahi ho raha. <code>i = 2</code> pe pehli baar print hota hai. Front index <code>1</code> hai, <code>a[1]</code> <code>3</code> hai. Woh pehli window ka max hai. <code>i = 3</code> pe front index <code>3</code> hai, value <code>5</code>. <code>i = 4</code> pe front ab bhi index <code>3</code> hai, value <code>5</code>. Index <code>4</code> peeche pada hai aur chhota hai, isliye front nahi badla.</p>
-<p>Front answer isliye hai kyunki chhote candidates peeche se hatt chuke hain, aur bahar wale indexes aage se hatt chuke hain. Jo index front pe bacha hai, uski value bachi hui values mein sabse badi hai, aur woh abhi window mein hai. <code>peekFirst</code> use hatata nahi. Agli window mein wahi index ab bhi max ho sakta hai, jaise index <code>3</code> ki value <code>5</code> do windows mein max rehti hai. Hata dete to agla max dubara dhoondhna padta.</p>
-<p>Sum wali sliding window mein purana sum add aur subtract se update ho jaata tha. Maximum aise update nahi hota. Sabse bada number window se nikal jaaye to agla bada woh purana number ho sakta hai jo aapne sirf ek <code>max</code> variable mein nahi rakha. Deque woh candidates rakhti hai jo abhi bhi jeet sakte hain. Is chhoti array pe har window ko shuru se dekh kar bhi <code>3</code>, <code>5</code>, <code>5</code> nikal aata. Deque ka faayda lambi array pe hai: har index ek baar peeche judta hai aur ek baar aage ya peeche se nikalta hai. Poori window har step dobara scan nahi hoti.</p>
-<p><code>&lt;=</code> value wale hatane mein barabar ko bhi hataata hai. Naya barabar index purane jitna bada hai aur zyada der tak andar rahega. Purana barabar max ko badal nahi sakta usse behtar. Is sample mein do barabar max alag indexes pe nahi hain. <code>5</code> ek hi baar hai. Rule phir bhi barabar ko naya index rakhne deta hai.</p>
-<h3 id="hi-32-read-the-printed-windows"><a href="#hi-32-read-the-printed-windows">3.2 Read the printed windows</a></h3>
-<p>Program har max ko alag line pe nahi likhta. Woh <code>StringBuilder</code> mein ek hi line banata hai. Pehla number seedha judta hai. Uske baad agar builder khali nahi hai, to pehle ek space judta hai, phir number. Isliye beech mein space hai aur shuru ya end pe extra space nahi. Teen windows hone ke baad line <code>3 5 5</code> hai. Ek <code>println</code> us poori line ko likhta hai.</p>
-<p><code>3</code> pehli window <code>1, 3, 2</code> ka max hai. Pehla <code>5</code> doosri window <code>3, 2, 5</code> ka max hai. Doosra <code>5</code> teesri window <code>2, 5, 4</code> ka max hai. Do <code>5</code> do windows hain, ek hi number do baar galti se nahi likha gaya. Index <code>3</code> ki value dono windows mein front pe rahi. Padhte waqt teen numbers gino. <code>k = 3</code> aur length <code>5</code> hai, isliye windows <code>5 - 3 + 1</code> hain, yaani teen. Teen print hone chahiye.</p>
+<h4 id="hi-32-read-the-printed-windows"><a href="#hi-32-read-the-printed-windows">3.2 Read the printed windows</a></h4>
 <p>Agar aap har max pe alag <code>println</code> likh do, to output teen lines ho jaayega aur is file ka expected ek line se match nahi karega. Builder wahi ek line pakadta hai. Space tabhi judta hai jab pehle se koi number pad chuka ho. Pehli window ke <code>3</code> se pehle space nahi aata.</p>
-<p>Window tab tak print nahi hoti jab tak <code>i</code> kam se kam <code>2</code> na ho. Isse pehle ki deque ko answer mat samajhna. <code>i = 1</code> pe deque mein index <code>1</code> hai, value <code>3</code>, lekin window sirf do numbers ki hai, <code>k</code> teen maangta hai. Print rok ke rakha hai. <code>i = 2</code> pe window poori hoti hai aur wahi <code>3</code> pehli baar line mein aata hai.</p>
 <figure class="code"><figcaption><span>WindowMax.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> WindowMax {
@@ -159,234 +139,16 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3 5 5</code></pre></figure>
-<p>Ek line hai, teen maximum, beech mein ek ek space. Array <code>1, 3, 2, 5, 4</code> aur <code>k = 3</code> pe windows ke max <code>3</code>, phir <code>5</code>, phir <code>5</code> hain. Pehla <code>3</code> value hai, index <code>1</code> se. Dono <code>5</code> value hain, index <code>3</code> se. Queue wala program teen alag lines deta tha. Yeh program teen numbers ek line pe deta hai.</p>
 <blockquote class="note"><p>Yaad rakho: queue <code>addLast</code> se peeche jodti hai aur <code>removeFirst</code> se aage nikalti hai, isliye <code>10</code> phir <code>20</code> phir <code>30</code> nikalta hai. Window maximum ki deque indexes rakhti hai. Bahar wala index front se hatta hai, chhoti value back se hatti hai, aur front ki value us window ka max hai: <code>3 5 5</code>.</p></blockquote>
-<h2 id="hi-complexity"><a href="#hi-complexity">Complexity</a></h2>
-<p>Queue ka addLast aur removeFirst <code>ArrayDeque</code> pe amortized <code>O(1)</code> hain. Pehla element pehle nikalta hai. Sample line queue ki teen values ek ke baad ek nikalti hain. Space queue mein baithe elements jitni hai, <code>O(n)</code> worst.</p>
-<p>Window maximum <code>1, 3, 2, 5, 4</code> aur <code>k = 3</code> pe deque indexes rakhti hai. Har index ek baar peeche se push hota hai aur ek baar front ya back se nikalta hai. Time <code>O(n)</code>. Space <code>O(k)</code>, kyunki window se bahar ka index front se hat jaata hai. Har window ko alag se scan karna <code>O(nk)</code> hai. <code>k = 1</code> pe har element khud max hai. <code>k = n</code> pe sirf ek window, poore array ka max. Khali deque pe front mat padhna.</p>
-<table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>addLast / removeFirst</td><td><code>O(1) amortized</code></td><td><code>O(n)</code></td><td>FIFO. Head insert-delete linked list jaisa nahi, yahan array deque hai.</td></tr><tr><td>Window max, deque</td><td><code>O(n)</code></td><td><code>O(k)</code></td><td>Har index ek baar andar, ek baar bahar. Answer front pe hai.</td></tr><tr><td>Window max, rescan</td><td><code>O(nk)</code></td><td><code>O(1)</code></td><td>Sahi, dheema. Deque yahi dohraya kaam hatati hai.</td></tr><tr><td>Empty deque</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Front tab padho jab window bhar chuki ho, <code>i &gt;= k - 1</code>.</td></tr></tbody></table>
-<h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
-<p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/implement-queue-using-stacks/" rel="noopener noreferrer" target="_blank">Implement Queue using Stacks</a>. Do stacks. Amortized <code>O(1)</code> per operation. Ek element pe order seedha hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> peek <code>1</code>, pop <code>1</code>, empty <code>false</code>.</p>
-<p>Push <code>1</code>, phir push <code>2</code>, dono input stack pe. Peek pe output khali hai, isliye input ulta output pe jaata hai: pehle <code>2</code>, phir <code>1</code> upar. Peek <code>1</code> hai, pop bhi <code>1</code>. <code>2</code> output pe reh jaata hai, empty <code>false</code>. Ek element pe pour seedha hai, ulta karne ko doosra number nahi. Har element ek baar input se output jaata hai, amortized <code>O(1)</code>.</p>
-<figure class="code"><figcaption><span>Dsa12I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12I1 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> QueueByStacks {
-        Deque&lt;Integer&gt; in = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        Deque&lt;Integer&gt; out = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">void</span> push(<span class="tok-k">int</span> x) { in.push(x); }
-        <span class="tok-k">void</span> pour() {
-            <span class="tok-k">if</span> (out.isEmpty()) <span class="tok-k">while</span> (!in.isEmpty()) out.push(in.pop());
-        }
-        <span class="tok-k">int</span> peek() { pour(); <span class="tok-k">return</span> out.peek(); }
-        <span class="tok-k">int</span> pop() { pour(); <span class="tok-k">return</span> out.pop(); }
-        <span class="tok-k">boolean</span> empty() { <span class="tok-k">return</span> in.isEmpty() &amp;&amp; out.isEmpty(); }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// pour the input stack only when the output stack is empty</span>
-        QueueByStacks q = <span class="tok-k">new</span> QueueByStacks();
-        q.push(<span class="tok-n">1</span>);
-        q.push(<span class="tok-n">2</span>);
-        System.out.println(q.peek());
-        System.out.println(q.pop());
-        System.out.println(q.empty());
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-1
-false</code></pre></figure>
-<p><strong>Time and space:</strong> Har operation amortized <code>O(1)</code> time hai. Do stacks <code>O(n)</code> space hain.</p>
-<p><strong>Edges:</strong> Khali pe peek ya pop illegal hai. Ek element pe peek wahi hai. Doosra pop <code>2</code> deta hai. Pour tabhi chale jab output khali ho, warna order bigad jaata hai.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/sliding-window-maximum/" rel="noopener noreferrer" target="_blank">Sliding Window Maximum</a>. Deque <code>O(n)</code>. <code>k</code> window se bada index front se hatao.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>3 3 5 5 6 7</code>.</p>
-<p><code>1, 3, -1, -3, 5, 3, 6, 7</code>, <code>k = 3</code>. Pehli window ka max <code>3</code>. Agli window bhi <code>3</code>, kyunki <code>-1</code> chhota hai. Phir <code>5</code> front ban jaata hai aur do windows tak rehta hai. Phir <code>6</code>, phir <code>7</code>. Front se woh index hatao jo <code>i - k</code> se chhota ya barabar ho. Back se chhoti ya barabar value hatao. Deque <code>O(n)</code>.</p>
-<figure class="code"><figcaption><span>Dsa12I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12I2 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// front index is the max, drop indexes that fell out of k</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, -<span class="tok-n">1</span>, -<span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">7</span>};
-        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
-        Deque&lt;Integer&gt; dq = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
-            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; dq.peekFirst() &lt;= i - k) dq.removeFirst();
-            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; a[dq.peekLast()] &lt;= a[i]) dq.removeLast();
-            dq.addLast(i);
-            <span class="tok-k">if</span> (i &gt;= k - <span class="tok-n">1</span>) {
-                <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-                sb.append(a[dq.peekFirst()]);
-            }
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3 3 5 5 6 7</code></pre></figure>
-<p><strong>Time and space:</strong> Deque <code>O(n)</code> time aur <code>O(k)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali array pe koi window nahi. <code>k = 1</code> pe array khud hi line hai. <code>k</code> length ke barabar ho to ek max. Negative numbers compare ko nahi todte.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/design-circular-queue/" rel="noopener noreferrer" target="_blank">Design Circular Queue</a>. Fixed array <code>O(1)</code> operations. Full aur empty alag dikhne chahiye.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> chautha enqueue <code>false</code> hai. Rear <code>3</code> hai. Dequeue ke baad <code>4</code> wrap hota hai, front <code>2</code>, rear <code>4</code>.</p>
-<p>Capacity <code>3</code>. <code>1</code>, <code>2</code>, <code>3</code> andar. Size <code>3</code>, full, <code>4</code> nahi ghus-ta. Rear index <code>(head + size - 1) % 3</code> pe <code>3</code> hai. Dequeue head ko <code>1</code> pe le jaata hai, size <code>2</code>. <code>4</code> slot <code>(1 + 2) % 3 = 0</code> pe baithta hai. Front ab <code>2</code> hai, rear <code>4</code>. Size <code>0</code> empty hai, size <code>3</code> full hai. Dono <code>head</code> ke barabar se alag dikhte hain.</p>
-<figure class="code"><figcaption><span>Dsa12I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12I3 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> CircularQueue {
-        <span class="tok-k">int</span>[] a;
-        <span class="tok-k">int</span> head;
-        <span class="tok-k">int</span> size;
-        CircularQueue(<span class="tok-k">int</span> k) { a = <span class="tok-k">new</span> <span class="tok-k">int</span>[k]; }
-        <span class="tok-k">boolean</span> enQueue(<span class="tok-k">int</span> v) {
-            <span class="tok-k">if</span> (size == a.length) <span class="tok-k">return</span> <span class="tok-l">false</span>;
-            a[(head + size) % a.length] = v;
-            size++;
-            <span class="tok-k">return</span> <span class="tok-l">true</span>;
-        }
-        <span class="tok-k">boolean</span> deQueue() {
-            <span class="tok-k">if</span> (size == <span class="tok-n">0</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
-            head = (head + <span class="tok-n">1</span>) % a.length;
-            size--;
-            <span class="tok-k">return</span> <span class="tok-l">true</span>;
-        }
-        <span class="tok-k">int</span> front() { <span class="tok-k">return</span> size == <span class="tok-n">0</span> ? -<span class="tok-n">1</span> : a[head]; }
-        <span class="tok-k">int</span> rear() { <span class="tok-k">return</span> size == <span class="tok-n">0</span> ? -<span class="tok-n">1</span> : a[(head + size - <span class="tok-n">1</span>) % a.length]; }
-        <span class="tok-k">boolean</span> isFull() { <span class="tok-k">return</span> size == a.length; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// size separates full from empty on a fixed ring</span>
-        CircularQueue q = <span class="tok-k">new</span> CircularQueue(<span class="tok-n">3</span>);
-        System.out.println(q.enQueue(<span class="tok-n">1</span>));
-        System.out.println(q.enQueue(<span class="tok-n">2</span>));
-        System.out.println(q.enQueue(<span class="tok-n">3</span>));
-        System.out.println(q.enQueue(<span class="tok-n">4</span>));
-        System.out.println(q.rear());
-        System.out.println(q.isFull());
-        System.out.println(q.deQueue());
-        System.out.println(q.enQueue(<span class="tok-n">4</span>));
-        System.out.println(q.rear());
-        System.out.println(q.front());
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
-true
-true
-false
-3
-true
-true
-true
-4
-2</code></pre></figure>
-<p><strong>Time and space:</strong> Har operation <code>O(1)</code> time hai. Fixed array <code>O(k)</code> space hai.</p>
-<p><strong>Edges:</strong> Capacity <code>1</code> pe ek enqueue full bana deta hai, dequeue phir khali. Khali pe front aur rear <code>-1</code>. Dequeue khali pe <code>false</code>, crash nahi. Head wrap <code>0</code> pe wapas aa sakta hai.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/moving-average-from-data-stream/" rel="noopener noreferrer" target="_blank">Moving Average from Data Stream</a>. Window sum <code>O(1)</code> per call. Pehle <code>k</code> se kam values pe divide size se karo, <code>k</code> se nahi.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1.0</code>, <code>5.5</code>, <code>4.666666666666667</code>, <code>6.0</code>.</p>
-<p>Window <code>3</code>. <code>1</code> akela hai, size <code>1</code>, average <code>1.0</code>. <code>k</code> se divide karte to <code>0.333</code> galat hota. <code>1</code> aur <code>10</code> size <code>2</code>, sum <code>11</code>, average <code>5.5</code>. <code>3</code> aate hi size <code>3</code>, sum <code>14</code>, average <code>14/3</code>. <code>5</code> aata hai, <code>1</code> nikalta hai, sum <code>10 + 3 + 5 = 18</code>, average <code>6.0</code>. Har call sum update <code>O(1)</code>.</p>
-<figure class="code"><figcaption><span>Dsa12I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12I4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// divide by the values you have, not by k, until the window is full</span>
-        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
-        Deque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">10</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>}) {
-            q.addLast(x);
-            sum += x;
-            <span class="tok-k">if</span> (q.size() &gt; k) sum -= q.removeFirst();
-            System.out.println(sum / (<span class="tok-k">double</span>) q.size());
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1.0
-5.5
-4.666666666666667
-6.0</code></pre></figure>
-<p><strong>Time and space:</strong> Har call <code>O(1)</code> time hai. Window <code>O(k)</code> space hai.</p>
-<p><strong>Edges:</strong> Pehli call size <code>1</code> se divide hoti hai. <code>k = 1</code> pe average current value hai. Khali stream pe next nahi aata. Window bharne ke baad purana value sum se ghat-ta hai.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/number-of-recent-calls/" rel="noopener noreferrer" target="_blank">Number of Recent Calls</a>. Queue se purane timestamps hatao. Har call amortized <code>O(1)</code>.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1</code>, <code>2</code>, <code>3</code>, <code>3</code>.</p>
-<p><code>ping(1)</code> queue <code>1</code>, size <code>1</code>. <code>ping(100)</code> size <code>2</code>. <code>ping(3001)</code> range <code>[1, 3001]</code> hai, <code>1</code> ab bhi andar hai, size <code>3</code>. <code>ping(3002)</code> range <code>[2, 3002]</code> hai, <code>1</code> bahar hai, hat-ta hai. Bachte hain <code>100, 3001, 3002</code>, size <code>3</code>. Har timestamp ek baar andar aur ek baar bahar, amortized <code>O(1)</code>.</p>
-<figure class="code"><figcaption><span>Dsa12I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12I5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// drop a timestamp once it is more than 3000 ms old</span>
-        Deque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> t : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">100</span>, <span class="tok-n">3001</span>, <span class="tok-n">3002</span>}) {
-            q.addLast(t);
-            <span class="tok-k">while</span> (q.peekFirst() &lt; t - <span class="tok-n">3000</span>) q.removeFirst();
-            System.out.println(q.size());
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-2
-3
-3</code></pre></figure>
-<p><strong>Time and space:</strong> Har ping amortized <code>O(1)</code> time hai. Queue <code>O(n)</code> space worst hai.</p>
-<p><strong>Edges:</strong> Ek ping <code>1</code>. Same timestamp do baar dono andar rehte hain. <code>3000</code> se purana front hat-ta hai, barabar <code>t - 3000</code> andar rehta hai. Khali queue pe pehla ping size <code>1</code>.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/time-needed-to-buy-tickets/" rel="noopener noreferrer" target="_blank">Time Needed to Buy Tickets</a>. Queue simulation <code>O(n * tickets)</code>. Ek formula bhi <code>O(n)</code> hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>6</code> seconds.</p>
-<p><code>tickets</code> <code>2, 3, 2</code>, <code>k = 2</code>. Person <code>2</code> ko <code>2</code> tickets chahiye. Uske index tak har koi <code>min(tickets[i], 2)</code> seconds leta hai: <code>2</code>, <code>2</code>, <code>2</code>. Index <code>k</code> ke baad wale <code>min(tickets[i], 1)</code> lete, yahan koi nahi. Total <code>6</code>. Queue simulation har ticket ek second hai, <code>O(n * tickets)</code>. Yeh formula <code>O(n)</code> hai.</p>
-<figure class="code"><figcaption><span>Dsa12I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12I6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// people at or before k buy up to tickets[k], people after buy one less</span>
-        <span class="tok-k">int</span>[] tickets = {<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
-        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
-        <span class="tok-k">int</span> need = tickets[k];
-        <span class="tok-k">int</span> time = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; tickets.length; i++) {
-            <span class="tok-k">if</span> (i &lt;= k) time += Math.min(tickets[i], need);
-            <span class="tok-k">else</span> time += Math.min(tickets[i], need - <span class="tok-n">1</span>);
-        }
-        System.out.println(time);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6</code></pre></figure>
-<p><strong>Time and space:</strong> Formula <code>O(n)</code> time aur <code>O(1)</code> space hai. Simulation <code>O(n * tickets)</code> time hai.</p>
-<p><strong>Edges:</strong> <code>k = 0</code> pe pehla person <code>tickets[0]</code> seconds, baad wale ek kam. Ek person pe time uske tickets hain. <code>tickets[k] = 1</code> pe har koi zyada se zyada <code>1</code> deta hai, baad wale <code>0</code>.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/reveal-cards-in-increasing-order/" rel="noopener noreferrer" target="_blank">Reveal Cards In Increasing Order</a>. Deque se index simulation <code>O(n)</code>. Phir sort ki hui values un indexes pe.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>2 13 3 11 5 17 7</code>.</p>
-<p>Deck sort <code>2, 3, 5, 7, 11, 13, 17</code>. Indexes <code>0..6</code> deque pe. Front index ko agla chhota card do, agla index peeche bhejo. <code>0</code> ko <code>2</code>, <code>2</code> ko <code>3</code>, <code>4</code> ko <code>5</code>, <code>6</code> ko <code>7</code>, <code>3</code> ko <code>11</code>, <code>1</code> ko <code>13</code>, <code>5</code> ko <code>17</code>. Deque simulation <code>O(n)</code> hai sort ke <code>O(n log n)</code> ke baad.</p>
-<figure class="code"><figcaption><span>Dsa12I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12I7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// reveal the next sorted card, then move the next index to the back</span>
-        <span class="tok-k">int</span>[] deck = {<span class="tok-n">17</span>, <span class="tok-n">13</span>, <span class="tok-n">11</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">7</span>};
-        Arrays.sort(deck);
-        Deque&lt;Integer&gt; idx = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; deck.length; i++) idx.add(i);
-        <span class="tok-k">int</span>[] ans = <span class="tok-k">new</span> <span class="tok-k">int</span>[deck.length];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : deck) {
-            ans[idx.removeFirst()] = v;
-            <span class="tok-k">if</span> (!idx.isEmpty()) idx.addLast(idx.removeFirst());
-        }
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : ans) {
-            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-            sb.append(v);
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2 13 3 11 5 17 7</code></pre></figure>
-<p><strong>Time and space:</strong> Sort <code>O(n log n)</code> time hai, deque <code>O(n)</code> time aur <code>O(n)</code> space hai.</p>
-<p><strong>Edges:</strong> Ek card wahi card hai. Do cards pe pehla sorted card index <code>0</code>, doosra index <code>1</code>, move karne ko index nahi bachta. Khali deck khali line hai.</p></div></details>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>Queue demo values offer karta hai aur phir sabse purana poll karta hai, isliye pehli printed line 10 hai, woh value jo hataye gaye values mein pehle gayi thi. Window demo indexes rakhta hai. Jab front index poori window ka max hota hai, program woh value print karta hai. Printed row 3 5 5 hai. Aage badhne se pehle bolo ki in teen numbers mein se kaun si window ka hai. Khaali poll zero nahi hai. Pehle size dekho.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Window deque mein values rakhna aur phir yeh na pata hona ki value abhi window ke andar hai ya nahi. Index rakho.</li><li>Peeche ke chhote indexes hatane se pehle naya index push karna. Deque decreasing nahi rehti.</li><li>Front index ko hataana bhoolna jab woh k steps se zyada peeche ho.</li><li>First-in-first-out ke liye stack. Sabse purana item neeche atak jaata hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Queue.</strong> Queue ka front woh hai jo sabse pehle aaya aur abhi tak nahi nikla.</li><li><strong>2. Deque of indexes.</strong> Window maximum mein har size <code>k</code> ki lagataar window ka sabse bada number chahiye.</li><li><strong>3. Window maximum.</strong> Jab window poori ho, tab front ki value us window ka maximum hai.</li><li>queue <code>addLast</code> se peeche jodti hai aur <code>removeFirst</code> se aage nikalti hai, isliye <code>10</code> phir <code>20</code> phir <code>30</code> nikalta hai. Window maximum ki deque indexes rakhti hai. Bahar wala index front se hatta hai, chhoti value back se hatti hai, aur front ki value us window ka max hai: <code>3 5 5</code>.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li><code>10</code> aur <code>20</code> ke baad pehla <code>removeFirst</code> <code>20</code> kyun nahi deta? <code>30</code> baad mein jud kar bhi aakhri kyun nikalta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehla <code>removeFirst</code> <code>10</code> deta hai, <code>20</code> nahi. <code>30</code> sabse baad nikalta hai kyunki woh sabse baad peeche juda.</p>
-<p><code>addLast(10)</code>, <code>addLast(20)</code>. Front <code>10</code> hai. Pehla remove <code>10</code>. Phir <code>addLast(30)</code>, front ab <code>20</code> hai. Doosra remove <code>20</code>. Teesra remove <code>30</code>. Stack hota to pehla pop <code>20</code> hota. Yahan do alag ends hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehla <code>removeFirst</code> <code>10</code> deta hai, <code>20</code> nahi. <code>30</code> sabse baad nikalta hai kyunki woh sabse baad peeche juda. <code>addLast(10)</code>, <code>addLast(20)</code>. Front <code>10</code> hai. Pehla remove <code>10</code>. Phir <code>addLast(30)</code>, front ab <code>20</code> hai. Doosra remove <code>20</code>. Teesra remove <code>30</code>. Stack hota to pehla pop <code>20</code> hota.</p>
 <figure class="code"><figcaption><span>Dsa12Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q1 {
@@ -404,12 +166,9 @@ true
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
 20
-30</code></pre></figure>
-<p><strong>Time and space:</strong> Teen removes amortized <code>O(1)</code> hain. Queue <code>O(n)</code> space hai.</p>
-<p><strong>Edges:</strong> Ek hi add pe pehla remove wahi number hai. Khali pe remove exception hai. <code>30</code> tab judta hai jab <code>10</code> nikal chuka ho, phir bhi woh <code>20</code> se pehle nahi nikalta.</p></div></details>
+30</code></pre></figure></div></details>
 <ol start="2"><li><code>push</code> aur <code>pop</code> isi <code>ArrayDeque</code> ko stack kaise bana dete hain, jabki <code>addLast</code> aur <code>removeFirst</code> queue banate hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>push</code> aur <code>pop</code> ek hi side use karte hain, isliye pehla pop <code>20</code> hai. <code>addLast</code> peeche jodta hai aur <code>removeFirst</code> aage nikalta hai, isliye pehla remove <code>10</code> hai.</p>
-<p>Dono <code>10</code> phir <code>20</code> rakhte hain. Stack last in first out hai. Queue first in first out hai. Class same hai. Method names rule choose karte hain.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>push</code> aur <code>pop</code> ek hi side use karte hain, isliye pehla pop <code>20</code> hai. <code>addLast</code> peeche jodta hai aur <code>removeFirst</code> aage nikalta hai, isliye pehla remove <code>10</code> hai. Dono <code>10</code> phir <code>20</code> rakhte hain. Stack last in first out hai. Queue first in first out hai.</p>
 <figure class="code"><figcaption><span>Dsa12Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q2 {
@@ -427,12 +186,9 @@ true
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>20
-10</code></pre></figure>
-<p><strong>Time and space:</strong> Dono operations amortized <code>O(1)</code> time aur <code>O(1)</code> extra space hain in do numbers pe.</p>
-<p><strong>Edges:</strong> Khali deque pe <code>pop</code> aur <code>removeFirst</code> dono exception dete hain. Ek number pe dono rules wahi number dete hain. <code>addFirst</code> queue ke front ko badal deta hai, is demo mein use nahi karte.</p></div></details>
+10</code></pre></figure></div></details>
 <ol start="3"><li>Khali deque pe ek extra <code>removeFirst</code> kya karta hai, aur is demo mein teen remove safe kyun hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> extra <code>removeFirst</code> <code>NoSuchElementException</code> deta hai. Teen removes safe hain kyunki teen adds pehle ho chuke hain: <code>10</code>, <code>20</code>, <code>30</code>.</p>
-<p>Har remove se pehle andar ek number pada hai. Chautha remove khali deque pe hai. Nikalne ko kuch nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> extra <code>removeFirst</code> <code>NoSuchElementException</code> deta hai. Teen removes safe hain kyunki teen adds pehle ho chuke hain: <code>10</code>, <code>20</code>, <code>30</code>. Har remove se pehle andar ek number pada hai. Chautha remove khali deque pe hai. Nikalne ko kuch nahi.</p>
 <figure class="code"><figcaption><span>Dsa12Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q3 {
@@ -457,150 +213,41 @@ true
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
 20
 30
-NoSuchElementException</code></pre></figure>
-<p><strong>Time and space:</strong> Removes amortized <code>O(1)</code> time hain. Queue <code>O(n)</code> space hai jab tak numbers baithe hon.</p>
-<p><strong>Edges:</strong> Khali se shuru karke pehla remove turant throw karta hai. Ek add ke baad ek remove safe hai, doosra throw. <code>addLast</code> khali deque pe safe hai, pehla number front bhi hai aur back bhi.</p></div></details>
-<ol start="4"><li>Window maximum values ki jagah indexes kyun rakhti hai? Do barabar values pe sirf value kyun kam padti hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> index jagah batata hai, value nahi. <code>5, 1, 5</code> aur <code>k = 2</code> pe pehla <code>5</code> index <code>0</code> window se nikal jaata hai, doosra <code>5</code> index <code>2</code> front pe rehta hai.</p>
-<p><code>i = 2</code> pe <code>0 &lt;= 2 - 2</code>. Index <code>0</code> bahar hai. Sirf value <code>5</code> rakhi hoti to dono <code>5</code> ek dikhte aur pata nahi chalta kaun sa bahar gaya. Index <code>2</code> ki value <code>5</code> abhi max hai.</p>
-<figure class="code"><figcaption><span>Dsa12Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// equal values stay distinct because the deque stores indexes</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>};
-        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
-        Deque&lt;Integer&gt; dq = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">int</span> dropped = -<span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
-            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; dq.peekFirst() &lt;= i - k) dropped = dq.removeFirst();
-            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; a[dq.peekLast()] &lt;= a[i]) dq.removeLast();
-            dq.addLast(i);
-        }
-        System.out.println(dropped);
-        System.out.println(dq.peekFirst());
-        System.out.println(a[dq.peekFirst()]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-2
-5</code></pre></figure>
-<p><strong>Time and space:</strong> Deque walk <code>O(n)</code> time aur <code>O(k)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>k = 1</code> pe har index khud front hai, purana index turant bahar. Ek element pe drop nahi hota. Do alag indexes ki same value ko value-only deque ek bana deta hai.</p></div></details>
-<ol start="5"><li><code>i = 3</code> pe index <code>0</code> window ke bahar kaise hai, aur condition <code>&lt;= i - k</code> use kaise pakadti hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>i - k = 0</code>. Index <code>0</code> <code>&lt;= 0</code> hai, isliye window ke start <code>1</code> se pehle hai. Condition use pakad leti hai.</p>
-<p><code>k = 3</code>. Window ka start <code>i - k + 1 = 1</code> hai. Index <code>0</code> usse chhota ya barabar nahi... woh <code>i - k</code> ke barabar hai, isliye start se pehle hai. <code>peekFirst() &lt;= i - k</code> true hai, <code>removeFirst</code> use hataata hai. Is chapter ki asli walk mein index <code>0</code> pehle hi value rule se nikal chuka hota hai. Rule har step pe phir bhi front ko poochhta hai.</p>
-<figure class="code"><figcaption><span>Dsa12Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// index 0 is the boundary i - k, so it is already outside</span>
-        <span class="tok-k">int</span> i = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span> index = <span class="tok-n">0</span>;
-        System.out.println(i - k);
-        System.out.println(index &lt;= i - k);
-        System.out.println(i - k + <span class="tok-n">1</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-true
-1</code></pre></figure>
-<p><strong>Time and space:</strong> Ek compare <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>i = 0</code> pe <code>i - k</code> negative hai, koi index bahar nahi. <code>k = 1</code> pe <code>i - k = i - 1</code>, pichhla index bahar hai. Khali deque pe <code>peekFirst</code> mat karna.</p></div></details>
-<ol start="6"><li><code>i = 1</code> pe index <code>0</code> peeche se kyun hatta hai, jabki woh abhi window ke andar hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> index <code>0</code> window ke andar hai, <code>0 &lt;= 1 - 3</code> false hai. Woh peeche se isliye hatta hai kyunki value <code>1</code> nayi value <code>3</code> se chhoti hai.</p>
-<p><code>a = 1, 3, 2, 5, 4</code>. <code>i = 1</code>, <code>k = 3</code>. Bahar wala test <code>i - k = -2</code> hai. Index <code>0</code> usse bada hai, abhi zinda hai. Back rule <code>a[0] &lt;= a[1]</code>, yaani <code>1 &lt;= 3</code>, true. Chhota candidate pehle bahar jaayega aur max bhi nahi ban sakta. Naya index <code>1</code> uski jagah baithta hai.</p>
-<figure class="code"><figcaption><span>Dsa12Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// index 0 is inside the window and still loses because 1 &lt;= 3</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span> i = <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span> index = <span class="tok-n">0</span>;
-        System.out.println(index &lt;= i - k);
-        System.out.println(a[index] &lt;= a[i]);
-        System.out.println(a[i]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
-true
-3</code></pre></figure>
-<p><strong>Time and space:</strong> Do compares <code>O(1)</code> time aur <code>O(1)</code> space hain.</p>
-<p><strong>Edges:</strong> Barabar value bhi back se hat-ti hai, <code>&lt;=</code>. <code>k = 1</code> pe index <code>0</code> <code>i = 1</code> pe front rule se bahar hai, back rule tak zinda nahi rehta. Khali deque pe back peek mat karna.</p></div></details>
-<ol start="7"><li>Output teen lines kyun nahi hai? <code>3 5 5</code> ki do <code>5</code> kaun si do windows hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> output ek line <code>3 5 5</code> hai, teen <code>println</code> nahi. Pehla <code>5</code> window <code>3, 2, 5</code> ka hai. Doosra <code>5</code> window <code>2, 5, 4</code> ka hai.</p>
-<p><code>1, 3, 2</code> ka max <code>3</code>. <code>3, 2, 5</code> ka max <code>5</code>. <code>2, 5, 4</code> ka max <code>5</code>. <code>StringBuilder</code> beech mein space jodta hai. Alag <code>println</code> teen lines bana deta. Dono <code>5</code> index <code>3</code> se aate hain, woh do windows tak front pe rehta hai.</p>
-<figure class="code"><figcaption><span>Dsa12Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one line, and the two 5s are the windows 3,2,5 and 2,5,4</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
-        Deque&lt;Integer&gt; dq = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
-            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; dq.peekFirst() &lt;= i - k) dq.removeFirst();
-            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; a[dq.peekLast()] &lt;= a[i]) dq.removeLast();
-            dq.addLast(i);
-            <span class="tok-k">if</span> (i &gt;= k - <span class="tok-n">1</span>) {
-                <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-                sb.append(a[dq.peekFirst()]);
-            }
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3 5 5</code></pre></figure>
-<p><strong>Time and space:</strong> Deque <code>O(n)</code> time aur <code>O(k)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>k = 1</code> pe line <code>1 3 2 5 4</code> hai, har element apni window. <code>k</code> length ke barabar ho to ek number, poore array ka max <code>5</code>. Khali array pe line khali rehti hai, <code>println</code> ek khali line de sakta hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p><code>QueuePractice.java</code> likho. Public class file se milao. Pehle ek queue banao, <code>ArrayDeque</code> se. <code>addLast</code> se <code>5</code>, phir <code>6</code>, phir <code>7</code> daalo. Teen baar <code>removeFirst</code> print karo. Lines <code>5</code>, <code>6</code>, <code>7</code> honi chahiye. <code>7</code> sabse baad aaya aur sabse baad nikle. Beech mein <code>addFirst</code> mat milana. Khali hone ke baad aur remove mat likhna.</p>
-<p>Uske baad window maximum likho. Array <code>4, 1, 4</code> rakho aur <code>k</code> ko <code>2</code> rakho. Pehli window <code>4, 1</code> ka max <code>4</code> hai. Doosri window <code>1, 4</code> ka max <code>4</code> hai. Deque indexes rakhe. Har naye index se pehle front se woh index hatao jo <code>i - k</code> se chhota ya barabar ho. Phir back se woh index hatao jinki value naye number se chhoti ya barabar ho. Phir index peeche jodo. Jab <code>i &gt;= 1</code> ho, tab front ki value ek <code>StringBuilder</code> mein likho, numbers ke beech mein ek space. <code>main</code> queue ki teen lines ke baad ek line <code>4 4</code> print kare. Alag <code>println</code> se do max mat likhna, warna ek line ki jagah do lines ban jaayengi.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Queue first in first out kaise rakhti hai?</summary><div class="qa__a prose"><p>Naya number <code>addLast</code> se peeche judta hai. Number <code>removeFirst</code> se aage nikalta hai. Jo sabse pehle andar aaya, woh sabse pehle bahar jaata hai, jab tak usse pehle wala nikal na chuka ho. Demo mein <code>10</code> pehle aaya, <code>20</code> baad mein. Pehla print <code>10</code> hai. <code>30</code> uske baad peeche judta hai aur sabse baad nikalta hai.</p>
-<p>Stack isi class pe <code>push</code> aur <code>pop</code> se ulta karta hai, kyunki dono kaam ek hi side pe hote hain. Queue do alag ends use karti hai. Method names rule hain. <code>10</code>, <code>20</code>, <code>30</code> wahi rule print karke dikha dete hain.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>addLast aur removeFirst khali deque pe kya maangte hain?</summary><div class="qa__a prose"><p><code>addLast</code> khali deque pe bhi chal sakta hai. Pehla number usi waqt front bhi hai aur back bhi. <code>removeFirst</code> khali deque pe nahi chalna chahiye. Nikalne ke liye koi number hai hi nahi, aur Java exception deti hai. Demo teen daalta hai aur teen nikalta hai. Har remove se pehle andar kuch pada hai.</p>
-<p><code>30</code> tab judta hai jab <code>10</code> nikal chuka hai aur <code>20</code> ab bhi front hai. Hisaab barabar rakho. Ek extra remove crash hai. Window wali deque bhi <code>removeFirst</code> se pehle <code>isEmpty</code> dekhti hai, <code>while</code> ki condition mein. Wahi aadat queue demo mein bhi kaam aati hai, bas yahan count aapne khud milaya hua hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Window maximum indexes kyun rakhti hai, values kyun nahi?</summary><div class="qa__a prose"><p>Value yeh nahi batati ki woh kis index pe thi. Window aage badhti hai to purana index bahar chala jaata hai. Sirf <code>3</code> pada ho to aap nahi jaante woh index <code>1</code> ka <code>3</code> hai ya koi aur. Index se <code>a[index]</code> value nikal aati hai, aur <code>index &lt;= i - k</code> se yeh bhi nikal aata hai ki woh bahar hai ya nahi.</p>
-<p>Do barabar values alag indexes pe ho sakti hain. Ek bahar, ek andar. Value dono ko ek dikha deti hai. Index unhe alag rakhta hai. Is sample mein <code>5</code> ek hi index <code>3</code> pe hai, aur woh do windows tak front pe rehta hai. Index hi bataata hai ki woh abhi andar hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Window se bahar index front se kaise hatta hai?</summary><div class="qa__a prose"><p>Window ka start <code>i - k + 1</code> hai. Jo index <code>i - k</code> ya usse chhota hai, woh start se pehle hai. <code>peekFirst</code> us index ko dekhta hai. <code>&lt;=</code> sach ho to <code>removeFirst</code> use hataata hai. Loop hai, taaki ek se zyada purane indexes ek saath bahar hon to sab hatt jaayein. Front hamesha abhi ki window ka hissa reh jaata hai, ya deque khali ho jaati hai.</p>
-<p><code>i = 3</code> aur <code>k = 3</code> pe <code>i - k</code> <code>0</code> hai. Index <code>0</code> bahar hai. Is walk mein woh pehle hi value ke rule se nikal chuka hota hai, isliye front <code>1</code> rehta hai aur <code>1 &lt;= 0</code> false hai. Rule phir bhi har step pe front ko poochhta hai. Bahar wala index answer nahi ban sakta.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>Peeche ki chhoti value kyun hatti hai?</summary><div class="qa__a prose"><p>Naya number purane se bada ya barabar hai, aur naya index zyada der tak window mein rahega. Purana chhota index pehle bahar jaayega, aur jab tak andar hai tab bhi max nahi ban sakta. <code>i = 1</code> pe value <code>3</code> hai aur index <code>0</code> ki value <code>1</code> hai. <code>1</code> hatt jaata hai. <code>3</code> uski jagah peeche judta hai.</p>
-<p><code>i = 3</code> pe value <code>5</code> peeche ke <code>2</code> aur <code>3</code> dono se badi hai. Dono indexes hatte hain. Deque mein sirf naya index rehta hai. Shape yeh rehti hai ki front se back tak values chhoti hoti jaayein. Naya bada aaya to peeche wale girte hain. Tabhi front sabse bada rehta hai.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Front answer kyun hai, aur 3 5 5 ek line kyun hai?</summary><div class="qa__a prose"><p>Jo index front pe hai, uski value bachi hui candidates mein sabse badi hai, aur woh index abhi window mein hai. Chhote peeche se gaye, bahar wale aage se gaye. <code>peekFirst</code> use hatata nahi, kyunki agli window mein wahi max reh sakta hai. Index <code>3</code> ki <code>5</code> do windows tak front pe rehti hai.</p>
-<p>Print tab shuru hota hai jab window poori ho, <code>i &gt;= 2</code>. <code>StringBuilder</code> pehla max bina space ke jodta hai, baad ke max se pehle ek space jodta hai. Teen windows, teen numbers, ek line: <code>3 5 5</code>. Alag <code>println</code> teen lines bana deta. Is file ka expected ek line hai. <code>3</code> pehli window hai. Dono <code>5</code> agle do windows hain.</p></div></details></div>
+NoSuchElementException</code></pre></figure></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Queue first in first out kaise rakhti hai?</summary><div class="qa__a prose"><p>Naya number <code>addLast</code> se peeche judta hai. Number <code>removeFirst</code> se aage nikalta hai. Jo sabse pehle andar aaya, woh sabse pehle bahar jaata hai, jab tak usse pehle wala nikal na chuka ho. Demo mein <code>10</code> pehle aaya, <code>20</code> baad mein. Pehla print <code>10</code> hai. <code>30</code> uske baad peeche judta hai aur sabse baad nikalta hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>addLast aur removeFirst khali deque pe kya maangte hain?</summary><div class="qa__a prose"><p><code>addLast</code> khali deque pe bhi chal sakta hai. Pehla number usi waqt front bhi hai aur back bhi. <code>removeFirst</code> khali deque pe nahi chalna chahiye. Nikalne ke liye koi number hai hi nahi, aur Java exception deti hai. Demo teen daalta hai aur teen nikalta hai. Har remove se pehle andar kuch pada hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Window maximum indexes kyun rakhti hai, values kyun nahi?</summary><div class="qa__a prose"><p>Value yeh nahi batati ki woh kis index pe thi. Window aage badhti hai to purana index bahar chala jaata hai. Sirf <code>3</code> pada ho to aap nahi jaante woh index <code>1</code> ka <code>3</code> hai ya koi aur.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Window se bahar index front se kaise hatta hai?</summary><div class="qa__a prose"><p>Window ka start <code>i - k + 1</code> hai. Jo index <code>i - k</code> ya usse chhota hai, woh start se pehle hai. <code>peekFirst</code> us index ko dekhta hai. <code>&lt;=</code> sach ho to <code>removeFirst</code> use hataata hai. Loop hai, taaki ek se zyada purane indexes ek saath bahar hon to sab hatt jaayein.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Peeche ki chhoti value kyun hatti hai?</summary><div class="qa__a prose"><p>Naya number purane se bada ya barabar hai, aur naya index zyada der tak window mein rahega. Purana chhota index pehle bahar jaayega, aur jab tak andar hai tab bhi max nahi ban sakta. <code>i = 1</code> pe value <code>3</code> hai aur index <code>0</code> ki value <code>1</code> hai. <code>1</code> hatt jaata hai.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
+<ol><li><a href="https://leetcode.com/problems/implement-queue-using-stacks/" rel="noopener noreferrer" target="_blank">Implement Queue using Stacks</a> — Easy</li><li><a href="https://leetcode.com/problems/sliding-window-maximum/" rel="noopener noreferrer" target="_blank">Sliding Window Maximum</a> — Hard</li><li><a href="https://leetcode.com/problems/number-of-recent-calls/" rel="noopener noreferrer" target="_blank">Number of Recent Calls</a> — Easy</li><li><a href="https://leetcode.com/problems/moving-average-from-data-stream/" rel="noopener noreferrer" target="_blank">Moving Average from Data Stream</a> — Easy</li><li><a href="https://leetcode.com/problems/design-circular-queue/" rel="noopener noreferrer" target="_blank">Design Circular Queue</a> — Medium</li><li><a href="https://leetcode.com/problems/time-needed-to-buy-tickets/" rel="noopener noreferrer" target="_blank">Time Needed to Buy Tickets</a> — Easy</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../stack/"><span>Pichla</span><strong>Stack</strong></a><a class="pager__next" href="../trees/"><span>Agla</span><strong>Trees</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 12 of 23</p>
       <p class="lede">A FIFO queue, and sliding window maximum with a deque of indexes.</p>
       <ul class="meta">
-        <li>36 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=queue">queue</a> <a class="tag" href="../../../search/?tag=deque">deque</a> <a class="tag" href="../../../search/?tag=window">window</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-queue">1. Queue</a><ol><li><a href="#en-11-first-in-first-out">1.1 First in first out</a></li><li><a href="#en-12-addlast-and-removefirst">1.2 addLast and removeFirst</a></li></ol></li><li><a href="#en-2-deque-of-indexes">2. Deque of indexes</a><ol><li><a href="#en-21-drop-what-left-the-window">2.1 Drop what left the window</a></li><li><a href="#en-22-drop-smaller-values-at-the-back">2.2 Drop smaller values at the back</a></li></ol></li><li><a href="#en-3-window-maximum">3. Window maximum</a><ol><li><a href="#en-31-front-is-the-answer">3.1 Front is the answer</a></li><li><a href="#en-32-read-the-printed-windows">3.2 Read the printed windows</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a><ol><li><a href="#en-1-queue">1. Queue</a></li><li><a href="#en-2-deque-of-indexes">2. Deque of indexes</a></li><li><a href="#en-3-window-maximum">3. Window maximum</a></li></ol></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>A queue is a line where the one who arrived first is the one who leaves first. At a tea stall, the person who stood first gets a glass first. The later person joins at the back. The name of this rule is first in, first out. On a stack, the one who arrived later left first. A queue is the opposite arrangement. Here the entry is at the back and the exit is at the front.</p>
 <p>This chapter asks three questions. How do <code>addLast</code> and <code>removeFirst</code> run a queue, and how does the print <code>10</code>, <code>20</code>, <code>30</code> show that order? Why does the deque of a window maximum keep indexes, why does an index that left the window drop from the front, and why does a smaller value at the back drop? Why is the front the answer, and how do you read the printed windows on one line?</p>
-<p>The first program is a queue. <code>10</code> arrives, then <code>20</code>. The first one out is <code>10</code>. Then <code>30</code> joins at the back. The next ones out are <code>20</code> and <code>30</code>. The order is <code>10</code>, <code>20</code>, <code>30</code>, even though <code>30</code> arrived in the middle. The second program has the array <code>1, 3, 2, 5, 4</code> and a window size of <code>3</code>. The maximums of the three windows are <code>3</code>, <code>5</code>, and <code>5</code>. The program writes them on one line: <code>3 5 5</code>.</p>
-<p>Both programs use <code>ArrayDeque</code>. The previous chapter turned it into a stack with <code>push</code> and <code>pop</code>. Here a queue is built with <code>addLast</code> and <code>removeFirst</code>. The window deque removes from both sides: from the front, the index that left the window, and from the back, the index whose value is smaller than or equal to the new number. Same class, different method, different rule. Do not call <code>removeFirst</code> on an empty deque. That crashes. The first program removes only as many times as it added.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A queue is first in, first out. Offer adds at the back. Poll removes from the front. A deque can add or remove at either end. The window-maximum deque stores indexes, not values, and keeps those indexes in decreasing value order. The front index is the maximum of the current window.</p>
 <figure class="fig"><figcaption><strong>First in, first out</strong><span>enqueue A, then B, then C. dequeue returns A. B is the new front. C is still at the back.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 304 58" role="img" aria-label="First in, first out"><title>First in, first out</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="182.0" y1="21.0" x2="207.0" y2="21.0" /><polygon class="fig__head" points="214.0,21.0 207.0,25.0 207.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">front A</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="144.0" y="21.0">B</tspan></text><rect class="fig__box" x="216.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="252.0" y="21.0">C back</tspan></text></svg></figure>
-<h2 id="en-1-queue"><a href="#en-1-queue">1. Queue</a></h2>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force scans each window for its max, about n times k comparisons. The better structure is a deque of candidates. The optimal update drops indexes that have fallen left of the window, drops indexes whose values are smaller than the new value, then pushes the new index. Each index enters and leaves once, so the pass is O(n) time. The deque holds at most k indexes.</p>
+<h3 id="en-1-queue"><a href="#en-1-queue">1. Queue</a></h3>
 <p>The front of a queue is the one who arrived first and has not left yet. The back is where a new number joins.</p>
-<h3 id="en-11-first-in-first-out"><a href="#en-11-first-in-first-out">1.1 First in first out</a></h3>
-<p><code>QueueDemo</code> builds a <code>Deque&lt;Integer&gt;</code>. At the start it is empty. <code>addLast(10)</code> puts <code>10</code> at the back. Now the queue holds only <code>10</code>, and that is both the front and the back. <code>addLast(20)</code> puts <code>20</code> behind <code>10</code>. The front is still <code>10</code>. The back is <code>20</code>. <code>removeFirst</code> removes the front and returns it. The first <code>println</code> writes <code>10</code>. <code>20</code> remains in the queue.</p>
+<h4 id="en-11-first-in-first-out"><a href="#en-11-first-in-first-out">1.1 First in first out</a></h4>
 <p>Then <code>addLast(30)</code>. <code>30</code> joins at the back. The front is <code>20</code> and the back is <code>30</code>. The next <code>removeFirst</code> prints <code>20</code>. Now only <code>30</code> remains. The last <code>removeFirst</code> prints <code>30</code>. The queue becomes empty. The three lines are <code>10</code>, <code>20</code>, <code>30</code>.</p>
-<p><code>30</code> arrived after <code>10</code> had left, and still <code>30</code> left last. It had joined at the back. <code>20</code> was already in the line before it, so <code>20</code> left first. That is first in, first out. The order of entry was <code>10</code>, then <code>20</code>, then <code>30</code>. The order of exit is the same. A remove arrived in the middle, but the order among the ones that were inside did not change.</p>
-<p>If this were a stack, the first <code>pop</code> after two <code>push</code> calls would give <code>20</code>, because <code>20</code> arrived later. Here the first print is <code>10</code>. That is the difference. The class <code>ArrayDeque</code> can become both. <code>push</code> puts on one side and <code>pop</code> removes from that same side, so last in, first out. <code>addLast</code> puts at the back and <code>removeFirst</code> removes from the front, so first in, first out. The name deque exists because both ends can be open. Which ends you use is told by your methods.</p>
-<h3 id="en-12-addlast-and-removefirst"><a href="#en-12-addlast-and-removefirst">1.2 addLast and removeFirst</a></h3>
+<h4 id="en-12-addlast-and-removefirst"><a href="#en-12-addlast-and-removefirst">1.2 addLast and removeFirst</a></h4>
 <p><code>addLast</code> always writes at the back. <code>removeFirst</code> always reads from the front. Together those two make a queue. <code>addFirst</code> and <code>removeLast</code> are the other arrangement. They are not in this demo. If you mix them in the middle, the order will not stay <code>10</code>, <code>20</code>, <code>30</code>. Read the method name and think: add at the last, remove from the first.</p>
-<p><code>removeFirst</code> on an empty queue throws an exception. In this <code>main</code>, two adds come before the first remove, so <code>10</code> is sitting there. Before the second remove, <code>20</code> is still there and <code>30</code> has joined. Before the third remove, <code>30</code> is sitting there. Three removes, three adds. The account is even. Write one more remove and the empty deque will crash. The sample does not crash.</p>
 <p>The deque is of <code>Integer</code>, not of <code>int</code> itself. <code>10</code> stays inside as an <code>Integer</code>. <code>println</code> shows the number, not a dump of the object. You do not write a separate line to box it. Whatever <code>removeFirst</code> returns is what gets printed. You captured the order with the <code>addLast</code> calls.</p>
-<p>This small demo sits before the window maximum so that front and back come into your hands. The next program also has a front and a back, but there the queue is not a queue of numbers. There it is a deque of indexes, and removal happens from both ends. First settle the straight queue with <code>10</code>, <code>20</code>, <code>30</code>. Then putting the deque on a window is easier.</p>
 <figure class="code"><figcaption><span>QueueDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> QueueDemo {
@@ -620,30 +267,12 @@ true
 20
 30</code></pre></figure>
 <p>The first line is <code>10</code>, which arrived first. The second line is <code>20</code>. The third line is <code>30</code>, which joined at the back in the middle and left last. The queue printed <code>10</code>, then <code>20</code>, then <code>30</code>. A stack would have made the first number <code>20</code>. Here the first number is <code>10</code>.</p>
-<h2 id="en-2-deque-of-indexes"><a href="#en-2-deque-of-indexes">2. Deque of indexes</a></h2>
+<h3 id="en-2-deque-of-indexes"><a href="#en-2-deque-of-indexes">2. Deque of indexes</a></h3>
 <p>In a window maximum, the largest number of every contiguous window of size <code>k</code> is required. The deque keeps indexes, not values. The front holds the index of the largest number in that window.</p>
-<h3 id="en-21-drop-what-left-the-window"><a href="#en-21-drop-what-left-the-window">2.1 Drop what left the window</a></h3>
-<p>The array is <code>1, 3, 2, 5, 4</code>. <code>k</code> is <code>3</code>. The first window is indexes <code>0</code>, <code>1</code>, <code>2</code>, values <code>1</code>, <code>3</code>, <code>2</code>. The maximum is <code>3</code>. The second window is indexes <code>1</code>, <code>2</code>, <code>3</code>, values <code>3</code>, <code>2</code>, <code>5</code>. The maximum is <code>5</code>. The third window is indexes <code>2</code>, <code>3</code>, <code>4</code>, values <code>2</code>, <code>5</code>, <code>4</code>. The maximum is <code>5</code>. Index <code>0</code> is not in the second window. Index <code>1</code> is not in the third window. An index that has left cannot become the answer, no matter how large it was before.</p>
-<p>The deque holds an index instead of a value because a value does not tell its own place. <code>3</code> does not say that it is at index <code>1</code>. If two values are equal, their indexes are different. One may have left and the other may still be inside. If you keep only the value, you cannot make that decision. The value comes out of the index as <code>a[index]</code>. It also comes out of the index whether that index is behind <code>i - k</code> or not.</p>
-<p>At every new index <code>i</code> the first job is to remove the old front. The condition is <code>dq.peekFirst() &lt;= i - k</code>. The start of the window is <code>i - k + 1</code>. An index that is <code>i - k</code> or smaller is before the start, which means it is outside. <code>&lt;=</code> removes it. <code>peekFirst</code> does not remove, it only looks at the front. <code>removeFirst</code> removes. The loop runs while the front is outside. In this sample more than one front does not leave at the same time, but the loop is ready.</p>
-<p>At <code>i = 3</code>, <code>i - k</code> is <code>0</code>. If the front were <code>0</code> it would leave. In the walk, index <code>0</code> has already left from the back, so at this step the front is <code>1</code> and <code>1 &lt;= 0</code> is false. At <code>i = 4</code>, <code>i - k</code> is <code>1</code>. The front at that moment is <code>3</code>, which is larger than <code>1</code>, so it is inside. Index <code>1</code> has also already left, by the value rule. The two removals are different. This subsection is only the removal that means &quot;it left the window.&quot;</p>
-<h3 id="en-22-drop-smaller-values-at-the-back"><a href="#en-22-drop-smaller-values-at-the-back">2.2 Drop smaller values at the back</a></h3>
-<p>The second <code>while</code> removes from the back. If <code>a[dq.peekLast()] &lt;= a[i]</code>, that old index is no longer useful. The new index <code>i</code> holds a value larger than or equal to it, and the new index will leave the window later, because it is farther to the right. The old smaller index will leave the window sooner, and until then it still cannot become the max, because the new number is larger than or equal to it and will stay inside longer. <code>removeLast</code> removes it. Then the new index joins at the back with <code>addLast</code>.</p>
-<p>At <code>i = 0</code>, the value is <code>1</code>. The deque is empty. Neither while runs. Index <code>0</code> joins. At <code>i = 1</code>, the value is <code>3</code>. The front <code>0</code> is still in the window, because <code>0 &lt;= 1 - 3</code> is false. At the back, <code>a[0]</code> is <code>1</code>, <code>1 &lt;= 3</code> is true, and index <code>0</code> leaves. Index <code>1</code> joins. <code>3</code> is larger than <code>1</code> and will stay inside longer. <code>1</code> cannot become the max while <code>3</code> is present.</p>
-<p>At <code>i = 2</code>, the value is <code>2</code>. The front <code>1</code> is inside. At the back, <code>a[1]</code> is <code>3</code>. <code>3 &lt;= 2</code> is false. Index <code>2</code> joins at the back. The deque indexes are <code>1</code>, <code>2</code>. The values are <code>3</code>, then <code>2</code>. The front is larger, and the back is smaller. At <code>i = 3</code>, the value is <code>5</code>. The front <code>1</code> is still larger than <code>i - k</code>. At the back, <code>a[2]</code> is <code>2</code>, <code>2 &lt;= 5</code>, and index <code>2</code> leaves. Now at the back <code>a[1]</code> is <code>3</code>, <code>3 &lt;= 5</code>, and index <code>1</code> leaves. Index <code>3</code> joins. The deque holds only <code>3</code>. <code>5</code> was larger than both old values.</p>
-<p>At <code>i = 4</code>, the value is <code>4</code>. The front <code>3</code> is inside, because <code>3 &lt;= 4 - 3</code> is false. At the back, <code>a[3]</code> is <code>5</code>. <code>5 &lt;= 4</code> is false. Index <code>4</code> joins. The deque is <code>3</code>, <code>4</code>. The values are <code>5</code>, then <code>4</code>. Again the front is larger and the back is smaller. That shape is the signature of the deque: indexes grow from left to right, and values get smaller from front to back. When a new larger value arrives, the smaller ones at the back fall, and that is how the shape stays.</p>
-<h2 id="en-3-window-maximum"><a href="#en-3-window-maximum">3. Window maximum</a></h2>
+<h3 id="en-3-window-maximum"><a href="#en-3-window-maximum">3. Window maximum</a></h3>
 <p>When the window is full, the value at the front is the maximum of that window. Print it. Do not remove it from the front until it leaves the window.</p>
-<h3 id="en-31-front-is-the-answer"><a href="#en-31-front-is-the-answer">3.1 Front is the answer</a></h3>
-<p>The print happens when <code>i &gt;= k - 1</code>. <code>k</code> is <code>3</code>, so <code>i &gt;= 2</code>. At indexes <code>0</code> and <code>1</code> the window is not three yet. The deque is filling, and nothing is printed. At <code>i = 2</code> the first print happens. The front index is <code>1</code>, and <code>a[1]</code> is <code>3</code>. That is the max of the first window. At <code>i = 3</code> the front index is <code>3</code>, value <code>5</code>. At <code>i = 4</code> the front is still index <code>3</code>, value <code>5</code>. Index <code>4</code> sits at the back and is smaller, so the front did not change.</p>
-<p>The front is the answer because the smaller candidates have already left from the back, and the indexes that are outside have already left from the front. The index that remains at the front has the largest value among the remaining values, and it is still in the window. <code>peekFirst</code> does not remove it. In the next window that same index can still be the max, the way the value <code>5</code> at index <code>3</code> stays the max for two windows. If you removed it, the next max would have to be found again.</p>
-<p>In the sliding window of a sum, the old sum updated by add and subtract. A maximum does not update that way. If the largest number leaves the window, the next largest can be an old number that you did not keep if you stored only one <code>max</code> variable. The deque keeps the candidates that can still win. On this short array, looking at every window from the start also pulls out <code>3</code>, <code>5</code>, <code>5</code>. The gain of the deque is on a long array: each index joins at the back once and leaves once from the front or from the back. The whole window is not scanned again at every step.</p>
-<p><code>&lt;=</code> in the value removal also removes an equal value. A new equal index is as large as the old one and will stay inside longer. The old equal one cannot change the max into something better. In this sample two equal maximums are not on different indexes. <code>5</code> appears once. The rule still lets the new index keep the equal case.</p>
-<h3 id="en-32-read-the-printed-windows"><a href="#en-32-read-the-printed-windows">3.2 Read the printed windows</a></h3>
-<p>The program does not write each max on a separate line. It builds one line in a <code>StringBuilder</code>. The first number joins directly. After that, if the builder is not empty, a space joins first, then the number. So there is a space in the middle and no extra space at the start or the end. After three windows the line is <code>3 5 5</code>. One <code>println</code> writes that whole line.</p>
-<p><code>3</code> is the max of the first window <code>1, 3, 2</code>. The first <code>5</code> is the max of the second window <code>3, 2, 5</code>. The second <code>5</code> is the max of the third window <code>2, 5, 4</code>. The two <code>5</code> values are two windows, not one number written twice by mistake. The value at index <code>3</code> stayed at the front in both windows. While reading, count three numbers. <code>k = 3</code> and the length is <code>5</code>, so the windows are <code>5 - 3 + 1</code>, which is three. Three prints are required.</p>
+<h4 id="en-32-read-the-printed-windows"><a href="#en-32-read-the-printed-windows">3.2 Read the printed windows</a></h4>
 <p>If you write a separate <code>println</code> for each max, the output becomes three lines and it will not match the one-line expected output of this file. The builder holds that one line. A space joins only when some number is already written. No space arrives before the <code>3</code> of the first window.</p>
-<p>A window is not printed until <code>i</code> is at least <code>2</code>. Do not treat the deque from before that as the answer. At <code>i = 1</code> the deque holds index <code>1</code>, value <code>3</code>, but the window is only two numbers, and <code>k</code> asks for three. The print is held back. At <code>i = 2</code> the window becomes full and that same <code>3</code> enters the line for the first time.</p>
 <figure class="code"><figcaption><span>WindowMax.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> WindowMax {
@@ -667,234 +296,16 @@ true
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3 5 5</code></pre></figure>
-<p>There is one line, three maximums, with one space between them. On the array <code>1, 3, 2, 5, 4</code> and <code>k = 3</code> the window maximums are <code>3</code>, then <code>5</code>, then <code>5</code>. The first <code>3</code> is a value, from index <code>1</code>. Both <code>5</code> values are values, from index <code>3</code>. The queue program gave three separate lines. This program gives three numbers on one line.</p>
 <blockquote class="note"><p>Remember this: a queue joins at the back with <code>addLast</code> and leaves from the front with <code>removeFirst</code>, so <code>10</code> then <code>20</code> then <code>30</code> come out. The deque of a window maximum keeps indexes. An index that is outside leaves from the front, a smaller value leaves from the back, and the value at the front is the max of that window: <code>3 5 5</code>.</p></blockquote>
-<h2 id="en-complexity"><a href="#en-complexity">Complexity</a></h2>
-<p><code>addLast</code> and <code>removeFirst</code> on an <code>ArrayDeque</code> are amortized <code>O(1)</code>. The first element leaves first. The sample queue takes three values out one after another. The space is the elements sitting in the queue, <code>O(n)</code> at the worst.</p>
-<p>For the window maximum on <code>1, 3, 2, 5, 4</code> with <code>k = 3</code>, the deque stores indexes. Each index is pushed once at the back and removed once from the front or the back. Time is <code>O(n)</code>. Space is <code>O(k)</code>, because an index that fell out of the window leaves from the front. Scanning each window from scratch is <code>O(nk)</code>. When <code>k = 1</code> every element is its own max. When <code>k = n</code> there is one window, the max of the whole array. Do not read the front of an empty deque.</p>
-<table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>addLast / removeFirst</td><td><code>O(1) amortized</code></td><td><code>O(n)</code></td><td>FIFO. This is an array deque, not a linked-list insert at both ends written by hand.</td></tr><tr><td>Window max, deque</td><td><code>O(n)</code></td><td><code>O(k)</code></td><td>Each index enters once and leaves once. The answer sits at the front.</td></tr><tr><td>Window max, rescan</td><td><code>O(nk)</code></td><td><code>O(1)</code></td><td>Correct and slow. The deque removes that repeated work.</td></tr><tr><td>Empty deque</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Read the front only after the window is full, <code>i &gt;= k - 1</code>.</td></tr></tbody></table>
-<h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
-<p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/implement-queue-using-stacks/" rel="noopener noreferrer" target="_blank">Implement Queue using Stacks</a>. Two stacks. Amortized <code>O(1)</code> per operation. On one element the order is trivial.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Peek is <code>1</code>, pop is <code>1</code>, and empty is <code>false</code>.</p>
-<p>Push <code>1</code>, then push <code>2</code>. Both sit on the input stack. On peek the output stack is empty, so the input pours across in reverse: <code>2</code> first, then <code>1</code> on top. Peek is <code>1</code>, and pop is also <code>1</code>. <code>2</code> stays on the output stack, so empty is <code>false</code>. On one element the pour is trivial, because there is no second number to reverse. Each element moves from input to output once, amortized <code>O(1)</code>.</p>
-<figure class="code"><figcaption><span>Dsa12I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12I1 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> QueueByStacks {
-        Deque&lt;Integer&gt; in = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        Deque&lt;Integer&gt; out = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">void</span> push(<span class="tok-k">int</span> x) { in.push(x); }
-        <span class="tok-k">void</span> pour() {
-            <span class="tok-k">if</span> (out.isEmpty()) <span class="tok-k">while</span> (!in.isEmpty()) out.push(in.pop());
-        }
-        <span class="tok-k">int</span> peek() { pour(); <span class="tok-k">return</span> out.peek(); }
-        <span class="tok-k">int</span> pop() { pour(); <span class="tok-k">return</span> out.pop(); }
-        <span class="tok-k">boolean</span> empty() { <span class="tok-k">return</span> in.isEmpty() &amp;&amp; out.isEmpty(); }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// pour the input stack only when the output stack is empty</span>
-        QueueByStacks q = <span class="tok-k">new</span> QueueByStacks();
-        q.push(<span class="tok-n">1</span>);
-        q.push(<span class="tok-n">2</span>);
-        System.out.println(q.peek());
-        System.out.println(q.pop());
-        System.out.println(q.empty());
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-1
-false</code></pre></figure>
-<p><strong>Time and space:</strong> Each operation is amortized <code>O(1)</code> time. The two stacks are <code>O(n)</code> space.</p>
-<p><strong>Edges:</strong> Peek or pop on empty is illegal. One element peeks as itself. The second pop returns <code>2</code>. Pour only when the output is empty, or the order breaks.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/sliding-window-maximum/" rel="noopener noreferrer" target="_blank">Sliding Window Maximum</a>. A deque is <code>O(n)</code>. Drop an index from the front when it is older than <code>k</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>3 3 5 5 6 7</code>.</p>
-<p>On <code>1, 3, -1, -3, 5, 3, 6, 7</code> with <code>k = 3</code>, the first window max is <code>3</code>. The next window is also <code>3</code>, because <code>-1</code> is smaller. Then <code>5</code> becomes the front and stays for two windows. Then <code>6</code>, then <code>7</code>. Drop a front index that is less than or equal to <code>i - k</code>. Drop a smaller or equal value from the back. The deque is <code>O(n)</code>.</p>
-<figure class="code"><figcaption><span>Dsa12I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12I2 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// front index is the max, drop indexes that fell out of k</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, -<span class="tok-n">1</span>, -<span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">7</span>};
-        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
-        Deque&lt;Integer&gt; dq = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
-            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; dq.peekFirst() &lt;= i - k) dq.removeFirst();
-            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; a[dq.peekLast()] &lt;= a[i]) dq.removeLast();
-            dq.addLast(i);
-            <span class="tok-k">if</span> (i &gt;= k - <span class="tok-n">1</span>) {
-                <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-                sb.append(a[dq.peekFirst()]);
-            }
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3 3 5 5 6 7</code></pre></figure>
-<p><strong>Time and space:</strong> The deque is <code>O(n)</code> time and <code>O(k)</code> space.</p>
-<p><strong>Edges:</strong> An empty array has no window. <code>k = 1</code> makes the array itself the line. <code>k</code> equal to the length prints one max. Negative numbers do not break the compare.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/design-circular-queue/" rel="noopener noreferrer" target="_blank">Design Circular Queue</a>. A fixed array gives <code>O(1)</code> operations. Full and empty must look different.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The fourth enqueue is <code>false</code>. The rear is <code>3</code>. After the dequeue, <code>4</code> wraps, the front is <code>2</code>, and the rear is <code>4</code>.</p>
-<p>The capacity is <code>3</code>. <code>1</code>, <code>2</code>, and <code>3</code> fit. The size is <code>3</code>, the ring is full, and <code>4</code> does not enter. The rear index <code>(head + size - 1) % 3</code> holds <code>3</code>. Dequeue moves the head to <code>1</code> and the size to <code>2</code>. <code>4</code> sits at slot <code>(1 + 2) % 3 = 0</code>. The front is now <code>2</code> and the rear is <code>4</code>. Size <code>0</code> is empty and size <code>3</code> is full. Those two states do not look the same just because <code>head</code> matches.</p>
-<figure class="code"><figcaption><span>Dsa12I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12I3 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> CircularQueue {
-        <span class="tok-k">int</span>[] a;
-        <span class="tok-k">int</span> head;
-        <span class="tok-k">int</span> size;
-        CircularQueue(<span class="tok-k">int</span> k) { a = <span class="tok-k">new</span> <span class="tok-k">int</span>[k]; }
-        <span class="tok-k">boolean</span> enQueue(<span class="tok-k">int</span> v) {
-            <span class="tok-k">if</span> (size == a.length) <span class="tok-k">return</span> <span class="tok-l">false</span>;
-            a[(head + size) % a.length] = v;
-            size++;
-            <span class="tok-k">return</span> <span class="tok-l">true</span>;
-        }
-        <span class="tok-k">boolean</span> deQueue() {
-            <span class="tok-k">if</span> (size == <span class="tok-n">0</span>) <span class="tok-k">return</span> <span class="tok-l">false</span>;
-            head = (head + <span class="tok-n">1</span>) % a.length;
-            size--;
-            <span class="tok-k">return</span> <span class="tok-l">true</span>;
-        }
-        <span class="tok-k">int</span> front() { <span class="tok-k">return</span> size == <span class="tok-n">0</span> ? -<span class="tok-n">1</span> : a[head]; }
-        <span class="tok-k">int</span> rear() { <span class="tok-k">return</span> size == <span class="tok-n">0</span> ? -<span class="tok-n">1</span> : a[(head + size - <span class="tok-n">1</span>) % a.length]; }
-        <span class="tok-k">boolean</span> isFull() { <span class="tok-k">return</span> size == a.length; }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// size separates full from empty on a fixed ring</span>
-        CircularQueue q = <span class="tok-k">new</span> CircularQueue(<span class="tok-n">3</span>);
-        System.out.println(q.enQueue(<span class="tok-n">1</span>));
-        System.out.println(q.enQueue(<span class="tok-n">2</span>));
-        System.out.println(q.enQueue(<span class="tok-n">3</span>));
-        System.out.println(q.enQueue(<span class="tok-n">4</span>));
-        System.out.println(q.rear());
-        System.out.println(q.isFull());
-        System.out.println(q.deQueue());
-        System.out.println(q.enQueue(<span class="tok-n">4</span>));
-        System.out.println(q.rear());
-        System.out.println(q.front());
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
-true
-true
-false
-3
-true
-true
-true
-4
-2</code></pre></figure>
-<p><strong>Time and space:</strong> Each operation is <code>O(1)</code> time. The fixed array is <code>O(k)</code> space.</p>
-<p><strong>Edges:</strong> Capacity <code>1</code> becomes full on one enqueue, and a dequeue makes it empty again. Front and rear on empty are <code>-1</code>. Dequeue on empty is <code>false</code>, not a crash. The head can wrap back to <code>0</code>.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/moving-average-from-data-stream/" rel="noopener noreferrer" target="_blank">Moving Average from Data Stream</a>. The window sum is <code>O(1)</code> per call. Before <code>k</code> values arrive, divide by the size you have, not by <code>k</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1.0</code>, <code>5.5</code>, <code>4.666666666666667</code>, <code>6.0</code>.</p>
-<p>The window is <code>3</code>. <code>1</code> is alone, the size is <code>1</code>, and the average is <code>1.0</code>. Dividing by <code>k</code> would give the wrong <code>0.333</code>. <code>1</code> and <code>10</code> have size <code>2</code>, sum <code>11</code>, average <code>5.5</code>. When <code>3</code> arrives the size is <code>3</code>, the sum is <code>14</code>, and the average is <code>14/3</code>. <code>5</code> arrives, <code>1</code> leaves, the sum is <code>10 + 3 + 5 = 18</code>, and the average is <code>6.0</code>. Each call updates the sum in <code>O(1)</code>.</p>
-<figure class="code"><figcaption><span>Dsa12I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12I4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// divide by the values you have, not by k, until the window is full</span>
-        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
-        Deque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">10</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>}) {
-            q.addLast(x);
-            sum += x;
-            <span class="tok-k">if</span> (q.size() &gt; k) sum -= q.removeFirst();
-            System.out.println(sum / (<span class="tok-k">double</span>) q.size());
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1.0
-5.5
-4.666666666666667
-6.0</code></pre></figure>
-<p><strong>Time and space:</strong> Each call is <code>O(1)</code> time. The window is <code>O(k)</code> space.</p>
-<p><strong>Edges:</strong> The first call divides by size <code>1</code>. <code>k = 1</code> makes the average the current value. An empty stream has no next call. After the window is full, the old value leaves the sum.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/number-of-recent-calls/" rel="noopener noreferrer" target="_blank">Number of Recent Calls</a>. Drop old timestamps from the queue. Each call is amortized <code>O(1)</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1</code>, <code>2</code>, <code>3</code>, <code>3</code>.</p>
-<p><code>ping(1)</code> leaves the queue at <code>1</code>, size <code>1</code>. <code>ping(100)</code> makes the size <code>2</code>. <code>ping(3001)</code> covers <code>[1, 3001]</code>, <code>1</code> is still inside, and the size is <code>3</code>. <code>ping(3002)</code> covers <code>[2, 3002]</code>, so <code>1</code> is outside and leaves. What remains is <code>100, 3001, 3002</code>, size <code>3</code>. Each timestamp enters once and leaves once, amortized <code>O(1)</code>.</p>
-<figure class="code"><figcaption><span>Dsa12I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12I5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// drop a timestamp once it is more than 3000 ms old</span>
-        Deque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> t : <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">1</span>, <span class="tok-n">100</span>, <span class="tok-n">3001</span>, <span class="tok-n">3002</span>}) {
-            q.addLast(t);
-            <span class="tok-k">while</span> (q.peekFirst() &lt; t - <span class="tok-n">3000</span>) q.removeFirst();
-            System.out.println(q.size());
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-2
-3
-3</code></pre></figure>
-<p><strong>Time and space:</strong> Each ping is amortized <code>O(1)</code> time. The queue is <code>O(n)</code> space in the worst case.</p>
-<p><strong>Edges:</strong> One ping is <code>1</code>. The same timestamp twice keeps both inside. A front older than <code>3000</code> leaves. A front equal to <code>t - 3000</code> stays. The first ping on an empty queue has size <code>1</code>.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/time-needed-to-buy-tickets/" rel="noopener noreferrer" target="_blank">Time Needed to Buy Tickets</a>. A queue simulation is <code>O(n * tickets)</code>. A direct formula is also <code>O(n)</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>6</code> seconds.</p>
-<p><code>tickets</code> is <code>2, 3, 2</code> and <code>k</code> is <code>2</code>. Person <code>2</code> needs <code>2</code> tickets. Everyone at that index or before contributes <code>min(tickets[i], 2)</code> seconds: <code>2</code>, <code>2</code>, <code>2</code>. Everyone after <code>k</code> would contribute <code>min(tickets[i], 1)</code>, and there is nobody after. The total is <code>6</code>. A queue simulation spends one second per ticket, <code>O(n * tickets)</code>. This formula is <code>O(n)</code>.</p>
-<figure class="code"><figcaption><span>Dsa12I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12I6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// people at or before k buy up to tickets[k], people after buy one less</span>
-        <span class="tok-k">int</span>[] tickets = {<span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>};
-        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
-        <span class="tok-k">int</span> need = tickets[k];
-        <span class="tok-k">int</span> time = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; tickets.length; i++) {
-            <span class="tok-k">if</span> (i &lt;= k) time += Math.min(tickets[i], need);
-            <span class="tok-k">else</span> time += Math.min(tickets[i], need - <span class="tok-n">1</span>);
-        }
-        System.out.println(time);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6</code></pre></figure>
-<p><strong>Time and space:</strong> The formula is <code>O(n)</code> time and <code>O(1)</code> space. The simulation is <code>O(n * tickets)</code> time.</p>
-<p><strong>Edges:</strong> <code>k = 0</code> gives the first person <code>tickets[0]</code> seconds, and later people buy one less. One person takes exactly that person's tickets. When <code>tickets[k]</code> is <code>1</code>, everyone contributes at most <code>1</code>, and people after <code>k</code> contribute <code>0</code>.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/reveal-cards-in-increasing-order/" rel="noopener noreferrer" target="_blank">Reveal Cards In Increasing Order</a>. Simulate the indexes with a deque in <code>O(n)</code>. Then place the sorted values on those indexes.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>2 13 3 11 5 17 7</code>.</p>
-<p>The sorted deck is <code>2, 3, 5, 7, 11, 13, 17</code>. Indexes <code>0..6</code> sit on a deque. Give the front index the next smallest card, then send the next index to the back. Index <code>0</code> gets <code>2</code>, <code>2</code> gets <code>3</code>, <code>4</code> gets <code>5</code>, <code>6</code> gets <code>7</code>, <code>3</code> gets <code>11</code>, <code>1</code> gets <code>13</code>, and <code>5</code> gets <code>17</code>. The deque simulation is <code>O(n)</code> after the <code>O(n log n)</code> sort.</p>
-<figure class="code"><figcaption><span>Dsa12I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12I7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// reveal the next sorted card, then move the next index to the back</span>
-        <span class="tok-k">int</span>[] deck = {<span class="tok-n">17</span>, <span class="tok-n">13</span>, <span class="tok-n">11</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>, <span class="tok-n">7</span>};
-        Arrays.sort(deck);
-        Deque&lt;Integer&gt; idx = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; deck.length; i++) idx.add(i);
-        <span class="tok-k">int</span>[] ans = <span class="tok-k">new</span> <span class="tok-k">int</span>[deck.length];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : deck) {
-            ans[idx.removeFirst()] = v;
-            <span class="tok-k">if</span> (!idx.isEmpty()) idx.addLast(idx.removeFirst());
-        }
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : ans) {
-            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-            sb.append(v);
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2 13 3 11 5 17 7</code></pre></figure>
-<p><strong>Time and space:</strong> The sort is <code>O(n log n)</code> time, and the deque is <code>O(n)</code> time and <code>O(n)</code> space.</p>
-<p><strong>Edges:</strong> One card is that same card. Two cards put the first sorted card at index <code>0</code> and the second at index <code>1</code>, with no index left to move. An empty deck is an empty line.</p></div></details>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>The queue demo offers values and then polls the oldest, so the first printed line is 10, the value that went in first among the ones it removes. The window demo keeps indexes. Whenever the front index is the max of a full window, the program prints that value. The printed row is 3 5 5. Say which window each of those three numbers belongs to before you move on. An empty poll is not zero. Check the size first.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Storing values in the window deque and then failing to know whether that value is still inside the window. Store the index.</li><li>Pushing the new index before dropping the smaller ones behind it. The deque would no longer be decreasing.</li><li>Forgetting to drop the front index once it is more than k steps behind.</li><li>Using a stack for first-in-first-out. The oldest item would be stuck at the bottom.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Queue.</strong> The front of a queue is the one who arrived first and has not left yet.</li><li><strong>2. Deque of indexes.</strong> In a window maximum, the largest number of every contiguous window of size <code>k</code> is required.</li><li><strong>3. Window maximum.</strong> When the window is full, the value at the front is the maximum of that window.</li><li>Read the trace again, including the empty input and the one-item case.</li><li><strong>5. Edge.</strong> Peek or pop on empty is illegal. One element peeks as itself. The second pop returns <code>2</code>. Pour only when the output is empty, or the order breaks.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>After <code>10</code> and <code>20</code>, why does the first <code>removeFirst</code> not return <code>20</code>? Why does <code>30</code> still leave last even after joining later?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first <code>removeFirst</code> returns <code>10</code>, not <code>20</code>. <code>30</code> leaves last because it joined at the back last.</p>
-<p><code>addLast(10)</code>, <code>addLast(20)</code>. The front is <code>10</code>. The first remove is <code>10</code>. Then <code>addLast(30)</code>, and the front is now <code>20</code>. The second remove is <code>20</code>. The third remove is <code>30</code>. A stack would have popped <code>20</code> first. Here the two ends are different.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first <code>removeFirst</code> returns <code>10</code>, not <code>20</code>. <code>30</code> leaves last because it joined at the back last. <code>addLast(10)</code>, <code>addLast(20)</code>. The front is <code>10</code>. The first remove is <code>10</code>. Then <code>addLast(30)</code>, and the front is now <code>20</code>. The second remove is <code>20</code>. The third remove is <code>30</code>.</p>
 <figure class="code"><figcaption><span>Dsa12Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q1 {
@@ -912,12 +323,9 @@ true
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
 20
-30</code></pre></figure>
-<p><strong>Time and space:</strong> The three removes are amortized <code>O(1)</code>. The queue is <code>O(n)</code> space.</p>
-<p><strong>Edges:</strong> One add makes the first remove that same number. Remove on empty throws. <code>30</code> joins after <code>10</code> has left, and it still does not leave before <code>20</code>.</p></div></details>
+30</code></pre></figure></div></details>
 <ol start="2"><li>How do <code>push</code> and <code>pop</code> turn this same <code>ArrayDeque</code> into a stack, while <code>addLast</code> and <code>removeFirst</code> make a queue?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>push</code> and <code>pop</code> use one side, so the first pop is <code>20</code>. <code>addLast</code> joins at the back and <code>removeFirst</code> leaves from the front, so the first remove is <code>10</code>.</p>
-<p>Both store <code>10</code> then <code>20</code>. The stack is last in, first out. The queue is first in, first out. The class is the same. The method names choose the rule.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>push</code> and <code>pop</code> use one side, so the first pop is <code>20</code>. <code>addLast</code> joins at the back and <code>removeFirst</code> leaves from the front, so the first remove is <code>10</code>. Both store <code>10</code> then <code>20</code>. The stack is last in, first out.</p>
 <figure class="code"><figcaption><span>Dsa12Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q2 {
@@ -935,12 +343,9 @@ true
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>20
-10</code></pre></figure>
-<p><strong>Time and space:</strong> Both operations are amortized <code>O(1)</code> time and <code>O(1)</code> extra space on these two numbers.</p>
-<p><strong>Edges:</strong> <code>pop</code> and <code>removeFirst</code> both throw on an empty deque. One number returns that same number under both rules. <code>addFirst</code> would change the queue front. This demo does not call it.</p></div></details>
+10</code></pre></figure></div></details>
 <ol start="3"><li>What does one extra <code>removeFirst</code> do on an empty deque, and why are the three removes in this demo safe?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The extra <code>removeFirst</code> throws <code>NoSuchElementException</code>. The three removes are safe because three adds already happened: <code>10</code>, <code>20</code>, <code>30</code>.</p>
-<p>A number is sitting there before every one of those removes. The fourth remove hits an empty deque. There is nothing left to take.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The extra <code>removeFirst</code> throws <code>NoSuchElementException</code>. The three removes are safe because three adds already happened: <code>10</code>, <code>20</code>, <code>30</code>. A number is sitting there before every one of those removes. The fourth remove hits an empty deque. There is nothing left to take.</p>
 <figure class="code"><figcaption><span>Dsa12Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.Deque;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q3 {
@@ -965,122 +370,16 @@ true
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
 20
 30
-NoSuchElementException</code></pre></figure>
-<p><strong>Time and space:</strong> The removes are amortized <code>O(1)</code> time. The queue is <code>O(n)</code> space while the numbers are stored.</p>
-<p><strong>Edges:</strong> Starting empty makes the first remove throw at once. One add makes one remove safe, and the second throws. <code>addLast</code> on an empty deque is safe. That first number is both the front and the back.</p></div></details>
-<ol start="4"><li>Why does the window maximum keep indexes instead of values? Why is a value alone not enough when two values are equal?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An index records the place. A value does not. On <code>5, 1, 5</code> with <code>k = 2</code>, the first <code>5</code> at index <code>0</code> leaves the window, and the second <code>5</code> at index <code>2</code> stays at the front.</p>
-<p>At <code>i = 2</code>, <code>0 &lt;= 2 - 2</code>. Index <code>0</code> is outside. A deque that stored only the value <code>5</code> would see both fives as the same and could not tell which one left. The value at index <code>2</code> is still the max, <code>5</code>.</p>
-<figure class="code"><figcaption><span>Dsa12Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// equal values stay distinct because the deque stores indexes</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>};
-        <span class="tok-k">int</span> k = <span class="tok-n">2</span>;
-        Deque&lt;Integer&gt; dq = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">int</span> dropped = -<span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
-            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; dq.peekFirst() &lt;= i - k) dropped = dq.removeFirst();
-            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; a[dq.peekLast()] &lt;= a[i]) dq.removeLast();
-            dq.addLast(i);
-        }
-        System.out.println(dropped);
-        System.out.println(dq.peekFirst());
-        System.out.println(a[dq.peekFirst()]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-2
-5</code></pre></figure>
-<p><strong>Time and space:</strong> The deque walk is <code>O(n)</code> time and <code>O(k)</code> space.</p>
-<p><strong>Edges:</strong> <code>k = 1</code> makes every index its own front, and the old index leaves at once. One element is never dropped. Two different indexes with the same value collapse into one entry in a value-only deque.</p></div></details>
-<ol start="5"><li>At <code>i = 3</code>, how is index <code>0</code> outside the window, and how does the condition <code>&lt;= i - k</code> catch it?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>i - k = 0</code>. Index <code>0</code> is <code>&lt;= 0</code>, so it is before the window start <code>1</code>. The condition catches it.</p>
-<p><code>k = 3</code>. The window start is <code>i - k + 1 = 1</code>. Index <code>0</code> equals <code>i - k</code>, so it is before that start. <code>peekFirst() &lt;= i - k</code> is true, and <code>removeFirst</code> drops it. In this chapter's real walk, index <code>0</code> has often already left under the value rule. The rule still asks the front on every step.</p>
-<figure class="code"><figcaption><span>Dsa12Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// index 0 is the boundary i - k, so it is already outside</span>
-        <span class="tok-k">int</span> i = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span> index = <span class="tok-n">0</span>;
-        System.out.println(i - k);
-        System.out.println(index &lt;= i - k);
-        System.out.println(i - k + <span class="tok-n">1</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-true
-1</code></pre></figure>
-<p><strong>Time and space:</strong> One compare is <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> At <code>i = 0</code>, <code>i - k</code> is negative, so no index is outside. <code>k = 1</code> makes <code>i - k = i - 1</code>, and the previous index is outside. Do not <code>peekFirst</code> on an empty deque.</p></div></details>
-<ol start="6"><li>At <code>i = 1</code>, why does index <code>0</code> leave from the back, even though it is still inside the window?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Index <code>0</code> is still inside the window, because <code>0 &lt;= 1 - 3</code> is false. It leaves from the back because the value <code>1</code> is smaller than the new value <code>3</code>.</p>
-<p><code>a</code> is <code>1, 3, 2, 5, 4</code>. <code>i = 1</code> and <code>k = 3</code>. The outside test is <code>i - k = -2</code>. Index <code>0</code> is larger than that, so it is still alive. The back rule is <code>a[0] &lt;= a[1]</code>, which is <code>1 &lt;= 3</code>, true. A smaller candidate will leave the window sooner and cannot be the max. The new index <code>1</code> takes its place.</p>
-<figure class="code"><figcaption><span>Dsa12Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// index 0 is inside the window and still loses because 1 &lt;= 3</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span> i = <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
-        <span class="tok-k">int</span> index = <span class="tok-n">0</span>;
-        System.out.println(index &lt;= i - k);
-        System.out.println(a[index] &lt;= a[i]);
-        System.out.println(a[i]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
-true
-3</code></pre></figure>
-<p><strong>Time and space:</strong> The two compares are <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> An equal value also leaves from the back, under <code>&lt;=</code>. With <code>k = 1</code>, index <code>0</code> is already outside at <code>i = 1</code> by the front rule, so it does not survive until the back rule. Do not peek the back of an empty deque.</p></div></details>
-<ol start="7"><li>Why is the output not three lines? Which two windows are the two <code>5</code> values in <code>3 5 5</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The output is one line, <code>3 5 5</code>, not three <code>println</code> calls. The first <code>5</code> is the window <code>3, 2, 5</code>. The second <code>5</code> is the window <code>2, 5, 4</code>.</p>
-<p>The max of <code>1, 3, 2</code> is <code>3</code>. The max of <code>3, 2, 5</code> is <code>5</code>. The max of <code>2, 5, 4</code> is <code>5</code>. A <code>StringBuilder</code> inserts a space between them. Separate <code>println</code> calls would make three lines. Both fives come from index <code>3</code>, which stays at the front for two windows.</p>
-<figure class="code"><figcaption><span>Dsa12Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa12Q7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one line, and the two 5s are the windows 3,2,5 and 2,5,4</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">5</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span> k = <span class="tok-n">3</span>;
-        Deque&lt;Integer&gt; dq = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
-            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; dq.peekFirst() &lt;= i - k) dq.removeFirst();
-            <span class="tok-k">while</span> (!dq.isEmpty() &amp;&amp; a[dq.peekLast()] &lt;= a[i]) dq.removeLast();
-            dq.addLast(i);
-            <span class="tok-k">if</span> (i &gt;= k - <span class="tok-n">1</span>) {
-                <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-                sb.append(a[dq.peekFirst()]);
-            }
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3 5 5</code></pre></figure>
-<p><strong>Time and space:</strong> The deque is <code>O(n)</code> time and <code>O(k)</code> space.</p>
-<p><strong>Edges:</strong> <code>k = 1</code> makes the line <code>1 3 2 5 4</code>, one window per element. <code>k</code> equal to the length prints one number, the max of the whole array, <code>5</code>. An empty array leaves the builder empty, and <code>println</code> can still write one blank line.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write <code>QueuePractice.java</code>. Match the public class to the file. First build a queue, from <code>ArrayDeque</code>. Put <code>5</code>, then <code>6</code>, then <code>7</code> with <code>addLast</code>. Print <code>removeFirst</code> three times. The lines should be <code>5</code>, <code>6</code>, <code>7</code>. <code>7</code> arrived last and should leave last. Do not mix in <code>addFirst</code> in the middle. After it becomes empty, do not write another remove.</p>
-<p>After that, write a window maximum. Keep the array <code>4, 1, 4</code> and keep <code>k</code> at <code>2</code>. The max of the first window <code>4, 1</code> is <code>4</code>. The max of the second window <code>1, 4</code> is <code>4</code>. The deque should keep indexes. Before each new index, remove from the front the index that is smaller than or equal to <code>i - k</code>. Then remove from the back the indexes whose value is smaller than or equal to the new number. Then join the index at the back. When <code>i &gt;= 1</code>, write the front value into a <code>StringBuilder</code>, with one space between numbers. After the three lines of the queue, <code>main</code> should print one line <code>4 4</code>. Do not write the two maximums with separate <code>println</code> calls, or two lines will appear in place of one line.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>How does a queue keep first in, first out?</summary><div class="qa__a prose"><p>A new number joins at the back with <code>addLast</code>. A number leaves from the front with <code>removeFirst</code>. The one who entered first is the one who leaves first, until the one ahead of it has already left. In the demo <code>10</code> arrived first and <code>20</code> arrived later. The first print is <code>10</code>. <code>30</code> joins at the back after that and leaves last.</p>
-<p>A stack does the opposite on this same class with <code>push</code> and <code>pop</code>, because both actions happen on one side. A queue uses two different ends. The method names are the rule. <code>10</code>, <code>20</code>, <code>30</code> show that rule by printing it.</p></div></details>
-<details class="note qa" id="en-q2"><summary>What do addLast and removeFirst require on an empty deque?</summary><div class="qa__a prose"><p><code>addLast</code> can run even on an empty deque. The first number is both the front and the back at that moment. <code>removeFirst</code> should not run on an empty deque. There is no number to remove, and Java throws an exception. The demo adds three and removes three. Before every remove, something is sitting inside.</p>
-<p><code>30</code> joins when <code>10</code> has already left and <code>20</code> is still the front. Keep the account even. One extra remove is a crash. The window deque also looks at <code>isEmpty</code> before <code>removeFirst</code>, in the condition of the <code>while</code>. That same habit helps in the queue demo too, except here you matched the count yourself.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why does the window maximum keep indexes, and not values?</summary><div class="qa__a prose"><p>A value does not say which index it was on. As the window moves forward, an old index goes outside. If only <code>3</code> is sitting there, you do not know whether it is the <code>3</code> at index <code>1</code> or some other one. From the index, <code>a[index]</code> gives the value, and <code>index &lt;= i - k</code> also tells you whether it is outside.</p>
-<p>Two equal values can sit on different indexes. One outside, one inside. The value makes both look the same. The index keeps them apart. In this sample <code>5</code> is on one index, <code>3</code>, and it stays at the front for two windows. The index is what says it is still inside.</p></div></details>
-<details class="note qa" id="en-q4"><summary>How does an index that left the window drop from the front?</summary><div class="qa__a prose"><p>The start of the window is <code>i - k + 1</code>. An index that is <code>i - k</code> or smaller is before the start. <code>peekFirst</code> looks at that index. If <code>&lt;=</code> is true, <code>removeFirst</code> removes it. There is a loop, so if more than one old index is outside at once, all of them leave. The front stays a part of the current window, or the deque becomes empty.</p>
-<p>At <code>i = 3</code> and <code>k = 3</code>, <code>i - k</code> is <code>0</code>. Index <code>0</code> is outside. In this walk it has already left by the value rule, so the front stays <code>1</code> and <code>1 &lt;= 0</code> is false. The rule still asks the front at every step. An index that is outside cannot become the answer.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why does a smaller value at the back leave?</summary><div class="qa__a prose"><p>The new number is larger than or equal to the old one, and the new index will stay in the window longer. The old smaller index will go outside sooner, and while it is inside it still cannot become the max. At <code>i = 1</code> the value is <code>3</code> and the value at index <code>0</code> is <code>1</code>. <code>1</code> leaves. <code>3</code> joins at the back in its place.</p>
-<p>At <code>i = 3</code> the value <code>5</code> is larger than both the <code>2</code> and the <code>3</code> at the back. Both indexes leave. Only the new index remains in the deque. The shape stays this: values get smaller from the front to the back. When a new larger value arrives, the ones at the back fall. That is how the front stays the largest.</p></div></details>
-<details class="note qa" id="en-q6"><summary>Why is the front the answer, and why is 3 5 5 one line?</summary><div class="qa__a prose"><p>The index at the front has the largest value among the remaining candidates, and that index is still in the window. The smaller ones left from the back, and the outside ones left from the front. <code>peekFirst</code> does not remove it, because it can stay the max in the next window. The <code>5</code> at index <code>3</code> stays at the front for two windows.</p>
-<p>The print starts when the window is full, <code>i &gt;= 2</code>. The <code>StringBuilder</code> joins the first max with no space, and joins one space before each later max. Three windows, three numbers, one line: <code>3 5 5</code>. A separate <code>println</code> would make three lines. The expected output of this file is one line. <code>3</code> is the first window. Both <code>5</code> values are the next two windows.</p></div></details></div>
+NoSuchElementException</code></pre></figure></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>How does a queue keep first in, first out?</summary><div class="qa__a prose"><p>A new number joins at the back with <code>addLast</code>. A number leaves from the front with <code>removeFirst</code>. The one who entered first is the one who leaves first, until the one ahead of it has already left. In the demo <code>10</code> arrived first and <code>20</code> arrived later. The first print is <code>10</code>.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What do addLast and removeFirst require on an empty deque?</summary><div class="qa__a prose"><p><code>addLast</code> can run even on an empty deque. The first number is both the front and the back at that moment. <code>removeFirst</code> should not run on an empty deque. There is no number to remove, and Java throws an exception. The demo adds three and removes three. Before every remove, something is sitting inside.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why does the window maximum keep indexes, and not values?</summary><div class="qa__a prose"><p>A value does not say which index it was on. As the window moves forward, an old index goes outside. If only <code>3</code> is sitting there, you do not know whether it is the <code>3</code> at index <code>1</code> or some other one.</p></div></details>
+<details class="note qa" id="en-q4"><summary>How does an index that left the window drop from the front?</summary><div class="qa__a prose"><p>The start of the window is <code>i - k + 1</code>. An index that is <code>i - k</code> or smaller is before the start. <code>peekFirst</code> looks at that index. If <code>&lt;=</code> is true, <code>removeFirst</code> removes it. There is a loop, so if more than one old index is outside at once, all of them leave.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Why does a smaller value at the back leave?</summary><div class="qa__a prose"><p>The new number is larger than or equal to the old one, and the new index will stay in the window longer. The old smaller index will go outside sooner, and while it is inside it still cannot become the max. At <code>i = 1</code> the value is <code>3</code> and the value at index <code>0</code> is <code>1</code>.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
+<ol><li><a href="https://leetcode.com/problems/implement-queue-using-stacks/" rel="noopener noreferrer" target="_blank">Implement Queue using Stacks</a> — Easy</li><li><a href="https://leetcode.com/problems/sliding-window-maximum/" rel="noopener noreferrer" target="_blank">Sliding Window Maximum</a> — Hard</li><li><a href="https://leetcode.com/problems/number-of-recent-calls/" rel="noopener noreferrer" target="_blank">Number of Recent Calls</a> — Easy</li><li><a href="https://leetcode.com/problems/moving-average-from-data-stream/" rel="noopener noreferrer" target="_blank">Moving Average from Data Stream</a> — Easy</li><li><a href="https://leetcode.com/problems/design-circular-queue/" rel="noopener noreferrer" target="_blank">Design Circular Queue</a> — Medium</li><li><a href="https://leetcode.com/problems/time-needed-to-buy-tickets/" rel="noopener noreferrer" target="_blank">Time Needed to Buy Tickets</a> — Easy</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../stack/"><span>Previous</span><strong>Stack</strong></a><a class="pager__next" href="../trees/"><span>Next</span><strong>Trees</strong></a></nav>
     </div>
       

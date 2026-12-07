@@ -71,28 +71,23 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 22 of 23</p>
       <p class="lede">AND, OR, XOR, shifts, counting set bits, and the power-of-two test.</p>
       <ul class="meta">
-        <li>28 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=bits">bits</a> <a class="tag" href="../../../search/?tag=xor">xor</a> <a class="tag" href="../../../search/?tag=shift">shift</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-bitwise-ops">1. Bitwise ops</a><ol><li><a href="#hi-11-and-or-xor-on-5-and-3">1.1 AND OR XOR on 5 and 3</a></li><li><a href="#hi-12-a-left-shift">1.2 A left shift</a></li></ol></li><li><a href="#hi-2-count-set-bits">2. Count set bits</a><ol><li><a href="#hi-21-the-last-bit">2.1 The last bit</a></li><li><a href="#hi-22-shift-right">2.2 Shift right</a></li></ol></li><li><a href="#hi-3-power-of-two">3. Power of two</a><ol><li><a href="#hi-31-one-bit-is-on">3.1 One bit is on</a></li><li><a href="#hi-32-n-and-n-1">3.2 n and n-1</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Bit <code>0</code> ya <code>1</code> hota hai. Java ka <code>int</code> aise bits ki ek line hai. Aap abhi tak <code>int</code> ko poora number samajh kar jodte aur ghatate rahe. Is chapter mein us number ke andar ki line dikhegi. Operators <code>AND</code>, <code>OR</code>, <code>XOR</code>, aur shift us line pe kaam karte hain, decimal ke jod pe nahi.</p>
 <p>Abhishek, do chhote numbers kaafi hain. <code>5</code> ki bits <code>101</code> hain. <code>3</code> ki bits <code>011</code> hain. Neeche sirf wahi bits likhta hoon jo matter karti hain. <code>int</code> mein aur bits bhi hoti hain, woh is pair mein <code>0</code> hain. In do lines se <code>AND</code> ki value <code>1</code> banti hai, <code>OR</code> ki <code>7</code>, aur <code>XOR</code> ki <code>6</code>. <code>1 &lt;&lt; 3</code> ki value <code>8</code> hai. Yeh chaar numbers BitOps ki chaar lines hain.</p>
 <p>Doosri file do kaam karti hai. <code>13</code> ki bits <code>1101</code> hain, isliye set bits ki ginti <code>3</code> hai. Set bit ka matlab woh bit hai jo <code>1</code> hai. <code>8</code> power of two hai, <code>6</code> nahi hai. Power of two wale number mein ek hi bit <code>1</code> hota hai. Test <code>n &gt; 0</code> aur <code>n &amp; (n - 1)</code> ko milakar chalta hai.</p>
-<p>Pehle bits ko paper pe upar neeche likho, phir operator chalao. Decimal yaad karne se pehle <code>101</code> aur <code>011</code> ko column mein dekhna tez hai. Code chhota hai. Samajh columns mein hai.</p>
-<h2 id="hi-1-bitwise-ops"><a href="#hi-1-bitwise-ops">1. Bitwise ops</a></h2>
-<h3 id="hi-11-and-or-xor-on-5-and-3"><a href="#hi-11-and-or-xor-on-5-and-3">1.1 AND OR XOR on 5 and 3</a></h3>
-<p><code>5</code> ko tod lo. <code>4 + 1 = 5</code>. <code>4</code> bit value <code>100</code> hai, <code>1</code> bit value <code>001</code> hai. Saath likho to <code>101</code>. Beech ka bit, jiski value <code>2</code> hai, <code>5</code> mein band hai. <code>3</code> hai <code>2 + 1</code>, yaani <code>011</code>. Left wala bit, value <code>4</code>, <code>3</code> mein band hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Bit int ke binary form mein 0 ya 1 hai. AND, jise &amp; likhte hain, bit tab rakhta hai jab dono sides pe ho. OR, jise | likhte hain, bit tab rakhta hai jab kisi ek side pe ho. XOR, jise ^ likhte hain, bit tab rakhta hai jab sides alag hon. Left shift, 1 &lt;&lt; k, ek bit ko k jagah khiskata hai aur overflow na ho to 2^k se multiply karta hai. n &amp; 1 aakhri bit hai. n &amp; (n - 1) sabse neeche wali set bit hataata hai, aur positive power of two ek aise clear ke baad zero ban jaati hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force number ko binary string bana ke characters ginta hai. Better loop number ko shift karta hai aur n &amp; 1 jodta hai, jo O(bits) hai aur string nahi leta. Optimal power-of-two test ek expression hai, n &gt; 0 &amp;&amp; (n &amp; (n - 1)) == 0, jo O(1) hai. Yahi bit tricks scan ki jagah tab aati hain jab sawal parity, lowest set bit, ya missing number ka ho jo XOR mein cancel ho jaaye.</p>
+<h4 id="hi-11-and-or-xor-on-5-and-3"><a href="#hi-11-and-or-xor-on-5-and-3">1.1 AND OR XOR on 5 and 3</a></h4>
 <p>Teen columns socho, left se right, values <code>4</code>, <code>2</code>, aur <code>1</code>.</p>
 <p><code>5</code> hai <code>1 0 1</code>.</p>
 <p><code>3</code> hai <code>0 1 1</code>.</p>
-<p><code>AND</code> ka sign <code>&amp;</code> hai. Ek column mein result <code>1</code> tab banta hai jab upar bhi <code>1</code> ho aur neeche bhi <code>1</code> ho. Value <code>4</code> wala column: <code>1</code> aur <code>0</code>, result <code>0</code>. Value <code>2</code> wala column: <code>0</code> aur <code>1</code>, result <code>0</code>. Value <code>1</code> wala column: <code>1</code> aur <code>1</code>, result <code>1</code>. Teeno columns <code>001</code> hain. Decimal <code>1</code>. Isliye <code>5 &amp; 3</code> print karega <code>1</code>.</p>
-<p><code>OR</code> ka sign <code>|</code> hai. Column mein <code>1</code> tab banta hai jab kisi ek side pe <code>1</code> ho. Dono pe <code>1</code> ho tab bhi result <code>1</code> rehta hai. Value <code>4</code>: <code>1</code> aur <code>0</code> se <code>1</code>. Value <code>2</code>: <code>0</code> aur <code>1</code> se <code>1</code>. Value <code>1</code>: <code>1</code> aur <code>1</code> se <code>1</code>. Result <code>111</code> hai. <code>4 + 2 + 1 = 7</code>. <code>5 | 3</code> ki value <code>7</code> hai.</p>
-<p><code>XOR</code> ka sign <code>^</code> hai. XOR tab <code>1</code> deta hai jab dono bits alag hon. Dono <code>0</code> hon to <code>0</code>. Dono <code>1</code> hon to <code>0</code>. Value <code>4</code>: <code>1</code> aur <code>0</code> alag hain, result <code>1</code>. Value <code>2</code>: <code>0</code> aur <code>1</code> alag hain, result <code>1</code>. Value <code>1</code>: <code>1</code> aur <code>1</code> same hain, result <code>0</code>. Result <code>110</code> hai. <code>4 + 2 = 6</code>. <code>5 ^ 3</code> ki value <code>6</code> hai.</p>
-<p>Teen operators ko ek sentence mein rakh lo. <code>AND</code> dono maangta hai. <code>OR</code> ek bhi kaafi hai. <code>XOR</code> farak maangta hai. <code>5</code> aur <code>3</code> pe yeh teen answers <code>1</code>, <code>7</code>, aur <code>6</code> hain. Inhe alag se yaad mat karo. Columns se nikaalo.</p>
-<h3 id="hi-12-a-left-shift"><a href="#hi-12-a-left-shift">1.2 A left shift</a></h3>
-<p>Shift ka sign do <code>&lt;</code> hain: <code>&lt;&lt;</code>. Ek <code>&lt;</code> comparison hai. Do <code>&lt;&lt;</code> bits ko left le jaate hain. <code>1 &lt;&lt; 3</code> ka matlab hai number <code>1</code> ki bits ko teen jagah left khiskao. Khali hui right jagah pe <code>0</code> aata hai.</p>
-<p><code>1</code> ki bits <code>0001</code> socho. Ek left move pe <code>0010</code>, yeh <code>2</code> hai. Doosri move pe <code>0100</code>, yeh <code>4</code> hai. Teesri move pe <code>1000</code>, yeh <code>8</code> hai. Teen baar double hua: <code>1 * 2 * 2 * 2 = 8</code>. Jab left side se koi <code>1</code> bahar na gire, tab har left shift number ko double karti hai. Is chhote example mein <code>1</code> teen baar left gaya aur <code>8</code> bana.</p>
+<h4 id="hi-12-a-left-shift"><a href="#hi-12-a-left-shift">1.2 A left shift</a></h4>
 <p><code>main</code> chaar prints karti hai, isi order mein: <code>5 &amp; 3</code>, <code>5 | 3</code>, <code>5 ^ 3</code>, aur <code>1 &lt;&lt; 3</code>. Chaar lines <code>1</code>, <code>7</code>, <code>6</code>, <code>8</code> hain.</p>
 <figure class="code"><figcaption><span>BitOps.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BitOps {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -108,16 +103,7 @@
 7
 6
 8</code></pre></figure>
-<p>In operators ka kaam jod se alag hai. <code>5 &amp; 3</code> bits ka <code>AND</code> hai, paanch guna teen nahi. Java mein <code>^</code> power ka sign nahi hai. <code>^</code> XOR hai, jo alag bits pe <code>1</code> rakhta hai. <code>&lt;&lt;</code> chhota-bada compare nahi karta. Woh bits khiskata hai.</p>
-<p>Agar aap <code>5 &amp; 3</code> ko calculator pe decimal <code>AND</code> dhundhoge to atak jaoge. Paper pe <code>101</code> aur <code>011</code> likho. Teesra column hi sirf dono mein <code>1</code> hai. Wahi <code>1</code> answer hai. Baaki do operators usi paper se nikal jaate hain.</p>
-<h2 id="hi-2-count-set-bits"><a href="#hi-2-count-set-bits">2. Count set bits</a></h2>
-<h3 id="hi-21-the-last-bit"><a href="#hi-21-the-last-bit">2.1 The last bit</a></h3>
-<p>Set bit woh jagah hai jahan <code>1</code> pada hai. <code>13</code> ko todo. <code>8 + 4 + 1 = 13</code>. <code>2</code> wala hissa nahi hai. Bits <code>1101</code> hain. Left se: <code>8</code> on, <code>4</code> on, <code>2</code> off, <code>1</code> on. Teen <code>1</code> hain. Ginti <code>3</code> honi chahiye.</p>
-<p>Aakhri bit padhne ka tarika <code>n &amp; 1</code> hai. <code>1</code> ki bits <code>...0001</code> hain. <code>AND</code> sirf us column ko zinda rakhta hai jahan dono <code>1</code> hon. Baaki columns mein <code>1</code> ka bit <code>0</code> hai, isliye woh cut jaate hain. Jo bachta hai woh number ka aakhri bit hai. Odd number pe aakhri bit <code>1</code> hota hai, <code>n &amp; 1</code> ki value <code>1</code> hai. Even number pe aakhri bit <code>0</code> hota hai, <code>n &amp; 1</code> ki value <code>0</code> hai.</p>
-<p><code>13</code> odd hai. <code>13 &amp; 1</code> ki value <code>1</code> hai. Count mein yeh <code>1</code> judta hai. Abhi ginti poori nahi hai. Baaki bits <code>110</code> hain, jo <code>6</code> hai. Unhe aakhri jagah pe laane ke liye right shift chahiye. Woh agla step hai.</p>
-<p>Code <code>c += n &amp; 1</code> likhta hai. <code>c</code> shuru mein <code>0</code> hai. Har chakkar aakhri bit jodta hai, <code>0</code> ho ya <code>1</code>. <code>0</code> jodne se ginti nahi badalti, aur even bit ka hisaab phir bhi ho jaata hai. Sirf odd pe jodna alag se <code>if</code> mangta. <code>AND</code> wahi <code>if</code> ka kaam kar deta hai.</p>
-<h3 id="hi-22-shift-right"><a href="#hi-22-shift-right">2.2 Shift right</a></h3>
-<p>Right shift ka sign <code>&gt;&gt;</code> hai. <code>n &gt;&gt;= 1</code> ka matlab <code>n = n &gt;&gt; 1</code> hai. Bits ek jagah right jaati hain. Aakhri bit gir jaata hai. <code>1101</code> right jaakar <code>110</code> banta hai. Decimal mein <code>13</code> ka aadha, neeche ki taraf, <code>6</code> hai. Odd number pe bhi yeh integer shift hai. Point nahi aata. <code>13</code> se <code>6</code> banta hai, <code>6.5</code> nahi.</p>
+<h4 id="hi-22-shift-right"><a href="#hi-22-shift-right">2.2 Shift right</a></h4>
 <p>Loop tab tak chalti hai jab tak <code>n &gt; 0</code>. Har chakkar do kaam karta hai. Aakhri bit count mein jodo. Phir <code>n</code> ko right shift karo. Jab <code>n</code> zero ho jaye, koi set bit bacha nahi.</p>
 <p><code>13</code> ka poora trace yeh hai.</p>
 <p><code>n = 13</code>, bits <code>1101</code>. <code>13 &amp; 1 = 1</code>. Count <code>1</code>. Shift ke baad <code>n = 6</code>, bits <code>110</code>.</p>
@@ -127,19 +113,10 @@
 <p><code>n &gt; 0</code> ab false hai. Method <code>3</code> return karti hai. <code>1101</code> mein teen set bits the. Trace unhi teen <code>1</code> ko ek ek karke mila.</p>
 <p><code>BitCount.java</code> mein yeh loop <code>bits</code> method hai. Usi class mein <code>powerOfTwo</code> bhi hai. Poori file section 3 ke baad hai, taaki dono methods ek saath dikhen. Output ki pehli line <code>bits(13)</code> hai, yaani <code>3</code>.</p>
 <p>Zero pe loop chalti hi nahi, count <code>0</code> rehta hai. Zero mein koi set bit nahi. Negative number is method ka topic nahi hai. Loop <code>n &gt; 0</code> maanti hai. Demo <code>13</code> bhejta hai, jo positive hai.</p>
-<h2 id="hi-3-power-of-two"><a href="#hi-3-power-of-two">3. Power of two</a></h2>
-<h3 id="hi-31-one-bit-is-on"><a href="#hi-31-one-bit-is-on">3.1 One bit is on</a></h3>
-<p>Power of two woh positive number hai jise aap <code>1</code> se double karte hue bana sako. <code>1</code>, <code>2</code>, <code>4</code>, <code>8</code>, <code>16</code>. Bits mein yeh saaf dikhta hai. <code>1</code> hai <code>1</code>. <code>2</code> hai <code>10</code>. <code>4</code> hai <code>100</code>. <code>8</code> hai <code>1000</code>. <code>16</code> hai <code>10000</code>. Har baar ek hi <code>1</code> hai, aur woh ek jagah left ho jaata hai. Baaki bits <code>0</code> hain.</p>
-<p><code>8</code> power of two hai. Uski bits <code>1000</code> hain. Sirf value <code>8</code> wala bit on hai. <code>6</code> power of two nahi hai. <code>6</code> hai <code>4 + 2</code>, bits <code>110</code>. Do bits on hain. Ek hi <code>1</code> wala test <code>6</code> pe fail hota hai.</p>
-<p><code>1</code> bhi power of two hai. <code>2</code> ki power <code>0</code> ki value <code>1</code> hai. Bits mein ek hi <code>1</code> hai. <code>0</code> power of two nahi hai. Zero mein koi bit on nahi, aur use <code>1</code> se double karke nahi banate. Code isliye <code>n &gt; 0</code> se shuru hota hai. Zero aur negative is method mein false hain, bit trick chalaaye bina.</p>
+<h4 id="hi-31-one-bit-is-on"><a href="#hi-31-one-bit-is-on">3.1 One bit is on</a></h4>
 <p>Demo do calls print karta hai. <code>powerOfTwo(8)</code> true hai. <code>powerOfTwo(6)</code> false hai. Pehli line alag se <code>bits(13)</code> ki <code>3</code> hai. Teen lines isi order mein aati hain.</p>
-<h3 id="hi-32-n-and-n-1"><a href="#hi-32-n-and-n-1">3.2 n and n-1</a></h3>
+<h4 id="hi-32-n-and-n-1"><a href="#hi-32-n-and-n-1">3.2 n and n-1</a></h4>
 <p>Ek hi <code>1</code> ko test karne ka chhota hisaab <code>n &amp; (n - 1)</code> hai. Result <code>0</code> ho, aur <code>n</code> positive ho, to number power of two hai. <code>8</code> pe yeh kaise chalta hai, columns se dekho.</p>
-<p><code>8</code> hai <code>1000</code>. <code>8 - 1 = 7</code>. <code>7</code> hai <code>0111</code>. <code>AND</code> column by column: <code>1</code> aur <code>0</code> se <code>0</code>, phir teen baar <code>0</code> aur <code>1</code> se <code>0</code>. Result <code>0000</code> hai. Zero ke barabar hai. <code>8 &gt; 0</code> bhi true hai. Dono milke <code>powerOfTwo(8)</code> true hai.</p>
-<p><code>6</code> pe same hisaab. <code>6</code> hai <code>110</code>. <code>5</code> hai <code>101</code>. <code>110</code> aur <code>101</code> ka <code>AND</code> hai <code>100</code>, decimal <code>4</code>. <code>4 == 0</code> false hai. Method false return karti hai. Doosra <code>1</code>, jo value <code>4</code> pe hai, <code>n - 1</code> mein bhi zinda rehta hai. <code>AND</code> use chhod deta hai. Zero nahi banta.</p>
-<p>Trick isliye chalti hai kyunki <code>1</code> ghatane pe borrow hota hai. Borrow sabse right wale <code>1</code> tak jaata hai, us <code>1</code> ko <code>0</code> karta hai, aur uske neeche ke <code>0</code> ko <code>1</code> kar deta hai. Us <code>1</code> se left ke bits waise ke waise rehte hain. Agar left mein koi aur <code>1</code> tha, woh <code>n</code> mein bhi hai aur <code>n - 1</code> mein bhi. <code>AND</code> use <code>1</code> hi rakhta hai. Result zero nahi hota.</p>
-<p>Agar sirf ek <code>1</code> tha, to borrow usi <code>1</code> ko <code>0</code> karta hai. Uske left mein koi <code>1</code> bacha hi nahi. <code>n - 1</code> us <code>1</code> ki jagah <code>0</code> rakhta hai aur neeche <code>1</code> bharta hai. <code>AND</code> har column mein <code>0</code> de deta hai. <code>8</code> aur <code>7</code> yahi karte hain. <code>4</code> aur <code>3</code> bhi: <code>100</code> aur <code>011</code> ka <code>AND</code> zero hai. <code>2</code> aur <code>1</code> bhi zero dete hain.</p>
-<p><code>6</code> mein leftmost <code>1</code> borrow se bach jaata hai. Isliye <code>6</code> list mein nahi aata. <code>12</code> ki bits <code>1100</code> hain. <code>11</code> ki bits <code>1011</code> hain. <code>AND</code> <code>1000</code> hai, zero nahi. <code>12</code> power of two nahi hai. <code>16</code> ki bits <code>10000</code> hain. <code>15</code> ki bits <code>01111</code> hain. <code>AND</code> zero hai. <code>16</code> power of two hai.</p>
 <figure class="code"><figcaption><span>BitCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BitCount {
     <span class="tok-k">static</span> <span class="tok-k">int</span> bits(<span class="tok-k">int</span> n) {
         <span class="tok-k">int</span> c = <span class="tok-n">0</span>;
@@ -163,161 +140,16 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
 true
 false</code></pre></figure>
-<p><code>return n &gt; 0 &amp;&amp; (n &amp; (n - 1)) == 0</code> ek expression hai. Java <code>&amp;&amp;</code> mein pehla hissa false ho to doosra hissa chalaati hi nahi. <code>n</code> zero ya negative ho to method false de deti hai. Positive <code>n</code> pe hi <code>n - 1</code> wala <code>AND</code> dekha jaata hai. Demo ke <code>8</code> aur <code>6</code> dono positive hain, isliye doosra hissa chalta hai. <code>8</code> pe zero milta hai, true. <code>6</code> pe <code>4</code> milta hai, false.</p>
 <blockquote class="note"><p>Yaad rakho: <code>5</code> ki bits <code>101</code> hain aur <code>3</code> ki bits <code>011</code> hain. <code>AND</code> wahan <code>1</code> rakhta hai jahan dono <code>1</code> hon. Power of two mein ek hi bit <code>1</code> hota hai, isliye <code>n &amp; (n - 1)</code> zero hota hai.</p></blockquote>
-<p><code>bits</code> wali loop aur yeh test alag kaam hain. Loop <code>1</code> ki ginti karti hai. Test poochta hai kya ginti exactly ek hai, aur number positive hai. <code>8</code> pe ginti ek hai. <code>6</code> pe ginti do hai. <code>13</code> pe ginti teen hai. Teen wale number ko power of two mat kaho. Uske teen bits on hain.</p>
-<h2 id="hi-complexity"><a href="#hi-complexity">Complexity</a></h2>
-<p><code>5</code> binary <code>101</code> hai, <code>3</code> binary <code>011</code>. AND <code>001</code> yaani <code>1</code>. OR <code>111</code> yaani <code>7</code>. XOR <code>110</code> yaani <code>6</code>. <code>1 &lt;&lt; 3</code> hai <code>8</code>. Yeh chaar operations ek word pe hain. Java <code>int</code> 32 bit hai. Time <code>O(1)</code>, space <code>O(1)</code>. Shift itna bada ho ki bits khatam ho jaayein to result <code>0</code> ho sakta hai. Negative numbers two's complement mein hain. <code>&gt;&gt;</code> sign rakhta hai, <code>&gt;&gt;&gt;</code> zero se bharta hai. Is chapter ke samples non-negative hain.</p>
-<p>Set bits ginna: har baar last bit <code>n &amp; 1</code>, phir <code>n &gt;&gt;&gt;= 1</code> ya <code>n = n &gt;&gt;&gt; 1</code>. 32 bits tak, time <code>O(1)</code> kyunki width fixed hai. <code>n &amp; (n - 1)</code> ek set bit hatata hai, isliye set bits jitni iterations, phir bhi <code>O(1)</code> for an int. Power of two: ek hi bit on. <code>n &gt; 0 &amp;&amp; (n &amp; (n - 1)) == 0</code>. Zero false hai. Negative false hai. <code>1</code> true hai, <code>2</code> true, <code>3</code> false.</p>
-<table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>AND, OR, XOR, shift</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Ek machine word. <code>5 &amp; 3 = 1</code>, `5</td><td>3 = 7<code>, </code>5 ^ 3 = 6<code>, </code>1 &lt;&lt; 3 = 8`.</td></tr><tr><td>Count set bits</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Width 32 fixed hai. <code>n &amp; (n - 1)</code> ek bit hatata hai.</td></tr><tr><td>Power of two</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Ek bit on, aur <code>n &gt; 0</code>. Zero aur negative false.</td></tr><tr><td>Shift off the end</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Bits gir jaayein to <code>0</code>. Java shift distance mask karta hai, <code>int</code> pe 5 bits.</td></tr></tbody></table>
-<h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
-<p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/single-number/" rel="noopener noreferrer" target="_blank">Single Number</a>. XOR sab ka <code>O(n)</code> time <code>O(1)</code> space. Do copies cancel. Khali nahi hota is problem mein.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> single number <code>4</code> hai.</p>
-<p><code>4 ^ 1 ^ 2 ^ 1 ^ 2</code>. <code>1 ^ 1 = 0</code> aur <code>2 ^ 2 = 0</code>. <code>4 ^ 0 ^ 0 = 4</code>. Do copies cancel ho jaati hain. Ek copy rehti hai.</p>
-<figure class="code"><figcaption><span>Dsa22I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22I1 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// two equal numbers cancel under XOR, the single one remains</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>};
-        <span class="tok-k">int</span> x = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) x ^= v;
-        System.out.println(x);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
-<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time hai. XOR ek number hai, space <code>O(1)</code>.</p>
-<p><strong>Edges:</strong> Is problem mein khali array nahi hota. Ek element wahi answer hai. Teen copies cancel nahi hoti, yeh sawal do copies maanta hai. Negative number bhi XOR se cancel hota hai, bits two's complement ki hain.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/number-of-1-bits/" rel="noopener noreferrer" target="_blank">Number of 1 Bits</a>. <code>O(1)</code> on a word. Unsigned treat karo, warna negative shift ajeeb lagta hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>13</code> mein <code>3</code> set bits hain. <code>-1</code> ko unsigned shift se padho to <code>32</code> bits on hain.</p>
-<p><code>13</code> hai <code>1101</code>: <code>8</code>, <code>4</code>, aur <code>1</code>. Teen <code>1</code>. <code>-1</code> ke saare <code>32</code> bits <code>1</code> hain. <code>&gt;&gt;&gt;</code> zero bharta hai, isliye loop <code>32</code> kadam mein zero tak pahunchti hai. Signed <code>&gt;&gt;</code> <code>-1</code> pe <code>-1</code> hi chhodta, loop rukti nahi.</p>
-<figure class="code"><figcaption><span>Dsa22I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22I2 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> bits(<span class="tok-k">int</span> n) {
-        <span class="tok-k">int</span> c = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (n != <span class="tok-n">0</span>) {
-            c += n &amp; <span class="tok-n">1</span>;
-            n &gt;&gt;&gt;= <span class="tok-n">1</span>;
-        }
-        <span class="tok-k">return</span> c;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// &gt;&gt;&gt; fills with zero so a negative word still ends</span>
-        System.out.println(bits(<span class="tok-n">13</span>));
-        System.out.println(bits(-<span class="tok-n">1</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-32</code></pre></figure>
-<p><strong>Time and space:</strong> Word ki width fixed hai, <code>O(1)</code> time aur <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>0</code> pe loop nahi chalti, count <code>0</code>. Ek bit <code>1</code> pe count <code>1</code>. <code>&gt;&gt;&gt;</code> ke bina negative shift ajeeb lagta hai aur rukta nahi. Duplicate calls same word pe same count deti hain.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/power-of-two/" rel="noopener noreferrer" target="_blank">Power of Two</a>. <code>O(1)</code>. <code>1</code> true, <code>0</code> false, negative false.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1</code> true hai. <code>0</code> false hai. <code>-2</code> false hai.</p>
-<p><code>1</code> ki bits <code>1</code> hain, ek hi bit on, <code>2^0</code>. <code>1 &amp; 0 = 0</code>, aur <code>1 &gt; 0</code>. <code>0</code> mein koi bit on nahi. <code>-2</code> positive nahi hai, pehla check hi false hai.</p>
-<figure class="code"><figcaption><span>Dsa22I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22I3 {
-    <span class="tok-k">static</span> <span class="tok-k">boolean</span> power(<span class="tok-k">int</span> n) {
-        <span class="tok-k">return</span> n &gt; <span class="tok-n">0</span> &amp;&amp; (n &amp; (n - <span class="tok-n">1</span>)) == <span class="tok-n">0</span>;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one bit on, and the number must be positive</span>
-        System.out.println(power(<span class="tok-n">1</span>));
-        System.out.println(power(<span class="tok-n">0</span>));
-        System.out.println(power(-<span class="tok-n">2</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
-false
-false</code></pre></figure>
-<p><strong>Time and space:</strong> Ek word pe <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>1</code> true hai. <code>2</code>, <code>4</code>, <code>8</code> true. <code>3</code> aur <code>6</code> false, do bits on. Negative false. Khali input yahan ek number hi hai.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/counting-bits/" rel="noopener noreferrer" target="_blank">Counting Bits</a>. <code>0</code> se <code>n</code> tak <code>O(n)</code>. <code>dp[i] = dp[i &gt;&gt; 1] + (i &amp; 1)</code>.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>0</code> se <code>5</code> tak counts <code>0 1 1 2 1 2</code> hain.</p>
-<p><code>0</code> mein <code>0</code> bits. <code>1</code> hai <code>dp[0] + 1 = 1</code>. <code>2</code> hai <code>dp[1] + 0 = 1</code>. <code>3</code> hai <code>dp[1] + 1 = 2</code>. <code>4</code> hai <code>dp[2] + 0 = 1</code>. <code>5</code> hai <code>dp[2] + 1 = 2</code>. Har number apne aadhe ka count aur apna last bit jodta hai.</p>
-<figure class="code"><figcaption><span>Dsa22I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22I4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// dp[i] reuses the count of i &gt;&gt; 1 and adds the last bit</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">5</span>;
-        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n + <span class="tok-n">1</span>];
-        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
-        out.append(dp[<span class="tok-n">0</span>]);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt;= n; i++) {
-            dp[i] = dp[i &gt;&gt; <span class="tok-n">1</span>] + (i &amp; <span class="tok-n">1</span>);
-            out.append(<span class="tok-s">' '</span>).append(dp[i]);
-        }
-        System.out.println(out);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 1 2 1 2</code></pre></figure>
-<p><strong>Time and space:</strong> <code>0</code> se <code>n</code> tak <code>O(n)</code> time hai. Array <code>O(n)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>n = 0</code> pe sirf <code>0</code>. <code>n = 1</code> pe <code>0 1</code>. Negative <code>n</code> array ka size nahi ban sakta. Duplicate index nahi hota, har <code>i</code> ek baar likha jaata hai.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/reverse-bits/" rel="noopener noreferrer" target="_blank">Reverse Bits</a>. 32 steps <code>O(1)</code>. Order ulta. Leading zeros matter.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>43261596</code> ke <code>32</code> bits ulta karne pe <code>964176192</code> banta hai.</p>
-<p>Har step purane <code>rev</code> ko ek left karta hai aur <code>n</code> ka aakhri bit usme jodta hai. Phir <code>n</code> unsigned right jaata hai. <code>32</code> steps ke baad order palat chuka hota hai. Aage ke zero bhi count hote hain, warna lambai <code>32</code> nahi rehti.</p>
-<figure class="code"><figcaption><span>Dsa22I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22I5 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> reverse(<span class="tok-k">int</span> n) {
-        <span class="tok-k">int</span> rev = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">32</span>; i++) {
-            rev = (rev &lt;&lt; <span class="tok-n">1</span>) | (n &amp; <span class="tok-n">1</span>);
-            n &gt;&gt;&gt;= <span class="tok-n">1</span>;
-        }
-        <span class="tok-k">return</span> rev;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 32 steps, low bit of n becomes the high bit of rev</span>
-        System.out.println(reverse(<span class="tok-n">43261596</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>964176192</code></pre></figure>
-<p><strong>Time and space:</strong> Tees steps fixed hain, <code>O(1)</code> time aur <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>0</code> ulta bhi <code>0</code>. <code>1</code> ka reverse high bit pe chala jaata hai, signed print negative dikh sakta hai. Leading zeros matter, unhe chhod doge to number chhota ban jaayega. Ek step kam <code>31</code> galat length hai.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/missing-number/" rel="noopener noreferrer" target="_blank">Missing Number</a>. XOR ya sum <code>O(n)</code> time <code>O(1)</code> space. Range <code>0</code> se <code>n</code> hai, ek number gayab.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> missing number <code>2</code> hai.</p>
-<p>Range <code>0</code> se <code>n</code> hai, <code>n = 3</code>, array <code>3, 0, 1</code>. <code>3 ^ (0^3) ^ (1^0) ^ (2^1)</code>. Jo number do baar aata hai woh cancel hota hai. <code>2</code> sirf index wali taraf hai, value mein nahi, isliye <code>2</code> bachta hai.</p>
-<figure class="code"><figcaption><span>Dsa22I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22I6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// XOR every index and every value; the missing one is left over</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">int</span> x = a.length;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) x ^= i ^ a[i];
-        System.out.println(x);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
-<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time hai. XOR <code>O(1)</code> space hai. Sum se bhi yahi <code>O(n)</code> aur <code>O(1)</code> nikalta hai: <code>6 - 4 = 2</code>.</p>
-<p><strong>Edges:</strong> <code>[0, 1]</code> pe missing <code>2</code>, range <code>0..2</code>. Khali array <code>n = 0</code>, missing <code>0</code>. Ek missing hi hai, duplicate extra ho to XOR bigad jaata hai. Negative is range mein nahi.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/sum-of-two-integers/" rel="noopener noreferrer" target="_blank">Sum of Two Integers</a>. XOR sum bina carry, AND shift carry. Loop bits <code>O(1)</code>.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1 + 2</code> bina <code>+</code> ke <code>3</code> hai. <code>-2 + 3</code> <code>1</code> hai.</p>
-<p><code>1</code> hai <code>01</code>, <code>2</code> hai <code>10</code>. XOR <code>11</code> yaani <code>3</code>, AND <code>00</code>, carry <code>0</code>, loop rukti hai. <code>-2 + 3</code> pe carry tab tak shift hota hai jab tak <code>b</code> zero na ho. XOR sum hai, shifted AND carry hai.</p>
-<figure class="code"><figcaption><span>Dsa22I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22I7 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> add(<span class="tok-k">int</span> a, <span class="tok-k">int</span> b) {
-        <span class="tok-k">while</span> (b != <span class="tok-n">0</span>) {
-            <span class="tok-k">int</span> carry = (a &amp; b) &lt;&lt; <span class="tok-n">1</span>;
-            a = a ^ b;
-            b = carry;
-        }
-        <span class="tok-k">return</span> a;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// XOR is the sum without carry; AND shifted left is the carry</span>
-        System.out.println(add(<span class="tok-n">1</span>, <span class="tok-n">2</span>));
-        System.out.println(add(-<span class="tok-n">2</span>, <span class="tok-n">3</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-1</code></pre></figure>
-<p><strong>Time and space:</strong> Word ke bits <code>O(1)</code> time hain, <code>32</code> se zyada kadam nahi. Space <code>O(1)</code>.</p>
-<p><strong>Edges:</strong> <code>0 + 0 = 0</code>, loop chalti hi nahi. Ek side <code>0</code> ho to doosra number rehta hai. Do negative numbers bhi isi carry se judte hain. Overflow <code>int</code> ke wrap pe depend karta hai, yahi bits ka sum hai.</p></div></details>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>5 binary mein 101 hai aur 3 hai 011. AND beech wala 1 rakhta hai, isliye 5 &amp; 3, 1 print karta hai. OR har 1 rakhta hai, isliye 5 | 3, 7 print karta hai. XOR dono ends rakhta hai, isliye 5 ^ 3, 6 print karta hai. 1 &lt;&lt; 3 hai 8. bits(13) 1101 ke ones ginta hai, jo 3 hain. 8 hai 1000, ek bit, isliye power test true print karta hai. 6 hai 110, do bits, isliye test false print karta hai.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>&amp;&amp; likhna jab bit operator &amp; chahiye tha. Yeh alag operations hain.</li><li>0 ko power of two kehna. Test n &gt; 0 maangta hai.</li><li>1 ko sign bit mein shift karke result ko simple positive multiply maan lena.</li><li>Negative int pe bina plan ke while n != 0 chalana. Is chapter ka bit count while n &gt; 0 chalta hai, isliye woh non-negative values ke liye hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Bitwise ops.</strong> <code>4</code> bit value <code>100</code> hai, <code>1</code> bit value <code>001</code> hai.</li><li><strong>2. Count set bits.</strong> Set bit woh jagah hai jahan <code>1</code> pada hai.</li><li><strong>3. Power of two.</strong> Power of two woh positive number hai jise aap <code>1</code> se double karte hue bana sako.</li><li><code>5</code> ki bits <code>101</code> hain aur <code>3</code> ki bits <code>011</code> hain. <code>AND</code> wahan <code>1</code> rakhta hai jahan dono <code>1</code> hon. Power of two mein ek hi bit <code>1</code> hota hai, isliye <code>n &amp; (n - 1)</code> zero hota hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li><code>5</code> ki bits <code>101</code> aur <code>3</code> ki bits <code>011</code> hain. <code>&amp;</code>, <code>|</code>, aur <code>^</code> ka decimal jawab kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>&amp;</code> ka jawab <code>1</code> hai, <code>|</code> ka <code>7</code>, aur <code>^</code> ka <code>6</code>.</p>
-<p><code>5</code> hai <code>101</code>, <code>3</code> hai <code>011</code>. <code>&amp;</code> sirf last column mein dono <code>1</code> hain, <code>001</code> yaani <code>1</code>. <code>|</code> teeno columns mein kisi na kisi pe <code>1</code> hai, <code>111</code> yaani <code>7</code>. <code>^</code> pehle do columns alag hain aur last same hai, <code>110</code> yaani <code>6</code>.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>&amp;</code> ka jawab <code>1</code> hai, <code>|</code> ka <code>7</code>, aur <code>^</code> ka <code>6</code>. <code>5</code> hai <code>101</code>, <code>3</code> hai <code>011</code>. <code>&amp;</code> sirf last column mein dono <code>1</code> hain, <code>001</code> yaani <code>1</code>. <code>|</code> teeno columns mein kisi na kisi pe <code>1</code> hai, <code>111</code> yaani <code>7</code>.</p>
 <figure class="code"><figcaption><span>Dsa22Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22Q1 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// 101 and 011, column by column</span>
@@ -329,12 +161,9 @@ false</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 7
-6</code></pre></figure>
-<p><strong>Time and space:</strong> Teen word operations <code>O(1)</code> time aur <code>O(1)</code> space hain.</p>
-<p><strong>Edges:</strong> <code>0 &amp; 3 = 0</code>. <code>0 | 3 = 3</code>. <code>5 ^ 5 = 0</code>, same bits cancel. Ek number negative ho to two's complement ke saare high bits bhi judenge. Khali input yahan do numbers hain.</p></div></details>
+6</code></pre></figure></div></details>
 <ol start="2"><li><code>1 &lt;&lt; 3</code> ke teen moves likho: <code>1</code> se <code>2</code>, phir kaun se numbers, aur aakhri value kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> teen moves <code>1</code> se <code>2</code>, phir <code>4</code>, phir <code>8</code> hain. Aakhri value <code>8</code> hai.</p>
-<p><code>1</code> ki bits <code>0001</code>. Ek left <code>0010</code> jo <code>2</code> hai. Doosri <code>0100</code> jo <code>4</code> hai. Teesri <code>1000</code> jo <code>8</code> hai. Har move double karti hai jab <code>1</code> bahar na gire: <code>1 * 2 * 2 * 2 = 8</code>.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> teen moves <code>1</code> se <code>2</code>, phir <code>4</code>, phir <code>8</code> hain. Aakhri value <code>8</code> hai. <code>1</code> ki bits <code>0001</code>. Ek left <code>0010</code> jo <code>2</code> hai. Doosri <code>0100</code> jo <code>4</code> hai. Teesri <code>1000</code> jo <code>8</code> hai.</p>
 <figure class="code"><figcaption><span>Dsa22Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// three left moves: 1, 2, 4, then 8</span>
@@ -352,12 +181,9 @@ false</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 2
 4
-8</code></pre></figure>
-<p><strong>Time and space:</strong> Teen shifts <code>O(1)</code> time aur <code>O(1)</code> space hain.</p>
-<p><strong>Edges:</strong> <code>1 &lt;&lt; 0</code> wahi <code>1</code> hai, koi move nahi. Shift itna bada ho ki bits khatam ho jaayein to <code>0</code> ban sakta hai. Negative number ka left shift sign bit ko bahar phenk sakta hai. <code>0 &lt;&lt; 3</code> <code>0</code> rehta hai.</p></div></details>
+8</code></pre></figure></div></details>
 <ol start="3"><li><code>13</code> ki bits <code>1101</code> kyun hain? Kaun se place values on hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>13</code> ki bits <code>1101</code> hain kyunki <code>8 + 4 + 1 = 13</code>. On places <code>8</code>, <code>4</code>, aur <code>1</code> hain. <code>2</code> off hai.</p>
-<p>Left se: <code>8</code> on, <code>4</code> on, <code>2</code> off, <code>1</code> on. Teen <code>1</code> hain. <code>2</code> wala column <code>0</code> hai, isliye <code>13</code> even nahi, odd hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>13</code> ki bits <code>1101</code> hain kyunki <code>8 + 4 + 1 = 13</code>. On places <code>8</code>, <code>4</code>, aur <code>1</code> hain. <code>2</code> off hai. Left se: <code>8</code> on, <code>4</code> on, <code>2</code> off, <code>1</code> on. Teen <code>1</code> hain. <code>2</code> wala column <code>0</code> hai, isliye <code>13</code> even nahi, odd hai.</p>
 <figure class="code"><figcaption><span>Dsa22Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22Q3 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// 1101 means 8, 4, and 1 are on; 2 is off</span>
@@ -374,130 +200,39 @@ false</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
 4
 1
-13</code></pre></figure>
-<p><strong>Time and space:</strong> Char place values <code>O(1)</code> time aur <code>O(1)</code> space hain.</p>
-<p><strong>Edges:</strong> <code>0</code> pe koi place on nahi. <code>1</code> pe sirf <code>1</code> on hai. <code>8</code> akela <code>1000</code> hai, <code>4</code> aur <code>1</code> off. Negative <code>13</code> two's complement mein high bits bhi on karta hai, yeh trace positive <code>13</code> ka hai.</p></div></details>
-<ol start="4"><li><code>bits</code> method <code>13</code> pe count ko <code>1</code>, phir <code>1</code>, phir <code>2</code>, phir <code>3</code> kaise banati hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> count <code>1</code>, phir <code>1</code>, phir <code>2</code>, phir <code>3</code> banta hai.</p>
-<p><code>13</code> odd hai, <code>13 &amp; 1 = 1</code>, count <code>1</code>, shift <code>6</code>. <code>6</code> even hai, <code>6 &amp; 1 = 0</code>, count <code>1</code> rehta hai, shift <code>3</code>. <code>3 &amp; 1 = 1</code>, count <code>2</code>, shift <code>1</code>. <code>1 &amp; 1 = 1</code>, count <code>3</code>, shift <code>0</code>. Loop rukti hai. Teen set bits yahi teen <code>1</code> hain, beech ka <code>0</code> count nahi badalta.</p>
-<figure class="code"><figcaption><span>Dsa22Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22Q4 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> bitsTrace(<span class="tok-k">int</span> n) {
-        <span class="tok-k">int</span> c = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (n &gt; <span class="tok-n">0</span>) {
-            c += n &amp; <span class="tok-n">1</span>;
-            System.out.println(c);
-            n &gt;&gt;= <span class="tok-n">1</span>;
-        }
-        <span class="tok-k">return</span> c;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 13 adds 1, 6 adds 0, 3 adds 1, 1 adds 1</span>
-        bitsTrace(<span class="tok-n">13</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-1
-2
-3</code></pre></figure>
-<p><strong>Time and space:</strong> Char kadam word ki width ke andar <code>O(1)</code> time aur <code>O(1)</code> space hain.</p>
-<p><strong>Edges:</strong> <code>0</code> pe loop nahi chalti, koi print nahi, count <code>0</code>. <code>1</code> pe sirf ek line <code>1</code>. Even se shuru karo to pehli line <code>0</code> ho sakti hai. Negative <code>n &gt; 0</code> fail karta hai, yeh trace <code>13</code> ka hai.</p></div></details>
-<ol start="5"><li><code>n &gt;&gt;= 1</code> aakhri bit ka kya karta hai? <code>13</code> ke baad <code>n</code> kya banta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>n &gt;&gt;= 1</code> aakhri bit gira deta hai. <code>13</code> ke baad <code>n</code> <code>6</code> banta hai.</p>
-<p><code>13</code> ki bits <code>1101</code> hain. Aakhri bit <code>1</code> hai, yahi <code>n &amp; 1</code> hai. Right shift <code>110</code> chhodta hai, decimal <code>6</code>. <code>6.5</code> nahi, integer shift point nahi laati.</p>
-<figure class="code"><figcaption><span>Dsa22Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22Q5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the last bit falls off, and 1101 becomes 110</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">13</span>;
-        <span class="tok-k">int</span> last = n &amp; <span class="tok-n">1</span>;
-        n &gt;&gt;= <span class="tok-n">1</span>;
-        System.out.println(last);
-        System.out.println(n);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-6</code></pre></figure>
-<p><strong>Time and space:</strong> Ek shift <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Even <code>8</code> pe aakhri bit <code>0</code> girta hai aur <code>n</code> <code>4</code> banta hai. <code>1</code> ke baad <code>0</code>. <code>0</code> pe shift <code>0</code> rehta hai. Signed <code>&gt;&gt;</code> negative pe sign bharta hai. <code>&gt;&gt;&gt;</code> zero bharta hai.</p></div></details>
-<ol start="6"><li><code>8</code> aur <code>7</code> ka <code>AND</code> zero kyun hai? <code>6</code> aur <code>5</code> ka <code>AND</code> zero kyun nahi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>8 &amp; 7</code> zero hai kyunki <code>1000</code> aur <code>0111</code> ka koi column saath mein <code>1</code> nahi. <code>6 &amp; 5</code> <code>4</code> hai, zero nahi.</p>
-<p><code>8</code> hai <code>1000</code>, <code>7</code> hai <code>0111</code>. Har column mein ek <code>0</code> hai. <code>6</code> hai <code>110</code>, <code>5</code> hai <code>101</code>. Value <code>4</code> wala column dono mein <code>1</code> hai, result <code>100</code> yaani <code>4</code>. Doosra <code>1</code> <code>n - 1</code> mein bhi zinda rehta hai.</p>
-<figure class="code"><figcaption><span>Dsa22Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22Q6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 1000 and 0111 share no bit; 110 and 101 still share the 4</span>
-        System.out.println(<span class="tok-n">8</span> &amp; <span class="tok-n">7</span>);
-        System.out.println(<span class="tok-n">6</span> &amp; <span class="tok-n">5</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-4</code></pre></figure>
-<p><strong>Time and space:</strong> Do AND <code>O(1)</code> time aur <code>O(1)</code> space hain.</p>
-<p><strong>Edges:</strong> <code>4 &amp; 3 = 0</code>, ek hi bit. <code>2 &amp; 1 = 0</code>. <code>0 &amp; -1 = 0</code>, lekin <code>0</code> power of two nahi. Duplicate same number <code>6 &amp; 6 = 6</code>, zero nahi. Negative <code>8</code> is positive trace ka hissa nahi.</p></div></details>
-<ol start="7"><li><code>powerOfTwo</code> <code>n &gt; 0</code> kyun maangta hai? <code>0</code> is test mein kya hona chahiye?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>powerOfTwo</code> <code>n &gt; 0</code> isliye maangta hai kyunki <code>0 &amp; (0 - 1)</code> khud <code>0</code> hai. <code>0</code> is test mein false hona chahiye.</p>
-<p>Bit trick akeli <code>0</code> ko power of two bol degi, kyunki result zero hai. <code>0</code> mein koi bit on nahi, aur <code>1</code> se double karke <code>0</code> nahi banta. <code>n &gt; 0</code> us jhooth ko rokti hai. Method false return karti hai.</p>
-<figure class="code"><figcaption><span>Dsa22Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22Q7 {
-    <span class="tok-k">static</span> <span class="tok-k">boolean</span> powerOfTwo(<span class="tok-k">int</span> n) {
-        <span class="tok-k">return</span> n &gt; <span class="tok-n">0</span> &amp;&amp; (n &amp; (n - <span class="tok-n">1</span>)) == <span class="tok-n">0</span>;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 0 &amp; -1 is 0, so the positive check is what keeps 0 false</span>
-        System.out.println(<span class="tok-n">0</span> &amp; (<span class="tok-n">0</span> - <span class="tok-n">1</span>));
-        System.out.println(powerOfTwo(<span class="tok-n">0</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-false</code></pre></figure>
-<p><strong>Time and space:</strong> Check <code>O(1)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>1</code> true hai, <code>1 &gt; 0</code> aur <code>1 &amp; 0 = 0</code>. Negative pe <code>n &gt; 0</code> false hai, <code>n - 1</code> chalta hi nahi. <code>8</code> true hai. <code>6</code> positive hai lekin AND <code>4</code> hai, false. Khali input ek number <code>0</code> hi yahan ka edge hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p>Paper pe <code>9</code> aur <code>6</code> ki bits likho. <code>9</code> hai <code>1001</code>, kyunki <code>8 + 1</code>. <code>6</code> hai <code>0110</code>. Teen columns nahi, chaar columns banao. <code>9 &amp; 6</code>, <code>9 | 6</code>, aur <code>9 ^ 6</code> ka binary likho, phir decimal. Alag se <code>1 &lt;&lt; 4</code> ko char left moves se <code>16</code> tak pahunchao.</p>
-<p>Uske baad <code>bits(7)</code> ka trace likho. <code>7</code> ki bits <code>111</code> hain. Har chakkar mein <code>n &amp; 1</code> aur shift ke baad ka <code>n</code> likho. Ginti <code>3</code> aani chahiye. Phir <code>powerOfTwo(16)</code> aur <code>powerOfTwo(12)</code> ka <code>n</code> aur <code>n - 1</code> bits mein likho. <code>16</code> pe <code>AND</code> zero hona chahiye. <code>12</code> pe zero nahi. Har jawab ke neeche ek sentence likho ki kaun sa column zinda bacha. Java file mat likho. Bits ki yeh chaar calculations assignment hain.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>5 aur 3 pe AND, OR, aur XOR alag answers kyun dete hain?</summary><div class="qa__a prose"><p>Bits upar neeche rakho. <code>5</code> hai <code>101</code>, <code>3</code> hai <code>011</code>. <code>AND</code> sirf us column ko <code>1</code> rakhta hai jahan dono <code>1</code> hain. Woh sirf aakhri column hai. Result <code>001</code>, decimal <code>1</code>.</p>
-<p><code>OR</code> us column ko <code>1</code> rakhta hai jahan koi ek bhi <code>1</code> ho. Teeno columns <code>1</code> ho jaate hain. <code>111</code> ki value <code>7</code> hai. <code>XOR</code> us column ko <code>1</code> rakhta hai jahan bits alag hon. Pehle do columns alag hain, aakhri same hai. Result <code>110</code>, decimal <code>6</code>. Teen operators teen rules hain. Numbers wahi do hain.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Left shift number ko double kaise kar deti hai?</summary><div class="qa__a prose"><p>Left shift har bit ko ek higher place pe le jaati hai. Place value <code>1</code>, <code>2</code>, <code>4</code>, <code>8</code> hoti hai. Ek jagah left jaane se har <code>1</code> do guna badi place pe chala jaata hai. Right mein <code>0</code> bharta hai. <code>1</code> ki bits <code>0001</code> se <code>0010</code> hoti hain, jo <code>2</code> hai.</p>
-<p><code>1 &lt;&lt; 3</code> teen baar yahi karta hai. <code>1</code>, <code>2</code>, <code>4</code>, phir <code>8</code>. Comparison wala <code>&lt;</code> ek hota hai. Shift wale <code>&lt;&lt;</code> do hain. <code>^</code> ki tarah is sign ko doosre matlab se mat padho. Output ki aakhri line <code>8</code> isi teen-move shift ki hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Set bits ginte waqt last bit aur right shift saath kyun chalte hain?</summary><div class="qa__a prose"><p><code>n &amp; 1</code> number ki sirf aakhri bit nikaalta hai. <code>13 &amp; 1</code> ki value <code>1</code> hai. Usse count badhta hai. Agli bit abhi aakhri jagah pe nahi hai. Use aakhri jagah pe laane ke liye <code>n &gt;&gt;= 1</code> hota hai. <code>1101</code> ban ke <code>110</code>, decimal <code>6</code>.</p>
-<p>Phir wahi do kaam. <code>6</code> even hai, aakhri bit <code>0</code> hai, count nahi badhta. <code>3</code> pe <code>1</code> judta hai. <code>1</code> pe <code>1</code> judta hai. <code>n</code> zero hote hi loop rukti hai. Teen <code>1</code> mile, jo <code>1101</code> ke teen on bits hain. Method wahi <code>3</code> return karti hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Power of two ki bits mein kya khaas hota hai?</summary><div class="qa__a prose"><p><code>1</code>, <code>2</code>, <code>4</code>, <code>8</code>, <code>16</code> ki bits mein ek hi <code>1</code> hota hai: <code>1</code>, <code>10</code>, <code>100</code>, <code>1000</code>, <code>10000</code>. Baaki bits <code>0</code> hoti hain. Do <code>1</code> ho jaayen to number do alag powers ka jod hai. <code>6</code> hai <code>4 + 2</code>, bits <code>110</code>. Woh power of two nahi hai.</p>
-<p><code>8</code> ek hi <code>1</code> hai, isliye <code>powerOfTwo(8)</code> true hai. <code>6</code> do <code>1</code> hai, isliye false hai. <code>1</code> ko bhi is list mein rakho. Ek akela <code>1</code> hi <code>2</code> ki power zero hai. <code>0</code> ko mat rakho. Usme koi bit on nahi.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>n aur n-1 ka AND power of two ko zero kyun banata hai?</summary><div class="qa__a prose"><p><code>1</code> ghatane se borrow sabse daayen wale <code>1</code> tak jaata hai. Woh <code>1</code> <code>0</code> ban jaata hai. Uske neeche wale <code>0</code> <code>1</code> ban jaate hain. Uske left wale bits nahi badalte. Agar left mein aur koi <code>1</code> hai, woh <code>n</code> aur <code>n - 1</code> dono mein rehta hai. <code>AND</code> zero nahi hota.</p>
-<p>Agar <code>1</code> sirf ek tha, to left mein bachta kuch nahi. <code>8</code> hai <code>1000</code>, <code>7</code> hai <code>0111</code>, <code>AND</code> <code>0000</code> hai. <code>6</code> hai <code>110</code>, <code>5</code> hai <code>101</code>, <code>AND</code> <code>100</code> hai, jo <code>4</code> hai. Zero nahi mila, isliye <code>6</code> fail hai. Method <code>n &gt; 0</code> bhi maangti hai, taaki zero is trick mein na ghusse.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Interview mein bit wala chhota test kaise bolo ge?</summary><div class="qa__a prose"><p>Pehle number ki chhoti si bits likho, poora 32-bit dump nahi. <code>5</code> ko <code>101</code> kaho, <code>3</code> ko <code>011</code>. Operator ka rule ek column pe bolo, phir decimal jodo. <code>AND</code> pe <code>1</code>, <code>OR</code> pe <code>7</code>, <code>XOR</code> pe <code>6</code>. Shift pe <code>1 &lt;&lt; 3 = 8</code> ko teen doubles kaho.</p>
-<p>Power of two pe pehle ek-bit wali baat karo, phir <code>n &amp; (n - 1) == 0</code> dikhao. <code>8</code> aur <code>7</code> zero dete hain. <code>6</code> aur <code>5</code> zero nahi dete. Set bits ki ginti alag se <code>n &amp; 1</code> aur right shift hai. <code>13</code> pe woh ginti <code>3</code> hai. Itna trace bol dena kaafi hai. Lamba formula yaad karne ki zaroorat nahi.</p></div></details></div>
+13</code></pre></figure></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>5 aur 3 pe AND, OR, aur XOR alag answers kyun dete hain?</summary><div class="qa__a prose"><p>Bits upar neeche rakho. <code>5</code> hai <code>101</code>, <code>3</code> hai <code>011</code>. <code>AND</code> sirf us column ko <code>1</code> rakhta hai jahan dono <code>1</code> hain. Woh sirf aakhri column hai. Result <code>001</code>, decimal <code>1</code>. <code>OR</code> us column ko <code>1</code> rakhta hai jahan koi ek bhi <code>1</code> ho. Teeno columns <code>1</code> ho jaate hain. <code>111</code> ki value <code>7</code> hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Left shift number ko double kaise kar deti hai?</summary><div class="qa__a prose"><p>Left shift har bit ko ek higher place pe le jaati hai. Place value <code>1</code>, <code>2</code>, <code>4</code>, <code>8</code> hoti hai. Ek jagah left jaane se har <code>1</code> do guna badi place pe chala jaata hai. Right mein <code>0</code> bharta hai. <code>1</code> ki bits <code>0001</code> se <code>0010</code> hoti hain, jo <code>2</code> hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Set bits ginte waqt last bit aur right shift saath kyun chalte hain?</summary><div class="qa__a prose"><p><code>n &amp; 1</code> number ki sirf aakhri bit nikaalta hai. <code>13 &amp; 1</code> ki value <code>1</code> hai. Usse count badhta hai. Agli bit abhi aakhri jagah pe nahi hai. Use aakhri jagah pe laane ke liye <code>n &gt;&gt;= 1</code> hota hai. <code>1101</code> ban ke <code>110</code>, decimal <code>6</code>. Phir wahi do kaam.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Power of two ki bits mein kya khaas hota hai?</summary><div class="qa__a prose"><p><code>1</code>, <code>2</code>, <code>4</code>, <code>8</code>, <code>16</code> ki bits mein ek hi <code>1</code> hota hai: <code>1</code>, <code>10</code>, <code>100</code>, <code>1000</code>, <code>10000</code>. Baaki bits <code>0</code> hoti hain. Do <code>1</code> ho jaayen to number do alag powers ka jod hai. <code>6</code> hai <code>4 + 2</code>, bits <code>110</code>. Woh power of two nahi hai. <code>8</code> ek hi <code>1</code> hai, isliye <code>powerOfTwo(8)</code> true hai.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>n aur n-1 ka AND power of two ko zero kyun banata hai?</summary><div class="qa__a prose"><p><code>1</code> ghatane se borrow sabse daayen wale <code>1</code> tak jaata hai. Woh <code>1</code> <code>0</code> ban jaata hai. Uske neeche wale <code>0</code> <code>1</code> ban jaate hain. Uske left wale bits nahi badalte. Agar left mein aur koi <code>1</code> hai, woh <code>n</code> aur <code>n - 1</code> dono mein rehta hai. <code>AND</code> zero nahi hota.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
+<ol><li><a href="https://leetcode.com/problems/single-number/" rel="noopener noreferrer" target="_blank">Single Number</a> — Easy</li><li><a href="https://leetcode.com/problems/number-of-1-bits/" rel="noopener noreferrer" target="_blank">Number of 1 Bits</a> — Easy</li><li><a href="https://leetcode.com/problems/counting-bits/" rel="noopener noreferrer" target="_blank">Counting Bits</a> — Easy</li><li><a href="https://leetcode.com/problems/reverse-bits/" rel="noopener noreferrer" target="_blank">Reverse Bits</a> — Easy</li><li><a href="https://leetcode.com/problems/missing-number/" rel="noopener noreferrer" target="_blank">Missing Number</a> — Easy</li><li><a href="https://leetcode.com/problems/sum-of-two-integers/" rel="noopener noreferrer" target="_blank">Sum of Two Integers</a> — Medium</li><li><a href="https://leetcode.com/problems/power-of-two/" rel="noopener noreferrer" target="_blank">Power of Two</a> — Easy</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../tries/"><span>Pichla</span><strong>Tries</strong></a><a class="pager__next" href="../interview-patterns/"><span>Agla</span><strong>Interview Patterns</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 22 of 23</p>
       <p class="lede">AND, OR, XOR, shifts, counting set bits, and the power-of-two test.</p>
       <ul class="meta">
-        <li>31 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=bits">bits</a> <a class="tag" href="../../../search/?tag=xor">xor</a> <a class="tag" href="../../../search/?tag=shift">shift</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-bitwise-ops">1. Bitwise ops</a><ol><li><a href="#en-11-and-or-xor-on-5-and-3">1.1 AND OR XOR on 5 and 3</a></li><li><a href="#en-12-a-left-shift">1.2 A left shift</a></li></ol></li><li><a href="#en-2-count-set-bits">2. Count set bits</a><ol><li><a href="#en-21-the-last-bit">2.1 The last bit</a></li><li><a href="#en-22-shift-right">2.2 Shift right</a></li></ol></li><li><a href="#en-3-power-of-two">3. Power of two</a><ol><li><a href="#en-31-one-bit-is-on">3.1 One bit is on</a></li><li><a href="#en-32-n-and-n-1">3.2 n and n-1</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>A bit is <code>0</code> or <code>1</code>. A Java <code>int</code> is a line of such bits. Until now you have treated an <code>int</code> as a whole number and added or subtracted it. In this chapter the line inside that number becomes visible. The operators <code>AND</code>, <code>OR</code>, <code>XOR</code>, and shift work on that line, not on a decimal sum.</p>
 <p>Abhishek, two small numbers are enough. The bits of <code>5</code> are <code>101</code>. The bits of <code>3</code> are <code>011</code>. Below I write only the bits that matter. An <code>int</code> has more bits, and in this pair those extra bits are <code>0</code>. From these two lines the value of <code>AND</code> becomes <code>1</code>, the value of <code>OR</code> becomes <code>7</code>, and the value of <code>XOR</code> becomes <code>6</code>. The value of <code>1 &lt;&lt; 3</code> is <code>8</code>. Those four numbers are the four lines of BitOps.</p>
 <p>The second file does two jobs. The bits of <code>13</code> are <code>1101</code>, so the count of set bits is <code>3</code>. A set bit means a bit that is <code>1</code>. <code>8</code> is a power of two, and <code>6</code> is not. A power-of-two number has only one bit equal to <code>1</code>. The test combines <code>n &gt; 0</code> with <code>n &amp; (n - 1)</code>.</p>
-<p>First write the bits on paper, one above the other, then run the operator. Looking at <code>101</code> and <code>011</code> in columns is faster than memorizing the decimal. The code is small. The understanding is in the columns.</p>
-<h2 id="en-1-bitwise-ops"><a href="#en-1-bitwise-ops">1. Bitwise ops</a></h2>
-<h3 id="en-11-and-or-xor-on-5-and-3"><a href="#en-11-and-or-xor-on-5-and-3">1.1 AND OR XOR on 5 and 3</a></h3>
-<p>Break <code>5</code> apart. <code>4 + 1 = 5</code>. The bit value of <code>4</code> is <code>100</code>, and the bit value of <code>1</code> is <code>001</code>. Written together they are <code>101</code>. The middle bit, whose value is <code>2</code>, is off in <code>5</code>. <code>3</code> is <code>2 + 1</code>, which is <code>011</code>. The left bit, value <code>4</code>, is off in <code>3</code>.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A bit is a 0 or a 1 in the binary form of an int. AND, written &amp;, keeps a bit only when both sides have it. OR, written |, keeps a bit when either side has it. XOR, written ^, keeps a bit when the sides differ. Shift left, 1 &lt;&lt; k, moves the single bit k places and multiplies by 2^k when it does not overflow. n &amp; 1 is the last bit. n &amp; (n - 1) clears the lowest set bit, and a positive power of two becomes zero after one such clear.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force converts the number to a binary string and counts characters. The better loop shifts the number and adds n &amp; 1, which is O(bits) and uses no string. The optimal power-of-two test is one expression, n &gt; 0 &amp;&amp; (n &amp; (n - 1)) == 0, which is O(1). The same bit tricks replace a scan when the question is about parity, the lowest set bit, or a missing number that cancels under XOR.</p>
+<h4 id="en-11-and-or-xor-on-5-and-3"><a href="#en-11-and-or-xor-on-5-and-3">1.1 AND OR XOR on 5 and 3</a></h4>
 <p>Think of three columns, from left to right, with values <code>4</code>, <code>2</code>, and <code>1</code>.</p>
 <p><code>5</code> is <code>1 0 1</code>.</p>
 <p><code>3</code> is <code>0 1 1</code>.</p>
-<p>The sign of <code>AND</code> is <code>&amp;</code>. In a column the result becomes <code>1</code> only when the bit above is <code>1</code> and the bit below is also <code>1</code>. The column of value <code>4</code>: <code>1</code> and <code>0</code>, result <code>0</code>. The column of value <code>2</code>: <code>0</code> and <code>1</code>, result <code>0</code>. The column of value <code>1</code>: <code>1</code> and <code>1</code>, result <code>1</code>. The three columns are <code>001</code>. The decimal is <code>1</code>. That is why <code>5 &amp; 3</code> prints <code>1</code>.</p>
-<p>The sign of <code>OR</code> is <code>|</code>. A column becomes <code>1</code> when either side has a <code>1</code>. If both sides are <code>1</code>, the result still stays <code>1</code>. Value <code>4</code>: <code>1</code> and <code>0</code> give <code>1</code>. Value <code>2</code>: <code>0</code> and <code>1</code> give <code>1</code>. Value <code>1</code>: <code>1</code> and <code>1</code> give <code>1</code>. The result is <code>111</code>. <code>4 + 2 + 1 = 7</code>. The value of <code>5 | 3</code> is <code>7</code>.</p>
-<p>The sign of <code>XOR</code> is <code>^</code>. XOR gives <code>1</code> when the two bits are different. If both are <code>0</code>, the result is <code>0</code>. If both are <code>1</code>, the result is <code>0</code>. Value <code>4</code>: <code>1</code> and <code>0</code> are different, result <code>1</code>. Value <code>2</code>: <code>0</code> and <code>1</code> are different, result <code>1</code>. Value <code>1</code>: <code>1</code> and <code>1</code> are the same, result <code>0</code>. The result is <code>110</code>. <code>4 + 2 = 6</code>. The value of <code>5 ^ 3</code> is <code>6</code>.</p>
-<p>Keep the three operators in one sentence. <code>AND</code> asks for both. <code>OR</code> is happy with one. <code>XOR</code> asks for a difference. On <code>5</code> and <code>3</code> these three answers are <code>1</code>, <code>7</code>, and <code>6</code>. Do not memorize them separately. Pull them out of the columns.</p>
-<p>A payment flag is the same shape of bit. Paid can be one column and refunded can be another. <code>AND</code> is on only when both flags are on in that column. <code>OR</code> is on when either flag is on. <code>XOR</code> is on when the flags disagree. The demo numbers are <code>5</code> and <code>3</code>. They are a small column exercise, not a private layout from a payments company.</p>
-<h3 id="en-12-a-left-shift"><a href="#en-12-a-left-shift">1.2 A left shift</a></h3>
-<p>The sign of a shift is two <code>&lt;</code> characters: <code>&lt;&lt;</code>. One <code>&lt;</code> is a comparison. Two characters, <code>&lt;&lt;</code>, move bits to the left. <code>1 &lt;&lt; 3</code> means slide the bits of the number <code>1</code> three places to the left. The empty place on the right receives a <code>0</code>.</p>
-<p>Think of the bits of <code>1</code> as <code>0001</code>. One move left makes <code>0010</code>, which is <code>2</code>. The second move makes <code>0100</code>, which is <code>4</code>. The third move makes <code>1000</code>, which is <code>8</code>. It doubled three times: <code>1 * 2 * 2 * 2 = 8</code>. When no <code>1</code> falls off the left side, each left shift doubles the number. In this small example <code>1</code> moved left three times and became <code>8</code>.</p>
+<h4 id="en-12-a-left-shift"><a href="#en-12-a-left-shift">1.2 A left shift</a></h4>
 <p><code>main</code> prints four times, in this order: <code>5 &amp; 3</code>, <code>5 | 3</code>, <code>5 ^ 3</code>, and <code>1 &lt;&lt; 3</code>. The four lines are <code>1</code>, <code>7</code>, <code>6</code>, and <code>8</code>.</p>
 <figure class="code"><figcaption><span>BitOps.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BitOps {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
@@ -513,17 +248,7 @@ false</code></pre></figure>
 7
 6
 8</code></pre></figure>
-<p>The work of these operators is different from addition. <code>5 &amp; 3</code> is the <code>AND</code> of bits, not five times three. In Java <code>^</code> is not the sign of a power. <code>^</code> is XOR, which keeps <code>1</code> on the bits that differ. <code>&lt;&lt;</code> does not compare smaller and larger. It slides bits.</p>
-<p>If you look for a decimal <code>AND</code> of <code>5 &amp; 3</code> on a calculator, you will get stuck. Write <code>101</code> and <code>011</code> on paper. Only the third column is <code>1</code> in both. That <code>1</code> is the answer. The other two operators come out of the same paper.</p>
-<h2 id="en-2-count-set-bits"><a href="#en-2-count-set-bits">2. Count set bits</a></h2>
-<h3 id="en-21-the-last-bit"><a href="#en-21-the-last-bit">2.1 The last bit</a></h3>
-<p>A set bit is a place where <code>1</code> sits. Break <code>13</code> apart. <code>8 + 4 + 1 = 13</code>. The part worth <code>2</code> is not there. The bits are <code>1101</code>. From the left: <code>8</code> is on, <code>4</code> is on, <code>2</code> is off, and <code>1</code> is on. There are three <code>1</code> bits. The count should be <code>3</code>.</p>
-<p>The way to read the last bit is <code>n &amp; 1</code>. The bits of <code>1</code> are <code>...0001</code>. <code>AND</code> keeps alive only the column where both sides are <code>1</code>. In the other columns the bit of <code>1</code> is <code>0</code>, so those columns are cut away. What remains is the last bit of the number. On an odd number the last bit is <code>1</code>, and the value of <code>n &amp; 1</code> is <code>1</code>. On an even number the last bit is <code>0</code>, and the value of <code>n &amp; 1</code> is <code>0</code>.</p>
-<p><code>13</code> is odd. The value of <code>13 &amp; 1</code> is <code>1</code>. This <code>1</code> is added into the count. The count is not finished yet. The remaining bits are <code>110</code>, which is <code>6</code>. Bringing them into the last place needs a right shift. That is the next step.</p>
-<p>The code writes <code>c += n &amp; 1</code>. <code>c</code> starts at <code>0</code>. Each turn adds the last bit, whether it is <code>0</code> or <code>1</code>. Adding <code>0</code> does not grow the count, and the even bit is still accounted for. Adding only on an odd number would need a separate <code>if</code>. <code>AND</code> does the job of that <code>if</code>.</p>
-<p>If these bits were flags on a payment, each <code>1</code> would be one flag that is on, such as paid or refunded. Counting set bits is counting how many of those flags are on. The demo counts the bits of <code>13</code>, which has three <code>1</code> bits. It does not claim a private flag layout.</p>
-<h3 id="en-22-shift-right"><a href="#en-22-shift-right">2.2 Shift right</a></h3>
-<p>The sign of a right shift is <code>&gt;&gt;</code>. <code>n &gt;&gt;= 1</code> means <code>n = n &gt;&gt; 1</code>. The bits move one place to the right. The last bit falls off. <code>1101</code> moves right and becomes <code>110</code>. In decimal, half of <code>13</code>, rounded down, is <code>6</code>. On an odd number this is still an integer shift. There is no fraction. <code>13</code> becomes <code>6</code>, not <code>6.5</code>.</p>
+<h4 id="en-22-shift-right"><a href="#en-22-shift-right">2.2 Shift right</a></h4>
 <p>The loop runs as long as <code>n &gt; 0</code>. Each turn does two jobs. Add the last bit into the count. Then shift <code>n</code> to the right. When <code>n</code> becomes zero, no set bit is left.</p>
 <p>Here is the full trace of <code>13</code>.</p>
 <p><code>n = 13</code>, bits <code>1101</code>. <code>13 &amp; 1 = 1</code>. The count is <code>1</code>. After the shift, <code>n = 6</code>, bits <code>110</code>.</p>
@@ -532,21 +257,10 @@ false</code></pre></figure>
 <p><code>n = 1</code>. <code>1 &amp; 1 = 1</code>. The count is <code>3</code>. After the shift, <code>n = 0</code>.</p>
 <p><code>n &gt; 0</code> is now false. The method returns <code>3</code>. There were three set bits in <code>1101</code>. The trace met those three <code>1</code> bits one by one.</p>
 <p>In <code>BitCount.java</code> this loop is the <code>bits</code> method. The same class also has <code>powerOfTwo</code>. The whole file comes after section 3, so both methods are visible together. The first line of the output is <code>bits(13)</code>, which is <code>3</code>.</p>
-<p>On zero the loop never runs, and the count stays <code>0</code>. Zero has no set bit. A negative number is not the topic of this method. The loop assumes <code>n &gt; 0</code>. The demo sends <code>13</code>, which is positive.</p>
-<h2 id="en-3-power-of-two"><a href="#en-3-power-of-two">3. Power of two</a></h2>
-<h3 id="en-31-one-bit-is-on"><a href="#en-31-one-bit-is-on">3.1 One bit is on</a></h3>
-<p>A power of two is a positive number you can build by doubling <code>1</code>. <code>1</code>, <code>2</code>, <code>4</code>, <code>8</code>, <code>16</code>. In bits this is easy to see. <code>1</code> is <code>1</code>. <code>2</code> is <code>10</code>. <code>4</code> is <code>100</code>. <code>8</code> is <code>1000</code>. <code>16</code> is <code>10000</code>. Each time there is only one <code>1</code>, and that <code>1</code> moves one place to the left. The other bits are <code>0</code>.</p>
-<p><code>8</code> is a power of two. Its bits are <code>1000</code>. Only the bit of value <code>8</code> is on. <code>6</code> is not a power of two. <code>6</code> is <code>4 + 2</code>, bits <code>110</code>. Two bits are on. The test of a single <code>1</code> fails on <code>6</code>.</p>
-<p><code>1</code> is also a power of two. The value of <code>2</code> to the power <code>0</code> is <code>1</code>. In bits there is a single <code>1</code>. <code>0</code> is not a power of two. Zero has no bit on, and you do not build it by doubling <code>1</code>. That is why the code starts with <code>n &gt; 0</code>. Zero and a negative number are false in this method, before the bit trick runs.</p>
+<h4 id="en-31-one-bit-is-on"><a href="#en-31-one-bit-is-on">3.1 One bit is on</a></h4>
 <p>The demo prints two calls. <code>powerOfTwo(8)</code> is true. <code>powerOfTwo(6)</code> is false. Separately, the first line is <code>3</code> from <code>bits(13)</code>. The three lines arrive in that order.</p>
-<p>A single flag on a payment has this same shape. If only paid is on, one bit is <code>1</code>. If paid and refunded are both on, two bits are <code>1</code>, and the single-flag test fails. That is an analogy for the test. The numbers in the file are <code>8</code> and <code>6</code>.</p>
-<h3 id="en-32-n-and-n-1"><a href="#en-32-n-and-n-1">3.2 n and n-1</a></h3>
+<h4 id="en-32-n-and-n-1"><a href="#en-32-n-and-n-1">3.2 n and n-1</a></h4>
 <p>A small calculation that tests a single <code>1</code> is <code>n &amp; (n - 1)</code>. If the result is <code>0</code>, and <code>n</code> is positive, the number is a power of two. Watch how this runs on <code>8</code>, column by column.</p>
-<p><code>8</code> is <code>1000</code>. <code>8 - 1 = 7</code>. <code>7</code> is <code>0111</code>. <code>AND</code> column by column: <code>1</code> and <code>0</code> give <code>0</code>, then three times <code>0</code> and <code>1</code> give <code>0</code>. The result is <code>0000</code>. It equals zero. <code>8 &gt; 0</code> is also true. Together they make <code>powerOfTwo(8)</code> true.</p>
-<p>The same calculation on <code>6</code>. <code>6</code> is <code>110</code>. <code>5</code> is <code>101</code>. The <code>AND</code> of <code>110</code> and <code>101</code> is <code>100</code>, decimal <code>4</code>. <code>4 == 0</code> is false. The method returns false. The second <code>1</code>, which sits on value <code>4</code>, stays alive in <code>n - 1</code> as well. <code>AND</code> leaves it. Zero is not produced.</p>
-<p>The trick works because subtracting <code>1</code> causes a borrow. The borrow travels as far as the rightmost <code>1</code>, turns that <code>1</code> into <code>0</code>, and turns the <code>0</code> bits below it into <code>1</code>. The bits to the left of that <code>1</code> stay as they were. If there was another <code>1</code> on the left, it is in <code>n</code> and it is also in <code>n - 1</code>. <code>AND</code> keeps it as <code>1</code>. The result is not zero.</p>
-<p>If there was only one <code>1</code>, the borrow turns that same <code>1</code> into <code>0</code>. Nothing that is <code>1</code> remains to its left. <code>n - 1</code> puts <code>0</code> in the place of that <code>1</code> and fills <code>1</code> below it. <code>AND</code> gives <code>0</code> in every column. <code>8</code> and <code>7</code> do exactly this. <code>4</code> and <code>3</code> do it too: the <code>AND</code> of <code>100</code> and <code>011</code> is zero. <code>2</code> and <code>1</code> also give zero.</p>
-<p>In <code>6</code> the leftmost <code>1</code> survives the borrow. That is why <code>6</code> is not in the list. The bits of <code>12</code> are <code>1100</code>. The bits of <code>11</code> are <code>1011</code>. The <code>AND</code> is <code>1000</code>, not zero. <code>12</code> is not a power of two. The bits of <code>16</code> are <code>10000</code>. The bits of <code>15</code> are <code>01111</code>. The <code>AND</code> is zero. <code>16</code> is a power of two.</p>
 <figure class="code"><figcaption><span>BitCount.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BitCount {
     <span class="tok-k">static</span> <span class="tok-k">int</span> bits(<span class="tok-k">int</span> n) {
         <span class="tok-k">int</span> c = <span class="tok-n">0</span>;
@@ -570,161 +284,16 @@ false</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
 true
 false</code></pre></figure>
-<p><code>return n &gt; 0 &amp;&amp; (n &amp; (n - 1)) == 0</code> is one expression. In Java <code>&amp;&amp;</code>, if the first part is false, the second part is not run. If <code>n</code> is zero or negative, the method returns false. The <code>AND</code> with <code>n - 1</code> is looked at only when <code>n</code> is positive. Both <code>8</code> and <code>6</code> in the demo are positive, so the second part runs. On <code>8</code> it finds zero, which is true. On <code>6</code> it finds <code>4</code>, which is false.</p>
 <blockquote class="note"><p>Remember this: the bits of <code>5</code> are <code>101</code> and the bits of <code>3</code> are <code>011</code>. <code>AND</code> keeps <code>1</code> where both are <code>1</code>. A power of two has only one bit equal to <code>1</code>, so <code>n &amp; (n - 1)</code> is zero.</p></blockquote>
-<p>The loop in <code>bits</code> and this test do different jobs. The loop counts the <code>1</code> bits. The test asks whether that count is exactly one, and whether the number is positive. On <code>8</code> the count is one. On <code>6</code> the count is two. On <code>13</code> the count is three. Do not call a number with three bits on a power of two. Its three bits are on.</p>
-<h2 id="en-complexity"><a href="#en-complexity">Complexity</a></h2>
-<p><code>5</code> in binary is <code>101</code> and <code>3</code> is <code>011</code>. AND is <code>001</code>, which is <code>1</code>. OR is <code>111</code>, which is <code>7</code>. XOR is <code>110</code>, which is <code>6</code>. <code>1 &lt;&lt; 3</code> is <code>8</code>. These four operations sit on one word. A Java <code>int</code> is 32 bits. Time is <code>O(1)</code> and space is <code>O(1)</code>. A shift so large that the bits fall off can become <code>0</code>. Negative numbers are two's complement. <code>&gt;&gt;</code> keeps the sign and <code>&gt;&gt;&gt;</code> fills with zero. The samples in this chapter are non-negative.</p>
-<p>Counting set bits: each time read the last bit with <code>n &amp; 1</code>, then shift. Up to 32 bits, so the time is <code>O(1)</code> because the width is fixed. <code>n &amp; (n - 1)</code> turns off one set bit, so the iterations equal the set bits, still <code>O(1)</code> for an int. A power of two has one bit on: <code>n &gt; 0 &amp;&amp; (n &amp; (n - 1)) == 0</code>. Zero is false. A negative is false. <code>1</code> is true, <code>2</code> is true, <code>3</code> is false.</p>
-<table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>AND, OR, XOR, shift</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>One machine word. <code>5 &amp; 3 = 1</code>, `5</td><td>3 = 7<code>, </code>5 ^ 3 = 6<code>, </code>1 &lt;&lt; 3 = 8`.</td></tr><tr><td>Count set bits</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>The width 32 is fixed. <code>n &amp; (n - 1)</code> turns off one bit.</td></tr><tr><td>Power of two</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>One bit on, and <code>n &gt; 0</code>. Zero and negative are false.</td></tr><tr><td>Shift off the end</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>If the bits fall off, the value can be <code>0</code>. Java masks the shift distance, 5 bits for an <code>int</code>.</td></tr></tbody></table>
-<h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
-<p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/single-number/" rel="noopener noreferrer" target="_blank">Single Number</a>. XOR of all is <code>O(n)</code> time and <code>O(1)</code> space. Two copies cancel. The problem does not give an empty array.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The single number is <code>4</code>.</p>
-<p><code>4 ^ 1 ^ 2 ^ 1 ^ 2</code>. <code>1 ^ 1 = 0</code> and <code>2 ^ 2 = 0</code>. <code>4 ^ 0 ^ 0 = 4</code>. Two copies cancel. One copy remains.</p>
-<figure class="code"><figcaption><span>Dsa22I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22I1 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// two equal numbers cancel under XOR, the single one remains</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">4</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>};
-        <span class="tok-k">int</span> x = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : a) x ^= v;
-        System.out.println(x);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
-<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time. The XOR is one number, so space is <code>O(1)</code>.</p>
-<p><strong>Edges:</strong> This problem does not give an empty array. One element is itself the answer. Three copies would not cancel, and this question assumes two copies. A negative number also cancels under XOR, using two's-complement bits.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/number-of-1-bits/" rel="noopener noreferrer" target="_blank">Number of 1 Bits</a>. <code>O(1)</code> on a word. Treat it as unsigned, or a negative shift looks strange.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>13</code> has <code>3</code> set bits. Read <code>-1</code> with an unsigned shift and all <code>32</code> bits are on.</p>
-<p><code>13</code> is <code>1101</code>: <code>8</code>, <code>4</code>, and <code>1</code>. Three <code>1</code>s. Every one of the <code>32</code> bits of <code>-1</code> is <code>1</code>. <code>&gt;&gt;&gt;</code> fills with zero, so the loop reaches zero in <code>32</code> steps. A signed <code>&gt;&gt;</code> would leave <code>-1</code> as <code>-1</code>, and the loop would not stop.</p>
-<figure class="code"><figcaption><span>Dsa22I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22I2 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> bits(<span class="tok-k">int</span> n) {
-        <span class="tok-k">int</span> c = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (n != <span class="tok-n">0</span>) {
-            c += n &amp; <span class="tok-n">1</span>;
-            n &gt;&gt;&gt;= <span class="tok-n">1</span>;
-        }
-        <span class="tok-k">return</span> c;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// &gt;&gt;&gt; fills with zero so a negative word still ends</span>
-        System.out.println(bits(<span class="tok-n">13</span>));
-        System.out.println(bits(-<span class="tok-n">1</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-32</code></pre></figure>
-<p><strong>Time and space:</strong> The word width is fixed, so this is <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>0</code> never enters the loop, count <code>0</code>. A single bit <code>1</code> has count <code>1</code>. Without <code>&gt;&gt;&gt;</code>, a negative shift looks wrong and does not stop. Duplicate calls on the same word return the same count.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/power-of-two/" rel="noopener noreferrer" target="_blank">Power of Two</a>. <code>O(1)</code>. <code>1</code> is true, <code>0</code> is false, a negative is false.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1</code> is true. <code>0</code> is false. <code>-2</code> is false.</p>
-<p>The bits of <code>1</code> are <code>1</code>, a single bit on, <code>2^0</code>. <code>1 &amp; 0 = 0</code>, and <code>1 &gt; 0</code>. <code>0</code> has no bit on. <code>-2</code> is not positive, so the first check is already false.</p>
-<figure class="code"><figcaption><span>Dsa22I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22I3 {
-    <span class="tok-k">static</span> <span class="tok-k">boolean</span> power(<span class="tok-k">int</span> n) {
-        <span class="tok-k">return</span> n &gt; <span class="tok-n">0</span> &amp;&amp; (n &amp; (n - <span class="tok-n">1</span>)) == <span class="tok-n">0</span>;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one bit on, and the number must be positive</span>
-        System.out.println(power(<span class="tok-n">1</span>));
-        System.out.println(power(<span class="tok-n">0</span>));
-        System.out.println(power(-<span class="tok-n">2</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
-false
-false</code></pre></figure>
-<p><strong>Time and space:</strong> One word is <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>1</code> is true. <code>2</code>, <code>4</code>, and <code>8</code> are true. <code>3</code> and <code>6</code> are false, with two bits on. A negative is false. There is no empty input here. The input is one number.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/counting-bits/" rel="noopener noreferrer" target="_blank">Counting Bits</a>. From <code>0</code> through <code>n</code> is <code>O(n)</code>. <code>dp[i] = dp[i &gt;&gt; 1] + (i &amp; 1)</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The counts from <code>0</code> through <code>5</code> are <code>0 1 1 2 1 2</code>.</p>
-<p><code>0</code> has <code>0</code> bits. <code>1</code> is <code>dp[0] + 1 = 1</code>. <code>2</code> is <code>dp[1] + 0 = 1</code>. <code>3</code> is <code>dp[1] + 1 = 2</code>. <code>4</code> is <code>dp[2] + 0 = 1</code>. <code>5</code> is <code>dp[2] + 1 = 2</code>. Each number adds the count of its half and its own last bit.</p>
-<figure class="code"><figcaption><span>Dsa22I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22I4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// dp[i] reuses the count of i &gt;&gt; 1 and adds the last bit</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">5</span>;
-        <span class="tok-k">int</span>[] dp = <span class="tok-k">new</span> <span class="tok-k">int</span>[n + <span class="tok-n">1</span>];
-        StringBuilder out = <span class="tok-k">new</span> StringBuilder();
-        out.append(dp[<span class="tok-n">0</span>]);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt;= n; i++) {
-            dp[i] = dp[i &gt;&gt; <span class="tok-n">1</span>] + (i &amp; <span class="tok-n">1</span>);
-            out.append(<span class="tok-s">' '</span>).append(dp[i]);
-        }
-        System.out.println(out);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 1 2 1 2</code></pre></figure>
-<p><strong>Time and space:</strong> From <code>0</code> through <code>n</code> is <code>O(n)</code> time. The array is <code>O(n)</code> space.</p>
-<p><strong>Edges:</strong> <code>n = 0</code> is only <code>0</code>. <code>n = 1</code> is <code>0 1</code>. A negative <code>n</code> cannot be an array length. There is no duplicate index. Each <code>i</code> is written once.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/reverse-bits/" rel="noopener noreferrer" target="_blank">Reverse Bits</a>. Thirty-two steps, <code>O(1)</code>. The order flips. Leading zeros matter.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Reversing the <code>32</code> bits of <code>43261596</code> produces <code>964176192</code>.</p>
-<p>Each step shifts the old <code>rev</code> left by one and puts the last bit of <code>n</code> into it. Then <code>n</code> moves right unsigned. After <code>32</code> steps the order has flipped. The leading zeros count too, or the width would not stay <code>32</code>.</p>
-<figure class="code"><figcaption><span>Dsa22I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22I5 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> reverse(<span class="tok-k">int</span> n) {
-        <span class="tok-k">int</span> rev = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">32</span>; i++) {
-            rev = (rev &lt;&lt; <span class="tok-n">1</span>) | (n &amp; <span class="tok-n">1</span>);
-            n &gt;&gt;&gt;= <span class="tok-n">1</span>;
-        }
-        <span class="tok-k">return</span> rev;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 32 steps, low bit of n becomes the high bit of rev</span>
-        System.out.println(reverse(<span class="tok-n">43261596</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>964176192</code></pre></figure>
-<p><strong>Time and space:</strong> Thirty-two steps are fixed, <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>0</code> reversed is still <code>0</code>. The reverse of <code>1</code> lands on the high bit, and a signed print can look negative. Leading zeros matter. Drop them and the number gets shorter. Thirty-one steps is the wrong width.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/missing-number/" rel="noopener noreferrer" target="_blank">Missing Number</a>. XOR or a sum is <code>O(n)</code> time and <code>O(1)</code> space. The range is <code>0</code> through <code>n</code>, and one number is missing.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The missing number is <code>2</code>.</p>
-<p>The range is <code>0</code> through <code>n</code>, <code>n = 3</code>, and the array is <code>3, 0, 1</code>. <code>3 ^ (0^3) ^ (1^0) ^ (2^1)</code>. A number that appears twice cancels. <code>2</code> is only on the index side, not in the values, so <code>2</code> remains.</p>
-<figure class="code"><figcaption><span>Dsa22I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22I6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// XOR every index and every value; the missing one is left over</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">3</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">int</span> x = a.length;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) x ^= i ^ a[i];
-        System.out.println(x);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
-<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time. The XOR is <code>O(1)</code> space. A sum finds the same answer in <code>O(n)</code> time and <code>O(1)</code> space: <code>6 - 4 = 2</code>.</p>
-<p><strong>Edges:</strong> <code>[0, 1]</code> is missing <code>2</code>, the range <code>0..2</code>. An empty array has <code>n = 0</code> and the missing value is <code>0</code>. Exactly one number is missing. An extra duplicate breaks the XOR. A negative is not in this range.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/sum-of-two-integers/" rel="noopener noreferrer" target="_blank">Sum of Two Integers</a>. XOR is the sum without carry, AND shifted is the carry. The bit loop is <code>O(1)</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1 + 2</code> without <code>+</code> is <code>3</code>. <code>-2 + 3</code> is <code>1</code>.</p>
-<p><code>1</code> is <code>01</code> and <code>2</code> is <code>10</code>. XOR is <code>11</code>, which is <code>3</code>, AND is <code>00</code>, the carry is <code>0</code>, and the loop stops. For <code>-2 + 3</code> the carry keeps shifting until <code>b</code> is zero. XOR is the sum. The shifted AND is the carry.</p>
-<figure class="code"><figcaption><span>Dsa22I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22I7 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> add(<span class="tok-k">int</span> a, <span class="tok-k">int</span> b) {
-        <span class="tok-k">while</span> (b != <span class="tok-n">0</span>) {
-            <span class="tok-k">int</span> carry = (a &amp; b) &lt;&lt; <span class="tok-n">1</span>;
-            a = a ^ b;
-            b = carry;
-        }
-        <span class="tok-k">return</span> a;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// XOR is the sum without carry; AND shifted left is the carry</span>
-        System.out.println(add(<span class="tok-n">1</span>, <span class="tok-n">2</span>));
-        System.out.println(add(-<span class="tok-n">2</span>, <span class="tok-n">3</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-1</code></pre></figure>
-<p><strong>Time and space:</strong> The bits of a word are <code>O(1)</code> time, at most <code>32</code> steps. Space is <code>O(1)</code>.</p>
-<p><strong>Edges:</strong> <code>0 + 0 = 0</code>, and the loop never runs. If one side is <code>0</code>, the other number remains. Two negatives still add through the same carry. Overflow follows the <code>int</code> wrap, which is the sum of these bits.</p></div></details>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>5 is 101 in binary and 3 is 011. AND keeps the middle 1, so 5 &amp; 3 prints 1. OR keeps every 1, so 5 | 3 prints 7. XOR keeps the two ends, so 5 ^ 3 prints 6. 1 &lt;&lt; 3 is 8. bits(13) counts the ones in 1101, which is 3. 8 is 1000, a single bit, so the power test prints true. 6 is 110, two bits, so the test prints false.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Writing &amp;&amp; when you meant the bit operator &amp;. They are different operations.</li><li>Calling 0 a power of two. The test requires n &gt; 0.</li><li>Shifting a 1 into the sign bit and then treating the result as a simple positive multiply.</li><li>Looping while n != 0 on a negative int without a plan. This chapter's bit count loops while n &gt; 0, so it is for non-negative values.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Bitwise ops.</strong> The bit value of <code>4</code> is <code>100</code>, and the bit value of <code>1</code> is <code>001</code>.</li><li><strong>2. Count set bits.</strong> From the left: <code>8</code> is on, <code>4</code> is on, <code>2</code> is off, and <code>1</code> is on.</li><li><strong>3. Power of two.</strong> A power of two is a positive number you can build by doubling <code>1</code>.</li><li>Read the trace again, including the empty input and the one-item case.</li><li><strong>5. Edge.</strong> This problem does not give an empty array. One element is itself the answer. Three copies would not cancel, and this question assumes two copies. A negative number also cancels under XOR, using two's-complement bits.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>The bits of <code>5</code> are <code>101</code> and the bits of <code>3</code> are <code>011</code>. What are the decimal answers of <code>&amp;</code>, <code>|</code>, and <code>^</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>&amp;</code> is <code>1</code>, <code>|</code> is <code>7</code>, and <code>^</code> is <code>6</code>.</p>
-<p><code>5</code> is <code>101</code> and <code>3</code> is <code>011</code>. <code>&amp;</code> has both bits <code>1</code> only in the last column, <code>001</code>, which is <code>1</code>. <code>|</code> has a <code>1</code> in every column from at least one side, <code>111</code>, which is <code>7</code>. <code>^</code> differs in the first two columns and matches in the last, <code>110</code>, which is <code>6</code>.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>&amp;</code> is <code>1</code>, <code>|</code> is <code>7</code>, and <code>^</code> is <code>6</code>. <code>5</code> is <code>101</code> and <code>3</code> is <code>011</code>. <code>&amp;</code> has both bits <code>1</code> only in the last column, <code>001</code>, which is <code>1</code>.</p>
 <figure class="code"><figcaption><span>Dsa22Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22Q1 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// 101 and 011, column by column</span>
@@ -736,12 +305,9 @@ false</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 7
-6</code></pre></figure>
-<p><strong>Time and space:</strong> Three word operations are <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>0 &amp; 3 = 0</code>. <code>0 | 3 = 3</code>. <code>5 ^ 5 = 0</code>, equal bits cancel. If one number is negative, the high two's-complement bits join the operation too. There is no empty input here. The inputs are two numbers.</p></div></details>
+6</code></pre></figure></div></details>
 <ol start="2"><li>Write the three moves of <code>1 &lt;&lt; 3</code>: from <code>1</code> to <code>2</code>, then which numbers, and what is the final value?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The three moves go from <code>1</code> to <code>2</code>, then <code>4</code>, then <code>8</code>. The final value is <code>8</code>.</p>
-<p>The bits of <code>1</code> are <code>0001</code>. One step left is <code>0010</code>, which is <code>2</code>. The second is <code>0100</code>, which is <code>4</code>. The third is <code>1000</code>, which is <code>8</code>. Each move doubles the number while a <code>1</code> does not fall off the left: <code>1 * 2 * 2 * 2 = 8</code>.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The three moves go from <code>1</code> to <code>2</code>, then <code>4</code>, then <code>8</code>. The final value is <code>8</code>. The bits of <code>1</code> are <code>0001</code>. One step left is <code>0010</code>, which is <code>2</code>. The second is <code>0100</code>, which is <code>4</code>. The third is <code>1000</code>, which is <code>8</code>.</p>
 <figure class="code"><figcaption><span>Dsa22Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// three left moves: 1, 2, 4, then 8</span>
@@ -759,12 +325,9 @@ false</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
 2
 4
-8</code></pre></figure>
-<p><strong>Time and space:</strong> Three shifts are <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>1 &lt;&lt; 0</code> stays <code>1</code>, no move. A shift large enough to push every bit off becomes <code>0</code>. A left shift of a negative number can push the sign bit out. <code>0 &lt;&lt; 3</code> stays <code>0</code>.</p></div></details>
+8</code></pre></figure></div></details>
 <ol start="3"><li>Why are the bits of <code>13</code> equal to <code>1101</code>? Which place values are on?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The bits of <code>13</code> are <code>1101</code> because <code>8 + 4 + 1 = 13</code>. The places that are on are <code>8</code>, <code>4</code>, and <code>1</code>. <code>2</code> is off.</p>
-<p>From the left: <code>8</code> on, <code>4</code> on, <code>2</code> off, <code>1</code> on. There are three <code>1</code>s. The <code>2</code> column is <code>0</code>, so <code>13</code> is odd rather than even.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The bits of <code>13</code> are <code>1101</code> because <code>8 + 4 + 1 = 13</code>. The places that are on are <code>8</code>, <code>4</code>, and <code>1</code>. <code>2</code> is off. From the left: <code>8</code> on, <code>4</code> on, <code>2</code> off, <code>1</code> on. There are three <code>1</code>s.</p>
 <figure class="code"><figcaption><span>Dsa22Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22Q3 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// 1101 means 8, 4, and 1 are on; 2 is off</span>
@@ -781,101 +344,16 @@ false</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
 4
 1
-13</code></pre></figure>
-<p><strong>Time and space:</strong> Four place values are <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>0</code> has no place on. <code>1</code> has only the <code>1</code> place on. <code>8</code> alone is <code>1000</code>, with <code>4</code> and <code>1</code> off. A negative <code>13</code> turns on high two's-complement bits too. This trace is the positive <code>13</code>.</p></div></details>
-<ol start="4"><li>How does the <code>bits</code> method turn the count on <code>13</code> into <code>1</code>, then <code>1</code>, then <code>2</code>, then <code>3</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The count becomes <code>1</code>, then <code>1</code>, then <code>2</code>, then <code>3</code>.</p>
-<p><code>13</code> is odd, <code>13 &amp; 1 = 1</code>, count <code>1</code>, shift to <code>6</code>. <code>6</code> is even, <code>6 &amp; 1 = 0</code>, the count stays <code>1</code>, shift to <code>3</code>. <code>3 &amp; 1 = 1</code>, count <code>2</code>, shift to <code>1</code>. <code>1 &amp; 1 = 1</code>, count <code>3</code>, shift to <code>0</code>. The loop stops. Those three <code>1</code>s are the three set bits. The middle <code>0</code> does not raise the count.</p>
-<figure class="code"><figcaption><span>Dsa22Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22Q4 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> bitsTrace(<span class="tok-k">int</span> n) {
-        <span class="tok-k">int</span> c = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (n &gt; <span class="tok-n">0</span>) {
-            c += n &amp; <span class="tok-n">1</span>;
-            System.out.println(c);
-            n &gt;&gt;= <span class="tok-n">1</span>;
-        }
-        <span class="tok-k">return</span> c;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 13 adds 1, 6 adds 0, 3 adds 1, 1 adds 1</span>
-        bitsTrace(<span class="tok-n">13</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-1
-2
-3</code></pre></figure>
-<p><strong>Time and space:</strong> Four steps inside a fixed word are <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>0</code> never enters the loop, prints nothing, and the count is <code>0</code>. <code>1</code> prints a single line <code>1</code>. Starting from an even number can print <code>0</code> on the first line. A negative fails <code>n &gt; 0</code>. This trace is <code>13</code>.</p></div></details>
-<ol start="5"><li>What does <code>n &gt;&gt;= 1</code> do to the last bit? After <code>13</code>, what does <code>n</code> become?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>n &gt;&gt;= 1</code> drops the last bit. After <code>13</code>, <code>n</code> becomes <code>6</code>.</p>
-<p>The bits of <code>13</code> are <code>1101</code>. The last bit is <code>1</code>, which is what <code>n &amp; 1</code> reads. The right shift leaves <code>110</code>, decimal <code>6</code>. It is not <code>6.5</code>. An integer shift does not keep a fraction.</p>
-<figure class="code"><figcaption><span>Dsa22Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22Q5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the last bit falls off, and 1101 becomes 110</span>
-        <span class="tok-k">int</span> n = <span class="tok-n">13</span>;
-        <span class="tok-k">int</span> last = n &amp; <span class="tok-n">1</span>;
-        n &gt;&gt;= <span class="tok-n">1</span>;
-        System.out.println(last);
-        System.out.println(n);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-6</code></pre></figure>
-<p><strong>Time and space:</strong> One shift is <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> On even <code>8</code> the last bit that falls is <code>0</code> and <code>n</code> becomes <code>4</code>. After <code>1</code>, <code>n</code> is <code>0</code>. A shift of <code>0</code> stays <code>0</code>. Signed <code>&gt;&gt;</code> fills a negative with the sign bit. <code>&gt;&gt;&gt;</code> fills with zero.</p></div></details>
-<ol start="6"><li>Why is the <code>AND</code> of <code>8</code> and <code>7</code> zero? Why is the <code>AND</code> of <code>6</code> and <code>5</code> not zero?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>8 &amp; 7</code> is zero because <code>1000</code> and <code>0111</code> never have <code>1</code> in the same column. <code>6 &amp; 5</code> is <code>4</code>, not zero.</p>
-<p><code>8</code> is <code>1000</code> and <code>7</code> is <code>0111</code>. Every column has a <code>0</code>. <code>6</code> is <code>110</code> and <code>5</code> is <code>101</code>. The column worth <code>4</code> is <code>1</code> on both sides, so the result is <code>100</code>, which is <code>4</code>. The other <code>1</code> is still alive in <code>n - 1</code>.</p>
-<figure class="code"><figcaption><span>Dsa22Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22Q6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 1000 and 0111 share no bit; 110 and 101 still share the 4</span>
-        System.out.println(<span class="tok-n">8</span> &amp; <span class="tok-n">7</span>);
-        System.out.println(<span class="tok-n">6</span> &amp; <span class="tok-n">5</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-4</code></pre></figure>
-<p><strong>Time and space:</strong> Two ANDs are <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>4 &amp; 3 = 0</code>, a single bit. <code>2 &amp; 1 = 0</code>. <code>0 &amp; -1 = 0</code>, but <code>0</code> is not a power of two. A duplicate of the same number, <code>6 &amp; 6</code>, is <code>6</code>, not zero. A negative <code>8</code> is outside this positive trace.</p></div></details>
-<ol start="7"><li>Why does <code>powerOfTwo</code> require <code>n &gt; 0</code>? What should <code>0</code> be in this test?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>powerOfTwo</code> requires <code>n &gt; 0</code> because <code>0 &amp; (0 - 1)</code> is itself <code>0</code>. In this test, <code>0</code> should be false.</p>
-<p>The bit trick alone would call <code>0</code> a power of two, because the result is zero. <code>0</code> has no bit on, and doubling from <code>1</code> never makes <code>0</code>. <code>n &gt; 0</code> blocks that lie. The method returns false.</p>
-<figure class="code"><figcaption><span>Dsa22Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa22Q7 {
-    <span class="tok-k">static</span> <span class="tok-k">boolean</span> powerOfTwo(<span class="tok-k">int</span> n) {
-        <span class="tok-k">return</span> n &gt; <span class="tok-n">0</span> &amp;&amp; (n &amp; (n - <span class="tok-n">1</span>)) == <span class="tok-n">0</span>;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 0 &amp; -1 is 0, so the positive check is what keeps 0 false</span>
-        System.out.println(<span class="tok-n">0</span> &amp; (<span class="tok-n">0</span> - <span class="tok-n">1</span>));
-        System.out.println(powerOfTwo(<span class="tok-n">0</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-false</code></pre></figure>
-<p><strong>Time and space:</strong> The check is <code>O(1)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> <code>1</code> is true, because <code>1 &gt; 0</code> and <code>1 &amp; 0 = 0</code>. A negative fails <code>n &gt; 0</code>, so <code>n - 1</code> never runs. <code>8</code> is true. <code>6</code> is positive but the AND is <code>4</code>, so it is false. There is no empty input. The edge here is the single number <code>0</code>.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>On paper, write the bits of <code>9</code> and <code>6</code>. <code>9</code> is <code>1001</code>, because <code>8 + 1</code>. <code>6</code> is <code>0110</code>. Do not use three columns. Build four columns. Write the binary of <code>9 &amp; 6</code>, <code>9 | 6</code>, and <code>9 ^ 6</code>, then the decimal. Separately, reach <code>16</code> from <code>1 &lt;&lt; 4</code> with four left moves.</p>
-<p>After that, write the trace of <code>bits(7)</code>. The bits of <code>7</code> are <code>111</code>. On each turn, write <code>n &amp; 1</code> and the <code>n</code> after the shift. The count should come out as <code>3</code>. Then write <code>n</code> and <code>n - 1</code> in bits for <code>powerOfTwo(16)</code> and <code>powerOfTwo(12)</code>. On <code>16</code> the <code>AND</code> should be zero. On <code>12</code> it should not be zero. Under each answer, write one sentence about which column stayed alive. Do not write a Java file. These four bit calculations are the assignment.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>Why do AND, OR, and XOR give different answers on 5 and 3?</summary><div class="qa__a prose"><p>Place the bits one above the other. <code>5</code> is <code>101</code>, and <code>3</code> is <code>011</code>. <code>AND</code> keeps <code>1</code> only in the column where both are <code>1</code>. That is only the last column. The result is <code>001</code>, decimal <code>1</code>.</p>
-<p><code>OR</code> keeps <code>1</code> in a column where either side has a <code>1</code>. All three columns become <code>1</code>. The value of <code>111</code> is <code>7</code>. <code>XOR</code> keeps <code>1</code> in a column where the bits differ. The first two columns differ, and the last column is the same. The result is <code>110</code>, decimal <code>6</code>. The three operators are three rules. The numbers are the same two numbers.</p></div></details>
-<details class="note qa" id="en-q2"><summary>How does a left shift double a number?</summary><div class="qa__a prose"><p>A left shift takes each bit to a higher place. The place values are <code>1</code>, <code>2</code>, <code>4</code>, and <code>8</code>. Moving one place left sends each <code>1</code> to a place that is twice as large. The right side is filled with <code>0</code>. The bits of <code>1</code> go from <code>0001</code> to <code>0010</code>, which is <code>2</code>.</p>
-<p><code>1 &lt;&lt; 3</code> does this three times. <code>1</code>, <code>2</code>, <code>4</code>, then <code>8</code>. The <code>&lt;</code> of a comparison is one character. The <code>&lt;&lt;</code> of a shift is two characters. Do not read this sign with another meaning, the way people sometimes misread <code>^</code>. The last line of the output, <code>8</code>, is this three-move shift.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why do the last bit and the right shift run together while counting set bits?</summary><div class="qa__a prose"><p><code>n &amp; 1</code> pulls out only the last bit of the number. The value of <code>13 &amp; 1</code> is <code>1</code>. The count grows from it. The next bit is not in the last place yet. Bringing it into the last place is what <code>n &gt;&gt;= 1</code> does. <code>1101</code> becomes <code>110</code>, decimal <code>6</code>.</p>
-<p>Then the same two jobs repeat. <code>6</code> is even, the last bit is <code>0</code>, and the count does not grow. On <code>3</code> a <code>1</code> is added. On <code>1</code> a <code>1</code> is added. The loop stops when <code>n</code> becomes zero. Three <code>1</code> bits were found, which are the three bits that are on in <code>1101</code>. The method returns that same <code>3</code>.</p></div></details>
-<details class="note qa" id="en-q4"><summary>What is special about the bits of a power of two?</summary><div class="qa__a prose"><p>The bits of <code>1</code>, <code>2</code>, <code>4</code>, <code>8</code>, and <code>16</code> have a single <code>1</code>: <code>1</code>, <code>10</code>, <code>100</code>, <code>1000</code>, <code>10000</code>. The other bits are <code>0</code>. If two <code>1</code> bits appear, the number is the sum of two different powers. <code>6</code> is <code>4 + 2</code>, bits <code>110</code>. That is not a power of two.</p>
-<p><code>8</code> has a single <code>1</code>, so <code>powerOfTwo(8)</code> is true. <code>6</code> has two <code>1</code> bits, so it is false. Keep <code>1</code> in this list as well. A lone <code>1</code> is <code>2</code> to the power zero. Do not keep <code>0</code>. No bit is on in it.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why does the AND of n and n-1 turn a power of two into zero?</summary><div class="qa__a prose"><p>Subtracting <code>1</code> sends a borrow as far as the rightmost <code>1</code>. That <code>1</code> becomes <code>0</code>. The <code>0</code> bits below it become <code>1</code>. The bits to its left do not change. If there is another <code>1</code> on the left, it stays in both <code>n</code> and <code>n - 1</code>. The <code>AND</code> is not zero.</p>
-<p>If there was only one <code>1</code>, nothing remains on the left. <code>8</code> is <code>1000</code>, <code>7</code> is <code>0111</code>, and the <code>AND</code> is <code>0000</code>. <code>6</code> is <code>110</code>, <code>5</code> is <code>101</code>, and the <code>AND</code> is <code>100</code>, which is <code>4</code>. Zero was not found, so <code>6</code> fails. The method also requires <code>n &gt; 0</code>, so that zero does not enter this trick.</p></div></details>
-<details class="note qa" id="en-q6"><summary>How would you say a small bit test in an interview?</summary><div class="qa__a prose"><p>First write a short form of the bits, not a full 32-bit dump. Call <code>5</code> <code>101</code>, and call <code>3</code> <code>011</code>. Say the rule of the operator on one column, then add the decimal. On <code>AND</code> that is <code>1</code>, on <code>OR</code> that is <code>7</code>, and on <code>XOR</code> that is <code>6</code>. On a shift, call <code>1 &lt;&lt; 3 = 8</code> three doubles.</p>
-<p>On a power of two, first talk about the single bit, then show <code>n &amp; (n - 1) == 0</code>. <code>8</code> and <code>7</code> give zero. <code>6</code> and <code>5</code> do not give zero. The count of set bits is separate: <code>n &amp; 1</code> and a right shift. On <code>13</code> that count is <code>3</code>. Saying that trace is enough. There is no need to memorize a long formula.</p></div></details></div>
+13</code></pre></figure></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why do AND, OR, and XOR give different answers on 5 and 3?</summary><div class="qa__a prose"><p>Place the bits one above the other. <code>5</code> is <code>101</code>, and <code>3</code> is <code>011</code>. <code>AND</code> keeps <code>1</code> only in the column where both are <code>1</code>. That is only the last column. The result is <code>001</code>, decimal <code>1</code>. <code>OR</code> keeps <code>1</code> in a column where either side has a <code>1</code>. All three columns become <code>1</code>.</p></div></details>
+<details class="note qa" id="en-q2"><summary>How does a left shift double a number?</summary><div class="qa__a prose"><p>A left shift takes each bit to a higher place. The place values are <code>1</code>, <code>2</code>, <code>4</code>, and <code>8</code>. Moving one place left sends each <code>1</code> to a place that is twice as large. The right side is filled with <code>0</code>. The bits of <code>1</code> go from <code>0001</code> to <code>0010</code>, which is <code>2</code>.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why do the last bit and the right shift run together while counting set bits?</summary><div class="qa__a prose"><p><code>n &amp; 1</code> pulls out only the last bit of the number. The value of <code>13 &amp; 1</code> is <code>1</code>. The count grows from it. The next bit is not in the last place yet. Bringing it into the last place is what <code>n &gt;&gt;= 1</code> does. <code>1101</code> becomes <code>110</code>, decimal <code>6</code>.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What is special about the bits of a power of two?</summary><div class="qa__a prose"><p>The bits of <code>1</code>, <code>2</code>, <code>4</code>, <code>8</code>, and <code>16</code> have a single <code>1</code>: <code>1</code>, <code>10</code>, <code>100</code>, <code>1000</code>, <code>10000</code>. The other bits are <code>0</code>. If two <code>1</code> bits appear, the number is the sum of two different powers. <code>6</code> is <code>4 + 2</code>, bits <code>110</code>. That is not a power of two.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Why does the AND of n and n-1 turn a power of two into zero?</summary><div class="qa__a prose"><p>Subtracting <code>1</code> sends a borrow as far as the rightmost <code>1</code>. That <code>1</code> becomes <code>0</code>. The <code>0</code> bits below it become <code>1</code>. The bits to its left do not change. If there is another <code>1</code> on the left, it stays in both <code>n</code> and <code>n - 1</code>. The <code>AND</code> is not zero.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
+<ol><li><a href="https://leetcode.com/problems/single-number/" rel="noopener noreferrer" target="_blank">Single Number</a> — Easy</li><li><a href="https://leetcode.com/problems/number-of-1-bits/" rel="noopener noreferrer" target="_blank">Number of 1 Bits</a> — Easy</li><li><a href="https://leetcode.com/problems/counting-bits/" rel="noopener noreferrer" target="_blank">Counting Bits</a> — Easy</li><li><a href="https://leetcode.com/problems/reverse-bits/" rel="noopener noreferrer" target="_blank">Reverse Bits</a> — Easy</li><li><a href="https://leetcode.com/problems/missing-number/" rel="noopener noreferrer" target="_blank">Missing Number</a> — Easy</li><li><a href="https://leetcode.com/problems/sum-of-two-integers/" rel="noopener noreferrer" target="_blank">Sum of Two Integers</a> — Medium</li><li><a href="https://leetcode.com/problems/power-of-two/" rel="noopener noreferrer" target="_blank">Power of Two</a> — Easy</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../tries/"><span>Previous</span><strong>Tries</strong></a><a class="pager__next" href="../interview-patterns/"><span>Next</span><strong>Interview Patterns</strong></a></nav>
     </div>
       

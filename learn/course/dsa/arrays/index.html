@@ -71,30 +71,25 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 2 of 23</p>
       <p class="lede">Prefix sums se range sum, right rotate, aur Kadane ka best consecutive sum.</p>
       <ul class="meta">
-        <li>33 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=arrays">arrays</a> <a class="tag" href="../../../search/?tag=prefix-sum">prefix-sum</a> <a class="tag" href="../../../search/?tag=rotation">rotation</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-prefix-sums">1. Prefix sums</a><ol><li><a href="#hi-11-build-the-prefix">1.1 Build the prefix</a></li><li><a href="#hi-12-a-range-sum">1.2 A range sum</a></li></ol></li><li><a href="#hi-2-rotate">2. Rotate</a><ol><li><a href="#hi-21-right-by-one">2.1 Right by one</a></li><li><a href="#hi-22-index-movement">2.2 Index movement</a></li></ol></li><li><a href="#hi-3-habits">3. Habits</a><ol><li><a href="#hi-31-fixed-size">3.1 Fixed size</a></li><li><a href="#hi-32-off-by-one">3.2 Off-by-one</a></li></ol></li><li><a href="#hi-4-kadanes-algorithm">4. Kadane's algorithm</a><ol><li><a href="#hi-41-the-running-sum">4.1 The running sum</a></li><li><a href="#hi-42-all-negative-and-a-zero">4.2 All negative, and a zero</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-1-prefix-sums">1. Prefix sums</a></li><li><a href="#hi-2-rotate">2. Rotate</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Array aap pehle bana chuke ho. Slot, index, aur <code>length</code> jaan liye hain. DSA mein array sirf storage nahi rehta. Usi line pe sawal pooche jaate hain. &quot;Is range ka sum kya hai?&quot; aur &quot;poori line ko ek kadam right khiska do.&quot; Dono sawal naye array rules nahi maangte. Woh purane index ko tez aur surakshit banaate hain.</p>
 <p>Is chapter mein teen sawal hain. Prefix sum ek baar jod ke baad range ko subtraction kyun bana deta hai? Right rotate mein last value pehle kyun bachani padti hai, aur index kis disha mein chalna chahiye? Fixed size aur off-by-one in dono programs ko kahan kaat sakte hain?</p>
 <p>Examples chhote hain, taaki aap ungli pe gino. Pehla array <code>2, 1, 3, 4</code> hai. Prefix ka ant <code>10</code> hai. Indexes <code>1</code> se <code>3</code> tak ka sum <code>8</code> hai. Doosra array <code>1, 2, 3, 4</code> hai. Right by one ke baad woh <code>4, 1, 2, 3</code> banega. Program har slot print nahi karta. Jo lines aati hain, unhe poori line se milao. Beech ka number gayab nahi hota. Woh sirf print nahi hota.</p>
-<p>Backend mein yeh ideas bill ki running total aur ek queue ke last item ko front pe laane jaisi cheezon mein dikhte hain. Pehle chaar slots pe saaf trace karo. Badi list usi rule se chalegi.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Array slots ki fixed line hai. Index 0 pehli slot hai, aur aakhri legal index length minus one hai. Index i pe prefix, index 0 se i tak ka total hai, dono ends samet. Right rotation by one aakhri value ko index 0 pe laata hai aur baaki sab ek step right khiskte hain. Kadane ka running sum woh best contiguous stretch hai jo current index pe khatam hota hai.</p>
 <figure class="fig"><figcaption><strong>Index 0 pehli slot hai</strong><span>Paanch values ek array mein hain. Slot 0 mein 4 hai. Length 5 hai, isliye aakhri legal index 4 hai. Index 5 array ke bahar hai.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 520 58" role="img" aria-label="Index 0 pehli slot hai"><title>Index 0 pehli slot hai</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="182.0" y1="21.0" x2="207.0" y2="21.0" /><polygon class="fig__head" points="214.0,21.0 207.0,25.0 207.0,17.0" /><line class="fig__edge" x1="290.0" y1="21.0" x2="315.0" y2="21.0" /><polygon class="fig__head" points="322.0,21.0 315.0,25.0 315.0,17.0" /><line class="fig__edge" x1="398.0" y1="21.0" x2="423.0" y2="21.0" /><polygon class="fig__head" points="430.0,21.0 423.0,25.0 423.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">[0] 4</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="144.0" y="21.0">[1] 7</tspan></text><rect class="fig__box" x="216.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="252.0" y="21.0">[2] 3</tspan></text><rect class="fig__box" x="324.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="360.0" y="21.0">[3] 8</tspan></text><rect class="fig__box" x="432.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="468.0" y="21.0">[4] 5</tspan></text></svg></figure>
-<h2 id="hi-1-prefix-sums"><a href="#hi-1-prefix-sums">1. Prefix sums</a></h2>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force har range ko naye loop se jodta hai, isliye kai ranges poori line baar baar padhti hain. Better build prefix ek baar likhta hai, aur har baad ki range ek subtraction hai. Yeh subtraction optimal query hai jab array badalta nahi. Rotation ka ladder wahi hai: doosra array sahi hai aur extra space leta hai; optimal in-place walk aakhri value bacha ke end se chalta hai taaki koi original value jaldi overwrite na ho. Kadane brute wale har start aur end ke check ki jagah ek pass mein best stretch rakhta hai.</p>
+<h3 id="hi-1-prefix-sums"><a href="#hi-1-prefix-sums">1. Prefix sums</a></h3>
 <p>Har baar range ko shuru se jodna mehnga ho jaata hai. Prefix us jod ko pehle se rakh leta hai. Ek slot yeh yaad rakhta hai ki yahan tak ka total kya hai.</p>
-<h3 id="hi-11-build-the-prefix"><a href="#hi-11-build-the-prefix">1.1 Build the prefix</a></h3>
-<p><code>pre[i]</code> ka matlab hai <code>a[0]</code> se <code>a[i]</code> tak ka sum, dono ends samet. Yeh sirf <code>a[i]</code> nahi hai. Yeh wahan tak ka jama hua hisaab hai. Jaise cricket mein har over ke baad scoreboard total dikhati hai, over ka alag run nahi. Agla sawal total se nikalta hai, shuru se ginti dobara nahi.</p>
-<p>Array <code>2, 1, 3, 4</code> hai. <code>pre[0]</code> seedha <code>a[0]</code> hai, yaani <code>2</code>. Iske left mein kuch nahi, isliye jodne ke liye koi purana total nahi. Loop <code>i = 1</code> se chalta hai. <code>pre[1] = pre[0] + a[1] = 2 + 1 = 3</code>. <code>pre[2] = 3 + 3 = 6</code>. <code>pre[3] = 6 + 4 = 10</code>. Ant wala <code>10</code> poore array ka sum hai. Program yahi <code>pre[3]</code> print karta hai.</p>
-<p>Loop <code>1</code> se kyun? <code>i = 0</code> pe <code>pre[i - 1]</code> likhoge to <code>pre[-1]</code> maangoge. Woh slot hai hi nahi. Program crash karega. Pehla slot haath se bharna padta hai. Baaki slots apne left neighbor ka total lete hain aur apni value jodte hain. Yeh ek hi formula hai, bas pehli jagah formula ko kinaara chahiye.</p>
+<h4 id="hi-11-build-the-prefix"><a href="#hi-11-build-the-prefix">1.1 Build the prefix</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pre[0] = a[0];
 pre[i] = pre[i - 1] + a[i];</code></pre></figure>
-<p>Naya array <code>pre</code> utna hi lamba hai jitna <code>a</code>. Yeh extra space <code>O(n)</code> hai. Time bhi ek loop hai, <code>O(n)</code>. Hum yeh kiraya isliye dete hain kyunki baad ke range sawal loop nahi chalayenge. Ek baar banao, kai baar ghatao. Is sample mein sawal ek hi hai. Habit phir bhi wahi rakho. Interview mein sawal kai hote hain.</p>
-<h3 id="hi-12-a-range-sum"><a href="#hi-12-a-range-sum">1.2 A range sum</a></h3>
-<p>Indexes <code>1, 2, 3</code> ki values <code>1, 3, 4</code> hain. Unka sum <code>8</code> hai. <code>pre[3]</code> mein yeh teen bhi hain, aur index <code>0</code> ki value <code>2</code> bhi hai. <code>pre[3]</code> hai <code>10</code>. <code>pre[0]</code> hai <code>2</code>. <code>10 - 2 = 8</code>. Subtraction ne woh hissa hata diya jo range se pehle pada tha.</p>
-<p>Rule yaad rakho. Sum from index <code>L</code> to index <code>R</code> tab <code>pre[R] - pre[L - 1]</code> hai jab <code>L</code> zero nahi hai. <code>L - 1</code> range ke shuru se ek pehle wala slot hai. Yahan <code>L</code> hai <code>1</code> aur <code>R</code> hai <code>3</code>, isliye <code>pre[3] - pre[0]</code>. Log kabhi <code>pre[3] - pre[1]</code> likh dete hain, kyunki range <code>1</code> se shuru hoti dikhti hai. <code>pre[1]</code> khud <code>3</code> hai, jisme <code>a[1]</code> shaamil hai. Use ghataoge to <code>a[1]</code> bhi hat jayega. Bachega <code>7</code>, jo galat hai. Hataane wala index start nahi hai. Start se ek kadam pehle hai.</p>
-<p>Agar range index <code>0</code> se shuru ho, to left mein kuch hatane ko nahi hai. Tab poora <code>pre[R]</code> hi jawab hai. Is program ne woh case nahi liya. Isne beech ki range li, taaki subtraction dikhe. Dono cases ek hi idea hain. &quot;Range se pehle ka total hatao.&quot; Zero se shuru pe pehle ka total <code>0</code> hai.</p>
-<p>Kyun yeh ek step hai? Bina prefix ke <code>1 + 3 + 4</code> ke liye teen jod chahiye. Range lambi ho to utne hi jod chahiye. Prefix ke baad lambi range bhi ek subtraction hai. Build ka loop pehle hi kharch ho chuka hai. Yeh tab jeetta hai jab same array pe kai ranges poochi jaayein. Ek hi range pe bhi samajh lo, kyunki yahi line baad mein baar baar aayegi.</p>
+<h4 id="hi-12-a-range-sum"><a href="#hi-12-a-range-sum">1.2 A range sum</a></h4>
 <figure class="code"><figcaption><span>PrefixSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PrefixSum {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// lesson sample</span>
@@ -110,22 +105,12 @@ pre[i] = pre[i - 1] + a[i];</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
 8</code></pre></figure>
-<p>Pehli line <code>pre[3]</code> hai. <code>2 + 1 + 3 + 4 = 10</code>. Doosri line <code>pre[3] - pre[0]</code> hai, yaani <code>10 - 2 = 8</code>. Woh indexes <code>1</code> se <code>3</code> ka sum hai: <code>1 + 3 + 4</code>. Index <code>0</code> ki value <code>2</code> is range mein nahi hai. Isliye woh ghatai gayi.</p>
-<h2 id="hi-2-rotate"><a href="#hi-2-rotate">2. Rotate</a></h2>
+<h3 id="hi-2-rotate"><a href="#hi-2-rotate">2. Rotate</a></h3>
 <p>Right rotate by one ka matlab hai har value ek index aage chali jaaye. Jo value aakhri slot pe thi, woh front pe aa jaaye. Array ki length nahi badalti. Sirf values ghoomti hain.</p>
-<h3 id="hi-21-right-by-one"><a href="#hi-21-right-by-one">2.1 Right by one</a></h3>
-<p>Array <code>1, 2, 3, 4</code> hai. Right by one ke baad hum <code>4, 1, 2, 3</code> chahte hain. <code>4</code> jo index <code>3</code> pe tha, woh index <code>0</code> pe hai. <code>1</code> jo index <code>0</code> pe tha, woh index <code>1</code> pe hai. <code>2</code> ek kadam right. <code>3</code> ek kadam right. Koi number naya nahi bana. Koi number delete nahi hua. Sab wahi chaar hain, bas unki jagah badli hai.</p>
-<p>Last value pehle <code>last</code> mein bachao. Yahan <code>last</code> hai <code>4</code>. Agar aap use pehle na bachao, to shift us slot ko overwrite kar dega. <code>4</code> mitt jayega. Baad mein front pe rakhne ke liye kuch nahi bachega. <code>last</code> ek hi variable hai. Poora doosra array nahi. Extra space <code>O(1)</code> hai. Yeh pichhle chapter wala in-place idea hai.</p>
-<p>Phir loop peeche se chalta hai. <code>i</code> ki shuruaat <code>length - 1</code> hai, yaani <code>3</code>. <code>a[3] = a[2]</code> se array <code>1, 2, 3, 3</code> ban jaata hai. <code>i = 2</code> pe <code>a[2] = a[1]</code>, array <code>1, 2, 2, 3</code>. <code>i = 1</code> pe <code>a[1] = a[0]</code>, array <code>1, 1, 2, 3</code>. Loop rukta hai. Ab <code>a[0] = last</code>, array <code>4, 1, 2, 3</code>. Yahi maang tha.</p>
-<p>Program <code>a[0]</code>, <code>a[1]</code>, aur <code>a[3]</code> print karta hai. Woh <code>4</code>, <code>1</code>, aur <code>3</code> hain. Index <code>2</code> ki value <code>2</code> print nahi hoti. Poori line phir bhi <code>4, 1, 2, 3</code> hai. Output ki teen lines ko adhoori line mat samajhna. Teen indexes choose kiye gaye hain.</p>
-<h3 id="hi-22-index-movement"><a href="#hi-22-index-movement">2.2 Index movement</a></h3>
-<p>Har slot apne left neighbor ko apne andar le leta hai. <code>a[i] = a[i - 1]</code> ka yahi matlab hai. Value ek kadam right chali. Left slot abhi purana pada hai, jab tak loop us tak na pahunche. Isliye disha right se left hai. Pehle right wala slot likho. Uske baad left wala.</p>
-<p>Agar ulta chalo, left se right, to pehli hi likhai nuqsan karti hai. <code>a[1] = a[0]</code> original <code>2</code> ko mita deta hai. Index <code>2</code> ko original <code>2</code> chahiye tha. Woh gayab ho chuka hota hai. Aage ki saari values ek hi number se bhar jaati. Peeche se chalna isliye suraksha hai. Jis slot ko aap overwrite karte ho, uski purani value pehle hi right mein copy ho chuki hoti hai. Aakhri slot ki purani value <code>last</code> mein hai. Usse right mein rakhne ki jagah nahi thi. Isliye woh alag variable mein hai.</p>
-<p>Loop <code>i &gt; 0</code> pe rukta hai. <code>i = 0</code> chaloge to <code>a[0] = a[-1]</code> likhoge. Negative index crash karta hai. Index <code>0</code> ko neighbor se nahi bhara jaata. Use <code>last</code> se bhara jaata hai. Do alag kadam hain. Unhe ek loop mein mat ghusa dena.</p>
+<h4 id="hi-22-index-movement"><a href="#hi-22-index-movement">2.2 Index movement</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>last = a[length - 1]
 a[i] = a[i - 1]    // i end se 1 tak
 a[0] = last</code></pre></figure>
-<p>Ek se zyada kadam right ghumana isi idea ka bada bhai hai. Naya index <code>(purana index + k) mod length</code> hota hai. <code>k = 1</code> pe yahi program seedha dikhta hai. <code>mod</code> isliye kyunki aakhri se aage front hai. Is chapter mein <code>k</code> sirf <code>1</code> hai, taaki aap shift ko line pe dekh sako. Bada <code>k</code> tab likhna jab yeh ek kadam aankh se clear ho.</p>
 <figure class="code"><figcaption><span>RotateRight.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RotateRight {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// lesson sample</span>
@@ -142,24 +127,7 @@ a[0] = last</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
 1
 3</code></pre></figure>
-<p>Shuru ki line <code>1, 2, 3, 4</code> thi. Right by one ke baad line <code>4, 1, 2, 3</code> hai. <code>a[0]</code> hai <code>4</code>. <code>a[1]</code> hai <code>1</code>. <code>a[3]</code> hai <code>3</code>. Beech ka <code>a[2]</code> hai <code>2</code>. Woh print nahi hua. Teen lines teen indexes hain, poori chhupi hui value nahi.</p>
-<h2 id="hi-3-habits"><a href="#hi-3-habits">3. Habits</a></h2>
-<p>Yeh dono programs naye syntax nahi sikhate. Woh purani do galtiyan pakadte hain. Size fixed hai. Index ek se ulajh jaata hai.</p>
-<h3 id="hi-31-fixed-size"><a href="#hi-31-fixed-size">3.1 Fixed size</a></h3>
-<p><code>new int[a.length]</code> utne hi slots banata hai jitne abhi hain. Chaar numbers pe chaar slots. Aap <code>a[4]</code> nahi likh sakte jab length <code>4</code> hai. Valid indexes <code>0, 1, 2, 3</code> hain. Rotate paanchva slot nahi kholta. Woh chaar slots ke andar values ghumata hai. Prefix bhi doosri tray mein utni hi length maangta hai. Lambi tray khud nahi badhti.</p>
-<p>Java core mein yeh rule aa chuka hai. DSA mein yeh rule aur zaroori hai, kyunki algorithm &quot;ek jagah aur chahiye&quot; jaisa sochne lagti hai. Extra jagah chahiye to naya array bolo, size ke saath. Purane array ko lambi mat samajhna. <code>length</code> final hai. Use assign nahi kar sakte.</p>
-<p>Agar rotation ko aap naye array mein likho, to woh bhi sahi ho sakta hai. Har nayi jagah <code>(i + 1) mod length</code> se bhar do, aur last ko front pe. Space <code>O(n)</code> ho jayegi. Is chapter ka rotate <code>O(1)</code> extra space rakhta hai, kyunki interview mein yeh sawal aksar yahi maangta hai. Dono sahi hain. Unka bill alag hai. Bill pehle se soch ke chuno.</p>
-<h3 id="hi-32-off-by-one"><a href="#hi-32-off-by-one">3.2 Off-by-one</a></h3>
-<p>Off-by-one ka matlab hai range ek slot se aage ya peeche. Array mein yeh crash hai, ya chup chaap galat sum. Dono programs mein yeh khatra alag jagah baitha hai.</p>
-<p>Prefix mein loop <code>i = 1</code> se <code>i &lt; a.length</code> tak hai. <code>i &lt;= a.length</code> aakhri chakkar mein <code>a[4]</code> padhega. Woh slot nahi hai. Range sum mein <code>pre[L - 1]</code> tab hi likho jab <code>L &gt; 0</code>. <code>L</code> ko khud mat ghatao. Upar <code>pre[3] - pre[1]</code> wala <code>7</code> isi off-by-one ka hisaab hai. Code chalta rahega. Jawab galat hoga. Crash nahi, jhoot. Yeh zyada khatarnak hai, kyunki test na ho to aap maan loge.</p>
-<p>Rotate mein do kinare hain. <code>i</code> ko <code>length - 1</code> se shuru karo, <code>length</code> se nahi. <code>a[length]</code> slot nahi hai. Loop ko <code>i &gt; 0</code> pe rokna, <code>i &gt;= 0</code> pe nahi. Zero pe left neighbor nahi hota. Aur <code>last</code> ko shift se pehle padhna. Baad mein padhoge to slot badal chuka hoga. <code>4</code> ki jagah koi aur number front pe chala jayega.</p>
-<blockquote class="note"><p>Yaad rakho: index <code>0</code> se shuru hota hai. Range se pehle ka total <code>pre[L - 1]</code> hai, <code>pre[L]</code> nahi. Rotate mein last value pehle bachaao, aur shift ko end se shuru karo.</p></blockquote>
-<p>In galtiyon ko ek baar paper pe likh ke chalao. <code>2, 1, 3, 4</code> ka prefix khud banao. Phir <code>1, 2, 3, 4</code> ko ek kadam right ghuma ke chaar slots likho. Jo number program print nahi karta, use bhi likho. Aankh ka trace compiler se tez pakadta hai.</p>
-<h2 id="hi-4-kadanes-algorithm"><a href="#hi-4-kadanes-algorithm">4. Kadane's algorithm</a></h2>
-<p>Kadane ek array ke andar woh lagatar hissa dhoondhta hai jiska sum sabse bada ho. Lagatar ka matlab beech mein koi index chhoot nahi sakta. Poori array ka sum alag sawal hai. Yahan aap koi bhi shuru aur koi bhi ant chun sakte ho, bas beech ka hissa poora aana chahiye.</p>
-<h3 id="hi-41-the-running-sum"><a href="#hi-41-the-running-sum">4.1 The running sum</a></h3>
-<p>Sample yeh hai: <code>-2, 1, -3, 4, -1, 2, 1, -5, 4</code>. Do numbers yaad rakho. <code>cur</code> abhi wale hisse ka sum hai. <code>best</code> ab tak ka sabse bada sum hai. Dono pehle element se shuru hote hain, yahan <code>-2</code>.</p>
-<p>Har agle index pe ek faisla hai. Purane <code>cur</code> mein yeh element jodna behtar hai, ya yeh element akela naya hissa shuru kare? Jo bada ho, wahi naya <code>cur</code> hai. Phir <code>best</code> ko <code>cur</code> se update karo agar <code>cur</code> bada ho.</p>
+<h4 id="hi-41-the-running-sum"><a href="#hi-41-the-running-sum">4.1 The running sum</a></h4>
 <p>Ungli se chalo.</p>
 <p><code>1</code> aata hai. <code>-2 + 1</code> hai <code>-1</code>. Akela <code>1</code> bada hai. <code>cur</code> ban ke <code>1</code>. <code>best</code> bhi <code>1</code>. Purana negative hissa chhoot gaya.</p>
 <p><code>-3</code> aata hai. <code>1 + -3</code> hai <code>-2</code>. Akela <code>-3</code> usse chhota hai. <code>cur</code> ban ke <code>-2</code>. <code>best</code> <code>1</code> pe rukta hai.</p>
@@ -167,13 +135,9 @@ a[0] = last</code></pre></figure>
 <p><code>-1</code> aata hai. <code>4 + -1</code> hai <code>3</code>. Akela <code>-1</code> chhota hai, isliye hissa toota nahi. <code>cur</code> hai <code>3</code>. <code>best</code> abhi <code>4</code> hai.</p>
 <p><code>2</code> aata hai. <code>3 + 2</code> hai <code>5</code>. <code>cur</code> aur <code>best</code> dono <code>5</code>.</p>
 <p><code>1</code> aata hai. <code>5 + 1</code> hai <code>6</code>. <code>cur</code> aur <code>best</code> dono <code>6</code>. Yeh window <code>4, -1, 2, 1</code> hai.</p>
-<p><code>-5</code> aata hai. <code>6 + -5</code> hai <code>1</code>. Akela <code>-5</code> chhota hai, isliye <code>cur</code> <code>1</code> rehta hai. <code>best</code> <code>6</code> pe rukta hai. Window khatam nahi hui ek negative se, kyunki jod abhi positive hai. <code>best</code> pehle se bada hai, isliye woh nahi girta.</p>
 <p><code>4</code> aata hai. <code>1 + 4</code> hai <code>5</code>. <code>cur</code> hai <code>5</code>. <code>best</code> <code>6</code> se chhota hai, isliye <code>6</code> hi rehta hai.</p>
-<p>Har index ek baar dikhta hai. Nested loop har shuru aur har ant ki jodi dekhta, woh <code>O(n^2)</code> hai. Kadane ek hi walk hai, isliye time <code>O(n)</code> hai. Extra memory do variables hain, <code>cur</code> aur <code>best</code>. Space <code>O(1)</code> hai. Input array alag se gina nahi jaata.</p>
 <p>Khali array is method ke liye allowed nahi hai. <code>a[0]</code> padhte hi program gir jaayega. Caller ko pehle length check karni chahiye. Ek element pe loop chalti hi nahi. Woh element hi best hai, chahe woh negative ho.</p>
-<h3 id="hi-42-all-negative-and-a-zero"><a href="#hi-42-all-negative-and-a-zero">4.2 All negative, and a zero</a></h3>
-<p>Doosra sample <code>-3, -1, -2</code> hai. Pehla <code>cur</code> aur <code>best</code> <code>-3</code> hain. <code>-1</code> aata hai. <code>-3 + -1</code> hai <code>-4</code>, jo akela <code>-1</code> se chhota hai. <code>cur</code> ban ke <code>-1</code>. <code>best</code> bhi <code>-1</code>, kyunki <code>-1</code> bada hai <code>-3</code> se. <code>-2</code> aata hai. <code>-1 + -2</code> hai <code>-3</code>. Akela <code>-2</code> usse chhota hai, <code>cur</code> <code>-2</code> ho jaata hai. <code>best</code> <code>-1</code> pe rukta hai.</p>
-<p>Yahan &quot;sum zero se neeche gira to hissa chhod do&quot; wala rule adhoora hai. Sab negative hon to khaali hissa zero nahi milta. Sawal kam se kam ek element maangta hai. Sabse kam bura element hi jawab hai. Is sample mein <code>-1</code>.</p>
+<h4 id="hi-42-all-negative-and-a-zero"><a href="#hi-42-all-negative-and-a-zero">4.2 All negative, and a zero</a></h4>
 <p>Teesra sample <code>{0}</code> hai. Loop nahi chalti. Print <code>0</code> hai. Zero ek valid subarray hai. Woh na to positive window ko har baar beat karta hai, na all-negative rule ko todta hai.</p>
 <figure class="code"><figcaption><span>KadaneDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> KadaneDemo {
     <span class="tok-k">static</span> <span class="tok-k">int</span> maxSum(<span class="tok-k">int</span>[] a) {
@@ -196,222 +160,16 @@ a[0] = last</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
 -1
 0</code></pre></figure>
-<p>Pehli line classic window hai. Doosri line all-negative case hai. Teesri line ek zero hai. Index print nahi hote. Agar interviewer start aur end index bhi maange, to jab <code>best</code> update ho tab <code>i</code> ko end bana ke rakho, aur jab <code>cur</code> akela element se restart ho tab start ko <code>i</code> bana do. Is file ka sawal sirf sum hai.</p>
 <blockquote class="note"><p>Yaad rakho: har index pe ya to purana sum jodo, ya yahin se naya hissa shuru karo. <code>best</code> kabhi chhote <code>cur</code> ki wajah se neeche nahi aata. Khali array pe <code>a[0]</code> mat padhna.</p></blockquote>
-<h2 id="hi-complexity"><a href="#hi-complexity">Complexity</a></h2>
-<p>Prefix <code>pre</code> utna hi lamba hai jitna <code>a</code>. Sample ke sums ek loop mein bante hain, time <code>O(n)</code>, space <code>O(n)</code>. Uske baad ek range <code>pre[right] - pre[left - 1]</code> hai. Woh ek subtraction hai, <code>O(1)</code>, chahe range lambi ho. Bina prefix ke har range apna loop chalaati hai. Sau ranges <code>O(n)</code> ko sau se guna kar deti hain.</p>
-<p>Right rotate ek <code>last</code> variable se <code>O(n)</code> time aur <code>O(1)</code> extra space hai. Nayi array mein likhna bhi <code>O(n)</code> time hai, lekin space <code>O(n)</code> ho jaati hai. Fixed size ka matlab <code>a[length] = x</code> crash hai. Naya element nayi array maangta hai, copy <code>O(n)</code>.</p>
-<p>Kadane <code>-2, 1, -3, 4, -1, 2, 1, -5, 4</code> pe ek walk mein <code>6</code> deta hai. Time <code>O(n)</code>, space <code>O(1)</code>. Har shuru-ant ki jodi <code>O(n^2)</code> hoti. Khali array pe <code>a[0]</code> mat padhna. Sab negative pe jawab sabse kam bura element hai, zero nahi.</p>
-<table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Build the prefix</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Ek loop, naya array. <code>pre[0]</code> pehle element ke barabar shuru hota hai.</td></tr><tr><td>One range sum</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>Build ke baad sirf ek subtraction. Left <code>0</code> pe koi <code>left - 1</code> nahi hota.</td></tr><tr><td>Rotate with <code>last</code></td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Har slot ek baar shift. Ek variable aakhri value bachata hai.</td></tr><tr><td>Rotate into a new array</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Result same ho sakta hai. Bill mein poori doosri tray judti hai.</td></tr><tr><td>Kadane</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Har index ek choice. <code>best</code> peeche nahi girta. Khali input crash hai.</td></tr><tr><td>Append on a fixed array</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>Purani length nahi badalti. Copy nayi length pe hoti hai.</td></tr></tbody></table>
-<h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
-<p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a>. Kadane <code>O(n)</code>. All-negative aur ek element alag se trace karo.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> mixed row pe <code>6</code>, sab negative pe <code>-1</code>.</p>
-<p><code>{4, -1, 2, 1}</code> pe piece <code>4</code> se shuru. <code>-1</code> judne se <code>3</code> banta hai, akela <code>-1</code> chhota hai, piece <code>3</code> rehta hai, best abhi <code>4</code>. <code>2</code> judta hai, piece <code>5</code>. <code>1</code> judta hai, piece <code>6</code>. Best <code>6</code>.</p>
-<p><code>{-5, -1, -3}</code> pe khaali piece allowed nahi. <code>-1</code> akela <code>-5</code> se kam nuksaan hai. <code>-3</code> usse chhota hai. Best <code>-1</code> pe tikta hai. Har shuru aur ant ki jodi square hoti. Yahan har index ek choice hai: purane piece mein jodo, ya yahin se naya piece.</p>
-<figure class="code"><figcaption><span>Dsa02I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I1 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> maxSum(<span class="tok-k">int</span>[] a) {
-        <span class="tok-k">int</span> best = a[<span class="tok-n">0</span>];
-        <span class="tok-k">int</span> cur = a[<span class="tok-n">0</span>];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
-            <span class="tok-k">int</span> joined = cur + a[i];
-            cur = a[i] &gt; joined ? a[i] : joined;
-            <span class="tok-k">if</span> (cur &gt; best) best = cur;
-        }
-        <span class="tok-k">return</span> best;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// mixed stretch, then a row where every value is negative</span>
-        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">4</span>, -<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>}));
-        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{-<span class="tok-n">5</span>, -<span class="tok-n">1</span>, -<span class="tok-n">3</span>}));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
--1</code></pre></figure>
-<p><strong>Time and space:</strong> Ek walk <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali array pe <code>a[0]</code> mat padho. Ek element khud jawab hai, negative ho to bhi. Sab negative pe zero mat lautana.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/range-sum-query-immutable/" rel="noopener noreferrer" target="_blank">Range Sum Query - Immutable</a>. Build <code>O(n)</code>, har query <code>O(1)</code>. Bina prefix ke har query <code>O(n)</code> hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> indexes <code>1</code> se <code>3</code> ka sum <code>8</code> hai.</p>
-<p>Leading zero wala prefix <code>0, 2, 3, 6, 10</code> hai. Range <code>left = 1</code>, <code>right = 3</code> ke liye <code>pre[4] - pre[1] = 10 - 2 = 8</code>, yaani <code>1 + 3 + 4</code>. Build ek baar hoti hai. Har agli query ek subtraction hai. Bina prefix ke har query apna loop chalaati hai.</p>
-<figure class="code"><figcaption><span>Dsa02I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I2 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// prefix with a leading zero, then one subtraction</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span>[] pre = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length + <span class="tok-n">1</span>];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) pre[i + <span class="tok-n">1</span>] = pre[i] + a[i];
-        <span class="tok-k">int</span> left = <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> right = <span class="tok-n">3</span>;
-        System.out.println(pre[right + <span class="tok-n">1</span>] - pre[left]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8</code></pre></figure>
-<p><strong>Time and space:</strong> Build <code>O(n)</code> time aur <code>O(n)</code> space hai, har query <code>O(1)</code> time hai.</p>
-<p><strong>Edges:</strong> Left <code>0</code> pe ghataane wala prefix <code>0</code> hai, leading zero isi liye rakha. Right last index ho to <code>pre[n]</code> poora total hai. Khali array pe query invalid hai.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/rotate-array/" rel="noopener noreferrer" target="_blank">Rotate Array</a>. <code>k</code> bada ho to <code>k % n</code> lo. Extra array <code>O(n)</code> space hai. Reverse teen baar <code>O(1)</code> space hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>k = 2</code> pe line <code>4, 5, 1, 2, 3</code> hai.</p>
-<p><code>{1, 2, 3, 4, 5}</code> ko pehle poora ulta karo: <code>5, 4, 3, 2, 1</code>. Phir pehle <code>k</code> slots ulta: <code>4, 5, 3, 2, 1</code>. Phir bacha hua hissa ulta: <code>4, 5, 1, 2, 3</code>. Teen reverses extra row nahi maangte. <code>k</code> length se bada ho to pehle <code>k % n</code> lo, warna extra poore chakkar bekaar hain. Nayi array mein <code>(i + k) % n</code> likhna seedha hai, space <code>n</code> lagti hai.</p>
-<figure class="code"><figcaption><span>Dsa02I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I3 {
-    <span class="tok-k">static</span> <span class="tok-k">void</span> reverse(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> lo, <span class="tok-k">int</span> hi) {
-        <span class="tok-k">while</span> (lo &lt; hi) {
-            <span class="tok-k">int</span> t = a[lo];
-            a[lo] = a[hi];
-            a[hi] = t;
-            lo++;
-            hi--;
-        }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// three reverses move every value k steps to the right</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>};
-        <span class="tok-k">int</span> k = <span class="tok-n">2</span> % a.length;
-        reverse(a, <span class="tok-n">0</span>, a.length - <span class="tok-n">1</span>);
-        reverse(a, <span class="tok-n">0</span>, k - <span class="tok-n">1</span>);
-        reverse(a, k, a.length - <span class="tok-n">1</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
-5
-1
-2
-3</code></pre></figure>
-<p><strong>Time and space:</strong> Teen reverses <code>O(n)</code> time aur <code>O(1)</code> extra space hain.</p>
-<p><strong>Edges:</strong> <code>k</code> ka multiple of <code>n</code> line ko wapas wahi order de deta hai. Ek element pe rotate kuch nahi badalta. Khali array pe reverse mat chalao.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a>. Ek min aur ek best <code>O(n)</code> time <code>O(1)</code> space. Har jodi <code>O(n^2)</code> hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> profit <code>5</code> hai.</p>
-<p>Prices <code>7, 1, 5, 3, 6, 4</code>. Sabse chhoti ab-tak price <code>7</code> se <code>1</code> ho jaati hai. Uske baad <code>5 - 1 = 4</code>, phir <code>6 - 1 = 5</code>. <code>4</code> bechne se sirf <code>3</code> milta. Har din ko har pichhle din se compare karna <code>O(n^2)</code> hai. Ek minimum aur ek best ek walk hai.</p>
-<figure class="code"><figcaption><span>Dsa02I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one lowest price, one best gap after it</span>
-        <span class="tok-k">int</span>[] price = {<span class="tok-n">7</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span> low = price[<span class="tok-n">0</span>];
-        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; price.length; i++) {
-            <span class="tok-k">if</span> (price[i] &lt; low) low = price[i];
-            <span class="tok-k">else</span> <span class="tok-k">if</span> (price[i] - low &gt; best) best = price[i] - low;
-        }
-        System.out.println(best);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5</code></pre></figure>
-<p><strong>Time and space:</strong> Walk <code>O(n)</code> time aur <code>O(1)</code> space hai.</p>
-<p><strong>Edges:</strong> Ek price pe jawab <code>0</code>. Girti hui line pe bhi <code>0</code>, sell buy se pehle nahi. Duplicate prices gap <code>0</code> dete hain.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a>. Do prefix walks <code>O(n)</code>. Zero ko division se mat kaato.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>0, 0, 9, 0, 0</code>.</p>
-<p>Row <code>-1, 1, 0, -3, 3</code>. Left products: <code>1, -1, -1, 0, 0</code>. Right se guna: index <code>2</code> pe <code>-1</code> guna right product <code>-9</code> se <code>9</code> banta hai, baaki indexes zero ke kaaran <code>0</code> reh jaate hain. Division yahan <code>0</code> ko kaat nahi sakti, isliye do prefix walks hain. Zero wale index ka jawab baaki numbers ka product hai.</p>
-<figure class="code"><figcaption><span>Dsa02I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// left product then right product, including a zero</span>
-        <span class="tok-k">int</span>[] a = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, -<span class="tok-n">3</span>, <span class="tok-n">3</span>};
-        <span class="tok-k">int</span>[] out = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
-        <span class="tok-k">int</span> left = <span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
-            out[i] = left;
-            left *= a[i];
-        }
-        <span class="tok-k">int</span> right = <span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = a.length - <span class="tok-n">1</span>; i &gt;= <span class="tok-n">0</span>; i--) {
-            out[i] *= right;
-            right *= a[i];
-        }
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : out) System.out.println(x);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-0
-9
-0
-0</code></pre></figure>
-<p><strong>Time and space:</strong> Do walks <code>O(n)</code> time hain, output <code>O(n)</code> space hai.</p>
-<p><strong>Edges:</strong> Ek element ka jawab <code>1</code>. Do zeros hon to har index <code>0</code> hai. Khali input khali output deta hai.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/move-zeroes/" rel="noopener noreferrer" target="_blank">Move Zeroes</a>. In place <code>O(n)</code> time <code>O(1)</code> space. Order of non-zero values mat todo.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1, 3, 12, 0, 0</code>.</p>
-<p><code>{0, 1, 0, 3, 12}</code> mein non-zero values ko left ki taraf pack karo, milte order mein. Pehla likha <code>1</code>, phir <code>3</code>, phir <code>12</code>. Bachi do jagah <code>0</code>. Non-zero ka order nahi toota. Extra array yahi result de sakti hai, space <code>O(n)</code> hogi. Yahan sirf ek write pointer hai.</p>
-<figure class="code"><figcaption><span>Dsa02I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// stable pack of non-zeros, zeros fill the tail</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">3</span>, <span class="tok-n">12</span>};
-        <span class="tok-k">int</span> w = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) {
-            <span class="tok-k">if</span> (x != <span class="tok-n">0</span>) a[w++] = x;
-        }
-        <span class="tok-k">while</span> (w &lt; a.length) a[w++] = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-3
-12
-0
-0</code></pre></figure>
-<p><strong>Time and space:</strong> In-place <code>O(n)</code> time aur <code>O(1)</code> extra space hai.</p>
-<p><strong>Edges:</strong> Khali input pe loop khali hai. Sab zero pe array waisa hi rehta hai. Koi zero na ho to tail fill nahi chalti.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/plus-one/" rel="noopener noreferrer" target="_blank">Plus One</a>. Aakhri se pehla walk <code>O(n)</code>. <code>999</code> nayi length maangta hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>1, 0, 0</code>.</p>
-<p><code>{9, 9}</code> ke ant se chalo. Dono digits <code>9</code> hain, dono <code>0</code> ho jaate hain, aur index <code>-1</code> tak pahunch jaate ho. Purani length mein carry rakhne ki jagah nahi. Nayi row length <code>3</code> hai, pehla slot <code>1</code>, baaki <code>0</code>. <code>{1, 2, 9}</code> hota to sirf aakhri digit <code>0</code> hoti aur usse pehle wali <code>3</code>, length nahi badalti.</p>
-<figure class="code"><figcaption><span>Dsa02I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 99 grows into a longer row</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">9</span>, <span class="tok-n">9</span>};
-        <span class="tok-k">int</span> i = a.length - <span class="tok-n">1</span>;
-        <span class="tok-k">while</span> (i &gt;= <span class="tok-n">0</span> &amp;&amp; a[i] == <span class="tok-n">9</span>) {
-            a[i] = <span class="tok-n">0</span>;
-            i--;
-        }
-        <span class="tok-k">if</span> (i &lt; <span class="tok-n">0</span>) {
-            <span class="tok-k">int</span>[] bigger = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length + <span class="tok-n">1</span>];
-            bigger[<span class="tok-n">0</span>] = <span class="tok-n">1</span>;
-            a = bigger;
-        } <span class="tok-k">else</span> {
-            a[i]++;
-        }
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-0
-0</code></pre></figure>
-<p><strong>Time and space:</strong> End se walk <code>O(n)</code> time hai. Nayi length wale case mein space <code>O(n)</code> hai, warna <code>O(1)</code> extra.</p>
-<p><strong>Edges:</strong> Ek digit <code>9</code> bhi nayi length <code>1, 0</code> maangti hai. <code>0</code> akela <code>1</code> ban jaata hai. Leading zero digits is sawal mein number ka hissa hain, unhe hataana nahi.</p></div></details>
-<ol start="8"><li><a href="https://leetcode.com/problems/find-pivot-index/" rel="noopener noreferrer" target="_blank">Find Pivot Index</a>. Total ek baar <code>O(n)</code>, phir left sum <code>O(n)</code>. Na mile to <code>-1</code>.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pivot index <code>3</code> hai.</p>
-<p>Total <code>1+7+3+6+5+6 = 28</code>. Index <code>0</code> pe left <code>0</code>, right <code>27</code>. Index <code>1</code> pe left <code>1</code>, right <code>20</code>. Index <code>2</code> pe left <code>8</code>, right <code>17</code>. Index <code>3</code> pe value <code>6</code>, left <code>11</code>, right <code>28 - 11 - 6 = 11</code>. Barabar. Wahi pivot. Aage dekhne ki zaroorat nahi agar pehla pivot chahiye. Na mile to <code>-1</code>.</p>
-<figure class="code"><figcaption><span>Dsa02I8.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I8 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// left sum equals the total minus left minus this slot</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">7</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>};
-        <span class="tok-k">int</span> total = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) total += x;
-        <span class="tok-k">int</span> left = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> pivot = -<span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
-            <span class="tok-k">int</span> right = total - left - a[i];
-            <span class="tok-k">if</span> (left == right) {
-                pivot = i;
-                <span class="tok-k">break</span>;
-            }
-            left += a[i];
-        }
-        System.out.println(pivot);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<p><strong>Time and space:</strong> Total aur left sum milke <code>O(n)</code> time aur <code>O(1)</code> extra space hain.</p>
-<p><strong>Edges:</strong> Ek element pe left aur right dono <code>0</code> hain, pivot <code>0</code> hai. Khali array pe <code>-1</code>. Koi balance na ho to <code>-1</code>, zero values is hisaab ko nahi todte.</p></div></details>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>2, 1, 3, 4 se shuru karo. Prefix slot 0 hai 2. Slot 1 hai 3. Slot 2 hai 6. Slot 3 hai 10, yahi pehli line hai. Index 1 se 3 tak ka range 10 minus prefix 0 hai, yaani 8, aur 1 + 3 + 4 bhi 8 hai. Rotate sample 1, 2, 3, 4 hai. 4 bachaao, phir peeche chalo: line 4, 1, 2, 3 ban jaati hai. Program index 0, 1, aur 3 print karta hai, isliye 4, phir 1, phir 3 dikhta hai. Chhupa index 2 hai 2. Kadane {-2, 1, -3, 4, -1, 2, 1, -5, 4} pe stretch 4 + -1 + 2 + 1 = 6 rakhta hai. Sab negative {-3, -1, -2} pe -1 rehta hai. Akela 0, 0 print karta hai.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>prefix[L - 1] ki jagah prefix[L] ghatana, jis se a[L] gir jaata hai.</li><li>Index 0 ke left dekhna. Jo range 0 se shuru ho, uska jawab seedha prefix[R] hai.</li><li>Left se rotate karna. Pehli likhai agle original value ko mita deti hai.</li><li>a[length] padhna. Aakhri legal index length - 1 hai, aur khali array pe Kadane ka slot 0 hai hi nahi.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Prefix sums.</strong> Har baar range ko shuru se jodna mehnga ho jaata hai.</li><li><strong>2. Rotate.</strong> Right rotate by one ka matlab hai har value ek index aage chali jaaye.</li><li><strong>3. Habits.</strong> Yeh dono programs naye syntax nahi sikhate.</li><li><strong>4. Kadane's algorithm.</strong> Kadane ek array ke andar woh lagatar hissa dhoondhta hai jiska sum sabse bada ho.</li><li>index <code>0</code> se shuru hota hai. Range se pehle ka total <code>pre[L - 1]</code> hai, <code>pre[L]</code> nahi. Rotate mein last value pehle bachaao, aur shift ko end se shuru karo.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li>Array <code>2, 1, 3, 4</code> pe <code>pre[2]</code> kitna hai, aur woh kaun se indexes ka sum hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>pre[2]</code> <code>6</code> hai. Woh indexes <code>0</code>, <code>1</code>, aur <code>2</code> ka sum hai: <code>2 + 1 + 3</code>.</p>
-<p><code>a = {2, 1, 3, 4}</code>. <code>pre[0]</code> seedha <code>2</code> hai. <code>pre[1] = 2 + 1 = 3</code>. <code>pre[2] = 3 + 3 = 6</code>. Index <code>3</code> ki value <code>4</code> is slot mein nahi aati. <code>pre[i]</code> hamesha <code>0</code> se <code>i</code> tak ka total hai, <code>i</code> samet.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>pre[2]</code> <code>6</code> hai. Woh indexes <code>0</code>, <code>1</code>, aur <code>2</code> ka sum hai: <code>2 + 1 + 3</code>. <code>a = {2, 1, 3, 4}</code>. <code>pre[0]</code> seedha <code>2</code> hai. <code>pre[1] = 2 + 1 = 3</code>. <code>pre[2] = 3 + 3 = 6</code>.</p>
 <figure class="code"><figcaption><span>Dsa02Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q1 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// prefix at index 2 covers slots 0, 1, and 2</span>
@@ -425,13 +183,9 @@ a[0] = last</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
-6</code></pre></figure>
-<p><strong>Time and space:</strong> Prefix banana <code>O(n)</code> time aur <code>O(n)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali array pe <code>pre[0]</code> mat likho. Ek element pe <code>pre[0]</code> wahi element hai. Duplicates sum mein do baar judte hain, slot ek hi rehta hai.</p></div></details>
+6</code></pre></figure></div></details>
 <ol start="2"><li>Indexes <code>1</code> se <code>3</code> ka sum <code>pre[3] - pre[0]</code> kyun hai? <code>pre[3] - pre[1]</code> galat kyun hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>8</code> sahi hai. <code>pre[3] - pre[1]</code> <code>7</code> deta hai, woh galat hai.</p>
-<p>Prefix: <code>2, 3, 6, 10</code>. Range indexes <code>1</code> se <code>3</code> values <code>1, 3, 4</code> hain, seedha jod <code>8</code>. <code>pre[3]</code> poori line <code>10</code> hai. Usme se range se pehle ka hissa hatana hai, aur range se pehle sirf index <code>0</code> ki <code>2</code> hai. <code>10 - 2 = 8</code>.</p>
-<p><code>pre[1]</code> khud <code>3</code> hai, usme index <code>1</code> ki <code>1</code> pehle se judi hai. <code>10 - 3 = 7</code> us <code>1</code> ko bhi hata deta hai. Bachte hain <code>3 + 4</code>. Ghataane wala index start nahi, start se ek pehle hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>8</code> sahi hai. <code>pre[3] - pre[1]</code> <code>7</code> deta hai, woh galat hai. Prefix: <code>2, 3, 6, 10</code>. Range indexes <code>1</code> se <code>3</code> values <code>1, 3, 4</code> hain, seedha jod <code>8</code>. <code>pre[3]</code> poori line <code>10</code> hai.</p>
 <figure class="code"><figcaption><span>Dsa02Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// subtract the slot before the range, not the range start</span>
@@ -445,12 +199,9 @@ a[0] = last</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
-7</code></pre></figure>
-<p><strong>Time and space:</strong> Build <code>O(n)</code> time aur <code>O(n)</code> space hai, ek range uske baad <code>O(1)</code> time aur <code>O(1)</code> extra space hai.</p>
-<p><strong>Edges:</strong> Agar left index <code>0</code> ho to pehle koi slot nahi, jawab seedha <code>pre[right]</code> hai. Ek element ki range <code>pre[i] - pre[i - 1]</code> usi element ke barabar hoti hai.</p></div></details>
+7</code></pre></figure></div></details>
 <ol start="3"><li>Prefix ka loop <code>i = 0</code> se kyun nahi chalna chahiye?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>i = 0</code> se loop <code>pre[-1]</code> maangta hai, woh slot hai hi nahi.</p>
-<p>Sahi shuruaat: <code>pre[0] = a[0] = 2</code>, phir <code>i</code> <code>1</code> se. <code>pre[1] = 2 + 1 = 3</code>, <code>pre[2] = 3 + 3 = 6</code>, <code>pre[3] = 6 + 4 = 10</code>. Formula <code>pre[i] = pre[i - 1] + a[i]</code> tab hi chalega jab <code>i - 1</code> zero ya usse bada ho. <code>i = 0</code> pe <code>i - 1</code> negative hai. Pehla slot haath se bharo, loop uske baad se chalao.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>i = 0</code> se loop <code>pre[-1]</code> maangta hai, woh slot hai hi nahi. Sahi shuruaat: <code>pre[0] = a[0] = 2</code>, phir <code>i</code> <code>1</code> se. <code>pre[1] = 2 + 1 = 3</code>, <code>pre[2] = 3 + 3 = 6</code>, <code>pre[3] = 6 + 4 = 10</code>.</p>
 <figure class="code"><figcaption><span>Dsa02Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q3 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// seed index 0 by hand, then add from index 1</span>
@@ -468,132 +219,41 @@ a[0] = last</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 3
 6
-10</code></pre></figure>
-<p><strong>Time and space:</strong> Build <code>O(n)</code> time aur <code>O(n)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali array pe seed line bhi <code>a[0]</code> padhti hai, pehle length check karo. Ek element pe loop chalta hi nahi, <code>pre[0]</code> us element ke barabar rehta hai.</p></div></details>
-<ol start="4"><li><code>1, 2, 3, 4</code> ko right by one karo to poori line kya banegi? Output mein <code>2</code> kyun nahi dikhta?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> poori line <code>4, 1, 2, 3</code> hai. <code>2</code> index <code>2</code> pe baitha hai. Chapter ka print indexes <code>0</code>, <code>1</code>, aur <code>3</code> dikhata hai, isliye <code>2</code> us output mein nahi aata.</p>
-<p><code>last</code> pehle <code>4</code> hai. End se shift: index <code>3</code> ko <code>3</code> milta hai, line <code>1, 2, 3, 3</code>. Index <code>2</code> ko <code>2</code> milta hai, line <code>1, 2, 2, 3</code>. Index <code>1</code> ko <code>1</code> milta hai, line <code>1, 1, 2, 3</code>. Phir index <code>0</code> pe saved <code>4</code>. Ant <code>4, 1, 2, 3</code>. Beech ka <code>2</code> gayab nahi hua. Woh print ki teen lines mein choose hi nahi hua.</p>
-<figure class="code"><figcaption><span>Dsa02Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// save the tail, then shift from the end</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span> last = a[a.length - <span class="tok-n">1</span>];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = a.length - <span class="tok-n">1</span>; i &gt; <span class="tok-n">0</span>; i--) a[i] = a[i - <span class="tok-n">1</span>];
-        a[<span class="tok-n">0</span>] = last;
-        System.out.println(a[<span class="tok-n">0</span>]);
-        System.out.println(a[<span class="tok-n">1</span>]);
-        System.out.println(a[<span class="tok-n">2</span>]);
-        System.out.println(a[<span class="tok-n">3</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
-1
-2
-3</code></pre></figure>
-<p><strong>Time and space:</strong> Right by one <code>O(n)</code> time aur <code>O(1)</code> extra space hai, <code>last</code> ek variable hai.</p>
-<p><strong>Edges:</strong> Ek element pe <code>last</code> wahi number hai aur shift loop nahi chalta. Khali array pe <code>last</code> padhna crash hai. Do same numbers hon to woh order mein ek kadam right khisak jaate hain.</p></div></details>
-<ol start="5"><li>Rotate ka loop left se right chale to kaun si value pehle mit-ti hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> pehli mitne wali value <code>2</code> hai, jo index <code>1</code> pe thi.</p>
-<p>Left se right chalne pe pehli likhai <code>a[1] = a[0]</code> hai. <code>a[0]</code> <code>1</code> hai, isliye index <code>1</code> ka original <code>2</code> usi pal overwrite ho jaata hai. Line <code>1, 1, 3, 4</code> ban jaati hai. Index <code>2</code> ko baad mein original <code>2</code> chahiye tha. Woh number ab kahin nahi pada. Aage ka shift isi galat <code>1</code> ko phenkta rahega. End se chaloge to jo slot overwrite hota hai, uski purani value pehle hi right mein copy ho chuki hoti hai.</p>
-<figure class="code"><figcaption><span>Dsa02Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the first left-to-right write wipes index 1</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span> erased = a[<span class="tok-n">1</span>];
-        a[<span class="tok-n">1</span>] = a[<span class="tok-n">0</span>];
-        System.out.println(erased);
-        System.out.println(a[<span class="tok-n">0</span>]);
-        System.out.println(a[<span class="tok-n">1</span>]);
-        System.out.println(a[<span class="tok-n">2</span>]);
-        System.out.println(a[<span class="tok-n">3</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
-1
-1
-3
-4</code></pre></figure>
-<p><strong>Time and space:</strong> Galat disha bhi <code>O(n)</code> time aur <code>O(1)</code> space hai, lekin result kharab ho jaata hai.</p>
-<p><strong>Edges:</strong> Ek element pe left-neighbour hai hi nahi, loop chalna nahi chahiye. Do elements pe pehli hi likhai right wala number mita deti hai.</p></div></details>
-<ol start="6"><li>Length <code>4</code> wale array pe last valid index kya hai? <code>a[4]</code> kya karta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> last valid index <code>3</code> hai. <code>a[4]</code> crash karta hai.</p>
-<p>Length <code>4</code> ka matlab chaar slots: <code>0, 1, 2, 3</code>. <code>4</code> length ke barabar hai, index nahi. Java us read pe <code>ArrayIndexOutOfBoundsException</code> deti hai. Rotate paanchva slot nahi kholta. Naya number chahiye to naya array bolo, purani length ko mat badhao.</p>
-<figure class="code"><figcaption><span>Dsa02Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// length 4 allows indexes 0 through 3 only</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        System.out.println(a.length - <span class="tok-n">1</span>);
-        <span class="tok-k">try</span> {
-            <span class="tok-k">int</span> ignored = a[<span class="tok-n">4</span>];
-            System.out.println(ignored);
-        } <span class="tok-k">catch</span> (ArrayIndexOutOfBoundsException ex) {
-            System.out.println(<span class="tok-s">&quot;crash&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-crash</code></pre></figure>
-<p><strong>Time and space:</strong> Bounds check <code>O(1)</code> time aur <code>O(1)</code> space hai. Galat index pe crash <code>O(1)</code> mein hi hota hai.</p>
-<p><strong>Edges:</strong> Length <code>0</code> pe koi valid index nahi. Length <code>1</code> pe sirf index <code>0</code> valid hai, <code>a[1]</code> crash hai. Duplicates index ki validity nahi badalte.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p><code>RangeAndRotate.java</code> likho. Array <code>{5, 1, 2, 3}</code> se prefix banao. Pehla slot haath se bharna. Baaki loop se. Aakhri prefix print karo. Woh <code>11</code> hona chahiye, kyunki <code>5 + 1 + 2 + 3 = 11</code>.</p>
-<p>Phir indexes <code>1</code> se <code>2</code> ka sum nikaalo. Values <code>1</code> aur <code>2</code> hain, sum <code>3</code>. Use prefix se subtraction se nikaalna, naye loop se jod ke nahi. Doosri line <code>3</code> honi chahiye. Dhyan se dekhna: start index <code>1</code> hai, isliye ghataane wala prefix index <code>0</code> hai.</p>
-<p>Uske baad isi array ko, ya ek nayi copy <code>{5, 1, 2, 3}</code> ko, right by one ghumao. Last value pehle bachaao. Shift end se karo. Poori nayi line char alag lines pe print karo: <code>3</code>, phir <code>5</code>, phir <code>1</code>, phir <code>2</code>. File ka naam aur public class same rakho. Solution yahan mat dhundhna. Trace paper pe karo, phir code likho.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>11
-3
-3
-5
-1
-2</code></pre></figure>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Prefix sum simple loop se behtar kab hai?</summary><div class="qa__a prose"><p>Jab same array pe kai ranges poochi jaayein. Build ek baar <code>O(n)</code> mein ho jaati hai. Har range uske baad ek subtraction hai. Bina prefix ke har range apna loop chalati hai. Sau lambi ranges poori list ko sau baar padh sakti hain.</p>
-<p>Ek hi chhoti range pe jeet chhoti hai. Is chapter ka sample ek hi sawal poochta hai, taaki number saaf dikhe. Habit phir bhi prefix ki rakho jab sawal ka text &quot;kai baar sum&quot; bole. Extra array us speed ka kiraya hai.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>pre[R] - pre[L] kab sahi hota hai, aur kab nahi?</summary><div class="qa__a prose"><p>Is chapter ka <code>pre[i]</code> index <code>0</code> se <code>i</code> tak ka sum hai, <code>i</code> samet. Range <code>L</code> se <code>R</code> chahiye to left ka extra hissa <code>0</code> se <code>L - 1</code> tak hai. Use <code>pre[L - 1]</code> se hatao. <code>pre[L]</code> khud <code>a[L]</code> ko rakh chuka hota hai. Use hatane se range ki shuru ki value bhi chali jaati hai.</p>
-<p><code>L</code> agar <code>0</code> hai to <code>L - 1</code> slot nahi hai. Tab jawab seedha <code>pre[R]</code> hai. Code mein yeh alag line honi chahiye, ya prefix ke aage ek zero ka sentinel. Is program ne <code>L = 1</code> choose kiya, isliye <code>pre[0]</code> maujood tha aur subtraction seedhi thi.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Right rotate mein loop ko end se kyun chalana chahiye?</summary><div class="qa__a prose"><p>Har step left ki value ko right slot mein likhta hai. Right slot ki purani value pehle safe honi chahiye. End se chalne pe woh value ya to aur right ja chuki hoti hai, ya <code>last</code> mein padi hoti hai. Left se chalne pe pehli likhai agle slot ka original mita deti hai. Aage ka shift galat number ko aage phenkta hai.</p>
-<p><code>last</code> ko loop se pehle padhna isi wajah se hai. Aakhri slot ke right mein koi slot nahi jahan woh value pehle se copy ho. Ek variable us kinare ko sambhalta hai. Phir <code>a[0]</code> ko loop ke baad <code>last</code> se bhara jaata hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Rotate ke liye doosra array kab theek hai?</summary><div class="qa__a prose"><p>Jab extra space allowed ho aur code seedha chahiye ho. Naye array mein index <code>(i + 1) % length</code> likh sakte ho. Purana array safe rehta hai. Padhna aasaan hota hai, kyunki aap overwrite ka darr nahi rakhte.</p>
-<p>Jab interviewer <code>O(1)</code> extra space bole, tab wahi ek <code>last</code> wala tareeka chahiye. Dono ka result same ho sakta hai. Bill alag hai. Sawal ki space limit pehle padho, phir tray maango ya na maango.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>Output mein kuch indexes hi kyun print hote hain?</summary><div class="qa__a prose"><p>Taaki aap poori line khud banao, sirf aankh se output na utha lo. Prefix wala program ant ka total aur ek range dikhata hai, beech ke <code>pre[1]</code> aur <code>pre[2]</code> nahi. Rotate wala program <code>a[0]</code>, <code>a[1]</code>, aur <code>a[3]</code> dikhata hai. <code>a[2]</code> chhupa rehta hai.</p>
-<p>Aapko pata hona chahiye ki chhupa hua slot bhi sahi hai. Prefix mein <code>pre[2]</code> hai <code>6</code>. Rotate ke baad <code>a[2]</code> hai <code>2</code>. Agar yeh do numbers aapke trace mein nahi hain, to output milne ke baad bhi samajh adhoori hai.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Fixed size wali array mein &quot;ek aur element&quot; kaise add karte hain?</summary><div class="qa__a prose"><p>Usi object mein nahi. Naya array banao, size ek zyada, purani values copy karo, nayi value ant mein rakho. Purani length badal nahi sakti. Yeh <code>O(n)</code> copy hai. Isliye roz ke code mein <code>ArrayList</code> aati hai, jo yeh copy andar chhupa leti hai jab uski capacity khatam hoti hai.</p>
-<p>DSA ke in-place sawal mein yeh raasta aksar mana hota hai. Rotate ne naya element add nahi kiya. Usne purane char ko ghumaya. &quot;Jagah kam hai&quot; aur &quot;naya number aaya hai&quot; alag problems hain. Unhe ek <code>a[length] = x</code> se mat jod dena. Woh crash hai.</p></div></details></div>
+10</code></pre></figure></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Prefix sum simple loop se behtar kab hai?</summary><div class="qa__a prose"><p>Jab same array pe kai ranges poochi jaayein. Build ek baar <code>O(n)</code> mein ho jaati hai. Har range uske baad ek subtraction hai. Bina prefix ke har range apna loop chalati hai. Sau lambi ranges poori list ko sau baar padh sakti hain. Ek hi chhoti range pe jeet chhoti hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>pre[R] - pre[L] kab sahi hota hai, aur kab nahi?</summary><div class="qa__a prose"><p>Is chapter ka <code>pre[i]</code> index <code>0</code> se <code>i</code> tak ka sum hai, <code>i</code> samet. Range <code>L</code> se <code>R</code> chahiye to left ka extra hissa <code>0</code> se <code>L - 1</code> tak hai. Use <code>pre[L - 1]</code> se hatao. <code>pre[L]</code> khud <code>a[L]</code> ko rakh chuka hota hai. Use hatane se range ki shuru ki value bhi chali jaati hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Right rotate mein loop ko end se kyun chalana chahiye?</summary><div class="qa__a prose"><p>Har step left ki value ko right slot mein likhta hai. Right slot ki purani value pehle safe honi chahiye. End se chalne pe woh value ya to aur right ja chuki hoti hai, ya <code>last</code> mein padi hoti hai. Left se chalne pe pehli likhai agle slot ka original mita deti hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Rotate ke liye doosra array kab theek hai?</summary><div class="qa__a prose"><p>Jab extra space allowed ho aur code seedha chahiye ho. Naye array mein index <code>(i + 1) % length</code> likh sakte ho. Purana array safe rehta hai. Padhna aasaan hota hai, kyunki aap overwrite ka darr nahi rakhte. Jab interviewer <code>O(1)</code> extra space bole, tab wahi ek <code>last</code> wala tareeka chahiye.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Output mein kuch indexes hi kyun print hote hain?</summary><div class="qa__a prose"><p>Taaki aap poori line khud banao, sirf aankh se output na utha lo. Prefix wala program ant ka total aur ek range dikhata hai, beech ke <code>pre[1]</code> aur <code>pre[2]</code> nahi. Rotate wala program <code>a[0]</code>, <code>a[1]</code>, aur <code>a[3]</code> dikhata hai. <code>a[2]</code> chhupa rehta hai. Aapko pata hona chahiye ki chhupa hua slot bhi sahi hai.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
+<ol><li><a href="https://leetcode.com/problems/range-sum-query-immutable/" rel="noopener noreferrer" target="_blank">Range Sum Query - Immutable</a> — Easy</li><li><a href="https://leetcode.com/problems/rotate-array/" rel="noopener noreferrer" target="_blank">Rotate Array</a> — Medium</li><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a> — Medium</li><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a> — Easy</li><li><a href="https://leetcode.com/problems/subarray-sum-equals-k/" rel="noopener noreferrer" target="_blank">Subarray Sum Equals K</a> — Medium</li><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a> — Medium</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../time-space-complexity/"><span>Pichla</span><strong>Time/Space Complexity</strong></a><a class="pager__next" href="../strings/"><span>Agla</span><strong>Strings</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 2 of 23</p>
       <p class="lede">Range sums from prefix totals, a one-step rotate, and Kadane's best consecutive sum.</p>
       <ul class="meta">
-        <li>35 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=arrays">arrays</a> <a class="tag" href="../../../search/?tag=prefix-sum">prefix-sum</a> <a class="tag" href="../../../search/?tag=rotation">rotation</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-prefix-sums">1. Prefix sums</a><ol><li><a href="#en-11-build-the-prefix">1.1 Build the prefix</a></li><li><a href="#en-12-a-range-sum">1.2 A range sum</a></li></ol></li><li><a href="#en-2-rotate">2. Rotate</a><ol><li><a href="#en-21-right-by-one">2.1 Right by one</a></li><li><a href="#en-22-index-movement">2.2 Index movement</a></li></ol></li><li><a href="#en-3-habits">3. Habits</a><ol><li><a href="#en-31-fixed-size">3.1 Fixed size</a></li><li><a href="#en-32-off-by-one">3.2 Off-by-one</a></li></ol></li><li><a href="#en-4-kadanes-algorithm">4. Kadane's algorithm</a><ol><li><a href="#en-41-the-running-sum">4.1 The running sum</a></li><li><a href="#en-42-all-negative-and-a-zero">4.2 All negative, and a zero</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a><ol><li><a href="#en-1-prefix-sums">1. Prefix sums</a></li><li><a href="#en-2-rotate">2. Rotate</a></li></ol></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>You have already built an array. You already know the slot, the index, and <code>length</code>. In this course an array does not stay a plain box of storage. Questions are asked on that same line. &quot;What is the sum of this range?&quot; and &quot;shift the whole line one step to the right.&quot; Neither question asks for a new array rule. Each one makes the old index fast and safe.</p>
 <p>This chapter asks three questions. Why does a prefix sum turn a range into a subtraction after one pass of addition? In a right rotate, why must the last value be saved first, and which direction should the index walk? Where can a fixed size and an off-by-one cut these two programs?</p>
 <p>The examples are small so you can count on your fingers. The first array is <code>2, 1, 3, 4</code>. The end of the prefix is <code>10</code>. The sum from index <code>1</code> through <code>3</code> is <code>8</code>. The second array is <code>1, 2, 3, 4</code>. After a right rotate by one it becomes <code>4, 1, 2, 3</code>. The program does not print every slot. Match the lines that appear with the full line. A middle number is not gone. It is only not printed.</p>
-<p>In a backend these ideas show up in a running total on a bill, and in moving the last item of a queue to the front. Trace four slots cleanly first. A long list follows the same rule.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>An array is a fixed row of slots. Index 0 is the first slot, and the last legal index is length minus one. A prefix at index i is the total from index 0 through i, including both ends. A right rotation by one moves the last value into index 0 and shifts every other value one step right. Kadane's running sum is the best contiguous stretch that ends at the current index.</p>
 <figure class="fig"><figcaption><strong>Index 0 is the first slot</strong><span>Five values share one array. Slot 0 holds 4. The length is 5, so the last legal index is 4. Index 5 is outside the array.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 520 58" role="img" aria-label="Index 0 is the first slot"><title>Index 0 is the first slot</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="182.0" y1="21.0" x2="207.0" y2="21.0" /><polygon class="fig__head" points="214.0,21.0 207.0,25.0 207.0,17.0" /><line class="fig__edge" x1="290.0" y1="21.0" x2="315.0" y2="21.0" /><polygon class="fig__head" points="322.0,21.0 315.0,25.0 315.0,17.0" /><line class="fig__edge" x1="398.0" y1="21.0" x2="423.0" y2="21.0" /><polygon class="fig__head" points="430.0,21.0 423.0,25.0 423.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">[0] 4</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="144.0" y="21.0">[1] 7</tspan></text><rect class="fig__box" x="216.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="252.0" y="21.0">[2] 3</tspan></text><rect class="fig__box" x="324.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="360.0" y="21.0">[3] 8</tspan></text><rect class="fig__box" x="432.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="468.0" y="21.0">[4] 5</tspan></text></svg></figure>
-<h2 id="en-1-prefix-sums"><a href="#en-1-prefix-sums">1. Prefix sums</a></h2>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force adds each range with a fresh loop, so many ranges reread the whole row. The better build writes the prefix once, and every later range is one subtraction. That subtraction is the optimal query when the array does not change. Rotation has the same ladder: a second array is correct and uses extra space; the optimal in-place walk saves the last value and moves from the end so no original value is overwritten too soon. Kadane replaces the brute check of every start and end. One pass keeps the best stretch.</p>
+<h3 id="en-1-prefix-sums"><a href="#en-1-prefix-sums">1. Prefix sums</a></h3>
 <p>Adding a range from scratch every time becomes expensive. A prefix keeps that sum in advance. One slot remembers the total up to here.</p>
-<p>Flipkart keeps a running total of a cart so a later question about a slice of prices does not walk the cart again. The sample numbers below are the chapter's own array, not a Flipkart receipt. The idea is the prefix.</p>
-<h3 id="en-11-build-the-prefix"><a href="#en-11-build-the-prefix">1.1 Build the prefix</a></h3>
-<p><code>pre[i]</code> means the sum from <code>a[0]</code> through <code>a[i]</code>, including both ends. It is not only <code>a[i]</code>. It is the accumulated total up to that point. Like a scoreboard that shows the total after each over, not the runs of that over alone. The next question comes out of the total. You do not count again from the start.</p>
-<p>The array is <code>2, 1, 3, 4</code>. <code>pre[0]</code> is simply <code>a[0]</code>, which is <code>2</code>. There is nothing to its left, so there is no older total to add. The loop starts at <code>i = 1</code>. <code>pre[1] = pre[0] + a[1] = 2 + 1 = 3</code>. <code>pre[2] = 3 + 3 = 6</code>. <code>pre[3] = 6 + 4 = 10</code>. The final <code>10</code> is the sum of the whole array. The program prints this <code>pre[3]</code>.</p>
-<p>Why does the loop start at <code>1</code>? If you write <code>pre[i - 1]</code> at <code>i = 0</code>, you ask for <code>pre[-1]</code>. That slot does not exist. The program crashes. The first slot has to be filled by hand. The remaining slots take the total of their left neighbor and add their own value. It is one formula, except the first place needs an edge.</p>
+<h4 id="en-11-build-the-prefix"><a href="#en-11-build-the-prefix">1.1 Build the prefix</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>pre[0] = a[0];
 pre[i] = pre[i - 1] + a[i];</code></pre></figure>
-<p>The new array <code>pre</code> is as long as <code>a</code>. That extra space is <code>O(n)</code>. The time is also one loop, <code>O(n)</code>. We pay that rent because later range questions will not run a loop. Build once, subtract many times. This sample has only one question. Keep the habit anyway. An interview often has many questions.</p>
-<p>Picture the four prefix cells as a cart line: <code>[2]</code>, then <code>[3]</code>, then <code>[6]</code>, then <code>[10]</code>. Each cell is the bill so far, not the price of that item alone. Flipkart stores exactly that row beside the cart. Asking for a slice then becomes arithmetic.</p>
-<h3 id="en-12-a-range-sum"><a href="#en-12-a-range-sum">1.2 A range sum</a></h3>
-<p>The values at indexes <code>1, 2, 3</code> are <code>1, 3, 4</code>. Their sum is <code>8</code>. <code>pre[3]</code> contains those three, and it also contains the value <code>2</code> at index <code>0</code>. <code>pre[3]</code> is <code>10</code>. <code>pre[0]</code> is <code>2</code>. <code>10 - 2 = 8</code>. The subtraction removed the part that sat before the range.</p>
-<p>Remember the rule. The sum from index <code>L</code> to index <code>R</code> is <code>pre[R] - pre[L - 1]</code> when <code>L</code> is not zero. <code>L - 1</code> is the slot one step before the start of the range. Here <code>L</code> is <code>1</code> and <code>R</code> is <code>3</code>, so <code>pre[3] - pre[0]</code>. People sometimes write <code>pre[3] - pre[1]</code>, because the range looks like it starts at <code>1</code>. <code>pre[1]</code> itself is <code>3</code>, and it already includes <code>a[1]</code>. Subtract that and <code>a[1]</code> leaves too. What remains is <code>7</code>, which is wrong. The index you remove is not the start. It is one step before the start.</p>
-<p>If the range starts at index <code>0</code>, there is nothing on the left to remove. Then the whole <code>pre[R]</code> is the answer. This program did not take that case. It took a range in the middle so the subtraction would show. Both cases are one idea. &quot;Remove the total that sits before the range.&quot; When the range starts at zero, the total before it is <code>0</code>.</p>
-<p>Why is this one step? Without a prefix, <code>1 + 3 + 4</code> needs three additions. A longer range needs that many additions. After the prefix, a long range is still one subtraction. The build loop has already been paid. This wins when many ranges are asked on the same array. Understand it even on one range, because this line will return again and again.</p>
+<h4 id="en-12-a-range-sum"><a href="#en-12-a-range-sum">1.2 A range sum</a></h4>
 <figure class="code"><figcaption><span>PrefixSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PrefixSum {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// lesson sample</span>
@@ -609,23 +269,12 @@ pre[i] = pre[i - 1] + a[i];</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10
 8</code></pre></figure>
-<p>The first line is <code>pre[3]</code>. <code>2 + 1 + 3 + 4 = 10</code>. The second line is <code>pre[3] - pre[0]</code>, which is <code>10 - 2 = 8</code>. That is the sum of indexes <code>1</code> through <code>3</code>: <code>1 + 3 + 4</code>. The value <code>2</code> at index <code>0</code> is not in this range. That is why it was subtracted.</p>
-<h2 id="en-2-rotate"><a href="#en-2-rotate">2. Rotate</a></h2>
+<h3 id="en-2-rotate"><a href="#en-2-rotate">2. Rotate</a></h3>
 <p>A right rotate by one means every value moves one index forward. The value that sat in the last slot comes to the front. The length of the array does not grow. Only the values turn.</p>
-<h3 id="en-21-right-by-one"><a href="#en-21-right-by-one">2.1 Right by one</a></h3>
-<p>The array is <code>1, 2, 3, 4</code>. After a right rotate by one we want <code>4, 1, 2, 3</code>. The <code>4</code> that was at index <code>3</code> is at index <code>0</code>. The <code>1</code> that was at index <code>0</code> is at index <code>1</code>. <code>2</code> moves one step right. <code>3</code> moves one step right. No number is new. No number is deleted. The same four are there, only their places changed.</p>
-<p>Save the last value in <code>last</code> first. Here <code>last</code> is <code>4</code>. If you do not save it first, the shift will overwrite that slot. <code>4</code> will be erased. Nothing will remain to put at the front later. <code>last</code> is one variable. It is not a whole second array. The extra space is <code>O(1)</code>. This is the in-place idea from the previous chapter.</p>
-<p>Then the loop walks backward. <code>i</code> starts at <code>length - 1</code>, which is <code>3</code>. <code>a[3] = a[2]</code> makes the array <code>1, 2, 3, 3</code>. At <code>i = 2</code>, <code>a[2] = a[1]</code>, and the array is <code>1, 2, 2, 3</code>. At <code>i = 1</code>, <code>a[1] = a[0]</code>, and the array is <code>1, 1, 2, 3</code>. The loop stops. Now <code>a[0] = last</code>, and the array is <code>4, 1, 2, 3</code>. That was the request.</p>
-<p>The program prints <code>a[0]</code>, <code>a[1]</code>, and <code>a[3]</code>. Those are <code>4</code>, <code>1</code>, and <code>3</code>. The value <code>2</code> at index <code>2</code> is not printed. The full line is still <code>4, 1, 2, 3</code>. Do not read the three output lines as a broken line. Three indexes were chosen.</p>
-<p>Flipkart rotates a cart this way when the last item should stand at the front and every other item should slide one step right. The nodes <code>4 | 1 | 2 | 3</code> are that result for the sample <code>1, 2, 3, 4</code>. They are chapter numbers, not a live cart.</p>
-<h3 id="en-22-index-movement"><a href="#en-22-index-movement">2.2 Index movement</a></h3>
-<p>Each slot takes its left neighbor into itself. That is what <code>a[i] = a[i - 1]</code> means. The value moved one step right. The left slot still holds the old value, until the loop reaches it. That is why the direction is right to left. Write the right slot first. Write the left slot after that.</p>
-<p>If you walk the other way, left to right, the first write does the damage. <code>a[1] = a[0]</code> erases the original <code>2</code>. Index <code>2</code> needed that original <code>2</code>. It would already be gone. Every later value would fill with the same number. Walking backward is the safety. The slot you overwrite has already been copied to the right. The old value of the last slot sits in <code>last</code>. There was no place to its right to keep it. That is why it lives in a separate variable.</p>
-<p>The loop stops at <code>i &gt; 0</code>. If you run <code>i = 0</code>, you write <code>a[0] = a[-1]</code>. A negative index crashes. Index <code>0</code> is not filled from a neighbor. It is filled from <code>last</code>. Those are two separate steps. Do not stuff them into one loop.</p>
+<h4 id="en-22-index-movement"><a href="#en-22-index-movement">2.2 Index movement</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>last = a[length - 1]
 a[i] = a[i - 1]    // i from the end down to 1
 a[0] = last</code></pre></figure>
-<p>Turning more than one step to the right is the older sibling of this idea. The new index is <code>(old index + k) mod length</code>. At <code>k = 1</code> this program is easy to see. <code>mod</code> is there because past the end is the front. In this chapter <code>k</code> is only <code>1</code>, so you can watch the shift on a line. Write a larger <code>k</code> when this one step is clear to the eye.</p>
 <figure class="code"><figcaption><span>RotateRight.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RotateRight {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// lesson sample</span>
@@ -642,25 +291,7 @@ a[0] = last</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
 1
 3</code></pre></figure>
-<p>The starting line was <code>1, 2, 3, 4</code>. After a right rotate by one the line is <code>4, 1, 2, 3</code>. <code>a[0]</code> is <code>4</code>. <code>a[1]</code> is <code>1</code>. <code>a[3]</code> is <code>3</code>. The middle <code>a[2]</code> is <code>2</code>. It was not printed. Three lines are three indexes, not a hidden full value that disappeared.</p>
-<h2 id="en-3-habits"><a href="#en-3-habits">3. Habits</a></h2>
-<p>These two programs do not teach new syntax. They catch two old mistakes. The size is fixed. The index slips by one.</p>
-<h3 id="en-31-fixed-size"><a href="#en-31-fixed-size">3.1 Fixed size</a></h3>
-<p><code>new int[a.length]</code> builds as many slots as exist right now. Four numbers, four slots. You cannot write <code>a[4]</code> when the length is <code>4</code>. The valid indexes are <code>0, 1, 2, 3</code>. A rotate does not open a fifth slot. It turns the values inside the four slots. A prefix also asks for the same length in a second tray. The longer tray does not grow by itself.</p>
-<p>This rule already appeared in Java core. It matters even more here, because an algorithm starts to think &quot;I need one more place.&quot; If you need extra room, ask for a new array, with a size. Do not imagine the old array got longer. <code>length</code> is final. You cannot assign to it.</p>
-<p>If you write the rotation into a new array, that can also be correct. Fill each new place from <code>(i + 1) mod length</code>, and put the last item at the front. The space becomes <code>O(n)</code>. The rotate in this chapter keeps <code>O(1)</code> extra space, because an interview question often asks for that. Both are correct. Their bills differ. Choose the bill before you write.</p>
-<p>A system like Flipkart with a fixed cart of four slots has the same edge. Indexes <code>[0]</code>, <code>[1]</code>, <code>[2]</code>, and <code>[3]</code> are the whole cart. There is no <code>[4]</code>. That is the fixed-size habit, not a claim about Flipkart memory.</p>
-<h3 id="en-32-off-by-one"><a href="#en-32-off-by-one">3.2 Off-by-one</a></h3>
-<p>Off-by-one means the range is one slot too far forward or one slot too far back. In an array that is a crash, or a quietly wrong sum. Both programs hold this danger in a different place.</p>
-<p>In the prefix, the loop runs from <code>i = 1</code> while <code>i &lt; a.length</code>. <code>i &lt;= a.length</code> will read <code>a[4]</code> on the last trip. That slot does not exist. In a range sum, write <code>pre[L - 1]</code> only when <code>L &gt; 0</code>. Do not subtract <code>L</code> itself. The <code>7</code> from <code>pre[3] - pre[1]</code> above is the arithmetic of that off-by-one. The code keeps running. The answer is wrong. No crash, just a lie. That is more dangerous, because without a test you will believe it.</p>
-<p>The rotate has two edges. Start <code>i</code> at <code>length - 1</code>, not at <code>length</code>. <code>a[length]</code> is not a slot. Stop the loop at <code>i &gt; 0</code>, not at <code>i &gt;= 0</code>. At zero there is no left neighbor. And read <code>last</code> before the shift. If you read it afterwards, the slot has already changed. Some other number will go to the front instead of <code>4</code>.</p>
-<blockquote class="note"><p>Remember: an index starts at <code>0</code>. The total before a range is <code>pre[L - 1]</code>, not <code>pre[L]</code>. In a rotate, save the last value first, and start the shift from the end.</p></blockquote>
-<p>Run these mistakes once on paper. Build the prefix of <code>2, 1, 3, 4</code> yourself. Then turn <code>1, 2, 3, 4</code> one step right and write all four slots. Also write the number the program does not print. A trace by eye catches the bug faster than the compiler.</p>
-<h2 id="en-4-kadanes-algorithm"><a href="#en-4-kadanes-algorithm">4. Kadane's algorithm</a></h2>
-<p>Kadane finds the contiguous stretch of an array whose sum is the largest. Contiguous means no index in the middle may be skipped. The sum of the whole array is a different question. Here you may choose any start and any end, as long as the stretch between them stays whole.</p>
-<h3 id="en-41-the-running-sum"><a href="#en-41-the-running-sum">4.1 The running sum</a></h3>
-<p>The sample is <code>-2, 1, -3, 4, -1, 2, 1, -5, 4</code>. Remember two numbers. <code>cur</code> is the sum of the stretch you are standing in. <code>best</code> is the largest sum seen so far. Both start at the first element, here <code>-2</code>.</p>
-<p>At every later index there is one choice. Is it better to add this element to the old <code>cur</code>, or to start a new stretch at this element alone? The larger of those two becomes the new <code>cur</code>. Then update <code>best</code> when <code>cur</code> is larger.</p>
+<h4 id="en-41-the-running-sum"><a href="#en-41-the-running-sum">4.1 The running sum</a></h4>
 <p>Walk it with a finger.</p>
 <p><code>1</code> arrives. <code>-2 + 1</code> is <code>-1</code>. Alone, <code>1</code> is larger. <code>cur</code> becomes <code>1</code>. <code>best</code> becomes <code>1</code>. The old negative stretch is left behind.</p>
 <p><code>-3</code> arrives. <code>1 + -3</code> is <code>-2</code>. Alone, <code>-3</code> is smaller. <code>cur</code> becomes <code>-2</code>. <code>best</code> stays at <code>1</code>.</p>
@@ -668,13 +299,9 @@ a[0] = last</code></pre></figure>
 <p><code>-1</code> arrives. <code>4 + -1</code> is <code>3</code>. Alone, <code>-1</code> is smaller, so the stretch does not break. <code>cur</code> is <code>3</code>. <code>best</code> is still <code>4</code>.</p>
 <p><code>2</code> arrives. <code>3 + 2</code> is <code>5</code>. Both <code>cur</code> and <code>best</code> become <code>5</code>.</p>
 <p><code>1</code> arrives. <code>5 + 1</code> is <code>6</code>. Both <code>cur</code> and <code>best</code> become <code>6</code>. That window is <code>4, -1, 2, 1</code>.</p>
-<p><code>-5</code> arrives. <code>6 + -5</code> is <code>1</code>. Alone, <code>-5</code> is smaller, so <code>cur</code> stays <code>1</code>. <code>best</code> stays at <code>6</code>. One negative value does not end the story while the sum is still positive. <code>best</code> is already larger, so it does not fall.</p>
 <p><code>4</code> arrives. <code>1 + 4</code> is <code>5</code>. <code>cur</code> is <code>5</code>. That is smaller than <code>6</code>, so <code>6</code> remains the answer.</p>
-<p>Every index is seen once. A nested loop that tries every start with every end is <code>O(n^2)</code>. Kadane is one walk, so the time is <code>O(n)</code>. The extra memory is two variables, <code>cur</code> and <code>best</code>. The space is <code>O(1)</code>. The input array is not counted again as extra space.</p>
 <p>An empty array is not allowed for this method. Reading <code>a[0]</code> would crash. The caller should check the length first. On one element the loop never runs. That element is the best, even when it is negative.</p>
-<h3 id="en-42-all-negative-and-a-zero"><a href="#en-42-all-negative-and-a-zero">4.2 All negative, and a zero</a></h3>
-<p>The second sample is <code>-3, -1, -2</code>. The first <code>cur</code> and <code>best</code> are <code>-3</code>. <code>-1</code> arrives. <code>-3 + -1</code> is <code>-4</code>, which is smaller than <code>-1</code> alone. <code>cur</code> becomes <code>-1</code>. <code>best</code> becomes <code>-1</code>, because <code>-1</code> is larger than <code>-3</code>. <code>-2</code> arrives. <code>-1 + -2</code> is <code>-3</code>. Alone, <code>-2</code> is smaller, so <code>cur</code> becomes <code>-2</code>. <code>best</code> stays at <code>-1</code>.</p>
-<p>The shortcut &quot;if the sum falls below zero, drop the stretch&quot; is incomplete here. When every value is negative, an empty stretch of zero is not on offer. The question asks for at least one element. The least bad element is the answer. In this sample that is <code>-1</code>.</p>
+<h4 id="en-42-all-negative-and-a-zero"><a href="#en-42-all-negative-and-a-zero">4.2 All negative, and a zero</a></h4>
 <p>The third sample is <code>{0}</code>. The loop does not run. The print is <code>0</code>. Zero is a valid subarray. It does not beat every positive window, and it does not break the all-negative rule.</p>
 <figure class="code"><figcaption><span>KadaneDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> KadaneDemo {
     <span class="tok-k">static</span> <span class="tok-k">int</span> maxSum(<span class="tok-k">int</span>[] a) {
@@ -697,222 +324,16 @@ a[0] = last</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
 -1
 0</code></pre></figure>
-<p>The first line is the classic window. The second line is the all-negative case. The third line is a single zero. Indexes are not printed. If an interviewer also asks for the start and the end, store <code>i</code> as the end whenever <code>best</code> updates, and set the start to <code>i</code> whenever <code>cur</code> restarts on the element alone. This file asks only for the sum.</p>
 <blockquote class="note"><p>Keep this: at each index, either add the old sum or start a new stretch here. <code>best</code> never falls because a later <code>cur</code> got smaller. Do not read <code>a[0]</code> on an empty array.</p></blockquote>
-<h2 id="en-complexity"><a href="#en-complexity">Complexity</a></h2>
-<p>The prefix <code>pre</code> is as long as <code>a</code>. The sample sums are built in one loop, time <code>O(n)</code>, space <code>O(n)</code>. After that a range is <code>pre[right] - pre[left - 1]</code>. That is one subtraction, <code>O(1)</code>, however long the range is. Without a prefix every range runs its own loop. A hundred ranges multiply the <code>O(n)</code> by a hundred.</p>
-<p>A right rotate with one <code>last</code> variable is <code>O(n)</code> time and <code>O(1)</code> extra space. Writing into a new array is also <code>O(n)</code> time, but the space becomes <code>O(n)</code>. Fixed size means <code>a[length] = x</code> crashes. A new element asks for a new array, and the copy is <code>O(n)</code>.</p>
-<p>Kadane returns <code>6</code> in one walk on <code>-2, 1, -3, 4, -1, 2, 1, -5, 4</code>. The time is <code>O(n)</code> and the space is <code>O(1)</code>. Every start-end pair would be <code>O(n^2)</code>. Do not read <code>a[0]</code> on an empty array. On an all-negative line the answer is the least bad element, not zero.</p>
-<table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Build the prefix</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>One loop, a new array. <code>pre[0]</code> starts equal to the first element.</td></tr><tr><td>One range sum</td><td><code>O(1)</code></td><td><code>O(1)</code></td><td>After the build, only one subtraction. A left of <code>0</code> has no <code>left - 1</code>.</td></tr><tr><td>Rotate with <code>last</code></td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>Each slot shifts once. One variable saves the last value.</td></tr><tr><td>Rotate into a new array</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>The result can match. The bill adds a whole second tray.</td></tr><tr><td>Kadane</td><td><code>O(n)</code></td><td><code>O(1)</code></td><td>One choice per index. <code>best</code> does not fall backward. Empty input crashes.</td></tr><tr><td>Append on a fixed array</td><td><code>O(n)</code></td><td><code>O(n)</code></td><td>The old length does not grow. The copy lands on a new length.</td></tr></tbody></table>
-<h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
-<p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a>. Kadane is <code>O(n)</code>. Trace the all-negative line and the one-element line separately.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>6</code> on the mixed row, and <code>-1</code> when every value is negative.</p>
-<p>On <code>{4, -1, 2, 1}</code> the piece starts at <code>4</code>. Joining <code>-1</code> makes <code>3</code>, which beats starting over at <code>-1</code>, so the piece stays <code>3</code> and the best is still <code>4</code>. Joining <code>2</code> makes <code>5</code>. Joining <code>1</code> makes <code>6</code>. The best is <code>6</code>.</p>
-<p>On <code>{-5, -1, -3}</code> an empty piece is not allowed. <code>-1</code> alone is less damaging than <code>-5</code>. <code>-3</code> is worse than <code>-1</code>. The best stays <code>-1</code>. Every start and end pair would be a square. Here each index makes one choice: extend the old piece, or open a new piece here.</p>
-<figure class="code"><figcaption><span>Dsa02I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I1 {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> maxSum(<span class="tok-k">int</span>[] a) {
-        <span class="tok-k">int</span> best = a[<span class="tok-n">0</span>];
-        <span class="tok-k">int</span> cur = a[<span class="tok-n">0</span>];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; a.length; i++) {
-            <span class="tok-k">int</span> joined = cur + a[i];
-            cur = a[i] &gt; joined ? a[i] : joined;
-            <span class="tok-k">if</span> (cur &gt; best) best = cur;
-        }
-        <span class="tok-k">return</span> best;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// mixed stretch, then a row where every value is negative</span>
-        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">4</span>, -<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">1</span>}));
-        System.out.println(maxSum(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{-<span class="tok-n">5</span>, -<span class="tok-n">1</span>, -<span class="tok-n">3</span>}));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
--1</code></pre></figure>
-<p><strong>Time and space:</strong> One walk is <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> Do not read <code>a[0]</code> on an empty array. One element is the answer even when it is negative. Do not return zero for an all-negative row.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/range-sum-query-immutable/" rel="noopener noreferrer" target="_blank">Range Sum Query - Immutable</a>. The build is <code>O(n)</code> and each query is <code>O(1)</code>. Without a prefix each query is <code>O(n)</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The sum from indexes <code>1</code> through <code>3</code> is <code>8</code>.</p>
-<p>A prefix with a leading zero is <code>0, 2, 3, 6, 10</code>. For <code>left = 1</code> and <code>right = 3</code>, <code>pre[4] - pre[1] = 10 - 2 = 8</code>, which is <code>1 + 3 + 4</code>. The build happens once. Each later query is one subtraction. Without a prefix, every query runs its own loop.</p>
-<figure class="code"><figcaption><span>Dsa02I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I2 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// prefix with a leading zero, then one subtraction</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span>[] pre = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length + <span class="tok-n">1</span>];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) pre[i + <span class="tok-n">1</span>] = pre[i] + a[i];
-        <span class="tok-k">int</span> left = <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> right = <span class="tok-n">3</span>;
-        System.out.println(pre[right + <span class="tok-n">1</span>] - pre[left]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8</code></pre></figure>
-<p><strong>Time and space:</strong> The build is <code>O(n)</code> time and <code>O(n)</code> space, and each query is <code>O(1)</code> time.</p>
-<p><strong>Edges:</strong> A left of <code>0</code> subtracts the leading zero. A right on the last index reads <code>pre[n]</code>, the full total. A query on an empty array is invalid.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/rotate-array/" rel="noopener noreferrer" target="_blank">Rotate Array</a>. When <code>k</code> is large, take <code>k % n</code>. An extra array is <code>O(n)</code> space. Three reverses are <code>O(1)</code> space.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> With <code>k = 2</code> the line is <code>4, 5, 1, 2, 3</code>.</p>
-<p>Reverse <code>{1, 2, 3, 4, 5}</code> fully into <code>5, 4, 3, 2, 1</code>. Reverse the first <code>k</code> slots into <code>4, 5, 3, 2, 1</code>. Reverse the rest into <code>4, 5, 1, 2, 3</code>. Three reverses do not ask for a second row. When <code>k</code> is larger than the length, take <code>k % n</code> first, or the extra full turns do nothing. Writing <code>(i + k) % n</code> into a new array is direct, and it costs <code>n</code> space.</p>
-<figure class="code"><figcaption><span>Dsa02I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I3 {
-    <span class="tok-k">static</span> <span class="tok-k">void</span> reverse(<span class="tok-k">int</span>[] a, <span class="tok-k">int</span> lo, <span class="tok-k">int</span> hi) {
-        <span class="tok-k">while</span> (lo &lt; hi) {
-            <span class="tok-k">int</span> t = a[lo];
-            a[lo] = a[hi];
-            a[hi] = t;
-            lo++;
-            hi--;
-        }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// three reverses move every value k steps to the right</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>};
-        <span class="tok-k">int</span> k = <span class="tok-n">2</span> % a.length;
-        reverse(a, <span class="tok-n">0</span>, a.length - <span class="tok-n">1</span>);
-        reverse(a, <span class="tok-n">0</span>, k - <span class="tok-n">1</span>);
-        reverse(a, k, a.length - <span class="tok-n">1</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
-5
-1
-2
-3</code></pre></figure>
-<p><strong>Time and space:</strong> Three reverses are <code>O(n)</code> time and <code>O(1)</code> extra space.</p>
-<p><strong>Edges:</strong> A multiple of <code>n</code> for <code>k</code> restores the same order. One element does not move. Do not reverse an empty array.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a>. One minimum and one best are <code>O(n)</code> time and <code>O(1)</code> space. Every pair is <code>O(n^2)</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The profit is <code>5</code>.</p>
-<p>Prices are <code>7, 1, 5, 3, 6, 4</code>. The lowest price so far falls from <code>7</code> to <code>1</code>. After that, <code>5 - 1</code> is <code>4</code> and <code>6 - 1</code> is <code>5</code>. Selling at <code>4</code> only yields <code>3</code>. Comparing every day with every earlier day is <code>O(n^2)</code>. One minimum and one best are a single walk.</p>
-<figure class="code"><figcaption><span>Dsa02I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one lowest price, one best gap after it</span>
-        <span class="tok-k">int</span>[] price = {<span class="tok-n">7</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span> low = price[<span class="tok-n">0</span>];
-        <span class="tok-k">int</span> best = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; price.length; i++) {
-            <span class="tok-k">if</span> (price[i] &lt; low) low = price[i];
-            <span class="tok-k">else</span> <span class="tok-k">if</span> (price[i] - low &gt; best) best = price[i] - low;
-        }
-        System.out.println(best);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5</code></pre></figure>
-<p><strong>Time and space:</strong> The walk is <code>O(n)</code> time and <code>O(1)</code> space.</p>
-<p><strong>Edges:</strong> One price answers <code>0</code>. A falling row also stays at <code>0</code>, because a sell cannot come before its buy. Equal prices give a gap of <code>0</code>.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a>. Two prefix walks are <code>O(n)</code>. Do not cut a zero out with division.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>0, 0, 9, 0, 0</code>.</p>
-<p>The row is <code>-1, 1, 0, -3, 3</code>. The left products are <code>1, -1, -1, 0, 0</code>. Multiplying from the right turns index <code>2</code> from <code>-1</code> into <code>9</code>, because the product on its right is <code>-9</code>. The other indexes stay <code>0</code> because of the zero. Division cannot cut that zero out, so the two prefix walks are the path. The index that holds zero receives the product of the other numbers.</p>
-<figure class="code"><figcaption><span>Dsa02I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// left product then right product, including a zero</span>
-        <span class="tok-k">int</span>[] a = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, -<span class="tok-n">3</span>, <span class="tok-n">3</span>};
-        <span class="tok-k">int</span>[] out = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length];
-        <span class="tok-k">int</span> left = <span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
-            out[i] = left;
-            left *= a[i];
-        }
-        <span class="tok-k">int</span> right = <span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = a.length - <span class="tok-n">1</span>; i &gt;= <span class="tok-n">0</span>; i--) {
-            out[i] *= right;
-            right *= a[i];
-        }
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : out) System.out.println(x);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
-0
-9
-0
-0</code></pre></figure>
-<p><strong>Time and space:</strong> Two walks are <code>O(n)</code> time, and the output is <code>O(n)</code> space.</p>
-<p><strong>Edges:</strong> One element answers <code>1</code>. Two zeros make every index <code>0</code>. An empty input writes an empty output.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/move-zeroes/" rel="noopener noreferrer" target="_blank">Move Zeroes</a>. In place is <code>O(n)</code> time and <code>O(1)</code> space. Do not break the order of the non-zero values.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1, 3, 12, 0, 0</code>.</p>
-<p>Pack the non-zero values of <code>{0, 1, 0, 3, 12}</code> toward the left, in the order they appear. The writes are <code>1</code>, then <code>3</code>, then <code>12</code>. The two leftover slots become <code>0</code>. The non-zero order stays intact. A second array can hold the same result and costs <code>O(n)</code> space. This version keeps one write pointer.</p>
-<figure class="code"><figcaption><span>Dsa02I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// stable pack of non-zeros, zeros fill the tail</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">3</span>, <span class="tok-n">12</span>};
-        <span class="tok-k">int</span> w = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) {
-            <span class="tok-k">if</span> (x != <span class="tok-n">0</span>) a[w++] = x;
-        }
-        <span class="tok-k">while</span> (w &lt; a.length) a[w++] = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-3
-12
-0
-0</code></pre></figure>
-<p><strong>Time and space:</strong> In place this is <code>O(n)</code> time and <code>O(1)</code> extra space.</p>
-<p><strong>Edges:</strong> An empty input leaves the loop idle. An all-zero row stays as it is. A row with no zeros skips the tail fill.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/plus-one/" rel="noopener noreferrer" target="_blank">Plus One</a>. A walk from the end is <code>O(n)</code>. <code>999</code> asks for a new length.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>1, 0, 0</code>.</p>
-<p>Walk <code>{9, 9}</code> from the end. Both digits are <code>9</code>, both become <code>0</code>, and the index falls to <code>-1</code>. The old length has nowhere to keep the carry. The new row has length <code>3</code>, a leading <code>1</code>, and zeros after it. On <code>{1, 2, 9}</code> only the last digit would become <code>0</code> and the digit before it would become <code>3</code>, with the same length.</p>
-<figure class="code"><figcaption><span>Dsa02I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 99 grows into a longer row</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">9</span>, <span class="tok-n">9</span>};
-        <span class="tok-k">int</span> i = a.length - <span class="tok-n">1</span>;
-        <span class="tok-k">while</span> (i &gt;= <span class="tok-n">0</span> &amp;&amp; a[i] == <span class="tok-n">9</span>) {
-            a[i] = <span class="tok-n">0</span>;
-            i--;
-        }
-        <span class="tok-k">if</span> (i &lt; <span class="tok-n">0</span>) {
-            <span class="tok-k">int</span>[] bigger = <span class="tok-k">new</span> <span class="tok-k">int</span>[a.length + <span class="tok-n">1</span>];
-            bigger[<span class="tok-n">0</span>] = <span class="tok-n">1</span>;
-            a = bigger;
-        } <span class="tok-k">else</span> {
-            a[i]++;
-        }
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) System.out.println(x);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-0
-0</code></pre></figure>
-<p><strong>Time and space:</strong> The walk from the end is <code>O(n)</code> time. A new length costs <code>O(n)</code> space, and the no-carry case is <code>O(1)</code> extra space.</p>
-<p><strong>Edges:</strong> A single digit <code>9</code> also needs a new length, <code>1</code> then <code>0</code>. A lone <code>0</code> becomes <code>1</code>. Leading zero digits are part of the number here, and they stay.</p></div></details>
-<ol start="8"><li><a href="https://leetcode.com/problems/find-pivot-index/" rel="noopener noreferrer" target="_blank">Find Pivot Index</a>. The total once is <code>O(n)</code>, then the left sum is <code>O(n)</code>. When nothing fits, return <code>-1</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The pivot index is <code>3</code>.</p>
-<p>The total is <code>1 + 7 + 3 + 6 + 5 + 6 = 28</code>. At index <code>0</code> the left is <code>0</code> and the right is <code>27</code>. At index <code>1</code> the left is <code>1</code> and the right is <code>20</code>. At index <code>2</code> the left is <code>8</code> and the right is <code>17</code>. At index <code>3</code> the value is <code>6</code>, the left is <code>11</code>, and the right is <code>28 - 11 - 6 = 11</code>. They match. That is the pivot. Later indexes can stay unread when the first pivot is enough. If nothing matches, return <code>-1</code>.</p>
-<figure class="code"><figcaption><span>Dsa02I8.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02I8 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// left sum equals the total minus left minus this slot</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">7</span>, <span class="tok-n">3</span>, <span class="tok-n">6</span>, <span class="tok-n">5</span>, <span class="tok-n">6</span>};
-        <span class="tok-k">int</span> total = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> x : a) total += x;
-        <span class="tok-k">int</span> left = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> pivot = -<span class="tok-n">1</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; a.length; i++) {
-            <span class="tok-k">int</span> right = total - left - a[i];
-            <span class="tok-k">if</span> (left == right) {
-                pivot = i;
-                <span class="tok-k">break</span>;
-            }
-            left += a[i];
-        }
-        System.out.println(pivot);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3</code></pre></figure>
-<p><strong>Time and space:</strong> The total plus the left sum are <code>O(n)</code> time and <code>O(1)</code> extra space.</p>
-<p><strong>Edges:</strong> One element has a left of <code>0</code> and a right of <code>0</code>, so the pivot is <code>0</code>. An empty array returns <code>-1</code>. No balance also returns <code>-1</code>. Zero values do not break the comparison.</p></div></details>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>Start with 2, 1, 3, 4. Prefix slot 0 is 2. Slot 1 is 3. Slot 2 is 6. Slot 3 is 10, and that is the first printed line. The range from index 1 to 3 is 10 minus prefix 0, which is 8, and 1 + 3 + 4 is 8. The rotate sample starts as 1, 2, 3, 4. Save 4, then walk backward: the row becomes 4, 1, 2, 3. The program prints index 0, index 1, and index 3, so you see 4, then 1, then 3. The hidden index 2 is 2. Kadane on {-2, 1, -3, 4, -1, 2, 1, -5, 4} keeps the stretch 4 + -1 + 2 + 1 = 6. All negatives {-3, -1, -2} keep -1. A single 0 prints 0.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Subtracting prefix[L] instead of prefix[L - 1], which drops a[L].</li><li>Looking left of index 0. A range that starts at 0 is just prefix[R].</li><li>Rotating from the left. The first write destroys the next original value.</li><li>Reading a[length]. The last legal index is length - 1, and an empty array has no slot 0 for Kadane.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Prefix sums.</strong> Adding a range from scratch every time becomes expensive.</li><li><strong>2. Rotate.</strong> A right rotate by one means every value moves one index forward.</li><li><strong>3. Habits.</strong> These two programs do not teach new syntax.</li><li><strong>4. Kadane's algorithm.</strong> Kadane finds the contiguous stretch of an array whose sum is the largest.</li><li>an index starts at <code>0</code>. The total before a range is <code>pre[L - 1]</code>, not <code>pre[L]</code>. In a rotate, save the last value first, and start the shift from the end.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>On the array <code>2, 1, 3, 4</code>, what is <code>pre[2]</code>, and which indexes does that sum cover?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>pre[2]</code> is <code>6</code>. That sum covers indexes <code>0</code>, <code>1</code>, and <code>2</code>: <code>2 + 1 + 3</code>.</p>
-<p><code>a</code> is <code>{2, 1, 3, 4}</code>. <code>pre[0]</code> is <code>2</code> by itself. <code>pre[1]</code> is <code>2 + 1 = 3</code>. <code>pre[2]</code> is <code>3 + 3 = 6</code>. The <code>4</code> at index <code>3</code> is outside this slot. <code>pre[i]</code> is always the total from <code>0</code> through <code>i</code>, and <code>i</code> is included.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>pre[2]</code> is <code>6</code>. That sum covers indexes <code>0</code>, <code>1</code>, and <code>2</code>: <code>2 + 1 + 3</code>. <code>a</code> is <code>{2, 1, 3, 4}</code>. <code>pre[0]</code> is <code>2</code> by itself. <code>pre[1]</code> is <code>2 + 1 = 3</code>. <code>pre[2]</code> is <code>3 + 3 = 6</code>.</p>
 <figure class="code"><figcaption><span>Dsa02Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q1 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// prefix at index 2 covers slots 0, 1, and 2</span>
@@ -926,13 +347,9 @@ a[0] = last</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
-6</code></pre></figure>
-<p><strong>Time and space:</strong> Building the prefix is <code>O(n)</code> time and <code>O(n)</code> space.</p>
-<p><strong>Edges:</strong> Do not write <code>pre[0]</code> on an empty array. One element makes <code>pre[0]</code> equal to that element. Duplicate values are added twice, and they still occupy one slot each.</p></div></details>
+6</code></pre></figure></div></details>
 <ol start="2"><li>Why is the sum from indexes <code>1</code> through <code>3</code> equal to <code>pre[3] - pre[0]</code>? Why is <code>pre[3] - pre[1]</code> wrong?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>8</code> is right. <code>pre[3] - pre[1]</code> is <code>7</code>, and that is wrong.</p>
-<p>The prefix is <code>2, 3, 6, 10</code>. Indexes <code>1</code> through <code>3</code> hold <code>1, 3, 4</code>, and a direct add is <code>8</code>. <code>pre[3]</code> is the whole line, <code>10</code>. Remove only the piece before the range, which is index <code>0</code> alone, the value <code>2</code>. <code>10 - 2 = 8</code>.</p>
-<p><code>pre[1]</code> is already <code>3</code>, and that <code>3</code> includes the <code>1</code> at index <code>1</code>. <code>10 - 3 = 7</code> drops that <code>1</code> as well, leaving <code>3 + 4</code>. The index you subtract is the one before the start, not the start itself.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>8</code> is right. <code>pre[3] - pre[1]</code> is <code>7</code>, and that is wrong. The prefix is <code>2, 3, 6, 10</code>. Indexes <code>1</code> through <code>3</code> hold <code>1, 3, 4</code>, and a direct add is <code>8</code>. <code>pre[3]</code> is the whole line, <code>10</code>.</p>
 <figure class="code"><figcaption><span>Dsa02Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q2 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// subtract the slot before the range, not the range start</span>
@@ -946,12 +363,9 @@ a[0] = last</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>8
-7</code></pre></figure>
-<p><strong>Time and space:</strong> The build is <code>O(n)</code> time and <code>O(n)</code> space, and one range after that is <code>O(1)</code> time and <code>O(1)</code> extra space.</p>
-<p><strong>Edges:</strong> When the left index is <code>0</code>, nothing sits before it, so the answer is <code>pre[right]</code> alone. A one-element range <code>pre[i] - pre[i - 1]</code> equals that element.</p></div></details>
+7</code></pre></figure></div></details>
 <ol start="3"><li>Why should the prefix loop not start at <code>i = 0</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A loop from <code>i = 0</code> asks for <code>pre[-1]</code>, and that slot does not exist.</p>
-<p>The safe start writes <code>pre[0] = a[0] = 2</code>, then lets <code>i</code> begin at <code>1</code>. <code>pre[1] = 2 + 1 = 3</code>, <code>pre[2] = 3 + 3 = 6</code>, <code>pre[3] = 6 + 4 = 10</code>. The update <code>pre[i] = pre[i - 1] + a[i]</code> is valid only when <code>i - 1</code> is at least zero. At <code>i = 0</code> that neighbour is negative. Fill the first slot by hand and start the loop after it.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A loop from <code>i = 0</code> asks for <code>pre[-1]</code>, and that slot does not exist. The safe start writes <code>pre[0] = a[0] = 2</code>, then lets <code>i</code> begin at <code>1</code>.</p>
 <figure class="code"><figcaption><span>Dsa02Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q3 {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// seed index 0 by hand, then add from index 1</span>
@@ -969,100 +383,16 @@ a[0] = last</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 3
 6
-10</code></pre></figure>
-<p><strong>Time and space:</strong> The build is <code>O(n)</code> time and <code>O(n)</code> space.</p>
-<p><strong>Edges:</strong> An empty array makes the seed line read <code>a[0]</code>, so check the length first. One element never enters the loop, and <code>pre[0]</code> stays equal to that element.</p></div></details>
-<ol start="4"><li>What full line does <code>1, 2, 3, 4</code> become after a right rotate by one? Why does <code>2</code> not appear in the output?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The full line is <code>4, 1, 2, 3</code>. The <code>2</code> sits at index <code>2</code>. The chapter print shows indexes <code>0</code>, <code>1</code>, and <code>3</code>, so <code>2</code> never appears in those three lines.</p>
-<p><code>last</code> is <code>4</code> before any write. Shifting from the end puts <code>3</code> at index <code>3</code>, and the line is <code>1, 2, 3, 3</code>. Index <code>2</code> then receives <code>2</code>, so the line is <code>1, 2, 2, 3</code>. Index <code>1</code> receives <code>1</code>, so the line is <code>1, 1, 2, 3</code>. Index <code>0</code> receives the saved <code>4</code>. The end state is <code>4, 1, 2, 3</code>. The middle <code>2</code> was not deleted. It was simply not one of the three printed indexes.</p>
-<figure class="code"><figcaption><span>Dsa02Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q4 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// save the tail, then shift from the end</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span> last = a[a.length - <span class="tok-n">1</span>];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = a.length - <span class="tok-n">1</span>; i &gt; <span class="tok-n">0</span>; i--) a[i] = a[i - <span class="tok-n">1</span>];
-        a[<span class="tok-n">0</span>] = last;
-        System.out.println(a[<span class="tok-n">0</span>]);
-        System.out.println(a[<span class="tok-n">1</span>]);
-        System.out.println(a[<span class="tok-n">2</span>]);
-        System.out.println(a[<span class="tok-n">3</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
-1
-2
-3</code></pre></figure>
-<p><strong>Time and space:</strong> A right rotate by one is <code>O(n)</code> time and <code>O(1)</code> extra space, with <code>last</code> as one variable.</p>
-<p><strong>Edges:</strong> One element stores that same number in <code>last</code>, and the shift loop does not run. An empty array crashes if you read <code>last</code>. Two equal numbers each move one step to the right.</p></div></details>
-<ol start="5"><li>If the rotate loop walks left to right, which value is erased first?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The first erased value is <code>2</code>, the number that sat at index <code>1</code>.</p>
-<p>Walking left to right, the first write is <code>a[1] = a[0]</code>. <code>a[0]</code> is <code>1</code>, so the original <code>2</code> at index <code>1</code> is overwritten on that step. The line becomes <code>1, 1, 3, 4</code>. Index <code>2</code> later needs the original <code>2</code>. That number is no longer anywhere. Later shifts keep throwing this wrong <code>1</code> forward. Walking from the end copies a slot's old value further right before that slot is overwritten.</p>
-<figure class="code"><figcaption><span>Dsa02Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the first left-to-right write wipes index 1</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        <span class="tok-k">int</span> erased = a[<span class="tok-n">1</span>];
-        a[<span class="tok-n">1</span>] = a[<span class="tok-n">0</span>];
-        System.out.println(erased);
-        System.out.println(a[<span class="tok-n">0</span>]);
-        System.out.println(a[<span class="tok-n">1</span>]);
-        System.out.println(a[<span class="tok-n">2</span>]);
-        System.out.println(a[<span class="tok-n">3</span>]);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
-1
-1
-3
-4</code></pre></figure>
-<p><strong>Time and space:</strong> The wrong direction is still <code>O(n)</code> time and <code>O(1)</code> space, and the result is damaged.</p>
-<p><strong>Edges:</strong> One element has no left neighbour, so the loop should not run. On two elements the first write erases the right-hand number.</p></div></details>
-<ol start="6"><li>What is the last valid index of an array whose length is <code>4</code>? What does <code>a[4]</code> do?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The last valid index is <code>3</code>. <code>a[4]</code> crashes.</p>
-<p>Length <code>4</code> means four slots: <code>0, 1, 2, 3</code>. <code>4</code> equals the length, and it is not an index. Java throws <code>ArrayIndexOutOfBoundsException</code> on that read. A rotate does not open a fifth slot. A new number needs a new array. Do not try to grow the old length.</p>
-<figure class="code"><figcaption><span>Dsa02Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> Dsa02Q6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// length 4 allows indexes 0 through 3 only</span>
-        <span class="tok-k">int</span>[] a = {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>};
-        System.out.println(a.length - <span class="tok-n">1</span>);
-        <span class="tok-k">try</span> {
-            <span class="tok-k">int</span> ignored = a[<span class="tok-n">4</span>];
-            System.out.println(ignored);
-        } <span class="tok-k">catch</span> (ArrayIndexOutOfBoundsException ex) {
-            System.out.println(<span class="tok-s">&quot;crash&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-crash</code></pre></figure>
-<p><strong>Time and space:</strong> A bounds check is <code>O(1)</code> time and <code>O(1)</code> space, and a bad index fails in <code>O(1)</code> as well.</p>
-<p><strong>Edges:</strong> Length <code>0</code> has no valid index. Length <code>1</code> allows only index <code>0</code>, and <code>a[1]</code> crashes. Duplicates do not change which indexes exist.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write <code>RangeAndRotate.java</code>. Build a prefix from the array <code>{5, 1, 2, 3}</code>. Fill the first slot by hand. Fill the rest with a loop. Print the last prefix. It should be <code>11</code>, because <code>5 + 1 + 2 + 3 = 11</code>.</p>
-<p>Then take the sum from indexes <code>1</code> through <code>2</code>. The values are <code>1</code> and <code>2</code>, and the sum is <code>3</code>. Take it by subtraction from the prefix, not by adding with a new loop. The second line should be <code>3</code>. Look carefully: the start index is <code>1</code>, so the prefix index you subtract is <code>0</code>.</p>
-<p>After that, rotate this same array, or a fresh copy <code>{5, 1, 2, 3}</code>, one step to the right. Save the last value first. Shift from the end. Print the whole new line on four separate lines: <code>3</code>, then <code>5</code>, then <code>1</code>, then <code>2</code>. Keep the file name and the public class the same. Do not hunt for the solution here. Trace it on paper, then write the code.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>11
-3
-3
-5
-1
-2</code></pre></figure>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>When is a prefix sum better than a simple loop?</summary><div class="qa__a prose"><p>When many ranges are asked on the same array. The build happens once in <code>O(n)</code>. Each range after that is one subtraction. Without a prefix, every range runs its own loop. A hundred long ranges can read the whole list a hundred times.</p>
-<p>On one short range the win is small. The sample in this chapter asks one question, so the number stays clear. Still keep the prefix habit when the question text says &quot;sum many times.&quot; The extra array is the rent for that speed.</p></div></details>
-<details class="note qa" id="en-q2"><summary>When is pre[R] - pre[L] correct, and when is it not?</summary><div class="qa__a prose"><p>In this chapter <code>pre[i]</code> is the sum from index <code>0</code> through <code>i</code>, including <code>i</code>. If you want the range from <code>L</code> to <code>R</code>, the extra piece on the left is from <code>0</code> through <code>L - 1</code>. Remove it with <code>pre[L - 1]</code>. <code>pre[L]</code> has already stored <code>a[L]</code>. Removing that also removes the first value of the range.</p>
-<p>If <code>L</code> is <code>0</code>, then <code>L - 1</code> is not a slot. The answer is simply <code>pre[R]</code>. That should be a separate line in the code, or a zero sentinel in front of the prefix. This program chose <code>L = 1</code>, so <code>pre[0]</code> existed and the subtraction was direct.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why should the right-rotate loop walk from the end?</summary><div class="qa__a prose"><p>Each step writes the left value into the right slot. The old value of the right slot must already be safe. When you walk from the end, that value has either moved further right, or it sits in <code>last</code>. When you walk from the left, the first write erases the original of the next slot. The rest of the shift throws the wrong number forward.</p>
-<p>That is also why <code>last</code> is read before the loop. There is no slot to the right of the last slot where that value was already copied. One variable handles that edge. Then <code>a[0]</code> is filled from <code>last</code> after the loop.</p></div></details>
-<details class="note qa" id="en-q4"><summary>When is a second array fine for a rotate?</summary><div class="qa__a prose"><p>When extra space is allowed and you want the code to be direct. In the new array you can write the index <code>(i + 1) % length</code>. The old array stays safe. It is easier to read, because you are not afraid of an overwrite.</p>
-<p>When an interviewer says <code>O(1)</code> extra space, you need the single <code>last</code> approach. Both can give the same result. The bill is different. Read the space limit of the question first, then ask for a tray or do not.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why does the output print only some indexes?</summary><div class="qa__a prose"><p>So that you build the full line yourself, instead of lifting the output with your eyes. The prefix program shows the final total and one range, not the middle <code>pre[1]</code> and <code>pre[2]</code>. The rotate program shows <code>a[0]</code>, <code>a[1]</code>, and <code>a[3]</code>. <code>a[2]</code> stays hidden.</p>
-<p>You should know that the hidden slot is also correct. In the prefix, <code>pre[2]</code> is <code>6</code>. After the rotate, <code>a[2]</code> is <code>2</code>. If those two numbers are not in your trace, the understanding is still unfinished after the output matches.</p></div></details>
-<details class="note qa" id="en-q6"><summary>How do you add &quot;one more element&quot; in a fixed-size array?</summary><div class="qa__a prose"><p>Not inside the same object. Build a new array, one larger, copy the old values, and put the new value at the end. The old length cannot change. That copy is <code>O(n)</code>. That is why everyday code uses <code>ArrayList</code>, which hides this copy inside when its capacity runs out.</p>
-<p>In an in-place question this path is often refused. The rotate did not add a new element. It turned the old four. &quot;There is little room&quot; and &quot;a new number arrived&quot; are different problems. Do not join them with <code>a[length] = x</code>. That is a crash.</p></div></details></div>
+10</code></pre></figure></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>When is a prefix sum better than a simple loop?</summary><div class="qa__a prose"><p>When many ranges are asked on the same array. The build happens once in <code>O(n)</code>. Each range after that is one subtraction. Without a prefix, every range runs its own loop. A hundred long ranges can read the whole list a hundred times. On one short range the win is small.</p></div></details>
+<details class="note qa" id="en-q2"><summary>When is pre[R] - pre[L] correct, and when is it not?</summary><div class="qa__a prose"><p>In this chapter <code>pre[i]</code> is the sum from index <code>0</code> through <code>i</code>, including <code>i</code>. If you want the range from <code>L</code> to <code>R</code>, the extra piece on the left is from <code>0</code> through <code>L - 1</code>. Remove it with <code>pre[L - 1]</code>. <code>pre[L]</code> has already stored <code>a[L]</code>. Removing that also removes the first value of the range.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why should the right-rotate loop walk from the end?</summary><div class="qa__a prose"><p>Each step writes the left value into the right slot. The old value of the right slot must already be safe. When you walk from the end, that value has either moved further right, or it sits in <code>last</code>. When you walk from the left, the first write erases the original of the next slot.</p></div></details>
+<details class="note qa" id="en-q4"><summary>When is a second array fine for a rotate?</summary><div class="qa__a prose"><p>When extra space is allowed and you want the code to be direct. In the new array you can write the index <code>(i + 1) % length</code>. The old array stays safe. It is easier to read, because you are not afraid of an overwrite.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Why does the output print only some indexes?</summary><div class="qa__a prose"><p>So that you build the full line yourself, instead of lifting the output with your eyes. The prefix program shows the final total and one range, not the middle <code>pre[1]</code> and <code>pre[2]</code>. The rotate program shows <code>a[0]</code>, <code>a[1]</code>, and <code>a[3]</code>. <code>a[2]</code> stays hidden. You should know that the hidden slot is also correct.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
+<ol><li><a href="https://leetcode.com/problems/range-sum-query-immutable/" rel="noopener noreferrer" target="_blank">Range Sum Query - Immutable</a> — Easy</li><li><a href="https://leetcode.com/problems/rotate-array/" rel="noopener noreferrer" target="_blank">Rotate Array</a> — Medium</li><li><a href="https://leetcode.com/problems/maximum-subarray/" rel="noopener noreferrer" target="_blank">Maximum Subarray</a> — Medium</li><li><a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" rel="noopener noreferrer" target="_blank">Best Time to Buy and Sell Stock</a> — Easy</li><li><a href="https://leetcode.com/problems/subarray-sum-equals-k/" rel="noopener noreferrer" target="_blank">Subarray Sum Equals K</a> — Medium</li><li><a href="https://leetcode.com/problems/product-of-array-except-self/" rel="noopener noreferrer" target="_blank">Product of Array Except Self</a> — Medium</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../time-space-complexity/"><span>Previous</span><strong>Time/Space Complexity</strong></a><a class="pager__next" href="../strings/"><span>Next</span><strong>Strings</strong></a></nav>
     </div>
       

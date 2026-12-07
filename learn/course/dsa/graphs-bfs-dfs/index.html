@@ -71,47 +71,35 @@
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 16 of 23</p>
       <p class="lede">An adjacency list, DFS, and BFS on four nodes.</p>
       <ul class="meta">
-        <li>33 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=graph">graph</a> <a class="tag" href="../../../search/?tag=dfs">dfs</a> <a class="tag" href="../../../search/?tag=bfs">bfs</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-adjacency-list">1. Adjacency list</a><ol><li><a href="#hi-11-nodes-and-edges">1.1 Nodes and edges</a></li><li><a href="#hi-12-sort-the-neighbours">1.2 Sort the neighbours</a></li></ol></li><li><a href="#hi-2-dfs">2. DFS</a><ol><li><a href="#hi-21-go-deep">2.1 Go deep</a></li><li><a href="#hi-22-mark-seen">2.2 Mark seen</a></li></ol></li><li><a href="#hi-3-bfs">3. BFS</a><ol><li><a href="#hi-31-a-queue">3.1 A queue</a></li><li><a href="#hi-32-visit-near-nodes-first">3.2 Visit near nodes first</a></li></ol></li><li><a href="#hi-complexity">Complexity</a></li><li><a href="#hi-interview-practice">Interview practice</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Tree mein neeche se upar wapas aane wala edge nahi tha. Is chapter ke graph mein cycle hai. Chaar nodes hain, number <code>0</code>, <code>1</code>, <code>2</code>, aur <code>3</code>. Undirected edges hain: <code>0-1</code>, <code>0-2</code>, <code>1-3</code>, aur <code>2-3</code>. Road dono taraf chalti hai. Aap <code>0</code> se <code>1</code> ja sakte ho aur <code>1</code> se <code>0</code> bhi. Square ka shape hai. <code>0</code> se <code>3</code> seedha edge nahi hai. <code>3</code> tak <code>1</code> se bhi raasta hai aur <code>2</code> se bhi.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 —— 1
 |    |
 2 —— 3</code></pre></figure>
 <p>Is chapter mein teen sawal hain. Adjacency list nodes aur edges ko kaise rakhti hai, aur neighbours ko sort kyun karte hain? DFS ek raaste mein gehra kyun chala jaata hai, aur <code>seen</code> cycle ko rokta kaise hai? BFS queue se paas wale nodes pehle kyun likhta hai?</p>
 <p>Do poori files hain. Dono same graph banati hain. <code>DfsDemo</code> ki line <code>0 1 3 2</code> hai. <code>BfsDemo</code> ki line <code>0 1 2 3</code> hai. Neighbours sort hote hain, taaki walk har baar yahi rahe. Pehle lists kagaz pe likho, phir output milao.</p>
-<p>Tree wali recursion aur queue yahan wapas aati hain. Naya hissa cycle hai. Bina <code>seen</code> ke DFS usi square pe ghumta rahega. BFS ek node ko do baar line mein laga sakta hai, kyunki <code>3</code> ko <code>1</code> bhi jaanta hai aur <code>2</code> bhi. Graph tree se isliye alag hai. Shape mein loop allowed hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Graph vertices plus edges hai. Yeh chapter undirected graph ko adjacency list ki tarah rakhta hai: har vertex ke liye neighbours ki list. Depth-first search ek neighbour pe jitna door ja sakta hai jaata hai, phir agla try karta hai, call stack se. Breadth-first search neighbours ko us order mein milta hai jis order mein woh discover hue, queue se. Visited array cycle ko hamesha ke liye chalne se rokta hai.</p>
 <figure class="fig"><figcaption><strong>BFS pehle padosi, phir gehra</strong><span>A se BFS pehle padosi B aur C dekhta hai, phir D. Ek order A, B, C, D hai. C se D ki extra edge is order ko pehle wale padosiyon se pehle nahi le jaati.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 196 238" role="img" aria-label="BFS pehle padosi, phir gehra"><title>BFS pehle padosi, phir gehra</title><line class="fig__edge" x1="144.0" y1="134.0" x2="95.4" y2="173.6" /><polygon class="fig__head" points="90.0,178.0 92.9,170.5 98.0,176.7" /><rect class="fig__box" x="54.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="90.0" y="21.0">A</tspan></text><rect class="fig__box" x="0.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="111.0">B</tspan></text><rect class="fig__box" x="108.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="144.0" y="111.0">C</tspan></text><rect class="fig__box" x="54.0" y="180.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="90.0" y="201.0">D</tspan></text></svg></figure>
-<h2 id="hi-1-adjacency-list"><a href="#hi-1-adjacency-list">1. Adjacency list</a></h2>
-<h3 id="hi-11-nodes-and-edges"><a href="#hi-11-nodes-and-edges">1.1 Nodes and edges</a></h3>
-<p>Node yahan ek object nahi hai. Node ek number hai, <code>0</code> se <code>3</code> tak. Edge do numbers ka pair hai. Undirected edge dono taraf likha jaata hai. <code>0-1</code> ka matlab <code>0</code> ki list mein <code>1</code> hai aur <code>1</code> ki list mein <code>0</code> hai. Sirf ek taraf likhoge to doosri taraf se wapas nahi dikhega.</p>
-<p>Adjacency list ek list ki list hai. Bahar wali list ka index node hai. <code>g.get(0)</code> node <code>0</code> ke neighbours hain. Pehle char khaali lists banti hain, kyunki char nodes hain. Woh loop bhoologe to <code>g.get(0)</code> pe hi program gir jayega, kyunki bahar wali list khaali hogi. Edges baad mein bharti hain.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force bina visited mark ke har vertex se search restart karta hai, aur cycle kabhi khatam nahi hoti. Better mark vertex ko tab record karta hai jab aap use pehli baar dekho. Optimal traversals DFS aur BFS hain, har ek O(n + e) n vertices aur e edges pe, kyunki har vertex aur har neighbour reference constant baar handle hota hai. BFS level by level milta hai. DFS pehle branch khatam karta hai. Sawal se chuno, aadat se nahi.</p>
+<h4 id="hi-11-nodes-and-edges"><a href="#hi-11-nodes-and-edges">1.1 Nodes and edges</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0: 1, 2
 1: 0, 3
 2: 0, 3
 3: 1, 2</code></pre></figure>
-<p>Yeh lists edge array <code>{{0, 1}, {0, 2}, {1, 3}, {2, 3}}</code> se banti hain. Har pair pe code <code>e[0]</code> ki list mein <code>e[1]</code> daalta hai aur <code>e[1]</code> ki list mein <code>e[0]</code>. <code>0</code> pehle <code>1</code> milta hai, phir <code>2</code>. <code>3</code> pehle <code>1</code> milta hai, phir <code>2</code>. Is edge order mein numbers pehle se badhte hue hain. Sort phir bhi agle subsection mein hai, taaki kal edge array ka order badle to walk na badle.</p>
-<p>Graph mein parent field nahi hoti. <code>1</code> ka neighbour <code>0</code> bhi hai aur <code>3</code> bhi. Tree mein child sirf neeche hota tha. Yahan link &quot;jude hue&quot; ka hai, upar-neeche ka nahi. Isliye walk ko yaad rakhna padta hai kaun sa node pehle aa chuka hai. Warna <code>0</code> se <code>1</code>, <code>1</code> se <code>0</code>, aur phir wapas, yahi ghumta rahega.</p>
-<h3 id="hi-12-sort-the-neighbours"><a href="#hi-12-sort-the-neighbours">1.2 Sort the neighbours</a></h3>
-<p>Dono files neighbours ko <code>nbrs.sort(Integer::compareTo)</code> se sort karti hain. Yeh chhote number ko pehle karta hai. <code>2, 1</code> hota to <code>1, 2</code> ban jaata. Is sample ki lists sort se badalti nahi, kyunki edge array ne unhe pehle hi badhte order mein bhara. Sort ka kaam stability hai. Aap edge ki line ko <code>0-2</code> pehle aur <code>0-1</code> baad mein likh do, phir bhi <code>0</code> ke neighbours <code>1</code> phir <code>2</code> rahenge.</p>
-<p>Walk isi order ko padhti hai. DFS pehle chhote unseen neighbour mein ghusega. BFS pehle chhote neighbour ko queue mein dalega. Bina sort ke dono answers edge array ke order pe depend karte. Interview ka sample tab hilta hai jab koi pair upar neeche ho jaye. Sort ke baad sample tikta hai.</p>
+<h4 id="hi-12-sort-the-neighbours"><a href="#hi-12-sort-the-neighbours">1.2 Sort the neighbours</a></h4>
 <p><code>Integer::compareTo</code> method reference hai. Matlab list ke integers ko unke apne compare se sort karo. Aap <code>Collections.sort</code> bhi soch sakte ho. Yahan list khud <code>sort</code> karti hai. Char chhoti lists hain. Mehnga nahi. Fayda yeh hai ki agli subsection ki trace har machine pe yahi rahe.</p>
 <blockquote class="note"><p>Yaad rakho: undirected edge dono lists mein likha hai. Neighbours sort hain, taaki chhota number pehle aaye. Walk usi order ko follow karti hai.</p></blockquote>
-<p>Index aur value ko mix mat karna. <code>g.get(2)</code> ka matlab node <code>2</code> ki list hai. Us list ke andar <code>0</code> aur <code>3</code> hain. <code>2</code> khud us list ka index hai, list ki value nahi. Node ki koi alag <code>value</code> field is chapter mein nahi. Node ka naam hi uska number hai.</p>
-<h2 id="hi-2-dfs"><a href="#hi-2-dfs">2. DFS</a></h2>
-<h3 id="hi-21-go-deep"><a href="#hi-21-go-deep">2.1 Go deep</a></h3>
-<p>DFS depth-first hai, tree ke preorder ki tarah. Node pe aao, use likho, phir pehle unseen neighbour ki poori gali khatam karo, phir agla neighbour. <code>dfs</code> method yahi karti hai. <code>seen[u] = true</code> pehle. Phir number ko builder mein. Phir <code>g.get(u)</code> ke har <code>v</code> pe, agar <code>seen[v]</code> false ho to <code>dfs</code> khud ko <code>v</code> pe call karti hai.</p>
-<p>Start <code>0</code> se hai. <code>0</code> ke neighbours <code>1</code> phir <code>2</code> hain. Pehle <code>1</code>. <code>1</code> ke neighbours <code>0</code> phir <code>3</code> hain. <code>0</code> pehle se seen hai. <code>3</code> naya hai. <code>3</code> ke neighbours <code>1</code> phir <code>2</code> hain. <code>1</code> seen hai. <code>2</code> naya hai. <code>2</code> ke neighbours <code>0</code> aur <code>3</code> dono seen hain. Wapas lautte hue <code>0</code> ka doosra neighbour <code>2</code> bhi seen milta hai. Nayi call nahi hoti.</p>
-<table><thead><tr><th>Call</th><th>Print</th><th>Agla naya call</th></tr></thead><tbody><tr><td>dfs 0</td><td>0</td><td>dfs 1</td></tr><tr><td>dfs 1</td><td>1</td><td>dfs 3</td></tr><tr><td>dfs 3</td><td>3</td><td>dfs 2</td></tr><tr><td>dfs 2</td><td>2</td><td>koi nahi</td></tr></tbody></table>
-<p>Line <code>0 1 3 2</code> hai. <code>2</code> ant mein isliye aaya kyunki <code>0</code> se seedha <code>2</code> pe jaane se pehle <code>1</code> ki gali ne <code>3</code> ke through <code>2</code> ko khaa liya. Depth-first pehli gali ko khatam karti hai. <code>2</code> us gali ka ant hai. Level ke hisaab se <code>2</code>, <code>0</code> ka padosi hai, lekin DFS level nahi dekhti.</p>
+<h4 id="hi-21-go-deep"><a href="#hi-21-go-deep">2.1 Go deep</a></h4>
 <p>Yeh recursion chhoti hai. Char se zyada frames ek saath nahi. Cycle ke bawajood rukna <code>seen</code> ki wajah se hai, null ki wajah se nahi. Graph mein &quot;child null hai&quot; wala ant nahi hota. Ant tab hai jab saare neighbours seen hon.</p>
-<h3 id="hi-22-mark-seen"><a href="#hi-22-mark-seen">2.2 Mark seen</a></h3>
+<h4 id="hi-22-mark-seen"><a href="#hi-22-mark-seen">2.2 Mark seen</a></h4>
 <p><code>seen</code> ek <code>boolean[4]</code> hai. Index node hai. Shuru mein sab false hain, kyunki <code>new boolean[4]</code> false se bharti hai. Method ke andar pehli kaam <code>seen[u] = true</code> hai, print se pehle. Matlab jis node pe call aa gayi, use dubara mat ghusna.</p>
 <p>Square socho. <code>0-1-3-2-0</code>. Bina seen ke <code>0</code> se <code>1</code>, <code>1</code> se <code>0</code>, aur yeh kabhi khatam nahi hota. Stack badhta rahega. <code>seen</code> us loop ko kaat deta hai. <code>1</code> jab <code>0</code> ko neighbour mein dekhta hai, <code>seen[0]</code> true hota hai, isliye call nahi hoti.</p>
-<p>Mark tab hota hai jab node pe call shuru hoti hai, baad mein nahi. Agar mark ant mein karo, to beech ki cycle phir bhi ghus sakti hai. Is code mein mark entry pe hai. Neighbour loop sirf unseen pe call karta hai. Dono lines ek saath kaam karti hain.</p>
-<p>Tree ko aisa array isliye nahi chahiye tha kyunki tree ke walk parent ki taraf edge follow nahi karte the. Woh left aur right pe jaate the, aur return se upar aate the. Is graph mein <code>0</code> aur <code>1</code> dono ek dusre ki list mein hain. Wapas jaane wala edge asal mein likha hua hai. <code>seen</code> us edge ko walk ke liye band karta hai, list se delete nahi karta.</p>
 <figure class="code"><figcaption><span>DfsDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.List;
 <span class="tok-k">public</span> <span class="tok-k">class</span> DfsDemo {
@@ -139,17 +127,11 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 3 2</code></pre></figure>
 <p>Ek hi line hai. Start node <code>0</code> hai, <code>dfs</code> ki call <code>main</code> mein yahi hai. Agar start <code>3</code> karoge to line badlegi, kyunki pehli gali <code>3</code> ke chhote neighbour <code>1</code> se khulegi. Is file ko <code>0</code> pe chhod kar output milao. Compile <code>javac DfsDemo.java</code>, run <code>java DfsDemo</code>.</p>
-<h2 id="hi-3-bfs"><a href="#hi-3-bfs">3. BFS</a></h2>
-<h3 id="hi-31-a-queue"><a href="#hi-31-a-queue">3.1 A queue</a></h3>
+<h4 id="hi-31-a-queue"><a href="#hi-31-a-queue">3.1 A queue</a></h4>
 <p>BFS paas se door jaata hai. Queue wahi karti hai jo level order mein ki thi. Jo pehle line mein aaya, woh pehle nikalta hai. <code>ArrayDeque</code> hai. <code>add</code> aur <code>addLast</code> peeche lagate hain. <code>removeFirst</code> aage se nikalta hai.</p>
-<p>Shuru mein queue mein <code>0</code> hai, aur <code>seen[0]</code> pehle se true hai, loop se pehle. Yeh mark DFS se thoda alag waqt pe hai. DFS mark call ke andar karta hai. BFS mark queue mein daalte waqt karta hai. Dono ka matlab hai: is node ko discover kar liya, dobara line mein mat lao.</p>
-<p>Loop khaali hone tak chalta hai. Aage se <code>u</code> niklo, use print karo, phir uske neighbours mein se jo seen nahi unhe seen karke peeche lagao. Neighbour sort hai, isliye <code>0</code> pehle <code>1</code> ko dalega, phir <code>2</code> ko. <code>3</code> <code>0</code> ki list mein hai hi nahi. <code>3</code> tab aayega jab <code>1</code> niklega, kyunki <code>1</code> ki list mein <code>3</code> hai. <code>2</code> jab niklega tab <code>3</code> pehle se seen hoga.</p>
 <table><thead><tr><th>Nikla</th><th>Print</th><th>Queue mein naya</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>1, phir 2</td></tr><tr><td>1</td><td>1</td><td>3</td></tr><tr><td>2</td><td>2</td><td>koi nahi</td></tr><tr><td>3</td><td>3</td><td>koi nahi</td></tr></tbody></table>
 <p><code>2</code> ke neighbours <code>0</code> aur <code>3</code> hain. Dono seen hain. Isliye <code>2</code> ke time koi naya number nahi lagta. <code>3</code> ke neighbours <code>1</code> aur <code>2</code> bhi seen hain. Line <code>0 1 2 3</code> hai.</p>
-<h3 id="hi-32-visit-near-nodes-first"><a href="#hi-32-visit-near-nodes-first">3.2 Visit near nodes first</a></h3>
-<p><code>1</code> aur <code>2</code> dono <code>0</code> se ek edge door hain. Dono <code>3</code> se pehle print hote hain. <code>3</code> do edges door hai, chahe raasta <code>0-1-3</code> ho ya <code>0-2-3</code>. BFS pehle ek-edge wale nodes khatam karti hai, phir do-edge wale. DFS ne <code>3</code> ko <code>2</code> se pehle likha tha, kyunki woh gali mein gehra chali gayi thi. BFS gali mein nahi phans ti. Woh line ko level ki tarah khatam karti hai.</p>
-<p>Mark daalte waqt isliye hai taaki <code>3</code> ek hi baar queue mein aaye. <code>1</code> use daal kar seen kar deta hai. Jab <code>2</code> apni list mein <code>3</code> dekhta hai, <code>seen[3]</code> true hota hai, doosri entry nahi banti. Agar mark nikalte waqt karo aur daalte waqt na karo, to <code>1</code> bhi <code>3</code> ko daalega aur <code>2</code> bhi, kyunki dono ke nikalne se pehle <code>3</code> seen nahi hoga. Print mein <code>3</code> do baar aa sakta hai. Is file mein mark pehle hai, isliye <code>3</code> ek baar hai.</p>
-<p>Tree ka level order is queue ka cousin hai. Farak <code>seen</code> hai, aur farak yeh hai ki neighbour list left-right fields nahi hai. Left-right ki jagah <code>for (int v : g.get(u))</code> hai. Sort ne &quot;left pehle&quot; wala wada number ke order se kar diya hai. Chhota neighbour pehle line mein lagta hai.</p>
+<h4 id="hi-32-visit-near-nodes-first"><a href="#hi-32-visit-near-nodes-first">3.2 Visit near nodes first</a></h4>
 <figure class="code"><figcaption><span>BfsDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.Deque;
@@ -186,333 +168,16 @@
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 2 3</code></pre></figure>
-<p>DFS ki line <code>0 1 3 2</code> thi. BFS ki line <code>0 1 2 3</code> hai. Graph same hai. Start same hai. Farak sirf walk ka hai. <code>2</code> BFS mein <code>3</code> se pehle hai kyunki <code>2</code> seedha <code>0</code> se juda hai. <code>3</code> door hai. Dono files ko alag compile karo. Helper class ka naam clash nahi karta, kyunki dono lists local hain.</p>
 <p>Agla chapter isi BFS pe distance likhega. Abhi sirf visit order hai. Kitne edges door hai, woh number is output mein nahi. Order se aap andaza laga sakte ho: <code>1</code> aur <code>2</code> <code>3</code> se pehle aaye, isliye woh paas hain. Exact hop agle chapter ka <code>dist</code> array hai.</p>
-<h2 id="hi-complexity"><a href="#hi-complexity">Complexity</a></h2>
-<p>Chaar nodes <code>0, 1, 2, 3</code> aur edges <code>0-1</code>, <code>0-2</code>, <code>1-3</code>, <code>2-3</code>. Adjacency list har edge ko ek baar (undirected pe do taraf) rakhti hai. Space <code>O(V + E)</code> hai. <code>V</code> nodes, <code>E</code> edges. Matrix <code>O(V^2)</code> hoti, chaar nodes pe chhoti, hazar nodes pe mehngi. Is chapter ki list chosen hai.</p>
-<p>DFS aur BFS har node ek baar <code>seen</code> se, aur har edge ek baar. Time <code>O(V + E)</code>. Space <code>seen</code> array <code>O(V)</code>, plus DFS stack <code>O(V)</code> worst, ya BFS queue <code>O(V)</code> worst. Neighbours sort karna order stable banata hai. Sort ka extra bill degree pe <code>log</code> hai. Cycle pe bina <code>seen</code> ke DFS kabhi nahi rukta. Disconnected graph pe ek source se saare nodes nahi milte. Har component ke liye loop chahiye, woh bhi total <code>O(V + E)</code> hi rehta hai.</p>
-<table><thead><tr><th>Kaam</th><th>Time</th><th>Space</th><th>Kyun</th></tr></thead><tbody><tr><td>Adjacency list</td><td><code>O(1) per edge add</code></td><td><code>O(V + E)</code></td><td>Matrix <code>O(V^2)</code> space. List sparse graph pe sasti hai.</td></tr><tr><td>DFS</td><td><code>O(V + E)</code></td><td><code>O(V)</code></td><td><code>seen</code> cycle rokta hai. Stack height chain jitni ho sakti hai.</td></tr><tr><td>BFS</td><td><code>O(V + E)</code></td><td><code>O(V)</code></td><td>Queue. Pehli visit nearest hop hai, unweighted pe.</td></tr><tr><td>Sort neighbours</td><td><code>O(E log d)</code></td><td><code>O(1) extra</code></td><td>Order fixed rakhne ke liye. Algorithm ki correctness ispe nahi tikti.</td></tr></tbody></table>
-<h2 id="hi-interview-practice"><a href="#hi-interview-practice">Interview practice</a></h2>
-<p>Neeche public problems hain, isi chapter ke shape ki. Link statement kholta hai. Code se pehle edge case ka naam lo. Company box sirf analogy hai. Yeh naam LeetCode ke public titles hain.</p>
-<ol><li><a href="https://leetcode.com/problems/number-of-islands/" rel="noopener noreferrer" target="_blank">Number of Islands</a>. Grid DFS/BFS <code>O(rows * cols)</code>. Paani aur <code>seen</code> dobara mat gino.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>2</code> islands.</p>
-<figure class="code"><figcaption><span>Code</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 1 0
-0 1 0
-0 0 1</code></pre></figure>
-<p><code>(0,0)</code>, <code>(0,1)</code>, <code>(1,1)</code> ek island, chaar taraf se jude. <code>(2,2)</code> doosra, paani se alag. <code>0</code> paani hai, dobara nahi ginte. <code>seen</code> usi <code>1</code> ko doosri baar island nahi banne deta. Grid <code>O(rows * cols)</code>.</p>
-<figure class="code"><figcaption><span>Dsa16I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16I1 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a new island starts on an unseen land cell, then flood its neighbours</span>
-        <span class="tok-k">int</span>[][] g = {{<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>}};
-        <span class="tok-k">int</span> rows = g.length;
-        <span class="tok-k">int</span> cols = g[<span class="tok-n">0</span>].length;
-        <span class="tok-k">boolean</span>[][] seen = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[rows][cols];
-        <span class="tok-k">int</span> islands = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span>[] dr = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">int</span>[] dc = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; rows; r++) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; cols; c++) {
-                <span class="tok-k">if</span> (g[r][c] == <span class="tok-n">0</span> || seen[r][c]) <span class="tok-k">continue</span>;
-                islands++;
-                Deque&lt;<span class="tok-k">int</span>[]&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-                q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, c});
-                seen[r][c] = <span class="tok-l">true</span>;
-                <span class="tok-k">while</span> (!q.isEmpty()) {
-                    <span class="tok-k">int</span>[] cur = q.removeFirst();
-                    <span class="tok-k">for</span> (<span class="tok-k">int</span> d = <span class="tok-n">0</span>; d &lt; <span class="tok-n">4</span>; d++) {
-                        <span class="tok-k">int</span> nr = cur[<span class="tok-n">0</span>] + dr[d];
-                        <span class="tok-k">int</span> nc = cur[<span class="tok-n">1</span>] + dc[d];
-                        <span class="tok-k">if</span> (nr &lt; <span class="tok-n">0</span> || nc &lt; <span class="tok-n">0</span> || nr &gt;= rows || nc &gt;= cols) <span class="tok-k">continue</span>;
-                        <span class="tok-k">if</span> (seen[nr][nc] || g[nr][nc] == <span class="tok-n">0</span>) <span class="tok-k">continue</span>;
-                        seen[nr][nc] = <span class="tok-l">true</span>;
-                        q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{nr, nc});
-                    }
-                }
-            }
-        }
-        System.out.println(islands);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
-<p><strong>Time and space:</strong> Grid walk <code>O(rows * cols)</code> time aur <code>seen</code> <code>O(rows * cols)</code> space hai.</p>
-<p><strong>Edges:</strong> Khali grid <code>0</code>. Sirf paani <code>0</code>. Ek <code>1</code> ek island. Poora <code>1</code> ek island. <code>seen</code> ke bina wahi cell baar baar gina ja sakta hai.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/number-of-provinces/" rel="noopener noreferrer" target="_blank">Number of Provinces</a>. Har component <code>O(V + E)</code>. Matrix input <code>O(V^2)</code> padhni padti hai.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>2</code> provinces.</p>
-<p>Matrix <code>[[1,1,0],[1,1,0],[0,0,1]]</code>. <code>0</code> aur <code>1</code> ek component. <code>2</code> akela. Har unseen city ek naya province. Matrix padhna <code>O(V^2)</code> hai, chahe edges kam hon. Walk khud <code>O(V + E)</code>.</p>
-<figure class="code"><figcaption><span>Dsa16I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16I2 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// each unseen city starts one province</span>
-        <span class="tok-k">int</span>[][] m = {{<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>}};
-        <span class="tok-k">int</span> n = m.length;
-        <span class="tok-k">boolean</span>[] seen = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[n];
-        <span class="tok-k">int</span> count = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) {
-            <span class="tok-k">if</span> (seen[i]) <span class="tok-k">continue</span>;
-            count++;
-            Deque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-            q.add(i);
-            seen[i] = <span class="tok-l">true</span>;
-            <span class="tok-k">while</span> (!q.isEmpty()) {
-                <span class="tok-k">int</span> u = q.removeFirst();
-                <span class="tok-k">for</span> (<span class="tok-k">int</span> v = <span class="tok-n">0</span>; v &lt; n; v++) {
-                    <span class="tok-k">if</span> (m[u][v] == <span class="tok-n">1</span> &amp;&amp; !seen[v]) {
-                        seen[v] = <span class="tok-l">true</span>;
-                        q.add(v);
-                    }
-                }
-            }
-        }
-        System.out.println(count);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
-<p><strong>Time and space:</strong> Matrix read <code>O(V^2)</code> time hai. <code>seen</code> <code>O(V)</code> space hai. List graph pe walk <code>O(V + E)</code> hota.</p>
-<p><strong>Edges:</strong> Ek city <code>1</code>. Sab disconnected <code>V</code>. Khali <code>0</code>. Self <code>1</code> diagonal province ko do baar nahi gin-ti, <code>seen</code> rokta hai.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/clone-graph/" rel="noopener noreferrer" target="_blank">Clone Graph</a>. BFS ya DFS <code>O(V + E)</code>. Map purane node se naye node tak. Cycle <code>seen</code> se.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> clone ki value <code>1</code> hai, neighbour <code>2</code>, aur wahi object nahi.</p>
-<p><code>1</code> aur <code>2</code> ek dusre ke neighbour hain, cycle. Map pehle <code>1</code> ka naya node banata hai, phir <code>2</code> ka. <code>2</code> wapas <code>1</code> dekhe to map purana clone deta hai, naya <code>1</code> nahi banta. DFS <code>O(V + E)</code>. Bina map ke cycle kabhi nahi rukti.</p>
-<figure class="code"><figcaption><span>Dsa16I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.HashMap;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">import</span> java.util.Map;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16I3 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> GNode {
-        <span class="tok-k">int</span> val;
-        List&lt;GNode&gt; neighbors = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        GNode(<span class="tok-k">int</span> val) { <span class="tok-k">this</span>.val = val; }
-    }
-    <span class="tok-k">static</span> Map&lt;GNode, GNode&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
-    <span class="tok-k">static</span> GNode clone(GNode n) {
-        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">null</span>;
-        <span class="tok-k">if</span> (seen.containsKey(n)) <span class="tok-k">return</span> seen.get(n);
-        GNode copy = <span class="tok-k">new</span> GNode(n.val);
-        seen.put(n, copy);
-        <span class="tok-k">for</span> (GNode nb : n.neighbors) copy.neighbors.add(clone(nb));
-        <span class="tok-k">return</span> copy;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the map stops the cycle 1 &lt;-&gt; 2 from building a second copy</span>
-        GNode a = <span class="tok-k">new</span> GNode(<span class="tok-n">1</span>);
-        GNode b = <span class="tok-k">new</span> GNode(<span class="tok-n">2</span>);
-        a.neighbors.add(b);
-        b.neighbors.add(a);
-        GNode copy = clone(a);
-        System.out.println(copy.val);
-        System.out.println(copy.neighbors.get(<span class="tok-n">0</span>).val);
-        System.out.println(copy == a);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-2
-false</code></pre></figure>
-<p><strong>Time and space:</strong> DFS <code>O(V + E)</code> time hai aur map <code>O(V)</code> space hai.</p>
-<p><strong>Edges:</strong> <code>null</code> graph <code>null</code>. Ek node bina neighbour ke clone akela hai. Cycle bina map ke stack bhar deti hai. Do nodes ek edge pe clone ka neighbour naya object hai.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/course-schedule/" rel="noopener noreferrer" target="_blank">Course Schedule</a>. Cycle detection <code>O(V + E)</code>. Indegree wala Kahn bhi yahi bill.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>0 → 1</code> <code>true</code> hai. <code>0 → 1</code> aur <code>1 → 0</code> <code>false</code> hai.</p>
-<p>Do courses. <code>[1,0]</code> ka matlab <code>0</code> pehle, edge <code>0</code> se <code>1</code>, indegree <code>1</code> ek hai. Queue <code>0</code> se shuru, phir <code>1</code>, taken <code>2</code>, <code>true</code>. Cycle pe dono indegree <code>1</code>, queue khali, taken <code>0</code>, <code>false</code>. Kahn <code>O(V + E)</code>.</p>
-<figure class="code"><figcaption><span>Dsa16I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16I4 {
-    <span class="tok-k">static</span> <span class="tok-k">boolean</span> can(<span class="tok-k">int</span> n, <span class="tok-k">int</span>[][] pre) {
-        List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[] indeg = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : pre) {
-            g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
-            indeg[e[<span class="tok-n">0</span>]]++;
-        }
-        Deque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) <span class="tok-k">if</span> (indeg[i] == <span class="tok-n">0</span>) q.add(i);
-        <span class="tok-k">int</span> taken = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (!q.isEmpty()) {
-            <span class="tok-k">int</span> u = q.removeFirst();
-            taken++;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> v : g.get(u)) {
-                indeg[v]--;
-                <span class="tok-k">if</span> (indeg[v] == <span class="tok-n">0</span>) q.add(v);
-            }
-        }
-        <span class="tok-k">return</span> taken == n;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a cycle leaves both indegrees above zero, so the queue never starts</span>
-        System.out.println(can(<span class="tok-n">2</span>, <span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">1</span>, <span class="tok-n">0</span>}}));
-        System.out.println(can(<span class="tok-n">2</span>, <span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">1</span>}}));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
-false</code></pre></figure>
-<p><strong>Time and space:</strong> Kahn <code>O(V + E)</code> time aur <code>O(V + E)</code> space hai.</p>
-<p><strong>Edges:</strong> Zero courses <code>true</code>. Koi prerequisite nahi to sab indegree <code>0</code>, <code>true</code>. Self loop <code>[0,0]</code> <code>false</code>. Ek course <code>true</code>.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/pacific-atlantic-water-flow/" rel="noopener noreferrer" target="_blank">Pacific Atlantic Water Flow</a>. Do BFS <code>O(rows * cols)</code>. Uphill nahi, heights ke hisaab se.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> cells <code>0,4</code> <code>1,3</code> <code>1,4</code> <code>2,2</code> <code>3,0</code> <code>3,1</code> <code>4,0</code>.</p>
-<p>Paani neeche ya barabar height pe behta hai, uphill nahi. Search ocean se shuru karke us cell pe jaati hai jo current se unchi ya barabar ho, kyunki wahan se paani neeche ocean ki taraf aa sakta hai. Pacific upar aur left. Atlantic neeche aur right. Dono <code>seen</code> ka intersection yahi cells hai. Do BFS <code>O(rows * cols)</code>.</p>
-<figure class="code"><figcaption><span>Dsa16I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16I5 {
-    <span class="tok-k">static</span> <span class="tok-k">void</span> flood(<span class="tok-k">int</span>[][] h, <span class="tok-k">boolean</span>[][] seen, Deque&lt;<span class="tok-k">int</span>[]&gt; q) {
-        <span class="tok-k">int</span> rows = h.length;
-        <span class="tok-k">int</span> cols = h[<span class="tok-n">0</span>].length;
-        <span class="tok-k">int</span>[] dr = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">int</span>[] dc = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">while</span> (!q.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = q.removeFirst();
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> d = <span class="tok-n">0</span>; d &lt; <span class="tok-n">4</span>; d++) {
-                <span class="tok-k">int</span> r = cur[<span class="tok-n">0</span>] + dr[d];
-                <span class="tok-k">int</span> c = cur[<span class="tok-n">1</span>] + dc[d];
-                <span class="tok-k">if</span> (r &lt; <span class="tok-n">0</span> || c &lt; <span class="tok-n">0</span> || r &gt;= rows || c &gt;= cols || seen[r][c]) <span class="tok-k">continue</span>;
-                <span class="tok-k">if</span> (h[r][c] &lt; h[cur[<span class="tok-n">0</span>]][cur[<span class="tok-n">1</span>]]) <span class="tok-k">continue</span>;
-                seen[r][c] = <span class="tok-l">true</span>;
-                q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, c});
-            }
-        }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// water flows to an equal or lower cell, so the search steps to an equal or higher neighbour</span>
-        <span class="tok-k">int</span>[][] h = {
-            {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>},
-            {<span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">4</span>},
-            {<span class="tok-n">2</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>},
-            {<span class="tok-n">6</span>, <span class="tok-n">7</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>},
-            {<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>}
-        };
-        <span class="tok-k">int</span> rows = h.length;
-        <span class="tok-k">int</span> cols = h[<span class="tok-n">0</span>].length;
-        <span class="tok-k">boolean</span>[][] pac = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[rows][cols];
-        <span class="tok-k">boolean</span>[][] atl = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[rows][cols];
-        Deque&lt;<span class="tok-k">int</span>[]&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; cols; c++) { pac[<span class="tok-n">0</span>][c] = <span class="tok-l">true</span>; q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">0</span>, c}); }
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">1</span>; r &lt; rows; r++) { pac[r][<span class="tok-n">0</span>] = <span class="tok-l">true</span>; q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, <span class="tok-n">0</span>}); }
-        flood(h, pac, q);
-        q.clear();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; cols; c++) { atl[rows - <span class="tok-n">1</span>][c] = <span class="tok-l">true</span>; q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{rows - <span class="tok-n">1</span>, c}); }
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; rows - <span class="tok-n">1</span>; r++) { atl[r][cols - <span class="tok-n">1</span>] = <span class="tok-l">true</span>; q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, cols - <span class="tok-n">1</span>}); }
-        flood(h, atl, q);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; rows; r++) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; cols; c++) {
-                <span class="tok-k">if</span> (pac[r][c] &amp;&amp; atl[r][c]) System.out.println(r + <span class="tok-s">&quot;,&quot;</span> + c);
-            }
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0,4
-1,3
-1,4
-2,2
-3,0
-3,1
-4,0</code></pre></figure>
-<p><strong>Time and space:</strong> Do BFS <code>O(rows * cols)</code> time aur <code>O(rows * cols)</code> space hain.</p>
-<p><strong>Edges:</strong> Ek cell dono oceans ko chhoo-ta hai, <code>true</code>. Khali grid koi cell nahi. Uphill step paani ko nahi le jaata, isliye search ulti direction mein unchi cell pe jaati hai.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/rotting-oranges/" rel="noopener noreferrer" target="_blank">Rotting Oranges</a>. Multi-source BFS <code>O(rows * cols)</code>. Koi fresh bache to <code>-1</code>.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>4</code> minute.</p>
-<figure class="code"><figcaption><span>Code</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2 1 1
-1 1 0
-0 1 1</code></pre></figure>
-<p>Shuru ka rotten <code>(0,0)</code>. Minute <code>1</code>: <code>(0,1)</code> aur <code>(1,0)</code>. Minute <code>2</code>: <code>(0,2)</code> aur <code>(1,1)</code>. Minute <code>3</code>: <code>(2,1)</code>. Minute <code>4</code>: <code>(2,2)</code>. Fresh <code>0</code>. Multi-source BFS <code>O(rows * cols)</code>. Koi fresh bache to <code>-1</code>.</p>
-<figure class="code"><figcaption><span>Dsa16I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16I6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// every rotten orange is a source at minute 0</span>
-        <span class="tok-k">int</span>[][] g = {{<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>}, {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>}};
-        <span class="tok-k">int</span> rows = g.length;
-        <span class="tok-k">int</span> cols = g[<span class="tok-n">0</span>].length;
-        Deque&lt;<span class="tok-k">int</span>[]&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">int</span> fresh = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; rows; r++) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; cols; c++) {
-                <span class="tok-k">if</span> (g[r][c] == <span class="tok-n">2</span>) q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, c});
-                <span class="tok-k">if</span> (g[r][c] == <span class="tok-n">1</span>) fresh++;
-            }
-        }
-        <span class="tok-k">int</span> minutes = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span>[] dr = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">int</span>[] dc = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">while</span> (!q.isEmpty() &amp;&amp; fresh &gt; <span class="tok-n">0</span>) {
-            <span class="tok-k">int</span> size = q.size();
-            minutes++;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> s = <span class="tok-n">0</span>; s &lt; size; s++) {
-                <span class="tok-k">int</span>[] cur = q.removeFirst();
-                <span class="tok-k">for</span> (<span class="tok-k">int</span> d = <span class="tok-n">0</span>; d &lt; <span class="tok-n">4</span>; d++) {
-                    <span class="tok-k">int</span> r = cur[<span class="tok-n">0</span>] + dr[d];
-                    <span class="tok-k">int</span> c = cur[<span class="tok-n">1</span>] + dc[d];
-                    <span class="tok-k">if</span> (r &lt; <span class="tok-n">0</span> || c &lt; <span class="tok-n">0</span> || r &gt;= rows || c &gt;= cols || g[r][c] != <span class="tok-n">1</span>) <span class="tok-k">continue</span>;
-                    g[r][c] = <span class="tok-n">2</span>;
-                    fresh--;
-                    q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, c});
-                }
-            }
-        }
-        System.out.println(fresh == <span class="tok-n">0</span> ? minutes : -<span class="tok-n">1</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
-<p><strong>Time and space:</strong> Multi-source BFS <code>O(rows * cols)</code> time aur queue <code>O(rows * cols)</code> space hai.</p>
-<p><strong>Edges:</strong> Koi fresh nahi to <code>0</code>. Ek fresh jo rotten se juda nahi, <code>-1</code>. Sirf <code>0</code> cells <code>0</code>. Do rotten sources ek saath phailte hain.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/word-ladder/" rel="noopener noreferrer" target="_blank">Word Ladder</a>. BFS <code>O(n * L^2)</code> jahan <code>L</code> word length hai. Visited word dobara queue mein mat daalo.</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> lambai <code>5</code>.</p>
-<p><code>hit → hot → dot → dog → cog</code>. Begin <code>hit</code>, end <code>cog</code>, list <code>hot, dot, dog, lot, log, cog</code>. BFS ek letter badalta hai. Pehli baar <code>cog</code> level <code>5</code> pe milta hai, begin count ke saath. Visited word dobara queue mein nahi jaata, warna <code>hot</code> aur <code>dot</code> ghumte rehte. <code>O(n * L^2)</code>.</p>
-<figure class="code"><figcaption><span>Dsa16I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">import</span> java.util.HashSet;
-<span class="tok-k">import</span> java.util.Set;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16I7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// BFS changes one letter, and a seen word never returns to the queue</span>
-        String begin = <span class="tok-s">&quot;hit&quot;</span>;
-        String end = <span class="tok-s">&quot;cog&quot;</span>;
-        Set&lt;String&gt; dict = <span class="tok-k">new</span> HashSet&lt;&gt;(Arrays.asList(<span class="tok-s">&quot;hot&quot;</span>, <span class="tok-s">&quot;dot&quot;</span>, <span class="tok-s">&quot;dog&quot;</span>, <span class="tok-s">&quot;lot&quot;</span>, <span class="tok-s">&quot;log&quot;</span>, <span class="tok-s">&quot;cog&quot;</span>));
-        Deque&lt;String&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        q.add(begin);
-        Set&lt;String&gt; seen = <span class="tok-k">new</span> HashSet&lt;&gt;();
-        seen.add(begin);
-        <span class="tok-k">int</span> steps = <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> answer = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (!q.isEmpty() &amp;&amp; answer == <span class="tok-n">0</span>) {
-            <span class="tok-k">int</span> size = q.size();
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> s = <span class="tok-n">0</span>; s &lt; size; s++) {
-                String cur = q.removeFirst();
-                <span class="tok-k">if</span> (cur.equals(end)) answer = steps;
-                <span class="tok-k">char</span>[] cs = cur.toCharArray();
-                <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; cs.length &amp;&amp; answer == <span class="tok-n">0</span>; i++) {
-                    <span class="tok-k">char</span> old = cs[i];
-                    <span class="tok-k">for</span> (<span class="tok-k">char</span> c = <span class="tok-s">'a'</span>; c &lt;= <span class="tok-s">'z'</span>; c++) {
-                        cs[i] = c;
-                        String next = <span class="tok-k">new</span> String(cs);
-                        <span class="tok-k">if</span> (dict.contains(next) &amp;&amp; seen.add(next)) q.addLast(next);
-                    }
-                    cs[i] = old;
-                }
-            }
-            steps++;
-        }
-        System.out.println(answer);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5</code></pre></figure>
-<p><strong>Time and space:</strong> BFS <code>O(n * L^2)</code> time hai. Queue aur seen <code>O(n * L)</code> space ho sakte hain.</p>
-<p><strong>Edges:</strong> Begin hi end ho to <code>1</code>. End list mein na ho to <code>0</code>. Ek letter ka farq seedha <code>2</code>. Visited word wapas daaloge to queue lambi hoti hai aur jawab badal sakta hai.</p></div></details>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>Sample graph ke vertices 0, 1, 2, aur 3 hain, edges 0-1, 0-2, 1-3, aur 2-3. DFS 0 se 0 1 3 2 print karta hai: woh 0 se 1 se 3 jaata hai, phir doosre neighbour 2 pe backtrack karta hai. BFS 0 se 0 1 2 3 print karta hai: woh 0 ke dono neighbours khatam karta hai, phir 3 milta hai. Chaar vertices khincho aur order pencil se mark karo. 3 pe visited mark na ho to do paths use do baar mil sakte hain.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Undirected graph mein edge sirf ek disha mein jodna. Har edge dono lists mein honi chahiye.</li><li>Pop karte waqt visited mark karna, jis se wahi vertex queue mein kai baar baith sakta hai.</li><li>BFS use karke gehri branch pehle expect karna. BFS pehle current level khatam karta hai.</li><li>Neighbour lists ko vertex number se index karna jab vertex numbers 0 se n - 1 na hon.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Adjacency list.</strong> Undirected edge dono taraf likha jaata hai.</li><li><strong>2. DFS.</strong> DFS depth-first hai, tree ke preorder ki tarah.</li><li><strong>3. BFS.</strong> Queue wahi karti hai jo level order mein ki thi.</li><li>undirected edge dono lists mein likha hai. Neighbours sort hain, taaki chhota number pehle aaye. Walk usi order ko follow karti hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li>Node <code>0</code> ki neighbour list kya hai, aur node <code>3</code> ki kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> node <code>0</code> ke neighbours <code>1 2</code> hain. Node <code>3</code> ke neighbours <code>1 2</code> hain.</p>
-<p>Edges <code>0-1</code>, <code>0-2</code>, <code>1-3</code>, <code>2-3</code>, sort ke baad. <code>0</code> seedha <code>1</code> aur <code>2</code> se juda hai. <code>3</code> seedha <code>1</code> aur <code>2</code> se juda hai. <code>0</code> aur <code>3</code> ek dusre ki list mein nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> node <code>0</code> ke neighbours <code>1 2</code> hain. Node <code>3</code> ke neighbours <code>1 2</code> hain. Edges <code>0-1</code>, <code>0-2</code>, <code>1-3</code>, <code>2-3</code>, sort ke baad. <code>0</code> seedha <code>1</code> aur <code>2</code> se juda hai. <code>3</code> seedha <code>1</code> aur <code>2</code> se juda hai. <code>0</code> aur <code>3</code> ek dusre ki list mein nahi.</p>
 <figure class="code"><figcaption><span>Dsa16Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.List;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16Q1 {
@@ -532,12 +197,9 @@ false</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2
-1 2</code></pre></figure>
-<p><strong>Time and space:</strong> Edge add <code>O(E)</code> time hai, list <code>O(V + E)</code> space.</p>
-<p><strong>Edges:</strong> Akela node ki list khali. Ek edge do lists mein do numbers. Khali graph pe <code>get</code> se pehle lists banao, warna crash.</p></div></details>
+1 2</code></pre></figure></div></details>
 <ol start="2"><li>Edge <code>0-1</code> dono lists mein kyun likha jaata hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> undirected edge dono taraf chalti hai. <code>0</code> ki list mein <code>1</code> hai aur <code>1</code> ki list mein <code>0</code> hai.</p>
-<p>Sirf <code>0</code> ki list mein likhoge to <code>1</code> se <code>0</code> dikhega hi nahi. Walk <code>1</code> se shuru ho to <code>0</code> tak rasta toot jaata hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> undirected edge dono taraf chalti hai. <code>0</code> ki list mein <code>1</code> hai aur <code>1</code> ki list mein <code>0</code> hai. Sirf <code>0</code> ki list mein likhoge to <code>1</code> se <code>0</code> dikhega hi nahi. Walk <code>1</code> se shuru ho to <code>0</code> tak rasta toot jaata hai.</p>
 <figure class="code"><figcaption><span>Dsa16Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.List;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16Q2 {
@@ -554,12 +216,9 @@ false</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
-true</code></pre></figure>
-<p><strong>Time and space:</strong> Do adds <code>O(1)</code> time aur <code>O(1)</code> extra space hain.</p>
-<p><strong>Edges:</strong> Directed edge sirf ek list mein hoti. Self loop ek node ki apni list mein ek baar. Khali lists pe <code>contains</code> <code>false</code>.</p></div></details>
+true</code></pre></figure></div></details>
 <ol start="3"><li>Sort hataoge to is particular edge array pe lists badlengi ya nahi? Sort phir bhi kyun hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> is edge array pe lists nahi badalti. <code>0</code> pehle se <code>1</code> phir <code>2</code> hai. Sort isliye hai taaki doosra add order bhi <code>1 2</code> rakhe.</p>
-<p><code>{{2,0},{0,1}}</code> bina sort <code>0</code> ki list <code>2 1</code> bana deta hai. Sort use <code>1 2</code> kar deta. Is sample ka order pehle se sorted hai, isliye sort line nahi badalta. Walk ka order phir bhi fixed rehta hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> is edge array pe lists nahi badalti. <code>0</code> pehle se <code>1</code> phir <code>2</code> hai. Sort isliye hai taaki doosra add order bhi <code>1 2</code> rakhe. <code>{{2,0},{0,1}}</code> bina sort <code>0</code> ki list <code>2 1</code> bana deta hai. Sort use <code>1 2</code> kar deta.</p>
 <figure class="code"><figcaption><span>Dsa16Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.List;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16Q3 {
@@ -584,215 +243,52 @@ true</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2
-2 1</code></pre></figure>
-<p><strong>Time and space:</strong> Sort degree <code>d</code> pe <code>O(d log d)</code> time hai. Lists <code>O(V + E)</code> space.</p>
-<p><strong>Edges:</strong> Ek neighbour pe sort kuch nahi badalta. Khali list sort safe hai. Bina sort ke DFS ki pehli gali add order pe depend karti hai.</p></div></details>
-<ol start="4"><li>DFS <code>0 1 3 2</code> kyun hai? <code>2</code> ant mein kyun aata hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> DFS <code>0 1 3 2</code> hai. <code>2</code> ant mein aata hai kyunki pehli gali <code>0 → 1 → 3</code> use <code>3</code> ke neighbour ki tarah pahunchati hai.</p>
-<p><code>0</code> ka chhota neighbour <code>1</code> hai. <code>1</code> se naya neighbour <code>3</code> hai. <code>3</code> ke neighbours <code>1</code> aur <code>2</code> hain. <code>1</code> seen hai, <code>2</code> nahi, isliye <code>2</code> yahin likha jaata hai. Wapas <code>0</code> pe doosra neighbour <code>2</code> pehle se seen hai, skip. Seedha edge <code>0-2</code> print ko pehle nahi laata.</p>
-<figure class="code"><figcaption><span>Dsa16Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16Q4 {
-    <span class="tok-k">static</span> <span class="tok-k">void</span> dfs(List&lt;List&lt;Integer&gt;&gt; g, <span class="tok-k">int</span> u, <span class="tok-k">boolean</span>[] seen, StringBuilder sb) {
-        seen[u] = <span class="tok-l">true</span>;
-        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-        sb.append(u);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : g.get(u)) <span class="tok-k">if</span> (!seen[v]) dfs(g, v, seen, sb);
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the first branch is 0-1-3, and 2 is reached from 3</span>
-        List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) {
-            g.get(e[<span class="tok-n">0</span>]).add(e[<span class="tok-n">1</span>]);
-            g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
-        }
-        <span class="tok-k">for</span> (List&lt;Integer&gt; nbrs : g) nbrs.sort(Integer::compareTo);
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        dfs(g, <span class="tok-n">0</span>, <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">4</span>], sb);
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 3 2</code></pre></figure>
-<p><strong>Time and space:</strong> DFS <code>O(V + E)</code> time hai aur <code>seen</code> <code>O(V)</code> space hai.</p>
-<p><strong>Edges:</strong> Ek node sirf <code>0</code>. Khali neighbour list pe walk rukti hai. Bina <code>seen</code> ke <code>1</code> wapas <code>0</code> pe jaata hai aur stack bharti rehti hai. Start <code>3</code> ho to line badal jaati hai.</p></div></details>
-<ol start="5"><li>BFS mein <code>3</code> <code>2</code> ke baad kyun aata hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> line <code>0 1 2 3</code> hai. <code>3</code> <code>2</code> ke baad aata hai kyunki <code>2</code> seedha <code>0</code> se queue mein pehle lagta hai.</p>
-<p><code>0</code> pehle <code>1</code> daalta hai, phir <code>2</code>. <code>3</code> <code>0</code> ka neighbour nahi. <code>3</code> tab lagta hai jab <code>1</code> nikalta hai, aur us waqt <code>2</code> pehle se line mein hai. BFS ek edge door wale nodes pehle khatam karti hai.</p>
-<figure class="code"><figcaption><span>Dsa16Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16Q5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 2 is queued from 0 before 3 is queued from 1</span>
-        List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) {
-            g.get(e[<span class="tok-n">0</span>]).add(e[<span class="tok-n">1</span>]);
-            g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
-        }
-        <span class="tok-k">for</span> (List&lt;Integer&gt; nbrs : g) nbrs.sort(Integer::compareTo);
-        <span class="tok-k">boolean</span>[] seen = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">4</span>];
-        Deque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        q.add(<span class="tok-n">0</span>);
-        seen[<span class="tok-n">0</span>] = <span class="tok-l">true</span>;
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">while</span> (!q.isEmpty()) {
-            <span class="tok-k">int</span> u = q.removeFirst();
-            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-            sb.append(u);
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> v : g.get(u)) {
-                <span class="tok-k">if</span> (!seen[v]) {
-                    seen[v] = <span class="tok-l">true</span>;
-                    q.addLast(v);
-                }
-            }
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 2 3</code></pre></figure>
-<p><strong>Time and space:</strong> BFS <code>O(V + E)</code> time hai aur queue <code>O(V)</code> space hai.</p>
-<p><strong>Edges:</strong> Ek node <code>0</code>. <code>3</code> start ho to <code>1</code> aur <code>2</code> pehle aate hain, <code>0</code> baad mein. Bina <code>seen</code> ke <code>3</code> do baar queue mein aa sakta hai.</p></div></details>
-<ol start="6"><li><code>seen</code> ke bina DFS is square pe kya karta rahega?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> walk rukti nahi. Pehle paanch visits <code>0 1 0 1 0</code> hain, edge <code>0-1</code> pe wapas.</p>
-<p><code>0</code> ka pehla neighbour <code>1</code>. <code>1</code> ka pehla neighbour <code>0</code>. Bina <code>seen</code> ke recursion <code>0</code> pe laut-ti hai, phir <code>1</code> pe, aur stack badhti rehti hai. Square <code>0-1-3-2</code> tak pahunchne se pehle hi pehli edge pe atak jaati hai. Cap hataoge to program stack overflow pe girta hai.</p>
-<figure class="code"><figcaption><span>Dsa16Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16Q6 {
-    <span class="tok-k">static</span> <span class="tok-k">void</span> walk(List&lt;List&lt;Integer&gt;&gt; g, <span class="tok-k">int</span> u, StringBuilder sb, <span class="tok-k">int</span>[] left) {
-        <span class="tok-k">if</span> (left[<span class="tok-n">0</span>] == <span class="tok-n">0</span>) <span class="tok-k">return</span>;
-        left[<span class="tok-n">0</span>]--;
-        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-        sb.append(u);
-        <span class="tok-k">if</span> (!g.get(u).isEmpty()) walk(g, g.get(u).get(<span class="tok-n">0</span>), sb, left);
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// no seen array, so the first neighbour of 1 is 0 again</span>
-        List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) {
-            g.get(e[<span class="tok-n">0</span>]).add(e[<span class="tok-n">1</span>]);
-            g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
-        }
-        <span class="tok-k">for</span> (List&lt;Integer&gt; nbrs : g) nbrs.sort(Integer::compareTo);
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        walk(g, <span class="tok-n">0</span>, sb, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>});
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 0 1 0</code></pre></figure>
-<p><strong>Time and space:</strong> Bina cap ke time rukta nahi, stack <code>O(n)</code> nahi, unbounded. Cap <code>5</code> pe <code>O(1)</code> time hai.</p>
-<p><strong>Edges:</strong> Ek node bina edge ke ek visit pe rukta hai, neighbour list khali. Do nodes ek edge pe yahi bounce. <code>seen</code> lagaoge to line <code>0 1 3 2</code> ban jaati hai.</p></div></details>
-<ol start="7"><li><code>3</code> ko queue mein daalte waqt mark na karo to woh do baar kyun aa sakta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> print <code>0 1 2 3 3</code>. <code>1</code> aur <code>2</code> dono <code>3</code> ko daalte hain, kyunki <code>3</code> tab tak seen nahi.</p>
-<p>Mark nikalte waqt hota hai, daalte waqt nahi. <code>1</code> <code>3</code> ko daalta hai. <code>2</code> apni list mein <code>3</code> dekhta hai, <code>seen[3]</code> abhi false hai, doosri entry. Dono baar print hota hai. Daalte waqt mark karo to <code>2</code> doosri entry nahi banata.</p>
-<figure class="code"><figcaption><span>Dsa16Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16Q7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// mark on dequeue, so 1 and 2 both enqueue 3</span>
-        List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) {
-            g.get(e[<span class="tok-n">0</span>]).add(e[<span class="tok-n">1</span>]);
-            g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
-        }
-        <span class="tok-k">for</span> (List&lt;Integer&gt; nbrs : g) nbrs.sort(Integer::compareTo);
-        <span class="tok-k">boolean</span>[] seen = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">4</span>];
-        Deque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        q.add(<span class="tok-n">0</span>);
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">while</span> (!q.isEmpty()) {
-            <span class="tok-k">int</span> u = q.removeFirst();
-            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-            sb.append(u);
-            seen[u] = <span class="tok-l">true</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> v : g.get(u)) <span class="tok-k">if</span> (!seen[v]) q.addLast(v);
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 2 3 3</code></pre></figure>
-<p><strong>Time and space:</strong> Is buggy walk mein <code>3</code> do baar queue mein hai. Sahi mark <code>O(V + E)</code> time aur <code>O(V)</code> space hai.</p>
-<p><strong>Edges:</strong> Ek node do baar nahi aata. <code>3</code> ka koi doosra parent na ho to ek hi print. Daalte waqt <code>seen[3] = true</code> karo to line <code>0 1 2 3</code> reh jaati hai. Cycle is bug ko aur lambi queue de sakti hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p>Kagaz pe wahi char lists likho, sort ke baad. Phir DFS aur BFS dono ko start node <code>3</code> se trace karo, <code>0</code> se nahi. Neighbours ka order wahi rakho: chhota pehle. <code>seen</code> ko har naye node pe wahi jagah mark karo jahan file karti hai. DFS mein mark call ki shuruaat pe. BFS mein mark queue mein daalte waqt, aur start ko daalne se pehle.</p>
-<p>DFS <code>3</code> se pehle <code>3</code> likhega, phir chhota neighbour <code>1</code>, phir <code>1</code> se naya <code>0</code>, phir <code>0</code> se naya <code>2</code>. Line <code>3 1 0 2</code> honi chahiye. <code>3</code> ka doosra neighbour <code>2</code> us waqt tak seen ho chuka hoga. BFS <code>3</code> se <code>1</code> aur <code>2</code> ko pehle line mein rakhega, phir <code>1</code> se <code>0</code> aayega, <code>2</code> se koi naya nahi aayega. Line <code>3 1 2 0</code> honi chahiye. Kagaz ke baad file mein start <code>0</code> ki jagah <code>3</code> likh kar chalao aur milao. Wapas <code>0</code> kar dena jab sample phir se dekhna ho. Dono walks ka farak start badalne pe bhi wahi hai: DFS pehli gali khatam karti hai, BFS paas wale nodes pehle likhti hai.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Adjacency list kya rakhti hai?</summary><div class="qa__a prose"><p>Bahar wali list ka index node hai. Andar wali list us node ke neighbours hai. Is graph mein <code>g.get(0)</code> mein <code>1</code> aur <code>2</code> hain, <code>g.get(3)</code> mein <code>1</code> aur <code>2</code> hain. Node ka alag object nahi banta. Node ka number hi uski pehchaan hai, <code>0</code> se <code>3</code> tak.</p>
-<p>Pehle char khaali lists <code>add</code> hoti hain, phir edges bharti hain. Khaali lists ke bina <code>get</code> gir jayega. Edge undirected hai, isliye har pair dono index pe likha jaata hai. <code>0-1</code> sirf <code>0</code> ki list mein ho to <code>1</code> se <code>0</code> dikhega hi nahi.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Neighbours ko sort kyun karte hain?</summary><div class="qa__a prose"><p>Walk neighbour list ke order ko follow karti hai. Sort chhote number ko pehle rakhata hai, isliye DFS pehle chhote unseen neighbour mein jaati hai aur BFS pehle chhote neighbour ko queue mein daalti hai. Is sample ki lines <code>0 1 3 2</code> aur <code>0 1 2 3</code> usi order se banti hain.</p>
-<p>Is edge array se lists pehle hi sorted hain. Sort hataoge to aaj ka output nahi badlega. Kal agar <code>0-2</code> pair <code>0-1</code> se pehle likha ho, to bina sort ke <code>0</code> ki list <code>2, 1</code> ho sakti hai aur walk badal sakti hai. Sort wahi badlaav rokta hai. Sample stable rehta hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>DFS ki line 0 1 3 2 kyun hai?</summary><div class="qa__a prose"><p>Start <code>0</code> hai. Uske neighbours <code>1</code> phir <code>2</code> hain, isliye pehli gali <code>1</code> ki hai. <code>1</code> se naya neighbour <code>3</code> hai, kyunki <code>0</code> seen hai. <code>3</code> se naya neighbour <code>2</code> hai, kyunki <code>1</code> seen hai. <code>2</code> ke dono neighbours seen hain. Wapas <code>0</code> pe <code>2</code> bhi seen milta hai. Print usi order mein hai jis order mein call shuru hui: <code>0</code>, <code>1</code>, <code>3</code>, <code>2</code>.</p>
-<p><code>2</code> seedha <code>0</code> ka neighbour hote hue bhi ant mein hai. DFS level nahi dekhti. Woh pehli gali ko ant tak le jaati hai, aur <code>2</code> us gali ke ant mein <code>3</code> se milta hai. Doosri gali shuru hone se pehle kaam khatam ho chuka hota hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>BFS ki line 0 1 2 3 kyun hai?</summary><div class="qa__a prose"><p>Queue pehle <code>0</code> nikalati hai aur uske neighbours <code>1</code> aur <code>2</code> ko peeche lagati hai. Dono <code>0</code> se ek edge door hain, isliye <code>3</code> se pehle aate hain. <code>1</code> nikalte waqt <code>3</code> naya hai, queue mein lagta hai. <code>2</code> nikalte waqt <code>3</code> seen hai. <code>3</code> ant mein nikalta hai. Line <code>0 1 2 3</code> hai.</p>
-<p>Yahi graph DFS mein <code>0 1 3 2</code> tha. Data same hai. Sawal alag hai. BFS paas wale nodes ko pehle likhta hai. <code>2</code> paas hai, <code>3</code> door hai. Queue wahi doori sambhalti hai, kyunki pehle aayi entry pehle nikalti hai aur naye neighbours hamesha peeche lagte hain.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>seen array ke bina kya bura hota hai?</summary><div class="qa__a prose"><p>Is graph mein cycle hai: <code>0</code> se <code>1</code>, <code>1</code> se <code>3</code>, <code>3</code> se <code>2</code>, <code>2</code> se <code>0</code>. DFS bina seen ke usi cycle pe recursive call karti rahegi. Stack badhta rahega. Program visit order print karke khatam nahi hoga.</p>
-<p>BFS mein bhi <code>3</code> do raston se dikhta hai. Bina mark ke <code>1</code> bhi use queue mein dalega aur <code>2</code> bhi. <code>3</code> do baar print ho sakta hai. <code>seen</code> ya uska cousin, jaise agle chapter ka distance <code>-1</code>, discovery ko ek baar ka banata hai. Tree mein yeh array isliye nahi tha kyunki wapas jaane wala edge likha hi nahi tha.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>DFS aur BFS dono seen ko same waqt pe mark kyun nahi karte?</summary><div class="qa__a prose"><p>DFS tab mark karta hai jab node pe call shuru hoti hai. Call hi uski &quot;line mein aa gaya&quot; hai. Andar <code>seen[u] = true</code> pehli line hai, phir print, phir neighbours. Koi alag queue nahi.</p>
-<p>BFS tab mark karta hai jab node queue mein jaata hai, nikalne ka wait karte hue. Start ko loop se pehle mark kiya gaya hai. Neighbour ko <code>addLast</code> se pehle mark kiya jaata hai. Agar nikalne tak intezaar karo, to do parents use do baar daal sakte hain. Maqsad dono mein same hai: ek node ek baar discover ho. Jagah code ke structure ke hisaab se alag hai.</p></div></details></div>
+2 1</code></pre></figure></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Adjacency list kya rakhti hai?</summary><div class="qa__a prose"><p>Bahar wali list ka index node hai. Andar wali list us node ke neighbours hai. Is graph mein <code>g.get(0)</code> mein <code>1</code> aur <code>2</code> hain, <code>g.get(3)</code> mein <code>1</code> aur <code>2</code> hain. Node ka alag object nahi banta. Node ka number hi uski pehchaan hai, <code>0</code> se <code>3</code> tak.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Neighbours ko sort kyun karte hain?</summary><div class="qa__a prose"><p>Walk neighbour list ke order ko follow karti hai. Sort chhote number ko pehle rakhata hai, isliye DFS pehle chhote unseen neighbour mein jaati hai aur BFS pehle chhote neighbour ko queue mein daalti hai. Is sample ki lines <code>0 1 3 2</code> aur <code>0 1 2 3</code> usi order se banti hain.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>DFS ki line 0 1 3 2 kyun hai?</summary><div class="qa__a prose"><p>Start <code>0</code> hai. Uske neighbours <code>1</code> phir <code>2</code> hain, isliye pehli gali <code>1</code> ki hai. <code>1</code> se naya neighbour <code>3</code> hai, kyunki <code>0</code> seen hai. <code>3</code> se naya neighbour <code>2</code> hai, kyunki <code>1</code> seen hai. <code>2</code> ke dono neighbours seen hain. Wapas <code>0</code> pe <code>2</code> bhi seen milta hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>BFS ki line 0 1 2 3 kyun hai?</summary><div class="qa__a prose"><p>Queue pehle <code>0</code> nikalati hai aur uske neighbours <code>1</code> aur <code>2</code> ko peeche lagati hai. Dono <code>0</code> se ek edge door hain, isliye <code>3</code> se pehle aate hain. <code>1</code> nikalte waqt <code>3</code> naya hai, queue mein lagta hai. <code>2</code> nikalte waqt <code>3</code> seen hai. <code>3</code> ant mein nikalta hai. Line <code>0 1 2 3</code> hai.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>seen array ke bina kya bura hota hai?</summary><div class="qa__a prose"><p>Is graph mein cycle hai: <code>0</code> se <code>1</code>, <code>1</code> se <code>3</code>, <code>3</code> se <code>2</code>, <code>2</code> se <code>0</code>. DFS bina seen ke usi cycle pe recursive call karti rahegi. Stack badhta rahega. Program visit order print karke khatam nahi hoga. BFS mein bhi <code>3</code> do raston se dikhta hai.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh solve karo. Statement kholo, khud banao, phir tag dekho. Tag us site ki aam difficulty hai.</p>
+<ol><li><a href="https://leetcode.com/problems/number-of-islands/" rel="noopener noreferrer" target="_blank">Number of Islands</a> — Medium</li><li><a href="https://leetcode.com/problems/clone-graph/" rel="noopener noreferrer" target="_blank">Clone Graph</a> — Medium</li><li><a href="https://leetcode.com/problems/course-schedule/" rel="noopener noreferrer" target="_blank">Course Schedule</a> — Medium</li><li><a href="https://leetcode.com/problems/pacific-atlantic-water-flow/" rel="noopener noreferrer" target="_blank">Pacific Atlantic Water Flow</a> — Medium</li><li><a href="https://leetcode.com/problems/rotting-oranges/" rel="noopener noreferrer" target="_blank">Rotting Oranges</a> — Medium</li><li><a href="https://leetcode.com/problems/max-area-of-island/" rel="noopener noreferrer" target="_blank">Max Area of Island</a> — Medium</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../heap-priority-queue/"><span>Pichla</span><strong>Heap/Priority Queue</strong></a><a class="pager__next" href="../shortest-path/"><span>Agla</span><strong>Shortest Path</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">DSA in Java</a> · Chapter 16 of 23</p>
       <p class="lede">An adjacency list, DFS, and BFS on four nodes.</p>
       <ul class="meta">
-        <li>36 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=graph">graph</a> <a class="tag" href="../../../search/?tag=dfs">dfs</a> <a class="tag" href="../../../search/?tag=bfs">bfs</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-adjacency-list">1. Adjacency list</a><ol><li><a href="#en-11-nodes-and-edges">1.1 Nodes and edges</a></li><li><a href="#en-12-sort-the-neighbours">1.2 Sort the neighbours</a></li></ol></li><li><a href="#en-2-dfs">2. DFS</a><ol><li><a href="#en-21-go-deep">2.1 Go deep</a></li><li><a href="#en-22-mark-seen">2.2 Mark seen</a></li></ol></li><li><a href="#en-3-bfs">3. BFS</a><ol><li><a href="#en-31-a-queue">3.1 A queue</a></li><li><a href="#en-32-visit-near-nodes-first">3.2 Visit near nodes first</a></li></ol></li><li><a href="#en-complexity">Complexity</a></li><li><a href="#en-interview-practice">Interview practice</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>The tree had no edge that climbed from below back to above. The graph in this chapter has a cycle. There are four nodes, numbered <code>0</code>, <code>1</code>, <code>2</code>, and <code>3</code>. The undirected edges are <code>0-1</code>, <code>0-2</code>, <code>1-3</code>, and <code>2-3</code>. A road runs both ways. You can go from <code>0</code> to <code>1</code> and also from <code>1</code> to <code>0</code>. The shape is a square. There is no direct edge from <code>0</code> to <code>3</code>. There is a path to <code>3</code> through <code>1</code>, and there is also a path through <code>2</code>.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 —— 1
 |    |
 2 —— 3</code></pre></figure>
 <p>This chapter asks three questions. How does an adjacency list store nodes and edges, and why do we sort the neighbours? Why does DFS run deep along one path, and how does <code>seen</code> stop a cycle? Why does BFS use a queue to write the nearer nodes first?</p>
 <p>There are two complete files. Both build the same graph. The line of <code>DfsDemo</code> is <code>0 1 3 2</code>. The line of <code>BfsDemo</code> is <code>0 1 2 3</code>. The neighbours are sorted, so the walk stays the same every time. Write the lists on paper first, then match the output.</p>
-<p>The recursion and the queue from the tree come back here. The new part is the cycle. Without <code>seen</code>, DFS would keep spinning around the same square. BFS can put one node into the line twice, because both <code>1</code> and <code>2</code> know <code>3</code>. A graph is different from a tree for this reason. A loop is allowed in the shape.</p>
-<p>Ola stores city roads this way: places are nodes, and a road that runs both ways is an edge in both lists. Following one road to its end is DFS. Looking at nearby junctions before farther ones is BFS. That is a public graph idea, not a private Ola number.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A graph is vertices plus edges. This chapter stores an undirected graph as an adjacency list: for each vertex, the list of neighbours. Depth-first search goes as far as it can down one neighbour before it tries the next, using the call stack. Breadth-first search visits neighbours in the order they were discovered, using a queue. A visited array stops a cycle from running forever.</p>
 <figure class="fig"><figcaption><strong>BFS visits neighbors before it goes deeper</strong><span>BFS from A visits neighbors B and C before D. One order is A, B, C, D. The extra edge from C to D does not jump ahead of those neighbors.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 196 238" role="img" aria-label="BFS visits neighbors before it goes deeper"><title>BFS visits neighbors before it goes deeper</title><line class="fig__edge" x1="144.0" y1="134.0" x2="95.4" y2="173.6" /><polygon class="fig__head" points="90.0,178.0 92.9,170.5 98.0,176.7" /><rect class="fig__box" x="54.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="90.0" y="21.0">A</tspan></text><rect class="fig__box" x="0.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="111.0">B</tspan></text><rect class="fig__box" x="108.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="144.0" y="111.0">C</tspan></text><rect class="fig__box" x="54.0" y="180.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="90.0" y="201.0">D</tspan></text></svg></figure>
-<h2 id="en-1-adjacency-list"><a href="#en-1-adjacency-list">1. Adjacency list</a></h2>
-<h3 id="en-11-nodes-and-edges"><a href="#en-11-nodes-and-edges">1.1 Nodes and edges</a></h3>
-<p>A node here is not an object. A node is a number, from <code>0</code> to <code>3</code>. An edge is a pair of two numbers. An undirected edge is written in both directions. <code>0-1</code> means <code>1</code> is in the list of <code>0</code>, and <code>0</code> is in the list of <code>1</code>. If you write only one direction, the way back will not be visible from the other side.</p>
-<p>An adjacency list is a list of lists. The index of the outer list is the node. <code>g.get(0)</code> is the neighbours of node <code>0</code>. Four empty lists are built first, because there are four nodes. If you forget that loop, the program falls at <code>g.get(0)</code> itself, because the outer list will be empty. The edges are filled in later.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force restarts a search from every vertex without a visited mark, and a cycle never ends. The better mark records a vertex when you first see it. The optimal traversals are DFS and BFS, each O(n + e) for n vertices and e edges, because every vertex and every neighbour reference is handled a constant number of times. BFS is the one that visits level by level. DFS is the one that finishes a branch first. Pick by the question, not by habit.</p>
+<h4 id="en-11-nodes-and-edges"><a href="#en-11-nodes-and-edges">1.1 Nodes and edges</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0: 1, 2
 1: 0, 3
 2: 0, 3
 3: 1, 2</code></pre></figure>
-<p>These lists are built from the edge array <code>{{0, 1}, {0, 2}, {1, 3}, {2, 3}}</code>. On every pair the code puts <code>e[1]</code> into the list of <code>e[0]</code> and puts <code>e[0]</code> into the list of <code>e[1]</code>. <code>0</code> meets <code>1</code> first, then <code>2</code>. <code>3</code> meets <code>1</code> first, then <code>2</code>. In this edge order the numbers are already increasing. The sort is still in the next subsection, so that if the order of the edge array changes tomorrow, the walk does not change.</p>
-<p>A graph has no parent field. The neighbour of <code>1</code> is <code>0</code>, and it is also <code>3</code>. In a tree a child was only below. Here a link means &quot;joined,&quot; not above or below. That is why the walk has to remember which node has already arrived. Otherwise it goes from <code>0</code> to <code>1</code>, from <code>1</code> to <code>0</code>, and back again, and it keeps spinning.</p>
 <p>Ola keeps each place and the roads that leave it in a list like this. A road that can be driven both ways would be stored from both ends. That is a public way to store a city graph. It is not a private map number.</p>
-<h3 id="en-12-sort-the-neighbours"><a href="#en-12-sort-the-neighbours">1.2 Sort the neighbours</a></h3>
-<p>Both files sort the neighbours with <code>nbrs.sort(Integer::compareTo)</code>. That puts the smaller number first. If the list were <code>2, 1</code>, it would become <code>1, 2</code>. The lists in this sample do not change because of the sort, because the edge array already filled them in increasing order. The job of the sort is stability. You can write the edge line as <code>0-2</code> first and <code>0-1</code> later, and the neighbours of <code>0</code> will still be <code>1</code> then <code>2</code>.</p>
-<p>The walk reads this order. DFS will enter the smaller unseen neighbour first. BFS will put the smaller neighbour into the queue first. Without the sort, both answers depend on the order of the edge array. An interview sample moves when some pair is swapped up or down. After the sort, the sample stays put.</p>
-<p><code>Integer::compareTo</code> is a method reference. It means sort the integers in the list by their own compare. You could also think of <code>Collections.sort</code>. Here the list sorts itself. There are four small lists. It is not expensive. The benefit is that the trace in the next subsection stays the same on every machine.</p>
+<h4 id="en-12-sort-the-neighbours"><a href="#en-12-sort-the-neighbours">1.2 Sort the neighbours</a></h4>
 <blockquote class="note"><p>Remember: an undirected edge is written in both lists. The neighbours are sorted, so the smaller number comes first. The walk follows that order.</p></blockquote>
-<p>Do not mix the index and the value. <code>g.get(2)</code> means the list of node <code>2</code>. Inside that list are <code>0</code> and <code>3</code>. <code>2</code> itself is the index of that list, not a value in the list. This chapter has no separate <code>value</code> field on a node. The node's name is its number.</p>
-<h2 id="en-2-dfs"><a href="#en-2-dfs">2. DFS</a></h2>
-<h3 id="en-21-go-deep"><a href="#en-21-go-deep">2.1 Go deep</a></h3>
-<p>DFS is depth-first, like the preorder of a tree. You arrive at a node, you write it, you finish the whole lane of the first unseen neighbour, and then you take the next neighbour. The <code>dfs</code> method does exactly that. <code>seen[u] = true</code> comes first. Then the number goes into the builder. Then, for every <code>v</code> in <code>g.get(u)</code>, if <code>seen[v]</code> is false, <code>dfs</code> calls itself on <code>v</code>.</p>
-<p>The start is <code>0</code>. The neighbours of <code>0</code> are <code>1</code> then <code>2</code>. First <code>1</code>. The neighbours of <code>1</code> are <code>0</code> then <code>3</code>. <code>0</code> is already seen. <code>3</code> is new. The neighbours of <code>3</code> are <code>1</code> then <code>2</code>. <code>1</code> is seen. <code>2</code> is new. Both neighbours of <code>2</code>, <code>0</code> and <code>3</code>, are seen. On the way back, the second neighbour of <code>0</code>, which is <code>2</code>, is also seen. There is no new call.</p>
-<table><thead><tr><th>Call</th><th>Print</th><th>Next new call</th></tr></thead><tbody><tr><td>dfs 0</td><td>0</td><td>dfs 1</td></tr><tr><td>dfs 1</td><td>1</td><td>dfs 3</td></tr><tr><td>dfs 3</td><td>3</td><td>dfs 2</td></tr><tr><td>dfs 2</td><td>2</td><td>none</td></tr></tbody></table>
-<p>The line is <code>0 1 3 2</code>. <code>2</code> arrives at the end because, before a direct step from <code>0</code> to <code>2</code>, the lane of <code>1</code> has already taken <code>2</code> through <code>3</code>. Depth-first finishes the first lane. <code>2</code> is the end of that lane. By level, <code>2</code> is a neighbour of <code>0</code>, but DFS does not look at levels.</p>
+<h4 id="en-21-go-deep"><a href="#en-21-go-deep">2.1 Go deep</a></h4>
 <p>This recursion is small. There are never more than four frames at once. Stopping, even with a cycle, is because of <code>seen</code>, not because of null. A graph does not end with &quot;the child is null.&quot; The end is when every neighbour is seen.</p>
 <p>Ola follows one city road this way: stay on the first new road until that path has nowhere new to go, then try the next road out of the start. That is DFS. It is a public walk, not a private routing number.</p>
-<h3 id="en-22-mark-seen"><a href="#en-22-mark-seen">2.2 Mark seen</a></h3>
-<p><code>seen</code> is a <code>boolean[4]</code>. The index is the node. At the start everything is false, because <code>new boolean[4]</code> fills with false. The first job inside the method is <code>seen[u] = true</code>, before the print. That means: once a call has arrived on this node, do not enter it again.</p>
+<h4 id="en-22-mark-seen"><a href="#en-22-mark-seen">2.2 Mark seen</a></h4>
 <p>Picture the square. <code>0-1-3-2-0</code>. Without seen, the calls go from <code>0</code> to <code>1</code>, from <code>1</code> to <code>0</code>, and this never ends. The stack keeps growing. <code>seen</code> cuts that loop. When <code>1</code> sees <code>0</code> among its neighbours, <code>seen[0]</code> is true, so there is no call.</p>
 <p>The mark happens when the call on the node starts, not later. If you mark at the end, a cycle in the middle can still enter. In this code the mark is on entry. The neighbour loop calls only on an unseen node. The two lines work together.</p>
-<p>A tree did not need an array like this, because the tree walks did not follow an edge back toward the parent. They went to left and right, and they came up by returning. In this graph <code>0</code> and <code>1</code> are each in the other's list. The edge that goes back is actually written. <code>seen</code> closes that edge for the walk. It does not delete it from the list.</p>
 <figure class="code"><figcaption><span>DfsDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.List;
 <span class="tok-k">public</span> <span class="tok-k">class</span> DfsDemo {
@@ -819,18 +315,11 @@ true</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 3 2</code></pre></figure>
-<p>There is one line. The start node is <code>0</code>, and that is the call to <code>dfs</code> in <code>main</code>. If you start at <code>3</code>, the line changes, because the first lane opens from the smaller neighbour of <code>3</code>, which is <code>1</code>. Leave this file at <code>0</code> and match the output. Compile with <code>javac DfsDemo.java</code> and run with <code>java DfsDemo</code>.</p>
-<h2 id="en-3-bfs"><a href="#en-3-bfs">3. BFS</a></h2>
-<h3 id="en-31-a-queue"><a href="#en-31-a-queue">3.1 A queue</a></h3>
+<h4 id="en-31-a-queue"><a href="#en-31-a-queue">3.1 A queue</a></h4>
 <p>BFS goes from near to far. The queue does what it did in level order. Whoever entered the line first leaves first. The queue is an <code>ArrayDeque</code>. <code>add</code> and <code>addLast</code> attach at the back. <code>removeFirst</code> takes from the front.</p>
-<p>At the start the queue holds <code>0</code>, and <code>seen[0]</code> is already true, before the loop. This mark happens at a slightly different time from DFS. DFS marks inside the call. BFS marks when it puts the node into the queue. Both mean: this node has been discovered, so do not bring it into the line again.</p>
-<p>The loop runs until the queue is empty. Take <code>u</code> from the front, print it, then among its neighbours mark the ones that are not seen and attach them at the back. The neighbours are sorted, so <code>0</code> puts <code>1</code> in first, then <code>2</code>. <code>3</code> is not in the list of <code>0</code> at all. <code>3</code> arrives when <code>1</code> leaves, because <code>3</code> is in the list of <code>1</code>. When <code>2</code> leaves, <code>3</code> is already seen.</p>
 <table><thead><tr><th>Taken out</th><th>Print</th><th>New in the queue</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>1, then 2</td></tr><tr><td>1</td><td>1</td><td>3</td></tr><tr><td>2</td><td>2</td><td>none</td></tr><tr><td>3</td><td>3</td><td>none</td></tr></tbody></table>
 <p>The neighbours of <code>2</code> are <code>0</code> and <code>3</code>. Both are seen. So at the time of <code>2</code> no new number is attached. The neighbours of <code>3</code>, <code>1</code> and <code>2</code>, are also seen. The line is <code>0 1 2 3</code>.</p>
-<h3 id="en-32-visit-near-nodes-first"><a href="#en-32-visit-near-nodes-first">3.2 Visit near nodes first</a></h3>
-<p>Both <code>1</code> and <code>2</code> are one edge away from <code>0</code>. Both are printed before <code>3</code>. <code>3</code> is two edges away, whether the path is <code>0-1-3</code> or <code>0-2-3</code>. BFS finishes the one-edge nodes first, then the two-edge nodes. DFS wrote <code>3</code> before <code>2</code>, because it had gone deep into a lane. BFS does not get stuck in a lane. It finishes the line like a level.</p>
-<p>The mark happens at insertion so that <code>3</code> enters the queue only once. <code>1</code> inserts it and marks it seen. When <code>2</code> sees <code>3</code> in its list, <code>seen[3]</code> is true, and a second entry is not created. If you mark at removal and not at insertion, both <code>1</code> and <code>2</code> will insert <code>3</code>, because <code>3</code> will not be seen before either of them is removed. <code>3</code> can appear twice in the print. In this file the mark is earlier, so <code>3</code> appears once.</p>
-<p>The level order of a tree is a cousin of this queue. The difference is <code>seen</code>, and the difference is that the neighbour list is not a pair of left and right fields. In place of left and right there is <code>for (int v : g.get(u))</code>. The sort has made the &quot;left first&quot; promise from the order of the numbers. The smaller neighbour joins the line first.</p>
+<h4 id="en-32-visit-near-nodes-first"><a href="#en-32-visit-near-nodes-first">3.2 Visit near nodes first</a></h4>
 <p>Ola looks at junctions one road away before junctions two roads away. The queue keeps that order, because a new neighbour always joins at the back. That is BFS. It is a public idea, not a private Ola number.</p>
 <figure class="code"><figcaption><span>BfsDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
 <span class="tok-k">import</span> java.util.ArrayList;
@@ -868,327 +357,15 @@ true</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 2 3</code></pre></figure>
-<p>The DFS line was <code>0 1 3 2</code>. The BFS line is <code>0 1 2 3</code>. The graph is the same. The start is the same. The difference is only the walk. <code>2</code> comes before <code>3</code> in BFS because <code>2</code> is joined directly to <code>0</code>. <code>3</code> is farther. Compile the two files separately. The helper class names do not clash, because both lists are local.</p>
-<p>The next chapter will write distance on this same BFS. For now there is only the visit order. How many edges away a node is does not appear as a number in this output. From the order you can guess: <code>1</code> and <code>2</code> arrived before <code>3</code>, so they are nearer. The exact hop is the <code>dist</code> array in the next chapter.</p>
-<h2 id="en-complexity"><a href="#en-complexity">Complexity</a></h2>
-<p>Four nodes <code>0, 1, 2, 3</code> and edges <code>0-1</code>, <code>0-2</code>, <code>1-3</code>, <code>2-3</code>. An adjacency list stores each edge once (twice for an undirected edge, one copy in each direction). Space is <code>O(V + E)</code>. <code>V</code> is nodes, <code>E</code> is edges. A matrix is <code>O(V^2)</code>, cheap on four nodes and expensive on a thousand. This chapter chooses the list.</p>
-<p>DFS and BFS visit each node once through <code>seen</code>, and each edge once. Time is <code>O(V + E)</code>. Space is the <code>seen</code> array <code>O(V)</code>, plus a DFS stack of <code>O(V)</code> at the worst, or a BFS queue of <code>O(V)</code> at the worst. Sorting neighbours makes the order stable. The extra bill of the sort is a <code>log</code> of the degree. Without <code>seen</code>, DFS on a cycle never stops. From one source a disconnected graph does not reach every node. A loop over every component is required, and the total is still <code>O(V + E)</code>.</p>
-<table><thead><tr><th>Operation</th><th>Time</th><th>Space</th><th>Why</th></tr></thead><tbody><tr><td>Adjacency list</td><td><code>O(1) per edge add</code></td><td><code>O(V + E)</code></td><td>A matrix is <code>O(V^2)</code> space. The list is cheaper on a sparse graph.</td></tr><tr><td>DFS</td><td><code>O(V + E)</code></td><td><code>O(V)</code></td><td><code>seen</code> stops a cycle. The stack height can be a whole chain.</td></tr><tr><td>BFS</td><td><code>O(V + E)</code></td><td><code>O(V)</code></td><td>The queue. The first visit is the nearest hop, on an unweighted graph.</td></tr><tr><td>Sort neighbours</td><td><code>O(E log d)</code></td><td><code>O(1) extra</code></td><td>Only to keep the order fixed. Correctness of the search does not depend on it.</td></tr></tbody></table>
-<h2 id="en-interview-practice"><a href="#en-interview-practice">Interview practice</a></h2>
-<p>The problems below are public, and they have this chapter's shape. The link opens the statement. Name the edge case before you code. A company box is only an analogy. These names are the public titles on LeetCode.</p>
-<ol><li><a href="https://leetcode.com/problems/number-of-islands/" rel="noopener noreferrer" target="_blank">Number of Islands</a>. Grid DFS or BFS is <code>O(rows * cols)</code>. Do not count water and <code>seen</code> cells again.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>2</code> islands.</p>
-<p>On the grid, <code>(0,0)</code>, <code>(0,1)</code>, and <code>(1,1)</code> are one island joined on four sides. <code>(2,2)</code> is a second island, separated by water. A <code>0</code> is water and is not counted again. <code>seen</code> stops the same <code>1</code> from starting a second island. The grid is <code>O(rows * cols)</code>.</p>
-<figure class="code"><figcaption><span>Dsa16I1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16I1 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a new island starts on an unseen land cell, then flood its neighbours</span>
-        <span class="tok-k">int</span>[][] g = {{<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>}};
-        <span class="tok-k">int</span> rows = g.length;
-        <span class="tok-k">int</span> cols = g[<span class="tok-n">0</span>].length;
-        <span class="tok-k">boolean</span>[][] seen = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[rows][cols];
-        <span class="tok-k">int</span> islands = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span>[] dr = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">int</span>[] dc = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; rows; r++) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; cols; c++) {
-                <span class="tok-k">if</span> (g[r][c] == <span class="tok-n">0</span> || seen[r][c]) <span class="tok-k">continue</span>;
-                islands++;
-                Deque&lt;<span class="tok-k">int</span>[]&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-                q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, c});
-                seen[r][c] = <span class="tok-l">true</span>;
-                <span class="tok-k">while</span> (!q.isEmpty()) {
-                    <span class="tok-k">int</span>[] cur = q.removeFirst();
-                    <span class="tok-k">for</span> (<span class="tok-k">int</span> d = <span class="tok-n">0</span>; d &lt; <span class="tok-n">4</span>; d++) {
-                        <span class="tok-k">int</span> nr = cur[<span class="tok-n">0</span>] + dr[d];
-                        <span class="tok-k">int</span> nc = cur[<span class="tok-n">1</span>] + dc[d];
-                        <span class="tok-k">if</span> (nr &lt; <span class="tok-n">0</span> || nc &lt; <span class="tok-n">0</span> || nr &gt;= rows || nc &gt;= cols) <span class="tok-k">continue</span>;
-                        <span class="tok-k">if</span> (seen[nr][nc] || g[nr][nc] == <span class="tok-n">0</span>) <span class="tok-k">continue</span>;
-                        seen[nr][nc] = <span class="tok-l">true</span>;
-                        q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{nr, nc});
-                    }
-                }
-            }
-        }
-        System.out.println(islands);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
-<p><strong>Time and space:</strong> The grid walk is <code>O(rows * cols)</code> time and <code>seen</code> is <code>O(rows * cols)</code> space.</p>
-<p><strong>Edges:</strong> An empty grid is <code>0</code>. Only water is <code>0</code>. One <code>1</code> is one island. A grid of all <code>1</code>s is one island. Without <code>seen</code>, the same cell can be counted again.</p></div></details>
-<ol start="2"><li><a href="https://leetcode.com/problems/number-of-provinces/" rel="noopener noreferrer" target="_blank">Number of Provinces</a>. Each component is <code>O(V + E)</code>. A matrix input still has to be read in <code>O(V^2)</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>2</code> provinces.</p>
-<p>The matrix is <code>[[1,1,0],[1,1,0],[0,0,1]]</code>. <code>0</code> and <code>1</code> are one component. <code>2</code> is alone. Each unseen city starts a province. Reading the matrix is <code>O(V^2)</code>, even when the edges are few. The walk itself is <code>O(V + E)</code>.</p>
-<figure class="code"><figcaption><span>Dsa16I2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16I2 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// each unseen city starts one province</span>
-        <span class="tok-k">int</span>[][] m = {{<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">0</span>, <span class="tok-n">1</span>}};
-        <span class="tok-k">int</span> n = m.length;
-        <span class="tok-k">boolean</span>[] seen = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[n];
-        <span class="tok-k">int</span> count = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) {
-            <span class="tok-k">if</span> (seen[i]) <span class="tok-k">continue</span>;
-            count++;
-            Deque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-            q.add(i);
-            seen[i] = <span class="tok-l">true</span>;
-            <span class="tok-k">while</span> (!q.isEmpty()) {
-                <span class="tok-k">int</span> u = q.removeFirst();
-                <span class="tok-k">for</span> (<span class="tok-k">int</span> v = <span class="tok-n">0</span>; v &lt; n; v++) {
-                    <span class="tok-k">if</span> (m[u][v] == <span class="tok-n">1</span> &amp;&amp; !seen[v]) {
-                        seen[v] = <span class="tok-l">true</span>;
-                        q.add(v);
-                    }
-                }
-            }
-        }
-        System.out.println(count);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2</code></pre></figure>
-<p><strong>Time and space:</strong> Reading the matrix is <code>O(V^2)</code> time. <code>seen</code> is <code>O(V)</code> space. On a list graph the walk is <code>O(V + E)</code>.</p>
-<p><strong>Edges:</strong> One city is <code>1</code>. All disconnected is <code>V</code>. Empty is <code>0</code>. The diagonal <code>1</code> does not count a province twice. <code>seen</code> stops that.</p></div></details>
-<ol start="3"><li><a href="https://leetcode.com/problems/clone-graph/" rel="noopener noreferrer" target="_blank">Clone Graph</a>. BFS or DFS is <code>O(V + E)</code>. A map goes from the old node to the new node. A cycle needs <code>seen</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The clone value is <code>1</code>, the neighbour is <code>2</code>, and it is not the same object.</p>
-<p><code>1</code> and <code>2</code> are neighbours of each other, a cycle. The map builds a new node for <code>1</code>, then a new node for <code>2</code>. When <code>2</code> looks back at <code>1</code>, the map returns the existing clone. A second <code>1</code> is not built. DFS is <code>O(V + E)</code>. Without the map the cycle never stops.</p>
-<figure class="code"><figcaption><span>Dsa16I3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.HashMap;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">import</span> java.util.Map;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16I3 {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> GNode {
-        <span class="tok-k">int</span> val;
-        List&lt;GNode&gt; neighbors = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        GNode(<span class="tok-k">int</span> val) { <span class="tok-k">this</span>.val = val; }
-    }
-    <span class="tok-k">static</span> Map&lt;GNode, GNode&gt; seen = <span class="tok-k">new</span> HashMap&lt;&gt;();
-    <span class="tok-k">static</span> GNode clone(GNode n) {
-        <span class="tok-k">if</span> (n == <span class="tok-l">null</span>) <span class="tok-k">return</span> <span class="tok-l">null</span>;
-        <span class="tok-k">if</span> (seen.containsKey(n)) <span class="tok-k">return</span> seen.get(n);
-        GNode copy = <span class="tok-k">new</span> GNode(n.val);
-        seen.put(n, copy);
-        <span class="tok-k">for</span> (GNode nb : n.neighbors) copy.neighbors.add(clone(nb));
-        <span class="tok-k">return</span> copy;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the map stops the cycle 1 &lt;-&gt; 2 from building a second copy</span>
-        GNode a = <span class="tok-k">new</span> GNode(<span class="tok-n">1</span>);
-        GNode b = <span class="tok-k">new</span> GNode(<span class="tok-n">2</span>);
-        a.neighbors.add(b);
-        b.neighbors.add(a);
-        GNode copy = clone(a);
-        System.out.println(copy.val);
-        System.out.println(copy.neighbors.get(<span class="tok-n">0</span>).val);
-        System.out.println(copy == a);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-2
-false</code></pre></figure>
-<p><strong>Time and space:</strong> DFS is <code>O(V + E)</code> time and the map is <code>O(V)</code> space.</p>
-<p><strong>Edges:</strong> A <code>null</code> graph is <code>null</code>. One node with no neighbour clones alone. A cycle without the map fills the stack. On one edge the neighbour of the clone is a new object.</p></div></details>
-<ol start="4"><li><a href="https://leetcode.com/problems/course-schedule/" rel="noopener noreferrer" target="_blank">Course Schedule</a>. Cycle detection is <code>O(V + E)</code>. Kahn's algorithm with indegree has the same bill.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>0 → 1</code> is <code>true</code>. <code>0 → 1</code> together with <code>1 → 0</code> is <code>false</code>.</p>
-<p>There are two courses. <code>[1,0]</code> puts <code>0</code> first: the edge runs from <code>0</code> to <code>1</code>, and the indegree of <code>1</code> is one. The queue starts at <code>0</code>, then <code>1</code>, taken is <code>2</code>, so <code>true</code>. On the cycle both indegrees are <code>1</code>, the queue is empty, taken is <code>0</code>, so <code>false</code>. Kahn's algorithm is <code>O(V + E)</code>.</p>
-<figure class="code"><figcaption><span>Dsa16I4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16I4 {
-    <span class="tok-k">static</span> <span class="tok-k">boolean</span> can(<span class="tok-k">int</span> n, <span class="tok-k">int</span>[][] pre) {
-        List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[] indeg = <span class="tok-k">new</span> <span class="tok-k">int</span>[n];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : pre) {
-            g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
-            indeg[e[<span class="tok-n">0</span>]]++;
-        }
-        Deque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; n; i++) <span class="tok-k">if</span> (indeg[i] == <span class="tok-n">0</span>) q.add(i);
-        <span class="tok-k">int</span> taken = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (!q.isEmpty()) {
-            <span class="tok-k">int</span> u = q.removeFirst();
-            taken++;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> v : g.get(u)) {
-                indeg[v]--;
-                <span class="tok-k">if</span> (indeg[v] == <span class="tok-n">0</span>) q.add(v);
-            }
-        }
-        <span class="tok-k">return</span> taken == n;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// a cycle leaves both indegrees above zero, so the queue never starts</span>
-        System.out.println(can(<span class="tok-n">2</span>, <span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">1</span>, <span class="tok-n">0</span>}}));
-        System.out.println(can(<span class="tok-n">2</span>, <span class="tok-k">new</span> <span class="tok-k">int</span>[][]{{<span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">1</span>}}));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
-false</code></pre></figure>
-<p><strong>Time and space:</strong> Kahn's algorithm is <code>O(V + E)</code> time and <code>O(V + E)</code> space.</p>
-<p><strong>Edges:</strong> Zero courses is <code>true</code>. No prerequisite leaves every indegree at <code>0</code>, so <code>true</code>. A self loop <code>[0,0]</code> is <code>false</code>. One course is <code>true</code>.</p></div></details>
-<ol start="5"><li><a href="https://leetcode.com/problems/pacific-atlantic-water-flow/" rel="noopener noreferrer" target="_blank">Pacific Atlantic Water Flow</a>. Two BFS walks are <code>O(rows * cols)</code>. Not uphill. Follow the heights.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The cells are <code>0,4</code> <code>1,3</code> <code>1,4</code> <code>2,2</code> <code>3,0</code> <code>3,1</code> <code>4,0</code>.</p>
-<p>Water flows to an equal or lower height. It does not flow uphill. The search starts at an ocean and steps onto a neighbour that is higher or equal, because water from that cell can drain down toward the ocean. Pacific is the top and the left. Atlantic is the bottom and the right. The cells in both <code>seen</code> grids are the answer. Two BFS walks are <code>O(rows * cols)</code>.</p>
-<figure class="code"><figcaption><span>Dsa16I5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16I5 {
-    <span class="tok-k">static</span> <span class="tok-k">void</span> flood(<span class="tok-k">int</span>[][] h, <span class="tok-k">boolean</span>[][] seen, Deque&lt;<span class="tok-k">int</span>[]&gt; q) {
-        <span class="tok-k">int</span> rows = h.length;
-        <span class="tok-k">int</span> cols = h[<span class="tok-n">0</span>].length;
-        <span class="tok-k">int</span>[] dr = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">int</span>[] dc = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">while</span> (!q.isEmpty()) {
-            <span class="tok-k">int</span>[] cur = q.removeFirst();
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> d = <span class="tok-n">0</span>; d &lt; <span class="tok-n">4</span>; d++) {
-                <span class="tok-k">int</span> r = cur[<span class="tok-n">0</span>] + dr[d];
-                <span class="tok-k">int</span> c = cur[<span class="tok-n">1</span>] + dc[d];
-                <span class="tok-k">if</span> (r &lt; <span class="tok-n">0</span> || c &lt; <span class="tok-n">0</span> || r &gt;= rows || c &gt;= cols || seen[r][c]) <span class="tok-k">continue</span>;
-                <span class="tok-k">if</span> (h[r][c] &lt; h[cur[<span class="tok-n">0</span>]][cur[<span class="tok-n">1</span>]]) <span class="tok-k">continue</span>;
-                seen[r][c] = <span class="tok-l">true</span>;
-                q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, c});
-            }
-        }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// water flows to an equal or lower cell, so the search steps to an equal or higher neighbour</span>
-        <span class="tok-k">int</span>[][] h = {
-            {<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">5</span>},
-            {<span class="tok-n">3</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>, <span class="tok-n">4</span>, <span class="tok-n">4</span>},
-            {<span class="tok-n">2</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>, <span class="tok-n">3</span>, <span class="tok-n">1</span>},
-            {<span class="tok-n">6</span>, <span class="tok-n">7</span>, <span class="tok-n">1</span>, <span class="tok-n">4</span>, <span class="tok-n">5</span>},
-            {<span class="tok-n">5</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">4</span>}
-        };
-        <span class="tok-k">int</span> rows = h.length;
-        <span class="tok-k">int</span> cols = h[<span class="tok-n">0</span>].length;
-        <span class="tok-k">boolean</span>[][] pac = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[rows][cols];
-        <span class="tok-k">boolean</span>[][] atl = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[rows][cols];
-        Deque&lt;<span class="tok-k">int</span>[]&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; cols; c++) { pac[<span class="tok-n">0</span>][c] = <span class="tok-l">true</span>; q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">0</span>, c}); }
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">1</span>; r &lt; rows; r++) { pac[r][<span class="tok-n">0</span>] = <span class="tok-l">true</span>; q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, <span class="tok-n">0</span>}); }
-        flood(h, pac, q);
-        q.clear();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; cols; c++) { atl[rows - <span class="tok-n">1</span>][c] = <span class="tok-l">true</span>; q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{rows - <span class="tok-n">1</span>, c}); }
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; rows - <span class="tok-n">1</span>; r++) { atl[r][cols - <span class="tok-n">1</span>] = <span class="tok-l">true</span>; q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, cols - <span class="tok-n">1</span>}); }
-        flood(h, atl, q);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; rows; r++) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; cols; c++) {
-                <span class="tok-k">if</span> (pac[r][c] &amp;&amp; atl[r][c]) System.out.println(r + <span class="tok-s">&quot;,&quot;</span> + c);
-            }
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0,4
-1,3
-1,4
-2,2
-3,0
-3,1
-4,0</code></pre></figure>
-<p><strong>Time and space:</strong> The two BFS walks are <code>O(rows * cols)</code> time and <code>O(rows * cols)</code> space.</p>
-<p><strong>Edges:</strong> One cell that touches both oceans is included. An empty grid has no cell. An uphill step does not carry the water, so the search walks the reverse way onto a higher cell.</p></div></details>
-<ol start="6"><li><a href="https://leetcode.com/problems/rotting-oranges/" rel="noopener noreferrer" target="_blank">Rotting Oranges</a>. Multi-source BFS is <code>O(rows * cols)</code>. If a fresh orange remains, return <code>-1</code>.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>4</code> minutes.</p>
-<p>The starting rotten cell is <code>(0,0)</code>. Minute <code>1</code> reaches <code>(0,1)</code> and <code>(1,0)</code>. Minute <code>2</code> reaches <code>(0,2)</code> and <code>(1,1)</code>. Minute <code>3</code> reaches <code>(2,1)</code>. Minute <code>4</code> reaches <code>(2,2)</code>. Fresh is <code>0</code>. Multi-source BFS is <code>O(rows * cols)</code>. If a fresh orange remains, return <code>-1</code>.</p>
-<figure class="code"><figcaption><span>Dsa16I6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16I6 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// every rotten orange is a source at minute 0</span>
-        <span class="tok-k">int</span>[][] g = {{<span class="tok-n">2</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>}, {<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>}, {<span class="tok-n">0</span>, <span class="tok-n">1</span>, <span class="tok-n">1</span>}};
-        <span class="tok-k">int</span> rows = g.length;
-        <span class="tok-k">int</span> cols = g[<span class="tok-n">0</span>].length;
-        Deque&lt;<span class="tok-k">int</span>[]&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        <span class="tok-k">int</span> fresh = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> r = <span class="tok-n">0</span>; r &lt; rows; r++) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> c = <span class="tok-n">0</span>; c &lt; cols; c++) {
-                <span class="tok-k">if</span> (g[r][c] == <span class="tok-n">2</span>) q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, c});
-                <span class="tok-k">if</span> (g[r][c] == <span class="tok-n">1</span>) fresh++;
-            }
-        }
-        <span class="tok-k">int</span> minutes = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span>[] dr = {-<span class="tok-n">1</span>, <span class="tok-n">1</span>, <span class="tok-n">0</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">int</span>[] dc = {<span class="tok-n">0</span>, <span class="tok-n">0</span>, -<span class="tok-n">1</span>, <span class="tok-n">1</span>};
-        <span class="tok-k">while</span> (!q.isEmpty() &amp;&amp; fresh &gt; <span class="tok-n">0</span>) {
-            <span class="tok-k">int</span> size = q.size();
-            minutes++;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> s = <span class="tok-n">0</span>; s &lt; size; s++) {
-                <span class="tok-k">int</span>[] cur = q.removeFirst();
-                <span class="tok-k">for</span> (<span class="tok-k">int</span> d = <span class="tok-n">0</span>; d &lt; <span class="tok-n">4</span>; d++) {
-                    <span class="tok-k">int</span> r = cur[<span class="tok-n">0</span>] + dr[d];
-                    <span class="tok-k">int</span> c = cur[<span class="tok-n">1</span>] + dc[d];
-                    <span class="tok-k">if</span> (r &lt; <span class="tok-n">0</span> || c &lt; <span class="tok-n">0</span> || r &gt;= rows || c &gt;= cols || g[r][c] != <span class="tok-n">1</span>) <span class="tok-k">continue</span>;
-                    g[r][c] = <span class="tok-n">2</span>;
-                    fresh--;
-                    q.add(<span class="tok-k">new</span> <span class="tok-k">int</span>[]{r, c});
-                }
-            }
-        }
-        System.out.println(fresh == <span class="tok-n">0</span> ? minutes : -<span class="tok-n">1</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4</code></pre></figure>
-<p><strong>Time and space:</strong> Multi-source BFS is <code>O(rows * cols)</code> time and the queue is <code>O(rows * cols)</code> space.</p>
-<p><strong>Edges:</strong> No fresh orange is <code>0</code>. One fresh orange with no path to a rotten orange is <code>-1</code>. Only empty cells are <code>0</code>. Two rotten sources spread in the same minute.</p></div></details>
-<ol start="7"><li><a href="https://leetcode.com/problems/word-ladder/" rel="noopener noreferrer" target="_blank">Word Ladder</a>. BFS is <code>O(n * L^2)</code> where <code>L</code> is the word length. Do not put a visited word back on the queue.</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The length is <code>5</code>.</p>
-<p><code>hit → hot → dot → dog → cog</code>. The begin word is <code>hit</code>, the end word is <code>cog</code>, and the list is <code>hot, dot, dog, lot, log, cog</code>. BFS changes one letter. <code>cog</code> is first found at length <code>5</code>, counting the begin word. A visited word does not go back on the queue, or <code>hot</code> and <code>dot</code> would keep turning into each other. The cost is <code>O(n * L^2)</code>.</p>
-<figure class="code"><figcaption><span>Dsa16I7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">import</span> java.util.HashSet;
-<span class="tok-k">import</span> java.util.Set;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16I7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// BFS changes one letter, and a seen word never returns to the queue</span>
-        String begin = <span class="tok-s">&quot;hit&quot;</span>;
-        String end = <span class="tok-s">&quot;cog&quot;</span>;
-        Set&lt;String&gt; dict = <span class="tok-k">new</span> HashSet&lt;&gt;(Arrays.asList(<span class="tok-s">&quot;hot&quot;</span>, <span class="tok-s">&quot;dot&quot;</span>, <span class="tok-s">&quot;dog&quot;</span>, <span class="tok-s">&quot;lot&quot;</span>, <span class="tok-s">&quot;log&quot;</span>, <span class="tok-s">&quot;cog&quot;</span>));
-        Deque&lt;String&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        q.add(begin);
-        Set&lt;String&gt; seen = <span class="tok-k">new</span> HashSet&lt;&gt;();
-        seen.add(begin);
-        <span class="tok-k">int</span> steps = <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> answer = <span class="tok-n">0</span>;
-        <span class="tok-k">while</span> (!q.isEmpty() &amp;&amp; answer == <span class="tok-n">0</span>) {
-            <span class="tok-k">int</span> size = q.size();
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> s = <span class="tok-n">0</span>; s &lt; size; s++) {
-                String cur = q.removeFirst();
-                <span class="tok-k">if</span> (cur.equals(end)) answer = steps;
-                <span class="tok-k">char</span>[] cs = cur.toCharArray();
-                <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; cs.length &amp;&amp; answer == <span class="tok-n">0</span>; i++) {
-                    <span class="tok-k">char</span> old = cs[i];
-                    <span class="tok-k">for</span> (<span class="tok-k">char</span> c = <span class="tok-s">'a'</span>; c &lt;= <span class="tok-s">'z'</span>; c++) {
-                        cs[i] = c;
-                        String next = <span class="tok-k">new</span> String(cs);
-                        <span class="tok-k">if</span> (dict.contains(next) &amp;&amp; seen.add(next)) q.addLast(next);
-                    }
-                    cs[i] = old;
-                }
-            }
-            steps++;
-        }
-        System.out.println(answer);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5</code></pre></figure>
-<p><strong>Time and space:</strong> BFS is <code>O(n * L^2)</code> time. The queue and the seen set can be <code>O(n * L)</code> space.</p>
-<p><strong>Edges:</strong> If begin is already end, the length is <code>1</code>. If end is missing from the list, the length is <code>0</code>. One different letter is length <code>2</code>. Putting a visited word back makes the queue longer and can change the answer.</p></div></details>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>The sample graph has vertices 0, 1, 2, and 3, with edges 0-1, 0-2, 1-3, and 2-3. DFS from 0 prints 0 1 3 2: it walks 0 to 1 to 3, then backtracks to the other neighbour 2. BFS from 0 prints 0 1 2 3: it finishes both neighbours of 0 before it visits 3. Draw the four vertices and mark the order in pencil. A missing visited mark on 3 would let the two paths visit it twice.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Adding the edge in only one direction for an undirected graph. Each edge belongs in both lists.</li><li>Marking visited when you pop, so the same vertex can sit in the queue many times.</li><li>Using BFS and expecting the deep branch first. BFS finishes the current level first.</li><li>Indexing neighbour lists with the vertex number when the vertex numbers are not 0 to n - 1.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Adjacency list.</strong> An undirected edge is written in both directions.</li><li><strong>2. DFS.</strong> DFS is depth-first, like the preorder of a tree.</li><li><strong>3. BFS.</strong> The queue does what it did in level order.</li><li>an undirected edge is written in both lists. The neighbours are sorted, so the smaller number comes first. The walk follows that order.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>What is the neighbour list of node <code>0</code>, and what is the neighbour list of node <code>3</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The neighbours of node <code>0</code> are <code>1 2</code>. The neighbours of node <code>3</code> are <code>1 2</code>.</p>
-<p>The edges are <code>0-1</code>, <code>0-2</code>, <code>1-3</code>, and <code>2-3</code>, after the sort. <code>0</code> touches <code>1</code> and <code>2</code> directly. <code>3</code> touches <code>1</code> and <code>2</code> directly. <code>0</code> and <code>3</code> are not in each other's lists.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The neighbours of node <code>0</code> are <code>1 2</code>. The neighbours of node <code>3</code> are <code>1 2</code>. The edges are <code>0-1</code>, <code>0-2</code>, <code>1-3</code>, and <code>2-3</code>, after the sort. <code>0</code> touches <code>1</code> and <code>2</code> directly. <code>3</code> touches <code>1</code> and <code>2</code> directly.</p>
 <figure class="code"><figcaption><span>Dsa16Q1.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.List;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16Q1 {
@@ -1208,12 +385,9 @@ false</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2
-1 2</code></pre></figure>
-<p><strong>Time and space:</strong> Adding the edges is <code>O(E)</code> time and the lists are <code>O(V + E)</code> space.</p>
-<p><strong>Edges:</strong> A lone node has an empty list. One edge puts one number in each of two lists. Build the lists before <code>get</code>, or an empty graph crashes.</p></div></details>
+1 2</code></pre></figure></div></details>
 <ol start="2"><li>Why is the edge <code>0-1</code> written in both lists?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An undirected edge runs both ways. <code>1</code> is in the list of <code>0</code>, and <code>0</code> is in the list of <code>1</code>.</p>
-<p>If you write the edge only in the list of <code>0</code>, a walk that starts at <code>1</code> never sees <code>0</code>. The road would be broken from that side.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> An undirected edge runs both ways. <code>1</code> is in the list of <code>0</code>, and <code>0</code> is in the list of <code>1</code>. If you write the edge only in the list of <code>0</code>, a walk that starts at <code>1</code> never sees <code>0</code>.</p>
 <figure class="code"><figcaption><span>Dsa16Q2.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.List;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16Q2 {
@@ -1230,12 +404,9 @@ false</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
-true</code></pre></figure>
-<p><strong>Time and space:</strong> The two adds are <code>O(1)</code> time and <code>O(1)</code> extra space.</p>
-<p><strong>Edges:</strong> A directed edge lives in only one list. A self loop appears once in that node's own list. <code>contains</code> on empty lists is <code>false</code>.</p></div></details>
+true</code></pre></figure></div></details>
 <ol start="3"><li>If you remove the sort, do the lists change on this particular edge array? Why is the sort still there?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> On this edge array the lists do not change. <code>0</code> is already <code>1</code> then <code>2</code>. The sort is still there so a different add order also stays <code>1 2</code>.</p>
-<p>Adding <code>2</code> and then <code>1</code> into the list of <code>0</code>, with no sort, builds <code>2 1</code>. The chapter edges were inserted in increasing order, so the sort does not rewrite that line. The walk order still stays fixed when the adds arrive in another order.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> On this edge array the lists do not change. <code>0</code> is already <code>1</code> then <code>2</code>. The sort is still there so a different add order also stays <code>1 2</code>. Adding <code>2</code> and then <code>1</code> into the list of <code>0</code>, with no sort, builds <code>2 1</code>.</p>
 <figure class="code"><figcaption><span>Dsa16Q3.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.List;
 <span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16Q3 {
@@ -1260,165 +431,16 @@ true</code></pre></figure>
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1 2
-2 1</code></pre></figure>
-<p><strong>Time and space:</strong> A sort on degree <code>d</code> is <code>O(d log d)</code> time. The lists are <code>O(V + E)</code> space.</p>
-<p><strong>Edges:</strong> One neighbour does not change under a sort. An empty list is safe to sort. Without the sort, the first lane of DFS depends on the add order.</p></div></details>
-<ol start="4"><li>Why is DFS <code>0 1 3 2</code>? Why does <code>2</code> arrive at the end?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> DFS is <code>0 1 3 2</code>. <code>2</code> arrives at the end because the first lane <code>0 → 1 → 3</code> reaches it as a neighbour of <code>3</code>.</p>
-<p>The smaller neighbour of <code>0</code> is <code>1</code>. The new neighbour from <code>1</code> is <code>3</code>. The neighbours of <code>3</code> are <code>1</code> and <code>2</code>. <code>1</code> is seen and <code>2</code> is not, so <code>2</code> is written there. Back at <code>0</code>, the second neighbour <code>2</code> is already seen, so it is skipped. The direct edge <code>0-2</code> does not print earlier.</p>
-<figure class="code"><figcaption><span>Dsa16Q4.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16Q4 {
-    <span class="tok-k">static</span> <span class="tok-k">void</span> dfs(List&lt;List&lt;Integer&gt;&gt; g, <span class="tok-k">int</span> u, <span class="tok-k">boolean</span>[] seen, StringBuilder sb) {
-        seen[u] = <span class="tok-l">true</span>;
-        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-        sb.append(u);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> v : g.get(u)) <span class="tok-k">if</span> (!seen[v]) dfs(g, v, seen, sb);
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// the first branch is 0-1-3, and 2 is reached from 3</span>
-        List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) {
-            g.get(e[<span class="tok-n">0</span>]).add(e[<span class="tok-n">1</span>]);
-            g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
-        }
-        <span class="tok-k">for</span> (List&lt;Integer&gt; nbrs : g) nbrs.sort(Integer::compareTo);
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        dfs(g, <span class="tok-n">0</span>, <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">4</span>], sb);
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 3 2</code></pre></figure>
-<p><strong>Time and space:</strong> DFS is <code>O(V + E)</code> time and <code>seen</code> is <code>O(V)</code> space.</p>
-<p><strong>Edges:</strong> One node is only <code>0</code>. An empty neighbour list stops the walk. Without <code>seen</code>, <code>1</code> returns to <code>0</code> and the stack keeps growing. A start at <code>3</code> changes the line.</p></div></details>
-<ol start="5"><li>Why does <code>3</code> come after <code>2</code> in BFS?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The line is <code>0 1 2 3</code>. <code>3</code> comes after <code>2</code> because <code>2</code> is queued from <code>0</code> first.</p>
-<p><code>0</code> enqueues <code>1</code>, then <code>2</code>. <code>3</code> is not a neighbour of <code>0</code>. <code>3</code> is enqueued when <code>1</code> leaves, and by then <code>2</code> is already in the line. BFS finishes the nodes that are one edge away before the farther node.</p>
-<figure class="code"><figcaption><span>Dsa16Q5.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16Q5 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// 2 is queued from 0 before 3 is queued from 1</span>
-        List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) {
-            g.get(e[<span class="tok-n">0</span>]).add(e[<span class="tok-n">1</span>]);
-            g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
-        }
-        <span class="tok-k">for</span> (List&lt;Integer&gt; nbrs : g) nbrs.sort(Integer::compareTo);
-        <span class="tok-k">boolean</span>[] seen = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">4</span>];
-        Deque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        q.add(<span class="tok-n">0</span>);
-        seen[<span class="tok-n">0</span>] = <span class="tok-l">true</span>;
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">while</span> (!q.isEmpty()) {
-            <span class="tok-k">int</span> u = q.removeFirst();
-            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-            sb.append(u);
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> v : g.get(u)) {
-                <span class="tok-k">if</span> (!seen[v]) {
-                    seen[v] = <span class="tok-l">true</span>;
-                    q.addLast(v);
-                }
-            }
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 2 3</code></pre></figure>
-<p><strong>Time and space:</strong> BFS is <code>O(V + E)</code> time and the queue is <code>O(V)</code> space.</p>
-<p><strong>Edges:</strong> One node is <code>0</code>. If the start is <code>3</code>, then <code>1</code> and <code>2</code> come first and <code>0</code> comes later. Without <code>seen</code>, <code>3</code> can enter the queue twice.</p></div></details>
-<ol start="6"><li>What will DFS keep doing on this square without <code>seen</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The walk does not stop. The first five visits are <code>0 1 0 1 0</code>, bouncing on the edge <code>0-1</code>.</p>
-<p>The first neighbour of <code>0</code> is <code>1</code>. The first neighbour of <code>1</code> is <code>0</code>. Without <code>seen</code>, the recursion returns to <code>0</code>, then to <code>1</code>, and the stack keeps growing. It gets stuck on the first edge before it can tour the square <code>0-1-3-2</code>. Remove the cap and the program falls on a stack overflow.</p>
-<figure class="code"><figcaption><span>Dsa16Q6.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16Q6 {
-    <span class="tok-k">static</span> <span class="tok-k">void</span> walk(List&lt;List&lt;Integer&gt;&gt; g, <span class="tok-k">int</span> u, StringBuilder sb, <span class="tok-k">int</span>[] left) {
-        <span class="tok-k">if</span> (left[<span class="tok-n">0</span>] == <span class="tok-n">0</span>) <span class="tok-k">return</span>;
-        left[<span class="tok-n">0</span>]--;
-        <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-        sb.append(u);
-        <span class="tok-k">if</span> (!g.get(u).isEmpty()) walk(g, g.get(u).get(<span class="tok-n">0</span>), sb, left);
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// no seen array, so the first neighbour of 1 is 0 again</span>
-        List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) {
-            g.get(e[<span class="tok-n">0</span>]).add(e[<span class="tok-n">1</span>]);
-            g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
-        }
-        <span class="tok-k">for</span> (List&lt;Integer&gt; nbrs : g) nbrs.sort(Integer::compareTo);
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        walk(g, <span class="tok-n">0</span>, sb, <span class="tok-k">new</span> <span class="tok-k">int</span>[]{<span class="tok-n">5</span>});
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 0 1 0</code></pre></figure>
-<p><strong>Time and space:</strong> Without the cap the time does not stop and the stack is unbounded. With a cap of <code>5</code> the time is <code>O(1)</code>.</p>
-<p><strong>Edges:</strong> One node with no edge stops after one visit, because the neighbour list is empty. Two nodes on one edge bounce the same way. Add <code>seen</code> and the line becomes <code>0 1 3 2</code>.</p></div></details>
-<ol start="7"><li>If you do not mark <code>3</code> when you put it into the queue, why can it appear twice?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The print is <code>0 1 2 3 3</code>. Both <code>1</code> and <code>2</code> enqueue <code>3</code>, because <code>3</code> is not seen yet.</p>
-<p>The mark happens on dequeue, not on enqueue. <code>1</code> enqueues <code>3</code>. <code>2</code> sees <code>3</code> in its list while <code>seen[3]</code> is still false, so a second entry is created. Both copies are printed. Mark at enqueue and <code>2</code> does not create the second entry.</p>
-<figure class="code"><figcaption><span>Dsa16Q7.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayDeque;
-<span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.Deque;
-<span class="tok-k">import</span> java.util.List;
-<span class="tok-k">public</span> <span class="tok-k">class</span> Dsa16Q7 {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// mark on dequeue, so 1 and 2 both enqueue 3</span>
-        List&lt;List&lt;Integer&gt;&gt; g = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; <span class="tok-n">4</span>; i++) g.add(<span class="tok-k">new</span> ArrayList&lt;&gt;());
-        <span class="tok-k">int</span>[][] edges = {{<span class="tok-n">0</span>, <span class="tok-n">1</span>}, {<span class="tok-n">0</span>, <span class="tok-n">2</span>}, {<span class="tok-n">1</span>, <span class="tok-n">3</span>}, {<span class="tok-n">2</span>, <span class="tok-n">3</span>}};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span>[] e : edges) {
-            g.get(e[<span class="tok-n">0</span>]).add(e[<span class="tok-n">1</span>]);
-            g.get(e[<span class="tok-n">1</span>]).add(e[<span class="tok-n">0</span>]);
-        }
-        <span class="tok-k">for</span> (List&lt;Integer&gt; nbrs : g) nbrs.sort(Integer::compareTo);
-        <span class="tok-k">boolean</span>[] seen = <span class="tok-k">new</span> <span class="tok-k">boolean</span>[<span class="tok-n">4</span>];
-        Deque&lt;Integer&gt; q = <span class="tok-k">new</span> ArrayDeque&lt;&gt;();
-        q.add(<span class="tok-n">0</span>);
-        StringBuilder sb = <span class="tok-k">new</span> StringBuilder();
-        <span class="tok-k">while</span> (!q.isEmpty()) {
-            <span class="tok-k">int</span> u = q.removeFirst();
-            <span class="tok-k">if</span> (sb.length() &gt; <span class="tok-n">0</span>) sb.append(<span class="tok-s">' '</span>);
-            sb.append(u);
-            seen[u] = <span class="tok-l">true</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> v : g.get(u)) <span class="tok-k">if</span> (!seen[v]) q.addLast(v);
-        }
-        System.out.println(sb);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0 1 2 3 3</code></pre></figure>
-<p><strong>Time and space:</strong> In this buggy walk <code>3</code> sits in the queue twice. The correct mark is <code>O(V + E)</code> time and <code>O(V)</code> space.</p>
-<p><strong>Edges:</strong> One node does not appear twice. If <code>3</code> has only one parent, it prints once. Set <code>seen[3] = true</code> at enqueue and the line stays <code>0 1 2 3</code>. A cycle can make this bug grow the queue further.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>On paper, write the same four lists, after the sort. Then trace both DFS and BFS from the start node <code>3</code>, not from <code>0</code>. Keep the neighbour order the same: smaller first. Mark <code>seen</code> on every new node in the same place the file marks it. In DFS, mark at the start of the call. In BFS, mark a node when it enters the queue, and mark the start as seen before the loop begins.</p>
-<p>DFS from <code>3</code> will write <code>3</code> first, then the smaller neighbour <code>1</code>, then the new node <code>0</code> from <code>1</code>, then the new node <code>2</code> from <code>0</code>. The line should be <code>3 1 0 2</code>. The second neighbour of <code>3</code>, which is <code>2</code>, will already be seen by then. BFS from <code>3</code> will put <code>1</code> and <code>2</code> into the line first, then <code>0</code> will arrive from <code>1</code>, and nothing new will arrive from <code>2</code>. The line should be <code>3 1 2 0</code>. After the paper, write <code>3</code> in place of the start <code>0</code> in the file, run it, and match. Put <code>0</code> back when you want to see the sample again. The difference between the two walks stays the same when the start changes: DFS finishes the first lane, and BFS writes the nearer nodes first.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What does an adjacency list store?</summary><div class="qa__a prose"><p>The index of the outer list is the node. The inner list is the neighbours of that node. In this graph <code>g.get(0)</code> holds <code>1</code> and <code>2</code>, and <code>g.get(3)</code> holds <code>1</code> and <code>2</code>. No separate object is built for a node. The node's number is its identity, from <code>0</code> to <code>3</code>.</p>
-<p>Four empty lists are <code>add</code>ed first, then the edges are filled. Without the empty lists, <code>get</code> will crash. The edge is undirected, so every pair is written at both indexes. If <code>0-1</code> is only in the list of <code>0</code>, the way from <code>1</code> to <code>0</code> will not be visible.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why do we sort the neighbours?</summary><div class="qa__a prose"><p>The walk follows the order of the neighbour list. The sort keeps the smaller number first, so DFS enters the smaller unseen neighbour first and BFS puts the smaller neighbour into the queue first. The lines in this sample, <code>0 1 3 2</code> and <code>0 1 2 3</code>, are built from that order.</p>
-<p>With this edge array the lists are already sorted. If you remove the sort, today's output will not change. Tomorrow, if the pair <code>0-2</code> is written before <code>0-1</code>, then without the sort the list of <code>0</code> can be <code>2, 1</code> and the walk can change. The sort stops that change. The sample stays stable.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why is the DFS line 0 1 3 2?</summary><div class="qa__a prose"><p>The start is <code>0</code>. Its neighbours are <code>1</code> then <code>2</code>, so the first lane is the lane of <code>1</code>. From <code>1</code> the new neighbour is <code>3</code>, because <code>0</code> is seen. From <code>3</code> the new neighbour is <code>2</code>, because <code>1</code> is seen. Both neighbours of <code>2</code> are seen. Back at <code>0</code>, <code>2</code> is also seen. The print is the order in which the calls started: <code>0</code>, <code>1</code>, <code>3</code>, <code>2</code>.</p>
-<p><code>2</code> is at the end even though it is a direct neighbour of <code>0</code>. DFS does not look at levels. It takes the first lane to the end, and <code>2</code> is met from <code>3</code> at the end of that lane. The work is already finished before the second lane starts.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is the BFS line 0 1 2 3?</summary><div class="qa__a prose"><p>The queue takes <code>0</code> out first and attaches its neighbours <code>1</code> and <code>2</code> at the back. Both are one edge away from <code>0</code>, so they come before <code>3</code>. When <code>1</code> is taken out, <code>3</code> is new, and it joins the queue. When <code>2</code> is taken out, <code>3</code> is seen. <code>3</code> is taken out at the end. The line is <code>0 1 2 3</code>.</p>
-<p>This same graph was <code>0 1 3 2</code> in DFS. The data is the same. The question is different. BFS writes the nearer nodes first. <code>2</code> is near, and <code>3</code> is far. The queue keeps that distance, because the entry that arrived first leaves first and new neighbours always attach at the back.</p></div></details>
-<details class="note qa" id="en-q5"><summary>What goes wrong without the seen array?</summary><div class="qa__a prose"><p>This graph has a cycle: from <code>0</code> to <code>1</code>, from <code>1</code> to <code>3</code>, from <code>3</code> to <code>2</code>, and from <code>2</code> to <code>0</code>. Without seen, DFS keeps making a recursive call around that same cycle. The stack keeps growing. The program will not finish by printing a visit order.</p>
-<p>In BFS, <code>3</code> is also visible by two paths. Without a mark, both <code>1</code> and <code>2</code> will put it into the queue. <code>3</code> can be printed twice. <code>seen</code>, or a cousin of it such as a distance of <code>-1</code> in the next chapter, makes discovery happen once. A tree did not have this array because the edge that goes back was never written.</p></div></details>
-<details class="note qa" id="en-q6"><summary>Why do DFS and BFS not mark seen at the same moment?</summary><div class="qa__a prose"><p>DFS marks when the call on the node starts. The call itself is &quot;it has entered the line.&quot; Inside, <code>seen[u] = true</code> is the first line, then the print, then the neighbours. There is no separate queue.</p>
-<p>BFS marks when the node enters the queue, while it waits to be taken out. The start was marked before the loop. A neighbour is marked before <code>addLast</code>. If you wait until removal, two parents can insert it twice. The goal in both is the same: one node is discovered once. The place is different according to the structure of the code.</p></div></details></div>
+2 1</code></pre></figure></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does an adjacency list store?</summary><div class="qa__a prose"><p>The index of the outer list is the node. The inner list is the neighbours of that node. In this graph <code>g.get(0)</code> holds <code>1</code> and <code>2</code>, and <code>g.get(3)</code> holds <code>1</code> and <code>2</code>. No separate object is built for a node. The node's number is its identity, from <code>0</code> to <code>3</code>.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why do we sort the neighbours?</summary><div class="qa__a prose"><p>The walk follows the order of the neighbour list. The sort keeps the smaller number first, so DFS enters the smaller unseen neighbour first and BFS puts the smaller neighbour into the queue first. The lines in this sample, <code>0 1 3 2</code> and <code>0 1 2 3</code>, are built from that order.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why is the DFS line 0 1 3 2?</summary><div class="qa__a prose"><p>The start is <code>0</code>. Its neighbours are <code>1</code> then <code>2</code>, so the first lane is the lane of <code>1</code>. From <code>1</code> the new neighbour is <code>3</code>, because <code>0</code> is seen. From <code>3</code> the new neighbour is <code>2</code>, because <code>1</code> is seen. Both neighbours of <code>2</code> are seen. Back at <code>0</code>, <code>2</code> is also seen.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is the BFS line 0 1 2 3?</summary><div class="qa__a prose"><p>The queue takes <code>0</code> out first and attaches its neighbours <code>1</code> and <code>2</code> at the back. Both are one edge away from <code>0</code>, so they come before <code>3</code>. When <code>1</code> is taken out, <code>3</code> is new, and it joins the queue. When <code>2</code> is taken out, <code>3</code> is seen. <code>3</code> is taken out at the end.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What goes wrong without the seen array?</summary><div class="qa__a prose"><p>This graph has a cycle: from <code>0</code> to <code>1</code>, from <code>1</code> to <code>3</code>, from <code>3</code> to <code>2</code>, and from <code>2</code> to <code>0</code>. Without seen, DFS keeps making a recursive call around that same cycle. The stack keeps growing. The program will not finish by printing a visit order. In BFS, <code>3</code> is also visible by two paths.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Work these next. Open the statement, solve it, then check the tag. The tag is the usual difficulty on that site.</p>
+<ol><li><a href="https://leetcode.com/problems/number-of-islands/" rel="noopener noreferrer" target="_blank">Number of Islands</a> — Medium</li><li><a href="https://leetcode.com/problems/clone-graph/" rel="noopener noreferrer" target="_blank">Clone Graph</a> — Medium</li><li><a href="https://leetcode.com/problems/course-schedule/" rel="noopener noreferrer" target="_blank">Course Schedule</a> — Medium</li><li><a href="https://leetcode.com/problems/pacific-atlantic-water-flow/" rel="noopener noreferrer" target="_blank">Pacific Atlantic Water Flow</a> — Medium</li><li><a href="https://leetcode.com/problems/rotting-oranges/" rel="noopener noreferrer" target="_blank">Rotting Oranges</a> — Medium</li><li><a href="https://leetcode.com/problems/max-area-of-island/" rel="noopener noreferrer" target="_blank">Max Area of Island</a> — Medium</li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../heap-priority-queue/"><span>Previous</span><strong>Heap/Priority Queue</strong></a><a class="pager__next" href="../shortest-path/"><span>Next</span><strong>Shortest Path</strong></a></nav>
     </div>
       
