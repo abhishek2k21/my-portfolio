@@ -1235,7 +1235,7 @@ function validateCourseTemplate(file, blocks) {
   const slug = chapterKeyFromFile(file).split("/")[1] || "";
   const qa = sectionBlocks(blocks, "interview q&a");
   const qaCount = qa ? qa.filter((block) => block.type === "qa").length : 0;
-  const capstone = slug === "interview-patterns" || slug === "junit-mockito" || slug === "service-calls";
+  const capstone = slug === "interview-patterns" || slug === "junit-mockito" || slug === "service-calls" || slug === "redis";
   if (capstone) {
     if (qaCount < 15 || qaCount > 20) errors.push(`${slug} needs 15 to 20 :::qa model answers, found ${qaCount}`);
   } else if (qaCount < 5 || qaCount > 8) {
@@ -1253,6 +1253,16 @@ function validateCourseTemplate(file, blocks) {
     const tags = problemText.match(/\b(Easy|Medium|Hard)\b/g) || [];
     if (links.length < 5 || links.length > 8) errors.push(`Problems needs 5 to 8 LeetCode or GFG links, found ${links.length}`);
     if (tags.length < links.length) errors.push("every problem link needs an Easy, Medium, or Hard tag");
+  } else if (course === "sql") {
+    const links = problemText.match(/https:\/\/www\.postgresql\.org\/docs\/\S+|https:\/\/dev\.mysql\.com\/doc\/\S+|https:\/\/www\.sqlite\.org\/\S+/gi) || [];
+    if (links.length < 5 || links.length > 8) errors.push(`Problems needs 5 to 8 Postgres, MySQL, or SQLite doc links, found ${links.length}`);
+    const tables = blocks.filter((block) => block.type === "table").length;
+    const queries = blocks.filter((block) => block.type === "code" && block.lang === "sql" && !/\billustrative\b/i.test(block.meta || "")).length;
+    if (queries < 1) errors.push("a SQL chapter needs at least one query the build runs");
+    if (tables < queries) errors.push("every SQL query needs an input table before it");
+    if (!/\bMySQL\b/.test(problemText + plainText(blocks)) || !/\bPostgres\b/.test(plainText(blocks))) {
+      errors.push("a SQL chapter must name MySQL and Postgres where their behavior differs");
+    }
   } else if (course === "spring") {
     const links = problemText.match(/https:\/\/docs\.spring\.io\/\S+|https:\/\/spring\.io\/\S+|https:\/\/jakarta\.ee\/\S+|https:\/\/flywaydb\.org\/\S+/gi) || [];
     if (links.length < 5 || links.length > 8) errors.push(`Problems needs 5 to 8 Spring, Jakarta, or Flyway doc links, found ${links.length}`);
@@ -1301,7 +1311,7 @@ async function checkFoodOrder() {
 function validateChapter(file, blocks, codeKind, lang = "hi") {
   const errors = [];
   const courseKey = chapterKeyFromFile(file);
-  const usesCourseTemplate = courseKey.startsWith("dsa/") || courseKey.startsWith("java-core/") || courseKey.startsWith("spring/");
+  const usesCourseTemplate = courseKey.startsWith("dsa/") || courseKey.startsWith("java-core/") || courseKey.startsWith("spring/") || courseKey.startsWith("sql/");
   if (usesCourseTemplate) {
     errors.push(...validateCourseTemplate(file, blocks));
   } else {

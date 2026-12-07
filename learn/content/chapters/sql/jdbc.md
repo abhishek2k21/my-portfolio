@@ -1,44 +1,50 @@
 ---
-title: JDBC
+title: "JDBC"
 slug: jdbc
 section: sql
-description: Java se database: DriverManager, PreparedStatement, transaction, batch, aur pool.
-tags: [sql, jdbc, prepared-statement, transaction, pool]
+description: "Java student table ko H2 se padhta hai, aur prepared statement quote ko SQL text mein nahi jodta."
+tags: ["sql","jdbc","prepared-statement"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-JDBC Java ko database se bolne ka API hai. `DriverManager` ek URL se `Connection` deta hai. `Statement` SQL text bhejta hai. `PreparedStatement` `?` pe value baad mein baandhta hai, isliye glued string query ka shape nahi badal sakti. `ResultSet` row par row chalta hai. `setAutoCommit`, `commit`, aur `rollback` transaction hain.
+Yeh chapter JDBC hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. JDBC woh Java API hai jo database se baat karti hai. Upar wala SQL wahi do rows hain jo Java program insert karta hai. Buri query quote ko SQL text mein jod deti hai, isliye dono naam wapas aate hain. Prepared statement quote ko value ki tarah bhejti hai, isliye count 0 hai. Transfer program rollback karta hai aur 100 phir 40 print karta hai. MySQL aur Postgres alag driver class names aur URLs use karte hain. PreparedStatement ke calls ki shape wahi rehti hai.
 
-Is chapter mein paanch sawal hain. URL aur connection ka matlab kya hai? Galat naam do rows kyun laata hai aur placeholder `0` kyun? `getInt` `0` pe `wasNull` kyun chahiye, aur rollback `100` aur `40` kyun chhodta hai? Batch aur try-with-resources kis order mein band hote hain? Pool connection reuse kaise karta hai, aur Java loop N+1 kyun hai?
+## Definition
 
-Programs H2 memory database pe chalte hain. Balances `100` aur `40`, aur pool size `10`, lesson numbers hain. Yeh kisi company ki setting nahi. Query ka N+1 [Query Optimization](../query-optimization/) mein tha. Yahan wahi ginti Java loop se dikhti hai. Views [Views & Stored Procedures](../views-stored-procedures/) mein the.
+Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.
 
-## 1. DriverManager and the URL
+MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.
 
-### 1.1 The URL names the engine
+Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.
 
-`DriverManager.getConnection` ek string leta hai. Woh string URL hai. `jdbc:h2:mem:inj` ka matlab hai: JDBC, engine H2, database memory mein, naam `inj`. Memory database last connection band hote hi gayab ho jaati hai. Isliye har program apni table usi `try` ke andar banata hai. File URL disk pe rehti. Lesson file nahi chhodta, isliye `mem` hai.
+## Example
 
-URL password ya host bhi rakh sakta hai. Yahan host nahi hai, kyunki database is process ke andar hai. `inj`, `tx`, aur `batch` teen alag memory names hain, taaki programs ek doosre ki rows na dekhein. Yeh lesson ke naam hain. Kisi company ka host yahan nahi likha.
+Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.
 
-### 1.2 A connection is one session
+Input table woh student list hai jo Java program banata hai: Asha aur Rahul.
 
-`Connection` ek session hai. Usi pe statement banta hai, auto-commit badalta hai, aur commit hota hai. Do connections do sessions hain. Ek ka rollback doosre ko nahi chhedta. Program khatam hote hi connection band hona chahiye, warna pool ho to woh connection wapas nahi jaata, aur bina pool ke socket latak sakta hai.
+| id | name |
+| --- | --- |
+| 1 | Asha |
+| 2 | Rahul |
 
-Try-with-resources yahi band karta hai. Jo resource `try (` ke andar declare hoti hai, block khatam hote hi band hoti hai, ulta order mein. Pehle connection likho, phir statement, to statement pehle band hota hai aur connection baad mein. Wahi order safe hai: result set, statement, connection. Section 4 is order ko programs se milata hai.
+```sql
+CREATE TABLE student (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+INSERT INTO student VALUES (1, 'Asha'), (2, 'Rahul');
+SELECT id, name FROM student ORDER BY id;
+```
 
-## 2. Statement and PreparedStatement
+**Expected output**
 
-### 2.1 The glued string changes the predicate
+```output
+id|name
+1|Asha
+2|Rahul
+```
 
-`Statement` SQL ko text ki tarah bhejta hai. Program naam ko quotes ke beech jodta hai. Lesson ka `badName` hai `x' OR '1'='1`. Jodne ke baad text yeh ban jaata hai: name equals `x`, phir `OR '1'='1'`. Doosra hissa hamesha true hai. `WHERE` true rows rakhta hai, isliye dono students aate hain: Asha phir Rahul, `ORDER BY id` se. Yeh local H2 lesson hai, live attack nahi. Comment code mein yahi kehta hai.
-
-`PreparedStatement` SQL mein `?` rakhta hai. `setString(1, badName)` poori string ko ek value banata hai, SQL ka hissa nahi. Engine naam dhoondhta hai jo exactly `x' OR '1'='1` ho. Aisi koi row nahi hai. `COUNT(*)` `0` hai. Value jitni bhi ajeeb ho, query ka shape nahi badalta. Isliye user input `Statement` ke string jod mein mat daalo.
-
-### 2.2 What the program prints
-
-Pehle line `bad` hai, phir do naam, phir `safe`, phir `0`. Table `student` mein sirf do rows hain, id `1` Asha aur id `2` Rahul. Program keyboard se nahi padhta. `badName` code mein hai. Try-with-resources connection, statement, aur result set band karta hai. Result set andar wale `try` mein hai, isliye woh pehle band hota hai.
+JDBC ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. JDBC tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.
 
 ```java InjectDemo.java run
 import java.sql.Connection;
@@ -83,20 +89,6 @@ safe
 0
 ```
 
-## 3. ResultSet and transactions
-
-### 3.1 next, getInt, and wasNull
-
-`ResultSet.next()` agli row pe jaata hai. Row ho to `true`, khatam ho to `false`. `getString(1)` pehla column text hai. `getInt(1)` pehla column int hai. `getInt` NULL pe bhi `0` deta hai. Stored `0` bhi `0` hai. Dono ek jaise dikhte hain. `wasNull()` turant us `get` ke baad bataata hai ki value NULL thi ya nahi.
-
-Is lesson ne H2 pe do rows check ki, program alag se chapter mein nahi hai. Pehli row stored `0` hai: `getInt` `0` deta hai aur `wasNull` `false` hai. Doosri row NULL hai: `getInt` phir `0` hai aur `wasNull` `true` hai. Isliye `0` dekh kar mat samjho ki number zero hai. `wasNull` pucho. Warna NULL aur zero ek ho jaate hain, aur balance ya count galat padh leta hai.
-
-### 3.2 Rollback leaves the starting balances
-
-`JdbcTx` pehle table aur rows banata hai, jab auto-commit abhi on hai. Comment kehta hai: H2 DDL ko rollback kar sakta hai agar woh usi transaction mein ho. Isliye create aur insert alag `try` mein hain, commit ho chuke hain. Phir `setAutoCommit(false)`. Do updates hain: id `1` se `30` ghatao, id `2` pe `30` jodo. `rollback()` dono hata deta hai. Print `100` phir `40` hai, wahi shuruaat.
-
-`commit()` isi pair pe `70` aur `70` rakhta hai. Yeh alag run pe check hua, printed program mein nahi. Printed program rollback hai, isliye output `100` aur `40` hai. Dono updates ek transaction hain. Ek ko rakhna aur doosre ko hatana yahan nahi hota. Ya dono commit, ya dono rollback. Screen ko adha transfer nahi dikhana.
-
 ```java JdbcTx.java run
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -132,441 +124,84 @@ public class JdbcTx {
 40
 ```
 
-## 4. Batch and close order
+## Dry run
 
-### 4.1 One round trip for two inserts
+JDBC woh Java API hai jo database se baat karti hai. Upar wala SQL wahi do rows hain jo Java program insert karta hai. Buri query quote ko SQL text mein jod deti hai, isliye dono naam wapas aate hain. Prepared statement quote ko value ki tarah bhejti hai, isliye count 0 hai. Transfer program rollback karta hai aur 100 phir 40 print karta hai. MySQL aur Postgres alag driver class names aur URLs use karte hain. PreparedStatement ke calls ki shape wahi rehti hai.
 
-![Ek round trip, loop of statements nahi](../../../assets/linkedin/n-plus-one-indexing.png)
+## Common mistakes
 
-`addBatch` statement ko list mein rakhta hai. `executeBatch` us list ko ek saath bhejta hai. Program do inserts karta hai: id `1` Dosa, id `2` Idli. `executeBatch` ek `int[]` deta hai. Lambai `2` hai, kyunki do commands the. H2 is insert pe har success ke liye `1` deta hai, isliye sum bhi `2` hai. Do lines yahi hain: pehle length, phir sum. Comment kehta hai do inserts ek batch mein travel karte hain.
-
-Har row ka `setInt` aur `setString` batch se pehle hota hai. Values clear karke agli row bharo, phir `addBatch`. `executeUpdate` do baar alag round trip hota. Batch ek trip mein dono bhejta hai. Chhoti do rows pe farak chhota hai. Hazaar rows pe yahi pattern trips kaat-ta hai. `2` lesson ki ginti hai, kisi menu ka size nahi.
-
-### 4.2 Close result set, then statement, then connection
-
-Try-with-resources ulta band karta hai: jo baad mein declare hua, pehle band hota hai. Result set, statement, connection. `InjectDemo` mein result set andar ke `try` mein hai, statement bahar, connection sabse bahar. Band hote waqt pehle result set, phir statement, phir connection. `JdbcTx` ka result set statement ke `try` ke andar hai. `BatchDemo` pehle statement band karta hai, phir prepared statement, phir connection, kyunki andar wale `try` pehle khatam hote hain.
-
-Connection pehle band karoge to baad ka `close` ek mare hue session pe jaata hai. Haath se order mat ulta karo. Try-with-resources woh order khud rakhta hai jab declaration ka order connection, phir statement, phir result set ho. Nested `try` bhi yahi karta hai: andar wala pehle band hota hai.
-
-```java BatchDemo.java run
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-
-public class BatchDemo {
-    public static void main(String[] args) throws Exception {
-        // two inserts travel in one batch
-        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:batch")) {
-            try (java.sql.Statement st = c.createStatement()) {
-                st.execute("CREATE TABLE dish (id INT PRIMARY KEY, name VARCHAR(20))");
-            }
-            try (PreparedStatement ps = c.prepareStatement("INSERT INTO dish (id, name) VALUES (?, ?)")) {
-                ps.setInt(1, 1);
-                ps.setString(2, "Dosa");
-                ps.addBatch();
-                ps.setInt(1, 2);
-                ps.setString(2, "Idli");
-                ps.addBatch();
-                int[] n = ps.executeBatch();
-                int sum = 0;
-                for (int v : n) sum += v;
-                System.out.println(n.length);
-                System.out.println(sum);
-            }
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-2
-2
-```
-
-## 5. Pools and the N plus one loop
-
-### 5.1 HikariCP reuses connections
-
-Pool khuli connections rakhta hai aur ek ko udhaar deta hai. Har request naya TCP handshake nahi karti. HikariCP is kaam ka common library hai. In teen programs mein uska import nahi hai. Neeche ka fence text hai, Java class nahi, isliye compile nahi hota. `maximumPoolSize` cap hai. `connectionTimeout` woh wait hai jab saari connections bahar hon. Tutorial aksar chhote fixed size se shuru hota hai, jaise `10`. Yeh `10` lesson default hai, kisi company ki pool setting nahi. `30000` milliseconds bhi lesson default hai, tees second.
-
-Connection band karna pool ko wapas dena hai. Try-with-resources yahi karta hai. Bina `close` ke connection busy rehti hai, aur agla request wait karta hai jab tak timeout na ho. Pool size badhana slow query ko nahi theek karta. Pehle plan padho. [Query Optimization](../query-optimization/) wahi plan dikhati hai.
-
-```text
-jdbcUrl=jdbc:h2:mem:pool
-maximumPoolSize=10
-connectionTimeout=30000
-```
-
-### 5.2 A loop of statements versus one join
-
-N+1 Java mein ek `for` loop hai jo har id pe `Statement.executeQuery` chalaata hai. Teen orders: pehli query orders ki, phir teen queries users ki. Kul chaar round trips. Ek `JOIN` ek statement hai, ek trip. Picture kai chhoti queries ko ek indexed lookup ke saamne rakhti hai. Yeh wahi lesson ginti hai jo optimization chapter ne `4` aur `1` se dikhayi. Kisi company ka feed count nahi.
-
-![Many small queries beside one indexed lookup](../../../assets/linkedin/n-plus-one-indexing.png)
-
-Loop ka shape text hai, compiled program nahi. Har line alag `executeQuery` hai. Join ek SQL hai. Placeholder ho to `PreparedStatement` use karo, glued id nahi. Do orders ka user same ho to bhi yeh loop teen baar poochhta hai.
-
-```text
-Statement per id:
-SELECT name FROM usr WHERE id = 10
-SELECT name FROM usr WHERE id = 11
-SELECT name FROM usr WHERE id = 12
-
-One join:
-SELECT o.id, u.name FROM ord o JOIN usr u ON u.id = o.user_id
-```
-
-> Yaad rakho: glued naam do rows laata hai, placeholder `0`. Rollback `100` aur `40` chhodta hai. Batch `2` aur `2` print karta hai. `getInt` ke `0` pe `wasNull` pucho. Pool wali `10` lesson default hai. Loop chaar trips hai, join ek.
+- Output ko input grid se pehle padhna.
+- SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.
+- Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.
+- H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.
 
 ## Summary
 
-- **1. DriverManager and the URL.** `DriverManager.getConnection` ek string leta hai.
-- **2. Statement and PreparedStatement.** `Statement` SQL ko text ki tarah bhejta hai.
-- **3. ResultSet and transactions.** `ResultSet.next()` agli row pe jaata hai.
-- **4. Batch and close order.** ![Ek round trip, loop of statements nahi](../../../assets/linkedin/n-plus-one-indexing.png)
-- **5. Pools and the N plus one loop.** Pool khuli connections rakhta hai aur ek ko udhaar deta hai.
+- Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.
+- SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.
+- JDBC woh Java API hai jo database se baat karti hai. Upar wala SQL wahi do rows hain jo Java program insert karta hai.
+- Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.
+- READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.
 
-## Practice Questions
+## Practice
 
-1. `jdbc:h2:mem:inj` mein `mem` ka matlab kya hai, aur table program ke andar kyun banti hai?
-
-:::answer
-**Jawab:** `mem` ka matlab hai database is process ki RAM mein hai, disk pe file nahi. Table program ke andar isliye banti hai kyunki connection band hote hi woh memory mit jaati hai aur agli run ko purani table nahi milti.
-
-1. URL `jdbc:h2:mem:inj` teen tukde batata hai. `jdbc` protocol hai. `h2` engine hai. `mem:inj` memory database hai jiska naam `inj` hai.
-2. File URL disk pe rehti hai. `mem` nahi rehti. Aakhri connection band hote hi H2 us memory ko hata deta hai.
-3. Isliye `CREATE TABLE` usi `try` ke andar hai jo connection kholta hai. Program khud rows banata hai, kisi purani file se nahi padhta.
-4. `inj`, `tx`, aur `batch` alag memory names hain. Ek ka table doosre connection ko nahi dikhta. Primary key baad ki table mein row pehchanti hai. Primary key woh column hai jo ek row ko alag rakhta hai.
-
-**Edges:** URL galat ho to connection khulta hi nahi, table banne ka sawal nahi. Doosri baar wahi `mem:inj` tabhi purani rows dikhata hai jab pehla connection abhi khula ho. Khali program jo sirf URL khole, bina `CREATE` ke, usme koi table nahi. `DB_CLOSE_DELAY=-1` memory ko zyada der rok sakta hai. Is sawal wale URL mein woh delay nahi hai.
-:::
-
-2. Glued `badName` Asha aur Rahul kyun laata hai, aur `PreparedStatement` count `0` kyun hai?
+1. Is chapter ki input table ki pehli row kya hai?
 
 :::answer
-**Jawab:** Glued `badName` Asha aur Rahul dono laata hai, kyunki quote SQL ko tod kar `OR '1'='1'` jod deta hai. `PreparedStatement` count `0` hai, kyunki poori string ek naam hai aur aisa naam kisi row pe nahi.
-
-1. Table mein do students hain, id `1` Asha aur id `2` Rahul. `badName` text hai `x' OR '1'='1`.
-2. String jodne ke baad query ka shape yeh ban jaata hai: name `x` ke barabar ho, ya `'1'='1'`. Doosra hissa hamesha true hai. `WHERE` true rows rakhta hai, isliye `ORDER BY id` pehle Asha phir Rahul chhapta hai.
-3. `PreparedStatement` SQL mein `?` rakhta hai. `setString` value ko SQL ka hissa nahi banata. Engine woh naam dhoondhta hai jo exactly `x' OR '1'='1` ho.
-4. Aisi koi row nahi. `COUNT(*)` `0` hai. Quote ab command nahi, naam ka character hai.
-
-```java JdbcAnsGlue.java run
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
-
-public class JdbcAnsGlue {
-    public static void main(String[] args) throws Exception {
-        // The quote in the glued name changes the SQL. The placeholder keeps one value.
-        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:JdbcAnsGlue");
-             Statement st = c.createStatement()) {
-            st.execute("CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(40))");
-            try (PreparedStatement ins = c.prepareStatement(
-                    "INSERT INTO student (id, name) VALUES (?, ?)")) {
-                ins.setInt(1, 1);
-                ins.setString(2, "Asha");
-                ins.executeUpdate();
-                ins.setInt(1, 2);
-                ins.setString(2, "Rahul");
-                ins.executeUpdate();
-            }
-            String badName = "x' OR '1'='1";
-            System.out.println("bad");
-            try (ResultSet rs = st.executeQuery(
-                    "SELECT name FROM student WHERE name = '" + badName + "' ORDER BY id")) {
-                while (rs.next()) {
-                    System.out.println(rs.getString(1));
-                }
-            }
-            System.out.println("safe");
-            try (PreparedStatement ps = c.prepareStatement(
-                    "SELECT COUNT(*) FROM student WHERE name = ?")) {
-                ps.setString(1, badName);
-                try (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    System.out.println(rs.getInt(1));
-                }
-            }
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-bad
-Asha
-Rahul
-safe
-0
-```
-
-**Edges:** Khali student table pe glued query koi naam nahi chhapti, phir bhi `OR` wala hissa dangerous rehta hai agar baad mein rows aa jaayein. Naam exactly `x' OR '1'='1` store ho to prepared count `1` ho jaata hai. Do students ka naam same ho to glued list do barabar lines deti hai. NULL naam `=` se match nahi hota.
+Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. JDBC woh Java API hai jo database se baat karti hai.
 :::
 
-3. `getInt` `0` de to `wasNull` kyun chahiye? Stored zero aur NULL ka farak kya hai?
+2. CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?
 
 :::answer
-**Jawab:** `getInt` stored zero aur NULL dono pe `0` deta hai. `wasNull` zero pe `false` hai aur NULL pe `true` hai, isliye `0` dekh kar number aur unknown ko alag pehchano.
-
-1. Pehli row amount `0` store karti hai. Yeh jaani hui sankhya hai. `getInt` `0` deta hai. Turant baad `wasNull` `false` hai.
-2. Doosri row amount NULL store karti hai. NULL ka matlab hai value unknown hai, zero nahi. `getInt` phir bhi `0` deta hai, kyunki Java int mein NULL nahi hota.
-3. `wasNull` usi `get` ke baad pucho. Doosri line `true` hai. Bina is call ke dono rows ek jaisi lagti hain.
-4. `PreparedStatement` amount ko `setInt` ya `setNull` se bhejta hai. NULL ko `setInt(0)` se mat bhejo, warna unknown zero ban jaata hai.
-
-```java JdbcAnsNull.java run
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
-import java.sql.Types;
-
-public class JdbcAnsNull {
-    public static void main(String[] args) throws Exception {
-        // getInt prints 0 for a stored zero and for NULL. wasNull tells them apart.
-        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:JdbcAnsNull");
-             Statement st = c.createStatement()) {
-            st.execute("CREATE TABLE pay (id INT PRIMARY KEY, amount INT)");
-            try (PreparedStatement ins = c.prepareStatement(
-                    "INSERT INTO pay (id, amount) VALUES (?, ?)")) {
-                ins.setInt(1, 1);
-                ins.setInt(2, 0);
-                ins.executeUpdate();
-                ins.setInt(1, 2);
-                ins.setNull(2, Types.INTEGER);
-                ins.executeUpdate();
-            }
-            try (PreparedStatement ps = c.prepareStatement(
-                    "SELECT amount FROM pay ORDER BY id");
-                 ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    int value = rs.getInt(1);
-                    System.out.println(value + "|" + rs.wasNull());
-                }
-            }
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-0|false
-0|true
-```
-
-**Edges:** Khali table pe loop ek baar bhi nahi chalta, koi `0` nahi chhapta. `getString` NULL pe Java `null` deta hai, `wasNull` phir bhi `true` hai. `wasNull` ko `get` se pehle bulaoge to pichhli value ka jawab milta hai, is row ka nahi. Do stored zeros dono `false` dete hain.
+SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.
 :::
 
-4. `JdbcTx` create ko updates se pehle kyun karta hai, aur rollback ke baad balances kya hain? `commit` isi pair pe kya rakhta?
+3. Is chapter ke change pe WHERE gayab ho to kya hoga?
 
 :::answer
-**Jawab:** Create updates se pehle isliye hai kyunki H2 usi transaction ki DDL ko rollback kar sakta hai. Rollback ke baad balances `100` aur `40` hain. Commit isi pair ko `70` aur `70` rakhta, jo open print mein dikhte hain.
-
-1. Pehla `try` table aur rows banata hai jab auto-commit on hai. `100` aur `40` commit ho chuke hain. Primary key `id` hai. Primary key woh column hai jo row ko pehchanta hai.
-2. Phir `setAutoCommit(false)`. Do `PreparedStatement` updates hain: id `1` se `30` ghatao, id `2` pe `30` jodo. Abhi commit nahi hua.
-3. Open read `70` aur `70` dikhati hai. Yahi woh pair hai jo `commit()` rakh leta. Printed program commit nahi karta.
-4. `rollback()` dono updates hata deta hai. Rolled read phir `100` aur `40` hai. Aadha transfer nahi bachta. Ya dono likhai, ya dono wapas.
-
-```java JdbcAnsRoll.java run
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
-
-public class JdbcAnsRoll {
-    public static void main(String[] args) throws Exception {
-        // Create first, then show 70 and 70, then roll both updates back to 100 and 40.
-        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:JdbcAnsRoll")) {
-            try (Statement st = c.createStatement()) {
-                st.execute("CREATE TABLE acc (id INT PRIMARY KEY, bal INT)");
-                st.execute("INSERT INTO acc VALUES (1,100),(2,40)");
-            }
-            c.setAutoCommit(false);
-            try (PreparedStatement down = c.prepareStatement(
-                    "UPDATE acc SET bal = bal - ? WHERE id = ?");
-                 PreparedStatement up = c.prepareStatement(
-                    "UPDATE acc SET bal = bal + ? WHERE id = ?")) {
-                down.setInt(1, 30);
-                down.setInt(2, 1);
-                down.executeUpdate();
-                up.setInt(1, 30);
-                up.setInt(2, 2);
-                up.executeUpdate();
-                System.out.println("open");
-                try (PreparedStatement read = c.prepareStatement(
-                        "SELECT bal FROM acc ORDER BY id");
-                     ResultSet rs = read.executeQuery()) {
-                    while (rs.next()) {
-                        System.out.println(rs.getInt(1));
-                    }
-                }
-                c.rollback();
-                System.out.println("rolled");
-                try (PreparedStatement read = c.prepareStatement(
-                        "SELECT bal FROM acc ORDER BY id");
-                     ResultSet rs = read.executeQuery()) {
-                    while (rs.next()) {
-                        System.out.println(rs.getInt(1));
-                    }
-                }
-            }
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-open
-70
-70
-rolled
-100
-40
-```
-
-**Edges:** Khali `acc` pe updates `0` rows chhedti hain aur read kuch nahi chhapta. `WHERE id = 99` ek update ko chup chap chhod deta hai, doosra chal sakta hai, isliye pair toot sakta hai. Connection band bina commit ya rollback ke, engine uncommitted kaam hata deta hai. Doosra connection in `70` ko tab tak nahi dekhta jab tak pehla commit na kare, default isolation pe.
+Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.
 :::
 
-5. `executeBatch` ki array length `2` aur sum `2` kyun hai? Try-with-resources kis order mein band karta hai?
-
-:::answer
-**Jawab:** `executeBatch` ki array length `2` hai aur sum `2` hai, kyunki do inserts hain aur har success `1` deta hai. Try-with-resources ulta band karta hai: baad mein declare hui cheez pehle band hoti hai, yaani result set, phir statement, phir connection.
-
-1. Do rows batch mein jaati hain. Pehle id `1` Dosa, phir id `2` Idli. `addBatch` unhe list mein rakhta hai. `executeBatch` list ek saath bhejta hai.
-2. Wapas aayi array ki lambai commands ki lambai hai. Do commands, length `2`. H2 har insert pe `1` deta hai. `1 + 1 = 2`, yahi sum hai.
-3. Try-with-resources un resources ko band karta hai jo `try (` mein declare hon. Order ulta hai. Andar wala `try` bahar wale se pehle khatam hota hai.
-4. Is program mein prepared statement connection ke andar declare hai. Band hote waqt pehle prepared statement, phir connection. Result set ho to woh statement se pehle band hota hai, kyunki woh sabse andar hota hai.
-
-```java JdbcAnsBatch.java run
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.Statement;
-
-public class JdbcAnsBatch {
-    public static void main(String[] args) throws Exception {
-        // Two inserts travel in one batch. Close runs from the inner try outward.
-        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:JdbcAnsBatch")) {
-            try (Statement st = c.createStatement()) {
-                st.execute("CREATE TABLE dish (id INT PRIMARY KEY, name VARCHAR(20))");
-            }
-            try (PreparedStatement ps = c.prepareStatement(
-                    "INSERT INTO dish (id, name) VALUES (?, ?)")) {
-                ps.setInt(1, 1);
-                ps.setString(2, "Dosa");
-                ps.addBatch();
-                ps.setInt(1, 2);
-                ps.setString(2, "Idli");
-                ps.addBatch();
-                int[] counts = ps.executeBatch();
-                int sum = 0;
-                for (int value : counts) {
-                    sum += value;
-                }
-                System.out.println(counts.length);
-                System.out.println(sum);
-            }
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-2
-2
-```
-
-**Edges:** Khali batch, bina `addBatch` ke, length `0` aur sum `0` deta hai. Ek insert constraint se fail ho to poora batch exception pe ruk sakta hai, aadhi array ke saath shant result nahi. Doosri baar wahi primary key bhejoge to duplicate key batch ko fail karti hai. `executeUpdate` do baar do trips hain. Batch ek trip hai.
-:::
-
-6. Pool connection reuse kaise karta hai, `10` kiska number hai, aur teen orders ka loop kitni trips hai?
-
-:::answer
-**Jawab:** Pool ek khuli connection ko dobara udhaar deta hai, har request pe naya handshake nahi. `10` lesson ka `maximumPoolSize` hai, kisi company ki setting nahi. Teen orders ka naive loop `4` trips hai, ek join `1` trip hai.
-
-1. Pool kuch connections pehle se khol kar rakhta hai. Request ek leti hai. `close` use todta nahi, wapas pool mein rakh deta hai. Bina `close` ke woh connection busy rehti hai.
-2. `maximumPoolSize=10` ka matlab hai ek waqt pe zyada se zyada das connections bahar ho sakti hain. `10` is lesson ki chhoti default hai. `connectionTimeout=30000` tees second ka wait hai, milliseconds mein.
-3. N+1 loop pehle orders ki ek query chalata hai, phir har order ke user ki alag query. Teen orders, teen extra queries. Kul `1 + 3 = 4`.
-4. Ek `JOIN` wahi naam ek statement mein laata hai. Join ka matlab hai do tables ki rows ko condition pe jodna. Trip ek hai. Do orders ka user same ho to bhi naive loop har order pe alag poochhta hai. Woh Asha ko yaad nahi rakhta.
-
-**Edges:** Pool size `1` pe doosri request pehli ke `close` tak wait karti hai. Size badhaane se dheemi query tez nahi hoti. Zero orders pe loop sirf ek list query hai, extra trip nahi. Khali user table pe join koi naam nahi deta, trip phir bhi ek hai. Teen orders mein se do ka user missing ho to loop phir bhi teen lookups bhejta hai.
-:::
-
-## Assignment
-
-`SafeTrace.java` likho. Database mat kholo aur keyboard se mat padho. Pehle InjectDemo ki lines print karo: `bad`, `Asha`, `Rahul`, `safe`, `0`. Phir rollback balances `100` aur `40`. Phir batch ki do lines `2` aur `2`. Public class aur file ka naam same rakho. Yeh lesson ka trace hai, kisi live query ka client nahi. `10` pool size is file mein mat likho.
-
-```text
-bad
-Asha
-Rahul
-safe
-0
-100
-40
-2
-2
-```
-
-## Q&A
+## Interview Q&A
 
 :::qa
-DriverManager, URL, aur Connection alag kaam kyun hain?
+Input table aur output table ek cheez kyun nahi hain?
 ---
-URL engine aur database ka naam hai. `jdbc:h2:mem:inj` H2 ko memory database `inj` batata hai. `DriverManager.getConnection` us URL se session kholta hai. `Connection` us session ka handle hai. Statement isi handle pe banta hai.
-
-Memory database connection band hote hi jaati hai, isliye program table usi `try` mein banata hai. Do URLs do databases hain. `inj`, `tx`, aur `batch` isliye alag hain taaki ek program ki rows doosre mein na dikhen. Yeh lesson names hain, kisi host ka address nahi.
+Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. JDBC woh Java API hai jo database se baat karti hai. Upar wala SQL wahi do rows hain jo Java program insert karta hai. Buri query quote ko SQL text mein jod deti hai, isliye dono naam wapas aate hain. Prepared statement quote ko value ki tarah bhejti hai, isliye count 0 hai. Transfer program rollback karta hai aur 100 phir 40 print karta hai. MySQL aur Postgres alag driver class names aur URLs use karte hain. PreparedStatement ke calls ki shape wahi rehti hai.
 :::
 
 :::qa
-Glued string do naam kyun laati hai aur placeholder zero kyun?
+Is lesson mein MySQL aur Postgres kahan alag hain?
 ---
-`badName` ke andar quote hai. `Statement` use SQL text mein jodta hai, isliye predicate `name = 'x' OR '1'='1'` ban jaata hai. Doosra hissa true hai, dono rows aati hain, Asha phir Rahul. Yeh local lesson hai. Live system pe yahi jod mat chhodna.
-
-`PreparedStatement` `?` rakhta hai aur `setString` poori string ko ek value banata hai. Koi student is naam se nahi hai, isliye `COUNT(*)` `0` hai. Shape SQL ka fixed rehta hai. User input isi tarah bhejo, string jod se nahi.
+Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.
 :::
 
 :::qa
-wasNull ke bina getInt zero galat kyun hai?
+READ COMMITTED kya mana karta hai?
 ---
-`getInt` NULL ko `0` bana kar deta hai. Stored zero bhi `0` hai. Dono print ek jaise hain. `wasNull()` usi get ke baad true hota hai jab value NULL thi. Is lesson ki H2 check mein pehli row `0 false` thi aur doosri `0 true`.
-
-Bina `wasNull` ke NULL balance zero dikhega. Transfer aur count dono galat ho sakte hain. `getString` NULL pe null reference deta hai, jo alag dikhta hai. `getInt` chhupa leta hai. Isliye int column pe `wasNull` pucho jab zero valid ho.
+Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.
 :::
 
 :::qa
-Rollback ke baad 100 aur 40 kyun rehte hain?
+Primary key kya hai, aur foreign key kya hai?
 ---
-Create aur insert auto-commit on rehte hue ho chuke hain. H2 DDL ko rollback kar sakta hai agar woh usi transaction mein ho, isliye woh kaam pehle khatam hai. Phir do updates ek transaction mein hain: `30` ek account se doosre pe. `rollback()` dono updates hata deta hai. Shuruaat `100` aur `40` rehti hai.
-
-`commit()` isi pair ko `70` aur `70` rakhta. Woh printed program nahi hai. Printed program rollback hai. Adha transfer nahi bachta. Ya dono updates rehte hain, ya dono nahi.
+Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.
 :::
 
 :::qa
-Try-with-resources close order kya hai?
+LEFT JOIN mein NULL ka matlab kya hai?
 ---
-Band hona ulta hai declaration ke. Result set pehle, phir statement, phir connection. Andar wala `try` pehle khatam hota hai, isliye `InjectDemo` ka result set statement se pehle band hota hai. Connection sabse baad mein. Connection pehle band karoge to baaki close ek band session pe jaayenge.
-
-Batch mein bhi yahi hai. Table wala statement apne `try` ke end pe band hota hai. Prepared statement apne `try` ke end pe. Connection bahar wale `try` ke end pe. Pool ho to yahi `close` connection wapas pool mein karta hai. Bina close ke woh udhaar pe atki rehti hai.
+NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.
 :::
 
-:::qa
-Pool size 10 aur N+1 loop ka rishta kya hai?
----
-`maximumPoolSize=10` is chapter ka lesson default hai. Yeh kisi company ki pool setting nahi. `connectionTimeout=30000` bhi lesson default hai. Pool connection reuse karta hai. `close` use wapas karta hai. Size badhaane se slow SQL tez nahi hoti. Plan alag se padho.
+## Problems
 
-Teen orders ka loop `1 + 3` trips hai, matlab `4`. Ek join `1` trip hai. Picture wahi dikhati hai. Loop har id pe alag `executeQuery` hai, chahe user repeat ho. Join ek statement hai. Placeholder us join ya us lookup pe `PreparedStatement` se bhejo.
-:::
+Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.
+
+1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
+2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
+3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
+4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
+5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
+6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Keys &amp; Constraints — SQL &amp; Databases" data-title-en="Keys &amp; Constraints — SQL &amp; Databases" data-desc-hi="Super key, primary key, CHECK, DEFAULT, foreign key, aur delete actions ka dry run." data-desc-en="A dry run of super keys, primary keys, CHECK, DEFAULT, foreign keys, and delete actions.">
+<html lang="hi" data-title-hi="Keys aur Constraints — SQL &amp; Databases" data-title-en="Keys and Constraints — SQL &amp; Databases" data-desc-hi="Primary key aur foreign key, aur woh sale jo dosa ki taraf point kar sakti hai." data-desc-en="A primary key and a foreign key, and the sale that is allowed to point at dosa.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,8 +18,8 @@
       document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
-  <title>Keys &amp; Constraints — SQL &amp; Databases</title>
-  <meta name="description" content="Super key, primary key, CHECK, DEFAULT, foreign key, aur delete actions ka dry run.">
+  <title>Keys aur Constraints — SQL &amp; Databases</title>
+  <meta name="description" content="Primary key aur foreign key, aur woh sale jo dosa ki taraf point kar sakti hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -62,632 +62,112 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/"><span class="num">01</span><span class="lang-hi">DBMS Basics</span><span class="lang-en">DBMS Basics</span></a></li><li><a href="../../../course/sql/sql-crud/"><span class="num">02</span><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></a></li><li><a href="../../../course/sql/filtering-sorting/"><span class="num">03</span><span class="lang-hi">Filtering &amp; Sorting</span><span class="lang-en">Filtering &amp; Sorting</span></a></li><li><a href="../../../course/sql/aggregation-groupby/"><span class="num">04</span><span class="lang-hi">Aggregation &amp; GROUP BY</span><span class="lang-en">Aggregation &amp; GROUP BY</span></a></li><li><a href="../../../course/sql/joins/"><span class="num">05</span><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></a></li><li><a href="../../../course/sql/subqueries-cte/"><span class="num">06</span><span class="lang-hi">Subqueries &amp; CTEs</span><span class="lang-en">Subqueries &amp; CTEs</span></a></li><li><a href="../../../course/sql/keys-constraints/" aria-current="page"><span class="num">07</span><span class="lang-hi">Keys &amp; Constraints</span><span class="lang-en">Keys &amp; Constraints</span></a></li><li><a href="../../../course/sql/indexes/"><span class="num">08</span><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></a></li><li><a href="../../../course/sql/transactions-acid/"><span class="num">09</span><span class="lang-hi">Transactions &amp; ACID</span><span class="lang-en">Transactions &amp; ACID</span></a></li><li><a href="../../../course/sql/normalization/"><span class="num">10</span><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></a></li><li><a href="../../../course/sql/views-stored-procedures/"><span class="num">11</span><span class="lang-hi">Views &amp; Stored Procedures</span><span class="lang-en">Views &amp; Stored Procedures</span></a></li><li><a href="../../../course/sql/query-optimization/"><span class="num">12</span><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></a></li><li><a href="../../../course/sql/jdbc/"><span class="num">13</span><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></a></li><li><a href="../../../course/sql/nosql-mongodb/"><span class="num">14</span><span class="lang-hi">NoSQL MongoDB</span><span class="lang-en">NoSQL MongoDB</span></a></li><li><a href="../../../course/sql/redis/"><span class="num">15</span><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design Basics</a></li><li><a href="../../../course/system-design-cases/">System Design Case Studies</a></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li></ol>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/"><span class="num">01</span><span class="lang-hi">DBMS ki buniyad</span><span class="lang-en">DBMS Basics</span></a></li><li><a href="../../../course/sql/sql-crud/"><span class="num">02</span><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></a></li><li><a href="../../../course/sql/filtering-sorting/"><span class="num">03</span><span class="lang-hi">Filtering aur Sorting</span><span class="lang-en">Filtering and Sorting</span></a></li><li><a href="../../../course/sql/aggregation-groupby/"><span class="num">04</span><span class="lang-hi">Aggregation aur GROUP BY</span><span class="lang-en">Aggregation and GROUP BY</span></a></li><li><a href="../../../course/sql/joins/"><span class="num">05</span><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></a></li><li><a href="../../../course/sql/subqueries-cte/"><span class="num">06</span><span class="lang-hi">Subqueries aur CTEs</span><span class="lang-en">Subqueries and CTEs</span></a></li><li><a href="../../../course/sql/keys-constraints/" aria-current="page"><span class="num">07</span><span class="lang-hi">Keys aur Constraints</span><span class="lang-en">Keys and Constraints</span></a></li><li><a href="../../../course/sql/indexes/"><span class="num">08</span><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></a></li><li><a href="../../../course/sql/transactions-acid/"><span class="num">09</span><span class="lang-hi">Transactions aur ACID</span><span class="lang-en">Transactions and ACID</span></a></li><li><a href="../../../course/sql/normalization/"><span class="num">10</span><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></a></li><li><a href="../../../course/sql/views-stored-procedures/"><span class="num">11</span><span class="lang-hi">Views aur Procedures</span><span class="lang-en">Views and Procedures</span></a></li><li><a href="../../../course/sql/query-optimization/"><span class="num">12</span><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></a></li><li><a href="../../../course/sql/jdbc/"><span class="num">13</span><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></a></li><li><a href="../../../course/sql/nosql-mongodb/"><span class="num">14</span><span class="lang-hi">NoSQL aur MongoDB</span><span class="lang-en">NoSQL and MongoDB</span></a></li><li><a href="../../../course/sql/redis/"><span class="num">15</span><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design Basics</a></li><li><a href="../../../course/system-design-cases/">System Design Case Studies</a></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
-      <h1><span class="lang-hi">Keys &amp; Constraints</span><span class="lang-en">Keys &amp; Constraints</span></h1>
+      <h1><span class="lang-hi">Keys aur Constraints</span><span class="lang-en">Keys and Constraints</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 7 of 15</p>
-      <p class="lede">Super key, primary key, CHECK, DEFAULT, foreign key, aur delete actions ka dry run.</p>
+      <p class="lede">Primary key aur foreign key, aur woh sale jo dosa ki taraf point kar sakti hai.</p>
       <ul class="meta">
-        <li>22 min read</li>
-        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=primary-key">primary-key</a> <a class="tag" href="../../../search/?tag=foreign-key">foreign-key</a> <a class="tag" href="../../../search/?tag=unique">unique</a> <a class="tag" href="../../../search/?tag=check">check</a></li>
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=primary-key">primary-key</a> <a class="tag" href="../../../search/?tag=foreign-key">foreign-key</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-super-key-candidate-key-primary-alternate">1. Super key, candidate key, primary, alternate</a><ol><li><a href="#hi-11-super-key-and-candidate-key">1.1 Super key and candidate key</a></li><li><a href="#hi-12-primary-key-and-alternate-key">1.2 Primary key and alternate key</a></li></ol></li><li><a href="#hi-2-not-null-unique-check-and-default">2. NOT NULL, UNIQUE, CHECK, and DEFAULT</a><ol><li><a href="#hi-21-not-null-and-unique">2.1 NOT NULL and UNIQUE</a></li><li><a href="#hi-22-check-and-default">2.2 CHECK and DEFAULT</a></li></ol></li><li><a href="#hi-3-foreign-key-and-on-delete-cascade">3. Foreign key and ON DELETE CASCADE</a><ol><li><a href="#hi-31-the-parent-row-must-exist">3.1 The parent row must exist</a></li><li><a href="#hi-32-cascade-removes-the-matching-children">3.2 CASCADE removes the matching children</a></li></ol></li><li><a href="#hi-4-on-delete-set-null-and-restrict">4. ON DELETE SET NULL and RESTRICT</a><ol><li><a href="#hi-41-set-null-keeps-the-row">4.1 SET NULL keeps the row</a></li><li><a href="#hi-42-restrict-and-no-action-reject-the-delete">4.2 RESTRICT and NO ACTION reject the delete</a></li></ol></li><li><a href="#hi-5-composite-keys-and-violations">5. Composite keys and violations</a><ol><li><a href="#hi-51-a-key-made-of-two-columns">5.1 A key made of two columns</a></li><li><a href="#hi-52-what-a-violation-does">5.2 What a violation does</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
-<p>Key ka matlab hai columns ka aisa set jo ek row ko baaki rows se alag pehchane. Constraint ka matlab hai woh rule jo engine likh kar rakhta hai, application ke code se pehle. Is chapter mein paanch sawal hain. Super key, candidate key, primary key, aur alternate key ka farak kya hai? <code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code>, aur <code>DEFAULT</code> galat value pe kya karte hain? Foreign key parent ko kaise pakadti hai, aur <code>ON DELETE CASCADE</code> child rows ko kyun hata deta hai? <code>ON DELETE SET NULL</code> row ko kyun rakhta hai, aur <code>ON DELETE RESTRICT</code> parent ko kyun rok deta hai? Composite key do columns se kaise banta hai, aur violation pe engine kaun sa message deta hai?</p>
-<p>Scripts SQLite pe chalti hain. Naam lesson ke hain. Yeh kisi company ka private chart nahi hai. <code>PRAGMA foreign_keys = ON</code> script mein isliye hai kyunki reader us line ko dekhe. Is folder ka SQL runner pragma pehle se on karta hai. <a href="../dbms-basics/">DBMS Basics</a> table aur row dikha chuka hai. <a href="../sql-crud/">SQL CRUD</a> insert aur delete dikha chuka hai. Failed statement ka rollback <a href="../transactions-acid/">Transactions &amp; ACID</a> mein hai. Unique key ko tez dhoondhna <a href="../indexes/">Indexes</a> mein hai.</p>
-<h2 id="hi-1-super-key-candidate-key-primary-alternate"><a href="#hi-1-super-key-candidate-key-primary-alternate">1. Super key, candidate key, primary, alternate</a></h2>
-<h3 id="hi-11-super-key-and-candidate-key"><a href="#hi-11-super-key-and-candidate-key">1.1 Super key and candidate key</a></h3>
-<p>Super key koi bhi column set hai jo row ko unique banaye. <code>parent</code> mein <code>id</code> unique hai, isliye <code>(id)</code> super key hai. <code>(id, code)</code> bhi super key hai, kyunki id pehle se unique hai. Extra column uniqueness ko nahi todta. <code>code</code> akela super key nahi hai. Do logon ka code NULL ho sakta hai, ya same text ho sakta hai. NULL <code>=</code> NULL true nahi hota, isliye &quot;same&quot; bhi pakka nahi kehte.</p>
-<p>Candidate key minimal super key hai. Matlab itna chhota set ho ki ek column hatao to uniqueness chali jaaye. <code>(id)</code> candidate hai, kyunki id ke bina set bacha hi nahi. <code>(id, code)</code> candidate nahi hai, kyunki <code>code</code> hataane ke baad <code>(id)</code> ab bhi unique hai. Candidate ka matlab &quot;koi bhi unique set&quot; nahi hai. Matlab &quot;chhota unique set&quot; hai.</p>
-<h3 id="hi-12-primary-key-and-alternate-key"><a href="#hi-12-primary-key-and-alternate-key">1.2 Primary key and alternate key</a></h3>
-<p>Primary key woh candidate hai jise aap ne table ki pehchaan chuna. Ek table mein ek primary key hoti hai. Yahan <code>id</code> primary hai. <code>name</code> par <code>UNIQUE NOT NULL</code> hai, isliye <code>name</code> bhi candidate hai. Use primary nahi chuna gaya, isliye <code>name</code> alternate key hai. Alternate ka matlab doosra candidate hai, koi bhi unique-looking column nahi. <code>code</code> alternate nahi hai, kyunki woh unique hai hi nahi.</p>
-<p>Standard kehta hai primary key NULL nahi ho sakti, aur duplicate bhi nahi. SQLite mein <code>INTEGER PRIMARY KEY</code> yeh NOT NULL rule pakadta hai. <code>INT PRIMARY KEY</code> purani quirk ki wajah se NULL ko jaane de sakta hai. Is chapter ki scripts NULL id daalti nahi. Apni table mein <code>INTEGER PRIMARY KEY</code> likho, ya <code>NOT NULL</code> saath jod do. Duplicate id phir bhi rukta hai. Doosri baar id 1 daalne pe message <code>UNIQUE constraint failed: parent.id</code> aata hai. Nayi row save nahi hoti.</p>
-<h2 id="hi-2-not-null-unique-check-and-default"><a href="#hi-2-not-null-unique-check-and-default">2. NOT NULL, UNIQUE, CHECK, and DEFAULT</a></h2>
-<h3 id="hi-21-not-null-and-unique"><a href="#hi-21-not-null-and-unique">2.1 NOT NULL and UNIQUE</a></h3>
-<p><code>NOT NULL</code> ka matlab hai is column mein value honi hi chahiye. NULL insert pe statement fail hoti hai. Khaali string <code>''</code> NULL nahi hai. Woh ek value hai, isliye <code>NOT NULL</code> use rokta nahi. <code>UNIQUE</code> ka matlab hai do rows mein same value na ho. SQLite <code>UNIQUE</code> column mein kai NULL jaane deta hai, kyunki NULL NULL ke barabar nahi hota. Isliye sirf <code>UNIQUE</code> candidate key nahi banata. Candidate ke liye <code>UNIQUE NOT NULL</code> chahiye, jaise <code>name</code> pe hai.</p>
-<p>Duplicate primary key aur duplicate <code>UNIQUE</code> dono <code>UNIQUE constraint failed</code> kehte hain. <code>CHECK</code> aur foreign key alag line kehte hain, agle hisse mein. Yahan yaad rakho: rule tootne pe row save nahi hoti. Query error ke saath rukti hai. Aadhi row table mein nahi jaati.</p>
-<h3 id="hi-22-check-and-default"><a href="#hi-22-check-and-default">2.2 CHECK and DEFAULT</a></h3>
-<p><code>CHECK (qty &gt; 0)</code> tab true hona chahiye jab row likhi jaaye. qty 0 ya negative pe message <code>CHECK constraint failed: qty &gt; 0</code> aata hai. Row save nahi hoti. <code>DEFAULT 1</code> tab chalta hai jab <code>INSERT</code> us column ko chhod de. Aap qty 3 bhejo to 3 save hota hai, default nahi. <code>UPDATE</code> purani value ko default se nahi badalta. Default sirf missing insert ke liye hai.</p>
-<p>Neeche pehli insert sirf <code>id</code> bhejti hai, isliye qty 1 hai. Doosri insert qty 3 bhejti hai, isliye qty 3 hai. Dono <code>CHECK</code> se guzarte hain, kyunki 1 aur 3 zero se bade hain. CASCADE wali table mein bhi yahi <code>CHECK</code> aur <code>DEFAULT</code> hain, lekin wahan har insert qty bhejti hai, isliye default wahan dikhta nahi.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE item (
-  id INT PRIMARY KEY,
-  qty INT NOT NULL DEFAULT 1 CHECK (qty &gt; 0)
-);
-INSERT INTO item (id) VALUES (1);
-INSERT INTO item VALUES (2, 3);
-SELECT id, qty FROM item ORDER BY id;</code></pre></figure>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Yeh chapter Keys aur Constraints hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. Primary key ek row ko pehchanti hai. id 1 dosa hai, aur doosri row 1 dobara use nahi kar sakti. Foreign key kehti hai sale.dish_id wahi dish.id hona chahiye jo maujood hai. CI runner SQLite foreign keys on karta hai. dish_id 9 ka insert fail hota. Yeh script woh failing insert nahi karti, kyunki failed statement build rok deti hai. Jo row safal hai woh key maanti hai. Postgres aur MySQL wahi idea enforce karte hain. Primary key foreign key nahi hai. Primary key dish hai. Foreign key woh sale hai jo dish ki taraf point karti hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.</p>
+<p>MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.</p>
+<p>Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.</p>
+<p>dish pe primary key hai. sale.dish_id foreign key hai. Sale dosa ki taraf point karti hai.</p>
+<table><thead><tr><th>sale.id</th><th>dish.name</th><th>qty</th></tr></thead><tbody><tr><td>1</td><td>dosa</td><td>2</td></tr></tbody></table>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE sale (id INTEGER PRIMARY KEY, dish_id INTEGER NOT NULL REFERENCES dish(id), qty INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'dosa');
+INSERT INTO sale VALUES (1, 1, 2);
+SELECT sale.id, dish.name, sale.qty FROM sale JOIN dish ON dish.id = sale.dish_id;</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|qty
-1|1
-2|3</code></pre></figure>
-<h2 id="hi-3-foreign-key-and-on-delete-cascade"><a href="#hi-3-foreign-key-and-on-delete-cascade">3. Foreign key and ON DELETE CASCADE</a></h2>
-<h3 id="hi-31-the-parent-row-must-exist"><a href="#hi-31-the-parent-row-must-exist">3.1 The parent row must exist</a></h3>
-<p>Foreign key ka matlab hai child ka column parent ki key ko point kare. Yahan <code>child.pid</code> <code>parent.id</code> ko point karta hai. <code>PRAGMA foreign_keys = ON</code> SQLite se yeh rule lagwata hai. Bina pragma ke sqlite shell foreign key ko ignore kar sakta hai, aur child aisi parent id rakh sakta hai jo hai hi nahi. Is folder ka runner pragma pehle se on karta hai. Script mein line isliye hai taaki aap use dekho, aur shell mein paste karo to rule on rahe.</p>
-<p>Parent na ho aur child <code>pid</code> 1 ho, to message <code>FOREIGN KEY constraint failed</code> aata hai. Row save nahi hoti. Yeh <code>CHECK</code> se alag line hai, lekin dono mein &quot;constraint failed&quot; hai. Duplicate primary key ki line alag hai: <code>UNIQUE constraint failed</code>.</p>
-<h3 id="hi-32-cascade-removes-the-matching-children"><a href="#hi-32-cascade-removes-the-matching-children">3.2 CASCADE removes the matching children</a></h3>
-<p>Delete se pehle teen child hain. 10 ka pid 1 hai, qty 2, yeh Asha hai. 11 ka pid 1 hai, qty 1, yeh bhi Asha hai. 12 ka pid 2 hai, qty 3, yeh Rahul hai. <code>DELETE FROM parent WHERE id = 1</code> Asha ko hataata hai. <code>ON DELETE CASCADE</code> un child ko bhi hataata hai jinka pid 1 hai. 10 aur 11 jaate hain. 12 Rahul pe hai, Rahul delete nahi hua, isliye 12 rehta hai. Result <code>12|2|3</code> hai.</p>
-<p>qty 0 is table mein <code>CHECK</code> se fail hota. Insert mein qty chhod do to <code>DEFAULT 1</code> lagta hai. Is script ki inserts qty bhejti hain, isliye default yahan chalta nahi. Woh pichhli <code>item</code> query mein dikh chuka hai.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
-CREATE TABLE parent (
-  id INT PRIMARY KEY,
-  name TEXT NOT NULL UNIQUE,
-  code TEXT
-);
-CREATE TABLE child (
-  id INT PRIMARY KEY,
-  pid INT,
-  qty INT NOT NULL DEFAULT 1 CHECK (qty &gt; 0),
-  FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE CASCADE
-);
-INSERT INTO parent (id, name) VALUES (1,'Asha'),(2,'Rahul');
-INSERT INTO child (id, pid, qty) VALUES (10,1,2),(11,1,1),(12,2,3);
-DELETE FROM parent WHERE id = 1;
-SELECT id, pid, qty FROM child ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid|qty
-12|2|3</code></pre></figure>
-<p><code>name</code> is table mein <code>UNIQUE NOT NULL</code> hai. Wahi alternate key hai jo pehle section mein thi. <code>id</code> primary hai. <code>code</code> key nahi hai.</p>
-<figure class="code"><figcaption><span>CascadeLeft.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> CascadeLeft {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:CascadeLeft;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// ON DELETE CASCADE on H2. After parent 1 is deleted, child 12 remains.</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE parent (id INT PRIMARY KEY)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;CREATE TABLE child (id INT PRIMARY KEY, pid INT, qty INT, FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE CASCADE)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;INSERT INTO parent VALUES (1), (2)&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO child (id, pid, qty) VALUES (?, ?, ?)&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">11</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">1</span>); ps.executeUpdate();
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">12</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">2</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">3</span>); ps.executeUpdate();
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;DELETE FROM parent WHERE id = ?&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>);
-                ps.executeUpdate();
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id, pid, qty FROM child ORDER BY id&quot;</span>);
-                 ResultSet rs = ps.executeQuery()) {
-                <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getInt(<span class="tok-n">2</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getInt(<span class="tok-n">3</span>));
-            }
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>12|2|3</code></pre></figure>
-<h2 id="hi-4-on-delete-set-null-and-restrict"><a href="#hi-4-on-delete-set-null-and-restrict">4. ON DELETE SET NULL and RESTRICT</a></h2>
-<h3 id="hi-41-set-null-keeps-the-row"><a href="#hi-41-set-null-keeps-the-row">4.1 SET NULL keeps the row</a></h3>
-<p><code>ON DELETE SET NULL</code> parent ke delete pe child ko nahi hataata. Woh <code>pid</code> mein NULL likh deta hai. Is script mein parent 1 Asha hai, child 10 usi ko point karta hai. Delete ke baad child ki id 10 rehti hai aur pid NULL hai. Output <code>10|NULL</code> hai. Link toot gaya, row bachi.</p>
-<p><code>SET NULL</code> tabhi chal sakta hai jab <code>pid</code> NULL allow kare. Agar <code>pid</code> <code>NOT NULL</code> ho, to wahi delete fail hota hai. Message <code>NOT NULL constraint failed: child.pid</code> aata hai. Parent row rehti hai, child row bhi purane pid ke saath rehti hai. Isliye <code>SET NULL</code> wali column ko nullable chhodo. CASCADE wale script mein pid nullable hai, lekin action CASCADE hai, NULL likhta nahi.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
-CREATE TABLE parent (id INT PRIMARY KEY, name TEXT NOT NULL);
-CREATE TABLE child (
-  id INT PRIMARY KEY,
-  pid INT REFERENCES parent(id) ON DELETE SET NULL
-);
-INSERT INTO parent VALUES (1,'Asha');
-INSERT INTO child VALUES (10,1);
-DELETE FROM parent WHERE id = 1;
-SELECT id, pid FROM child;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid
-10|NULL</code></pre></figure>
-<figure class="code"><figcaption><span>SetNullPid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> SetNullPid {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:SetNullPid;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// ON DELETE SET NULL on H2 clears pid and the child row stays</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE parent (id INT PRIMARY KEY)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;CREATE TABLE child (id INT PRIMARY KEY, pid INT, FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE SET NULL)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;INSERT INTO parent VALUES (1)&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO child (id, pid) VALUES (?, ?)&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">7</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.executeUpdate();
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;DELETE FROM parent WHERE id = ?&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.executeUpdate();
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT pid FROM child WHERE id = ?&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">7</span>);
-                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    System.out.println(cell(rs, <span class="tok-n">1</span>));
-                }
-            }
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NULL</code></pre></figure>
-<h3 id="hi-42-restrict-and-no-action-reject-the-delete"><a href="#hi-42-restrict-and-no-action-reject-the-delete">4.2 RESTRICT and NO ACTION reject the delete</a></h3>
-<p><code>ON DELETE RESTRICT</code> aur <code>ON DELETE NO ACTION</code> parent ko tab delete nahi karne dete jab koi child ab bhi us parent ko point karta ho. <code>PRAGMA foreign_keys = ON</code> ke saath dono reject karte hain. Message <code>FOREIGN KEY constraint failed</code> aata hai. Parent row rehti hai. Child row bhi rehti hai. CASCADE ki tarah child gayab nahi hota, aur SET NULL ki tarah pid NULL nahi hota.</p>
-<p>Farq tab hai jab constraint deferred ho. <code>RESTRICT</code> turant rokta hai, chahe check baad mein likha ho. <code>NO ACTION</code> check ke waqt dekhta hai, isliye ek hi transaction mein pehle child hat jaaye to baad mein parent delete ho sakta hai. Ordinary SQLite mein foreign key deferred nahi hoti. Isliye dono ka result wahi hai: child bacha ho to parent delete reject hota hai, aur parent row wahi ki wahi rehti hai. Action likho. Khali foreign key bhi isi reject pe aati hai, kyunki default action <code>NO ACTION</code> hai.</p>
-<h2 id="hi-5-composite-keys-and-violations"><a href="#hi-5-composite-keys-and-violations">5. Composite keys and violations</a></h2>
-<h3 id="hi-51-a-key-made-of-two-columns"><a href="#hi-51-a-key-made-of-two-columns">5.1 A key made of two columns</a></h3>
-<p>Composite key ka matlab hai key do ya usse zyada columns ki hai. <code>PRIMARY KEY (student, course)</code> ka matlab hai yeh pair unique hai. <code>student</code> akela repeat ho sakta hai. <code>course</code> akela repeat ho sakta hai. Pair repeat nahi ho sakta. Neeche Asha do baar hai, kyunki course Java aur SQL alag hain. SQL do baar hai, kyunki student Asha aur Rahul alag hain. <code>ORDER BY student, course</code> Java ko SQL se pehle rakhta hai, isliye Asha Java pehle aati hai.</p>
-<p><code>(student, course)</code> candidate hai, kyunki dono mein se ek hatao to uniqueness toot jaati hai. <code>(student, course, mark)</code> super key hai, kyunki pair pehle se unique hai aur mark extra hai. Yeh candidate nahi hai, kyunki mark hataane ke baad bhi pair unique rehta hai. Super key candidate se bada ho sakta hai. Candidate minimal hota hai.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE seat (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  mark INT,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO seat VALUES ('Asha','SQL',80),('Asha','Java',70),('Rahul','SQL',75);
-SELECT student, course, mark FROM seat ORDER BY student, course;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student|course|mark
-Asha|Java|70
-Asha|SQL|80
-Rahul|SQL|75</code></pre></figure>
-<h3 id="hi-52-what-a-violation-does"><a href="#hi-52-what-a-violation-does">5.2 What a violation does</a></h3>
-<p>Violation ka matlab hai statement rule todti hai, phir engine use reject karta hai. Galat row save nahi hoti. Jo pehle se sahi tha, woh rehta hai. Duplicate primary key pe message <code>UNIQUE constraint failed</code> aata hai. <code>CHECK</code> pe <code>CHECK constraint failed</code> aata hai. Foreign key pe, chahe galat <code>pid</code> ho ya <code>ON DELETE RESTRICT</code> parent ko child ke rehte hataaye, message <code>FOREIGN KEY constraint failed</code> aata hai. In teeno mein &quot;constraint failed&quot; shabd hai. <code>UNIQUE</code> wali line alag shuru hoti hai.</p>
-<p><code>ON DELETE RESTRICT</code> fail ho to parent row rehti hai. <code>SET NULL</code> us column pe jo <code>NOT NULL</code> hai, message <code>NOT NULL constraint failed</code> aata hai, aur parent phir bhi rehta hai. In failing statements ko is chapter ki checked SQL mein nahi daala gaya, kyunki runner unhe error maanta hai. Message yahan prose mein hain, taaki aap unhe pehchaan sako. Bada rollback <a href="../transactions-acid/">Transactions &amp; ACID</a> mein hai.</p>
-<blockquote class="note"><p>Yaad rakho: candidate minimal hota hai. Primary chuna hua candidate hai. Alternate baaki candidate hai. <code>NOT IN</code> jaisa NULL trap yahan nahi hai. Yahan NULL <code>UNIQUE</code> mein kai baar ja sakta hai, isliye key ke saath <code>NOT NULL</code> likho. Child bacha ho to <code>RESTRICT</code> parent ko nahi hatata.</p></blockquote>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|qty
+1|dosa|2</code></pre></figure>
+<p>Keys aur Constraints ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. Keys and Constraints tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.</p>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>Primary key ek row ko pehchanti hai. id 1 dosa hai, aur doosri row 1 dobara use nahi kar sakti. Foreign key kehti hai sale.dish_id wahi dish.id hona chahiye jo maujood hai. CI runner SQLite foreign keys on karta hai. dish_id 9 ka insert fail hota. Yeh script woh failing insert nahi karti, kyunki failed statement build rok deti hai. Jo row safal hai woh key maanti hai. Postgres aur MySQL wahi idea enforce karte hain. Primary key foreign key nahi hai. Primary key dish hai. Foreign key woh sale hai jo dish ki taraf point karti hai.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Output ko input grid se pehle padhna.</li><li>SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.</li><li>Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.</li><li>H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>1. Super key, candidate key, primary, alternate.</strong> Super key koi bhi column set hai jo row ko unique banaye.</li><li><strong>2. NOT NULL, UNIQUE, CHECK, and DEFAULT.</strong> <code>NOT NULL</code> ka matlab hai is column mein value honi hi chahiye.</li><li><strong>3. Foreign key and ON DELETE CASCADE.</strong> Foreign key ka matlab hai child ka column parent ki key ko point kare.</li><li><strong>4. ON DELETE SET NULL and RESTRICT.</strong> <code>ON DELETE SET NULL</code> parent ke delete pe child ko nahi hataata.</li><li><strong>5. Composite keys and violations.</strong> Composite key ka matlab hai key do ya usse zyada columns ki hai.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li><code>(id)</code> candidate kyun hai, aur <code>(id, code)</code> super key hokar bhi candidate kyun nahi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>(id)</code> candidate key hai, kyunki id akela har row ko pehchanta hai. <code>(id, code)</code> super key hai, candidate nahi, kyunki <code>code</code> hataane ke baad bhi id row ko pehchanta hai. Is sample mein code <code>A</code> do rows pe hai.</p>
-<ol><li>Super key koi bhi column set hai jo row ko alag pehchane. Candidate key sabse chhota super key hai. Usme se ek bhi column hatao to pehchaan toot jaaye.</li><li><code>id</code> primary key hai. Primary key woh candidate hai jo table ne chuna. Id <code>1</code> aur id <code>2</code> alag rows hain, chahe dono ka code <code>A</code> ho.</li><li><code>(id, code)</code> bhi unique hai, sirf isliye kyunki <code>id</code> unique hai. Extra column <code>code</code> pehchaan ke liye zaroori nahi. Isliye yeh super key hai aur candidate nahi.</li><li><code>code</code> akela candidate nahi, kyunki <code>A</code> do baar aaya. Do rows ek hi code rakh sakti hain.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE parent (
-  id INT PRIMARY KEY,
-  name TEXT NOT NULL UNIQUE,
-  code TEXT
-);
-INSERT INTO parent (id, name, code) VALUES (1, 'Asha', 'A'), (2, 'Rahul', 'A');
-SELECT id, name, code FROM parent ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|code
-1|Asha|A
-2|Rahul|A</code></pre></figure>
-<p><strong>Edges:</strong> Khali table pe koi row nahi, phir bhi <code>id</code> candidate rehta hai. Doosri row id <code>1</code> ke saath insert karoge to <code>UNIQUE constraint failed: parent.id</code> aata hai. <code>code</code> NULL do rows pe allowed hai, isliye code candidate nahi ban sakta. <code>name</code> yahan alag candidate hai, kyunki woh <code>UNIQUE</code> bhi hai aur <code>NOT NULL</code> bhi.</p></div></details>
-<ol start="2"><li><code>name</code> alternate key kyun hai? Sirf <code>UNIQUE</code> candidate ke liye kaafi kyun nahi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>name</code> alternate key hai, kyunki woh candidate hai aur primary key nahi. Sirf <code>UNIQUE</code> candidate ke liye kaafi nahi, kyunki do NULL names save ho jaate hain aur un rows ki pehchaan naam se nahi hoti.</p>
-<ol><li>Is table mein primary key <code>id</code> hai. Primary key chuna hua candidate hai. Alternate key baaki candidate hai, jo primary nahi bana.</li><li>Chapter wali <code>name</code> column <code>NOT NULL</code> aur <code>UNIQUE</code> hoti hai. Har row ka naam hota hai aur dohra naam reject hota hai. Woh pehchaan ka kaam kar sakti hai, isliye alternate key hai.</li><li>Neeche wali <code>badge.name</code> sirf <code>UNIQUE</code> hai. NULL unknown hai. SQLite UNIQUE check mein NULL ko doosre NULL ke barabar nahi maanta, isliye id <code>1</code> aur id <code>2</code> dono NULL naam rakhte hain.</li><li>Jin rows ka naam NULL hai, unhe naam se nahi dhoondh sakte. Candidate key har row ko pehchane. Sirf <code>UNIQUE</code> yeh wada nahi karta. Saath mein <code>NOT NULL</code> chahiye.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE badge (
-  id INT PRIMARY KEY,
-  name TEXT UNIQUE
-);
-INSERT INTO badge (id, name) VALUES (1, NULL), (2, NULL);
-SELECT id, name FROM badge ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
-1|NULL
-2|NULL</code></pre></figure>
-<p><strong>Edges:</strong> Teesra NULL naam bhi insert ho jaata hai. Doosri row naam <code>Asha</code> do baar likhoge to <code>UNIQUE constraint failed: badge.name</code> aata hai. Khali table pe koi naam nahi. <code>NOT NULL UNIQUE</code> pe NULL insert <code>NOT NULL constraint failed</code> se rukta hai. Primary key khud NULL nahi ho sakti.</p></div></details>
-<ol start="3"><li>qty na do to kaun si value save hoti hai? qty 0 pe kaun sa message aata hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Qty na do to value <code>1</code> save hoti hai. Qty <code>0</code> pe message <code>CHECK constraint failed: qty &gt; 0</code> aata hai, aur woh row save nahi hoti.</p>
-<ol><li><code>DEFAULT 1</code> tab chalta hai jab <code>INSERT</code> column ko chhod de. Id <code>1</code> ki line mein qty nahi di, isliye engine <code>1</code> rakhta hai.</li><li>Id <code>2</code> pe qty <code>3</code> di gayi. Default tab nahi chalta jab value maujood ho. Result <code>3</code> hai.</li><li><code>CHECK (qty &gt; 0)</code> likhte waqt true hona chahiye. <code>0</code> is test pe fail hai. <code>0 &gt; 0</code> false hai. Engine row reject karta hai.</li><li>Jo rows pehle se sahi hain, woh rehti hain. Galat insert unhe nahi mitata. Yeh failing insert script mein nahi hai, kyunki runner error pe ruk jaata hai.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE item (
-  id INT PRIMARY KEY,
-  qty INT NOT NULL DEFAULT 1 CHECK (qty &gt; 0)
-);
-INSERT INTO item (id) VALUES (1);
-INSERT INTO item VALUES (2, 3);
-SELECT id, qty FROM item ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|qty
-1|1
-2|3</code></pre></figure>
-<p><strong>Edges:</strong> Khali table pe koi qty nahi. Negative qty bhi wahi CHECK message deti hai. <code>UPDATE</code> purani qty ko default se nahi badalta. Default sirf missing insert pe hai. Primary key dohra id <code>UNIQUE constraint failed: item.id</code> deta hai. Primary key woh column hai jo row ko pehchanta hai.</p></div></details>
-<ol start="4"><li>CASCADE se pehle kaun se child Asha pe hain, aur delete ke baad kaun si row bachti hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> CASCADE se pehle Asha (id <code>1</code>) pe child <code>10</code> aur <code>11</code> hain. Delete ke baad sirf child <code>12</code> bachta hai, pid <code>2</code> ke saath.</p>
-<ol><li>Foreign key <code>pid</code> parent ki <code>id</code> ko point karti hai. Foreign key woh column hai jo parent row se match kare, warna likhai reject ho. <code>ON DELETE CASCADE</code> ka matlab hai parent mitao to uske bachche bhi mito.</li><li>Pehli list Asha ke do bachche dikhati hai: qty <code>2</code> aur qty <code>1</code>. Rahul (id <code>2</code>) ka bachcha <code>12</code> is filter mein nahi, kyunki pid <code>1</code> nahi hai.</li><li><code>DELETE FROM parent WHERE id = 1</code> Asha ko hatata hai. Engine child <code>10</code> aur <code>11</code> bhi hata deta hai.</li><li>Aakhri list mein sirf <code>12|2|3</code> hai. Rahul aur uska bachcha is delete se nahi chheda.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
-CREATE TABLE parent (
-  id INT PRIMARY KEY,
-  name TEXT NOT NULL UNIQUE
-);
-CREATE TABLE child (
-  id INT PRIMARY KEY,
-  pid INT,
-  qty INT NOT NULL DEFAULT 1 CHECK (qty &gt; 0),
-  FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE CASCADE
-);
-INSERT INTO parent (id, name) VALUES (1, 'Asha'), (2, 'Rahul');
-INSERT INTO child (id, pid, qty) VALUES (10, 1, 2), (11, 1, 1), (12, 2, 3);
-SELECT id, pid, qty FROM child WHERE pid = 1 ORDER BY id;
-DELETE FROM parent WHERE id = 1;
-SELECT id, pid, qty FROM child ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid|qty
-10|1|2
-11|1|1
-
-id|pid|qty
-12|2|3</code></pre></figure>
-<p><strong>Edges:</strong> Asha ke koi child na hon to delete sirf parent hatata hai. Galat pid, jaise <code>9</code>, insert pe <code>FOREIGN KEY constraint failed</code> deta hai. Khali child table pe cascade karne ko kuch nahi. <code>PRAGMA foreign_keys</code> band ho to yeh rule so jaata hai. Is runner mein pragma on hai.</p></div></details>
-<ol start="5"><li><code>SET NULL</code> ke baad pid kya hai? <code>pid</code> agar <code>NOT NULL</code> ho to delete kyun fail hota hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>SET NULL</code> ke baad pid NULL hai. Child row <code>10</code> bachi rehti hai. <code>pid</code> agar <code>NOT NULL</code> ho to delete <code>NOT NULL constraint failed: child.pid</code> se fail hota hai, aur parent reh jaata hai.</p>
-<ol><li><code>ON DELETE SET NULL</code> parent ke delete pe child ko nahi mitata. Woh match column ko NULL kar deta hai. NULL ka matlab hai ab koi parent point nahi ho raha.</li><li>Delete se pehle pid <code>1</code> hai. Asha hatne ke baad query <code>10|NULL</code> deti hai. Row zinda hai, link nahi.</li><li>Foreign key NULL ko allowed maanti hai jab column NULL ho sake. Foreign key woh column hai jo parent se match kare ya NULL ho.</li><li><code>NOT NULL</code> wala <code>pid</code> NULL accept nahi karta. Engine parent delete ko rok deta hai, message <code>NOT NULL constraint failed: child.pid</code>. Parent row us failing case mein rehti hai. Woh statement script mein nahi hai.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
-CREATE TABLE parent (id INT PRIMARY KEY, name TEXT NOT NULL);
-CREATE TABLE child (
-  id INT PRIMARY KEY,
-  pid INT REFERENCES parent(id) ON DELETE SET NULL
-);
-INSERT INTO parent VALUES (1, 'Asha');
-INSERT INTO child VALUES (10, 1);
-DELETE FROM parent WHERE id = 1;
-SELECT id, pid FROM child;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid
-10|NULL</code></pre></figure>
-<p><strong>Edges:</strong> Child pehle se NULL pid ho to parent delete us row ko waise hi chhodta hai. Khali child table pe delete sirf parent hatata hai. Do bachche hon to dono ka pid NULL ho jaata hai. Galat action naam SQLite syntax error deta hai, rule chup chaap skip nahi hota.</p></div></details>
-<ol start="6"><li><code>RESTRICT</code> aur <code>NO ACTION</code> ordinary SQLite mein parent delete ko kyun reject karte hain? Parent row rehti hai ya nahi?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Ordinary SQLite mein <code>RESTRICT</code> aur <code>NO ACTION</code> dono parent delete ko reject karte hain jab child <code>10</code> ab bhi pid <code>1</code> pe ho. Message <code>FOREIGN KEY constraint failed</code> hai. Parent row rehti hai.</p>
-<ol><li>Neeche wali query dikhati hai ki child <code>10</code> parent <code>1</code> ko point karta hai. Jab tak yeh link hai, parent ko hatana rule todta hai.</li><li><code>ON DELETE RESTRICT</code> turant rokta hai. <code>ON DELETE NO ACTION</code> check ke waqt rokta hai. Ordinary SQLite foreign key ko defer nahi karti, isliye dono ka nateeja yahi hai: delete fail, parent zinda.</li><li>Foreign key ka default action <code>NO ACTION</code> hai. Action likhe bina bhi yahi reject aata hai. Foreign key woh column hai jo parent row se match kare.</li><li>CASCADE bachche ko mitaata. SET NULL pid ko NULL karta. RESTRICT aur NO ACTION in dono mein se kuch nahi karte. Woh likhai ko rok dete hain.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
-CREATE TABLE parent (id INT PRIMARY KEY, name TEXT NOT NULL);
-CREATE TABLE child (
-  id INT PRIMARY KEY,
-  pid INT REFERENCES parent(id) ON DELETE RESTRICT
-);
-INSERT INTO parent VALUES (1, 'Asha');
-INSERT INTO child VALUES (10, 1);
-SELECT p.id AS parent_id, c.id AS child_id
-FROM parent p
-JOIN child c ON c.pid = p.id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>parent_id|child_id
-1|10</code></pre></figure>
-<p><strong>Edges:</strong> Child pehle delete ho jaaye to parent delete chalne lagta hai. Khali child table pe restrict kuch nahi rokta. Join ka matlab hai do tables ki rows ko condition pe jodna. Yahan join sirf dikhane ke liye hai. Failing delete script mein nahi hai, kyunki runner <code>FOREIGN KEY constraint failed</code> pe ruk jaata hai. Deferred <code>NO ACTION</code> mein pehle child hatao to baad ka parent delete nikal sakta hai. <code>RESTRICT</code> defer ke baad bhi turant rokta hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p><code>CascadeLine.java</code> likho. Pehli line <code>12|2|3</code> print karo. Yeh woh child hai jo CASCADE ke baad bachta hai. Doosri line <code>NULL</code> print karo. Yeh SET NULL ke baad wala pid hai. Public class aur file ka naam same rakho. <code>System.in</code> mat use karo. Dono SQL scripts chala ke in lines se milao.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>12|2|3
-NULL</code></pre></figure>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Super key, candidate key, primary key, aur alternate key ka farak kya hai?</summary><div class="qa__a prose"><p>Super key koi bhi aisa set hai jo row ko unique pehchane. <code>(id)</code> super key hai. <code>(id, code)</code> bhi hai, kyunki extra column uniqueness ko nahi todta. Candidate key minimal super key hai. Ek column bhi hatao to set unique nahi rehta. <code>(id, code)</code> candidate nahi hai, kyunki <code>code</code> ke bina <code>(id)</code> kaafi hai. Yahi minimal hone ka matlab hai.</p>
-<p>Primary key woh ek candidate hai jise table ki pehchaan chuna gaya. Yahan woh <code>id</code> hai. Alternate key baaki candidate hai. <code>name</code> par <code>UNIQUE NOT NULL</code> hai, isliye woh candidate hai, aur primary nahi chuna gaya, isliye alternate hai. <code>code</code> alternate nahi hai. Woh unique hai hi nahi, aur NULL bhi ho sakta hai.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>SQLite primary key pe NULL kyun aa sakta hai?</summary><div class="qa__a prose"><p>SQL standard kehta hai primary key NULL nahi ho sakti aur duplicate nahi ho sakti. SQLite <code>INTEGER PRIMARY KEY</code> pe NOT NULL pakadta hai. <code>INT PRIMARY KEY</code> purani quirk hai. Us par NULL insert ho sakta hai. Is chapter ki scripts NULL id daalti nahi, lekin column type <code>INT</code> hai. Apni table mein <code>INTEGER PRIMARY KEY</code> likho, ya <code>NOT NULL</code> saath likho, taaki NULL ruke.</p>
-<p>Duplicate alag rule hai, aur woh is quirk se nahi bachta. Doosri baar wahi id daalne pe <code>UNIQUE constraint failed</code> aata hai aur nayi row save nahi hoti. <code>name</code> pe <code>UNIQUE NOT NULL</code> likha hai, isliye woh column NULL bhi nahi leta aur duplicate bhi nahi leta. Wahi use alternate key banata hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>CHECK aur DEFAULT ek saath kaise chalte hain?</summary><div class="qa__a prose"><p><code>CHECK (qty &gt; 0)</code> har likhi jaane wali value pe lagta hai. 0 aur negative fail hote hain. Message <code>CHECK constraint failed: qty &gt; 0</code> hota hai. Row save nahi hoti. <code>DEFAULT 1</code> tab bharta hai jab <code>INSERT</code> qty column ko chhod de. Aap 3 bhejo to 3 save hota hai. Default purani row ko <code>UPDATE</code> pe nahi badalta.</p>
-<p>Dono saath reh sakte hain, kyunki default 1 check se guzarta hai. Agar default 0 hota, to missing insert bhi check pe fail hota. Isliye default ko wahi value do jo check true kare. <code>NOT NULL</code> ke saath default isliye useful hai kyunki column khali nahi reh sakta, aur aap har insert mein number nahi likhna chahte.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>PRAGMA foreign_keys = ON kyun likha hai?</summary><div class="qa__a prose"><p>SQLite foreign key ko tab tak ignore karta hai jab tak yeh pragma on na ho. Bina iske child aisi <code>pid</code> rakh sakta hai jiska parent hai hi nahi, aur parent delete ho sakta hai jab child ab bhi use point kare. Rule likha hua bhi soya rehta hai. Is folder ka runner script se pehle pragma on kar deta hai. Phir bhi script mein line hai, taaki aap shell mein paste karo to rule on dikhe.</p>
-<p>Pragma on hone ke baad galat <code>pid</code> pe <code>FOREIGN KEY constraint failed</code> aata hai. <code>ON DELETE CASCADE</code>, <code>SET NULL</code>, aur <code>RESTRICT</code> bhi isi switch ke baad sach mein chalte hain. Pragma off ho to action ki line bhi kaam nahi karti. Test mein pragma ko script ke saath rakho, taaki result us shell pe depend na kare jahan pragma band ho.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>CASCADE, SET NULL, aur RESTRICT mein kya rehta hai?</summary><div class="qa__a prose"><p><code>CASCADE</code> parent ke saath matching child ko hata deta hai. Asha delete hoti hai to child 10 aur 11 jaate hain. Child 12 Rahul pe hai, isliye <code>12|2|3</code> bachta hai. <code>SET NULL</code> child ko rakhta hai aur <code>pid</code> mein NULL likhta hai, isliye <code>10|NULL</code> aata hai. <code>pid</code> <code>NOT NULL</code> ho to yeh likh nahi sakta, message <code>NOT NULL constraint failed</code> aata hai, aur parent rehta hai.</p>
-<p><code>RESTRICT</code> aur ordinary <code>NO ACTION</code> child ke rehte parent delete ko reject karte hain. Message <code>FOREIGN KEY constraint failed</code> hota hai. Parent row rehti hai, child bhi rehta hai. Deferred constraint pe <code>NO ACTION</code> check tak intezaar kar sakta hai aur <code>RESTRICT</code> turant rokta hai. Yahan foreign key deferred nahi hai, isliye dono parent ko chhodte nahi.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Composite key mein kaun si value repeat ho sakti hai?</summary><div class="qa__a prose"><p>Composite primary key <code>(student, course)</code> pair ko unique banati hai. Student akela repeat ho sakta hai. Asha Java aur Asha SQL dono sahi hain. Course akela repeat ho sakta hai. Asha SQL aur Rahul SQL dono sahi hain. Wahi pair do baar nahi ho sakta. Doosri Asha SQL pe <code>UNIQUE constraint failed</code> aata hai, kyunki primary key uniqueness <code>UNIQUE</code> ki line se fail hoti hai.</p>
-<p>Pair candidate hai, kyunki ek column hatao to do Asha ya do SQL alag na padhein. Pair plus <code>mark</code> super key hai, candidate nahi, kyunki mark extra hai. Super key koi bhi unique set hai, candidate uska minimal roop hai. Order <code>ORDER BY student, course</code> se aaya hai, key ke order se nahi.</p></div></details></div>
-      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../subqueries-cte/"><span>Pichla</span><strong>Subqueries &amp; CTEs</strong></a><a class="pager__next" href="../indexes/"><span>Agla</span><strong>Indexes</strong></a></nav>
+<ul><li>Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.</li><li>SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.</li><li>Primary key ek row ko pehchanti hai. id 1 dosa hai, aur doosri row 1 dobara use nahi kar sakti. Foreign key kehti hai sale.dish_id wahi dish.id hona chahiye jo maujood hai.</li><li>Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.</li><li>READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.</li></ul>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Is chapter ki input table ki pehli row kya hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. Primary key ek row ko pehchanti hai.</p></div></details>
+<ol start="2"><li>CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.</p></div></details>
+<ol start="3"><li>Is chapter ke change pe WHERE gayab ho to kya hoga?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Input table aur output table ek cheez kyun nahi hain?</summary><div class="qa__a prose"><p>Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. Primary key ek row ko pehchanti hai. id 1 dosa hai, aur doosri row 1 dobara use nahi kar sakti. Foreign key kehti hai sale.dish_id wahi dish.id hona chahiye jo maujood hai. CI runner SQLite foreign keys on karta hai. dish_id 9 ka insert fail hota. Yeh script woh failing insert nahi karti, kyunki failed statement build rok deti hai. Jo row safal hai woh key maanti hai. Postgres aur MySQL wahi idea enforce karte hain. Primary key foreign key nahi hai. Primary key dish hai. Foreign key woh sale hai jo dish ki taraf point karti hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Is lesson mein MySQL aur Postgres kahan alag hain?</summary><div class="qa__a prose"><p>Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>READ COMMITTED kya mana karta hai?</summary><div class="qa__a prose"><p>Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Primary key kya hai, aur foreign key kya hai?</summary><div class="qa__a prose"><p>Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>LEFT JOIN mein NULL ka matlab kya hai?</summary><div class="qa__a prose"><p>NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.</p>
+<ol><li><a href="https://www.postgresql.org/docs/current/sql.html" rel="noopener noreferrer" target="_blank">PostgreSQL SQL commands</a></li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html" rel="noopener noreferrer" target="_blank">PostgreSQL isolation</a></li><li><a href="https://www.postgresql.org/docs/current/functions-matching.html" rel="noopener noreferrer" target="_blank">PostgreSQL pattern matching</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/select.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 SELECT</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 isolation</a></li><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener noreferrer" target="_blank">SQLite expressions</a></li></ol></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../subqueries-cte/"><span>Pichla</span><strong>Subqueries aur CTEs</strong></a><a class="pager__next" href="../indexes/"><span>Agla</span><strong>Indexes</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 7 of 15</p>
-      <p class="lede">A dry run of super keys, primary keys, CHECK, DEFAULT, foreign keys, and delete actions.</p>
+      <p class="lede">A primary key and a foreign key, and the sale that is allowed to point at dosa.</p>
       <ul class="meta">
-        <li>22 min read</li>
-        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=primary-key">primary-key</a> <a class="tag" href="../../../search/?tag=foreign-key">foreign-key</a> <a class="tag" href="../../../search/?tag=unique">unique</a> <a class="tag" href="../../../search/?tag=check">check</a></li>
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=primary-key">primary-key</a> <a class="tag" href="../../../search/?tag=foreign-key">foreign-key</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-super-key-candidate-key-primary-alternate">1. Super key, candidate key, primary, alternate</a><ol><li><a href="#en-11-super-key-and-candidate-key">1.1 Super key and candidate key</a></li><li><a href="#en-12-primary-key-and-alternate-key">1.2 Primary key and alternate key</a></li></ol></li><li><a href="#en-2-not-null-unique-check-and-default">2. NOT NULL, UNIQUE, CHECK, and DEFAULT</a><ol><li><a href="#en-21-not-null-and-unique">2.1 NOT NULL and UNIQUE</a></li><li><a href="#en-22-check-and-default">2.2 CHECK and DEFAULT</a></li></ol></li><li><a href="#en-3-foreign-key-and-on-delete-cascade">3. Foreign key and ON DELETE CASCADE</a><ol><li><a href="#en-31-the-parent-row-must-exist">3.1 The parent row must exist</a></li><li><a href="#en-32-cascade-removes-the-matching-children">3.2 CASCADE removes the matching children</a></li></ol></li><li><a href="#en-4-on-delete-set-null-and-restrict">4. ON DELETE SET NULL and RESTRICT</a><ol><li><a href="#en-41-set-null-keeps-the-row">4.1 SET NULL keeps the row</a></li><li><a href="#en-42-restrict-and-no-action-reject-the-delete">4.2 RESTRICT and NO ACTION reject the delete</a></li></ol></li><li><a href="#en-5-composite-keys-and-violations">5. Composite keys and violations</a><ol><li><a href="#en-51-a-key-made-of-two-columns">5.1 A key made of two columns</a></li><li><a href="#en-52-what-a-violation-does">5.2 What a violation does</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
-<p>A key is a set of columns that picks one row out from the others. A constraint is a rule the engine stores, before application code runs. This chapter answers five questions. What is the difference between a super key, a candidate key, a primary key, and an alternate key? What do <code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code>, and <code>DEFAULT</code> do to a bad value? How does a foreign key point at a parent, and why does <code>ON DELETE CASCADE</code> remove child rows? Why does <code>ON DELETE SET NULL</code> keep the row, and why does <code>ON DELETE RESTRICT</code> block the parent? How is a composite key built from two columns, and what does the engine say when a rule breaks?</p>
-<p>The scripts run on SQLite. The names are lesson names. They are not a private company chart. <code>PRAGMA foreign_keys = ON</code> is in the script so a reader can see that line. The SQL runner in this folder already turns the pragma on. <a href="../dbms-basics/">DBMS Basics</a> already showed a table and a row. <a href="../sql-crud/">SQL CRUD</a> already showed insert and delete. Rollback of a failed statement is in <a href="../transactions-acid/">Transactions &amp; ACID</a>. Finding a unique key quickly is in <a href="../indexes/">Indexes</a>.</p>
-<h2 id="en-1-super-key-candidate-key-primary-alternate"><a href="#en-1-super-key-candidate-key-primary-alternate">1. Super key, candidate key, primary, alternate</a></h2>
-<h3 id="en-11-super-key-and-candidate-key"><a href="#en-11-super-key-and-candidate-key">1.1 Super key and candidate key</a></h3>
-<p>A super key is any set of columns that makes a row unique. In <code>parent</code>, <code>id</code> is unique, so <code>(id)</code> is a super key. <code>(id, code)</code> is a super key too, because <code>id</code> was already unique. An extra column does not break uniqueness. <code>code</code> alone is not a super key. Two people can both have a NULL code, or the same text. <code>NULL = NULL</code> is not true, so &quot;the same&quot; is not a safe claim either.</p>
-<p>A candidate key is a minimal super key. The set is so small that removing one column loses uniqueness. <code>(id)</code> is a candidate, because nothing is left if <code>id</code> is removed. <code>(id, code)</code> is not a candidate, because after <code>code</code> is removed <code>(id)</code> is still unique. A candidate does not mean &quot;any unique set&quot;. It means &quot;a smallest unique set&quot;.</p>
-<h3 id="en-12-primary-key-and-alternate-key"><a href="#en-12-primary-key-and-alternate-key">1.2 Primary key and alternate key</a></h3>
-<p>A primary key is the candidate you chose as the identity of the table. A table has one primary key. Here <code>id</code> is the primary key. <code>name</code> is <code>UNIQUE NOT NULL</code>, so <code>name</code> is a candidate too. It was not chosen as the primary key, so <code>name</code> is the alternate key. An alternate key is another candidate, not just any column that looks unique. <code>code</code> is not an alternate key, because it is not unique.</p>
-<p>The standard says a primary key cannot be NULL and cannot be duplicated. In SQLite, <code>INTEGER PRIMARY KEY</code> enforces that NOT NULL rule. <code>INT PRIMARY KEY</code> is an old quirk and can store NULL. The scripts in this chapter do not insert a NULL id. On your own table, write <code>INTEGER PRIMARY KEY</code>, or add <code>NOT NULL</code>. A duplicate id is still rejected. Inserting id 1 a second time reports <code>UNIQUE constraint failed: parent.id</code>. The new row is not stored.</p>
-<h2 id="en-2-not-null-unique-check-and-default"><a href="#en-2-not-null-unique-check-and-default">2. NOT NULL, UNIQUE, CHECK, and DEFAULT</a></h2>
-<h3 id="en-21-not-null-and-unique"><a href="#en-21-not-null-and-unique">2.1 NOT NULL and UNIQUE</a></h3>
-<p><code>NOT NULL</code> means the column must hold a value. An insert of NULL fails the statement. The empty string <code>''</code> is not NULL. It is a value, so <code>NOT NULL</code> does not block it. <code>UNIQUE</code> means two rows cannot hold the same value. SQLite allows several NULLs in a <code>UNIQUE</code> column, because NULL is not equal to NULL. That is why <code>UNIQUE</code> alone does not make a candidate key. A candidate needs <code>UNIQUE NOT NULL</code>, the way <code>name</code> is written.</p>
-<p>A duplicate primary key and a duplicate <code>UNIQUE</code> value both say <code>UNIQUE constraint failed</code>. <code>CHECK</code> and a foreign key use a different line, covered below. Keep this: when a rule breaks, the row is not stored. The statement stops with an error. A half-written row does not land in the table.</p>
-<h3 id="en-22-check-and-default"><a href="#en-22-check-and-default">2.2 CHECK and DEFAULT</a></h3>
-<p><code>CHECK (qty &gt; 0)</code> must be true when the row is written. A qty of 0 or a negative number reports <code>CHECK constraint failed: qty &gt; 0</code>. The row is not stored. <code>DEFAULT 1</code> runs when the <code>INSERT</code> omits that column. If you send qty 3, 3 is stored, not the default. <code>UPDATE</code> does not replace an old value with the default. The default is only for a missing insert.</p>
-<p>The first insert below sends only <code>id</code>, so qty is 1. The second insert sends qty 3, so qty is 3. Both pass <code>CHECK</code>, because 1 and 3 are above zero. The CASCADE table later has the same <code>CHECK</code> and <code>DEFAULT</code>, but every insert there sends qty, so the default is not visible there.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE item (
-  id INT PRIMARY KEY,
-  qty INT NOT NULL DEFAULT 1 CHECK (qty &gt; 0)
-);
-INSERT INTO item (id) VALUES (1);
-INSERT INTO item VALUES (2, 3);
-SELECT id, qty FROM item ORDER BY id;</code></pre></figure>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>This chapter is Keys and Constraints. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. A primary key identifies one row. id 1 is dosa, and a second row cannot reuse 1. A foreign key says sale.dish_id must be a dish.id that exists. The CI runner turns SQLite foreign keys on. An insert of dish_id 9 would fail. This script does not do that failing insert, because a failed statement would stop the build. The successful row is the one that obeys the key. Postgres and MySQL enforce the same idea. A primary key is not a foreign key. The primary key is the dish. The foreign key is the sale pointing at the dish.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.</p>
+<p>MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.</p>
+<p>Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.</p>
+<p>dish has the primary key. sale.dish_id is the foreign key. The sale points at dosa.</p>
+<table><thead><tr><th>sale.id</th><th>dish.name</th><th>qty</th></tr></thead><tbody><tr><td>1</td><td>dosa</td><td>2</td></tr></tbody></table>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE sale (id INTEGER PRIMARY KEY, dish_id INTEGER NOT NULL REFERENCES dish(id), qty INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'dosa');
+INSERT INTO sale VALUES (1, 1, 2);
+SELECT sale.id, dish.name, sale.qty FROM sale JOIN dish ON dish.id = sale.dish_id;</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|qty
-1|1
-2|3</code></pre></figure>
-<h2 id="en-3-foreign-key-and-on-delete-cascade"><a href="#en-3-foreign-key-and-on-delete-cascade">3. Foreign key and ON DELETE CASCADE</a></h2>
-<h3 id="en-31-the-parent-row-must-exist"><a href="#en-31-the-parent-row-must-exist">3.1 The parent row must exist</a></h3>
-<p>A foreign key means a child column points at a parent key. Here <code>child.pid</code> points at <code>parent.id</code>. <code>PRAGMA foreign_keys = ON</code> tells SQLite to honor that rule. Without the pragma, the sqlite shell can ignore foreign keys, and a child can store a parent id that does not exist. The runner in this folder already turns the pragma on. The line is in the script so you can see it, and so a paste into the shell keeps the rule on.</p>
-<p>If there is no parent and the child uses <code>pid</code> 1, the message is <code>FOREIGN KEY constraint failed</code>. The row is not stored. That line is different from <code>CHECK</code>, but both contain &quot;constraint failed&quot;. The duplicate primary key line is different: <code>UNIQUE constraint failed</code>.</p>
-<h3 id="en-32-cascade-removes-the-matching-children"><a href="#en-32-cascade-removes-the-matching-children">3.2 CASCADE removes the matching children</a></h3>
-<p>Before the delete there are three children. Child 10 has pid 1 and qty 2, which is Asha. Child 11 has pid 1 and qty 1, which is also Asha. Child 12 has pid 2 and qty 3, which is Rahul. <code>DELETE FROM parent WHERE id = 1</code> removes Asha. <code>ON DELETE CASCADE</code> also removes children whose pid is 1. Children 10 and 11 go. Child 12 points at Rahul, and Rahul was not deleted, so 12 stays. The result is <code>12|2|3</code>.</p>
-<p>A qty of 0 fails <code>CHECK</code> on this table. Omit qty on an insert and <code>DEFAULT 1</code> applies. The inserts in this script send qty, so the default does not run here. That case already showed up in the <code>item</code> query.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
-CREATE TABLE parent (
-  id INT PRIMARY KEY,
-  name TEXT NOT NULL UNIQUE,
-  code TEXT
-);
-CREATE TABLE child (
-  id INT PRIMARY KEY,
-  pid INT,
-  qty INT NOT NULL DEFAULT 1 CHECK (qty &gt; 0),
-  FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE CASCADE
-);
-INSERT INTO parent (id, name) VALUES (1,'Asha'),(2,'Rahul');
-INSERT INTO child (id, pid, qty) VALUES (10,1,2),(11,1,1),(12,2,3);
-DELETE FROM parent WHERE id = 1;
-SELECT id, pid, qty FROM child ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid|qty
-12|2|3</code></pre></figure>
-<p><code>name</code> on this table is <code>UNIQUE NOT NULL</code>. That is the alternate key from the first section. <code>id</code> is the primary key. <code>code</code> is not a key.</p>
-<figure class="code"><figcaption><span>CascadeLeft.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> CascadeLeft {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:CascadeLeft;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// ON DELETE CASCADE on H2. After parent 1 is deleted, child 12 remains.</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE parent (id INT PRIMARY KEY)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;CREATE TABLE child (id INT PRIMARY KEY, pid INT, qty INT, FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE CASCADE)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;INSERT INTO parent VALUES (1), (2)&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO child (id, pid, qty) VALUES (?, ?, ?)&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">11</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">1</span>); ps.executeUpdate();
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">12</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">2</span>); ps.setInt(<span class="tok-n">3</span>, <span class="tok-n">3</span>); ps.executeUpdate();
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;DELETE FROM parent WHERE id = ?&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>);
-                ps.executeUpdate();
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT id, pid, qty FROM child ORDER BY id&quot;</span>);
-                 ResultSet rs = ps.executeQuery()) {
-                <span class="tok-k">while</span> (rs.next()) System.out.println(rs.getInt(<span class="tok-n">1</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getInt(<span class="tok-n">2</span>) + <span class="tok-s">&quot;|&quot;</span> + rs.getInt(<span class="tok-n">3</span>));
-            }
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>12|2|3</code></pre></figure>
-<h2 id="en-4-on-delete-set-null-and-restrict"><a href="#en-4-on-delete-set-null-and-restrict">4. ON DELETE SET NULL and RESTRICT</a></h2>
-<h3 id="en-41-set-null-keeps-the-row"><a href="#en-41-set-null-keeps-the-row">4.1 SET NULL keeps the row</a></h3>
-<p><code>ON DELETE SET NULL</code> does not remove the child when the parent is deleted. It writes NULL into <code>pid</code>. In this script parent 1 is Asha, and child 10 points at her. After the delete, the child id is still 10 and pid is NULL. The output is <code>10|NULL</code>. The link is gone, and the row remains.</p>
-<p><code>SET NULL</code> can run only when <code>pid</code> allows NULL. If <code>pid</code> is <code>NOT NULL</code>, that same delete fails. The message is <code>NOT NULL constraint failed: child.pid</code>. The parent row stays, and the child row stays with the old pid. Leave the <code>SET NULL</code> column nullable. In the CASCADE script, pid is nullable too, but the action is CASCADE, so it does not write NULL.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
-CREATE TABLE parent (id INT PRIMARY KEY, name TEXT NOT NULL);
-CREATE TABLE child (
-  id INT PRIMARY KEY,
-  pid INT REFERENCES parent(id) ON DELETE SET NULL
-);
-INSERT INTO parent VALUES (1,'Asha');
-INSERT INTO child VALUES (10,1);
-DELETE FROM parent WHERE id = 1;
-SELECT id, pid FROM child;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid
-10|NULL</code></pre></figure>
-<figure class="code"><figcaption><span>SetNullPid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> SetNullPid {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:SetNullPid;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// ON DELETE SET NULL on H2 clears pid and the child row stays</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE parent (id INT PRIMARY KEY)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;CREATE TABLE child (id INT PRIMARY KEY, pid INT, FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE SET NULL)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;INSERT INTO parent VALUES (1)&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO child (id, pid) VALUES (?, ?)&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">7</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">1</span>); ps.executeUpdate();
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;DELETE FROM parent WHERE id = ?&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.executeUpdate();
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT pid FROM child WHERE id = ?&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">7</span>);
-                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    System.out.println(cell(rs, <span class="tok-n">1</span>));
-                }
-            }
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>NULL</code></pre></figure>
-<h3 id="en-42-restrict-and-no-action-reject-the-delete"><a href="#en-42-restrict-and-no-action-reject-the-delete">4.2 RESTRICT and NO ACTION reject the delete</a></h3>
-<p><code>ON DELETE RESTRICT</code> and <code>ON DELETE NO ACTION</code> do not allow a parent delete while a child still points at that parent. With <code>PRAGMA foreign_keys = ON</code>, both reject the delete. The message is <code>FOREIGN KEY constraint failed</code>. The parent row stays. The child row stays too. The child does not vanish the way it does under CASCADE, and pid does not become NULL the way it does under <code>SET NULL</code>.</p>
-<p>The difference shows up when the constraint is deferred. <code>RESTRICT</code> blocks immediately, even if the check was written for later. <code>NO ACTION</code> looks at check time, so inside one transaction the child can be removed first and the parent delete can then succeed. In ordinary SQLite a foreign key is not deferred. The result of both is the same: while a child remains, the parent delete is rejected, and the parent row stays where it was. Write the action. A foreign key with no action clause hits this same rejection, because the default action is <code>NO ACTION</code>.</p>
-<h2 id="en-5-composite-keys-and-violations"><a href="#en-5-composite-keys-and-violations">5. Composite keys and violations</a></h2>
-<h3 id="en-51-a-key-made-of-two-columns"><a href="#en-51-a-key-made-of-two-columns">5.1 A key made of two columns</a></h3>
-<p>A composite key is a key made of two or more columns. <code>PRIMARY KEY (student, course)</code> means the pair is unique. <code>student</code> alone can repeat. <code>course</code> alone can repeat. The pair cannot repeat. Below, Asha appears twice, because the courses Java and SQL differ. SQL appears twice, because the students Asha and Rahul differ. <code>ORDER BY student, course</code> puts Java before SQL, so Asha Java comes first.</p>
-<p><code>(student, course)</code> is a candidate, because removing either column loses uniqueness. <code>(student, course, mark)</code> is a super key, because the pair was already unique and <code>mark</code> is extra. It is not a candidate, because the pair stays unique after <code>mark</code> is removed. A super key can be wider than a candidate. A candidate is minimal.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE seat (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  mark INT,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO seat VALUES ('Asha','SQL',80),('Asha','Java',70),('Rahul','SQL',75);
-SELECT student, course, mark FROM seat ORDER BY student, course;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student|course|mark
-Asha|Java|70
-Asha|SQL|80
-Rahul|SQL|75</code></pre></figure>
-<h3 id="en-52-what-a-violation-does"><a href="#en-52-what-a-violation-does">5.2 What a violation does</a></h3>
-<p>A violation means the statement breaks a rule, and the engine rejects it. The bad row is not stored. What was already valid stays. A duplicate primary key reports <code>UNIQUE constraint failed</code>. <code>CHECK</code> reports <code>CHECK constraint failed</code>. A foreign key, whether the <code>pid</code> is missing or <code>ON DELETE RESTRICT</code> tries to remove a parent that still has a child, reports <code>FOREIGN KEY constraint failed</code>. All three contain the words &quot;constraint failed&quot;. The <code>UNIQUE</code> line starts differently.</p>
-<p>When <code>ON DELETE RESTRICT</code> fails, the parent row stays. <code>SET NULL</code> on a column that is <code>NOT NULL</code> reports <code>NOT NULL constraint failed</code>, and the parent still stays. Those failing statements are not inside a checked SQL fence in this chapter, because the runner treats them as errors. The messages are in the prose so you can recognize them. The larger rollback story is in <a href="../transactions-acid/">Transactions &amp; ACID</a>.</p>
-<blockquote class="note"><p>Keep this: a candidate is minimal. The primary key is the candidate you chose. An alternate key is a remaining candidate. Several NULLs can sit in a <code>UNIQUE</code> column, so write <code>NOT NULL</code> on a key. While a child remains, <code>RESTRICT</code> does not remove the parent.</p></blockquote>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|qty
+1|dosa|2</code></pre></figure>
+<p>Say the rows out loud before you trust the pipe table. For Keys and Constraints, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. Keys and Constraints is done when you can rebuild that output from the input without looking back.</p>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>A primary key identifies one row. id 1 is dosa, and a second row cannot reuse 1. A foreign key says sale.dish_id must be a dish.id that exists. The CI runner turns SQLite foreign keys on. An insert of dish_id 9 would fail. This script does not do that failing insert, because a failed statement would stop the build. The successful row is the one that obeys the key. Postgres and MySQL enforce the same idea. A primary key is not a foreign key. The primary key is the dish. The foreign key is the sale pointing at the dish.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Reading the output before the input grid.</li><li>Comparing with the wrong sign. SQL comparison is =, and assignment is SET.</li><li>Expecting Postgres LIKE to match Dosa and dosa. It will not.</li><li>Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>1. Super key, candidate key, primary, alternate.</strong> A super key is any set of columns that makes a row unique.</li><li><strong>2. NOT NULL, UNIQUE, CHECK, and DEFAULT.</strong> <code>NOT NULL</code> means the column must hold a value.</li><li><strong>3. Foreign key and ON DELETE CASCADE.</strong> A foreign key means a child column points at a parent key.</li><li><strong>4. ON DELETE SET NULL and RESTRICT.</strong> <code>ON DELETE SET NULL</code> does not remove the child when the parent is deleted.</li><li><strong>5. Composite keys and violations.</strong> A composite key is a key made of two or more columns.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>Why is <code>(id)</code> a candidate, and why is <code>(id, code)</code> a super key but not a candidate?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>(id)</code> is a candidate key, because id alone identifies every row. <code>(id, code)</code> is a super key and not a candidate, because id still identifies the row after <code>code</code> is removed. In this sample the code <code>A</code> sits on two rows.</p>
-<ol><li>A super key is any set of columns that identifies a row. A candidate key is the smallest super key. Remove any one of its columns and the identity breaks.</li><li><code>id</code> is the primary key. A primary key is the candidate the table chose. Id <code>1</code> and id <code>2</code> are different rows, even though both codes are <code>A</code>.</li><li><code>(id, code)</code> is unique only because <code>id</code> is unique. The extra column <code>code</code> is not required for identity. That makes it a super key and not a candidate.</li><li><code>code</code> alone is not a candidate, because <code>A</code> appears twice. Two rows can share one code.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE parent (
-  id INT PRIMARY KEY,
-  name TEXT NOT NULL UNIQUE,
-  code TEXT
-);
-INSERT INTO parent (id, name, code) VALUES (1, 'Asha', 'A'), (2, 'Rahul', 'A');
-SELECT id, name, code FROM parent ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|code
-1|Asha|A
-2|Rahul|A</code></pre></figure>
-<p><strong>Edges:</strong> An empty table has no row, and <code>id</code> is still a candidate. Inserting a second row with id <code>1</code> raises <code>UNIQUE constraint failed: parent.id</code>. NULL <code>code</code> is allowed on more than one row, so code cannot become a candidate. <code>name</code> is a separate candidate here, because it is both <code>UNIQUE</code> and <code>NOT NULL</code>.</p></div></details>
-<ol start="2"><li>Why is <code>name</code> an alternate key? Why is <code>UNIQUE</code> alone not enough for a candidate?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>name</code> is an alternate key because it is a candidate and it is not the primary key. <code>UNIQUE</code> alone is not enough for a candidate, because two NULL names are saved and those rows are not identified by the name.</p>
-<ol><li>In this table the primary key is <code>id</code>. A primary key is the candidate that was chosen. An alternate key is another candidate that was not chosen as primary.</li><li>The chapter's <code>name</code> column is <code>NOT NULL</code> and <code>UNIQUE</code>. Every row has a name, and a repeated name is rejected. That column can identify a row, so it is an alternate key.</li><li><code>badge.name</code> below is only <code>UNIQUE</code>. NULL means unknown. SQLite does not treat one NULL as equal to another NULL inside a UNIQUE check, so id <code>1</code> and id <code>2</code> both keep a NULL name.</li><li>Rows whose name is NULL cannot be found by that name. A candidate key has to identify every row. <code>UNIQUE</code> alone does not make that promise. <code>NOT NULL</code> has to sit beside it.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE badge (
-  id INT PRIMARY KEY,
-  name TEXT UNIQUE
-);
-INSERT INTO badge (id, name) VALUES (1, NULL), (2, NULL);
-SELECT id, name FROM badge ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name
-1|NULL
-2|NULL</code></pre></figure>
-<p><strong>Edges:</strong> A third NULL name inserts as well. Writing the name <code>Asha</code> on two rows raises <code>UNIQUE constraint failed: badge.name</code>. An empty table has no name. A NULL insert into <code>NOT NULL UNIQUE</code> stops with <code>NOT NULL constraint failed</code>. A primary key itself cannot be NULL.</p></div></details>
-<ol start="3"><li>Which value is stored when qty is omitted? Which message appears for qty 0?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> When qty is omitted, the saved value is <code>1</code>. On qty <code>0</code>, the message is <code>CHECK constraint failed: qty &gt; 0</code>, and that row is not saved.</p>
-<ol><li><code>DEFAULT 1</code> runs when <code>INSERT</code> leaves the column out. The line for id <code>1</code> gives no qty, so the engine stores <code>1</code>.</li><li>Id <code>2</code> was given qty <code>3</code>. The default does not run when a value is present. The result is <code>3</code>.</li><li><code>CHECK (qty &gt; 0)</code> has to be true at write time. <code>0</code> fails that test. <code>0 &gt; 0</code> is false. The engine rejects the row.</li><li>Rows that were already valid stay in place. A bad insert does not remove them. That failing insert is not in the script, because the runner stops on the error.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE item (
-  id INT PRIMARY KEY,
-  qty INT NOT NULL DEFAULT 1 CHECK (qty &gt; 0)
-);
-INSERT INTO item (id) VALUES (1);
-INSERT INTO item VALUES (2, 3);
-SELECT id, qty FROM item ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|qty
-1|1
-2|3</code></pre></figure>
-<p><strong>Edges:</strong> An empty table has no qty. A negative qty raises the same CHECK message. <code>UPDATE</code> does not replace an old qty with the default. The default is only for a missing insert. A repeated primary key raises <code>UNIQUE constraint failed: item.id</code>. A primary key is the column that identifies a row.</p></div></details>
-<ol start="4"><li>Which children point at Asha before CASCADE, and which row remains after the delete?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Before CASCADE, Asha (id <code>1</code>) has children <code>10</code> and <code>11</code>. After the delete, only child <code>12</code> remains, with pid <code>2</code>.</p>
-<ol><li>The foreign key <code>pid</code> points at the parent's <code>id</code>. A foreign key is a column that must match a parent row, or the write is rejected. <code>ON DELETE CASCADE</code> means deleting the parent also deletes those children.</li><li>The first list shows Asha's two children: qty <code>2</code> and qty <code>1</code>. Rahul's child <code>12</code> is outside this filter, because its pid is not <code>1</code>.</li><li><code>DELETE FROM parent WHERE id = 1</code> removes Asha. The engine also removes children <code>10</code> and <code>11</code>.</li><li>The last list is only <code>12|2|3</code>. Rahul and that child are untouched by this delete.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
-CREATE TABLE parent (
-  id INT PRIMARY KEY,
-  name TEXT NOT NULL UNIQUE
-);
-CREATE TABLE child (
-  id INT PRIMARY KEY,
-  pid INT,
-  qty INT NOT NULL DEFAULT 1 CHECK (qty &gt; 0),
-  FOREIGN KEY (pid) REFERENCES parent(id) ON DELETE CASCADE
-);
-INSERT INTO parent (id, name) VALUES (1, 'Asha'), (2, 'Rahul');
-INSERT INTO child (id, pid, qty) VALUES (10, 1, 2), (11, 1, 1), (12, 2, 3);
-SELECT id, pid, qty FROM child WHERE pid = 1 ORDER BY id;
-DELETE FROM parent WHERE id = 1;
-SELECT id, pid, qty FROM child ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid|qty
-10|1|2
-11|1|1
-
-id|pid|qty
-12|2|3</code></pre></figure>
-<p><strong>Edges:</strong> If Asha has no child, the delete removes only the parent. A bad pid, such as <code>9</code>, raises <code>FOREIGN KEY constraint failed</code> on insert. An empty child table gives CASCADE nothing to remove. With <code>PRAGMA foreign_keys</code> off, this rule is asleep. In this runner the pragma is on.</p></div></details>
-<ol start="5"><li>What is pid after <code>SET NULL</code>? Why does the delete fail if <code>pid</code> is <code>NOT NULL</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After <code>SET NULL</code>, pid is NULL. Child row <code>10</code> remains. If <code>pid</code> is <code>NOT NULL</code>, the delete fails with <code>NOT NULL constraint failed: child.pid</code>, and the parent stays.</p>
-<ol><li><code>ON DELETE SET NULL</code> does not remove the child when the parent is deleted. It writes NULL into the matching column. NULL means the row no longer points at a parent.</li><li>Before the delete, pid is <code>1</code>. After Asha is removed, the query returns <code>10|NULL</code>. The row is alive. The link is not.</li><li>A foreign key allows NULL when the column may be NULL. A foreign key is a column that matches a parent or is NULL.</li><li>A <code>NOT NULL</code> pid cannot accept NULL. The engine stops the parent delete with <code>NOT NULL constraint failed: child.pid</code>. The parent row stays in that failing case. That statement is not in the script.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
-CREATE TABLE parent (id INT PRIMARY KEY, name TEXT NOT NULL);
-CREATE TABLE child (
-  id INT PRIMARY KEY,
-  pid INT REFERENCES parent(id) ON DELETE SET NULL
-);
-INSERT INTO parent VALUES (1, 'Asha');
-INSERT INTO child VALUES (10, 1);
-DELETE FROM parent WHERE id = 1;
-SELECT id, pid FROM child;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|pid
-10|NULL</code></pre></figure>
-<p><strong>Edges:</strong> A child that already has a NULL pid is left as it is when the parent is deleted. An empty child table means the delete only removes the parent. Two children both get a NULL pid. A bad action name is a SQLite syntax error. The rule is not skipped in silence.</p></div></details>
-<ol start="6"><li>Why do <code>RESTRICT</code> and <code>NO ACTION</code> reject a parent delete in ordinary SQLite? Does the parent row stay?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> In ordinary SQLite, <code>RESTRICT</code> and <code>NO ACTION</code> both reject the parent delete while child <code>10</code> still points at pid <code>1</code>. The message is <code>FOREIGN KEY constraint failed</code>. The parent row stays.</p>
-<ol><li>The query below shows child <code>10</code> pointing at parent <code>1</code>. While that link exists, removing the parent breaks the rule.</li><li><code>ON DELETE RESTRICT</code> stops immediately. <code>ON DELETE NO ACTION</code> stops at check time. Ordinary SQLite does not defer a foreign key, so both end the same way: the delete fails and the parent remains.</li><li>The default action of a foreign key is <code>NO ACTION</code>. The same rejection appears when no action is written. A foreign key is a column that must match a parent row.</li><li>CASCADE removes the children. SET NULL writes NULL into pid. RESTRICT and NO ACTION do neither. They refuse the write.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
-CREATE TABLE parent (id INT PRIMARY KEY, name TEXT NOT NULL);
-CREATE TABLE child (
-  id INT PRIMARY KEY,
-  pid INT REFERENCES parent(id) ON DELETE RESTRICT
-);
-INSERT INTO parent VALUES (1, 'Asha');
-INSERT INTO child VALUES (10, 1);
-SELECT p.id AS parent_id, c.id AS child_id
-FROM parent p
-JOIN child c ON c.pid = p.id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>parent_id|child_id
-1|10</code></pre></figure>
-<p><strong>Edges:</strong> Once the child is deleted first, the parent delete can succeed. An empty child table gives RESTRICT nothing to block. A join pairs rows from two tables when a condition is true. The join here is only for display. The failing delete is not in the script, because the runner stops on <code>FOREIGN KEY constraint failed</code>. With a deferred <code>NO ACTION</code>, removing the child earlier in the same transaction can let the parent delete through. <code>RESTRICT</code> still stops at once, even when checks are deferred.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write <code>CascadeLine.java</code>. Print <code>12|2|3</code> on the first line. That is the child that remains after CASCADE. Print <code>NULL</code> on the second line. That is the pid after SET NULL. The public class and the file name must match. Do not use <code>System.in</code>. Run both SQL scripts and match these lines.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>12|2|3
-NULL</code></pre></figure>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What is the difference between a super key, a candidate key, a primary key, and an alternate key?</summary><div class="qa__a prose"><p>A super key is any set that identifies a row uniquely. <code>(id)</code> is a super key. <code>(id, code)</code> is one too, because an extra column does not break uniqueness. A candidate key is a minimal super key. Remove even one column and the set is no longer unique. <code>(id, code)</code> is not a candidate, because <code>(id)</code> is enough without <code>code</code>. That is what minimal means.</p>
-<p>A primary key is the one candidate chosen as the identity of the table. Here that is <code>id</code>. An alternate key is a remaining candidate. <code>name</code> is <code>UNIQUE NOT NULL</code>, so it is a candidate, and it was not chosen as the primary key, so it is the alternate key. <code>code</code> is not an alternate key. It is not unique, and it can be NULL.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why can a SQLite primary key store NULL?</summary><div class="qa__a prose"><p>The SQL standard says a primary key cannot be NULL and cannot be duplicated. SQLite enforces NOT NULL on <code>INTEGER PRIMARY KEY</code>. <code>INT PRIMARY KEY</code> is an old quirk. A NULL insert can succeed on it. The scripts in this chapter do not insert a NULL id, but the column type is written as <code>INT</code>. On your own table, write <code>INTEGER PRIMARY KEY</code>, or write <code>NOT NULL</code> beside it, so NULL is rejected.</p>
-<p>A duplicate is a separate rule, and the quirk does not waive it. Inserting the same id a second time reports <code>UNIQUE constraint failed</code>, and the new row is not stored. <code>name</code> is written <code>UNIQUE NOT NULL</code>, so that column accepts neither NULL nor a duplicate. That is what makes it an alternate key.</p></div></details>
-<details class="note qa" id="en-q3"><summary>How do CHECK and DEFAULT work together?</summary><div class="qa__a prose"><p><code>CHECK (qty &gt; 0)</code> applies to every value that is written. 0 and a negative number fail. The message is <code>CHECK constraint failed: qty &gt; 0</code>. The row is not stored. <code>DEFAULT 1</code> fills the column when an <code>INSERT</code> omits qty. If you send 3, 3 is stored. The default does not rewrite an old row on <code>UPDATE</code>.</p>
-<p>The two can sit together, because the default 1 passes the check. If the default were 0, a missing insert would fail the check too. Give the default a value that makes the check true. <code>DEFAULT</code> beside <code>NOT NULL</code> is useful because the column cannot be empty, and you do not want to type the number on every insert.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is PRAGMA foreign_keys = ON written in the script?</summary><div class="qa__a prose"><p>SQLite ignores foreign keys until this pragma is on. Without it, a child can store a <code>pid</code> whose parent does not exist, and a parent can be deleted while a child still points at it. The rule can be written and still asleep. The runner in this folder turns the pragma on before the script. The line is still in the script, so a paste into the shell shows the rule turned on.</p>
-<p>After the pragma is on, a bad <code>pid</code> reports <code>FOREIGN KEY constraint failed</code>. <code>ON DELETE CASCADE</code>, <code>SET NULL</code>, and <code>RESTRICT</code> actually run only after this switch. If the pragma is off, the action clause does nothing either. Keep the pragma with the script in a test, so the result does not depend on a shell that leaves the pragma off.</p></div></details>
-<details class="note qa" id="en-q5"><summary>What remains under CASCADE, SET NULL, and RESTRICT?</summary><div class="qa__a prose"><p><code>CASCADE</code> removes the matching children with the parent. When Asha is deleted, children 10 and 11 go. Child 12 points at Rahul, so <code>12|2|3</code> remains. <code>SET NULL</code> keeps the child and writes NULL into <code>pid</code>, so the row is <code>10|NULL</code>. If <code>pid</code> is <code>NOT NULL</code>, that write cannot happen, the message is <code>NOT NULL constraint failed</code>, and the parent stays.</p>
-<p><code>RESTRICT</code> and ordinary <code>NO ACTION</code> reject a parent delete while a child remains. The message is <code>FOREIGN KEY constraint failed</code>. The parent row stays, and the child stays too. On a deferred constraint, <code>NO ACTION</code> can wait until check time and <code>RESTRICT</code> blocks immediately. The foreign key here is not deferred, so both refuse to drop the parent.</p></div></details>
-<details class="note qa" id="en-q6"><summary>Which value can repeat in a composite key?</summary><div class="qa__a prose"><p>A composite primary key <code>(student, course)</code> makes the pair unique. The student alone can repeat. Asha with Java and Asha with SQL are both valid. The course alone can repeat. Asha with SQL and Rahul with SQL are both valid. The same pair cannot appear twice. A second Asha plus SQL reports <code>UNIQUE constraint failed</code>, because primary-key uniqueness fails with the <code>UNIQUE</code> line.</p>
-<p>The pair is a candidate, because removing one column no longer separates two Ashas or two SQL rows. The pair plus <code>mark</code> is a super key, not a candidate, because <code>mark</code> is extra. A super key is any unique set, and a candidate is its minimal form. The order came from <code>ORDER BY student, course</code>, not from the key itself.</p></div></details></div>
-      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../subqueries-cte/"><span>Previous</span><strong>Subqueries &amp; CTEs</strong></a><a class="pager__next" href="../indexes/"><span>Next</span><strong>Indexes</strong></a></nav>
+<ul><li>The input table is the grid above the script. The output table is the pipe result the build checks.</li><li>SQLite runs the script. Postgres and MySQL are named only where their rules differ.</li><li>A primary key identifies one row. id 1 is dosa, and a second row cannot reuse 1. A foreign key says sale.dish_id must be a dish.id that exists.</li><li>A missing WHERE or a missing join condition changes every row, not the one row in the story.</li><li>READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.</li></ul>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What is the first row of the input table in this chapter?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. A primary key identifies one row.</p></div></details>
+<ol start="2"><li>Which engine runs the script in CI, and which engines are the comparison?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.</p></div></details>
+<ol start="3"><li>What would a missing WHERE do on the change in this chapter?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why is the input table not the same thing as the output table?</summary><div class="qa__a prose"><p>The input is the rows you inserted. The output is what the query returned. A primary key identifies one row. id 1 is dosa, and a second row cannot reuse 1. A foreign key says sale.dish_id must be a dish.id that exists. The CI runner turns SQLite foreign keys on. An insert of dish_id 9 would fail. This script does not do that failing insert, because a failed statement would stop the build. The successful row is the one that obeys the key. Postgres and MySQL enforce the same idea. A primary key is not a foreign key. The primary key is the dish. The foreign key is the sale pointing at the dish.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Where do MySQL and Postgres disagree in this lesson?</summary><div class="qa__a prose"><p>They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What does READ COMMITTED refuse?</summary><div class="qa__a prose"><p>It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What is a primary key, and what is a foreign key?</summary><div class="qa__a prose"><p>A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What does NULL mean in a LEFT JOIN?</summary><div class="qa__a prose"><p>NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.</p>
+<ol><li><a href="https://www.postgresql.org/docs/current/sql.html" rel="noopener noreferrer" target="_blank">PostgreSQL SQL commands</a></li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html" rel="noopener noreferrer" target="_blank">PostgreSQL isolation</a></li><li><a href="https://www.postgresql.org/docs/current/functions-matching.html" rel="noopener noreferrer" target="_blank">PostgreSQL pattern matching</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/select.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 SELECT</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 isolation</a></li><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener noreferrer" target="_blank">SQLite expressions</a></li></ol></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../subqueries-cte/"><span>Previous</span><strong>Subqueries and CTEs</strong></a><a class="pager__next" href="../indexes/"><span>Next</span><strong>Indexes</strong></a></nav>
     </div>
       
     </article>

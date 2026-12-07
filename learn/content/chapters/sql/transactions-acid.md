@@ -1,36 +1,46 @@
 ---
-title: Transactions & ACID
+title: "Transactions aur ACID"
 slug: transactions-acid
 section: sql
-description: BEGIN, COMMIT, ROLLBACK, savepoint, ACID, aur isolation ka H2 farak.
-tags: [sql, transaction, acid, isolation, lock]
+description: "ROLLBACK 100 aur 40 wapas laata hai. H2 woh dirty 40 dikhata hai jise READ COMMITTED rokta hai."
+tags: ["sql","transaction","acid","isolation"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Transaction ka matlab ek group hai. Group ke andar kai `UPDATE` ho sakte hain. Ya to poora group rehta hai, ya poora group mit jaata hai. `BEGIN` group kholta hai. `COMMIT` use rakhta hai. `ROLLBACK` use mitaata hai. Autocommit ka matlab hai ki `BEGIN` se pehle har statement apne aap commit ho jaati hai.
+Yeh chapter Transactions aur ACID hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. BEGIN ek group kholta hai. COMMIT use rakhta hai. ROLLBACK group ko phenk deta hai. Transfer id 1 se 30 ghataata hai aur id 2 mein 30 jodta hai. ROLLBACK ke baad output phir se input hai: 100 aur 40. Yahi atomicity hai. Dono updates rehte hain, ya koi nahi rehta. SELECT rollback ke baad chalta hai, isliye yeh dirty read nahi hai. SQLite is script mein dirty read nahi dikhayega. H2 program dikhata hai. H2 pe READ UNCOMMITTED 40 print karta hai jab writer ne commit nahi kiya. READ COMMITTED phir non-repeatable change 100 se 70 dikhata hai. Postgres woh dirty 40 print nahi karega: uska READ UNCOMMITTED, READ COMMITTED ki tarah chalta hai. MySQL InnoDB dirty read sirf READ UNCOMMITTED pe print kar sakta hai, aur uska default REPEATABLE READ hai.
 
-Is chapter mein paanch sawal hain. Transfer ka rollback 100 aur 40 kyun lautata hai? Savepoint 70 ko kyun rakhta hai aur 10 ko kyun mitaata hai? ACID ke chaar shabd, atomicity, consistency, isolation, durability, sadhi bhasha mein kya hain? Isolation levels aur anomalies, dirty read, non-repeatable read, phantom read, lost update, kaun sa number dikhate hain? Shared lock aur exclusive lock deadlock tak kaise jaate hain?
+## Definition
 
-SQL boxes SQLite pe chalte hain. SQLite apne default lock mein dirty read nahi dikhata. Java box H2 pe chalta hai, `jdbc:h2`, aur anomalies dikhata hai. Dono engines ko ek mat samajhna. Koi crash demo nahi hai. Balances lesson numbers hain. Rules [Keys & Constraints](../keys-constraints/) mein hain. Java connection [JDBC](../jdbc/) mein gehra hai.
+Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.
 
-## 1. BEGIN, COMMIT, ROLLBACK, and autocommit
+MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.
 
-### 1.1 Autocommit until BEGIN
+Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.
 
-Jab tak aap `BEGIN` nahi likhte, har statement akeli hai. Woh safal hote hi commit ho jaati hai. Isi ko autocommit kehte hain. Is chapter ke SQLite runner mein yahi mode hai. `INSERT` jo `BEGIN` se pehle hai, woh pehle se rakha hua hai. `BEGIN` group kholta hai. Uske baad ke `UPDATE` tab tak aakhri nahi hain jab tak `COMMIT` na ho. `ROLLBACK` unhe phenk deta hai aur autocommit wapas laata hai.
+:::diagram
+title: READ COMMITTED blocks a dirty read
+caption: The writer has set bal to 40 and has not committed. On H2, READ UNCOMMITTED can return 40. READ COMMITTED returns the last commit, 100, so the dirty read is blocked. PostgreSQL treats READ UNCOMMITTED as READ COMMITTED, so it also returns 100.
+lane: Writer | bal = 40 | no COMMIT
+lane: READ UNCOMMITTED | can see 40 | dirty read
+lane: READ COMMITTED | sees 100 | dirty read blocked
+:::
 
-`COMMIT` group ko rakhta hai. Agli `SELECT` wahi rakha hua data dekhti hai. Durability, yaani crash ke baad bhi row dikhe, agle section ka wada hai. Yahan crash nahi karte. Yahan sirf rollback dikhte hain.
+## Example
 
-### 1.2 The transfer that must not tear
+Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.
 
-Do accounts hain. Id 1 pe 100 hai. Id 2 pe 40 hai. Transfer 30 ko id 1 se kaat kar id 2 pe jodta hai. Andar, agar `SELECT` chalta, balances 70 aur 70 hote. 100 minus 30 barabar 70. 40 plus 30 barabar 70. Script andar `SELECT` nahi karti. Yeh dry run hai. `ROLLBACK` dono updates mitaata hai. Bahar wapas 100 aur 40 hain.
+Transfer se pehle do accounts hain. 1 ke paas 100 hai. 2 ke paas 40 hai.
 
-Atomicity ka matlab yahi hai. Dono updates hon, ya koi na ho. 70 aur 40 ek phaadi hui transfer hoti: ek taraf se paisa kata, doosri taraf nahi pahuncha. Rollback woh ant mana nahi karta. Output neeche wahi lautaya hua pair hai.
+| id | bal |
+| --- | --- |
+| 1 | 100 |
+| 2 | 40 |
 
 ```sql
-CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
-INSERT INTO acc VALUES (1,100),(2,40);
+CREATE TABLE acc (id INTEGER PRIMARY KEY, bal INTEGER NOT NULL);
+INSERT INTO acc VALUES (1, 100), (2, 40);
 BEGIN;
 UPDATE acc SET bal = bal - 30 WHERE id = 1;
 UPDATE acc SET bal = bal + 30 WHERE id = 2;
@@ -46,76 +56,7 @@ id|bal
 2|40
 ```
 
-`ORDER BY id` pehle 1 dikhata hai, phir 2. 100 pehli row hai, 40 doosri. Andar wale 70 is output mein nahi hain, kyunki rollback unhe commit se pehle mita chuka hai. Yeh SQLite box hai. Yeh dirty read nahi hai. `SELECT` rollback ke baad chalta hai.
-
-## 2. SAVEPOINT
-
-### 2.1 A bookmark is not a second transaction
-
-`SAVEPOINT sp` khule transaction ke andar ek naam rakhta hai. Yeh doosra `BEGIN` nahi hai. Group abhi wahi ek group hai. `ROLLBACK TO sp` sirf us naam ke baad ka kaam mitaata hai. Usse pehle ka kaam group mein rehta hai. `ROLLBACK` bina `TO` ke poore group ko mitaata, 70 ko bhi. Hum woh nahi karte. `COMMIT` tab group ko band karta hai.
-
-Isliye savepoint tab kaam aata hai jab ek lamba transaction hai aur sirf aakhri step galat nikla. Pehle steps dobara likhne ki zaroorat nahi. Bookmark unhe pakde rahta hai.
-
-### 2.2 70 stayed and 10 was undone
-
-Shuru mein bal 100 hai, autocommit insert. `BEGIN` ke baad `bal = 70` likha jaata hai. Phir `SAVEPOINT sp`. Phir `bal = 10`. Woh 10 galat step hai. `ROLLBACK TO sp` 10 ko mitaata hai aur 70 ko chhodta hai. `COMMIT` 70 ko rakh leta hai. `SELECT` 70 dikhata hai.
-
-10 kabhi committed value nahi banta. 70 committed value hai. Output ek hi number hai, kyunki query sirf `bal` maangti hai.
-
-```sql
-CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
-INSERT INTO acc VALUES (1,100);
-BEGIN;
-UPDATE acc SET bal = 70 WHERE id = 1;
-SAVEPOINT sp;
-UPDATE acc SET bal = 10 WHERE id = 1;
-ROLLBACK TO sp;
-COMMIT;
-SELECT bal FROM acc WHERE id = 1;
-```
-
-**Expected output**
-
-```output
-bal
-70
-```
-
-Agar yahan `ROLLBACK` hota, `TO` ke bina, to 70 bhi mit jaata aur `SELECT` 100 dikhata. Script mein `ROLLBACK TO sp` hai, phir `COMMIT`. Isliye 70 bacha. Yeh phir SQLite hai. H2 wala anomaly box agle sections mein hai.
-
-## 3. ACID in plain words
-
-### 3.1 Atomicity and consistency
-
-ACID chaar wade hain. Atomicity: group poora rahe ya poora mite. Upar wala transfer yahi hai. 70 aur 70 andar the. Rollback ke baad 100 aur 40 bahar hain. Beech ka phaada hua pair commit nahi hua.
-
-Consistency ka matlab hai rules transaction ke ant pe sach rehte hain. Is table mein `bal INT NOT NULL` hai aur `id` primary key hai. Balance negative na ho, yeh ek `CHECK` ho sakta hai. Foreign key bhi yahi parivar hai: course us instructor ko naam nahi de sakta jo instructor table mein hai hi nahi. Woh split [Normalization](../normalization/) mein hai. Is chapter mein koi failing check nahi chalta. Idea yeh hai ki khatam hua transaction un rules ko tod kar nahi jaata. Statement rule tode to statement fail hoti hai. Rule sach rehta hai.
-
-### 3.2 Isolation and durability, with no crash demo
-
-Isolation ka matlab hai doosri transaction ka adhura kaam aapko kitna dikhe. Level agle section mein hai. Yahan sirf naam rakho: isolation do sessions ke beech ki deewar hai, aur deewar ki unchai level se badalti hai.
-
-Durability ka matlab hai `COMMIT` ke baad crash hone pe bhi row dikhni chahiye. Yeh wada hai. Is chapter mein process ko maara nahi jaata. Koi crash demo nahi hai. Savepoint wali script `COMMIT` ke baad `SELECT` se 70 dikhati hai, kyunki connection abhi zinda hai. Woh `SELECT` crash ka proof nahi hai. Woh sirf commit ke baad ki padhai hai. Crash wala hissa engine ka wada hai, jo hum yahan nahi toda.
-
-:::diagram
-title: READ COMMITTED dirty read rokta hai
-caption: Writer ne bal 40 kiya hai aur COMMIT nahi kiya. H2 par READ UNCOMMITTED 40 dikha sakta hai. READ COMMITTED aakhri commit dikhata hai, 100, isliye dirty read blocked hai. PostgreSQL READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, isliye wahan bhi 100 dikhta hai.
-lane: Writer | bal = 40 | no COMMIT
-lane: READ UNCOMMITTED | can see 40 | dirty read
-lane: READ COMMITTED | sees 100 | dirty read blocked
-:::
-
-## 4. Isolation levels and anomalies
-
-### 4.1 Four levels, named plainly
-
-`READ UNCOMMITTED` doosri transaction ka abhi commit na hua likha hua data dikha sakta hai. Agar writer baad mein rollback kare, to jo aapne dekha woh dirty read tha. `READ COMMITTED` sirf commit hua data dikhata hai. Beech mein doosra commit aa jaye to aapki doosri padhai badal sakti hai. Woh non-repeatable read hai. `REPEATABLE READ` mein wahi row, do baar padho, wahi value rehti hai. Range mein nayi row phir bhi aa sakti hai. Textbook us nayi row ko phantom read kehta hai. `SERIALIZABLE` ka matlab hai result waisa ho jaise transactions ek ke baad ek chali hon. Phantom aur lost update is level pe chup ke nahi nikalte. Engine zyada lock lagata hai, ya ek transaction ko abort karta hai.
-
-Is chapter ka Java program sirf do levels set karta hai: pehle `READ UNCOMMITTED`, phir `READ COMMITTED`. Woh `REPEATABLE READ` ya `SERIALIZABLE` set nahi karta. Un do naam ko upar wale textbook ke hisaab se yaad rakho. Jo numbers chalte hain, woh neeche H2 ke hain.
-
-### 4.2 SQLite does not show the dirty read
-
-SQL boxes is chapter mein SQLite hain. SQLite default lock pe dirty read nahi dikhata. Ek writer database pakadta hai. Doosra intezaar karta hai. Rollback wala `SELECT` rollback ke baad hai, isliye 100 aur 40 committed values hain. Unhe 70 wala dirty read mat padhna. Java box H2 hai. Build `jdbc:h2` dekh kar H2 jar lagata hai. Do connections ek hi memory database `iso` pe hain, kyunki pehli URL `DB_CLOSE_DELAY=-1` rakhti hai.
+Transactions aur ACID ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. Transactions and ACID tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.
 
 ```java IsoLesson.java run
 import java.sql.Connection;
@@ -201,42 +142,25 @@ lost
 90
 ```
 
-`dirty`, phir `40`, phir `100`. A ne bal ko 40 kiya hai aur commit nahi kiya. B `READ UNCOMMITTED` pe hai, isliye 40 dekhta hai. Yeh dirty read hai. A rollback karta hai. B phir 100 dekhta hai, jo committed value hai. `nonrepeatable`, phir `100`, phir `70`. Dono `READ COMMITTED` pe hain. A pehle 100 padhta hai. B 70 likh kar commit karta hai. A dubara padhta hai aur 70 dekhta hai. Wahi row, do values, ek transaction mein. Yeh non-repeatable read hai.
+```java Balances.java run
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
 
-`phantom`, phir `1`, phir `2`. A apne transaction mein count 1 dekhta hai. B row 2 insert karta hai, autocommit se. A dubara count karta hai aur 2 dekhta hai. Read committed ke neeche yeh phantom-style hai: nayi row aa gayi. Textbook phantom aksar repeatable read ke saath bataya jaata hai, jahan purani row ki value tikki rehti hai aur range mein nayi row aa jaati hai. Yahan program woh level set nahi karta. Jo chhapa hai, use read committed ke phantom-style ke naam se padho.
-
-`lost`, phir `100`, phir `90`. Dono 100 padhte hain. A `seen - 30` likhta hai, yaani 70, aur commit karta hai. B purane `seenB` 100 se `100 - 10` likhta hai, yaani 90, aur commit karta hai. Aakhri value 90 hai. A ka 30 kho gaya, kyunki B ne 70 nahi padha. Agar B 70 padhta to 60 likhta. Lost update yahi hai.
-
-:::diagram
-title: Do transactions ek doosre ka wait karti hain
-caption: A row 1 pakde hai aur row 2 chahta hai. B row 2 pakde hai aur row 1 chahta hai. Dono ruk jaate hain. Engine ek ko abort karta hai. Yeh deadlock hai, dirty read nahi.
-lane: A holds row 1 | A waits for row 2
-lane: B holds row 2 | B waits for row 1
-:::
-
-## 5. Locks and deadlock
-
-### 5.1 Shared lock and exclusive lock
-
-Shared lock ko read lock bhi kehte hain. Kai transactions ek hi row padh sakti hain. Woh sirf padh rahe hain. Exclusive lock ko write lock bhi kehte hain. Ek transaction row badlega. Jab tak exclusive lock hai, doosra exclusive lock nahi milta. Doosra intezaar karta hai, ya engine use rokta hai. Reader writer ke saath nikal sakta hai ya nahi, yeh engine aur level pe depend karta hai. Naam yaad rakho: shared padhai ke liye, exclusive likhai ke liye.
-
-SQLite ka default lock aksar ek row se chauda hota hai. Upar wala rollback script do row locks ki kahani nahi hai. Woh ek writer ka group hai jo rollback se mit gaya. Row-lock wali kahani neeche model hai, live lock nahi.
-
-### 5.2 A deadlock is a circle of waits
-
-Do transactions socho. A row 1 pe exclusive lock leta hai, phir row 2 chahta hai. B row 2 pe exclusive lock leta hai, phir row 1 chahta hai. A, B ka intezaar karta hai. B, A ka intezaar karta hai. Koi aage nahi badh sakta. Engine ek victim chunta hai aur us transaction ko rollback karta hai, ya lock timeout ho jaata hai. H2 URLs mein `LOCK_TIMEOUT=3000` ek alag setting hai. Woh is model program ka hissa nahi hai.
-
-Neeche wala Java live lock nahi lagata. Woh shabd `lock` aur `wait` print karta hai, pehle A ke liye, phir B ke liye. Comment kehta hai ki yeh kahani ka model hai.
-
-```java LockWait.java run
-public class LockWait {
-    public static void main(String[] args) {
-        // concept-model
-        // commented model, not a live lock: A locks row 1 and waits for row 2, B locks row 2 and waits for row 1
-        System.out.println("lock");
-        System.out.println("wait");
-        System.out.println("lock");
-        System.out.println("wait");
+public class Balances {
+    public static void main(String[] args) throws Exception {
+        // committed balances after the transfer is rolled back
+        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:bal")) {
+            c.createStatement().execute("CREATE TABLE acc (id INT PRIMARY KEY, bal INT)");
+            c.createStatement().execute("INSERT INTO acc VALUES (1,100),(2,40)");
+            c.setAutoCommit(false);
+            c.createStatement().execute("UPDATE acc SET bal = bal - 30 WHERE id = 1");
+            c.createStatement().execute("UPDATE acc SET bal = bal + 30 WHERE id = 2");
+            c.rollback();
+            try (ResultSet rs = c.createStatement().executeQuery("SELECT bal FROM acc ORDER BY id")) {
+                while (rs.next()) System.out.println(rs.getInt(1));
+            }
+        }
     }
 }
 ```
@@ -244,228 +168,88 @@ public class LockWait {
 **Expected output**
 
 ```output
-lock
-wait
-lock
-wait
-```
-
-> Yaad rakho: SQLite boxes dirty read nahi dikhate. H2 box dikhata hai. Rollback 100 aur 40 lautata hai. Savepoint 70 rakhta hai. Commit ke baad crash ka wada hai, demo nahi. Deadlock do waits ka circle hai.
-
-## Summary
-
-- **1. BEGIN, COMMIT, ROLLBACK, and autocommit.** Jab tak aap `BEGIN` nahi likhte, har statement akeli hai.
-- **2. SAVEPOINT.** `SAVEPOINT sp` khule transaction ke andar ek naam rakhta hai.
-- **3. ACID in plain words.** Atomicity: group poora rahe ya poora mite.
-- **4. Isolation levels and anomalies.** `READ UNCOMMITTED` doosri transaction ka abhi commit na hua likha hua data dikha sakta hai.
-- **5. Locks and deadlock.** Kai transactions ek hi row padh sakti hain.
-
-## Practice Questions
-
-1. Transfer script ke andar dry run 70 aur 70 kyun hai, aur `SELECT` 100 aur 40 kyun dikhata hai?
-
-:::answer
-**Jawab:** Transfer ke andar balances `70` aur `70` hain. `ROLLBACK` ke baad `SELECT` `100` aur `40` dikhata hai.
-
-1. Shuruaat id `1` pe `100` hai aur id `2` pe `40`. Primary key `id` hai. Primary key woh column hai jo row ko pehchanta hai.
-2. Transaction ka matlab hai kai likhai ka ek group. `BEGIN` group kholta hai. Pehli update `30` ghataati hai, doosri `30` jodti hai. Beech ki read `70` aur `70` hai. Abhi commit nahi hua.
-3. `ROLLBACK` group ki saari likhai mita deta hai. Commit hota to `70` aur `70` reh jaate.
-4. Aakhri `SELECT` transaction ke bahar hai. Woh committed values padhta hai: `100` phir `40`. Andar wale `70` is aakhri result mein nahi hain.
-
-```sql
-CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
-INSERT INTO acc VALUES (1, 100), (2, 40);
-BEGIN;
-UPDATE acc SET bal = bal - 30 WHERE id = 1;
-UPDATE acc SET bal = bal + 30 WHERE id = 2;
-SELECT id, bal FROM acc ORDER BY id;
-ROLLBACK;
-SELECT id, bal FROM acc ORDER BY id;
-```
-
-**Expected output**
-
-```output
-id|bal
-1|70
-2|70
-
-id|bal
-1|100
-2|40
-```
-
-**Edges:** Khali table pe updates `0` rows chhedti hain aur beech ki read sirf header deti hai. `WHERE id = 99` ek taraf ko chup chhod deta hai, doosri taraf `30` badal sakti hai, isliye pair toot sakta hai. Doosra connection in `70` ko tab tak nahi dekhta jab tak pehla commit na kare. Bina `BEGIN` ke har update khud commit ho sakti hai.
-:::
-
-2. `ROLLBACK TO sp` 10 ko kyun mitaata hai aur 70 ko kyun chhodta hai? Bina `TO` wala `ROLLBACK` kya karta?
-
-:::answer
-**Jawab:** `ROLLBACK TO sp` sirf `10` ko mitaata hai aur `70` chhodta hai. Bina `TO` wala `ROLLBACK` poori transaction mitaata hai, isliye doosri table `100` pe laut ti hai.
-
-1. Pehli table `100` se `70` hoti hai, phir savepoint `sp` bookmark rakhta hai. Savepoint transaction ke andar ek nishaan hai, naya transaction nahi.
-2. Uske baad balance `10` ho jaata hai. `ROLLBACK TO sp` sirf bookmark ke baad ki likhai hatata hai. `70` bookmark se pehle tha, isliye rehta hai. `COMMIT` us `70` ko pakka kar deta hai.
-3. Doosri table phir `100` se shuru hoti hai. `70` aur phir `10` likhe jaate hain. `ROLLBACK` bina `TO` ke poora group hatata hai.
-4. Aakhri read `100` hai. `70` bhi nahi bacha, `10` bhi nahi. Group khulne se pehle wali value laut aayi.
-
-```sql
-CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
-INSERT INTO acc VALUES (1, 100);
-BEGIN;
-UPDATE acc SET bal = 70 WHERE id = 1;
-SAVEPOINT sp;
-UPDATE acc SET bal = 10 WHERE id = 1;
-ROLLBACK TO sp;
-COMMIT;
-SELECT bal AS after_savepoint FROM acc WHERE id = 1;
-CREATE TABLE acc2 (id INT PRIMARY KEY, bal INT NOT NULL);
-INSERT INTO acc2 VALUES (1, 100);
-BEGIN;
-UPDATE acc2 SET bal = 70 WHERE id = 1;
-UPDATE acc2 SET bal = 10 WHERE id = 1;
-ROLLBACK;
-SELECT bal AS after_full_rollback FROM acc2 WHERE id = 1;
-```
-
-**Expected output**
-
-```output
-after_savepoint
-70
-
-after_full_rollback
-100
-```
-
-**Edges:** Savepoint ke naam galat hon to SQLite error deti hai aur `70` apne aap nahi badalta. Khali table pe in updates ke baad bhi koi balance row nahi. Do savepoint hon to `ROLLBACK TO` beech wale nishaan tak jaata hai, usse pehle ki likhai rehti hai. Commit ke baad `ROLLBACK` us `70` ko nahi mitaata.
-:::
-
-3. Atomicity, consistency, isolation, aur durability ko ek ek line mein kya kehte hain? Crash demo kyun nahi hai?
-
-:::answer
-**Jawab:** Atomicity: dono updates ek saath rahenge ya ek saath wapas. Consistency: rules, jaise `NOT NULL`, end pe bhi true hon. Isolation: doosra session aadha transfer na dekhe. Durability: commit ke baad crash value na bhool e. Crash demo isliye nahi hai kyunki yeh runner memory database hai aur process ke saath mit jaata hai.
-
-1. Atomicity ka matlab hai group aadha commit na ho. `30` ek account se gaya aur doosre pe nahi pahuncha, yeh end pe nahi dikhega.
-2. Consistency ka matlab hai transaction ke baad rules toot e nahi. Balance `NOT NULL` hai to NULL balance save nahi hoga. Primary key dohra id rokegi. Primary key woh column hai jo row ko pehchanta hai.
-3. Isolation ka matlab hai doosri transaction ko beech ki `70` tab tak na dikhe jab tak commit na ho, isolation level ke hisaab se.
-4. Durability ka matlab hai commit ke baad process mar bhi jaaye to value laut aaye. Iska saboot file database, commit, process kill, aur nayi process se read maangta hai. Memory database process ke saath jaati hai, isliye yahan woh demo nahi chalta.
-
-**Edges:** Rule todne wali likhai poora group rollback karwa sakti hai, sirf woh ek line nahi. Read-only transaction phir bhi atomic group hai, chahe likhai zero ho. Isolation level `READ UNCOMMITTED` durability ko nahi badalta. File commit ke baad bhi disk flush late ho to bahut chhoti window mein loss ho sakta hai. Yeh lesson us window ko measure nahi karta.
-:::
-
-4. SQLite ka rollback box dirty read kyun nahi hai?
-
-:::answer
-**Jawab:** Yeh SQLite box dirty read nahi hai. `SELECT` rollback ke baad chalta hai aur `100` aur `40` dikhata hai. Kisi doosre session ne uncommitted `70` nahi padha.
-
-1. Dirty read ka matlab hai doosri transaction woh value padhe jo abhi commit nahi hui. Yahan padhne wala wahi connection hai jisne likha.
-2. Beech mein balance `70` hota, phir `ROLLBACK` use mita deta hai. Jo query result mein hai, woh rollback ke baad ki hai.
-3. Result `100` aur `40` committed shuruaat hai. Uncommitted `70` is output mein kahin nahi.
-4. Dirty read tab dikhe jab doosra connection `READ UNCOMMITTED` pe `70` padhe, aur pehla baad mein rollback kare. Yeh script doosra connection kholti hi nahi.
-
-```sql
-CREATE TABLE acc (id INT PRIMARY KEY, bal INT NOT NULL);
-INSERT INTO acc VALUES (1, 100), (2, 40);
-BEGIN;
-UPDATE acc SET bal = bal - 30 WHERE id = 1;
-UPDATE acc SET bal = bal + 30 WHERE id = 2;
-ROLLBACK;
-SELECT id, bal FROM acc ORDER BY id;
-```
-
-**Expected output**
-
-```output
-id|bal
-1|100
-2|40
-```
-
-**Edges:** Khali table pe rollback ke baad bhi sirf header aata hai. Commit kar doge to `70` aur `70` dirty nahi, woh committed read hai. Ek hi connection apna bi-ch ka data padhe, use dirty read mat kaho. Doosra connection default pe wait ya purani value dekhta hai, `70` nahi.
-:::
-
-5. H2 output mein 40 phir 100, 100 phir 70, 1 phir 2, aur ant mein 90 ka kya matlab hai?
-
-:::answer
-**Jawab:** `40` phir `100` dirty read hai. `100` phir `70` non-repeatable read hai. `1` phir `2` phantom-style count hai. Aakhri `90` lost update hai, jismein `30` wala kaat gayab ho gaya.
-
-1. Dirty: A balance `40` karta hai aur commit nahi karta. B `READ UNCOMMITTED` pe `40` dekhta hai. A rollback karta hai. B phir committed `100` dekhta hai. Beech ki `40` commit hui hi nahi thi.
-2. Non-repeatable: dono `READ COMMITTED` pe hain. A pehle `100` padhta hai. B `70` likh kar commit karta hai. A dubara padhta hai aur `70` dekhta hai. Wahi row, ek transaction, do values.
-3. Phantom-style: A count `1` dekhta hai. B nayi row insert karke commit karta hai. A dubara count karta hai aur `2` dekhta hai. Purani row nahi badli, range mein nayi row aa gayi. Program read committed pe hai.
-4. Lost: dono `100` padhte hain. A `100 - 30` likh kar `70` commit karta hai. B purane `100 - 10` se `90` commit karta hai. Aakhri value `90` hai. A ka `30` isliye gaya kyunki B ne `70` padha hi nahi.
-
-**Edges:** B agar `70` padh le to lost update `60` likhega, `90` nahi. Khali table pe count `0` se `1` ho sakta hai, `1` se `2` wala sample nahi. Rollback wali dirty value doosri read mein nahi rehni chahiye. Repeatable read purani row ka `100` tikaa sakta hai aur phir bhi nayi row aane de sakta hai. Is H2 output ne woh level set nahi kiya.
-:::
-
-6. Shared lock aur exclusive lock mein kya farak hai, aur deadlock mein victim kaun ban sakta hai?
-
-:::answer
-**Jawab:** Shared lock kai readers ek saath rakh sakte hain. Exclusive lock ek writer rakhta hai, baaki padhne aur likhne wale wait karte hain. Deadlock mein victim woh transaction hai jise engine ya timeout toda kare. Koi bhi ek wait karne wala victim ban sakta hai.
-
-1. Shared lock ka matlab hai row padh rahe ho, doosra reader bhi padh sakta hai. Writer ko exclusive lock chahiye, isliye woh shared locks ke chhutne tak rukta hai.
-2. Exclusive lock ka matlab hai main likh raha hoon. Doosra exclusive lock aur naya shared lock wait karte hain.
-3. Deadlock tab banta hai jab A row `1` pakad kar row `2` maange, aur B row `2` pakad kar row `1` maange. Dono wait karte hain. Circle khud nahi tut-ta.
-4. Engine ek transaction ko victim chun kar rollback karta hai, ya wait timeout pe tut-ta hai. Doosri transaction aage badh sakti hai. Victim ka kaam wapas ho jaata hai. Kaun victim hoga, yeh pehle se A ya B pakka nahi.
-
-**Edges:** Sirf readers hon to shared locks deadlock nahi banate. Ek hi row pe do writers line mein lagte hain, circle nahi. Khali table pe lock lene ko koi row nahi, jab tak insert khud lock na le. Victim ke baad application ko transaction dobara chalana chahiye. Engine hamesha wahi transaction nahi todta.
-:::
-
-## Assignment
-
-`AfterRollback.java` likho. Pehli line `atomic` ho. Phir id 1 ka balance `100` ho. Phir id 2 ka balance `40` ho. Yahi woh pair hai jo rollback ke baad bachta hai. Public class aur file ka naam same rakho. Input mat padho. H2 wale 40 ko is output mein mat milao. Woh doosra engine hai.
-
-```text
-atomic
 100
 40
 ```
 
-## Q&A
+## Dry run
+
+BEGIN ek group kholta hai. COMMIT use rakhta hai. ROLLBACK group ko phenk deta hai. Transfer id 1 se 30 ghataata hai aur id 2 mein 30 jodta hai. ROLLBACK ke baad output phir se input hai: 100 aur 40. Yahi atomicity hai. Dono updates rehte hain, ya koi nahi rehta. SELECT rollback ke baad chalta hai, isliye yeh dirty read nahi hai. SQLite is script mein dirty read nahi dikhayega. H2 program dikhata hai. H2 pe READ UNCOMMITTED 40 print karta hai jab writer ne commit nahi kiya. READ COMMITTED phir non-repeatable change 100 se 70 dikhata hai. Postgres woh dirty 40 print nahi karega: uska READ UNCOMMITTED, READ COMMITTED ki tarah chalta hai. MySQL InnoDB dirty read sirf READ UNCOMMITTED pe print kar sakta hai, aur uska default REPEATABLE READ hai.
+
+## Common mistakes
+
+- Output ko input grid se pehle padhna.
+- SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.
+- Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.
+- H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.
+
+## Summary
+
+- Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.
+- SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.
+- BEGIN ek group kholta hai. COMMIT use rakhta hai. ROLLBACK group ko phenk deta hai. Transfer id 1 se 30 ghataata hai aur id 2 mein 30 jodta hai.
+- Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.
+- READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.
+
+## Practice
+
+1. Is chapter ki input table ki pehli row kya hai?
+
+:::answer
+Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. BEGIN ek group kholta hai.
+:::
+
+2. CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?
+
+:::answer
+SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.
+:::
+
+3. Is chapter ke change pe WHERE gayab ho to kya hoga?
+
+:::answer
+Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.
+:::
+
+## Interview Q&A
 
 :::qa
-ROLLBACK transfer ko kahan wapas le jaata hai?
+Input table aur output table ek cheez kyun nahi hain?
 ---
-Shuru mein 100 aur 40 committed hain, kyunki insert `BEGIN` se pehle tha aur autocommit unhe rakh chuka hai. Andar 30 id 1 se kat kar id 2 pe judta hai. Dry run 70 aur 70 hai. `ROLLBACK` dono updates mitaata hai, isliye `SELECT` phir 100 aur 40 dikhata hai.
-
-Atomicity ka matlab phaadi hui transfer commit nahi hoti. 70 aur 40 ek saath nahi bachte. Yeh SQLite script hai. Is `SELECT` ko dirty read mat kaho. Woh rollback ke baad chalta hai, adhure 70 pe nahi.
+Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. BEGIN ek group kholta hai. COMMIT use rakhta hai. ROLLBACK group ko phenk deta hai. Transfer id 1 se 30 ghataata hai aur id 2 mein 30 jodta hai. ROLLBACK ke baad output phir se input hai: 100 aur 40. Yahi atomicity hai. Dono updates rehte hain, ya koi nahi rehta. SELECT rollback ke baad chalta hai, isliye yeh dirty read nahi hai. SQLite is script mein dirty read nahi dikhayega. H2 program dikhata hai. H2 pe READ UNCOMMITTED 40 print karta hai jab writer ne commit nahi kiya. READ COMMITTED phir non-repeatable change 100 se 70 dikhata hai. Postgres woh dirty 40 print nahi karega: uska READ UNCOMMITTED, READ COMMITTED ki tarah chalta hai. MySQL InnoDB dirty read sirf READ UNCOMMITTED pe print kar sakta hai, aur uska default REPEATABLE READ hai.
 :::
 
 :::qa
-Savepoint COMMIT se alag kaise hai?
+Is lesson mein MySQL aur Postgres kahan alag hain?
 ---
-`SAVEPOINT sp` khule group mein ek bookmark hai. `ROLLBACK TO sp` bookmark ke baad ka 10 mitaata hai aur pehle wala 70 chhodta hai. Group tab bhi khula rehta hai. `COMMIT` use band karke 70 rakhta hai. Output `bal` 70 hai.
-
-Bina `TO` ke `ROLLBACK` poore group ko mitaata, 70 ko bhi, aur balance 100 pe laut aata. Script woh nahi karti. Savepoint doosra transaction nahi hai. Woh ek hi transaction ke andar ka naam hai.
+Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.
 :::
 
 :::qa
-ACID ke chaar shabd sadhi bhasha mein kya hain?
+READ COMMITTED kya mana karta hai?
 ---
-Atomicity: dono updates ya koi nahi. Consistency: `NOT NULL`, primary key, foreign key, ya balance negative na ho, yeh rules ant pe sach rehte hain. Is chapter mein failing check nahi chalta. Isolation: doosre session ka adhura kaam level ke hisaab se chhupta hai. Durability: `COMMIT` ke baad crash pe bhi row dikhni chahiye.
-
-Durability ka demo nahi hai. Process ko maara nahi jaata. Savepoint ke baad wali `SELECT` zinda connection ki padhai hai, crash ka proof nahi. Wada alag hai, chalaya hua crash alag hai.
+Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.
 :::
 
 :::qa
-SQLite box dirty read kyun nahi dikhata, aur H2 kyun dikhata hai?
+Primary key kya hai, aur foreign key kya hai?
 ---
-SQLite default lock pe ek writer database pakadta hai. Doosra connection adhura likha hua data nahi padhta. Woh intezaar karta hai. Isliye SQL boxes mein 40 wala dirty read nahi hai. Rollback ke baad 100 aur 40 committed hain.
-
-H2 program `READ UNCOMMITTED` set karta hai. B, A ke commit se pehle 40 dekhta hai, phir rollback ke baad 100. Woh dirty read hai. Dono engines ko ek kahani mat banao. Java file ka comment bhi yahi kehta hai.
+Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.
 :::
 
 :::qa
-H2 ke numbers ka matlab kya hai?
+LEFT JOIN mein NULL ka matlab kya hai?
 ---
-Dirty pair 40 phir 100 hai: uncommitted value, phir rollback ke baad committed value. Non-repeatable pair 100 phir 70 hai: read committed pe wahi row do baar alag dikhti hai, kyunki beech mein B ne 70 commit kiya. Count 1 phir 2 hai: doosri connection ne row insert ki, aur pehli connection ka count badal gaya. Yeh read committed ke neeche phantom-style hai. Program repeatable read set nahi karta.
-
-Lost update mein dono 100 padhte hain. A 70 likh kar commit karta hai. B purane 100 se 90 likh kar commit karta hai. Ant 90 hai. A ka 30 kho gaya. 60 tab hota jab B 70 padh kar 10 kaat-ta. Woh nahi hua.
+NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.
 :::
 
-:::qa
-Deadlock aur locks ko kaise bataoge?
----
-Shared lock, ya read lock, kai padhne walon ko ek saath rehne deta hai. Exclusive lock, ya write lock, ek likhne wale ka hai. Doosra exclusive lock tab tak nahi milta. SQLite aksar ek row se chauda lock lagata hai, isliye rollback script ko do row locks mat samajhna.
+## Problems
 
-Deadlock mein A row 1 pakad kar row 2 maangta hai, aur B row 2 pakad kar row 1 maangta hai. Dono wait karte hain. Engine ek victim rollback karta hai, ya timeout hota hai. `LockWait.java` sirf shabd `lock` aur `wait` print karta hai. Woh live lock nahi hai.
-:::
+Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.
+
+1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
+2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
+3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
+4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
+5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
+6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)

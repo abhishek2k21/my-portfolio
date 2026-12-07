@@ -1,557 +1,156 @@
 ---
-title: Normalization
+title: "Normalization"
 slug: normalization
 section: sql
-description: Anomalies, 1NF, 2NF, 3NF, BCNF, and when a stored copy is worth the refresh.
-tags: [sql, normalization, 3nf, bcnf, anomaly]
+description: "The same dosa price stored once, then joined back to each city."
+tags: ["sql","normalization","3nf"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Normalization means keeping one fact in one place. When a fact is copied onto two rows, an update can change one copy and leave the other. An insert cannot write that fact until some student shows up. A delete can remove the instructor's phone along with a signup. Those three are the anomalies: update, insert, and delete.
+This chapter is Normalization. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. The first table repeats the dosa price. Change 120 in one row and forget the other, and the menu lies. The second shape stores the price once, on the dish, and stores the city in another table. The join rebuilds the same three lines. That is the practical point of third normal form: a fact that depends on the dish, not on the city, lives with the dish. MySQL and Postgres do not normalize for you. You choose the tables.
 
-This chapter answers five questions. How does the registration table show the anomalies? Why does 1NF (first normal form) want an atomic cell, and why must `Rahul, Neha` become two rows? Why does 2NF (second normal form) forbid a partial dependency on a composite key? Why does 3NF (third normal form) pull a transitive phone aside, and where does BCNF (Boyce-Codd normal form) differ in one short story? When does denormalization make a read faster, and why is a view not a stored copy?
+## Definition
 
-The scripts run on SQLite. `8888` and `9999` are lesson digits, not real phones. The join goes deeper in [Joins](../joins/). A foreign key is in [Keys & Constraints](../keys-constraints/). A view is in [Views & Stored Procedures](../views-stored-procedures/).
+A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.
 
-## 1. Insert, update, and delete anomalies
+MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.
 
-### 1.1 The registration table
+Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.
 
-The key of table `reg` is `(student, course)`. One student sits in one course once. Instructor and phone live on that same row. The insert order is SQL, SQL, then Java. `ORDER BY course, student` brings Java first, because J comes before S, and inside SQL it brings Asha before Rahul. The output is that order.
+## Example
 
-```sql
-CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  instructor TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES
-  ('Asha','SQL','Meera','9999'),
-  ('Rahul','SQL','Meera','9999'),
-  ('Asha','Java','Kabir','8888');
-SELECT student, course, instructor, phone FROM reg ORDER BY course, student;
-```
+Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.
 
-**Expected output**
+The repeating menu stores dosa at 120 twice, once per city.
 
-```output
-student|course|instructor|phone
-Asha|Java|Kabir|8888
-Asha|SQL|Meera|9999
-Rahul|SQL|Meera|9999
-```
-
-Meera's phone `9999` is on two rows: Asha/SQL and Rahul/SQL. Kabir's phone `8888` is on one row: Asha/Java. These are lesson digits. There are three facts: Asha takes SQL, Rahul takes SQL, and Asha takes Java. Instructor and phone have been stuck onto those facts.
-
-### 1.2 Three ways the copy breaks
-
-Update anomaly: Meera's phone is one fact, stored as two copies. Change one copy and leave the other. The two SQL rows will disagree about Meera. The table starts lying, with no error.
-
-Insert anomaly: Kabir gets no row until some student joins Java. The primary key demands both a student and a course. An instructor alone has no home in this table. A new instructor, with no class yet, cannot be written.
-
-Delete anomaly: Asha's Java row is the only row that knows Kabir. Delete that signup and Kabir's phone disappears with it. You removed an enrollment, not the instructor's number. All three anomalies come out of this one table.
-
-```java PhoneCopies.java run
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
-
-public class PhoneCopies {
-    static Connection open() throws Exception {
-        return DriverManager.getConnection("jdbc:h2:mem:PhoneCopies;DB_CLOSE_DELAY=-1", "sa", "");
-    }
-    static String cell(ResultSet rs, int i) throws Exception {
-        String value = rs.getString(i);
-        return rs.wasNull() ? "NULL" : value;
-    }
-
-    public static void main(String[] args) throws Exception {
-        // Meera's lesson phone is stored on two rows before the split
-        try (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute("CREATE TABLE reg (id INT PRIMARY KEY, phone VARCHAR(20))");
-            try (PreparedStatement ps = c.prepareStatement("INSERT INTO reg (id, phone) VALUES (?, ?)")) {
-                ps.setInt(1, 1); ps.setString(2, "999"); ps.executeUpdate();
-                ps.setInt(1, 2); ps.setString(2, "999"); ps.executeUpdate();
-            }
-            try (PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM reg WHERE phone = ?")) {
-                ps.setString(1, "999");
-                try (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    System.out.println("phone");
-                    System.out.println(rs.getInt(1));
-                }
-            }
-        }
-    }
-
-}
-```
-
-**Expected output**
-
-```output
-phone
-2
-```
-
-## 2. First normal form
-
-### 2.1 Atomic cells
-
-1NF means every cell is atomic, and there is no repeating group. Atomic here means the cell is one value, not a list. The question "where is Rahul's row" should match by equality. A repeating group means several values of the same kind in one cell, or columns such as `phone1` and `phone2`. Both break 1NF.
-
-The cell `Rahul, Neha` is two students. It has to become two rows: one for Rahul's course, and one for Neha's course. A comma-joined name is not one student. The phone `9999` is one value, even though it has four digits. Having digits is not a list. Two names are a list.
-
-### 2.2 The script is already one value per cell
-
-The `reg` table above is in 1NF. Each cell is one student, one course, one instructor, or one phone. `Rahul, Neha` is not in that script. The 1NF break is a separate example, told in words. The script breaks 2NF and 3NF, which are the next sections. The normal forms do not climb in a way that makes a later form automatic: 1NF can hold while 2NF is still broken. That is what happened to this table.
-
-`ORDER BY` showed three separate rows. No cell is hiding two people's names. The anomaly comes from a copy, not from a list. Do not give both problems one name.
-
-## 3. Second normal form
-
-### 3.1 Partial dependency
-
-2NF is a question only when the primary key is composite, meaning two or more columns. Here the key is `(student, course)`. A partial dependency means a non-key column depends on only part of the key, not on the whole key. Instructor depends on course. Without knowing the student, course SQL has instructor Meera, and course Java has instructor Kabir. That is the rule in this lesson.
-
-Asha has two courses and two instructors. The student alone does not tell the instructor. The course alone does. So the instructor sits on one part of the key, not on the whole key. That breaks 2NF. 2NF says every non-key column depends on the whole key.
-
-### 3.2 The shape of the fix, before the phone
-
-The first piece of the fix is `course(name, instructor)` and `enroll(student, course)`. SQL's instructor is written once, on the course row. Asha and Rahul appear only in enroll. The instructor is not copied onto every student.
-
-The phone is still in the wrong place if it stays stuck to the course, because the phone depends on the instructor, not directly on the course. That is 3NF, the next section. 2NF only says: keep the instructor with the course, and do not repeat it with the student. The three-table script, phone included, is in the next section.
-
-## 4. Third normal form and BCNF
-
-### 4.1 Transitive dependency, then the same three facts
-
-3NF means there is no transitive dependency. Transitive means A tells you B, and B tells you C, so A also tells you C, but C does not sit directly on A. Here `(student, course)` tells you the instructor, and the instructor tells you the phone. The phone is not directly on the key. It is on the instructor. Meera's phone was stored twice on enrollment rows because Meera teaches SQL to two students.
-
-3NF says a non-key column depends on the key, on the whole key, and on nothing but the key. The phone depends on the instructor, and in the bad table the instructor is itself a non-key column. The fix is `instructor(name, phone)`, `course(name, instructor)`, and `enroll(student, course)`. The phone is stored once. A foreign key ties course to instructor, and enroll to course. `PRAGMA foreign_keys = ON` makes those ties a rule.
+| dish | city | price |
+| --- | --- | --- |
+| dosa | Bengaluru | 120 |
+| dosa | Chennai | 120 |
+| idli | Chennai | 40 |
 
 ```sql
-PRAGMA foreign_keys = ON;
-CREATE TABLE instructor (name TEXT PRIMARY KEY, phone TEXT NOT NULL);
-CREATE TABLE course (
-  name TEXT PRIMARY KEY,
-  instructor TEXT NOT NULL REFERENCES instructor(name)
-);
-CREATE TABLE enroll (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  PRIMARY KEY (student, course),
-  FOREIGN KEY (course) REFERENCES course(name)
-);
-INSERT INTO instructor VALUES ('Meera','9999'),('Kabir','8888');
-INSERT INTO course VALUES ('SQL','Meera'),('Java','Kabir');
-INSERT INTO enroll VALUES ('Asha','SQL'),('Rahul','SQL'),('Asha','Java');
-SELECT e.student, e.course, c.instructor, i.phone
-FROM enroll e
-JOIN course c ON c.name = e.course
-JOIN instructor i ON i.name = c.instructor
-ORDER BY e.course, e.student;
+CREATE TABLE menu (dish TEXT NOT NULL, city TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO menu VALUES ('dosa', 'Bengaluru', 120), ('dosa', 'Chennai', 120), ('idli', 'Chennai', 40);
+SELECT dish, city, price FROM menu ORDER BY dish, city;
 ```
 
 **Expected output**
 
 ```output
-student|course|instructor|phone
-Asha|Java|Kabir|8888
-Asha|SQL|Meera|9999
-Rahul|SQL|Meera|9999
+dish|city|price
+dosa|Bengaluru|120
+dosa|Chennai|120
+idli|Chennai|40
 ```
 
-The same three facts are here. The phone is stored once, in `instructor`. The `JOIN` shows it again on the three rows. Changing Meera's phone is now one `UPDATE`, on the instructor row. Deleting Asha's Java enrollment does not delete Kabir's row. Inserting Kabir does not need a student. The three anomalies are closed. [Joins](../joins/) teaches this `JOIN` on its own.
+After the split, price lives on the dish. The city list only points at the dish id.
 
-### 4.2 A short BCNF story
+| name | city | price |
+| --- | --- | --- |
+| dosa | Bengaluru | 120 |
+| dosa | Chennai | 120 |
+| idli | Chennai | 40 |
 
-BCNF says every determinant is a candidate key. A determinant is a column that fixes another column. A candidate key is the smallest set of columns that identifies one row.
-
-Short story: a table holds student, subject, and teacher. Each subject has one teacher, and each teacher teaches one subject. One student can take several subjects, so there are several rows. There are two candidate keys: `(student, subject)` and `(student, teacher)`. Either pair identifies the row, because subject and teacher fix each other.
-
-Teacher fixes subject. Teacher is not a candidate key, because two students can share a teacher. Teacher alone does not identify a row. BCNF is broken. 3NF can still accept this table, because subject is part of a candidate key. 3NF lets a determinant fix a part of a key. BCNF does not. The fix is a small table of teacher and subject, and the student points at one of them. That is the whole story. There is no separate script for it.
-
-## 5. Denormalization
-
-### 5.1 Faster reads, stale copies
-
-The three tables are the careful store. On the three rows in this chapter, the join is not slow. Do not treat this script as a slow report. When a real report's join is too slow, denormalization is the next thought. Denormalize means keeping a copy on purpose. A summary table can hold course, instructor, phone, and a student count. The read can skip the join and get faster. If Meera's phone changes and the summary is not refreshed, the copy stays old. The refresh is your job.
-
-The tradeoff is direct. The careful tables hold the writes and the truth. The summary holds the report's speed. You do not get both for free. A stale copy can show the wrong phone, which is close to bringing an anomaly back, only this time on purpose.
-
-### 5.2 A view is not a stored copy
-
-A view is a saved `SELECT`. When you read it, the engine runs the join. The phone is still stored in one place. A view is not a denormalized table. A summary table is a stored copy. Do not swap the names. [Views & Stored Procedures](../views-stored-procedures/) opens the view. The difference to keep here: a view is a fresh join every time, and a summary can stay old until a refresh.
-
-After the split, Meera's phone lives on one instructor row. The Java below prints the count 1. The count in the first section was 2, from the two `reg` rows.
-
-```java PhoneOnce.java run
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
-
-public class PhoneOnce {
-    static Connection open() throws Exception {
-        return DriverManager.getConnection("jdbc:h2:mem:PhoneOnce;DB_CLOSE_DELAY=-1", "sa", "");
-    }
-    static String cell(ResultSet rs, int i) throws Exception {
-        String value = rs.getString(i);
-        return rs.wasNull() ? "NULL" : value;
-    }
-
-    public static void main(String[] args) throws Exception {
-        // after the split, the phone lives on one instructor row
-        try (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute("CREATE TABLE instructor (id INT PRIMARY KEY, phone VARCHAR(20))");
-            try (PreparedStatement ps = c.prepareStatement("INSERT INTO instructor (id, phone) VALUES (?, ?)")) {
-                ps.setInt(1, 1); ps.setString(2, "999"); ps.executeUpdate();
-            }
-            try (PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM instructor WHERE phone = ?")) {
-                ps.setString(1, "999");
-                try (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    System.out.println("phone");
-                    System.out.println(rs.getInt(1));
-                }
-            }
-        }
-    }
-
-}
+```sql
+CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
+CREATE TABLE served (dish_id INTEGER NOT NULL REFERENCES dish(id), city TEXT NOT NULL);
+INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
+INSERT INTO served VALUES (1, 'Bengaluru'), (1, 'Chennai'), (2, 'Chennai');
+SELECT dish.name, served.city, dish.price FROM dish JOIN served ON served.dish_id = dish.id ORDER BY dish.name, served.city;
 ```
 
 **Expected output**
 
 ```output
-phone
-1
+name|city|price
+dosa|Bengaluru|120
+dosa|Chennai|120
+idli|Chennai|40
 ```
 
-> Keep this: `Rahul, Neha` breaks 1NF. An instructor who depends only on the course breaks 2NF. A phone that depends on the instructor breaks 3NF. BCNF wants every determinant to be a candidate key. A view is not a copy. A summary is a copy, and it must be refreshed.
+Say the rows out loud before you trust the pipe table. For Normalization, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. Normalization is done when you can rebuild that output from the input without looking back.
+
+## Dry run
+
+The first table repeats the dosa price. Change 120 in one row and forget the other, and the menu lies. The second shape stores the price once, on the dish, and stores the city in another table. The join rebuilds the same three lines. That is the practical point of third normal form: a fact that depends on the dish, not on the city, lives with the dish. MySQL and Postgres do not normalize for you. You choose the tables.
+
+## Common mistakes
+
+- Reading the output before the input grid.
+- Comparing with the wrong sign. SQL comparison is =, and assignment is SET.
+- Expecting Postgres LIKE to match Dosa and dosa. It will not.
+- Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.
 
 ## Summary
 
-- **1. Insert, update, and delete anomalies.** The key of table `reg` is `(student, course)`.
-- **2. First normal form.** 1NF means every cell is atomic, and there is no repeating group.
-- **3. Second normal form.** 2NF is a question only when the primary key is composite, meaning two or more columns.
-- **4. Third normal form and BCNF.** 3NF means there is no transitive dependency.
-- **5. Denormalization.** On the three rows in this chapter, the join is not slow.
+- The input table is the grid above the script. The output table is the pipe result the build checks.
+- SQLite runs the script. Postgres and MySQL are named only where their rules differ.
+- The first table repeats the dosa price. Change 120 in one row and forget the other, and the menu lies.
+- A missing WHERE or a missing join condition changes every row, not the one row in the story.
+- READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.
 
-## Practice Questions
+## Practice
 
-1. Which two output rows hold Meera's phone, and how does changing one copy become an update anomaly?
-
-:::answer
-**Answer:** Meera's phone `9999` sits on two rows: Asha/SQL and Rahul/SQL. After only Asha's copy becomes `1111`, Rahul still shows `9999`. That is the update anomaly.
-
-1. The primary key of `reg` is `(student, course)`. A primary key is the column set that identifies one row. The phone is not part of that key. It was copied beside the instructor.
-2. In the first list, both of Meera's rows show phone `9999`. One fact is stored in two places.
-3. The update changes the phone only where `student = 'Asha'` and `course = 'SQL'`. In the second list Asha is `1111` and Rahul is `9999`. Meera's two students now show two phones.
-4. The anomaly appears because the engine does not know those two cells are one fact. One cell changed. The other stayed old.
-
-```sql
-CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  instructor TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES
-  ('Asha', 'SQL', 'Meera', '9999'),
-  ('Rahul', 'SQL', 'Meera', '9999'),
-  ('Asha', 'Java', 'Kabir', '8888');
-SELECT student, phone FROM reg WHERE instructor = 'Meera' ORDER BY student;
-UPDATE reg SET phone = '1111' WHERE student = 'Asha' AND course = 'SQL';
-SELECT student, phone FROM reg WHERE instructor = 'Meera' ORDER BY student;
-```
-
-**Expected output**
-
-```output
-student|phone
-Asha|9999
-Rahul|9999
-
-student|phone
-Asha|1111
-Rahul|9999
-```
-
-**Edges:** Updating both Meera rows together hides the anomaly this once, and the next write can still forget one copy. On an empty table the update touches `0` rows and no phone changes. Kabir's `8888` is absent from this query because the filter is Meera. A duplicate primary key insert raises `UNIQUE constraint failed` and leaves the old rows in place.
-:::
-
-2. Why can Kabir not be inserted before a student, and why does deleting Asha's Java row remove the phone?
+1. What is the first row of the input table in this chapter?
 
 :::answer
-**Answer:** Kabir cannot be inserted before a student, because `student` is part of the primary key and NULL is not allowed. Deleting Asha's Java row removes Kabir's phone from the result.
-
-1. The primary key is `(student, course)`. A primary key is the set that identifies a row, and its columns cannot be empty. An instructor row cannot exist until some student is enrolled in that course.
-2. Before the delete, three rows are stored. The Java row is the only place that stores Kabir and phone `8888`.
-3. `DELETE` removes only Asha/Java. The remaining list is the two SQL rows, both Meera. Kabir's name and phone are gone.
-4. That is the deletion anomaly. The student's enrollment left, and the instructor's fact left with it, even if Kabir still teaches Java.
-
-```sql
-CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  instructor TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES
-  ('Asha', 'SQL', 'Meera', '9999'),
-  ('Rahul', 'SQL', 'Meera', '9999'),
-  ('Asha', 'Java', 'Kabir', '8888');
-SELECT student, course, instructor, phone FROM reg ORDER BY course, student;
-DELETE FROM reg WHERE student = 'Asha' AND course = 'Java';
-SELECT student, course, instructor, phone FROM reg ORDER BY course, student;
-```
-
-**Expected output**
-
-```output
-student|course|instructor|phone
-Asha|Java|Kabir|8888
-Asha|SQL|Meera|9999
-Rahul|SQL|Meera|9999
-
-student|course|instructor|phone
-Asha|SQL|Meera|9999
-Rahul|SQL|Meera|9999
-```
-
-**Edges:** Deleting Rahul's SQL row leaves Meera's other copy on Asha. Deleting the last SQL row removes Meera as well. On an empty table the delete stays quiet. An insert that leaves `student` empty is rejected with `NOT NULL constraint failed`. That failing insert is not in the checked script.
+The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. The first table repeats the dosa price.
 :::
 
-3. Why does `Rahul, Neha` break 1NF, while the `reg` script is already in 1NF?
+2. Which engine runs the script in CI, and which engines are the comparison?
 
 :::answer
-**Answer:** `Rahul, Neha` puts two students in one cell, so 1NF is broken. `students = 'Rahul'` returns no row. In `reg`, Rahul has his own row, so that script is in 1NF.
-
-1. 1NF (first normal form) means each cell holds one value. A comma-joined list is two facts in one cell.
-2. Table `bad` stores that list as text. An equality test wants the whole text. `Rahul` alone does not match, so the first query prints only the header `id`.
-3. Each `reg` row holds one student and one course. `WHERE student = 'Rahul'` returns `Rahul|SQL`. The engine did not have to cut a list apart.
-4. The primary key `(student, course)` stops a repeated pair. A primary key is the set that identifies a row. It is not the definition of 1NF, and together with atomic cells this shape is in 1NF.
-
-```sql
-CREATE TABLE bad (
-  id INT PRIMARY KEY,
-  students TEXT NOT NULL
-);
-INSERT INTO bad VALUES (1, 'Rahul, Neha');
-SELECT id FROM bad WHERE students = 'Rahul';
-CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES ('Asha', 'SQL'), ('Rahul', 'SQL'), ('Asha', 'Java');
-SELECT student, course FROM reg WHERE student = 'Rahul';
-```
-
-**Expected output**
-
-```output
-id
-
-student|course
-Rahul|SQL
-```
-
-**Edges:** An empty `bad` table also prints only a header, for a different reason: there is no row. `LIKE '%Rahul%'` can touch the list, and the cell is still not atomic. Two students may each have a row for the same course. Inserting the same student and the same course again is rejected by the primary key.
+SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.
 :::
 
-4. Instructor depends on course, not on student. How does that partial dependency break 2NF?
+3. What would a missing WHERE do on the change in this chapter?
 
 :::answer
-**Answer:** The SQL course always has instructor Meera, whichever student is enrolled. Instructor depends on `course` alone, not on the whole key `(student, course)`. That partial dependency breaks 2NF.
-
-1. 2NF (second normal form) is the question when the primary key has two or more columns. A primary key is the set that identifies a row. Here it is `(student, course)`.
-2. The query groups course with instructor. SQL appears only with Meera, and the student count is `2`. Java appears only with Kabir.
-3. Changing the student does not change the instructor. Asha and Rahul both keep Meera on SQL. The non-key column `instructor` is fixed by one piece of the key, `course`.
-4. A partial dependency means a non-key column depends on part of the key, not on the whole key. 2NF forbids that dependency. The fix is to store the instructor on the course's own table, apart from the enrollment.
-
-```sql
-CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  instructor TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES
-  ('Asha', 'SQL', 'Meera', '9999'),
-  ('Rahul', 'SQL', 'Meera', '9999'),
-  ('Asha', 'Java', 'Kabir', '8888');
-SELECT course, instructor, COUNT(*) AS students
-FROM reg
-GROUP BY course, instructor
-ORDER BY course;
-```
-
-**Expected output**
-
-```output
-course|instructor|students
-Java|Kabir|1
-SQL|Meera|2
-```
-
-**Edges:** A single student still leaves the instructor fixed by the course. The dependency does not disappear. An empty table returns no group row. If the key is only `course` and is not composite, this partial-dependency question does not arise. Two instructors for one course can arrive as separate rows and the group will show two lines. That data breaks the rule this table was using.
+A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.
 :::
 
-5. Why is the phone transitive, and where does the BCNF teacher-subject story differ from 3NF?
-
-:::answer
-**Answer:** The phone depends on the instructor, and the instructor depends on the key. The phone does not depend on the key directly, so the dependency is transitive and 3NF breaks. BCNF is separate because a teacher can fix the subject while the teacher is not a candidate key, and 3NF still excuses that subject.
-
-1. The first query shows one phone for each instructor: Kabir `8888`, Meera `9999`. The phone follows the instructor, not the student.
-2. A transitive dependency means A determines B and B determines C, so A determines C as well. Here `(student, course)` determines the instructor, and the instructor determines the phone. 3NF (third normal form) says a non-key column should depend on the key alone. The phone depends on the instructor in the middle, so 3NF breaks.
-3. In the second table Meera teaches SQL to two students. Teacher `Meera` fixes subject `SQL`. The teacher alone does not identify a row, because two rows exist. A candidate key is the smallest set that identifies a row. The teacher is not a candidate key.
-4. BCNF (Boyce-Codd normal form) wants every determinant to be a candidate key. A determinant is a column that fixes another column. 3NF can excuse the subject, because the subject is part of a candidate key `(student, subject)`. BCNF does not give that excuse.
-
-```sql
-CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  instructor TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES
-  ('Asha', 'SQL', 'Meera', '9999'),
-  ('Rahul', 'SQL', 'Meera', '9999'),
-  ('Asha', 'Java', 'Kabir', '8888');
-SELECT DISTINCT instructor, phone FROM reg ORDER BY instructor;
-CREATE TABLE class (
-  student TEXT NOT NULL,
-  subject TEXT NOT NULL,
-  teacher TEXT NOT NULL,
-  PRIMARY KEY (student, subject)
-);
-INSERT INTO class VALUES ('Asha', 'SQL', 'Meera'), ('Rahul', 'SQL', 'Meera');
-SELECT teacher, subject, COUNT(*) AS students
-FROM class
-GROUP BY teacher, subject;
-```
-
-**Expected output**
-
-```output
-instructor|phone
-Kabir|8888
-Meera|9999
-
-teacher|subject|students
-Meera|SQL|2
-```
-
-**Edges:** One update on an `instructor` table is enough to change a phone, once the phone is stored there a single time. On an empty `reg`, `DISTINCT` prints only a header. If the teacher is already a candidate key, one row per teacher, this BCNF break does not apply. Two subjects for one teacher mean the story "one teacher, one subject" was false data to begin with.
-:::
-
-6. Which of a summary table and a view is a stored copy, and why does a refresh matter?
-
-:::answer
-**Answer:** The summary table is a stored copy, so it still shows `9999` after the phone changes. The view is not a stored copy. It is a saved query, so it shows `1111`. The summary needs a refresh.
-
-1. `summary` received phone `9999` as its own row. That row is a copy of the instructor's phone.
-2. View `fresh` is only `SELECT phone FROM instructor`. A view is a saved query. It does not keep a second copy of the rows on disk.
-3. The instructor's phone becomes `1111`. The summary row was not touched, so the first query still returns the old `9999`.
-4. Reading the view makes the engine read the instructor's current row. The second query returns `1111`. A refresh means writing the summary copy again. Without that refresh, a report keeps showing the old phone.
-
-```sql
-CREATE TABLE instructor (
-  name TEXT PRIMARY KEY,
-  phone TEXT NOT NULL
-);
-INSERT INTO instructor VALUES ('Meera', '9999');
-CREATE TABLE summary (phone TEXT NOT NULL);
-INSERT INTO summary VALUES ('9999');
-CREATE VIEW fresh AS SELECT phone FROM instructor;
-UPDATE instructor SET phone = '1111' WHERE name = 'Meera';
-SELECT phone AS summary_phone FROM summary;
-SELECT phone AS view_phone FROM fresh;
-```
-
-**Expected output**
-
-```output
-summary_phone
-9999
-
-view_phone
-1111
-```
-
-**Edges:** On an empty instructor table the view prints only a header. The summary can still hold an old row. An `UPDATE` that sets the summary to `1111` makes that copy fresh until the next change. A direct `UPDATE` on the view fails in SQLite with `cannot modify fresh because it is a view`. That failing statement is not in this script.
-:::
-
-## Assignment
-
-Write `CopyCount.java`. First print `phone` and `2`, the two rows Meera had before the split. Then print `phone` and `1`, the single instructor row. The public class and the file name must match. Do not read input. Do not treat the lesson digits `9999` as a real number.
-
-```text
-phone
-2
-phone
-1
-```
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What does the update anomaly do to Meera's phone?
+Why is the input table not the same thing as the output table?
 ---
-`9999` sits on two rows, Asha/SQL and Rahul/SQL. The phone is one fact. Change the phone on one row and the other row stays old. The two rows disagree about Meera. The table raises no error. That is an update anomaly.
-
-After the split, the phone sits once in `instructor`. The `JOIN` shows it for both students, but the store is one row. One `UPDATE` corrects both visible rows, because both rows read that same instructor row.
+The input is the rows you inserted. The output is what the query returned. The first table repeats the dosa price. Change 120 in one row and forget the other, and the menu lies. The second shape stores the price once, on the dish, and stores the city in another table. The join rebuilds the same three lines. That is the practical point of third normal form: a fact that depends on the dish, not on the city, lives with the dish. MySQL and Postgres do not normalize for you. You choose the tables.
 :::
 
 :::qa
-How are the insert and delete anomalies different?
+Where do MySQL and Postgres disagree in this lesson?
 ---
-Insert anomaly: Kabir's row cannot exist until some student takes Java, because the key is `(student, course)`. The instructor has no home in this table. Delete anomaly: delete Asha's only Java row and Kabir's `8888` leaves with it. The signup went, and the phone went too.
-
-In the normalized tables, Kabir can live in `instructor` with no student. Deleting Asha's enroll row does not delete the instructor row. Both anomalies are closed. The foreign key ties a course to an instructor who exists.
+They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.
 :::
 
 :::qa
-How does 1NF recognize an atomic cell?
+What does READ COMMITTED refuse?
 ---
-An atomic cell is one value. `Rahul, Neha` is two students, so two rows are required. A comma cell does not match "Rahul" by equality. `phone1` and `phone2` are a repeating group too. `9999` is one value, even with digits.
-
-The `reg` script is in 1NF, because each cell is one value. It still breaks 2NF and 3NF. A clean 1NF does not mean the later forms are clean. The forms are separate checks.
+It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.
 :::
 
 :::qa
-Why does 2NF forbid a partial dependency?
+What is a primary key, and what is a foreign key?
 ---
-The key is `(student, course)`. The instructor is known from the course alone. In this lesson, SQL is always Meera and Java is always Kabir. The student is part of the key, but the instructor does not depend on that part. That is partial. 2NF says a non-key column depends on the whole key.
-
-The fix: the course keeps the instructor on its own row, and enroll keeps only student and course. The phone is a separate 3NF question. Do not call 2NF finished by sticking the phone onto the course.
+A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.
 :::
 
 :::qa
-What is the short story of 3NF and BCNF?
+What does NULL mean in a LEFT JOIN?
 ---
-3NF forbids a transitive dependency. The key tells you the instructor, the instructor tells you the phone, and the phone is not directly on the key. That is why the phone sits once in the `instructor` table. The join returns the same three output rows.
-
-BCNF wants every determinant to be a candidate key. In a table of student, subject, and teacher, each subject has one teacher and each teacher teaches one subject. Teacher fixes subject, but teacher is not a candidate key. 3NF can accept that, because subject is part of a key. BCNF does not. The fix is a small teacher-subject table.
+NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.
 :::
 
-:::qa
-When do you denormalize, and why is a view not a copy?
----
-When a report's join is too slow and you accept a stored total, a summary table makes the read faster. The copy can go stale, so a refresh is required. The three rows in this chapter are not slow. Do not call them a slow report.
+## Problems
 
-A view is a saved query. Reading it runs the join. The phone stays in one place. A view is not a stored copy. A summary table is a stored copy. Denormalize names the summary, not the view.
-:::
+Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.
+
+1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
+2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
+3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
+4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
+5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
+6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)

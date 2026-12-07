@@ -1,442 +1,129 @@
 ---
-title: Views & Stored Procedures
+title: "Views aur Procedures"
 slug: views-stored-procedures
 section: sql
-description: View ek saved SELECT hai, rows ki copy nahi. Procedure ka chalta hua cousin H2 alias hai.
-tags: [sql, view, stored-procedure, alias, trigger]
+description: "Costly dishes ka view CI mein chalta hai. Stored procedure engine ka farak hai."
+tags: ["sql","view","procedure"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-`CREATE VIEW` ek naam ke saath `SELECT` save karta hai. Yeh rows ki copy nahi hai. Jab aap view se padhte ho, engine base table se wahi `SELECT` chalaati hai. Salary view mein nahi hai to screen salary nahi dekhti, lekin table mein salary ab bhi hai. Isliye view ek chhupi hui list hai, alag storage nahi.
+Yeh chapter Views aur Procedures hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. View ek stored SELECT hai. costly rows ki doosri copy nahi hai. View padhne pe SELECT chalta hai. idli bahar rehti hai kyunki 40, 100 se kam hai. CREATE VIEW SQLite, Postgres, aur MySQL pe chalta hai. Stored procedure is CI mein nahi chalta, kyunki SQLite mein CREATE PROCEDURE nahi hai. MySQL CREATE PROCEDURE use karta hai. Postgres function use karta hai, CREATE FUNCTION se, aur language jaise plpgsql. MySQL procedure ko Postgres mein paste mat karo aur wahi header expect mat karo. View woh hissa hai jo yeh build chalati hai.
 
-Is chapter mein paanch sawal hain. Simple view column kaise chhupata hai? Aggregate view `SUM` ko kaise save karta hai? Base table ka update view mein kyun dikhta hai, aur SQLite view pe `UPDATE` kyun rokta hai? MySQL ka `CREATE PROCEDURE` yahan kyun nahi chalta, aur H2 alias kya chalata hai? Logic database mein rakhna aur app mein rakhna mein kya farak hai?
+## Definition
 
-Scripts SQLite pe chalti hain. Salary `900`, `700`, aur `400` lesson numbers hain, kisi company ka payroll nahi. Filter [Filtering & Sorting](../filtering-sorting/) mein tha. Plan [Query Optimization](../query-optimization/) mein khulega. Java se connection [JDBC](../jdbc/) mein hai. Yahan ka alias bhi JDBC connection pe chalta hai, lekin topic view aur procedure hai.
+Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.
 
-## 1. A view is a saved SELECT
+MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.
 
-### 1.1 The select list is the screen
+Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.
 
-Table `emp` mein teen rows hain. Asha Delhi mein hai, salary `900`. Rahul Pune mein hai, salary `400`. Neha Delhi mein hai, salary `700`. View `delhi` un rows ko rakhti hai jinka `city` Delhi hai, aur select list mein sirf `id` aur `name` hain. Matlab salary is result mein aati hi nahi. Rahul isliye bahar hai kyunki uska city Pune hai.
+## Example
 
-View disk pe doosri teen rows nahi likhti. Rows sirf base table mein rehti hain. View ka matlab hai: yeh `SELECT` is naam se baar baar chalao. Column chhupana yahi hai. Table mein salary hai. View ke consumer ke paas salary ka column hi nahi hai, isliye woh us number ko is query se nahi padh sakta. Agar salary chahiye, to seedha `emp` se padho, view se nahi.
+Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.
 
-### 1.2 Names, then city totals
+Menu mein dosa 120 hai aur idli 40. View un rows ko rakhta hai jinka price kam se kam 100 hai.
 
-Pehli script table banati hai, `delhi` view banati hai, aur naam `ORDER BY id` se padhti hai. Id `1` Asha hai, id `3` Neha hai. Id `2` view mein aata hi nahi. Isliye pehla result Asha phir Neha hai. Doosra result `city_pay` hai. Agla section us jod ko kholta hai. Dono results ek hi script se aate hain, kyunki dono views ek hi `emp` pe banti hain.
-
-`ORDER BY id` yahan zaroori hai. Bina order ke engine koi bhi sequence de sakti hai. Asha aur Neha is sample mein alphabet se bhi isi order mein hain, isliye order ka farak naam se nahi dikhta. Rule phir bhi likho. Screen ka order wada nahi hai jab tak `ORDER BY` na ho.
-
-```sql
-CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1,'Asha',900, 'Delhi'),(2,'Rahul',400,'Pune'),(3,'Neha',700,'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-SELECT name FROM delhi ORDER BY id;
-CREATE VIEW city_pay AS SELECT city, SUM(salary) AS total FROM emp GROUP BY city;
-SELECT city, total FROM city_pay ORDER BY city;
-```
-
-**Expected output**
-
-```output
-name
-Asha
-Neha
-
-city|total
-Delhi|1600
-Pune|400
-```
-
-## 2. An aggregate view
-
-### 2.1 One row per city
-
-`city_pay` har city ka `SUM(salary)` rakhti hai. Column ka naam `total` hai. Delhi ki do salaries `900` aur `700` hain. Unka jod `1600` hai. Pune mein sirf Rahul hai, isliye total `400` hai. `ORDER BY city` Delhi ko pehle rakhta hai, Pune ko baad mein. Yeh employee list nahi hai. Yeh grouped result hai. Har city ek row hai.
-
-Aggregate view tab kaam aati hai jab screen ko har baar wahi jod chahiye aur aap `GROUP BY` ko ek naam dena chahte ho. Consumer `SELECT city, total FROM city_pay` likhta hai. Use `emp` ka schema yaad nahi rakhna padta. Jo hisaab view mein hai, wahi hisaab har caller ko milta hai. Agar koi salary badlegi, agla read naya jod dikhayega, kyunki view rows ki copy nahi hai.
-
-### 2.2 A sum is not a row you can edit
-
-`1600` ek insaan ki salary nahi hai. Yeh do rows ka jod hai. Is row ko `UPDATE` karke ek salary nahi badal sakte, kyunki engine ko pata nahi kaun sa hissa badle. Simple view bhi is lesson ke SQLite mein likhi nahi jaati. Agle section wahi rok, prose mein, exact message ke saath hai. Java neeche sirf wahi totals print karti hai jo view ne dikhaye. Woh database ko chhedti nahi. Yeh model hai, taaki jod aankhon ke saamne rahe.
-
-```java CityPay.java run
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
-
-public class CityPay {
-    static Connection open() throws Exception {
-        return DriverManager.getConnection("jdbc:h2:mem:CityPay;DB_CLOSE_DELAY=-1", "sa", "");
-    }
-    static String cell(ResultSet rs, int i) throws Exception {
-        String value = rs.getString(i);
-        return rs.wasNull() ? "NULL" : value;
-    }
-
-    public static void main(String[] args) throws Exception {
-        // view city_pay: Delhi is 900 plus 700, Pune is 400
-        try (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute("CREATE TABLE pay (city VARCHAR(20), amt INT)");
-            st.execute("INSERT INTO pay VALUES ('Delhi',900),('Delhi',700),('Pune',400)");
-            st.execute("CREATE VIEW city_pay AS SELECT city, SUM(amt) AS total FROM pay GROUP BY city");
-            try (PreparedStatement ps = c.prepareStatement("SELECT city, total FROM city_pay ORDER BY city");
-                 ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    System.out.println(rs.getString(1));
-                    System.out.println(rs.getInt(2));
-                }
-            }
-        }
-    }
-
-}
-```
-
-**Expected output**
-
-```output
-Delhi
-1600
-Pune
-400
-```
-
-## 3. The view sees a base-table change
-
-### 3.1 Update emp, then read delhi
-
-Doosri script wahi table aur wahi `delhi` view banati hai. Phir woh view ko nahi, `emp` ko update karti hai: id `1` ka naam `Asha K` ho jaata hai. Uske baad `SELECT name FROM delhi ORDER BY id` chalta hai. Output `Asha K` aur `Neha` hai. Matlab view ne purane naam ki copy nahi rakhi thi. Base row badli, saved `SELECT` naya naam dikhaata hai. Rahul ab bhi Pune hai, isliye ab bhi view mein nahi hai.
-
-Yahi test "copy" aur "saved query" ka farak pakadta hai. Agar view ne rows copy kar li hoti, to `emp` ka update view ko nahi chhedta. Yahan chhedta hai. Isliye view ko cache mat samjho. Cache purana data rok sakti hai. View har read pe current rows dekhti hai. Salary ab bhi table mein hai. View ki select list mein ab bhi nahi hai. Naam badla, column list nahi badli.
-
-### 3.2 SQLite will not write through the view
-
-Agar statement `UPDATE delhi SET name = 'Asha K' WHERE id = 1` ho, SQLite yeh message deti hai: `cannot modify delhi because it is a view`. Yeh failing `UPDATE` is chapter ke checked script mein nahi hai, kyunki script wahin ruk jaati hai. Message prose mein hai taaki aap use yaad rakho, aur jo script chalti hai woh pass rahe.
-
-Kuch engines simple view ko update kar dete hain jab view ek hi base table ho, usme aggregate na ho, join na ho, aur `DISTINCT` na ho. MySQL aur PostgreSQL is tarah ki simple view pe write kar sakte hain. SQLite yeh nahi karti, chahe `delhi` sirf ek table ka seedha `SELECT` ho. `city_pay` un engines pe bhi aksar writable nahi hoti, kyunki `total` ek jod hai. Is lesson ka rule SQLite wala hai: view se padho, base table pe likho.
+| id | name | price |
+| --- | --- | --- |
+| 1 | dosa | 120 |
+| 2 | idli | 40 |
 
 ```sql
-CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1,'Asha',900,'Delhi'),(2,'Rahul',400,'Pune'),(3,'Neha',700,'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-UPDATE emp SET name = 'Asha K' WHERE id = 1;
-SELECT name FROM delhi ORDER BY id;
+CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
+CREATE VIEW costly AS SELECT name, price FROM dish WHERE price >= 100;
+SELECT name, price FROM costly;
 ```
 
 **Expected output**
 
 ```output
-name
-Asha K
-Neha
+name|price
+dosa|120
 ```
 
-## 4. Stored procedures and a running alias
+Views aur Procedures ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. Views and Procedures tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.
 
-### 4.1 The MySQL block was not executed
+## Dry run
 
-Stored procedure database ke andar ek saved program hai. Caller uska naam leta hai, poora `SELECT` nahi. MySQL `CREATE PROCEDURE` likhta hai. `IN` input hai, `OUT` output hai, aur body `SET` se value banati hai. Yeh syntax SQLite ka nahi hai. SQLite is statement ko procedure ki tarah nahi chalati.
+View ek stored SELECT hai. costly rows ki doosri copy nahi hai. View padhne pe SELECT chalta hai. idli bahar rehti hai kyunki 40, 100 se kam hai. CREATE VIEW SQLite, Postgres, aur MySQL pe chalta hai. Stored procedure is CI mein nahi chalta, kyunki SQLite mein CREATE PROCEDURE nahi hai. MySQL CREATE PROCEDURE use karta hai. Postgres function use karta hai, CREATE FUNCTION se, aur language jaise plpgsql. MySQL procedure ko Postgres mein paste mat karo aur wahi header expect mat karo. View woh hissa hai jo yeh build chalati hai.
 
-Neeche wala block illustrative hai. Lesson ne use execute nahi kiya. Output box nahi hai, kyunki koi result nahi nikla. Use padho taaki MySQL ka shape pehchan mein aaye. Use is chapter ke checked SQL mein mat milao. Andar `BEGIN` aur `END` hain, aur body mein semicolon hai. Wahi semicolon ek checked script ko tod sakta hai agar aap use SQLite ke splitter se chalao. Isliye yeh fence alag hai, aur clearly not executed hai.
+## Common mistakes
 
-```sql illustrative
-CREATE PROCEDURE double_it(IN x INT, OUT y INT)
-BEGIN
-  SET y = x * 2;
-END
-```
-
-### 4.2 The alias that actually runs
-
-Jo cheez is lesson mein sach mein chalti hai woh H2 ka `CREATE ALIAS` hai. Java method SQL function ban jaata hai. `DOUBLE_IT(21)` `42` deta hai. Yahi stored procedure ka chalta hua cousin hai: chhota logic connection ke paas, lekin MySQL wala `CREATE PROCEDURE` nahi. Comment code mein yahi kehta hai.
-
-Program memory database `jdbc:h2:mem:alias` kholta hai. Alias us connection pe banta hai. `SELECT DOUBLE_IT(21)` ek row deta hai. `rs.next()` us row pe jaata hai, `getInt(1)` pehla column padhta hai. Try-with-resources connection aur statement band karta hai. `System.in` yahan nahi hai. Input `21` code mein hai, keyboard pe nahi. Output sirf `42` hai.
-
-```java AliasFun.java run
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
-import java.sql.Statement;
-
-public class AliasFun {
-    public static void main(String[] args) throws Exception {
-        // H2 stored routine. MySQL would say CREATE PROCEDURE. This lesson runs the alias.
-        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:alias");
-             Statement st = c.createStatement()) {
-            st.execute("CREATE ALIAS DOUBLE_IT AS 'int doubleIt(int x) { return x * 2; }'");
-            try (ResultSet rs = st.executeQuery("SELECT DOUBLE_IT(21)")) {
-                rs.next();
-                System.out.println(rs.getInt(1));
-            }
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-42
-```
-
-## 5. Where the logic lives
-
-### 5.1 Close to the data, or close to the service
-
-Database mein logic data ke paas hota hai. Har app ek hi rule call karti hai, chahe woh Java ho ya koi aur client. `DOUBLE_IT` isi idea ka chhota model hai: hisaab SQL ke paas hai. Nuksaan yeh hai ki rule service ke release ke saath version nahi hota. Test bhi mushkil hota hai, kyunki aapko database chahiye, aur procedure ka diff git mein tabhi dikhta hai jab koi use alag se save kare. Do services purana aur naya rule ek saath dekh sakti hain, aur pata nahi chalta kaun sa chal raha hai.
-
-App mein logic ship karna seedha hai. Code, test, aur release ek hi jagah hain. Database rows, keys, aur constraints ke liye rehti hai. View tab acchi hai jab woh sirf saved `SELECT` ho: column chhupana, ya wahi `GROUP BY` har caller ko dena. Procedure tab bhaari hai jab business rule usme chhup jaaye aur app ke tests use na chhu sake. Chhota duguna yahan alias se dikha, taaki shape saaf ho. Production mein aisa chhota hisaab aksar app mein rehta hai, data ke paas nahi.
-
-### 5.2 One sentence on triggers
-
-Trigger insert, update, ya delete pe chalta hai.
-
-Is lesson mein trigger ki body nahi hai. Body ke andar semicolon hote hain, aur woh checked script ke beech mein doosri statement ban jaate hain. Isliye yahan sirf timing hai: database write pe use chalaati hai. View read ka saved `SELECT` hai. Trigger write ka saved action hai. Dono ko ek doosre ki jagah mat likho.
-
-> Yaad rakho: view rows ki copy nahi hai. SQLite view ko modify nahi karti, message `cannot modify delhi because it is a view` hai. `CREATE PROCEDURE` yahan execute nahi hua. Chalta hua cousin H2 alias hai, aur `21` ka duguna `42` hai.
+- Output ko input grid se pehle padhna.
+- SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.
+- Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.
+- H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.
 
 ## Summary
 
-- **1. A view is a saved SELECT.** View `delhi` un rows ko rakhti hai jinka `city` Delhi hai, aur select list mein sirf `id` aur `name` hain.
-- **2. An aggregate view.** `city_pay` har city ka `SUM(salary)` rakhti hai.
-- **3. The view sees a base-table change.** Doosri script wahi table aur wahi `delhi` view banati hai.
-- **4. Stored procedures and a running alias.** Stored procedure database ke andar ek saved program hai.
-- **5. Where the logic lives.** Database mein logic data ke paas hota hai.
+- Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.
+- SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.
+- View ek stored SELECT hai. costly rows ki doosri copy nahi hai. View padhne pe SELECT chalta hai. idli bahar rehti hai kyunki 40, 100 se kam hai.
+- Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.
+- READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.
 
-## Practice Questions
+## Practice
 
-1. `delhi` view mein salary kyun nahi hai, aur Rahul kyun result mein nahi aata?
-
-:::answer
-**Jawab:** `delhi` view mein salary isliye nahi hai kyunki `SELECT` sirf `id, name` leta hai. Rahul result mein nahi aata, kyunki uski city Pune hai. Naam Asha aur Neha hain.
-
-1. View ek bachi hui query hai. `delhi` ka matlab hai `emp` se woh rows jinki city Delhi ho, aur unme se sirf id aur name.
-2. Salary view ki list mein hai hi nahi. Base table mein Asha ki salary `900` hai, lekin yeh query woh column maangti nahi.
-3. Rahul ki city Pune hai. `WHERE city = 'Delhi'` use chhod deta hai. Delhi ki do rows Asha aur Neha hain.
-4. `ORDER BY id` Asha ko pehle rakhta hai, phir Neha. Primary key `id` hai. Primary key woh column hai jo row ko pehchanta hai.
-
-```sql
-CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-SELECT name FROM delhi ORDER BY id;
-```
-
-**Expected output**
-
-```output
-name
-Asha
-Neha
-```
-
-**Edges:** Khali `emp` pe view sirf header deti hai. Delhi ki salary NULL ho to bhi naam aata hai, kyunki view salary padhti hi nahi. Doosra Rahul Delhi mein ho to teen naam aa jaate. `SELECT *` view se bhi sirf id aur name deta hai, salary nahi.
-:::
-
-2. `city_pay` mein Delhi `1600` aur Pune `400` kaise bante hain? `ORDER BY city` pehle kaun si city rakhta hai?
+1. Is chapter ki input table ki pehli row kya hai?
 
 :::answer
-**Jawab:** Delhi `1600` hai, kyunki `900 + 700`. Pune `400` hai, Rahul ki salary. `ORDER BY city` Delhi ko pehle rakhta hai, phir Pune.
-
-1. View `city_pay` har city ka `SUM(salary)` nikal kar rakhti hai. View saved query hai, alag se copy nahi.
-2. Delhi mein Asha `900` aur Neha `700` hain. `900 + 700 = 1600`.
-3. Pune mein sirf Rahul `400` hai. Total `400` hai.
-4. `ORDER BY city` text order hai. `Delhi` `Pune` se pehle aata hai, total ke size se nahi.
-
-```sql
-CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
-CREATE VIEW city_pay AS SELECT city, SUM(salary) AS total FROM emp GROUP BY city;
-SELECT city, total FROM city_pay ORDER BY city;
-```
-
-**Expected output**
-
-```output
-city|total
-Delhi|1600
-Pune|400
-```
-
-**Edges:** Khali table pe view sirf header deti hai, `0` wali city line nahi. NULL salary jod mein nahi aati. NULL city apna group banati hai. Doosri Delhi row `100` ki ho to Delhi `1700` ho jaata hai. `HAVING` view ke andar likho to chhoti city result se gayab ho sakti hai.
+Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. View ek stored SELECT hai.
 :::
 
-3. `emp` ka naam update karne ke baad `delhi` `Asha K` kyun dikhata hai? Yeh copy hoti to kya hota?
+2. CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?
 
 :::answer
-**Jawab:** `emp` ka naam `Asha K` hote hi view `delhi` `Asha K` dikhata hai. View copy hoti to purana naam `Asha` pada rehta.
-
-1. View rows ki doosri copy nahi hai. Padhte waqt engine `emp` ki current rows pe query chalata hai.
-2. `UPDATE emp SET name = 'Asha K' WHERE id = 1` base table badalta hai. Id `1` ab bhi Delhi mein hai.
-3. `SELECT name FROM delhi` ab pehli line `Asha K` deti hai. Neha doosri line hai. Rahul ab bhi view mein nahi.
-4. Agar `delhi` ne rows copy kar li hoti, to base update ke baad bhi pehla naam `Asha` rehta. Yahan naya naam turant dikhta hai, isliye yeh copy nahi hai.
-
-```sql
-CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-UPDATE emp SET name = 'Asha K' WHERE id = 1;
-SELECT name FROM delhi ORDER BY id;
-```
-
-**Expected output**
-
-```output
-name
-Asha K
-Neha
-```
-
-**Edges:** Update id `99` pe `0` rows chhedta hai aur view purane naam rakhti hai. Asha ki city Pune kar do to woh `delhi` se gayab ho jaati hai. Khali table pe update chup hai aur view sirf header deti hai. View pe seedha update alag sawal hai. SQLite use rokta hai.
+SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.
 :::
 
-4. SQLite `UPDATE delhi` pe kaun sa exact message deti hai, aur woh statement checked script mein kyun nahi hai?
+3. Is chapter ke change pe WHERE gayab ho to kya hoga?
 
 :::answer
-**Jawab:** SQLite ka exact message `cannot modify delhi because it is a view` hai. Woh `UPDATE` checked script mein isliye nahi hai kyunki runner pehli error pe ruk jaata hai aur baaki script nahi chalti.
-
-1. `sqlite_master` dikhata hai ki `delhi` ka type `view` hai, `table` nahi. View saved query hai.
-2. Statement `UPDATE delhi SET name = 'Asha K' WHERE id = 1` view ko table ki tarah likhna chahti hai. SQLite is shape ki view ko modify nahi karti.
-3. Error text bilkul yeh hai: `cannot modify delhi because it is a view`. Koi row nahi badalti.
-4. Base table `emp` ka update chalata hai aur view agle read pe naya naam dikhati hai. Failing statement ko success script mein daalne se yahi message pe rukawat aa jaati hai.
-
-```sql
-CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-SELECT type, name FROM sqlite_master WHERE name = 'delhi';
-```
-
-**Expected output**
-
-```output
-type|name
-view|delhi
-```
-
-**Edges:** Galat view naam pe message `no such table` hota hai, view wala message nahi. Khali base table error ko nahi badalti. `DROP VIEW` ke baad naam catalog se jaata hai. Kuch engines simple view ko update karte hain. Is SQLite script ka message wahi upar wala hai.
+Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.
 :::
 
-5. `CREATE PROCEDURE` block ko lesson ne kyun execute nahi kiya, aur `DOUBLE_IT(21)` kya print karta hai?
-
-:::answer
-**Jawab:** `CREATE PROCEDURE` lesson ne execute nahi kiya, kyunki SQLite us statement pe `near "PROCEDURE": syntax error` dekar ruk jaati hai. H2 alias `DOUBLE_IT(21)` `42` print karta hai.
-
-1. MySQL procedure `CREATE PROCEDURE` se banta hai, `IN` aur `OUT` ke saath. Yeh syntax SQLite ka nahi hai. Checked SQL mein daalne se runner error pe rukta hai.
-2. Jo yahan chalta hai woh H2 ka `CREATE ALIAS` hai. Java method SQL function ban jaata hai. Yeh stored procedure ka chalta hua cousin hai, wahi MySQL statement nahi.
-3. `DOUBLE_IT` argument ko do se guna karta hai. `21 * 2 = 42`. `PreparedStatement` `21` ko `?` pe baandhta hai.
-4. Program sirf `42` chhapta hai. Memory database `jdbc:h2:mem:ViewAnsDouble` connection ke saath khatam ho jaati hai.
-
-```java ViewAnsDouble.java run
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
-
-public class ViewAnsDouble {
-    public static void main(String[] args) throws Exception {
-        // H2 alias stands in for a procedure. The argument 21 comes back doubled.
-        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:ViewAnsDouble");
-             Statement st = c.createStatement()) {
-            st.execute("CREATE ALIAS DOUBLE_IT AS 'int doubleIt(int x) { return x * 2; }'");
-            try (PreparedStatement ps = c.prepareStatement("SELECT DOUBLE_IT(?)")) {
-                ps.setInt(1, 21);
-                try (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    System.out.println(rs.getInt(1));
-                }
-            }
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-42
-```
-
-**Edges:** `DOUBLE_IT(0)` `0` deta hai. Negative `21` ki jagah `-21` ho to result `-42` hai. Alias galat Java type se fail hota hai, `42` nahi chhapta. SQLite connection pe yahi alias statement nahi chalti. NULL argument H2 mein NULL result de sakta hai, guna zero nahi banta.
-:::
-
-6. Database mein logic rakhne se test aur version mushkil kyun hote hain? Trigger kis write pe chalta hai?
-
-:::answer
-**Jawab:** Database mein logic rakhoge to test ke liye database chahiye aur rule git ke release ke saath apne aap version nahi hota. Trigger insert wali write pe chalta hai. Audit line `insert Asha` hoti.
-
-1. App ke function ko test seedha bula sakta hai. Database ka procedure tabhi chalta hai jab connection aur schema hon. Do services purana aur naya rule ek saath dekh sakti hain.
-2. Procedure ka diff tab dikhta hai jab koi use alag file mein save kare. Sirf live database mein pada rule code review se chhoot sakta hai.
-3. Trigger woh saved action hai jo engine kisi write pe khud chalata hai. Yahan `AFTER INSERT ON emp` hai. Insert Asha hote hi trigger `audit` mein `insert Asha` likhta hai.
-4. `SELECT` trigger ko nahi chalaata. Sirf likhai chalaati hai. Update ya delete pe yeh trigger nahi chalta, kyunki woh `INSERT` pe bana hai.
-
-**Edges:** Khali `emp` pe koi insert nahi, to audit bhi khali rehti hai. Doosri insert doosri audit row banati hai. Insert constraint se fail ho to `AFTER INSERT` trigger nahi chalta. `NEW.name` NULL ho aur column allow kare to action `insert ` ke baad khali jud sakta hai. Trigger ko bhool jao to likhai chup chap ho jaati hai, audit line nahi banti.
-:::
-
-## Assignment
-
-`CityEcho.java` likho. Pehle Delhi ke do naam print karo, `Asha` phir `Neha`. Phir city totals: line `Delhi`, line `1600`, line `Pune`, line `400`. Salary ko naam wali list mein mat daalo. Public class aur file ka naam same rakho. Keyboard se mat padho. SQL wali dono view scripts khud chala ke in lines se milao. `1600` lesson ka jod hai, kisi company ka kul pay nahi.
-
-```text
-Asha
-Neha
-Delhi
-1600
-Pune
-400
-```
-
-## Q&A
+## Interview Q&A
 
 :::qa
-View rows ki copy kyun nahi hai?
+Input table aur output table ek cheez kyun nahi hain?
 ---
-View ek saved `SELECT` hai. Har read pe engine base table se wahi query chalaati hai. Is chapter ki doosri script `emp` ka naam badalti hai aur `delhi` se `Asha K` padhti hai. Agar view ne rows copy kar li hoti, purana naam reh jaata. Naya naam isliye dikhta hai kyunki copy thi hi nahi.
-
-Salary view ki select list mein nahi hai, lekin `emp` mein ab bhi hai. Chhupana storage hatana nahi hai. Chhupana result se column hatana hai. Jo client sirf view padhta hai, use salary ka number is query se milta hi nahi.
+Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. View ek stored SELECT hai. costly rows ki doosri copy nahi hai. View padhne pe SELECT chalta hai. idli bahar rehti hai kyunki 40, 100 se kam hai. CREATE VIEW SQLite, Postgres, aur MySQL pe chalta hai. Stored procedure is CI mein nahi chalta, kyunki SQLite mein CREATE PROCEDURE nahi hai. MySQL CREATE PROCEDURE use karta hai. Postgres function use karta hai, CREATE FUNCTION se, aur language jaise plpgsql. MySQL procedure ko Postgres mein paste mat karo aur wahi header expect mat karo. View woh hissa hai jo yeh build chalati hai.
 :::
 
 :::qa
-Aggregate view ko update kyun nahi maana jaata?
+Is lesson mein MySQL aur Postgres kahan alag hain?
 ---
-`city_pay` ki ek row kai employees ka `SUM` hai. Delhi ki `1600` Asha aur Neha dono se banti hai. Us ek number ko `UPDATE` karoge to engine ko nahi pata kaun si salary badle. Isliye aggregate view ek report hai, ek editable table nahi.
-
-Simple view bhi is SQLite lesson mein writable nahi hai. Message yeh hai: `cannot modify delhi because it is a view`. Kuch doosre engines ek base table wali simple view ko update kar dete hain jab aggregate, join, aur `DISTINCT` na hon. Yahan woh rasta nahi hai. Likhna ho to `emp` pe likho.
+Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.
 :::
 
 :::qa
-CREATE PROCEDURE is chapter mein checked SQL kyun nahi hai?
+READ COMMITTED kya mana karta hai?
 ---
-MySQL procedure `CREATE PROCEDURE` se banta hai, `IN` aur `OUT` ke saath. Yeh syntax SQLite ka nahi hai. Illustrative fence dikhata hai ki shape kya hoti, aur paragraph clearly kehta hai ki use execute nahi kiya gaya. Checked script mein daalne se SQLite error pe ruk jaati.
-
-Chalta hua cousin H2 `CREATE ALIAS` hai. `AliasFun` `DOUBLE_IT(21)` chala kar `42` print karta hai. Wahi idea hai: chhota program database connection ke paas. Syntax wahi nahi jo MySQL likhta hai.
+Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.
 :::
 
 :::qa
-Logic database mein rakhna kab nuksaan karta hai?
+Primary key kya hai, aur foreign key kya hai?
 ---
-Database ke paas logic data ke close hota hai, aur har client ek hi rule call kar sakta hai. Test mushkil hota hai, kyunki rule app ke test suite mein nahi hota. Version bhi mushkil hota hai, kyunki procedure ka change service ke release ke saath automatically nahi jaata. Do apps alag rules dekh sakti hain.
-
-App mein logic ship karna seedha hai. Code aur test ek saath jaate hain. View ko saved `SELECT` ki tarah rakho. Business rule ko tab app mein rakho jab use har deploy ke saath test karna hai. Alias yahan sirf lesson ka chalta hua model hai.
+Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.
 :::
 
 :::qa
-Trigger aur view mein farak kya hai?
+LEFT JOIN mein NULL ka matlab kya hai?
 ---
-Trigger insert, update, ya delete pe chalta hai. Yeh ek saved action hai jo write pe fire hota hai. View read ka saved `SELECT` hai. View apne aap kisi write pe nahi chalti. Dono database mein rehte hain, lekin unka waqt alag hai.
-
-Is chapter mein trigger ki body nahi hai. Inner semicolon checked script ko tod dete. Timing yaad rakho, body yahan mat likho. Agar rule write pe chahiye aur use test karna hai, to aksar woh rule app mein hota hai, database ke chhupe trigger mein nahi.
+NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.
 :::
 
-:::qa
-delhi se sirf naam lena salary hide karne ke liye kaafi kyun hai?
----
-`SELECT id, name` result mein salary ka column banata hi nahi. Client `getString` se jo column hai wahi padh sakta hai. Jo column result mein nahi, use is query se nahi nikaal sakte. Base table pe salary ab bhi hai, isliye doosri query use padh sakti hai. Hide matlab permission ka poora system nahi hai. Hide matlab is view ki select list hai.
+## Problems
 
-Agar koi user seedha `emp` padh sakta hai, to view use nahi rokta. View tab madad karti hai jab app sirf view ko query kare. Security alag topic hai. Yahan maksad column list aur `WHERE` ko ek naam dena hai, taaki Delhi ke naam baar baar naye se na likhne paden.
-:::
+Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.
+
+1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
+2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
+3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
+4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
+5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
+6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)

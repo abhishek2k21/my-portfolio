@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="NoSQL MongoDB — SQL &amp; Databases" data-title-en="NoSQL MongoDB — SQL &amp; Databases" data-desc-hi="Document, collection, embed, reference, CRUD, aggregation, aur index. SQL kab jeetta hai." data-desc-en="Documents, collections, embed versus reference, CRUD, aggregation, and indexes. When SQL still wins.">
+<html lang="hi" data-title-hi="NoSQL aur MongoDB — SQL &amp; Databases" data-title-en="NoSQL and MongoDB — SQL &amp; Databases" data-desc-hi="Dosa ka document, aur woh SQL row jo build asal mein chalati hai." data-desc-en="The document for dosa, and the SQL row the build actually runs.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,8 +18,8 @@
       document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
-  <title>NoSQL MongoDB — SQL &amp; Databases</title>
-  <meta name="description" content="Document, collection, embed, reference, CRUD, aggregation, aur index. SQL kab jeetta hai.">
+  <title>NoSQL aur MongoDB — SQL &amp; Databases</title>
+  <meta name="description" content="Dosa ka document, aur woh SQL row jo build asal mein chalati hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -62,563 +62,107 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/"><span class="num">01</span><span class="lang-hi">DBMS Basics</span><span class="lang-en">DBMS Basics</span></a></li><li><a href="../../../course/sql/sql-crud/"><span class="num">02</span><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></a></li><li><a href="../../../course/sql/filtering-sorting/"><span class="num">03</span><span class="lang-hi">Filtering &amp; Sorting</span><span class="lang-en">Filtering &amp; Sorting</span></a></li><li><a href="../../../course/sql/aggregation-groupby/"><span class="num">04</span><span class="lang-hi">Aggregation &amp; GROUP BY</span><span class="lang-en">Aggregation &amp; GROUP BY</span></a></li><li><a href="../../../course/sql/joins/"><span class="num">05</span><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></a></li><li><a href="../../../course/sql/subqueries-cte/"><span class="num">06</span><span class="lang-hi">Subqueries &amp; CTEs</span><span class="lang-en">Subqueries &amp; CTEs</span></a></li><li><a href="../../../course/sql/keys-constraints/"><span class="num">07</span><span class="lang-hi">Keys &amp; Constraints</span><span class="lang-en">Keys &amp; Constraints</span></a></li><li><a href="../../../course/sql/indexes/"><span class="num">08</span><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></a></li><li><a href="../../../course/sql/transactions-acid/"><span class="num">09</span><span class="lang-hi">Transactions &amp; ACID</span><span class="lang-en">Transactions &amp; ACID</span></a></li><li><a href="../../../course/sql/normalization/"><span class="num">10</span><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></a></li><li><a href="../../../course/sql/views-stored-procedures/"><span class="num">11</span><span class="lang-hi">Views &amp; Stored Procedures</span><span class="lang-en">Views &amp; Stored Procedures</span></a></li><li><a href="../../../course/sql/query-optimization/"><span class="num">12</span><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></a></li><li><a href="../../../course/sql/jdbc/"><span class="num">13</span><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></a></li><li><a href="../../../course/sql/nosql-mongodb/" aria-current="page"><span class="num">14</span><span class="lang-hi">NoSQL MongoDB</span><span class="lang-en">NoSQL MongoDB</span></a></li><li><a href="../../../course/sql/redis/"><span class="num">15</span><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design Basics</a></li><li><a href="../../../course/system-design-cases/">System Design Case Studies</a></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li></ol>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/"><span class="num">01</span><span class="lang-hi">DBMS ki buniyad</span><span class="lang-en">DBMS Basics</span></a></li><li><a href="../../../course/sql/sql-crud/"><span class="num">02</span><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></a></li><li><a href="../../../course/sql/filtering-sorting/"><span class="num">03</span><span class="lang-hi">Filtering aur Sorting</span><span class="lang-en">Filtering and Sorting</span></a></li><li><a href="../../../course/sql/aggregation-groupby/"><span class="num">04</span><span class="lang-hi">Aggregation aur GROUP BY</span><span class="lang-en">Aggregation and GROUP BY</span></a></li><li><a href="../../../course/sql/joins/"><span class="num">05</span><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></a></li><li><a href="../../../course/sql/subqueries-cte/"><span class="num">06</span><span class="lang-hi">Subqueries aur CTEs</span><span class="lang-en">Subqueries and CTEs</span></a></li><li><a href="../../../course/sql/keys-constraints/"><span class="num">07</span><span class="lang-hi">Keys aur Constraints</span><span class="lang-en">Keys and Constraints</span></a></li><li><a href="../../../course/sql/indexes/"><span class="num">08</span><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></a></li><li><a href="../../../course/sql/transactions-acid/"><span class="num">09</span><span class="lang-hi">Transactions aur ACID</span><span class="lang-en">Transactions and ACID</span></a></li><li><a href="../../../course/sql/normalization/"><span class="num">10</span><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></a></li><li><a href="../../../course/sql/views-stored-procedures/"><span class="num">11</span><span class="lang-hi">Views aur Procedures</span><span class="lang-en">Views and Procedures</span></a></li><li><a href="../../../course/sql/query-optimization/"><span class="num">12</span><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></a></li><li><a href="../../../course/sql/jdbc/"><span class="num">13</span><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></a></li><li><a href="../../../course/sql/nosql-mongodb/" aria-current="page"><span class="num">14</span><span class="lang-hi">NoSQL aur MongoDB</span><span class="lang-en">NoSQL and MongoDB</span></a></li><li><a href="../../../course/sql/redis/"><span class="num">15</span><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design Basics</a></li><li><a href="../../../course/system-design-cases/">System Design Case Studies</a></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
-      <h1><span class="lang-hi">NoSQL MongoDB</span><span class="lang-en">NoSQL MongoDB</span></h1>
+      <h1><span class="lang-hi">NoSQL aur MongoDB</span><span class="lang-en">NoSQL and MongoDB</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 14 of 15</p>
-      <p class="lede">Document, collection, embed, reference, CRUD, aggregation, aur index. SQL kab jeetta hai.</p>
+      <p class="lede">Dosa ka document, aur woh SQL row jo build asal mein chalati hai.</p>
       <ul class="meta">
-        <li>25 min read</li>
-        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=nosql">nosql</a> <a class="tag" href="../../../search/?tag=mongodb">mongodb</a> <a class="tag" href="../../../search/?tag=document">document</a> <a class="tag" href="../../../search/?tag=index">index</a></li>
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=nosql">nosql</a> <a class="tag" href="../../../search/?tag=mongodb">mongodb</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-document-collection-field-and-id">1. Document, collection, field, and _id</a><ol><li><a href="#hi-11-the-words">1.1 The words</a></li><li><a href="#hi-12-shape-and-key-edges">1.2 Shape and key edges</a></li></ol></li><li><a href="#hi-2-embed-or-reference">2. Embed or reference</a><ol><li><a href="#hi-21-snapshot-or-shared-phone">2.1 Snapshot or shared phone</a></li><li><a href="#hi-22-three-counts-and-deep-embed">2.2 Three counts, and deep embed</a></li></ol></li><li><a href="#hi-3-crud-and-query-operators">3. CRUD and query operators</a><ol><li><a href="#hi-31-four-verbs">3.1 Four verbs</a></li><li><a href="#hi-32-gt-and-in">3.2 $gt and $in</a></li></ol></li><li><a href="#hi-4-aggregation-pipeline">4. Aggregation pipeline</a><ol><li><a href="#hi-41-match-group-sort">4.1 Match, group, sort</a></li><li><a href="#hi-42-the-shell-and-the-model">4.2 The shell and the model</a></li></ol></li><li><a href="#hi-5-indexes-and-when-sql-still-wins">5. Indexes, and when SQL still wins</a><ol><li><a href="#hi-51-createindex-and-the-leading-field">5.1 createIndex and the leading field</a></li><li><a href="#hi-52-lookup-is-not-a-join-engine">5.2 $lookup is not a join engine</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
-<p>SQL tables mein har row ke columns same hote hain. NoSQL ka matlab hai &quot;not only SQL&quot;: data ko sirf table mein rakhna zaroori nahi. MongoDB ek document database hai. Document ek BSON object hai. BSON (Binary JSON) ek binary format hai jo JSON jaisa dikhta hai, lekin number, date, aur id ko alag types mein rakhta hai. JSON text hai. BSON usi idea ka binary roop hai.</p>
-<p>Collection documents ka group hai. Yeh table jaisa lagta hai, lekin har document ke fields same hone zaroori nahi. Field document ke andar ek naam aur uski value hai. Database collections ka named group hai. <code>_id</code> har document ki key hai. Row SQL ki ek record hai. Column table ka fixed naam hai. Document row nahi hota, collection table nahi hoti, phir bhi dono &quot;ek order&quot; aur &quot;saare orders&quot; ka kaam karte hain.</p>
-<p>Is chapter ke numbers lesson numbers hain. Yeh kisi company ka private count nahi hai. Order <code>_id</code> 1 user Asha hai, city Delhi, items Dosa 80 aur Chai 20, amount 100, status baad mein paid. Order <code>_id</code> 2 user Neel hai, city Pune, item Idli 40, amount 40. Java programs in numbers ko arrays aur ints se print karte hain. Woh live Mongo server nahi hain.</p>
-<p>Is chapter mein paanch sawal hain. Document, collection, field, database, aur <code>_id</code> ka matlab kya hai? Items ko embed kab karte hain, aur shared user ko reference (<code>userId</code>) kab? <code>insertOne</code>, <code>find</code>, <code>updateOne</code> with <code>$set</code>, aur <code>deleteOne</code> kya badalte hain, aur <code>$gt</code> aur <code>$in</code> kaun sa document chhodte hain? Aggregation pipeline <code>$match</code>, <code>$group</code>, <code>$sort</code> city ka sum kaise nikalta hai? <code>createIndex</code> scan ko kyun rokta hai, aur many-to-many report aur strict constraints par SQL kyun jeetta rehta hai?</p>
-<h2 id="hi-1-document-collection-field-and-id"><a href="#hi-1-document-collection-field-and-id">1. Document, collection, field, and _id</a></h2>
-<h3 id="hi-11-the-words"><a href="#hi-11-the-words">1.1 The words</a></h3>
-<p>Document ek order ka object hai. Is lesson mein uske fields hain: <code>_id</code>, <code>user</code>, <code>city</code>, <code>status</code>, <code>amount</code>, aur <code>items</code>. <code>items</code> ek array hai. Pehla item Dosa hai, amount 80. Doosra Chai hai, amount 20. SQL ki ek row is array ko ek cell mein tabhi rakhti hai jab aap koi khaas type use karo, warna doosri table chahiye. Document ka fayda yahi hai: jo data saath mein padha jaata hai, woh saath mein reh sakta hai.</p>
-<p>Collection ka naam <code>orders</code> hai. Uske andar documents hain. Database un collections ka group hai. Shell mein jo naam hain woh lesson ke naam hain. Field ek pair hai, jaise <code>city</code> aur <code>Delhi</code>. <code>_id</code> woh field hai jise MongoDB primary key ki tarah use karta hai. Hum <code>_id</code> ko 1 dete hain taaki print mein 1 dikhe. Agar aap <code>_id</code> chhod do, to server ObjectId banata hai. ObjectId 12 byte ka id hai, aksar hex text ki tarah dikhta hai. Us generated id ko 1 expect mat karo.</p>
-<p>BSON isliye alag hai kyunki type bhi store hota hai. Amount 100 number hai. String <code>&quot;100&quot;</code> doosri type hai. Baad ka <code>$gt</code> ya <code>$sum</code> us string ko sau nahi maanega. Amount ko number rakho.</p>
-<h3 id="hi-12-shape-and-key-edges"><a href="#hi-12-shape-and-key-edges">1.2 Shape and key edges</a></h3>
-<p>Ek collection ke documents ke fields same hone zaroori nahi. Order 2 woh field chhod sakta hai jo order 1 ke paas hai. Us field ki query us document ko nahi chunti jo field chhod gaya. Edge case: missing field null ke barabar nahi hai. MongoDB mein filter <code>{ city: null }</code> null city ko bhi pakadta hai aur missing city ko bhi. <code>{ city: &quot;Delhi&quot; }</code> sirf string Delhi pakadta hai. Chhote akshar wala <code>delhi</code> match nahi hota, kyunki yeh comparison case ko maanta hai.</p>
-<p>Edge case: <code>_id</code> 1 ko <code>insertOne</code> se doosri baar daalne par duplicate key error aata hai. Pehla document wahi rehta hai. Do documents ka <code>_id</code> 1 nahi ho sakta. Edge case: khali <code>find</code> jo kisi document se match na kare, error nahi hai. Result khali hota hai.</p>
-<h2 id="hi-2-embed-or-reference"><a href="#hi-2-embed-or-reference">2. Embed or reference</a></h2>
-<h3 id="hi-21-snapshot-or-shared-phone"><a href="#hi-21-snapshot-or-shared-phone">2.1 Snapshot or shared phone</a></h3>
-<p>Embed ka matlab hai bachcha data parent document ke andar hai. Asha ka order Dosa aur Chai ko embed karta hai, kyunki screen items ko order ke saath padhti hai. Ek read order aur dono items laata hai. 80 aur 20 us order ki keemat ka snapshot hain. Kal menu ka price badle, to yeh purana order phir bhi 80 aur 20 dikhana chahiye. Yeh purani price receipt hai. Yeh bug nahi hai.</p>
-<p>Reference ka matlab hai document id rakhta hai, shared data ki copy nahi. User ka phone kai orders ka common data hai. Har order <code>userId</code> rakhe, phone user document par rahe. Phone badle to aap user ko ek baar likho. Har order naya phone <code>userId</code> se padhega. Java ki line <code>reference|phone-writes|1</code> wahi ek write hai.</p>
-<p>Do orders agar items ko hamesha saath padhte hain, to items embed karo. User jo kai orders mein share ho, use reference rakho, taaki phone change ek write rahe.</p>
-<h3 id="hi-22-three-counts-and-deep-embed"><a href="#hi-22-three-counts-and-deep-embed">2.2 Three counts, and deep embed</a></h3>
-<p>Program teen lines print karta hai. Yeh teen alag counts hain. Ek hi scene ke teen tukde mat samajh lena.</p>
-<p><code>embed|phone-writes|1</code> ka matlab hai ek order ne phone apne andar rakha. Us order ko update karne se sirf wahi order theek hota hai. Ek write.</p>
-<p><code>reference|phone-writes|1</code> ka matlab hai phone user par hai. Ek write user ko theek karta hai. Jo orders sirf <code>userId</code> rakhte hain, un par alag phone write nahi chahiye.</p>
-<p><code>stale-copies|2</code> ka matlab hai do orders ne wahi phone embed kiya. Phone change par do writes chahiye. Agar aap sirf ek order likho, doosri copy purani reh jaati hai. Woh stale copy hai. Do copies, do writes.</p>
-<table><thead><tr><th>Situation</th><th>Phone writes</th></tr></thead><tbody><tr><td>One order embeds the phone</td><td>1</td></tr><tr><td>Reference, phone on the user</td><td>1</td></tr><tr><td>Two orders each embed the phone</td><td>2</td></tr></tbody></table>
-<p>Edge case: reference aise user ki taraf point kar sakta hai jo hai hi nahi. Order phir bhi maujood hai. Phone ki read khali aati hai. App ko decide karna hota hai kya dikhana hai. Embed mein yeh hole nahi hota, kyunki copy order ke andar hai, lekin phir stale copy aapki zimmedari hai.</p>
-<p>Edge case: bahut gehra embed bade documents banata hai aur har level par copy purani ho sakti hai. Order user ke andar, user city ke andar, city region ke andar. MongoDB ka published BSON document limit 16 MB hai. Usse bada document reject hota hai. Bada document bhejne mein bhi dheema hota hai. Woh items embed karo jo parent ke saath hamesha padhe jaate hain. Shared user ko reference rakho.</p>
-<figure class="code"><figcaption><span>EmbedOrRef.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> EmbedOrRef {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// concept-model</span>
-        <span class="tok-c">// one embedded order stores the phone inside, so one order update fixes that order only; if two orders embedded the same phone, two writes are needed; a reference fixes the user once.</span>
-        <span class="tok-k">int</span> embedPhoneWrites = <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> referencePhoneWrites = <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> staleCopies = <span class="tok-n">2</span>;
-        System.out.println(<span class="tok-s">&quot;embed|phone-writes|&quot;</span> + embedPhoneWrites);
-        System.out.println(<span class="tok-s">&quot;reference|phone-writes|&quot;</span> + referencePhoneWrites);
-        System.out.println(<span class="tok-s">&quot;stale-copies|&quot;</span> + staleCopies);
-    }
-}</code></pre></figure>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Yeh chapter NoSQL aur MongoDB hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. MongoDB document naam aur price ko ek JSON object mein rakh sakta hai, bina pehle fixed columns declare kiye. Is CI run mein MongoDB server nahi hai, isliye jo query chalti hai woh unhi facts ki SQL row hai. Document table nahi hai, aur collection ko foreign key se majboor nahi kiya jaata. Postgres aur MySQL bhi JSON rakh sakte hain, aur join maangoge to unhe schema chahiye. Dosa ki row isliye mat phenko kyunki document maujood hai. Store us sawal ke hisaab se chuno.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.</p>
+<p>MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.</p>
+<p>Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.</p>
+<p>Yeh relational row usi dish ki hai jise document store karta.</p>
+<table><thead><tr><th>id</th><th>name</th><th>price</th></tr></thead><tbody><tr><td>1</td><td>dosa</td><td>120</td></tr></tbody></table>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'dosa', 120);
+SELECT id, name, price FROM dish WHERE id = 1;</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>embed|phone-writes|1
-reference|phone-writes|1
-stale-copies|2</code></pre></figure>
-<p>Pehli line ek embedded order hai. Doosri line reference hai. Teesri line do stale copies hain. In numbers ko chapter mein isi matlab se use karo.</p>
-<h2 id="hi-3-crud-and-query-operators"><a href="#hi-3-crud-and-query-operators">3. CRUD and query operators</a></h2>
-<h3 id="hi-31-four-verbs"><a href="#hi-31-four-verbs">3.1 Four verbs</a></h3>
-<p>CRUD ka matlab hai create, read, update, delete.</p>
-<p><code>insertOne</code> ek document banata hai. Hum order 1 aur order 2 dono insert karte hain. Order 1 mein user Asha, city Delhi, status shuru mein <code>open</code>, amount 100, aur items Dosa 80 aur Chai 20 hain. Order 2 mein user Neel, city Pune, amount 40, item Idli 40 hai.</p>
-<p><code>find</code> filter se documents padhta hai. <code>find</code> city Delhi sirf Asha ka order deta hai. Neel Pune mein hai, isliye woh is find mein nahi aata.</p>
-<p><code>updateOne</code> ek document badalta hai. <code>$set</code> sirf diye gaye fields badalta hai. <code>{ $set: { status: &quot;paid&quot; } }</code> <code>_id</code> 1 par status ko paid karta hai. User, city, amount, aur items wahi rehte hain. <code>$set</code> poora document replace nahi karta. Poori replace <code>replaceOne</code> hai, jo hum yahan use nahi kar rahe. Agar <code>$set</code> woh field de jo missing thi, to field add ho jaati hai.</p>
-<p><code>deleteOne</code> ek document hataata hai. <code>deleteOne</code> <code>_id</code> 2 par Pune hata dega. Model mein hum yeh delete nahi karte, kyunki city sum mein Pune 40 rehna chahiye. Doosri <code>deleteOne</code> usi <code>_id</code> par kuch nahi hatati. Document pehle se gaya hai, yeh error nahi hota. <code>deleteMany</code> har match hataata hai. <code>updateOne</code> ek match badalta hai, chahe filter kai documents pakad sakta ho.</p>
-<p>Edge case: filter <code>{ city: &quot;Delhi&quot; }</code> aur do Delhi orders hon, to <code>updateOne</code> sirf ek ko badlega. Edge case: <code>updateOne</code> <code>_id</code> 9 par kuch match nahi karta. Zero documents badalte hain. Bina upsert ke naya order insert nahi hota. Hum upsert use nahi kar rahe. Asha tabhi paid rehti hai jab match <code>_id</code> 1 ho.</p>
-<h3 id="hi-32-gt-and-in"><a href="#hi-32-gt-and-in">3.2 $gt and $in</a></h3>
-<p><code>$gt</code> ka matlab greater than hai. <code>{ amount: { $gt: 50 } }</code> Delhi 100 ko rakhta hai aur Pune 40 ko chhodta hai, kyunki 40, 50 se bada nahi hai. 50 bhi <code>$gt: 50</code> mein nahi aata. Barabar ke liye <code>{ amount: 50 }</code> ya <code>$eq</code> likho, <code>$gt</code> nahi.</p>
-<p><code>$in</code> ka matlab hai value list mein hai. <code>{ city: { $in: [&quot;Delhi&quot;, &quot;Pune&quot;] } }</code> dono orders rakhta hai. Edge case: khali list wala <code>$in</code> kuch match nahi karta. <code>{ city: { $in: [&quot;Mumbai&quot;] } }</code> bhi khali result hai. Khali result error nahi hai.</p>
-<p>Edge case: missing amount <code>$gt</code> ko satisfy nahi karta. Document skip hota hai. Use zero mat samajhna, jab tak aapne number 0 likha na ho.</p>
-<h2 id="hi-4-aggregation-pipeline"><a href="#hi-4-aggregation-pipeline">4. Aggregation pipeline</a></h2>
-<h3 id="hi-41-match-group-sort"><a href="#hi-41-match-group-sort">4.1 Match, group, sort</a></h3>
-<p>Aggregation pipeline stages ki ordered array hai. Ek stage ka output agle stage ka input hota hai.</p>
-<p><code>$match</code> filter karta hai, <code>find</code> ke filter jaisa. <code>{ $match: { amount: { $gt: 0 } } }</code> dono lesson orders rakhta hai, kyunki 100 aur 40 dono 0 se bade hain. <code>$gt: 50</code> yahan mat lagana, warna Pune 40 gir jaayega aur Java wali dono cities nahi bachengi.</p>
-<p><code>$group</code> documents ko buckets mein daalta hai. <code>_id: &quot;$city&quot;</code> ka matlab hai bucket ki key city field hai. Dollar sign ka matlab hai &quot;is field ki value&quot;, price nahi. <code>$sum: &quot;$amount&quot;</code> us bucket ke numeric amount ko jodta hai. Delhi ka bucket 100 hai. Pune ka bucket 40 hai.</p>
-<p><code>$sort: { total: -1 }</code> buckets ko sum se lagata hai, bade se chhote. <code>-1</code> descending hai. <code>1</code> ascending hai. Delhi 100, Pune 40 se pehle aata hai.</p>
-<p>Edge case: <code>$sort</code> agar <code>$group</code> se pehle ho, to woh input documents ko sort karta hai. <code>$group</code> us order ko wada nahi karta. Report ka order chahiye to group ke baad phir sort karo.</p>
-<p>Edge case: <code>$sum</code> top-level <code>amount</code> number jodta hai. Woh <code>items</code> array ke andar khud nahi ghumta. Isliye hum Asha ke order par amount 100 rakhte hain, jo 80+20 hai, aur Neel par amount 40. String amount <code>$sum</code> chhod deta hai. Missing amount kuch add nahi karta.</p>
-<p>Edge case: jis document mein city nahi, woh null bucket mein jaata hai. Khali collection koi group row nahi deti. Pune order delete karoge to result mein <code>Pune 0</code> nahi aayega. City gayab ho jaati hai.</p>
-<h3 id="hi-42-the-shell-and-the-model"><a href="#hi-42-the-shell-and-the-model">4.2 The shell and the model</a></h3>
-<p>Agle block ka shell lesson ki kahani dikhata hai. Uske numbers Java ke numbers hain.</p>
-<p>Illustrative. This shell was not executed by the site build. The Java program below prints the same lesson numbers.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>db.orders.insertOne({_id: 1, user: &quot;Asha&quot;, city: &quot;Delhi&quot;, status: &quot;open&quot;, amount: 100, items: [{name: &quot;Dosa&quot;, amount: 80}, {name: &quot;Chai&quot;, amount: 20}]})
-db.orders.insertOne({_id: 2, user: &quot;Neel&quot;, city: &quot;Pune&quot;, status: &quot;open&quot;, amount: 40, items: [{name: &quot;Idli&quot;, amount: 40}]})
-db.orders.find({city: &quot;Delhi&quot;})
-db.orders.updateOne({_id: 1}, {$set: {status: &quot;paid&quot;}})
-db.orders.aggregate([{$match: {amount: {$gt: 0}}}, {$group: {_id: &quot;$city&quot;, total: {$sum: &quot;$amount&quot;}}}, {$sort: {total: -1}}])
-find city Delhi -&gt; _id 1, user Asha, items Dosa 80 and Chai 20, amount 100
-updateOne $set status to paid on _id 1
-$group sum of amount by city -&gt; Delhi 100, Pune 40</code></pre></figure>
-<p><code>OrderModel</code> wahi kahani arrays aur loops se chalata hai. Pehle har order ke item amounts ka sum amount banata hai: 80+20 = 100, aur 40 = 40. Phir <code>_id</code> 1 par status <code>paid</code> likhta hai, jaise <code>updateOne</code> aur <code>$set</code>. Phir sirf Delhi wala order print karta hai. Ant mein city buckets jodta hai. Yeh live server nahi hai. Koi socket nahi khulta.</p>
-<figure class="code"><figcaption><span>OrderModel.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OrderModel {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// concept-model</span>
-        <span class="tok-c">// This models the document story, not a live Mongo server.</span>
-        <span class="tok-k">int</span>[] id = {<span class="tok-n">1</span>, <span class="tok-n">2</span>};
-        String[] user = {<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-s">&quot;Neel&quot;</span>};
-        String[] city = {<span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>};
-        String[] status = {<span class="tok-s">&quot;open&quot;</span>, <span class="tok-s">&quot;open&quot;</span>};
-        <span class="tok-k">int</span>[][] itemAmount = {{<span class="tok-n">80</span>, <span class="tok-n">20</span>}, {<span class="tok-n">40</span>}};
-        <span class="tok-k">int</span>[] amount = <span class="tok-k">new</span> <span class="tok-k">int</span>[id.length];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; id.length; i++) {
-            <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> part : itemAmount[i]) {
-                sum += part;
-            }
-            amount[i] = sum;
-        }
-        <span class="tok-c">// updateOne on _id 1 with $set status paid. Other fields stay.</span>
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; id.length; i++) {
-            <span class="tok-k">if</span> (id[i] == <span class="tok-n">1</span>) {
-                status[i] = <span class="tok-s">&quot;paid&quot;</span>;
-                <span class="tok-k">break</span>;
-            }
-        }
-        System.out.println(<span class="tok-s">&quot;id|user|total|status&quot;</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; id.length; i++) {
-            <span class="tok-k">if</span> (city[i].equals(<span class="tok-s">&quot;Delhi&quot;</span>)) {
-                System.out.println(id[i] + <span class="tok-s">&quot;|&quot;</span> + user[i] + <span class="tok-s">&quot;|&quot;</span> + amount[i] + <span class="tok-s">&quot;|&quot;</span> + status[i]);
-            }
-        }
-        System.out.println(<span class="tok-s">&quot;cities&quot;</span>);
-        String[] names = {<span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>};
-        <span class="tok-k">int</span>[] totals = {<span class="tok-n">0</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; city.length; i++) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> g = <span class="tok-n">0</span>; g &lt; names.length; g++) {
-                <span class="tok-k">if</span> (names[g].equals(city[i])) {
-                    totals[g] += amount[i];
-                }
-            }
-        }
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> g = <span class="tok-n">0</span>; g &lt; names.length; g++) {
-            System.out.println(names[g] + <span class="tok-s">&quot;|&quot;</span> + totals[g]);
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|user|total|status
-1|Asha|100|paid
-cities
-Delhi|100
-Pune|40</code></pre></figure>
-<p>Pehli data line find Delhi ke baad, status paid ke baad, Asha ka order hai. Total 100 hai kyunki 80 aur 20 jude. <code>cities</code> ke baad group hai: Delhi 100, Pune 40. Pune isliye print hota hai kyunki Neel ka amount 40 bucket mein gaya, chahe pehli table line sirf Delhi dikhati hai.</p>
-<h2 id="hi-5-indexes-and-when-sql-still-wins"><a href="#hi-5-indexes-and-when-sql-still-wins">5. Indexes, and when SQL still wins</a></h2>
-<h3 id="hi-51-createindex-and-the-leading-field"><a href="#hi-51-createindex-and-the-leading-field">5.1 createIndex and the leading field</a></h3>
-<p>Index ek side structure hai jo field value se documents tak le jaata hai. Bina index ke <code>userId</code> par <code>find</code> collection ka har document padhti hai. Ise collection scan kehte hain. <code>createIndex({ userId: 1 })</code> <code>userId</code> par index banata hai. <code>1</code> ascending order hai. Phir ek user ki find seedha us user par ja sakti hai, Neel ko padhte hue Asha tak nahi.</p>
-<p>Compound index ek se zyada fields ko fixed order mein rakhta hai. <code>createIndex({ userId: 1, city: 1 })</code> mein <code>userId</code> leading field hai. Leading-field rule wahi idea hai jo SQL ka leftmost prefix hai. Index us query ki madad karta hai jisme <code>userId</code> ho, aur us query ki bhi jisme <code>userId</code> aur <code>city</code> dono hon. Sirf <code>city</code> wali query leading field se shuru nahi hoti, isliye yeh index uska kaam nahi karta. Scan hoga, ya aisa index chahiye jo <code>city</code> se shuru ho.</p>
-<p>Edge case: query filter mein fields ka order index ke order ki jagah nahi le sakta. <code>{ city: &quot;Delhi&quot;, userId: 1 }</code> phir bhi index use kar sakta hai, kyunki <code>userId</code> maujood hai. <code>{ city: &quot;Delhi&quot; }</code> is compound index ka prefix nahi hai.</p>
-<p>Edge case: har insert, aur indexed field ka har update, index ko bhi likhta hai. Find tez hoti hai. Write par kaam badhta hai. Jo index koi query use na kare, woh sirf kharcha hai.</p>
-<h3 id="hi-52-lookup-is-not-a-join-engine"><a href="#hi-52-lookup-is-not-a-join-engine">5.2 $lookup is not a join engine</a></h3>
-<p><code>$lookup</code> pipeline ka stage hai jo doosri collection se documents kheenchta hai, jahan local field foreign field se milti hai. Woh user ko order par laga sakta hai. Isse MongoDB SQL join engine nahi ban jaata. Foreign key nahi hai. Koi rule order ko aise <code>userId</code> se nahi rokta jo exist hi na karta ho. Edge case: jab doosri side missing ho, <code>$lookup</code> order ko rakhta hai aur joined field mein khali array daalta hai. Order drop nahi hota. Yeh left join jaisa hai, bad id ko reject karne wala rule nahi.</p>
-<p>SQL ab bhi many-to-many reporting aur strict constraints par jeetta hai. Many-to-many ka matlab hai ek order kai coupons se mil sakta hai aur ek coupon kai orders se, aur report us link ko dono disha mein chalti hai. Strict constraints ka matlab hai database khud galat write ko rokta hai: missing parent, duplicate key jo app bhool gayi, null us column mein jo hona hi chahiye. MongoDB unique index kar sakta hai, aur duplicate <code>_id</code> error uska ek example hai. Woh apne aap foreign keys ka jaal imaandaar nahi rakhta. Agar screen ek order aur uske items hai, to document sahi shape hai. Agar kaam kai relationships ki report hai aur rules database ko enforce karne hain, to SQL use karo.</p>
-<blockquote class="note"><p>Yaad rakho: items jo order ke saath padhe jaate hain, unhe embed karo. Shared user ko reference karo. <code>$set</code> baaki fields nahi mitata. Compound index ko leading field chahiye. <code>$lookup</code> foreign key nahi banata.</p></blockquote>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price
+1|dosa|120</code></pre></figure>
+<p>NoSQL aur MongoDB ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. NoSQL and MongoDB tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.</p>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>MongoDB document naam aur price ko ek JSON object mein rakh sakta hai, bina pehle fixed columns declare kiye. Is CI run mein MongoDB server nahi hai, isliye jo query chalti hai woh unhi facts ki SQL row hai. Document table nahi hai, aur collection ko foreign key se majboor nahi kiya jaata. Postgres aur MySQL bhi JSON rakh sakte hain, aur join maangoge to unhe schema chahiye. Dosa ki row isliye mat phenko kyunki document maujood hai. Store us sawal ke hisaab se chuno.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Output ko input grid se pehle padhna.</li><li>SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.</li><li>Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.</li><li>H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>1. Document, collection, field, and _id.</strong> Is lesson mein uske fields hain: <code>_id</code>, <code>user</code>, <code>city</code>, <code>status</code>, <code>amount</code>, aur <code>items</code>.</li><li><strong>2. Embed or reference.</strong> Embed ka matlab hai bachcha data parent document ke andar hai.</li><li><strong>3. CRUD and query operators.</strong> CRUD ka matlab hai create, read, update, delete.</li><li><strong>4. Aggregation pipeline.</strong> Aggregation pipeline stages ki ordered array hai.</li><li><strong>5. Indexes, and when SQL still wins.</strong> Index ek side structure hai jo field value se documents tak le jaata hai.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li>Document aur row mein kya farak hai, aur collection aur table mein kya farak hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Document ek object hai jo andar list rakh sakta hai. Row ek table ka flat record hai, har column mein ek value. Collection documents ka group hai jinka shape same hona zaroori nahi. Table rows ka group hai jinka column shape same hota hai.</p>
-<ol><li>Is lesson ka order document hai. Uske fields hain <code>_id</code>, <code>user</code>, <code>city</code>, <code>status</code>, <code>amount</code>, aur <code>items</code>. <code>items</code> ke andar Dosa aur Chai ki apni fields hain.</li><li>SQL row mein <code>items</code> ko ek cell ki list bana doge to 1NF tootta hai. 1NF ka matlab hai har cell ek value. Document mein nested array jaane-boojh kar allowed hai.</li><li>Collection <code>orders</code> mein Asha ka document aur Neel ka document dono ho sakte hain, chahe Neel ke items ki lambai alag ho. Table har row pe wahi columns maangti hai.</li><li><code>_id</code> document ko pehchanta hai. SQL ki primary key bhi row ko pehchanti hai. Primary key woh column hai jo ek row ko alag rakhta hai. Dono ka kaam pehchaan hai, storage ka shape alag hai.</li></ol>
-<p><strong>Edges:</strong> Khali collection mein koi document nahi, table ki zero rows jaisa. Document se field gayab ho to row ka NULL jaisa hole ho sakta hai, lekin alag fields wale do documents ek collection mein reh sakte hain. Duplicate <code>_id</code> reject hota hai. Table extra column bina <code>ALTER</code> ke nahi rakh sakti.</p></div></details>
-<ol start="2"><li>BSON JSON se kaise alag hai, aur amount ko string <code>&quot;100&quot;</code> kyun nahi rakhna chahiye?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> BSON JSON ka binary roop hai, extra types ke saath. Amount ko string <code>&quot;100&quot;</code> nahi rakhna chahiye, kyunki <code>$sum</code> number jodta hai aur string ko chhod deta hai.</p>
-<ol><li>JSON text hai. Numbers bhi text mein likhe jaate hain. BSON (binary JSON) wahi structure binary mein rakhta hai aur int, date, aur object id jaise types jaanta hai.</li><li>String <code>&quot;100&quot;</code> aur number <code>100</code> alag types hain. Insaan dono ko sau padh leta hai. Aggregation nahi.</li><li><code>$sum</code> numeric amount jodta hai. String amount us jod mein nahi jaata. Delhi ka <code>100</code> number hai, isliye city total mein aata hai. <code>&quot;100&quot;</code> hota to total chhoot jaata.</li><li>Amount ko number rakho. Paise ka exact type alag faisla hai, lekin string galat faisla hai.</li></ol>
-<p><strong>Edges:</strong> Missing amount <code>$sum</code> mein kuch nahi jodta, zero tab jodta hai jab number <code>0</code> likha ho. Khali collection ka group koi city row nahi deta. String aur number ek hi field pe mix hon to total sirf numbers ka hota hai, error zaroori nahi. JSON file BSON se badi ho sakti hai, kyunki woh text hai.</p></div></details>
-<ol start="3"><li>Asha ke items Dosa 80 aur Chai 20 embed hain. Total 100 kyun hai, aur yeh purani price receipt kyun hai, bug kyun nahi?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Total <code>100</code> hai, kyunki Dosa <code>80</code> aur Chai <code>20</code> order pe stored hain. Yeh purani price receipt hai, bug nahi, kyunki order ne us waqt ki price copy kar li. Menu baad mein badle to yeh document nahi badalta.</p>
-<ol><li>Asha ke items document ke andar embed hain. Embed ka matlab hai bachcha data parent document ke andar hai, alag collection mein sirf id nahi.</li><li><code>80 + 20 = 100</code>. Program yahi total chhapta hai. Order ki <code>amount</code> field yahi receipt total hai.</li><li>Menu ki aaj ki Dosa <code>90</code> ho jaaye to bhi yeh order <code>80</code> dikhata hai. Bill usi din ki price yaad rakhti hai. Yeh bug tab hota jab screen aaj ka menu dikhana chahti aur purani copy dikha deti.</li><li>Shared phone ko har order mein copy mat karo. Jo cheez order ke saath hamesha padi rehti hai, jaise us bill ke items, use embed karo.</li></ol>
-<figure class="code"><figcaption><span>NosqlAnsSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsSum {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Dosa 80 and Chai 20 are the prices stored on the order. The receipt total is 100.</span>
-        <span class="tok-k">int</span> dosa = <span class="tok-n">80</span>;
-        <span class="tok-k">int</span> chai = <span class="tok-n">20</span>;
-        System.out.println(dosa + chai);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100</code></pre></figure>
-<p><strong>Edges:</strong> Khali items list ka total <code>0</code> hai, unknown nahi. Ek item <code>0</code> price ka total mein zero jodta hai. String price is Java model mein number nahi, jod chhoot jaati. Do orders ek hi menu price embed karein to ek order ki copy badalne se doosra order nahi badalta.</p></div></details>
-<ol start="4"><li><code>embed|phone-writes|1</code>, <code>reference|phone-writes|1</code>, aur <code>stale-copies|2</code> teenon ka apna matlab kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>embed|phone-writes|1</code> ek order ke andar phone hai, ek write usi order ko theek karti hai. <code>reference|phone-writes|1</code> phone user pe hai, ek write user ko theek karti hai. <code>stale-copies|2</code> do orders ne phone copy kiya, ek update doosri copy ko purana chhod deta hai.</p>
-<ol><li>Embed parent ke andar copy rakhta hai. Ek order ho to phone badalne ki ek write us document pe kaafi hai.</li><li>Reference ka matlab hai order sirf <code>userId</code> rakhe aur phone user document pe rahe. User ki ek write har order ko naya phone dilaati hai, kyunki woh padhte waqt user ko dekhte hain.</li><li>Do orders ne wahi phone embed kiya ho to do copies hain. Ek ko update karo, doosri purani reh jaati hai. <code>stale-copies|2</code> yahi do writes ka hisaab hai.</li><li>Teen lines ek hi scene ke teen tukde nahi. Teen alag situations hain. Program wahi teen lines chhapta hai.</li></ol>
-<figure class="code"><figcaption><span>NosqlAnsPhone.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsPhone {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// One embedded order, one shared user, or two copied phones.</span>
-        System.out.println(<span class="tok-s">&quot;embed|phone-writes|1&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;reference|phone-writes|1&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;stale-copies|2&quot;</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>embed|phone-writes|1
-reference|phone-writes|1
-stale-copies|2</code></pre></figure>
-<p><strong>Edges:</strong> Reference aise user ki taraf point kar sakta hai jo hai hi nahi. Order reh jaata hai, phone ki read khali aati hai. Teesra order bhi phone embed kare to writes <code>3</code> ho jaati hain. Khali collection pe koi phone write nahi. Bahut gehra embed 16 MB ki document limit ke kareeb le jaa sakta hai.</p></div></details>
-<ol start="5"><li><code>$set</code> status ko paid karta hai. Baaki fields kyun rehti hain? <code>updateOne</code> <code>_id</code> 9 par kya karta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>$set</code> sirf status ko <code>paid</code> karta hai. User Asha, city Delhi, aur amount <code>100</code> rehte hain. <code>updateOne</code> <code>_id</code> <code>9</code> pe <code>0</code> documents badalta hai. Bina upsert ke naya order nahi banta.</p>
-<ol><li><code>$set</code> diye gaye fields badalta hai. Poora document replace nahi karta. Replace ka command <code>replaceOne</code> hai, yeh nahi.</li><li><code>_id</code> <code>1</code> pe status <code>open</code> se <code>paid</code> hota hai. Naam, sheher, aur amount usi document mein rehte hain. Program <code>Asha|Delhi|100|paid</code> chhapta hai.</li><li><code>updateOne</code> ek match badalta hai. <code>_id</code> <code>9</code> kisi lesson document se nahi milta. Badli hui ginnti <code>0</code> hai.</li><li>Upsert nahi hai. Zero match pe insert nahi hota. Asha tabhi paid rehti hai jab match <code>_id</code> <code>1</code> ho.</li></ol>
-<figure class="code"><figcaption><span>NosqlAnsSet.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsSet {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// $set changes status and leaves the other fields. _id 9 matches nothing.</span>
-        String user = <span class="tok-s">&quot;Asha&quot;</span>;
-        String city = <span class="tok-s">&quot;Delhi&quot;</span>;
-        <span class="tok-k">int</span> amount = <span class="tok-n">100</span>;
-        String status = <span class="tok-s">&quot;open&quot;</span>;
-        <span class="tok-k">if</span> (<span class="tok-n">1</span> == <span class="tok-n">1</span>) {
-            status = <span class="tok-s">&quot;paid&quot;</span>;
-        }
-        <span class="tok-k">int</span> changed = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> look = <span class="tok-n">9</span>;
-        <span class="tok-k">if</span> (look == <span class="tok-n">1</span>) {
-            changed = <span class="tok-n">1</span>;
-        }
-        System.out.println(user + <span class="tok-s">&quot;|&quot;</span> + city + <span class="tok-s">&quot;|&quot;</span> + amount + <span class="tok-s">&quot;|&quot;</span> + status);
-        System.out.println(changed);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Asha|Delhi|100|paid
-0</code></pre></figure>
-<p><strong>Edges:</strong> <code>$set</code> missing field de to field add ho jaati hai, baaki phir bhi rehti hain. Do Delhi orders pe <code>updateOne</code> sirf ek ko badalta hai. <code>updateMany</code> har match badalta hai. Doosri baar <code>_id</code> <code>9</code> pe phir <code>0</code> hai, error nahi. Khali collection pe <code>_id</code> <code>1</code> bhi <code>0</code> badalta hai.</p></div></details>
-<ol start="6"><li><code>$gt: 50</code> Pune 40 ko kyun chhodta hai? Khali <code>$in</code> list kya deti hai? City <code>delhi</code> Delhi se match kyun nahi karti?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>$gt: 50</code> Pune <code>40</code> ko chhodta hai, kyunki <code>40</code> <code>50</code> se bada nahi. Khali <code>$in</code> list <code>0</code> match deti hai. City <code>delhi</code> Delhi se match nahi karti, kyunki compare case samet exact hai. Program <code>false</code> chhapta hai.</p>
-<ol><li><code>$gt</code> greater than hai. Delhi ki amount <code>100</code> hai, <code>100 &gt; 50</code> true hai, line <code>Delhi</code> hai. Pune <code>40</code> hai, <code>40 &gt; 50</code> false hai, line <code>drop</code> hai. <code>50</code> khud bhi <code>$gt: 50</code> mein nahi aata.</li><li><code>$in</code> value ko list mein dhoondhta hai. Khali list mein koi city nahi. Loop ek baar nahi chalta. Matches <code>0</code> hain. Yeh error nahi, khali result hai.</li><li><code>delhi</code>.equals(<code>Delhi</code>) false hai. Chhota <code>d</code> aur bada <code>D</code> alag characters hain. Filter <code>{ city: &quot;delhi&quot; }</code> Asha ke document ko nahi pakadta.</li><li>Missing amount <code>$gt</code> ko satisfy nahi karti. Use zero mat samajhna.</li></ol>
-<figure class="code"><figcaption><span>NosqlAnsFind.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsFind {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// $gt keeps 100 and drops 40. An empty $in matches nothing. Case must match.</span>
-        <span class="tok-k">int</span> delhi = <span class="tok-n">100</span>;
-        <span class="tok-k">int</span> pune = <span class="tok-n">40</span>;
-        System.out.println(delhi &gt; <span class="tok-n">50</span> ? <span class="tok-s">&quot;Delhi&quot;</span> : <span class="tok-s">&quot;drop&quot;</span>);
-        System.out.println(pune &gt; <span class="tok-n">50</span> ? <span class="tok-s">&quot;Pune&quot;</span> : <span class="tok-s">&quot;drop&quot;</span>);
-        String[] cities = <span class="tok-k">new</span> String[<span class="tok-n">0</span>];
-        <span class="tok-k">int</span> matches = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (String city : cities) {
-            <span class="tok-k">if</span> (city.equals(<span class="tok-s">&quot;Delhi&quot;</span>)) {
-                matches++;
-            }
-        }
-        System.out.println(matches);
-        System.out.println(<span class="tok-s">&quot;delhi&quot;</span>.equals(<span class="tok-s">&quot;Delhi&quot;</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Delhi
-drop
-0
-false</code></pre></figure>
-<p><strong>Edges:</strong> Amount <code>50</code> <code>$gt: 50</code> se girti hai aur <code>$gte</code> use rakhta. Khali collection pe <code>$gt</code> bhi <code>0</code> documents deta hai. <code>$in</code> mein sirf <code>Mumbai</code> ho to bhi <code>0</code>, kyunki lesson cities Delhi aur Pune hain. Case same ho, <code>Delhi</code> aur <code>Delhi</code>, to match hota hai. NULL city string <code>delhi</code> ke barabar nahi.</p></div></details>
-<ol start="7"><li>Bina index <code>userId</code> ki find kya padhti hai? Compound index <code>{ userId: 1, city: 1 }</code> sirf city par kyun kaam nahi karta?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Bina index, <code>userId</code> ki find har document padhti hai. Ise collection scan kehte hain. Compound index <code>{ userId: 1, city: 1 }</code> city-only query ko nahi kaam deta, kyunki leading field <code>userId</code> hai aur sirf city us prefix se shuru nahi hoti. Program <code>false</code> chhapta hai.</p>
-<ol><li>Index side structure hai jo field value se document tak le jaata hai. Bina index ke engine pehla document, phir agla, poori collection padhta hai.</li><li><code>createIndex({ userId: 1, city: 1 })</code> pehle <code>userId</code>, phir <code>city</code> rakhta hai. <code>1</code> ascending hai. Leading field baaya field hai, yahan <code>userId</code>.</li><li>Query mein <code>userId</code> ho to yeh index kaam karta hai. <code>userId</code> aur <code>city</code> dono hon to bhi kaam karta hai.</li><li>Sirf <code>{ city: &quot;Delhi&quot; }</code> leading field nahi deta. Program check karta hai ki index ka pehla naam <code>city</code> hai ya nahi. Woh <code>userId</code> hai, isliye <code>false</code>, aur padhai scan rehti hai. City se shuru hone wala alag index chahiye.</li></ol>
-<figure class="code"><figcaption><span>NosqlAnsIndex.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsIndex {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// The compound index starts with userId, so a city-only lookup is not a prefix match.</span>
-        String[] index = {<span class="tok-s">&quot;userId&quot;</span>, <span class="tok-s">&quot;city&quot;</span>};
-        <span class="tok-k">boolean</span> cityOnlyUsesIndex = index[<span class="tok-n">0</span>].equals(<span class="tok-s">&quot;city&quot;</span>);
-        System.out.println(cityOnlyUsesIndex);
-        System.out.println(<span class="tok-s">&quot;scan&quot;</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
-scan</code></pre></figure>
-<p><strong>Edges:</strong> Khali collection ki scan zero documents padhti hai. <code>{ city: &quot;Delhi&quot;, userId: 1 }</code> phir bhi index use kar sakta hai, kyunki <code>userId</code> maujood hai. Filter ke likhne ka order leading field ki jagah nahi le sakta. Har insert index ko bhi likhta hai. Jo index koi query use na kare, woh sirf likhai ka kharcha hai. <code>$lookup</code> foreign key nahi banata. Foreign key woh rule hai jo parent row ke bina likhai rok de.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p><code>PhoneWrites.java</code> likho, ya kaagaz par trace karo. Teen lines isi order mein print karo: <code>embed|phone-writes|1</code>, <code>reference|phone-writes|1</code>, <code>stale-copies|2</code>. Public class ka naam file ke naam jaisa rakho. Comment mein likho ki pehli line ek order ke andar phone hai, doosri line user par ek write hai, aur teesri line do orders ki embedded copy hai. Agar aap sirf ek copy update karo to doosri stale reh jaati hai.</p>
-<p>Phir do edge cases ek-ek line mein likho. <code>find</code> city Mumbai khali result deta hai, error nahi. Compound index <code>{ userId: 1, city: 1 }</code> par sirf city Delhi ki query leading field chhodti hai, isliye woh index prefix is query ka kaam nahi karta. SQL wala many-to-many report ab bhi SQL mein kyun rahega, yeh bhi ek line mein likho.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>embed|phone-writes|1
-reference|phone-writes|1
-stale-copies|2</code></pre></figure>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Document row se alag kaise hai, aur missing field null kyun nahi hai?</summary><div class="qa__a prose"><p>Document ek BSON object hai. Row SQL table ki ek record hai, fixed columns ke saath. Collection documents ka group hai. Table rows ka group hai. Ek collection mein agla document koi field chhod sakta hai. Field ka matlab us document par woh naam maujood hai.</p>
-<p>Missing field null nahi hota. <code>{ city: &quot;Delhi&quot; }</code> sirf string Delhi pakadta hai. <code>{ city: null }</code> MongoDB mein null city aur missing city dono ko pakad sakta hai. Chhote <code>delhi</code> bade <code>Delhi</code> se match nahi karta. <code>_id</code> chhodoge to ObjectId banega, number 1 nahi.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Items embed kab karte hain, aur phone reference kab?</summary><div class="qa__a prose"><p>Jo data order ke saath hamesha padha jaaye, use embed karo. Dosa 80 aur Chai 20 us order ki receipt hain. Kal price badle, to purana order purani price dikhana chahiye. Woh stale price bug nahi hai.</p>
-<p>Phone shared hai. <code>userId</code> reference hai, phone user par hai, ek write sab orders ke liye kaafi hai. Java <code>reference|phone-writes|1</code> yahi hai. Ek order ke andar phone ho to <code>embed|phone-writes|1</code>: woh ek write sirf us order ko theek karta hai. Do orders ne phone embed kiya ho to <code>stale-copies|2</code>: do writes chahiye, warna ek copy purani reh jaati hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>$set aur updateOne khali match par kya karte hain?</summary><div class="qa__a prose"><p><code>$set</code> sirf naam wale fields badalta hai. Status paid ho jaata hai. User, city, amount, aur items reh jaate hain. Poori replace <code>replaceOne</code> hai. <code>updateOne</code> pehla match badalta hai. Do Delhi orders hon to bhi ek hi badlega. <code>deleteOne</code> bhi ek hataata hai. <code>deleteMany</code> sab hataata hai.</p>
-<p><code>_id</code> 9 par <code>updateOne</code> zero documents badalta hai. Bina upsert naya document nahi banta. Doosri <code>insertOne</code> usi <code>_id</code> 1 par duplicate key error deti hai, pehla document rehta hai. Khali <code>find</code> error nahi hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>$lookup hone ke baad bhi Mongo join engine kyun nahi hai?</summary><div class="qa__a prose"><p><code>$lookup</code> doosri collection se matching documents laata hai. Foreign key nahi lagta. Galat <code>userId</code> store ho sakta hai. Jab doosri side missing ho, order reh jaata hai aur joined field khali array hota hai. Order drop nahi hota.</p>
-<p>Many-to-many report, jahan order aur coupon dono disha mein kai saath judte hain, SQL mein seedha rehti hai. Strict constraints, jaise missing parent ko reject karna, SQL ka kaam hai. Unique index aur duplicate <code>_id</code> MongoDB kar sakta hai. Poora foreign key jaal nahi.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>Compound index par leading field rule kya hai?</summary><div class="qa__a prose"><p>Bina index ke <code>userId</code> ki find collection scan hai: har document padha jaata hai. <code>createIndex({ userId: 1 })</code> us field par index banata hai. <code>1</code> ascending hai. Compound index <code>{ userId: 1, city: 1 }</code> mein leading field <code>userId</code> hai.</p>
-<p>Yeh SQL ke leftmost prefix jaisa idea hai. <code>userId</code> wali query, aur <code>userId</code> plus <code>city</code> wali query, is index se madad le sakti hai. Sirf <code>city</code> nahi le sakti. Filter mein city pehle likhna leading field ko nahi badalta. Index har write par update hota hai, isliye bekaar index find ki keemat write par deta hai.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Fresher SQL kab chune, aur document kab?</summary><div class="qa__a prose"><p>Ek screen jo ek order aur uske items padhti hai, document ke liye sahi hai. Embed wahan karo. Shared user ko <code>userId</code> se reference karo, taaki phone ek write rahe. Gehra embed 16 MB limit tak ja sakta hai aur copies purani karta hai.</p>
-<p>SQL chuno jab report many-to-many ho aur database ko galat write rokna ho. <code>$lookup</code> is gap ko band nahi karta. Aggregation <code>$match</code>, <code>$group</code>, <code>$sort</code> city ka sum nikal sakti hai, jaise Delhi 100 aur Pune 40, lekin woh relational constraints nahi ban jaati.</p></div></details></div>
+<ul><li>Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.</li><li>SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.</li><li>MongoDB document naam aur price ko ek JSON object mein rakh sakta hai, bina pehle fixed columns declare kiye.</li><li>Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.</li><li>READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.</li></ul>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Is chapter ki input table ki pehli row kya hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. MongoDB document naam aur price ko ek JSON object mein rakh sakta hai, bina pehle fixed columns declare kiye.</p></div></details>
+<ol start="2"><li>CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.</p></div></details>
+<ol start="3"><li>Is chapter ke change pe WHERE gayab ho to kya hoga?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Input table aur output table ek cheez kyun nahi hain?</summary><div class="qa__a prose"><p>Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. MongoDB document naam aur price ko ek JSON object mein rakh sakta hai, bina pehle fixed columns declare kiye. Is CI run mein MongoDB server nahi hai, isliye jo query chalti hai woh unhi facts ki SQL row hai. Document table nahi hai, aur collection ko foreign key se majboor nahi kiya jaata. Postgres aur MySQL bhi JSON rakh sakte hain, aur join maangoge to unhe schema chahiye. Dosa ki row isliye mat phenko kyunki document maujood hai. Store us sawal ke hisaab se chuno.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Is lesson mein MySQL aur Postgres kahan alag hain?</summary><div class="qa__a prose"><p>Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>READ COMMITTED kya mana karta hai?</summary><div class="qa__a prose"><p>Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Primary key kya hai, aur foreign key kya hai?</summary><div class="qa__a prose"><p>Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>LEFT JOIN mein NULL ka matlab kya hai?</summary><div class="qa__a prose"><p>NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.</p>
+<ol><li><a href="https://www.postgresql.org/docs/current/sql.html" rel="noopener noreferrer" target="_blank">PostgreSQL SQL commands</a></li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html" rel="noopener noreferrer" target="_blank">PostgreSQL isolation</a></li><li><a href="https://www.postgresql.org/docs/current/functions-matching.html" rel="noopener noreferrer" target="_blank">PostgreSQL pattern matching</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/select.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 SELECT</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 isolation</a></li><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener noreferrer" target="_blank">SQLite expressions</a></li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../jdbc/"><span>Pichla</span><strong>JDBC</strong></a><a class="pager__next" href="../redis/"><span>Agla</span><strong>Redis</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 14 of 15</p>
-      <p class="lede">Documents, collections, embed versus reference, CRUD, aggregation, and indexes. When SQL still wins.</p>
+      <p class="lede">The document for dosa, and the SQL row the build actually runs.</p>
       <ul class="meta">
-        <li>26 min read</li>
-        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=nosql">nosql</a> <a class="tag" href="../../../search/?tag=mongodb">mongodb</a> <a class="tag" href="../../../search/?tag=document">document</a> <a class="tag" href="../../../search/?tag=index">index</a></li>
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=nosql">nosql</a> <a class="tag" href="../../../search/?tag=mongodb">mongodb</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-document-collection-field-and-id">1. Document, collection, field, and _id</a><ol><li><a href="#en-11-the-words">1.1 The words</a></li><li><a href="#en-12-shape-and-key-edges">1.2 Shape and key edges</a></li></ol></li><li><a href="#en-2-embed-or-reference">2. Embed or reference</a><ol><li><a href="#en-21-snapshot-or-shared-phone">2.1 Snapshot or shared phone</a></li><li><a href="#en-22-three-counts-and-deep-embed">2.2 Three counts, and deep embed</a></li></ol></li><li><a href="#en-3-crud-and-query-operators">3. CRUD and query operators</a><ol><li><a href="#en-31-four-verbs">3.1 Four verbs</a></li><li><a href="#en-32-gt-and-in">3.2 $gt and $in</a></li></ol></li><li><a href="#en-4-aggregation-pipeline">4. Aggregation pipeline</a><ol><li><a href="#en-41-match-group-sort">4.1 Match, group, sort</a></li><li><a href="#en-42-the-shell-and-the-model">4.2 The shell and the model</a></li></ol></li><li><a href="#en-5-indexes-and-when-sql-still-wins">5. Indexes, and when SQL still wins</a><ol><li><a href="#en-51-createindex-and-the-leading-field">5.1 createIndex and the leading field</a></li><li><a href="#en-52-lookup-is-not-a-join-engine">5.2 $lookup is not a join engine</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
-<p>SQL tables give every row the same columns. NoSQL means &quot;not only SQL&quot;: the data does not have to live only in a table. MongoDB is a document database. A document is one BSON object. BSON (Binary JSON) is a binary format that looks like JSON, but it stores extra types such as number, date, and id. JSON is text. BSON is the binary form of that idea.</p>
-<p>A collection is a group of documents. It plays a role near a table, but every document does not need the same fields. A field is one name and its value inside a document. A database is a named group of collections. <code>_id</code> is the key on every document. A row is one record in a SQL table. A column is a fixed name on that table. A document is a different shape from a row, and a collection is a different shape from a table, and both still hold &quot;one order&quot; and &quot;all the orders&quot;.</p>
-<p>The numbers in this chapter are lesson numbers. They are not a company's private counts. Order <code>_id</code> 1 is user Asha, city Delhi, items Dosa 80 and Chai 20, amount 100, and the status becomes paid. Order <code>_id</code> 2 is user Neel, city Pune, item Idli 40, amount 40. The Java programs print these numbers with arrays and ints. They are not a live Mongo server.</p>
-<p>This chapter answers five questions. What do document, collection, field, database, and <code>_id</code> mean? When do you embed items, and when do you reference a shared user with <code>userId</code>? What do <code>insertOne</code>, <code>find</code>, <code>updateOne</code> with <code>$set</code>, and <code>deleteOne</code> change, and which documents do <code>$gt</code> and <code>$in</code> drop? How does an aggregation pipeline of <code>$match</code>, <code>$group</code>, and <code>$sort</code> sum amount by city? Why does <code>createIndex</code> stop a scan, and why does SQL still win for many-to-many reports and strict constraints?</p>
-<h2 id="en-1-document-collection-field-and-id"><a href="#en-1-document-collection-field-and-id">1. Document, collection, field, and _id</a></h2>
-<h3 id="en-11-the-words"><a href="#en-11-the-words">1.1 The words</a></h3>
-<p>A document is the object for one order. In this lesson the fields are <code>_id</code>, <code>user</code>, <code>city</code>, <code>status</code>, <code>amount</code>, and <code>items</code>. <code>items</code> is an array. The first item is Dosa with amount 80. The second is Chai with amount 20. A SQL row holds that array in one cell only when you use a special type. Otherwise you want a second table. The point of a document is that data you always read together can live together.</p>
-<p>The collection is named <code>orders</code>. The documents sit in it. A database is the group of those collections. The names in the shell are lesson names. A field is one pair, such as <code>city</code> and <code>Delhi</code>. <code>_id</code> is the field MongoDB uses as the primary key. We set <code>_id</code> to 1 so the printout can show 1. If you omit <code>_id</code>, the server builds an ObjectId. An ObjectId is a 12-byte id, usually shown as hex text. Do not expect that generated id to be the number 1.</p>
-<p>BSON is different because the type is stored too. The amount 100 is a number. The string <code>&quot;100&quot;</code> is another type. A later <code>$gt</code> or <code>$sum</code> will not treat that string as one hundred. Store amount as a number.</p>
-<h3 id="en-12-shape-and-key-edges"><a href="#en-12-shape-and-key-edges">1.2 Shape and key edges</a></h3>
-<p>Documents in one collection do not need the same fields. Order 2 can omit a field that order 1 has. A query for that field does not select the document that omitted it. Edge case: a missing field is not a stored null. In MongoDB the filter <code>{ city: null }</code> matches a null city and a missing city. <code>{ city: &quot;Delhi&quot; }</code> matches only the string Delhi. The lower-case word <code>delhi</code> does not match, because this comparison cares about case.</p>
-<p>Edge case: a second <code>insertOne</code> with <code>_id</code> 1 fails with a duplicate key error. The first document stays. Two documents cannot both have <code>_id</code> 1. Edge case: a <code>find</code> that matches nothing is not an error. The result is empty.</p>
-<h2 id="en-2-embed-or-reference"><a href="#en-2-embed-or-reference">2. Embed or reference</a></h2>
-<h3 id="en-21-snapshot-or-shared-phone"><a href="#en-21-snapshot-or-shared-phone">2.1 Snapshot or shared phone</a></h3>
-<p>Embed means the child data sits inside the parent document. Asha's order embeds Dosa and Chai because the screen reads the items with the order. One read returns the order and both items. The prices 80 and 20 are a snapshot of what that order cost. If the menu price changes tomorrow, this old order should still show 80 and 20. That old price is the receipt. It is not a bug.</p>
-<p>A reference means the document stores an id, not a copy of the shared data. The user's phone is data that many orders share. Each order can store <code>userId</code>, and the phone can live on the user document. When the phone changes, you write the user once. Each order reads the new phone through <code>userId</code>. The Java line <code>reference|phone-writes|1</code> is that one write.</p>
-<p>When two items are always read with the order, embed the items. When a user is shared by many orders, store a reference, so a phone change is one write.</p>
-<h3 id="en-22-three-counts-and-deep-embed"><a href="#en-22-three-counts-and-deep-embed">2.2 Three counts, and deep embed</a></h3>
-<p>The program prints three lines. They are three different counts. Do not read them as three slices of one single scene.</p>
-<p><code>embed|phone-writes|1</code> means one order stored the phone inside itself. Updating that order fixes that order only. One write.</p>
-<p><code>reference|phone-writes|1</code> means the phone lives on the user. One write fixes the user. Orders that store only <code>userId</code> do not each need a phone write.</p>
-<p><code>stale-copies|2</code> means two orders each embedded the same phone. A phone change needs two writes. If you write only one order, the other copy stays old. That is the stale copy. Two copies, two writes.</p>
-<table><thead><tr><th>Situation</th><th>Phone writes</th></tr></thead><tbody><tr><td>One order embeds the phone</td><td>1</td></tr><tr><td>Reference, phone on the user</td><td>1</td></tr><tr><td>Two orders each embed the phone</td><td>2</td></tr></tbody></table>
-<p>Edge case: a reference can point at a user that is not there. The order still exists. The phone read finds nothing. The app has to decide what to show. Embed does not have that hole, because the copy is inside the order, but then you own the stale-copy problem.</p>
-<p>Edge case: embedding too deep makes large documents, and a copy can go stale at every level. An order inside a user, a user inside a city, a city inside a region. MongoDB's published BSON document limit is 16 MB. A document past that limit is rejected. A large document is also slow to send. Embed the items you always read with the parent. Reference the user that many orders share.</p>
-<figure class="code"><figcaption><span>EmbedOrRef.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> EmbedOrRef {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// concept-model</span>
-        <span class="tok-c">// one embedded order stores the phone inside, so one order update fixes that order only; if two orders embedded the same phone, two writes are needed; a reference fixes the user once.</span>
-        <span class="tok-k">int</span> embedPhoneWrites = <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> referencePhoneWrites = <span class="tok-n">1</span>;
-        <span class="tok-k">int</span> staleCopies = <span class="tok-n">2</span>;
-        System.out.println(<span class="tok-s">&quot;embed|phone-writes|&quot;</span> + embedPhoneWrites);
-        System.out.println(<span class="tok-s">&quot;reference|phone-writes|&quot;</span> + referencePhoneWrites);
-        System.out.println(<span class="tok-s">&quot;stale-copies|&quot;</span> + staleCopies);
-    }
-}</code></pre></figure>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>This chapter is NoSQL and MongoDB. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. A MongoDB document can hold the name and the price inside one JSON object, with no fixed columns declared first. This CI run has no MongoDB server, so the query that runs is the SQL row of the same facts. The document is not a table, and a collection is not forced through a foreign key. Postgres and MySQL can store JSON too, and they still want a schema when you ask for a join. Do not throw the dosa row away because a document exists. Pick the store for the question.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.</p>
+<p>MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.</p>
+<p>Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.</p>
+<p>The relational row for the same dish a document would store.</p>
+<table><thead><tr><th>id</th><th>name</th><th>price</th></tr></thead><tbody><tr><td>1</td><td>dosa</td><td>120</td></tr></tbody></table>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'dosa', 120);
+SELECT id, name, price FROM dish WHERE id = 1;</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>embed|phone-writes|1
-reference|phone-writes|1
-stale-copies|2</code></pre></figure>
-<p>The first line is one embedded order. The second line is the reference. The third line is two stale copies. Use these numbers with that meaning.</p>
-<h2 id="en-3-crud-and-query-operators"><a href="#en-3-crud-and-query-operators">3. CRUD and query operators</a></h2>
-<h3 id="en-31-four-verbs"><a href="#en-31-four-verbs">3.1 Four verbs</a></h3>
-<p>CRUD means create, read, update, and delete.</p>
-<p><code>insertOne</code> creates one document. We insert order 1 and order 2. Order 1 has user Asha, city Delhi, a starting status of <code>open</code>, amount 100, and items Dosa 80 and Chai 20. Order 2 has user Neel, city Pune, amount 40, and item Idli 40.</p>
-<p><code>find</code> reads documents that match a filter. A find for city Delhi returns only Asha's order. Neel is in Pune, so that find does not return him.</p>
-<p><code>updateOne</code> changes one document. <code>$set</code> changes only the fields you name. <code>{ $set: { status: &quot;paid&quot; } }</code> on <code>_id</code> 1 sets status to paid. User, city, amount, and items stay as they were. <code>$set</code> does not replace the whole document. A full replace is <code>replaceOne</code>, and we are not using it here. If you <code>$set</code> a field that was missing, the field is added.</p>
-<p><code>deleteOne</code> deletes one document. <code>deleteOne</code> on <code>_id</code> 2 would remove Pune. The model does not do that delete, because the city sum must still show Pune 40. A second <code>deleteOne</code> of the same <code>_id</code> deletes nothing. The document is already gone, and that is not an error. <code>deleteMany</code> deletes every match. <code>updateOne</code> changes one match, even when the filter could match many documents.</p>
-<p>Edge case: with the filter <code>{ city: &quot;Delhi&quot; }</code> and two Delhi orders, <code>updateOne</code> changes only one of them. Edge case: <code>updateOne</code> on <code>_id</code> 9 matches nothing. Zero documents change. Without upsert it does not insert a new order. We are not using upsert. Asha stays paid only because the match was <code>_id</code> 1.</p>
-<h3 id="en-32-gt-and-in"><a href="#en-32-gt-and-in">3.2 $gt and $in</a></h3>
-<p><code>$gt</code> means greater than. <code>{ amount: { $gt: 50 } }</code> keeps Delhi 100 and drops Pune 40, because 40 is not greater than 50. The value 50 itself does not match <code>$gt: 50</code>. For equality write <code>{ amount: 50 }</code> or <code>$eq</code>, not <code>$gt</code>.</p>
-<p><code>$in</code> means the value is in a list. <code>{ city: { $in: [&quot;Delhi&quot;, &quot;Pune&quot;] } }</code> keeps both orders. Edge case: <code>$in</code> with an empty list matches nothing. <code>{ city: { $in: [&quot;Mumbai&quot;] } }</code> is an empty result too. An empty result is not an error.</p>
-<p>Edge case: a missing amount does not satisfy <code>$gt</code>. The document is skipped. Do not treat it as zero unless you stored the number 0.</p>
-<h2 id="en-4-aggregation-pipeline"><a href="#en-4-aggregation-pipeline">4. Aggregation pipeline</a></h2>
-<h3 id="en-41-match-group-sort"><a href="#en-41-match-group-sort">4.1 Match, group, sort</a></h3>
-<p>An aggregation pipeline is an ordered array of stages. The output of one stage is the input of the next stage.</p>
-<p><code>$match</code> filters, in the same spirit as a find filter. <code>{ $match: { amount: { $gt: 0 } } }</code> keeps both lesson orders, because 100 and 40 are both greater than 0. Do not put <code>$gt: 50</code> here, or Pune 40 would fall away and the Java city lines would lose a row.</p>
-<p><code>$group</code> puts documents into buckets. <code>_id: &quot;$city&quot;</code> means the bucket key is the city field. The dollar sign means &quot;the value of this field&quot;, not a price. <code>$sum: &quot;$amount&quot;</code> adds the numeric amount in that bucket. Delhi's bucket is 100. Pune's bucket is 40.</p>
-<p><code>$sort: { total: -1 }</code> orders the buckets by the sum, high to low. <code>-1</code> means descending. <code>1</code> means ascending. Delhi 100 comes before Pune 40.</p>
-<p>Edge case: a <code>$sort</code> before <code>$group</code> sorts the input documents. <code>$group</code> does not promise to keep that order. If the report needs an order, sort again after the group.</p>
-<p>Edge case: <code>$sum</code> adds the top-level <code>amount</code> number. It does not walk into the <code>items</code> array for you. That is why Asha's order stores amount 100, which is 80+20, and Neel's order stores amount 40. <code>$sum</code> skips a string amount. A missing amount adds nothing.</p>
-<p>Edge case: a document with no city groups under null. An empty collection produces no group rows. If you delete the Pune order, the result does not grow a fake <code>Pune 0</code>. The city disappears.</p>
-<h3 id="en-42-the-shell-and-the-model"><a href="#en-42-the-shell-and-the-model">4.2 The shell and the model</a></h3>
-<p>The next block is the shell for this lesson story. Its numbers are the Java numbers.</p>
-<p>Illustrative. This shell was not executed by the site build. The Java program below prints the same lesson numbers.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>db.orders.insertOne({_id: 1, user: &quot;Asha&quot;, city: &quot;Delhi&quot;, status: &quot;open&quot;, amount: 100, items: [{name: &quot;Dosa&quot;, amount: 80}, {name: &quot;Chai&quot;, amount: 20}]})
-db.orders.insertOne({_id: 2, user: &quot;Neel&quot;, city: &quot;Pune&quot;, status: &quot;open&quot;, amount: 40, items: [{name: &quot;Idli&quot;, amount: 40}]})
-db.orders.find({city: &quot;Delhi&quot;})
-db.orders.updateOne({_id: 1}, {$set: {status: &quot;paid&quot;}})
-db.orders.aggregate([{$match: {amount: {$gt: 0}}}, {$group: {_id: &quot;$city&quot;, total: {$sum: &quot;$amount&quot;}}}, {$sort: {total: -1}}])
-find city Delhi -&gt; _id 1, user Asha, items Dosa 80 and Chai 20, amount 100
-updateOne $set status to paid on _id 1
-$group sum of amount by city -&gt; Delhi 100, Pune 40</code></pre></figure>
-<p><code>OrderModel</code> runs that story with arrays and loops. It first sums the item amounts on each order: 80+20 = 100, and 40 = 40. It then writes status <code>paid</code> on <code>_id</code> 1, the way <code>updateOne</code> and <code>$set</code> do. It then prints only the Delhi order. At the end it adds the city buckets. This is not a live server. No socket is opened.</p>
-<figure class="code"><figcaption><span>OrderModel.java</span><span class="code__lang">Java</span><span class="code__concept">Concept model</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OrderModel {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// concept-model</span>
-        <span class="tok-c">// This models the document story, not a live Mongo server.</span>
-        <span class="tok-k">int</span>[] id = {<span class="tok-n">1</span>, <span class="tok-n">2</span>};
-        String[] user = {<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-s">&quot;Neel&quot;</span>};
-        String[] city = {<span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>};
-        String[] status = {<span class="tok-s">&quot;open&quot;</span>, <span class="tok-s">&quot;open&quot;</span>};
-        <span class="tok-k">int</span>[][] itemAmount = {{<span class="tok-n">80</span>, <span class="tok-n">20</span>}, {<span class="tok-n">40</span>}};
-        <span class="tok-k">int</span>[] amount = <span class="tok-k">new</span> <span class="tok-k">int</span>[id.length];
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; id.length; i++) {
-            <span class="tok-k">int</span> sum = <span class="tok-n">0</span>;
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> part : itemAmount[i]) {
-                sum += part;
-            }
-            amount[i] = sum;
-        }
-        <span class="tok-c">// updateOne on _id 1 with $set status paid. Other fields stay.</span>
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; id.length; i++) {
-            <span class="tok-k">if</span> (id[i] == <span class="tok-n">1</span>) {
-                status[i] = <span class="tok-s">&quot;paid&quot;</span>;
-                <span class="tok-k">break</span>;
-            }
-        }
-        System.out.println(<span class="tok-s">&quot;id|user|total|status&quot;</span>);
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; id.length; i++) {
-            <span class="tok-k">if</span> (city[i].equals(<span class="tok-s">&quot;Delhi&quot;</span>)) {
-                System.out.println(id[i] + <span class="tok-s">&quot;|&quot;</span> + user[i] + <span class="tok-s">&quot;|&quot;</span> + amount[i] + <span class="tok-s">&quot;|&quot;</span> + status[i]);
-            }
-        }
-        System.out.println(<span class="tok-s">&quot;cities&quot;</span>);
-        String[] names = {<span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-s">&quot;Pune&quot;</span>};
-        <span class="tok-k">int</span>[] totals = {<span class="tok-n">0</span>, <span class="tok-n">0</span>};
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; city.length; i++) {
-            <span class="tok-k">for</span> (<span class="tok-k">int</span> g = <span class="tok-n">0</span>; g &lt; names.length; g++) {
-                <span class="tok-k">if</span> (names[g].equals(city[i])) {
-                    totals[g] += amount[i];
-                }
-            }
-        }
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> g = <span class="tok-n">0</span>; g &lt; names.length; g++) {
-            System.out.println(names[g] + <span class="tok-s">&quot;|&quot;</span> + totals[g]);
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|user|total|status
-1|Asha|100|paid
-cities
-Delhi|100
-Pune|40</code></pre></figure>
-<p>The first data line is Asha's order after the Delhi find and after status became paid. The total is 100 because 80 and 20 were added. After <code>cities</code> you see the group: Delhi 100, Pune 40. Pune is printed because Neel's amount 40 went into that bucket, even though the first table line shows only Delhi.</p>
-<h2 id="en-5-indexes-and-when-sql-still-wins"><a href="#en-5-indexes-and-when-sql-still-wins">5. Indexes, and when SQL still wins</a></h2>
-<h3 id="en-51-createindex-and-the-leading-field"><a href="#en-51-createindex-and-the-leading-field">5.1 createIndex and the leading field</a></h3>
-<p>An index is a side structure that leads from a field value to the documents that hold it. Without an index, a <code>find</code> by <code>userId</code> reads every document in the collection. That is a collection scan. <code>createIndex({ userId: 1 })</code> builds an index on <code>userId</code>. The <code>1</code> means ascending order. A find for one user can then jump, instead of reading Neel on the way to Asha.</p>
-<p>A compound index lists more than one field, in a fixed order. In <code>createIndex({ userId: 1, city: 1 })</code> the leading field is <code>userId</code>. The leading-field rule is the same idea as SQL's leftmost prefix. The index can help a query that includes <code>userId</code>, and a query that includes both <code>userId</code> and <code>city</code>. A query on <code>city</code> alone does not start at the leading field, so this index does not serve it. You scan, or you need an index that leads with <code>city</code>.</p>
-<p>Edge case: the order of fields inside the query filter does not replace the order inside the index. <code>{ city: &quot;Delhi&quot;, userId: 1 }</code> can still use the index, because <code>userId</code> is present. <code>{ city: &quot;Delhi&quot; }</code> is not a prefix of this compound index.</p>
-<p>Edge case: every insert, and every update of an indexed field, must also update the index. The find gets faster. The write does more work. An index that no query uses is only a cost.</p>
-<h3 id="en-52-lookup-is-not-a-join-engine"><a href="#en-52-lookup-is-not-a-join-engine">5.2 $lookup is not a join engine</a></h3>
-<p><code>$lookup</code> is a pipeline stage that pulls documents from another collection where a local field matches a foreign field. It can attach a user onto an order. That does not make MongoDB a SQL join engine. There is no foreign key. Nothing stops an order from storing a <code>userId</code> that does not exist. Edge case: when the other side is missing, <code>$lookup</code> keeps the order and puts an empty array in the joined field. The order is not dropped. That is closer to a left join than to a rule that rejects a bad id.</p>
-<p>SQL still wins for many-to-many reporting and for strict constraints. Many-to-many means one order can match many coupons and one coupon can match many orders, and the report walks that link in both directions. Strict constraints mean the database itself rejects a bad write: a missing parent, a duplicate key the app forgot, a null in a column that must exist. MongoDB can build a unique index, and the duplicate <code>_id</code> error is one example. It will not, by itself, keep a web of foreign keys honest. If the screen is one order and its items, the document is the right shape. If the job is a report across many relationships, and the database must enforce the rules, use SQL.</p>
-<blockquote class="note"><p>Remember this: embed the items that are read with the order. Reference the shared user. <code>$set</code> does not wipe the other fields. A compound index needs its leading field. <code>$lookup</code> does not create a foreign key.</p></blockquote>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id|name|price
+1|dosa|120</code></pre></figure>
+<p>Say the rows out loud before you trust the pipe table. For NoSQL and MongoDB, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. NoSQL and MongoDB is done when you can rebuild that output from the input without looking back.</p>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>A MongoDB document can hold the name and the price inside one JSON object, with no fixed columns declared first. This CI run has no MongoDB server, so the query that runs is the SQL row of the same facts. The document is not a table, and a collection is not forced through a foreign key. Postgres and MySQL can store JSON too, and they still want a schema when you ask for a join. Do not throw the dosa row away because a document exists. Pick the store for the question.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Reading the output before the input grid.</li><li>Comparing with the wrong sign. SQL comparison is =, and assignment is SET.</li><li>Expecting Postgres LIKE to match Dosa and dosa. It will not.</li><li>Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>1. Document, collection, field, and _id.</strong> In this lesson the fields are <code>_id</code>, <code>user</code>, <code>city</code>, <code>status</code>, <code>amount</code>, and <code>items</code>.</li><li><strong>2. Embed or reference.</strong> Embed means the child data sits inside the parent document.</li><li><strong>3. CRUD and query operators.</strong> CRUD means create, read, update, and delete.</li><li><strong>4. Aggregation pipeline.</strong> An aggregation pipeline is an ordered array of stages.</li><li><strong>5. Indexes, and when SQL still wins.</strong> An index is a side structure that leads from a field value to the documents that hold it.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>What is the difference between a document and a row, and between a collection and a table?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A document is an object that can hold a list inside it. A row is one flat record in a table, one value in each column. A collection is a group of documents that do not have to share one shape. A table is a group of rows that share one column shape.</p>
-<ol><li>This lesson's order is a document. Its fields are <code>_id</code>, <code>user</code>, <code>city</code>, <code>status</code>, <code>amount</code>, and <code>items</code>. Inside <code>items</code>, Dosa and Chai have fields of their own.</li><li>If a SQL row stores <code>items</code> as a list in one cell, 1NF breaks. 1NF means each cell holds one value. A nested array in a document is allowed on purpose.</li><li>Collection <code>orders</code> can hold Asha's document and Neel's document even when Neel's item list has a different length. A table asks every row for the same columns.</li><li><code>_id</code> identifies the document. A SQL primary key identifies a row too. A primary key is the column that keeps one row distinct. Both identify something, and the storage shape is different.</li></ol>
-<p><strong>Edges:</strong> An empty collection has no document, the way a table can have zero rows. A missing field on a document can be a hole, the way a row has NULL, and two documents with different fields can still share a collection. A duplicate <code>_id</code> is rejected. A table cannot keep an extra column without <code>ALTER</code>.</p></div></details>
-<ol start="2"><li>How is BSON different from JSON, and why should amount not be the string <code>&quot;100&quot;</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> BSON is the binary form of JSON, with extra types. Amount should not be the string <code>&quot;100&quot;</code>, because <code>$sum</code> adds numbers and skips a string.</p>
-<ol><li>JSON is text. Numbers are written in that text too. BSON (binary JSON) stores the same structure in binary and knows types such as int, date, and object id.</li><li>The string <code>&quot;100&quot;</code> and the number <code>100</code> are different types. A person can read both as one hundred. An aggregation does not.</li><li><code>$sum</code> adds numeric amounts. A string amount does not enter that sum. Delhi's <code>100</code> is a number, so it enters the city total. The string <code>&quot;100&quot;</code> would be left out of the total.</li><li>Store the amount as a number. The exact type for money is a separate decision, and a string is the wrong one.</li></ol>
-<p><strong>Edges:</strong> A missing amount adds nothing to <code>$sum</code>. Zero is added only when the number <code>0</code> is written. An empty collection's group returns no city row. Mixing strings and numbers in one field makes the total use only the numbers, and an error is not required. A JSON file can be larger than BSON because it is text.</p></div></details>
-<ol start="3"><li>Asha's items Dosa 80 and Chai 20 are embedded. Why is the total 100, and why is the old price a receipt rather than a bug?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The total is <code>100</code>, because Dosa <code>80</code> and Chai <code>20</code> are stored on the order. That old price is a receipt, not a bug, because the order copied the price from that moment. A later menu change does not change this document.</p>
-<ol><li>Asha's items are embedded in the document. Embed means the child data lives inside the parent document, not only as an id in another collection.</li><li><code>80 + 20 = 100</code>. The program prints that total. The order's <code>amount</code> field is this receipt total.</li><li>If today's menu Dosa becomes <code>90</code>, this order still shows <code>80</code>. The bill remembers the price from that day. It would be a bug only if the screen wanted today's menu and showed the old copy instead.</li><li>Do not copy a shared phone into every order. Embed the thing that is always read with the order, such as the items on that bill.</li></ol>
-<figure class="code"><figcaption><span>NosqlAnsSum.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsSum {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Dosa 80 and Chai 20 are the prices stored on the order. The receipt total is 100.</span>
-        <span class="tok-k">int</span> dosa = <span class="tok-n">80</span>;
-        <span class="tok-k">int</span> chai = <span class="tok-n">20</span>;
-        System.out.println(dosa + chai);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100</code></pre></figure>
-<p><strong>Edges:</strong> An empty item list has total <code>0</code>, not unknown. One item with price <code>0</code> adds zero to the total. A string price is not a number in this Java model, so it is left out of the sum. Two orders that embed the same menu price do not both change when one order's copy is edited.</p></div></details>
-<ol start="4"><li>What does each of <code>embed|phone-writes|1</code>, <code>reference|phone-writes|1</code>, and <code>stale-copies|2</code> mean on its own?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>embed|phone-writes|1</code> means the phone is inside one order, and one write fixes that order. <code>reference|phone-writes|1</code> means the phone is on the user, and one write fixes the user. <code>stale-copies|2</code> means two orders copied the phone, and one update leaves the other copy old.</p>
-<ol><li>Embed keeps a copy inside the parent. With one order, one write on that document is enough to change the phone.</li><li>A reference means the order stores only <code>userId</code> and the phone stays on the user document. One write on the user gives every order the new phone, because they read the user at read time.</li><li>If two orders embedded the same phone, there are two copies. Update one, and the other stays old. <code>stale-copies|2</code> is that count of two writes.</li><li>The three lines are not three pieces of one scene. They are three different situations. The program prints those three lines.</li></ol>
-<figure class="code"><figcaption><span>NosqlAnsPhone.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsPhone {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// One embedded order, one shared user, or two copied phones.</span>
-        System.out.println(<span class="tok-s">&quot;embed|phone-writes|1&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;reference|phone-writes|1&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;stale-copies|2&quot;</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>embed|phone-writes|1
-reference|phone-writes|1
-stale-copies|2</code></pre></figure>
-<p><strong>Edges:</strong> A reference can point at a user that does not exist. The order remains, and the phone read comes back empty. A third order that also embeds the phone raises the writes to <code>3</code>. An empty collection has no phone write. A very deep embed can approach the 16 MB document limit.</p></div></details>
-<ol start="5"><li><code>$set</code> marks status paid. Why do the other fields stay? What does <code>updateOne</code> do on <code>_id</code> 9?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>$set</code> marks only status as <code>paid</code>. User Asha, city Delhi, and amount <code>100</code> stay. <code>updateOne</code> on <code>_id</code> <code>9</code> changes <code>0</code> documents. Without upsert, no new order is created.</p>
-<ol><li><code>$set</code> changes the fields it is given. It does not replace the whole document. The replace command is <code>replaceOne</code>, which is not this one.</li><li>On <code>_id</code> <code>1</code>, status moves from <code>open</code> to <code>paid</code>. The name, the city, and the amount stay in that document. The program prints <code>Asha|Delhi|100|paid</code>.</li><li><code>updateOne</code> changes one match. <code>_id</code> <code>9</code> matches no lesson document. The changed count is <code>0</code>.</li><li>Upsert is off. A zero match does not insert. Asha is paid only when the match is <code>_id</code> <code>1</code>.</li></ol>
-<figure class="code"><figcaption><span>NosqlAnsSet.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsSet {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// $set changes status and leaves the other fields. _id 9 matches nothing.</span>
-        String user = <span class="tok-s">&quot;Asha&quot;</span>;
-        String city = <span class="tok-s">&quot;Delhi&quot;</span>;
-        <span class="tok-k">int</span> amount = <span class="tok-n">100</span>;
-        String status = <span class="tok-s">&quot;open&quot;</span>;
-        <span class="tok-k">if</span> (<span class="tok-n">1</span> == <span class="tok-n">1</span>) {
-            status = <span class="tok-s">&quot;paid&quot;</span>;
-        }
-        <span class="tok-k">int</span> changed = <span class="tok-n">0</span>;
-        <span class="tok-k">int</span> look = <span class="tok-n">9</span>;
-        <span class="tok-k">if</span> (look == <span class="tok-n">1</span>) {
-            changed = <span class="tok-n">1</span>;
-        }
-        System.out.println(user + <span class="tok-s">&quot;|&quot;</span> + city + <span class="tok-s">&quot;|&quot;</span> + amount + <span class="tok-s">&quot;|&quot;</span> + status);
-        System.out.println(changed);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Asha|Delhi|100|paid
-0</code></pre></figure>
-<p><strong>Edges:</strong> If <code>$set</code> names a missing field, that field is added and the other fields still stay. With two Delhi orders, <code>updateOne</code> changes only one. <code>updateMany</code> changes every match. A second try on <code>_id</code> <code>9</code> is <code>0</code> again, with no error. On an empty collection, <code>_id</code> <code>1</code> also changes <code>0</code> documents.</p></div></details>
-<ol start="6"><li>Why does <code>$gt: 50</code> drop Pune 40? What does an empty <code>$in</code> list return? Why does city <code>delhi</code> fail to match Delhi?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>$gt: 50</code> drops Pune <code>40</code>, because <code>40</code> is not greater than <code>50</code>. An empty <code>$in</code> list returns <code>0</code> matches. City <code>delhi</code> does not match Delhi, because the compare is exact, including case. The program prints <code>false</code>.</p>
-<ol><li><code>$gt</code> means greater than. Delhi's amount is <code>100</code>, <code>100 &gt; 50</code> is true, and the line is <code>Delhi</code>. Pune is <code>40</code>, <code>40 &gt; 50</code> is false, and the line is <code>drop</code>. <code>50</code> itself is not inside <code>$gt: 50</code> either.</li><li><code>$in</code> looks for the value in a list. An empty list contains no city. The loop never runs. Matches are <code>0</code>. That is an empty result, not an error.</li><li><code>delhi</code>.equals(<code>Delhi</code>) is false. A lowercase <code>d</code> and an uppercase <code>D</code> are different characters. The filter <code>{ city: &quot;delhi&quot; }</code> does not catch Asha's document.</li><li>A missing amount does not satisfy <code>$gt</code>. Do not read it as zero.</li></ol>
-<figure class="code"><figcaption><span>NosqlAnsFind.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsFind {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// $gt keeps 100 and drops 40. An empty $in matches nothing. Case must match.</span>
-        <span class="tok-k">int</span> delhi = <span class="tok-n">100</span>;
-        <span class="tok-k">int</span> pune = <span class="tok-n">40</span>;
-        System.out.println(delhi &gt; <span class="tok-n">50</span> ? <span class="tok-s">&quot;Delhi&quot;</span> : <span class="tok-s">&quot;drop&quot;</span>);
-        System.out.println(pune &gt; <span class="tok-n">50</span> ? <span class="tok-s">&quot;Pune&quot;</span> : <span class="tok-s">&quot;drop&quot;</span>);
-        String[] cities = <span class="tok-k">new</span> String[<span class="tok-n">0</span>];
-        <span class="tok-k">int</span> matches = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (String city : cities) {
-            <span class="tok-k">if</span> (city.equals(<span class="tok-s">&quot;Delhi&quot;</span>)) {
-                matches++;
-            }
-        }
-        System.out.println(matches);
-        System.out.println(<span class="tok-s">&quot;delhi&quot;</span>.equals(<span class="tok-s">&quot;Delhi&quot;</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Delhi
-drop
-0
-false</code></pre></figure>
-<p><strong>Edges:</strong> An amount of <code>50</code> drops out of <code>$gt: 50</code>, and <code>$gte</code> keeps it. An empty collection makes <code>$gt</code> return <code>0</code> documents too. <code>$in</code> with only <code>Mumbai</code> is also <code>0</code>, because the lesson cities are Delhi and Pune. The same case, <code>Delhi</code> and <code>Delhi</code>, does match. A NULL city is not equal to the string <code>delhi</code>.</p></div></details>
-<ol start="7"><li>Without an index, what does a find by <code>userId</code> read? Why does the compound index <code>{ userId: 1, city: 1 }</code> fail to serve a city-only query?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Without an index, a find by <code>userId</code> reads every document. That is a collection scan. The compound index <code>{ userId: 1, city: 1 }</code> does not serve a city-only query, because the leading field is <code>userId</code> and city alone does not start with that prefix. The program prints <code>false</code>.</p>
-<ol><li>An index is a side structure that goes from a field value to a document. With no index, the engine reads the first document, then the next, through the whole collection.</li><li><code>createIndex({ userId: 1, city: 1 })</code> stores <code>userId</code> first and <code>city</code> second. <code>1</code> means ascending. The leading field is the left field, here <code>userId</code>.</li><li>A query that includes <code>userId</code> can use this index. A query that includes both <code>userId</code> and <code>city</code> can use it too.</li><li><code>{ city: &quot;Delhi&quot; }</code> alone does not supply the leading field. The program checks whether the first name in the index is <code>city</code>. It is <code>userId</code>, so the result is <code>false</code>, and the read stays a scan. A city-only query needs an index that starts with city.</li></ol>
-<figure class="code"><figcaption><span>NosqlAnsIndex.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NosqlAnsIndex {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// The compound index starts with userId, so a city-only lookup is not a prefix match.</span>
-        String[] index = {<span class="tok-s">&quot;userId&quot;</span>, <span class="tok-s">&quot;city&quot;</span>};
-        <span class="tok-k">boolean</span> cityOnlyUsesIndex = index[<span class="tok-n">0</span>].equals(<span class="tok-s">&quot;city&quot;</span>);
-        System.out.println(cityOnlyUsesIndex);
-        System.out.println(<span class="tok-s">&quot;scan&quot;</span>);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
-scan</code></pre></figure>
-<p><strong>Edges:</strong> A scan of an empty collection reads zero documents. <code>{ city: &quot;Delhi&quot;, userId: 1 }</code> can still use the index, because <code>userId</code> is present. The order of fields in the filter does not replace the leading field. Every insert writes the index too. An index no query uses is only a cost on writes. <code>$lookup</code> does not create a foreign key. A foreign key is a rule that refuses a write when the parent row is missing.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write <code>PhoneWrites.java</code>, or trace it on paper. Print three lines in this order: <code>embed|phone-writes|1</code>, <code>reference|phone-writes|1</code>, <code>stale-copies|2</code>. The public class name must match the file name. In a comment, say that the first line is a phone stored inside one order, the second line is one write on the user, and the third line is two orders that each embedded a copy. If you update only one copy, the other copy stays stale.</p>
-<p>Then write one line for each of two edge cases. A find for city Mumbai returns an empty result, not an error. On the compound index <code>{ userId: 1, city: 1 }</code>, a query for city Delhi alone skips the leading field, so that index prefix does not serve the query. Also write one line on why a many-to-many report still belongs in SQL.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>embed|phone-writes|1
-reference|phone-writes|1
-stale-copies|2</code></pre></figure>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>How is a document different from a row, and why is a missing field not null?</summary><div class="qa__a prose"><p>A document is one BSON object. A row is one record in a SQL table, with a fixed list of columns. A collection is a group of documents. A table is a group of rows. The next document in a collection can omit a field. A field means that name is present on that document.</p>
-<p>A missing field is not a stored null. <code>{ city: &quot;Delhi&quot; }</code> matches only the string Delhi. In MongoDB, <code>{ city: null }</code> can match both a null city and a missing city. Lower-case <code>delhi</code> does not match <code>Delhi</code>. If you omit <code>_id</code>, the server builds an ObjectId, not the number 1.</p></div></details>
-<details class="note qa" id="en-q2"><summary>When do you embed items, and when do you reference a phone?</summary><div class="qa__a prose"><p>Embed data that is always read with the order. Dosa 80 and Chai 20 are the receipt for that order. If the price changes tomorrow, the old order should still show the old price. That stale price is not a bug.</p>
-<p>A phone is shared. <code>userId</code> is the reference, the phone lives on the user, and one write is enough for every order. The Java line <code>reference|phone-writes|1</code> is that write. If one order stores the phone inside itself, <code>embed|phone-writes|1</code> means that one write fixes only that order. If two orders embedded the phone, <code>stale-copies|2</code> means you need two writes, or one copy stays old.</p></div></details>
-<details class="note qa" id="en-q3"><summary>What do $set and updateOne do when nothing matches?</summary><div class="qa__a prose"><p><code>$set</code> changes only the named fields. Status becomes paid. User, city, amount, and items stay. A full replace is <code>replaceOne</code>. <code>updateOne</code> changes the first match. Two Delhi orders still mean only one change. <code>deleteOne</code> also removes one document. <code>deleteMany</code> removes all matches.</p>
-<p><code>updateOne</code> on <code>_id</code> 9 changes zero documents. Without upsert, no new document is created. A second <code>insertOne</code> of the same <code>_id</code> 1 raises a duplicate key error, and the first document stays. An empty <code>find</code> is not an error.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why is MongoDB still not a join engine when $lookup exists?</summary><div class="qa__a prose"><p><code>$lookup</code> loads matching documents from another collection. It does not add a foreign key. A bad <code>userId</code> can be stored. When the other side is missing, the order stays and the joined field is an empty array. The order is not dropped.</p>
-<p>A many-to-many report, where orders and coupons each match many of the other, stays straightforward in SQL. Strict constraints, such as rejecting a missing parent, are SQL's job. MongoDB can build a unique index, and a duplicate <code>_id</code> is one case. It does not keep a whole web of foreign keys by itself.</p></div></details>
-<details class="note qa" id="en-q5"><summary>What is the leading-field rule on a compound index?</summary><div class="qa__a prose"><p>Without an index, a find by <code>userId</code> is a collection scan: every document is read. <code>createIndex({ userId: 1 })</code> builds an index on that field. The <code>1</code> means ascending. In the compound index <code>{ userId: 1, city: 1 }</code> the leading field is <code>userId</code>.</p>
-<p>This is the same idea as SQL's leftmost prefix. A query on <code>userId</code>, and a query on <code>userId</code> plus <code>city</code>, can use this index. A query on <code>city</code> alone cannot. Writing city first in the filter does not change the leading field. The index is updated on every write, so an unused index makes finds cheaper and writes more expensive.</p></div></details>
-<details class="note qa" id="en-q6"><summary>When should a fresher still pick SQL, and when a document?</summary><div class="qa__a prose"><p>A screen that reads one order and its items is a good fit for a document. Embed there. Reference the shared user with <code>userId</code>, so a phone change is one write. Deep embedding can run into the 16 MB limit and leave stale copies.</p>
-<p>Pick SQL when the report is many-to-many and the database must reject a bad write. <code>$lookup</code> does not close that gap. An aggregation of <code>$match</code>, <code>$group</code>, and <code>$sort</code> can sum amount by city, as in Delhi 100 and Pune 40, but it does not become relational constraints.</p></div></details></div>
+<ul><li>The input table is the grid above the script. The output table is the pipe result the build checks.</li><li>SQLite runs the script. Postgres and MySQL are named only where their rules differ.</li><li>A MongoDB document can hold the name and the price inside one JSON object, with no fixed columns declared first.</li><li>A missing WHERE or a missing join condition changes every row, not the one row in the story.</li><li>READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.</li></ul>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What is the first row of the input table in this chapter?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. A MongoDB document can hold the name and the price inside one JSON object, with no fixed columns declared first.</p></div></details>
+<ol start="2"><li>Which engine runs the script in CI, and which engines are the comparison?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.</p></div></details>
+<ol start="3"><li>What would a missing WHERE do on the change in this chapter?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why is the input table not the same thing as the output table?</summary><div class="qa__a prose"><p>The input is the rows you inserted. The output is what the query returned. A MongoDB document can hold the name and the price inside one JSON object, with no fixed columns declared first. This CI run has no MongoDB server, so the query that runs is the SQL row of the same facts. The document is not a table, and a collection is not forced through a foreign key. Postgres and MySQL can store JSON too, and they still want a schema when you ask for a join. Do not throw the dosa row away because a document exists. Pick the store for the question.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Where do MySQL and Postgres disagree in this lesson?</summary><div class="qa__a prose"><p>They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What does READ COMMITTED refuse?</summary><div class="qa__a prose"><p>It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What is a primary key, and what is a foreign key?</summary><div class="qa__a prose"><p>A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What does NULL mean in a LEFT JOIN?</summary><div class="qa__a prose"><p>NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.</p>
+<ol><li><a href="https://www.postgresql.org/docs/current/sql.html" rel="noopener noreferrer" target="_blank">PostgreSQL SQL commands</a></li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html" rel="noopener noreferrer" target="_blank">PostgreSQL isolation</a></li><li><a href="https://www.postgresql.org/docs/current/functions-matching.html" rel="noopener noreferrer" target="_blank">PostgreSQL pattern matching</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/select.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 SELECT</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 isolation</a></li><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener noreferrer" target="_blank">SQLite expressions</a></li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../jdbc/"><span>Previous</span><strong>JDBC</strong></a><a class="pager__next" href="../redis/"><span>Next</span><strong>Redis</strong></a></nav>
     </div>
       

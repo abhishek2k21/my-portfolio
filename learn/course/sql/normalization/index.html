@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Normalization — SQL &amp; Databases" data-title-en="Normalization — SQL &amp; Databases" data-desc-hi="Anomalies, 1NF, 2NF, 3NF, BCNF, aur denormalize kab karte hain." data-desc-en="Anomalies, 1NF, 2NF, 3NF, BCNF, and when a stored copy is worth the refresh.">
+<html lang="hi" data-title-hi="Normalization — SQL &amp; Databases" data-title-en="Normalization — SQL &amp; Databases" data-desc-hi="Wahi dosa price ek baar store hoti hai, phir har city se join hoti hai." data-desc-en="The same dosa price stored once, then joined back to each city.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,7 +19,7 @@
     })();
   </script>
   <title>Normalization — SQL &amp; Databases</title>
-  <meta name="description" content="Anomalies, 1NF, 2NF, 3NF, BCNF, aur denormalize kab karte hain.">
+  <meta name="description" content="Wahi dosa price ek baar store hoti hai, phir har city se join hoti hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -62,698 +62,136 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/"><span class="num">01</span><span class="lang-hi">DBMS Basics</span><span class="lang-en">DBMS Basics</span></a></li><li><a href="../../../course/sql/sql-crud/"><span class="num">02</span><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></a></li><li><a href="../../../course/sql/filtering-sorting/"><span class="num">03</span><span class="lang-hi">Filtering &amp; Sorting</span><span class="lang-en">Filtering &amp; Sorting</span></a></li><li><a href="../../../course/sql/aggregation-groupby/"><span class="num">04</span><span class="lang-hi">Aggregation &amp; GROUP BY</span><span class="lang-en">Aggregation &amp; GROUP BY</span></a></li><li><a href="../../../course/sql/joins/"><span class="num">05</span><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></a></li><li><a href="../../../course/sql/subqueries-cte/"><span class="num">06</span><span class="lang-hi">Subqueries &amp; CTEs</span><span class="lang-en">Subqueries &amp; CTEs</span></a></li><li><a href="../../../course/sql/keys-constraints/"><span class="num">07</span><span class="lang-hi">Keys &amp; Constraints</span><span class="lang-en">Keys &amp; Constraints</span></a></li><li><a href="../../../course/sql/indexes/"><span class="num">08</span><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></a></li><li><a href="../../../course/sql/transactions-acid/"><span class="num">09</span><span class="lang-hi">Transactions &amp; ACID</span><span class="lang-en">Transactions &amp; ACID</span></a></li><li><a href="../../../course/sql/normalization/" aria-current="page"><span class="num">10</span><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></a></li><li><a href="../../../course/sql/views-stored-procedures/"><span class="num">11</span><span class="lang-hi">Views &amp; Stored Procedures</span><span class="lang-en">Views &amp; Stored Procedures</span></a></li><li><a href="../../../course/sql/query-optimization/"><span class="num">12</span><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></a></li><li><a href="../../../course/sql/jdbc/"><span class="num">13</span><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></a></li><li><a href="../../../course/sql/nosql-mongodb/"><span class="num">14</span><span class="lang-hi">NoSQL MongoDB</span><span class="lang-en">NoSQL MongoDB</span></a></li><li><a href="../../../course/sql/redis/"><span class="num">15</span><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design Basics</a></li><li><a href="../../../course/system-design-cases/">System Design Case Studies</a></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li></ol>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/"><span class="num">01</span><span class="lang-hi">DBMS ki buniyad</span><span class="lang-en">DBMS Basics</span></a></li><li><a href="../../../course/sql/sql-crud/"><span class="num">02</span><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></a></li><li><a href="../../../course/sql/filtering-sorting/"><span class="num">03</span><span class="lang-hi">Filtering aur Sorting</span><span class="lang-en">Filtering and Sorting</span></a></li><li><a href="../../../course/sql/aggregation-groupby/"><span class="num">04</span><span class="lang-hi">Aggregation aur GROUP BY</span><span class="lang-en">Aggregation and GROUP BY</span></a></li><li><a href="../../../course/sql/joins/"><span class="num">05</span><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></a></li><li><a href="../../../course/sql/subqueries-cte/"><span class="num">06</span><span class="lang-hi">Subqueries aur CTEs</span><span class="lang-en">Subqueries and CTEs</span></a></li><li><a href="../../../course/sql/keys-constraints/"><span class="num">07</span><span class="lang-hi">Keys aur Constraints</span><span class="lang-en">Keys and Constraints</span></a></li><li><a href="../../../course/sql/indexes/"><span class="num">08</span><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></a></li><li><a href="../../../course/sql/transactions-acid/"><span class="num">09</span><span class="lang-hi">Transactions aur ACID</span><span class="lang-en">Transactions and ACID</span></a></li><li><a href="../../../course/sql/normalization/" aria-current="page"><span class="num">10</span><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></a></li><li><a href="../../../course/sql/views-stored-procedures/"><span class="num">11</span><span class="lang-hi">Views aur Procedures</span><span class="lang-en">Views and Procedures</span></a></li><li><a href="../../../course/sql/query-optimization/"><span class="num">12</span><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></a></li><li><a href="../../../course/sql/jdbc/"><span class="num">13</span><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></a></li><li><a href="../../../course/sql/nosql-mongodb/"><span class="num">14</span><span class="lang-hi">NoSQL aur MongoDB</span><span class="lang-en">NoSQL and MongoDB</span></a></li><li><a href="../../../course/sql/redis/"><span class="num">15</span><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design Basics</a></li><li><a href="../../../course/system-design-cases/">System Design Case Studies</a></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
       <h1><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 10 of 15</p>
-      <p class="lede">Anomalies, 1NF, 2NF, 3NF, BCNF, aur denormalize kab karte hain.</p>
+      <p class="lede">Wahi dosa price ek baar store hoti hai, phir har city se join hoti hai.</p>
       <ul class="meta">
-        <li>20 min read</li>
-        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=normalization">normalization</a> <a class="tag" href="../../../search/?tag=3nf">3nf</a> <a class="tag" href="../../../search/?tag=bcnf">bcnf</a> <a class="tag" href="../../../search/?tag=anomaly">anomaly</a></li>
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=normalization">normalization</a> <a class="tag" href="../../../search/?tag=3nf">3nf</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-insert-update-and-delete-anomalies">1. Insert, update, and delete anomalies</a><ol><li><a href="#hi-11-the-registration-table">1.1 The registration table</a></li><li><a href="#hi-12-three-ways-the-copy-breaks">1.2 Three ways the copy breaks</a></li></ol></li><li><a href="#hi-2-first-normal-form">2. First normal form</a><ol><li><a href="#hi-21-atomic-cells">2.1 Atomic cells</a></li><li><a href="#hi-22-the-script-is-already-one-value-per-cell">2.2 The script is already one value per cell</a></li></ol></li><li><a href="#hi-3-second-normal-form">3. Second normal form</a><ol><li><a href="#hi-31-partial-dependency">3.1 Partial dependency</a></li><li><a href="#hi-32-the-shape-of-the-fix-before-the-phone">3.2 The shape of the fix, before the phone</a></li></ol></li><li><a href="#hi-4-third-normal-form-and-bcnf">4. Third normal form and BCNF</a><ol><li><a href="#hi-41-transitive-dependency-then-the-same-three-facts">4.1 Transitive dependency, then the same three facts</a></li><li><a href="#hi-42-a-short-bcnf-story">4.2 A short BCNF story</a></li></ol></li><li><a href="#hi-5-denormalization">5. Denormalization</a><ol><li><a href="#hi-51-faster-reads-stale-copies">5.1 Faster reads, stale copies</a></li><li><a href="#hi-52-a-view-is-not-a-stored-copy">5.2 A view is not a stored copy</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
-<p>Normalization ka matlab hai ek fact ko ek jagah rakhna. Jab fact do rows pe copy ho, update ek copy ko badal kar doosri ko chhod sakta hai. Insert us fact ko tab tak nahi likh sakta jab tak koi student na aa jaye. Delete signup ke saath instructor ka phone bhi mita sakta hai. In teen ko anomalies kehte hain: update, insert, aur delete.</p>
-<p>Is chapter mein paanch sawal hain. Registration table anomalies kaise dikhati hai? 1NF (first normal form) atomic cell kyun maangta hai, aur <code>Rahul, Neha</code> do rows kyun bante hain? 2NF (second normal form) partial dependency ko composite key pe kyun rokta hai? 3NF (third normal form) transitive phone ko kyun alag karta hai, aur BCNF (Boyce-Codd normal form) ek chhoti kahani mein kahan alag hai? Denormalize kab padhai tez karta hai, aur view stored copy kyun nahi hai?</p>
-<p>Scripts SQLite pe chalti hain. <code>8888</code> aur <code>9999</code> lesson digits hain, asli phone nahi. Join <a href="../joins/">Joins</a> mein gehra hai. Foreign key <a href="../keys-constraints/">Keys &amp; Constraints</a> mein hai. View <a href="../views-stored-procedures/">Views &amp; Stored Procedures</a> mein hai.</p>
-<h2 id="hi-1-insert-update-and-delete-anomalies"><a href="#hi-1-insert-update-and-delete-anomalies">1. Insert, update, and delete anomalies</a></h2>
-<h3 id="hi-11-the-registration-table"><a href="#hi-11-the-registration-table">1.1 The registration table</a></h3>
-<p>Table <code>reg</code> ki key <code>(student, course)</code> hai. Ek student ek course mein ek baar hai. Columns instructor aur phone bhi usi row pe hain. Insert order SQL, SQL, Java hai. <code>ORDER BY course, student</code> Java ko pehle lata hai, kyunki J, S se pehle aata hai, aur SQL ke andar Asha, Rahul se pehle aata hai. Output wahi order hai.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  instructor TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES
-  ('Asha','SQL','Meera','9999'),
-  ('Rahul','SQL','Meera','9999'),
-  ('Asha','Java','Kabir','8888');
-SELECT student, course, instructor, phone FROM reg ORDER BY course, student;</code></pre></figure>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Yeh chapter Normalization hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. Pehli table dosa ki price do baar rakhti hai. Ek row mein 120 badlo aur doosri bhool jao, to menu jhoot bolta hai. Doosri shape price ko ek baar dish pe rakhti hai, aur city ko doosri table mein. Join wahi teen lines wapas banata hai. Third normal form ka practical point yahi hai: jo fact dish pe depend kare, city pe nahi, woh dish ke saath rehta hai. MySQL aur Postgres aapke liye normalize nahi karte. Tables aap chunte ho.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.</p>
+<p>MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.</p>
+<p>Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.</p>
+<p>Repeat hota menu dosa ki 120 do baar rakhta hai, har city pe ek baar.</p>
+<table><thead><tr><th>dish</th><th>city</th><th>price</th></tr></thead><tbody><tr><td>dosa</td><td>Bengaluru</td><td>120</td></tr><tr><td>dosa</td><td>Chennai</td><td>120</td></tr><tr><td>idli</td><td>Chennai</td><td>40</td></tr></tbody></table>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE menu (dish TEXT NOT NULL, city TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO menu VALUES ('dosa', 'Bengaluru', 120), ('dosa', 'Chennai', 120), ('idli', 'Chennai', 40);
+SELECT dish, city, price FROM menu ORDER BY dish, city;</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student|course|instructor|phone
-Asha|Java|Kabir|8888
-Asha|SQL|Meera|9999
-Rahul|SQL|Meera|9999</code></pre></figure>
-<p>Meera ka phone <code>9999</code> do rows pe hai: Asha/SQL aur Rahul/SQL. Kabir ka phone <code>8888</code> ek row pe hai: Asha/Java. Yeh lesson digits hain. Teen facts hain: Asha SQL padhti hai, Rahul SQL padhta hai, Asha Java padhti hai. Instructor aur phone un facts ke saath chipak gaye hain.</p>
-<h3 id="hi-12-three-ways-the-copy-breaks"><a href="#hi-12-three-ways-the-copy-breaks">1.2 Three ways the copy breaks</a></h3>
-<p>Update anomaly: Meera ka phone ek fact hai, do copies mein pada hai. Ek copy badal do aur doosri mat badalna. Do SQL rows Meera ke baare mein alag bolengi. Table jhoot bolne lagegi, error ke bina.</p>
-<p>Insert anomaly: Kabir ko tab tak row nahi milti jab tak koi student Java mein na aa jaye. Primary key student aur course dono maangti hai. Instructor akela is table mein ghar nahi hai. Naya instructor, bina class ke, likha hi nahi ja sakta.</p>
-<p>Delete anomaly: Asha ki Java row akeli Kabir ko jaanti hai. Woh signup delete karo aur Kabir ka phone bhi mit jaata hai. Aapne enrollment hatayi thi, instructor ka number nahi. Teen anomalies isi ek table se nikalte hain.</p>
-<figure class="code"><figcaption><span>PhoneCopies.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> PhoneCopies {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:PhoneCopies;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// Meera's lesson phone is stored on two rows before the split</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE reg (id INT PRIMARY KEY, phone VARCHAR(20))&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO reg (id, phone) VALUES (?, ?)&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;999&quot;</span>); ps.executeUpdate();
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;999&quot;</span>); ps.executeUpdate();
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT COUNT(*) FROM reg WHERE phone = ?&quot;</span>)) {
-                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;999&quot;</span>);
-                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    System.out.println(<span class="tok-s">&quot;phone&quot;</span>);
-                    System.out.println(rs.getInt(<span class="tok-n">1</span>));
-                }
-            }
-        }
-    }
-
-}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>dish|city|price
+dosa|Bengaluru|120
+dosa|Chennai|120
+idli|Chennai|40</code></pre></figure>
+<p>Split ke baad price dish pe rehti hai. City list sirf dish id ki taraf point karti hai.</p>
+<table><thead><tr><th>name</th><th>city</th><th>price</th></tr></thead><tbody><tr><td>dosa</td><td>Bengaluru</td><td>120</td></tr><tr><td>dosa</td><td>Chennai</td><td>120</td></tr><tr><td>idli</td><td>Chennai</td><td>40</td></tr></tbody></table>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
+CREATE TABLE served (dish_id INTEGER NOT NULL REFERENCES dish(id), city TEXT NOT NULL);
+INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
+INSERT INTO served VALUES (1, 'Bengaluru'), (1, 'Chennai'), (2, 'Chennai');
+SELECT dish.name, served.city, dish.price FROM dish JOIN served ON served.dish_id = dish.id ORDER BY dish.name, served.city;</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>phone
-2</code></pre></figure>
-<h2 id="hi-2-first-normal-form"><a href="#hi-2-first-normal-form">2. First normal form</a></h2>
-<h3 id="hi-21-atomic-cells"><a href="#hi-21-atomic-cells">2.1 Atomic cells</a></h3>
-<p>1NF ka matlab hai har cell atomic ho, aur repeating group na ho. Atomic ka matlab yahan yeh hai ki cell ek value hai, list nahi. Sawal &quot;Rahul ki row kahan hai&quot; equality se milna chahiye. Repeating group ka matlab hai ek hi tarah ki kai values ek cell mein, ya <code>phone1</code>, <code>phone2</code> jaise columns. Dono 1NF todte hain.</p>
-<p>Cell <code>Rahul, Neha</code> do students hain. Use do rows banana padta hai: ek Rahul ke course ki, ek Neha ke course ki. Comma se juda hua naam ek student nahi hai. Phone <code>9999</code> ek value hai, chahe usme chaar digits hon. Digits ka hona list nahi hai. Do naam list hain.</p>
-<h3 id="hi-22-the-script-is-already-one-value-per-cell"><a href="#hi-22-the-script-is-already-one-value-per-cell">2.2 The script is already one value per cell</a></h3>
-<p>Upar wali <code>reg</code> 1NF mein hai. Har cell ek student, ek course, ek instructor, ya ek phone hai. <code>Rahul, Neha</code> us script mein nahi hai. 1NF todne wala example alag hai, shabdon mein. Script 2NF aur 3NF todti hai, jo agle sections hain. Normal forms seedhi seedhi nahi chadhte: 1NF theek ho sakta hai aur 2NF phir bhi toota ho sakta hai. Is table ke saath wahi hua hai.</p>
-<p><code>ORDER BY</code> ne teen alag rows dikhayi hain. Koi cell do logon ka naam nahi chhupa raha. Anomaly copy ki wajah se hai, list ki wajah se nahi. Dono problems ko ek naam mat do.</p>
-<h2 id="hi-3-second-normal-form"><a href="#hi-3-second-normal-form">3. Second normal form</a></h2>
-<h3 id="hi-31-partial-dependency"><a href="#hi-31-partial-dependency">3.1 Partial dependency</a></h3>
-<p>2NF tab sawal hai jab primary key composite ho, yaani do ya zyada columns. Yahan key <code>(student, course)</code> hai. Partial dependency ka matlab hai koi non-key column key ke sirf ek hisse pe depend kare, poori key pe nahi. Instructor course pe depend karta hai. Student ka naam jaane bina course SQL ka instructor Meera hai, aur course Java ka instructor Kabir hai. Is lesson mein yahi rule hai.</p>
-<p>Asha ke do courses hain, do instructors hain. Student akela instructor nahi bataata. Course akela bataata hai. Isliye instructor poori key pe nahi, key ke ek hisse pe hai. Yeh 2NF todta hai. 2NF kehta hai har non-key column poori key pe depend kare.</p>
-<h3 id="hi-32-the-shape-of-the-fix-before-the-phone"><a href="#hi-32-the-shape-of-the-fix-before-the-phone">3.2 The shape of the fix, before the phone</a></h3>
-<p>Fix ka pehla tukda: <code>course(name, instructor)</code> aur <code>enroll(student, course)</code>. SQL ka instructor ek baar course row pe likha jaata hai. Asha aur Rahul sirf enroll mein aate hain. Instructor ki copy har student pe nahi hoti.</p>
-<p>Phone abhi bhi galat jagah hai agar woh course pe chipka rahe, kyunki phone instructor pe depend karta hai, course pe seedha nahi. Woh 3NF hai, agla section. 2NF sirf itna kehta hai ki instructor ko course ke saath rakho, student ke saath repeat mat karo. Teen tables ka script agle section mein hai, phone ke saath.</p>
-<h2 id="hi-4-third-normal-form-and-bcnf"><a href="#hi-4-third-normal-form-and-bcnf">4. Third normal form and BCNF</a></h2>
-<h3 id="hi-41-transitive-dependency-then-the-same-three-facts"><a href="#hi-41-transitive-dependency-then-the-same-three-facts">4.1 Transitive dependency, then the same three facts</a></h3>
-<p>3NF ka matlab hai transitive dependency na ho. Transitive ka matlab hai A, B ko bataye aur B, C ko bataye, isliye A, C ko bhi bata de, lekin C seedha A pe na ho. Yahan <code>(student, course)</code> instructor batata hai, aur instructor phone batata hai. Phone key pe seedha nahi hai. Woh instructor pe hai. Meera ka phone do enrollment rows pe isliye do baar pada, kyunki Meera do students ko SQL padhati hai.</p>
-<p>3NF kehta hai non-key column key pe depend kare, poori key pe, aur sirf key pe. Phone instructor pe depend karta hai, jo khud non-key hai is galat table mein. Fix: <code>instructor(name, phone)</code>, <code>course(name, instructor)</code>, <code>enroll(student, course)</code>. Phone ek baar hai. Foreign key course ko instructor se, aur enroll ko course se, jodti hai. <code>PRAGMA foreign_keys = ON</code> un joins ko rule banata hai.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
-CREATE TABLE instructor (name TEXT PRIMARY KEY, phone TEXT NOT NULL);
-CREATE TABLE course (
-  name TEXT PRIMARY KEY,
-  instructor TEXT NOT NULL REFERENCES instructor(name)
-);
-CREATE TABLE enroll (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  PRIMARY KEY (student, course),
-  FOREIGN KEY (course) REFERENCES course(name)
-);
-INSERT INTO instructor VALUES ('Meera','9999'),('Kabir','8888');
-INSERT INTO course VALUES ('SQL','Meera'),('Java','Kabir');
-INSERT INTO enroll VALUES ('Asha','SQL'),('Rahul','SQL'),('Asha','Java');
-SELECT e.student, e.course, c.instructor, i.phone
-FROM enroll e
-JOIN course c ON c.name = e.course
-JOIN instructor i ON i.name = c.instructor
-ORDER BY e.course, e.student;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student|course|instructor|phone
-Asha|Java|Kabir|8888
-Asha|SQL|Meera|9999
-Rahul|SQL|Meera|9999</code></pre></figure>
-<p>Wahi teen facts hain. Phone store ek baar hua, <code>instructor</code> mein. <code>JOIN</code> use wapas teen rows pe dikhata hai. Meera ka phone badalna ab ek <code>UPDATE</code> hai, instructor row pe. Asha ki Java enrollment delete karne se Kabir ki row nahi mit-ti. Kabir ko insert karne ke liye student ki zaroorat nahi. Teen anomalies band ho gayi. <a href="../joins/">Joins</a> isi <code>JOIN</code> ko alag se padhate hain.</p>
-<h3 id="hi-42-a-short-bcnf-story"><a href="#hi-42-a-short-bcnf-story">4.2 A short BCNF story</a></h3>
-<p>BCNF kehta hai har determinant candidate key ho. Determinant ka matlab hai jo column doosre column ko pakka kar de. Candidate key ka matlab hai columns ka sabse chhota set jo ek row pehchaan le.</p>
-<p>Chhoti kahani: table mein student, subject, teacher hain. Har subject ka ek teacher hai, aur har teacher ek subject padhata hai. Ek student ke kai subjects ho sakte hain, isliye kai rows. Candidate keys do hain: <code>(student, subject)</code> aur <code>(student, teacher)</code>. Dono pairs row pakadte hain, kyunki subject aur teacher ek doosre ko fix karte hain.</p>
-<p>Teacher, subject ko fix karta hai. Teacher candidate key nahi hai, kyunki do students ka teacher same ho sakta hai. Teacher akela row nahi pehchanta. BCNF toota. 3NF yahan maan sakta hai, kyunki subject ek candidate key ka hissa hai. 3NF determinant ko key ka hissa fix karne deta hai. BCNF nahi deta. Fix: teacher aur subject ki chhoti table, aur student unme se ek ki taraf point kare. Kahani itni hi hai. Iska alag script nahi hai.</p>
-<h2 id="hi-5-denormalization"><a href="#hi-5-denormalization">5. Denormalization</a></h2>
-<h3 id="hi-51-faster-reads-stale-copies"><a href="#hi-51-faster-reads-stale-copies">5.1 Faster reads, stale copies</a></h3>
-<p>Teen tables careful store hain. Is chapter ki teen rows pe join dheema nahi hai. Is script ko slow report mat samajhna. Jab asli report ka join bahut dheema ho, tab denormalize sochte hain. Denormalize ka matlab hai jaan kar copy rakhna. Summary table course, instructor, phone, aur student count rakh sakti hai. Padhai join chhod kar tez ho sakti hai. Meera ka phone badle aur summary refresh na ho, to copy purani reh jaati hai. Refresh tumhara kaam hai.</p>
-<p>Tradeoff seedha hai. Likhai aur sachai careful tables mein hai. Report ki raftaar summary mein hai. Dono ek saath muft nahi milte. Stale copy galat phone dikha sakti hai, jo anomaly wapas laane jaisa hai, bas jaan kar.</p>
-<h3 id="hi-52-a-view-is-not-a-stored-copy"><a href="#hi-52-a-view-is-not-a-stored-copy">5.2 A view is not a stored copy</a></h3>
-<p>View ek bachi hui <code>SELECT</code> hai. Use padhte hi engine join chalaati hai. Phone ab bhi ek jagah stored hai. View denormalized table nahi hai. Summary table stored copy hai. Dono ke naam mat badlo. <a href="../views-stored-procedures/">Views &amp; Stored Procedures</a> view ko kholti hai. Yahan farak yaad rakho: view hamesha taza join hai, summary tab tak purani ho sakti hai jab tak refresh na ho.</p>
-<p>Split ke baad Meera ka phone ek instructor row pe hai. Java wahi ginti 1 print karta hai. Pehle section ki ginti 2 thi, <code>reg</code> ki do rows.</p>
-<figure class="code"><figcaption><span>PhoneOnce.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> PhoneOnce {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:PhoneOnce;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// after the split, the phone lives on one instructor row</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE instructor (id INT PRIMARY KEY, phone VARCHAR(20))&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO instructor (id, phone) VALUES (?, ?)&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;999&quot;</span>); ps.executeUpdate();
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT COUNT(*) FROM instructor WHERE phone = ?&quot;</span>)) {
-                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;999&quot;</span>);
-                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    System.out.println(<span class="tok-s">&quot;phone&quot;</span>);
-                    System.out.println(rs.getInt(<span class="tok-n">1</span>));
-                }
-            }
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>phone
-1</code></pre></figure>
-<blockquote class="note"><p>Yaad rakho: <code>Rahul, Neha</code> 1NF todta hai. Instructor sirf course pe hai, yeh 2NF todta hai. Phone instructor pe hai, yeh 3NF todta hai. BCNF har determinant ko candidate key maangta hai. View copy nahi hai. Summary copy hai, aur use refresh chahiye.</p></blockquote>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|city|price
+dosa|Bengaluru|120
+dosa|Chennai|120
+idli|Chennai|40</code></pre></figure>
+<p>Normalization ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. Normalization tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.</p>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>Pehli table dosa ki price do baar rakhti hai. Ek row mein 120 badlo aur doosri bhool jao, to menu jhoot bolta hai. Doosri shape price ko ek baar dish pe rakhti hai, aur city ko doosri table mein. Join wahi teen lines wapas banata hai. Third normal form ka practical point yahi hai: jo fact dish pe depend kare, city pe nahi, woh dish ke saath rehta hai. MySQL aur Postgres aapke liye normalize nahi karte. Tables aap chunte ho.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Output ko input grid se pehle padhna.</li><li>SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.</li><li>Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.</li><li>H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>1. Insert, update, and delete anomalies.</strong> Table <code>reg</code> ki key <code>(student, course)</code> hai.</li><li><strong>2. First normal form.</strong> 1NF ka matlab hai har cell atomic ho, aur repeating group na ho.</li><li><strong>3. Second normal form.</strong> 2NF tab sawal hai jab primary key composite ho, yaani do ya zyada columns.</li><li><strong>4. Third normal form and BCNF.</strong> 3NF ka matlab hai transitive dependency na ho.</li><li><strong>5. Denormalization.</strong> Is chapter ki teen rows pe join dheema nahi hai.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li>Meera ka phone output ki kaun si do rows pe hai, aur ek copy badalne se update anomaly kaise banti hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Meera ka phone <code>9999</code> do rows pe hai: Asha/SQL aur Rahul/SQL. Sirf Asha wali copy <code>1111</code> karne ke baad Rahul ab bhi <code>9999</code> dikhata hai. Yahi update anomaly hai.</p>
-<ol><li><code>reg</code> ki primary key <code>(student, course)</code> hai. Primary key woh column set hai jo ek row ko alag pehchanta hai. Phone key ka hissa nahi hai. Woh instructor ke saath dohraaya gaya hai.</li><li>Pehli list mein Meera ki dono rows ka phone <code>9999</code> hai. Ek hi fact do jagah pada hai.</li><li>Update sirf <code>student = 'Asha'</code> aur <code>course = 'SQL'</code> pe phone badalta hai. Doosri list mein Asha <code>1111</code> hai aur Rahul <code>9999</code>. Meera ke do students do alag phones dikha rahe hain.</li><li>Anomaly isliye banti hai kyunki engine ko nahi pata ki yeh do cells ek hi fact hain. Ek cell badla, doosra purana reh gaya.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  instructor TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES
-  ('Asha', 'SQL', 'Meera', '9999'),
-  ('Rahul', 'SQL', 'Meera', '9999'),
-  ('Asha', 'Java', 'Kabir', '8888');
-SELECT student, phone FROM reg WHERE instructor = 'Meera' ORDER BY student;
-UPDATE reg SET phone = '1111' WHERE student = 'Asha' AND course = 'SQL';
-SELECT student, phone FROM reg WHERE instructor = 'Meera' ORDER BY student;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student|phone
-Asha|9999
-Rahul|9999
-
-student|phone
-Asha|1111
-Rahul|9999</code></pre></figure>
-<p><strong>Edges:</strong> Dono Meera rows ek saath update hon to anomaly is baar nahi dikhti, lekin agli likhai phir bhool sakti hai. Khali table pe update <code>0</code> rows chhedta hai aur phone kahin nahi badalta. Kabir ki <code>8888</code> is query mein nahi aati, kyunki filter Meera hai. Duplicate primary key insert error <code>UNIQUE constraint failed</code> deta hai aur purani rows rehti hain.</p></div></details>
-<ol start="2"><li>Kabir ko student se pehle insert kyun nahi kar sakte, aur Asha ki Java row delete karne se phone kyun mit ta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Kabir ko student se pehle insert nahi kar sakte, kyunki <code>student</code> primary key ka hissa hai aur NULL allowed nahi. Asha ki Java row delete karte hi Kabir ka phone result se mit jaata hai.</p>
-<ol><li>Primary key <code>(student, course)</code> hai. Primary key woh set hai jo row ko pehchanta hai, aur uske columns khali nahi reh sakte. Instructor ki row tab tak nahi banegi jab tak koi student us course pe na ho.</li><li>Delete se pehle teen rows hain. Java wali row hi Kabir aur phone <code>8888</code> ko store karti hai.</li><li><code>DELETE</code> sirf Asha/Java ko hatata hai. Bachi hui list mein sirf SQL ki do rows hain, dono Meera. Kabir ka naam aur phone kahin nahi.</li><li>Yeh deletion anomaly hai. Student ki enrollment gayi, aur uske saath instructor ka fact bhi gaya, chahe Kabir ab bhi Java padhate hon.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  instructor TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES
-  ('Asha', 'SQL', 'Meera', '9999'),
-  ('Rahul', 'SQL', 'Meera', '9999'),
-  ('Asha', 'Java', 'Kabir', '8888');
-SELECT student, course, instructor, phone FROM reg ORDER BY course, student;
-DELETE FROM reg WHERE student = 'Asha' AND course = 'Java';
-SELECT student, course, instructor, phone FROM reg ORDER BY course, student;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student|course|instructor|phone
-Asha|Java|Kabir|8888
-Asha|SQL|Meera|9999
-Rahul|SQL|Meera|9999
-
-student|course|instructor|phone
-Asha|SQL|Meera|9999
-Rahul|SQL|Meera|9999</code></pre></figure>
-<p><strong>Edges:</strong> Rahul ki SQL row delete karoge to Meera ki doosri copy Asha pe reh jaati hai. Aakhri SQL row bhi delete ho to Meera bhi mit jaati hai. Khali table pe delete chup rehta hai. Jo insert student khali chhod de, woh <code>NOT NULL constraint failed</code> se reject hota hai. Yeh failing insert checked script mein nahi hai.</p></div></details>
-<ol start="3"><li><code>Rahul, Neha</code> 1NF kyun todta hai, jabki <code>reg</code> script 1NF mein kyun hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>Rahul, Neha</code> ek cell mein do students hain, isliye 1NF toota hai. <code>students = 'Rahul'</code> koi row nahi deta. <code>reg</code> mein Rahul ki apni row hai, isliye woh script 1NF mein hai.</p>
-<ol><li>1NF (first normal form) ka matlab hai har cell ek hi value rakhe. List, comma se judi hui, ek cell mein do facts hain.</li><li><code>bad</code> table us list ko text ki tarah rakhti hai. Barabar ka test poora text maangta hai. <code>Rahul</code> akela match nahi karta, isliye pehli query sirf header <code>id</code> deti hai.</li><li><code>reg</code> ki har row mein ek student aur ek course hai. <code>WHERE student = 'Rahul'</code> row <code>Rahul|SQL</code> deti hai. Engine ko list kaatni nahi padi.</li><li>Primary key <code>(student, course)</code> ek pair ko dohraane se rokta hai. Primary key woh set hai jo row ko pehchanta hai. Woh 1NF ka definition nahi, lekin atomic cells ke saath yeh shape 1NF hai.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE bad (
-  id INT PRIMARY KEY,
-  students TEXT NOT NULL
-);
-INSERT INTO bad VALUES (1, 'Rahul, Neha');
-SELECT id FROM bad WHERE students = 'Rahul';
-CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES ('Asha', 'SQL'), ('Rahul', 'SQL'), ('Asha', 'Java');
-SELECT student, course FROM reg WHERE student = 'Rahul';</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id
-
-student|course
-Rahul|SQL</code></pre></figure>
-<p><strong>Edges:</strong> Khali <code>bad</code> table bhi sirf header deti hai, lekin wajah alag hai: koi row nahi. <code>LIKE '%Rahul%'</code> list ko chhoo leta hai, phir bhi cell atomic nahi banta. Do students ki do rows same course pe allowed hain. Wahi student aur wahi course dobara insert karoge to primary key reject karti hai.</p></div></details>
-<ol start="4"><li>Instructor course pe depend karta hai, student pe nahi. Yeh partial dependency 2NF ko kaise todti hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> SQL course ka instructor hamesha Meera hai, student koi bhi ho. Instructor poori key <code>(student, course)</code> pe nahi, sirf <code>course</code> pe depend karta hai. Yahi partial dependency 2NF todti hai.</p>
-<ol><li>2NF (second normal form) tab sawal hai jab primary key do ya zyada columns ki ho. Primary key woh set hai jo row ko pehchanta hai. Yahan woh <code>(student, course)</code> hai.</li><li>Query course aur instructor ka group dikhati hai. SQL ke saath sirf Meera hai, aur students ki ginnti <code>2</code> hai. Java ke saath sirf Kabir hai.</li><li>Student badalne se instructor nahi badalta. Asha aur Rahul dono SQL pe Meera hi rakhte hain. Non-key column <code>instructor</code> key ke ek tukde <code>course</code> se fix hai.</li><li>Partial dependency ka matlab hai non-key column poori key pe nahi, key ke hisse pe depend kare. 2NF aisi dependency mana karti hai. Fix: instructor ko course ki apni table mein rakho, enrollment se alag.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  instructor TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES
-  ('Asha', 'SQL', 'Meera', '9999'),
-  ('Rahul', 'SQL', 'Meera', '9999'),
-  ('Asha', 'Java', 'Kabir', '8888');
-SELECT course, instructor, COUNT(*) AS students
-FROM reg
-GROUP BY course, instructor
-ORDER BY course;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>course|instructor|students
-Java|Kabir|1
-SQL|Meera|2</code></pre></figure>
-<p><strong>Edges:</strong> Ek hi student ho to bhi instructor course se fix hai, dependency gayab nahi hoti. Khali table koi group row nahi deti. Key sirf <code>course</code> ho, composite na ho, to yeh partial dependency ka sawal hi nahi banta. Do instructors ek course pe is table mein alag rows se aa sakte hain, aur group do lines dikha dega. Woh data is rule ko todta hai.</p></div></details>
-<ol start="5"><li>Phone transitive kyun hai, aur BCNF wali teacher-subject kahani 3NF se alag kahan hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Phone instructor pe depend karta hai, instructor key pe. Phone seedha key pe nahi hai, isliye dependency transitive hai aur 3NF toota hai. BCNF alag isliye hai kyunki teacher subject ko fix kar sakta hai jab teacher khud candidate key na ho, aur 3NF us subject ko maaf kar deta hai.</p>
-<ol><li>Pehli query har instructor ka ek phone dikhati hai: Kabir <code>8888</code>, Meera <code>9999</code>. Phone instructor se chalta hai, student se nahi.</li><li>Transitive dependency ka matlab hai A, B ko bataye aur B, C ko bataye, isliye A, C ko bhi bata de. Yahan <code>(student, course)</code> instructor batata hai, instructor phone batata hai. 3NF (third normal form) kehti hai non-key column sirf key pe depend kare. Phone beech wale instructor pe hai, isliye 3NF toota.</li><li>Doosri table mein Meera do students ke saath SQL padhati hai. Teacher <code>Meera</code> subject <code>SQL</code> ko fix karta hai. Teacher akela row nahi pehchanta, kyunki do rows hain. Candidate key sabse chhota set hai jo row pehchane. Teacher candidate key nahi hai.</li><li>BCNF (Boyce-Codd normal form) har determinant ko candidate key maangta hai. Determinant woh column hai jo doosra column pakka kar de. 3NF subject ko maaf kar sakta hai, kyunki subject ek candidate key <code>(student, subject)</code> ka hissa hai. BCNF yeh maafi nahi deta.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  instructor TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES
-  ('Asha', 'SQL', 'Meera', '9999'),
-  ('Rahul', 'SQL', 'Meera', '9999'),
-  ('Asha', 'Java', 'Kabir', '8888');
-SELECT DISTINCT instructor, phone FROM reg ORDER BY instructor;
-CREATE TABLE class (
-  student TEXT NOT NULL,
-  subject TEXT NOT NULL,
-  teacher TEXT NOT NULL,
-  PRIMARY KEY (student, subject)
-);
-INSERT INTO class VALUES ('Asha', 'SQL', 'Meera'), ('Rahul', 'SQL', 'Meera');
-SELECT teacher, subject, COUNT(*) AS students
-FROM class
-GROUP BY teacher, subject;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>instructor|phone
-Kabir|8888
-Meera|9999
-
-teacher|subject|students
-Meera|SQL|2</code></pre></figure>
-<p><strong>Edges:</strong> Phone badalne ka ek update <code>instructor</code> table pe kaafi hai, jab phone wahan ek baar rakha ho. Khali <code>reg</code> pe <code>DISTINCT</code> sirf header deta hai. Teacher hi candidate key ho, har teacher ek hi row, to BCNF ka yeh toda nahi banta. Do subjects ek teacher pe aa jaayein to &quot;ek teacher, ek subject&quot; wali kahani khud galat data hai.</p></div></details>
-<ol start="6"><li>Summary table aur view mein kaun stored copy hai, aur refresh kyun chahiye?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Summary table stored copy hai, isliye phone badalne ke baad bhi <code>9999</code> dikhati hai. View stored copy nahi, woh saved query hai, isliye <code>1111</code> dikhata hai. Summary ko refresh chahiye.</p>
-<ol><li><code>summary</code> mein phone <code>9999</code> insert hua. Yeh alag row hai, instructor ki row ki copy.</li><li>View <code>fresh</code> sirf <code>SELECT phone FROM instructor</code> hai. View ka matlab hai bachi hui query. Rows ki doosri copy disk pe nahi rakhata.</li><li>Instructor ka phone <code>1111</code> ho jaata hai. Summary ki row chhui nahi, isliye pehli query purana <code>9999</code> deti hai.</li><li>View padhte hi engine instructor ki current row padhta hai. Doosri query <code>1111</code> deti hai. Refresh ka matlab hai summary ki copy ko dobara likhna. Bina refresh ke report purana phone dikhati rehti hai.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE instructor (
-  name TEXT PRIMARY KEY,
-  phone TEXT NOT NULL
-);
-INSERT INTO instructor VALUES ('Meera', '9999');
-CREATE TABLE summary (phone TEXT NOT NULL);
-INSERT INTO summary VALUES ('9999');
-CREATE VIEW fresh AS SELECT phone FROM instructor;
-UPDATE instructor SET phone = '1111' WHERE name = 'Meera';
-SELECT phone AS summary_phone FROM summary;
-SELECT phone AS view_phone FROM fresh;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>summary_phone
-9999
-
-view_phone
-1111</code></pre></figure>
-<p><strong>Edges:</strong> Khali instructor table pe view sirf header deta hai. Summary mein purani row tab bhi padhi reh sakti hai. Summary ko <code>UPDATE</code> se <code>1111</code> kar doge to woh taza ho jaati hai, jab tak agli change na aaye. View pe seedha <code>UPDATE</code> SQLite mein <code>cannot modify fresh because it is a view</code> se fail hota hai. Woh failing statement is script mein nahi hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p><code>CopyCount.java</code> likho. Pehle <code>phone</code> aur <code>2</code> print karo, jo split se pehle Meera ki do rows hain. Phir <code>phone</code> aur <code>1</code> print karo, jo instructor table ki ek row hai. Public class aur file ka naam same rakho. Input mat padho. Lesson digits <code>9999</code> ko asli number mat samajhna.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>phone
-2
-phone
-1</code></pre></figure>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Update anomaly Meera ke phone pe kya karti hai?</summary><div class="qa__a prose"><p><code>9999</code> do rows pe hai, Asha/SQL aur Rahul/SQL. Phone ek fact hai. Ek row ka phone badal do aur doosri row purani reh jaati hai. Dono rows Meera ke baare mein alag bolti hain. Table error nahi deti. Yeh update anomaly hai.</p>
-<p>Split ke baad phone <code>instructor</code> mein ek baar hai. <code>JOIN</code> use dono students pe dikhata hai, lekin store ek hai. Ek <code>UPDATE</code> dono dikhti hui rows ko sahi karta hai, kyunki dono wahi ek row padhti hain.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Insert aur delete anomalies alag kaise hain?</summary><div class="qa__a prose"><p>Insert anomaly: Kabir ki row tab tak nahi ban sakti jab tak koi student Java na le, kyunki key <code>(student, course)</code> hai. Instructor ka ghar is table mein nahi hai. Delete anomaly: Asha ki akeli Java row delete karo aur Kabir ka <code>8888</code> bhi chala jaata hai. Signup gayi, phone bhi gaya.</p>
-<p>Normalized tables mein Kabir <code>instructor</code> mein student ke bina reh sakta hai. Asha ki enroll row delete karne se instructor row nahi mit-ti. Dono anomalies band hain. Foreign key course ko ek maujood instructor se jodti hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>1NF atomic cell ko kaise pehchanta hai?</summary><div class="qa__a prose"><p>Atomic cell ek value hai. <code>Rahul, Neha</code> do students hain, isliye do rows chahiye. Comma wala cell equality se &quot;Rahul&quot; nahi pakadta. <code>phone1</code> aur <code>phone2</code> bhi repeating group hain. <code>9999</code> ek value hai, chahe digits hon.</p>
-<p><code>reg</code> script 1NF mein hai, kyunki har cell ek value hai. Woh 2NF aur 3NF todti hai. 1NF theek hone ka matlab agle forms theek hain, aisa nahi hota. Forms alag alag checks hain.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>2NF partial dependency ko rokta kyun hai?</summary><div class="qa__a prose"><p>Key <code>(student, course)</code> hai. Instructor sirf course se pata chalta hai. SQL hamesha Meera hai, Java hamesha Kabir, is lesson mein. Student ka hissa key mein hai, lekin instructor us hisse pe depend nahi karta. Yeh partial hai. 2NF kehta hai non-key column poori key pe depend kare.</p>
-<p>Fix: course apni row pe instructor rakhe, enroll sirf student aur course rakhe. Phone ka alag sawal 3NF hai. Use course pe chipka kar 2NF poora mat samajh lena.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>3NF aur BCNF mein chhoti kahani kya hai?</summary><div class="qa__a prose"><p>3NF transitive dependency rokta hai. Key instructor batati hai, instructor phone batata hai, phone key pe seedha nahi hai. Isliye phone <code>instructor</code> table mein ek baar hai. Join wahi teen output rows lautata hai.</p>
-<p>BCNF har determinant ko candidate key maangta hai. Student, subject, teacher wali table mein har subject ka ek teacher hai aur har teacher ek subject padhata hai. Teacher subject ko fix karta hai, lekin teacher candidate key nahi hai. 3NF yahan maan sakta hai, kyunki subject key ka hissa hai. BCNF nahi maanta. Fix chhoti teacher-subject table hai.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Denormalize kab karte hain, aur view copy kyun nahi hai?</summary><div class="qa__a prose"><p>Jab report ka join bahut dheema ho aur aap stored total maan lo, tab summary table padhai tez karti hai. Copy stale ho sakti hai, isliye refresh chahiye. Is chapter ki teen rows dheemi nahi hain. Unhe slow report mat kaho.</p>
-<p>View bachi hui query hai. Padhte hi join chalta hai. Phone ek jagah rehta hai. View stored copy nahi hai. Summary table stored copy hai. Denormalize summary ko kehte hain, view ko nahi.</p></div></details></div>
-      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../transactions-acid/"><span>Pichla</span><strong>Transactions &amp; ACID</strong></a><a class="pager__next" href="../views-stored-procedures/"><span>Agla</span><strong>Views &amp; Stored Procedures</strong></a></nav>
+<ul><li>Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.</li><li>SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.</li><li>Pehli table dosa ki price do baar rakhti hai. Ek row mein 120 badlo aur doosri bhool jao, to menu jhoot bolta hai.</li><li>Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.</li><li>READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.</li></ul>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Is chapter ki input table ki pehli row kya hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. Pehli table dosa ki price do baar rakhti hai.</p></div></details>
+<ol start="2"><li>CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.</p></div></details>
+<ol start="3"><li>Is chapter ke change pe WHERE gayab ho to kya hoga?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Input table aur output table ek cheez kyun nahi hain?</summary><div class="qa__a prose"><p>Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. Pehli table dosa ki price do baar rakhti hai. Ek row mein 120 badlo aur doosri bhool jao, to menu jhoot bolta hai. Doosri shape price ko ek baar dish pe rakhti hai, aur city ko doosri table mein. Join wahi teen lines wapas banata hai. Third normal form ka practical point yahi hai: jo fact dish pe depend kare, city pe nahi, woh dish ke saath rehta hai. MySQL aur Postgres aapke liye normalize nahi karte. Tables aap chunte ho.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Is lesson mein MySQL aur Postgres kahan alag hain?</summary><div class="qa__a prose"><p>Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>READ COMMITTED kya mana karta hai?</summary><div class="qa__a prose"><p>Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Primary key kya hai, aur foreign key kya hai?</summary><div class="qa__a prose"><p>Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>LEFT JOIN mein NULL ka matlab kya hai?</summary><div class="qa__a prose"><p>NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.</p>
+<ol><li><a href="https://www.postgresql.org/docs/current/sql.html" rel="noopener noreferrer" target="_blank">PostgreSQL SQL commands</a></li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html" rel="noopener noreferrer" target="_blank">PostgreSQL isolation</a></li><li><a href="https://www.postgresql.org/docs/current/functions-matching.html" rel="noopener noreferrer" target="_blank">PostgreSQL pattern matching</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/select.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 SELECT</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 isolation</a></li><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener noreferrer" target="_blank">SQLite expressions</a></li></ol></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../transactions-acid/"><span>Pichla</span><strong>Transactions aur ACID</strong></a><a class="pager__next" href="../views-stored-procedures/"><span>Agla</span><strong>Views aur Procedures</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 10 of 15</p>
-      <p class="lede">Anomalies, 1NF, 2NF, 3NF, BCNF, and when a stored copy is worth the refresh.</p>
+      <p class="lede">The same dosa price stored once, then joined back to each city.</p>
       <ul class="meta">
-        <li>21 min read</li>
-        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=normalization">normalization</a> <a class="tag" href="../../../search/?tag=3nf">3nf</a> <a class="tag" href="../../../search/?tag=bcnf">bcnf</a> <a class="tag" href="../../../search/?tag=anomaly">anomaly</a></li>
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=normalization">normalization</a> <a class="tag" href="../../../search/?tag=3nf">3nf</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-insert-update-and-delete-anomalies">1. Insert, update, and delete anomalies</a><ol><li><a href="#en-11-the-registration-table">1.1 The registration table</a></li><li><a href="#en-12-three-ways-the-copy-breaks">1.2 Three ways the copy breaks</a></li></ol></li><li><a href="#en-2-first-normal-form">2. First normal form</a><ol><li><a href="#en-21-atomic-cells">2.1 Atomic cells</a></li><li><a href="#en-22-the-script-is-already-one-value-per-cell">2.2 The script is already one value per cell</a></li></ol></li><li><a href="#en-3-second-normal-form">3. Second normal form</a><ol><li><a href="#en-31-partial-dependency">3.1 Partial dependency</a></li><li><a href="#en-32-the-shape-of-the-fix-before-the-phone">3.2 The shape of the fix, before the phone</a></li></ol></li><li><a href="#en-4-third-normal-form-and-bcnf">4. Third normal form and BCNF</a><ol><li><a href="#en-41-transitive-dependency-then-the-same-three-facts">4.1 Transitive dependency, then the same three facts</a></li><li><a href="#en-42-a-short-bcnf-story">4.2 A short BCNF story</a></li></ol></li><li><a href="#en-5-denormalization">5. Denormalization</a><ol><li><a href="#en-51-faster-reads-stale-copies">5.1 Faster reads, stale copies</a></li><li><a href="#en-52-a-view-is-not-a-stored-copy">5.2 A view is not a stored copy</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
-<p>Normalization means keeping one fact in one place. When a fact is copied onto two rows, an update can change one copy and leave the other. An insert cannot write that fact until some student shows up. A delete can remove the instructor's phone along with a signup. Those three are the anomalies: update, insert, and delete.</p>
-<p>This chapter answers five questions. How does the registration table show the anomalies? Why does 1NF (first normal form) want an atomic cell, and why must <code>Rahul, Neha</code> become two rows? Why does 2NF (second normal form) forbid a partial dependency on a composite key? Why does 3NF (third normal form) pull a transitive phone aside, and where does BCNF (Boyce-Codd normal form) differ in one short story? When does denormalization make a read faster, and why is a view not a stored copy?</p>
-<p>The scripts run on SQLite. <code>8888</code> and <code>9999</code> are lesson digits, not real phones. The join goes deeper in <a href="../joins/">Joins</a>. A foreign key is in <a href="../keys-constraints/">Keys &amp; Constraints</a>. A view is in <a href="../views-stored-procedures/">Views &amp; Stored Procedures</a>.</p>
-<h2 id="en-1-insert-update-and-delete-anomalies"><a href="#en-1-insert-update-and-delete-anomalies">1. Insert, update, and delete anomalies</a></h2>
-<h3 id="en-11-the-registration-table"><a href="#en-11-the-registration-table">1.1 The registration table</a></h3>
-<p>The key of table <code>reg</code> is <code>(student, course)</code>. One student sits in one course once. Instructor and phone live on that same row. The insert order is SQL, SQL, then Java. <code>ORDER BY course, student</code> brings Java first, because J comes before S, and inside SQL it brings Asha before Rahul. The output is that order.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  instructor TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES
-  ('Asha','SQL','Meera','9999'),
-  ('Rahul','SQL','Meera','9999'),
-  ('Asha','Java','Kabir','8888');
-SELECT student, course, instructor, phone FROM reg ORDER BY course, student;</code></pre></figure>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>This chapter is Normalization. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. The first table repeats the dosa price. Change 120 in one row and forget the other, and the menu lies. The second shape stores the price once, on the dish, and stores the city in another table. The join rebuilds the same three lines. That is the practical point of third normal form: a fact that depends on the dish, not on the city, lives with the dish. MySQL and Postgres do not normalize for you. You choose the tables.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.</p>
+<p>MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.</p>
+<p>Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.</p>
+<p>The repeating menu stores dosa at 120 twice, once per city.</p>
+<table><thead><tr><th>dish</th><th>city</th><th>price</th></tr></thead><tbody><tr><td>dosa</td><td>Bengaluru</td><td>120</td></tr><tr><td>dosa</td><td>Chennai</td><td>120</td></tr><tr><td>idli</td><td>Chennai</td><td>40</td></tr></tbody></table>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE menu (dish TEXT NOT NULL, city TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO menu VALUES ('dosa', 'Bengaluru', 120), ('dosa', 'Chennai', 120), ('idli', 'Chennai', 40);
+SELECT dish, city, price FROM menu ORDER BY dish, city;</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student|course|instructor|phone
-Asha|Java|Kabir|8888
-Asha|SQL|Meera|9999
-Rahul|SQL|Meera|9999</code></pre></figure>
-<p>Meera's phone <code>9999</code> is on two rows: Asha/SQL and Rahul/SQL. Kabir's phone <code>8888</code> is on one row: Asha/Java. These are lesson digits. There are three facts: Asha takes SQL, Rahul takes SQL, and Asha takes Java. Instructor and phone have been stuck onto those facts.</p>
-<h3 id="en-12-three-ways-the-copy-breaks"><a href="#en-12-three-ways-the-copy-breaks">1.2 Three ways the copy breaks</a></h3>
-<p>Update anomaly: Meera's phone is one fact, stored as two copies. Change one copy and leave the other. The two SQL rows will disagree about Meera. The table starts lying, with no error.</p>
-<p>Insert anomaly: Kabir gets no row until some student joins Java. The primary key demands both a student and a course. An instructor alone has no home in this table. A new instructor, with no class yet, cannot be written.</p>
-<p>Delete anomaly: Asha's Java row is the only row that knows Kabir. Delete that signup and Kabir's phone disappears with it. You removed an enrollment, not the instructor's number. All three anomalies come out of this one table.</p>
-<figure class="code"><figcaption><span>PhoneCopies.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> PhoneCopies {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:PhoneCopies;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// Meera's lesson phone is stored on two rows before the split</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE reg (id INT PRIMARY KEY, phone VARCHAR(20))&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO reg (id, phone) VALUES (?, ?)&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;999&quot;</span>); ps.executeUpdate();
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;999&quot;</span>); ps.executeUpdate();
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT COUNT(*) FROM reg WHERE phone = ?&quot;</span>)) {
-                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;999&quot;</span>);
-                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    System.out.println(<span class="tok-s">&quot;phone&quot;</span>);
-                    System.out.println(rs.getInt(<span class="tok-n">1</span>));
-                }
-            }
-        }
-    }
-
-}</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>dish|city|price
+dosa|Bengaluru|120
+dosa|Chennai|120
+idli|Chennai|40</code></pre></figure>
+<p>After the split, price lives on the dish. The city list only points at the dish id.</p>
+<table><thead><tr><th>name</th><th>city</th><th>price</th></tr></thead><tbody><tr><td>dosa</td><td>Bengaluru</td><td>120</td></tr><tr><td>dosa</td><td>Chennai</td><td>120</td></tr><tr><td>idli</td><td>Chennai</td><td>40</td></tr></tbody></table>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
+CREATE TABLE served (dish_id INTEGER NOT NULL REFERENCES dish(id), city TEXT NOT NULL);
+INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
+INSERT INTO served VALUES (1, 'Bengaluru'), (1, 'Chennai'), (2, 'Chennai');
+SELECT dish.name, served.city, dish.price FROM dish JOIN served ON served.dish_id = dish.id ORDER BY dish.name, served.city;</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>phone
-2</code></pre></figure>
-<h2 id="en-2-first-normal-form"><a href="#en-2-first-normal-form">2. First normal form</a></h2>
-<h3 id="en-21-atomic-cells"><a href="#en-21-atomic-cells">2.1 Atomic cells</a></h3>
-<p>1NF means every cell is atomic, and there is no repeating group. Atomic here means the cell is one value, not a list. The question &quot;where is Rahul's row&quot; should match by equality. A repeating group means several values of the same kind in one cell, or columns such as <code>phone1</code> and <code>phone2</code>. Both break 1NF.</p>
-<p>The cell <code>Rahul, Neha</code> is two students. It has to become two rows: one for Rahul's course, and one for Neha's course. A comma-joined name is not one student. The phone <code>9999</code> is one value, even though it has four digits. Having digits is not a list. Two names are a list.</p>
-<h3 id="en-22-the-script-is-already-one-value-per-cell"><a href="#en-22-the-script-is-already-one-value-per-cell">2.2 The script is already one value per cell</a></h3>
-<p>The <code>reg</code> table above is in 1NF. Each cell is one student, one course, one instructor, or one phone. <code>Rahul, Neha</code> is not in that script. The 1NF break is a separate example, told in words. The script breaks 2NF and 3NF, which are the next sections. The normal forms do not climb in a way that makes a later form automatic: 1NF can hold while 2NF is still broken. That is what happened to this table.</p>
-<p><code>ORDER BY</code> showed three separate rows. No cell is hiding two people's names. The anomaly comes from a copy, not from a list. Do not give both problems one name.</p>
-<h2 id="en-3-second-normal-form"><a href="#en-3-second-normal-form">3. Second normal form</a></h2>
-<h3 id="en-31-partial-dependency"><a href="#en-31-partial-dependency">3.1 Partial dependency</a></h3>
-<p>2NF is a question only when the primary key is composite, meaning two or more columns. Here the key is <code>(student, course)</code>. A partial dependency means a non-key column depends on only part of the key, not on the whole key. Instructor depends on course. Without knowing the student, course SQL has instructor Meera, and course Java has instructor Kabir. That is the rule in this lesson.</p>
-<p>Asha has two courses and two instructors. The student alone does not tell the instructor. The course alone does. So the instructor sits on one part of the key, not on the whole key. That breaks 2NF. 2NF says every non-key column depends on the whole key.</p>
-<h3 id="en-32-the-shape-of-the-fix-before-the-phone"><a href="#en-32-the-shape-of-the-fix-before-the-phone">3.2 The shape of the fix, before the phone</a></h3>
-<p>The first piece of the fix is <code>course(name, instructor)</code> and <code>enroll(student, course)</code>. SQL's instructor is written once, on the course row. Asha and Rahul appear only in enroll. The instructor is not copied onto every student.</p>
-<p>The phone is still in the wrong place if it stays stuck to the course, because the phone depends on the instructor, not directly on the course. That is 3NF, the next section. 2NF only says: keep the instructor with the course, and do not repeat it with the student. The three-table script, phone included, is in the next section.</p>
-<h2 id="en-4-third-normal-form-and-bcnf"><a href="#en-4-third-normal-form-and-bcnf">4. Third normal form and BCNF</a></h2>
-<h3 id="en-41-transitive-dependency-then-the-same-three-facts"><a href="#en-41-transitive-dependency-then-the-same-three-facts">4.1 Transitive dependency, then the same three facts</a></h3>
-<p>3NF means there is no transitive dependency. Transitive means A tells you B, and B tells you C, so A also tells you C, but C does not sit directly on A. Here <code>(student, course)</code> tells you the instructor, and the instructor tells you the phone. The phone is not directly on the key. It is on the instructor. Meera's phone was stored twice on enrollment rows because Meera teaches SQL to two students.</p>
-<p>3NF says a non-key column depends on the key, on the whole key, and on nothing but the key. The phone depends on the instructor, and in the bad table the instructor is itself a non-key column. The fix is <code>instructor(name, phone)</code>, <code>course(name, instructor)</code>, and <code>enroll(student, course)</code>. The phone is stored once. A foreign key ties course to instructor, and enroll to course. <code>PRAGMA foreign_keys = ON</code> makes those ties a rule.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>PRAGMA foreign_keys = ON;
-CREATE TABLE instructor (name TEXT PRIMARY KEY, phone TEXT NOT NULL);
-CREATE TABLE course (
-  name TEXT PRIMARY KEY,
-  instructor TEXT NOT NULL REFERENCES instructor(name)
-);
-CREATE TABLE enroll (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  PRIMARY KEY (student, course),
-  FOREIGN KEY (course) REFERENCES course(name)
-);
-INSERT INTO instructor VALUES ('Meera','9999'),('Kabir','8888');
-INSERT INTO course VALUES ('SQL','Meera'),('Java','Kabir');
-INSERT INTO enroll VALUES ('Asha','SQL'),('Rahul','SQL'),('Asha','Java');
-SELECT e.student, e.course, c.instructor, i.phone
-FROM enroll e
-JOIN course c ON c.name = e.course
-JOIN instructor i ON i.name = c.instructor
-ORDER BY e.course, e.student;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student|course|instructor|phone
-Asha|Java|Kabir|8888
-Asha|SQL|Meera|9999
-Rahul|SQL|Meera|9999</code></pre></figure>
-<p>The same three facts are here. The phone is stored once, in <code>instructor</code>. The <code>JOIN</code> shows it again on the three rows. Changing Meera's phone is now one <code>UPDATE</code>, on the instructor row. Deleting Asha's Java enrollment does not delete Kabir's row. Inserting Kabir does not need a student. The three anomalies are closed. <a href="../joins/">Joins</a> teaches this <code>JOIN</code> on its own.</p>
-<h3 id="en-42-a-short-bcnf-story"><a href="#en-42-a-short-bcnf-story">4.2 A short BCNF story</a></h3>
-<p>BCNF says every determinant is a candidate key. A determinant is a column that fixes another column. A candidate key is the smallest set of columns that identifies one row.</p>
-<p>Short story: a table holds student, subject, and teacher. Each subject has one teacher, and each teacher teaches one subject. One student can take several subjects, so there are several rows. There are two candidate keys: <code>(student, subject)</code> and <code>(student, teacher)</code>. Either pair identifies the row, because subject and teacher fix each other.</p>
-<p>Teacher fixes subject. Teacher is not a candidate key, because two students can share a teacher. Teacher alone does not identify a row. BCNF is broken. 3NF can still accept this table, because subject is part of a candidate key. 3NF lets a determinant fix a part of a key. BCNF does not. The fix is a small table of teacher and subject, and the student points at one of them. That is the whole story. There is no separate script for it.</p>
-<h2 id="en-5-denormalization"><a href="#en-5-denormalization">5. Denormalization</a></h2>
-<h3 id="en-51-faster-reads-stale-copies"><a href="#en-51-faster-reads-stale-copies">5.1 Faster reads, stale copies</a></h3>
-<p>The three tables are the careful store. On the three rows in this chapter, the join is not slow. Do not treat this script as a slow report. When a real report's join is too slow, denormalization is the next thought. Denormalize means keeping a copy on purpose. A summary table can hold course, instructor, phone, and a student count. The read can skip the join and get faster. If Meera's phone changes and the summary is not refreshed, the copy stays old. The refresh is your job.</p>
-<p>The tradeoff is direct. The careful tables hold the writes and the truth. The summary holds the report's speed. You do not get both for free. A stale copy can show the wrong phone, which is close to bringing an anomaly back, only this time on purpose.</p>
-<h3 id="en-52-a-view-is-not-a-stored-copy"><a href="#en-52-a-view-is-not-a-stored-copy">5.2 A view is not a stored copy</a></h3>
-<p>A view is a saved <code>SELECT</code>. When you read it, the engine runs the join. The phone is still stored in one place. A view is not a denormalized table. A summary table is a stored copy. Do not swap the names. <a href="../views-stored-procedures/">Views &amp; Stored Procedures</a> opens the view. The difference to keep here: a view is a fresh join every time, and a summary can stay old until a refresh.</p>
-<p>After the split, Meera's phone lives on one instructor row. The Java below prints the count 1. The count in the first section was 2, from the two <code>reg</code> rows.</p>
-<figure class="code"><figcaption><span>PhoneOnce.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> PhoneOnce {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:PhoneOnce;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// after the split, the phone lives on one instructor row</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE instructor (id INT PRIMARY KEY, phone VARCHAR(20))&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO instructor (id, phone) VALUES (?, ?)&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setString(<span class="tok-n">2</span>, <span class="tok-s">&quot;999&quot;</span>); ps.executeUpdate();
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT COUNT(*) FROM instructor WHERE phone = ?&quot;</span>)) {
-                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;999&quot;</span>);
-                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    System.out.println(<span class="tok-s">&quot;phone&quot;</span>);
-                    System.out.println(rs.getInt(<span class="tok-n">1</span>));
-                }
-            }
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>phone
-1</code></pre></figure>
-<blockquote class="note"><p>Keep this: <code>Rahul, Neha</code> breaks 1NF. An instructor who depends only on the course breaks 2NF. A phone that depends on the instructor breaks 3NF. BCNF wants every determinant to be a candidate key. A view is not a copy. A summary is a copy, and it must be refreshed.</p></blockquote>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|city|price
+dosa|Bengaluru|120
+dosa|Chennai|120
+idli|Chennai|40</code></pre></figure>
+<p>Say the rows out loud before you trust the pipe table. For Normalization, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. Normalization is done when you can rebuild that output from the input without looking back.</p>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>The first table repeats the dosa price. Change 120 in one row and forget the other, and the menu lies. The second shape stores the price once, on the dish, and stores the city in another table. The join rebuilds the same three lines. That is the practical point of third normal form: a fact that depends on the dish, not on the city, lives with the dish. MySQL and Postgres do not normalize for you. You choose the tables.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Reading the output before the input grid.</li><li>Comparing with the wrong sign. SQL comparison is =, and assignment is SET.</li><li>Expecting Postgres LIKE to match Dosa and dosa. It will not.</li><li>Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>1. Insert, update, and delete anomalies.</strong> The key of table <code>reg</code> is <code>(student, course)</code>.</li><li><strong>2. First normal form.</strong> 1NF means every cell is atomic, and there is no repeating group.</li><li><strong>3. Second normal form.</strong> 2NF is a question only when the primary key is composite, meaning two or more columns.</li><li><strong>4. Third normal form and BCNF.</strong> 3NF means there is no transitive dependency.</li><li><strong>5. Denormalization.</strong> On the three rows in this chapter, the join is not slow.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>Which two output rows hold Meera's phone, and how does changing one copy become an update anomaly?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Meera's phone <code>9999</code> sits on two rows: Asha/SQL and Rahul/SQL. After only Asha's copy becomes <code>1111</code>, Rahul still shows <code>9999</code>. That is the update anomaly.</p>
-<ol><li>The primary key of <code>reg</code> is <code>(student, course)</code>. A primary key is the column set that identifies one row. The phone is not part of that key. It was copied beside the instructor.</li><li>In the first list, both of Meera's rows show phone <code>9999</code>. One fact is stored in two places.</li><li>The update changes the phone only where <code>student = 'Asha'</code> and <code>course = 'SQL'</code>. In the second list Asha is <code>1111</code> and Rahul is <code>9999</code>. Meera's two students now show two phones.</li><li>The anomaly appears because the engine does not know those two cells are one fact. One cell changed. The other stayed old.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  instructor TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES
-  ('Asha', 'SQL', 'Meera', '9999'),
-  ('Rahul', 'SQL', 'Meera', '9999'),
-  ('Asha', 'Java', 'Kabir', '8888');
-SELECT student, phone FROM reg WHERE instructor = 'Meera' ORDER BY student;
-UPDATE reg SET phone = '1111' WHERE student = 'Asha' AND course = 'SQL';
-SELECT student, phone FROM reg WHERE instructor = 'Meera' ORDER BY student;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student|phone
-Asha|9999
-Rahul|9999
-
-student|phone
-Asha|1111
-Rahul|9999</code></pre></figure>
-<p><strong>Edges:</strong> Updating both Meera rows together hides the anomaly this once, and the next write can still forget one copy. On an empty table the update touches <code>0</code> rows and no phone changes. Kabir's <code>8888</code> is absent from this query because the filter is Meera. A duplicate primary key insert raises <code>UNIQUE constraint failed</code> and leaves the old rows in place.</p></div></details>
-<ol start="2"><li>Why can Kabir not be inserted before a student, and why does deleting Asha's Java row remove the phone?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Kabir cannot be inserted before a student, because <code>student</code> is part of the primary key and NULL is not allowed. Deleting Asha's Java row removes Kabir's phone from the result.</p>
-<ol><li>The primary key is <code>(student, course)</code>. A primary key is the set that identifies a row, and its columns cannot be empty. An instructor row cannot exist until some student is enrolled in that course.</li><li>Before the delete, three rows are stored. The Java row is the only place that stores Kabir and phone <code>8888</code>.</li><li><code>DELETE</code> removes only Asha/Java. The remaining list is the two SQL rows, both Meera. Kabir's name and phone are gone.</li><li>That is the deletion anomaly. The student's enrollment left, and the instructor's fact left with it, even if Kabir still teaches Java.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  instructor TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES
-  ('Asha', 'SQL', 'Meera', '9999'),
-  ('Rahul', 'SQL', 'Meera', '9999'),
-  ('Asha', 'Java', 'Kabir', '8888');
-SELECT student, course, instructor, phone FROM reg ORDER BY course, student;
-DELETE FROM reg WHERE student = 'Asha' AND course = 'Java';
-SELECT student, course, instructor, phone FROM reg ORDER BY course, student;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>student|course|instructor|phone
-Asha|Java|Kabir|8888
-Asha|SQL|Meera|9999
-Rahul|SQL|Meera|9999
-
-student|course|instructor|phone
-Asha|SQL|Meera|9999
-Rahul|SQL|Meera|9999</code></pre></figure>
-<p><strong>Edges:</strong> Deleting Rahul's SQL row leaves Meera's other copy on Asha. Deleting the last SQL row removes Meera as well. On an empty table the delete stays quiet. An insert that leaves <code>student</code> empty is rejected with <code>NOT NULL constraint failed</code>. That failing insert is not in the checked script.</p></div></details>
-<ol start="3"><li>Why does <code>Rahul, Neha</code> break 1NF, while the <code>reg</code> script is already in 1NF?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>Rahul, Neha</code> puts two students in one cell, so 1NF is broken. <code>students = 'Rahul'</code> returns no row. In <code>reg</code>, Rahul has his own row, so that script is in 1NF.</p>
-<ol><li>1NF (first normal form) means each cell holds one value. A comma-joined list is two facts in one cell.</li><li>Table <code>bad</code> stores that list as text. An equality test wants the whole text. <code>Rahul</code> alone does not match, so the first query prints only the header <code>id</code>.</li><li>Each <code>reg</code> row holds one student and one course. <code>WHERE student = 'Rahul'</code> returns <code>Rahul|SQL</code>. The engine did not have to cut a list apart.</li><li>The primary key <code>(student, course)</code> stops a repeated pair. A primary key is the set that identifies a row. It is not the definition of 1NF, and together with atomic cells this shape is in 1NF.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE bad (
-  id INT PRIMARY KEY,
-  students TEXT NOT NULL
-);
-INSERT INTO bad VALUES (1, 'Rahul, Neha');
-SELECT id FROM bad WHERE students = 'Rahul';
-CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES ('Asha', 'SQL'), ('Rahul', 'SQL'), ('Asha', 'Java');
-SELECT student, course FROM reg WHERE student = 'Rahul';</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>id
-
-student|course
-Rahul|SQL</code></pre></figure>
-<p><strong>Edges:</strong> An empty <code>bad</code> table also prints only a header, for a different reason: there is no row. <code>LIKE '%Rahul%'</code> can touch the list, and the cell is still not atomic. Two students may each have a row for the same course. Inserting the same student and the same course again is rejected by the primary key.</p></div></details>
-<ol start="4"><li>Instructor depends on course, not on student. How does that partial dependency break 2NF?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The SQL course always has instructor Meera, whichever student is enrolled. Instructor depends on <code>course</code> alone, not on the whole key <code>(student, course)</code>. That partial dependency breaks 2NF.</p>
-<ol><li>2NF (second normal form) is the question when the primary key has two or more columns. A primary key is the set that identifies a row. Here it is <code>(student, course)</code>.</li><li>The query groups course with instructor. SQL appears only with Meera, and the student count is <code>2</code>. Java appears only with Kabir.</li><li>Changing the student does not change the instructor. Asha and Rahul both keep Meera on SQL. The non-key column <code>instructor</code> is fixed by one piece of the key, <code>course</code>.</li><li>A partial dependency means a non-key column depends on part of the key, not on the whole key. 2NF forbids that dependency. The fix is to store the instructor on the course's own table, apart from the enrollment.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  instructor TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES
-  ('Asha', 'SQL', 'Meera', '9999'),
-  ('Rahul', 'SQL', 'Meera', '9999'),
-  ('Asha', 'Java', 'Kabir', '8888');
-SELECT course, instructor, COUNT(*) AS students
-FROM reg
-GROUP BY course, instructor
-ORDER BY course;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>course|instructor|students
-Java|Kabir|1
-SQL|Meera|2</code></pre></figure>
-<p><strong>Edges:</strong> A single student still leaves the instructor fixed by the course. The dependency does not disappear. An empty table returns no group row. If the key is only <code>course</code> and is not composite, this partial-dependency question does not arise. Two instructors for one course can arrive as separate rows and the group will show two lines. That data breaks the rule this table was using.</p></div></details>
-<ol start="5"><li>Why is the phone transitive, and where does the BCNF teacher-subject story differ from 3NF?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The phone depends on the instructor, and the instructor depends on the key. The phone does not depend on the key directly, so the dependency is transitive and 3NF breaks. BCNF is separate because a teacher can fix the subject while the teacher is not a candidate key, and 3NF still excuses that subject.</p>
-<ol><li>The first query shows one phone for each instructor: Kabir <code>8888</code>, Meera <code>9999</code>. The phone follows the instructor, not the student.</li><li>A transitive dependency means A determines B and B determines C, so A determines C as well. Here <code>(student, course)</code> determines the instructor, and the instructor determines the phone. 3NF (third normal form) says a non-key column should depend on the key alone. The phone depends on the instructor in the middle, so 3NF breaks.</li><li>In the second table Meera teaches SQL to two students. Teacher <code>Meera</code> fixes subject <code>SQL</code>. The teacher alone does not identify a row, because two rows exist. A candidate key is the smallest set that identifies a row. The teacher is not a candidate key.</li><li>BCNF (Boyce-Codd normal form) wants every determinant to be a candidate key. A determinant is a column that fixes another column. 3NF can excuse the subject, because the subject is part of a candidate key <code>(student, subject)</code>. BCNF does not give that excuse.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE reg (
-  student TEXT NOT NULL,
-  course TEXT NOT NULL,
-  instructor TEXT NOT NULL,
-  phone TEXT NOT NULL,
-  PRIMARY KEY (student, course)
-);
-INSERT INTO reg VALUES
-  ('Asha', 'SQL', 'Meera', '9999'),
-  ('Rahul', 'SQL', 'Meera', '9999'),
-  ('Asha', 'Java', 'Kabir', '8888');
-SELECT DISTINCT instructor, phone FROM reg ORDER BY instructor;
-CREATE TABLE class (
-  student TEXT NOT NULL,
-  subject TEXT NOT NULL,
-  teacher TEXT NOT NULL,
-  PRIMARY KEY (student, subject)
-);
-INSERT INTO class VALUES ('Asha', 'SQL', 'Meera'), ('Rahul', 'SQL', 'Meera');
-SELECT teacher, subject, COUNT(*) AS students
-FROM class
-GROUP BY teacher, subject;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>instructor|phone
-Kabir|8888
-Meera|9999
-
-teacher|subject|students
-Meera|SQL|2</code></pre></figure>
-<p><strong>Edges:</strong> One update on an <code>instructor</code> table is enough to change a phone, once the phone is stored there a single time. On an empty <code>reg</code>, <code>DISTINCT</code> prints only a header. If the teacher is already a candidate key, one row per teacher, this BCNF break does not apply. Two subjects for one teacher mean the story &quot;one teacher, one subject&quot; was false data to begin with.</p></div></details>
-<ol start="6"><li>Which of a summary table and a view is a stored copy, and why does a refresh matter?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The summary table is a stored copy, so it still shows <code>9999</code> after the phone changes. The view is not a stored copy. It is a saved query, so it shows <code>1111</code>. The summary needs a refresh.</p>
-<ol><li><code>summary</code> received phone <code>9999</code> as its own row. That row is a copy of the instructor's phone.</li><li>View <code>fresh</code> is only <code>SELECT phone FROM instructor</code>. A view is a saved query. It does not keep a second copy of the rows on disk.</li><li>The instructor's phone becomes <code>1111</code>. The summary row was not touched, so the first query still returns the old <code>9999</code>.</li><li>Reading the view makes the engine read the instructor's current row. The second query returns <code>1111</code>. A refresh means writing the summary copy again. Without that refresh, a report keeps showing the old phone.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE instructor (
-  name TEXT PRIMARY KEY,
-  phone TEXT NOT NULL
-);
-INSERT INTO instructor VALUES ('Meera', '9999');
-CREATE TABLE summary (phone TEXT NOT NULL);
-INSERT INTO summary VALUES ('9999');
-CREATE VIEW fresh AS SELECT phone FROM instructor;
-UPDATE instructor SET phone = '1111' WHERE name = 'Meera';
-SELECT phone AS summary_phone FROM summary;
-SELECT phone AS view_phone FROM fresh;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>summary_phone
-9999
-
-view_phone
-1111</code></pre></figure>
-<p><strong>Edges:</strong> On an empty instructor table the view prints only a header. The summary can still hold an old row. An <code>UPDATE</code> that sets the summary to <code>1111</code> makes that copy fresh until the next change. A direct <code>UPDATE</code> on the view fails in SQLite with <code>cannot modify fresh because it is a view</code>. That failing statement is not in this script.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write <code>CopyCount.java</code>. First print <code>phone</code> and <code>2</code>, the two rows Meera had before the split. Then print <code>phone</code> and <code>1</code>, the single instructor row. The public class and the file name must match. Do not read input. Do not treat the lesson digits <code>9999</code> as a real number.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>phone
-2
-phone
-1</code></pre></figure>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What does the update anomaly do to Meera's phone?</summary><div class="qa__a prose"><p><code>9999</code> sits on two rows, Asha/SQL and Rahul/SQL. The phone is one fact. Change the phone on one row and the other row stays old. The two rows disagree about Meera. The table raises no error. That is an update anomaly.</p>
-<p>After the split, the phone sits once in <code>instructor</code>. The <code>JOIN</code> shows it for both students, but the store is one row. One <code>UPDATE</code> corrects both visible rows, because both rows read that same instructor row.</p></div></details>
-<details class="note qa" id="en-q2"><summary>How are the insert and delete anomalies different?</summary><div class="qa__a prose"><p>Insert anomaly: Kabir's row cannot exist until some student takes Java, because the key is <code>(student, course)</code>. The instructor has no home in this table. Delete anomaly: delete Asha's only Java row and Kabir's <code>8888</code> leaves with it. The signup went, and the phone went too.</p>
-<p>In the normalized tables, Kabir can live in <code>instructor</code> with no student. Deleting Asha's enroll row does not delete the instructor row. Both anomalies are closed. The foreign key ties a course to an instructor who exists.</p></div></details>
-<details class="note qa" id="en-q3"><summary>How does 1NF recognize an atomic cell?</summary><div class="qa__a prose"><p>An atomic cell is one value. <code>Rahul, Neha</code> is two students, so two rows are required. A comma cell does not match &quot;Rahul&quot; by equality. <code>phone1</code> and <code>phone2</code> are a repeating group too. <code>9999</code> is one value, even with digits.</p>
-<p>The <code>reg</code> script is in 1NF, because each cell is one value. It still breaks 2NF and 3NF. A clean 1NF does not mean the later forms are clean. The forms are separate checks.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why does 2NF forbid a partial dependency?</summary><div class="qa__a prose"><p>The key is <code>(student, course)</code>. The instructor is known from the course alone. In this lesson, SQL is always Meera and Java is always Kabir. The student is part of the key, but the instructor does not depend on that part. That is partial. 2NF says a non-key column depends on the whole key.</p>
-<p>The fix: the course keeps the instructor on its own row, and enroll keeps only student and course. The phone is a separate 3NF question. Do not call 2NF finished by sticking the phone onto the course.</p></div></details>
-<details class="note qa" id="en-q5"><summary>What is the short story of 3NF and BCNF?</summary><div class="qa__a prose"><p>3NF forbids a transitive dependency. The key tells you the instructor, the instructor tells you the phone, and the phone is not directly on the key. That is why the phone sits once in the <code>instructor</code> table. The join returns the same three output rows.</p>
-<p>BCNF wants every determinant to be a candidate key. In a table of student, subject, and teacher, each subject has one teacher and each teacher teaches one subject. Teacher fixes subject, but teacher is not a candidate key. 3NF can accept that, because subject is part of a key. BCNF does not. The fix is a small teacher-subject table.</p></div></details>
-<details class="note qa" id="en-q6"><summary>When do you denormalize, and why is a view not a copy?</summary><div class="qa__a prose"><p>When a report's join is too slow and you accept a stored total, a summary table makes the read faster. The copy can go stale, so a refresh is required. The three rows in this chapter are not slow. Do not call them a slow report.</p>
-<p>A view is a saved query. Reading it runs the join. The phone stays in one place. A view is not a stored copy. A summary table is a stored copy. Denormalize names the summary, not the view.</p></div></details></div>
-      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../transactions-acid/"><span>Previous</span><strong>Transactions &amp; ACID</strong></a><a class="pager__next" href="../views-stored-procedures/"><span>Next</span><strong>Views &amp; Stored Procedures</strong></a></nav>
+<ul><li>The input table is the grid above the script. The output table is the pipe result the build checks.</li><li>SQLite runs the script. Postgres and MySQL are named only where their rules differ.</li><li>The first table repeats the dosa price. Change 120 in one row and forget the other, and the menu lies.</li><li>A missing WHERE or a missing join condition changes every row, not the one row in the story.</li><li>READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.</li></ul>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What is the first row of the input table in this chapter?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. The first table repeats the dosa price.</p></div></details>
+<ol start="2"><li>Which engine runs the script in CI, and which engines are the comparison?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.</p></div></details>
+<ol start="3"><li>What would a missing WHERE do on the change in this chapter?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why is the input table not the same thing as the output table?</summary><div class="qa__a prose"><p>The input is the rows you inserted. The output is what the query returned. The first table repeats the dosa price. Change 120 in one row and forget the other, and the menu lies. The second shape stores the price once, on the dish, and stores the city in another table. The join rebuilds the same three lines. That is the practical point of third normal form: a fact that depends on the dish, not on the city, lives with the dish. MySQL and Postgres do not normalize for you. You choose the tables.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Where do MySQL and Postgres disagree in this lesson?</summary><div class="qa__a prose"><p>They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What does READ COMMITTED refuse?</summary><div class="qa__a prose"><p>It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What is a primary key, and what is a foreign key?</summary><div class="qa__a prose"><p>A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What does NULL mean in a LEFT JOIN?</summary><div class="qa__a prose"><p>NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.</p>
+<ol><li><a href="https://www.postgresql.org/docs/current/sql.html" rel="noopener noreferrer" target="_blank">PostgreSQL SQL commands</a></li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html" rel="noopener noreferrer" target="_blank">PostgreSQL isolation</a></li><li><a href="https://www.postgresql.org/docs/current/functions-matching.html" rel="noopener noreferrer" target="_blank">PostgreSQL pattern matching</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/select.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 SELECT</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 isolation</a></li><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener noreferrer" target="_blank">SQLite expressions</a></li></ol></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../transactions-acid/"><span>Previous</span><strong>Transactions and ACID</strong></a><a class="pager__next" href="../views-stored-procedures/"><span>Next</span><strong>Views and Procedures</strong></a></nav>
     </div>
       
     </article>
