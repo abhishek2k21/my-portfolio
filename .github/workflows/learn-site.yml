@@ -21,9 +21,32 @@ jobs:
       - name: Download H2 and SLF4J for the Java checks
         run: |
           mkdir -p learn/tools
-          curl --retry 6 --retry-all-errors --retry-delay 3 -fsSL -o learn/tools/h2-2.3.232.jar https://repo1.maven.org/maven2/com/h2database/h2/2.3.232/h2-2.3.232.jar
-          curl --retry 6 --retry-all-errors --retry-delay 3 -fsSL -o learn/tools/slf4j-api-2.0.16.jar https://repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.jar
-          curl --retry 6 --retry-all-errors --retry-delay 3 -fsSL -o learn/tools/slf4j-simple-2.0.16.jar https://repo1.maven.org/maven2/org/slf4j/slf4j-simple/2.0.16/slf4j-simple-2.0.16.jar
+          fetch() {
+            dest="$1"
+            shift
+            delay=8
+            for attempt in 1 2 3 4 5 6 7 8; do
+              for url in "$@"; do
+                if curl --retry 3 --retry-all-errors --retry-delay 2 -fsSL -o "$dest" "$url"; then
+                  return 0
+                fi
+              done
+              echo "download of $dest failed on attempt $attempt, sleeping ${delay}s"
+              sleep "$delay"
+              if [ "$delay" -lt 40 ]; then delay=$((delay * 2)); fi
+            done
+            echo "could not download $dest" >&2
+            return 1
+          }
+          fetch learn/tools/h2-2.3.232.jar \
+            https://repo1.maven.org/maven2/com/h2database/h2/2.3.232/h2-2.3.232.jar \
+            https://repo.maven.apache.org/maven2/com/h2database/h2/2.3.232/h2-2.3.232.jar
+          fetch learn/tools/slf4j-api-2.0.16.jar \
+            https://repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.jar \
+            https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.jar
+          fetch learn/tools/slf4j-simple-2.0.16.jar \
+            https://repo1.maven.org/maven2/org/slf4j/slf4j-simple/2.0.16/slf4j-simple-2.0.16.jar \
+            https://repo.maven.apache.org/maven2/org/slf4j/slf4j-simple/2.0.16/slf4j-simple-2.0.16.jar
       - name: Install browser checks
         working-directory: learn
         run: npm ci
