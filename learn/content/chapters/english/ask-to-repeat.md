@@ -96,7 +96,6 @@ line: Could you say that again, slowly? | Dobara, dheere. Poori meeting nahi, wo
 line: I lost you after the word token. From there, please. | Token ke baad sunai nahi diya. Wahan se.
 line: Sorry, the traffic is loud. Was that gate two? | Traffic shor. Gate two?
 line: You said eight, right? | Aapne aath kaha, hai na?
-line: Could you say that again, slowly? | Yes yes tab aata hai jab suna nahi. Baad mein galat kaam hota hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Which part should I repeat? | Kaun sa hissa dobara bolun?
 line: Could you spell that? | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Could you say that again, slowly?
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Yes yes, I got it" mat bolo. "Could you say that again, slowly?" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

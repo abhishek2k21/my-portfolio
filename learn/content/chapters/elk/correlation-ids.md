@@ -120,7 +120,8 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **1. Where the id starts.** Id ko sabse pehle edge pe banao, jaise API gateway. Andar ki service nayi id na banaye warna chain toot jaati hai. Agar header mein id already hai to use hi aage badhao. Nayi tab banao jab header khali ho. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya.
 - **2. The JSON line.** JSON line machine ke liye aasan hai. level, cid, service, msg alag keys hain. Baad mein Elasticsearch inhe fields maanega. Abhi yeh sirf ek example document ka shape hai, kisi index ka count nahi. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.
 - **3. Passing it on.** Service ko jo header mila, wahi next HTTP call pe lagao aur wahi log pe. Beech mein naya UUID bana doge to aadhi line purani id pe reh jayegi aur aadhi nayi pe. Chain ek id ki honi chahiye. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya.
-- **4. Read the JSON.** Char keys: level INFO, cid ord-1042, service checkout, msg order placed. Koi phone number nahi. Koi amount nahi. Example output wahi char fields kehta hai. Yeh live search result nahi hai. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **4. Read the JSON.** Char keys: level INFO, cid ord-1042, service checkout, msg order placed. Koi phone number nahi. Koi amount nahi. Example output wahi char fields kehta hai. Yeh live search result nahi hai. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **5. Edge.** Sample mein header code nahi hai.
 
 ## Practice Questions
 

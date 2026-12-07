@@ -226,7 +226,7 @@ SELECT o.id, u.name FROM ord o JOIN usr u ON u.id = o.user_id
 - **3. ResultSet and transactions.** `ResultSet.next()` agli row pe jaata hai.
 - **4. Batch and close order.** ![Ek round trip, loop of statements nahi](../../../assets/linkedin/n-plus-one-indexing.png)
 - **5. Pools and the N plus one loop.** Pool khuli connections rakhta hai aur ek ko udhaar deta hai.
-- glued naam do rows laata hai, placeholder `0`. Rollback `100` aur `40` chhodta hai. Batch `2` aur `2` print karta hai. `getInt` ke `0` pe `wasNull` pucho. Pool wali `10` lesson default hai. Loop chaar trips hai, join ek.
+
 ## Practice Questions
 
 1. `jdbc:h2:mem:inj` mein `mem` ka matlab kya hai, aur table program ke andar kyun banti hai?

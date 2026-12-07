@@ -2,15 +2,15 @@
 title: "Testing with JUnit, Mockito, MockMvc, and Testcontainers"
 slug: testing
 section: spring
-description: "Learn JUnit, Mockito, MockMvc, and the Testcontainers idea by tracing order 12 and amount 100."
+description: "Learn JUnit, Mockito, MockMvc, and the Testcontainers idea."
 tags: [junit, mockito, mockmvc, testcontainers]
 ---
 
 ## Introduction
 
-Testing with JUnit, Mockito, MockMvc, and Testcontainers is a rule you should be able to say out loud in a backend interview. A test is a small program that compares an expected result with the actual result. Different tools belong to different layers. A picture that helps: a parcel weight of 100 is checked first on a dummy scale, and later on the real machine. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Testing with JUnit, Mockito, MockMvc, and Testcontainers is a rule you should be able to say out loud in a backend interview. A test is a small program that compares an expected result with the actual result. Different tools belong to different layers. A picture that helps: a parcel weight of 100 is checked first on a dummy scale, and later on the real machine. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: JUnit, Mockito, MockMvc, and The Testcontainers idea. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: a stub alone does not catch a SQL bug. A query needs a real database. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: JUnit, Mockito, MockMvc, and The Testcontainers idea. The edge case that should stay in your notes is this: a stub alone does not catch a SQL bug. A query needs a real database. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. JUnit
 
@@ -20,7 +20,7 @@ The failure mode is part of the feature. Without an assertion the test can stay 
 
 ### 1.1 A test method
 
-A test method means this in plain words. A test method has three parts: arrange the data, act by calling, and assert by checking. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Arrange order 12, ask for the amount in the act step, and assert that 100 came back. If you cannot recompute that by hand, the definition is still foggy.
+A test method means this in plain words. A test method has three parts: arrange the data, act by calling, and assert by checking. Walk the numbers before you add tool names. Arrange order 12, ask for the amount in the act step, and assert that 100 came back. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for A test method is the case people skip. Five asserts in one test mix different bugs into one failure. Keep one behavior in one test. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
@@ -34,15 +34,15 @@ Now break the sample on purpose. An assert that is always true, such as 1 equals
 
 Hold the helper story to one order. Mockito builds a fake collaborator. A stub returns a fixed answer. Verify checks whether a method was called. Do the arithmetic or the status check out loud. The stub returns amount 100 for order 12, the test passes, and no database call happens. That concrete line is the whole point of studying Mockito with amount 100.
 
-Before you close the page, say the break without looking. A stub that returns anything, with no verify, hides a call to the wrong method. Then say the success sample again: order 12, amount 100, under the name Mockito. If either sentence is missing, the revision is not done. Keep the name Mockito tied to order 12 and amount 100 so the revision stays concrete.
+Before you close the page, say the break without looking. A stub that returns anything, with no verify, hides a call to the wrong method. Then say the success sample again: order 12, amount 100, under the name Mockito. If either sentence is missing, the revision is not done.
 
 ### 2.1 Stub a repository
 
-Read this as a bug you want to prevent. A stub means when this method runs with this argument, return this fixed value. The safe walk uses order 12 and amount 100. The stub returns amount 100 for id 12, so the test for order 12 passes. That is Stub a repository with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. A stub means when this method runs with this argument, return this fixed value. The stub returns amount 100 for id 12, so the test for order 12 passes. That is Stub a repository with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. A very loose argument matcher will also return 100 for id 99, and the test will lie. Keep amount 100 as the good input for Stub a repository, then show the input that must not follow the same branch. That pair is the answer.
 
-This program shows Stub a repository with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Stub a repository with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java StubReturn.java run
 public class StubReturn {
@@ -63,9 +63,9 @@ pass order 12
 
 ### 2.2 Verify a call
 
-Picture a whiteboard. On the left write order 12 and amount 100. Saving order 12 with amount 100 should happen once, not twice. On the right write the name Verify a call. Verify checks how many times a collaborator method ran. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. Saving order 12 with amount 100 should happen once, not twice. On the right write the name Verify a call. Verify checks how many times a collaborator method ran. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Without verify, a stub only returns a value. You will not know whether save ran. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Verify a call.
+A service that only rehearses the success path will ship the bug. Without verify, a stub only returns a value. You will not know whether save ran. Write the bad input under the good one.
 
 ## 3. MockMvc
 
@@ -75,17 +75,17 @@ Now break the sample on purpose. Checking only the status and skipping the body 
 
 ### 3.1 Perform a GET
 
-A reviewer asks what Perform a GET changes for a single request. Perform builds the request and takes it to the controller without opening a socket. You answer with the sample, not with a diagram full of arrows. GET /orders/12 reaches the handler for order 12 where amount 100 is ready. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Perform a GET changes for a single request. Perform builds the request and takes it to the controller without opening a socket. You answer with the sample, not with a diagram full of arrows. GET /orders/12 reaches the handler for order 12 where amount 100 is ready.
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Perform a GET. Then apply this break: Calling a real port 8080 is not MockMvc. That is a different integration test. Both checks belong in the spoken answer. Keep the name Perform a GET tied to order 12 and amount 100 so the revision stays concrete.
+Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Perform a GET. Then apply this break: Calling a real port 8080 is not MockMvc. That is a different integration test. Both checks belong in the spoken answer.
 
 ### 3.2 Status and body
 
-Learn the rule by executing it once. Assert both the status and the body. One without the other is incomplete. The execution is small on purpose: order 12, amount 100. When status 200 and body amount 100 both match, the test passes. Keep order 12 and amount 100 as the sample beside this case. After that execution, Status and body is a thing you did, not a heading you memorised.
+Learn the rule by executing it once. Assert both the status and the body. One without the other is incomplete. The execution is small on purpose: order 12, amount 100. When status 200 and body amount 100 both match, the test passes. After that execution, Status and body is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. Do not write a pass for 200 and body 0. That paints a bug green. If you describe only the green case, a reviewer will ask what Status and body does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
-This program shows Status and body with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Status and body with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java StatusAssert.java run
 public class StatusAssert {
@@ -107,15 +107,15 @@ pass status 200 amount 100
 
 ## 4. The Testcontainers idea
 
-Picture a whiteboard. On the left write order 12 and amount 100. The query for order 12 and amount 100 runs on that container, not on a fake in-memory grammar. On the right write the name The Testcontainers idea. Testcontainers starts a real database container during the test and removes it afterwards. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. On the right write the name The Testcontainers idea. Testcontainers starts a real database container during the test and removes it afterwards. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Without Docker this test will skip or fail. The CI machine needs Docker. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain The Testcontainers idea. Keep the name The Testcontainers idea tied to order 12 and amount 100 so the revision stays concrete.
+A service that only rehearses the success path will ship the bug. Without Docker this test will skip or fail. The CI machine needs Docker. Write the bad input under the good one.
 
 ### 4.1 A real database
 
-Separate the word from the effect. The word is A real database. The effect on the sample is next. A real database means the same engine production uses, with only a small data set. Insert order 12 with amount 100 and run the same select the app runs. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is A real database. The effect on the sample is next. A real database means the same engine production uses, with only a small data set. Insert order 12 with amount 100 and run the same select the app runs.
 
-Put the boundary next to the result. A query that passes on H2 can fail on the production engine, so match the engine. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that A real database must handle.
+Put the boundary next to the result. A query that passes on H2 can fail on the production engine, so match the engine. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 A fake is not enough for SQL
 
@@ -129,26 +129,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: A test method has three parts: arrange the data, act by calling,. | A test method has three parts: arrange the data, act by calling, and assert by checking.
-line: Assert equals passes when both values are equal Put the expected value. | Assert equals passes when both values are equal. Put the expected value first in the message.
-line: A stub means when this method runs with this argument, return this. | A stub means when this method runs with this argument, return this fixed value.
-line: Verify checks how many times a collaborator method ran. | Verify checks how many times a collaborator method ran.
-line: Perform builds the request and takes it to the controller without opening. | Perform builds the request and takes it to the controller without opening a socket.
-line: Assert both the status and the body One without the other is. | Assert both the status and the body. One without the other is incomplete.
+line: A test method has three parts: arrange the data, act by calling, and assert by checking.
+line: Assert equals passes when both values are equal. Put the expected value first in the message.
+line: A stub means when this method runs with this argument, return this fixed value.
+line: Verify checks how many times a collaborator method ran.
+line: Perform builds the request and takes it to the controller without opening a socket.
+line: Assert both the status and the body. One without the other is incomplete.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. JUnit.** A test method means this in plain words. A test method has three parts: arrange the data, act by calling, and assert by checking. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Arrange order 12, ask for the amount in the act step, and assert that 100 came back. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Mockito.** Read this as a bug you want to prevent. A stub means when this method runs with this argument, return this fixed value. The safe walk uses order 12 and amount 100. The stub returns amount 100 for id 12, so the test for order 12 passes. That is Stub a repository with the numbers still visible, not a definition floating alone.
-- **3. MockMvc.** A reviewer asks what Perform a GET changes for a single request. Perform builds the request and takes it to the controller without opening a socket. You answer with the sample, not with a diagram full of arrows. GET /orders/12 reaches the handler for order 12 where amount 100 is ready. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. The Testcontainers idea.** Separate the word from the effect. The word is A real database. The effect on the sample is next. A real database means the same engine production uses, with only a small data set. Insert order 12 with amount 100 and run the same select the app runs. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. JUnit.** A test method means this in plain words. A test method has three parts: arrange the data, act by calling, and assert by checking. Walk the numbers before you add tool names. Arrange order 12, ask for the amount in the act step, and assert that 100 came back. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Mockito.** Read this as a bug you want to prevent. A stub means when this method runs with this argument, return this fixed value. The stub returns amount 100 for id 12, so the test for order 12 passes. That is Stub a repository with the numbers still visible, not a definition floating alone.
+- **3. MockMvc.** A reviewer asks what Perform a GET changes for a single request. Perform builds the request and takes it to the controller without opening a socket. You answer with the sample, not with a diagram full of arrows. GET /orders/12 reaches the handler for order 12 where amount 100 is ready.
+- **4. The Testcontainers idea.** Separate the word from the effect. The word is A real database. The effect on the sample is next. A real database means the same engine production uses, with only a small data set. Insert order 12 with amount 100 and run the same select the app runs.
+- **5. Edge.** Boundary: Five asserts in one test mix different bugs into one failure. Keep one behavior in one test. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain A test method using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: A test method has three parts: arrange the data, act by calling, and assert by checking. Sample: Arrange order 12, ask for the amount in the act step, and assert that 100 came back.
@@ -216,11 +217,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 6. Teach Status and body to a fresher with one success case, order 12 with amount 100, and one failure.
 
 :::answer
-**Answer:** Direct answer: Assert both the status and the body. One without the other is incomplete. Sample: When status 200 and body amount 100 both match, the test passes. Keep order 12 and amount 100 as the sample beside this case.
+**Answer:** Direct answer: Assert both the status and the body. One without the other is incomplete. Sample: When status 200 and body amount 100 both match, the test passes.
 
 1. Write the inputs: order id 12 and amount 100. The node Status holds that sample.
 2. Apply the rule: Assert both the status and the body. One without the other is incomplete.
-3. Compute the sample result: When status 200 and body amount 100 both match, the test passes. Keep order 12 and amount 100 as the sample beside this case.
+3. Compute the sample result: When status 200 and body amount 100 both match, the test passes.
 4. After that, write the boundary: Do not write a pass for 200 and body 0. That paints a bug green.
 
 **Edges:** Boundary: Do not write a pass for 200 and body 0. That paints a bug green. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -259,7 +260,7 @@ Then say the boundary. Calling a real port 8080 is not MockMvc. That is a differ
 :::qa
 Why is the happy path alone a weak interview answer for Status and body?
 ---
-Assert both the status and the body. One without the other is incomplete. The sample for this answer is order 12 with amount 100. When status 200 and body amount 100 both match, the test passes. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
+Assert both the status and the body. One without the other is incomplete. The sample for this answer is order 12 with amount 100. When status 200 and body amount 100 both match, the test passes. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Do not write a pass for 200 and body 0. That paints a bug green. The success case and the break both belong in the answer.
 :::

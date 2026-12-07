@@ -156,6 +156,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Page fault.** PageFaultDemo frames teen hain, shuru -1 khali. Reference 1 fault, frames 1,-1,-1. Phir 2, phir 3. Ab frames 1,2,3. Reference 1 hit, kyunki 1 maujood hai. Reference 4 FIFO se frame 0 hataata hai, jo sabse pehle aaya tha, page 1. Frames 4,2,3. Faults 4. Hit ek. Yeh trace yaad rakhne layak hai. FIFO first in first out hai, scheduling wala FCFS jaisa naam, alag cheez. Yahan page ki umar hai, job ka burst nahi.
 - **3. Process ko RAM poori nahi chahiye.** Demand paging ka matlab hai page tab lao jab use chuo, pehle se saari RAM mat bharo. Isse process apni virtual space se badi RAM par bhi chal sakta hai, jab tak ek waqt par kaam ke pages frames mein aa jayein. Working set woh pages hain jo abhi actively use ho rahe hain. Working set frames se bada ho to thrashing. Hamne working set count nahi kiya. Idea: sirf chahiye hue pages.
 - **4. Do programs ka hisaab.** Pehla sawal: 22 kahan hai? Page 2 offset 6, frame 5 par physical 46. Doosra sawal: teen frames par kaun fault hai? 1, 2, 3, 4 fault, 1 hit, FIFO ne 1 hata kar 4 rakha. Dono ko ek number mat banao. 46 faults nahi hai. 4 address nahi hai. Interviewer mix kare to aap alag karo.
+- **5. Edge.** FIFO use nahi dekhta, aane ka time dekhta hai.
 
 ## Practice Questions
 

@@ -96,7 +96,6 @@ line: The decision we need today is whether we ship on Friday. | Today's decisio
 line: We have 15 minutes. The decision is the ship date. | Use this with a teammate or a manager.
 line: We need to decide: wait for this cab or take the metro. | Use this outside, with a driver, a shop, or a stranger.
 line: The decision is whether we order in or cook. | Use this at home, with family or the people you live with.
-line: The decision we need today is whether we ship on Friday. | Discuss has no end. A decision does.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Who decides, and by when? | Ask this back so the other person has a turn.
 line: Option A is ship with the known refund bug. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Open by naming the decision.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Let us just discuss and see what happens". Keep "The decision we need today is whether we ship on Friday".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

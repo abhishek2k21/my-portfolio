@@ -2,15 +2,15 @@
 title: "Config and profiles"
 slug: config-profiles
 section: spring
-description: "Learn config and profiles by tracing order 12 and amount 100 across dev and prod settings."
+description: "Learn config and profiles across dev and prod settings."
 tags: [config, profiles, environment]
 ---
 
 ## Introduction
 
-Config and profiles is a rule you should be able to say out loud in a backend interview. Config is the set of values that live outside the code, and a profile is the name of the value set that is active for one environment. A picture that helps: the lock is the same shape, but the house key and the office key stay in different pockets. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Config and profiles is a rule you should be able to say out loud in a backend interview. Config is the set of values that live outside the code, and a profile is the name of the value set that is active for one environment. A picture that helps: the lock is the same shape, but the house key and the office key stay in different pockets. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: Binding properties, Profiles, Environment override, and Secrets. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: committing a prod password into git is the biggest config bug. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: Binding properties, Profiles, Environment override, and Secrets. The edge case that should stay in your notes is this: committing a prod password into git is the biggest config bug. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. Binding properties
 
@@ -20,7 +20,7 @@ The failure mode is part of the feature. A wrong type, such as text where a tax 
 
 ### 1.1 Key and value
 
-Key and value means this in plain words. A properties file is text. The key name must match the field in code, or the value goes nowhere. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. For order 12, tax=5 applies 5 percent to amount 100. If you cannot recompute that by hand, the definition is still foggy.
+Key and value means this in plain words. A properties file is text. The key name must match the field in code, or the value goes nowhere. Walk the numbers before you add tool names. For order 12, tax=5 applies 5 percent to amount 100. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for Key and value is the case people skip. A mistyped key can be ignored and tax stays 0, so check required keys at startup. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
@@ -30,7 +30,7 @@ Start from the sample, then attach the name. Order 12 carries amount 100. Order 
 
 Now break the sample on purpose. Converting an empty string to a number fails. Do not quietly turn that into a default of 0. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Type conversion unfinished if you skip that line.
 
-This program shows Type conversion with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Type conversion with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java TaxBind.java run
 public class TaxBind {
@@ -58,11 +58,11 @@ Before you close the page, say the break without looking. If no active profile i
 
 ### 2.1 Dev and prod files
 
-Read this as a bug you want to prevent. application-dev and application-prod are different files. The active profile lays one of them on top. The safe walk uses order 12 and amount 100. Order 12 with the dev profile chooses db-dev, and amount 100 goes to that url. That is Dev and prod files with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. application-dev and application-prod are different files. The active profile lays one of them on top. Order 12 with the dev profile chooses db-dev, and amount 100 goes to that url. That is Dev and prod files with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. When both files contain the same key, the profile value wins, not the base file. Keep amount 100 as the good input for Dev and prod files, then show the input that must not follow the same branch. That pair is the answer.
 
-This program shows Dev and prod files with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Dev and prod files with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java ProfilePick.java run
 public class ProfilePick {
@@ -83,9 +83,9 @@ dev db-dev order 12 amount 100
 
 ### 2.2 Active profile flag
 
-Picture a whiteboard. On the left write order 12 and amount 100. Order 12 uses db-dev when the flag is dev, and amount 100 follows that same choice. On the right write the name Active profile flag. The active profile is a flag given when the process starts, not an if statement buried in business code. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. Order 12 uses db-dev when the flag is dev, and amount 100 follows that same choice. On the right write the name Active profile flag. The active profile is a flag given when the process starts, not an if statement buried in business code. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Hard-coding the profile name in code sticks both the test run and prod on one file. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Active profile flag.
+A service that only rehearses the success path will ship the bug. Hard-coding the profile name in code sticks both the test run and prod on one file. Write the bad input under the good one.
 
 ## 3. Environment override
 
@@ -95,7 +95,7 @@ Now break the sample on purpose. A missing required environment value should sto
 
 ### 3.1 Env above the file
 
-A reviewer asks what Env above the file changes for a single request. An override means the environment value for the same key replaces the file value. You answer with the sample, not with a diagram full of arrows. If the file says tax 0 and the environment says 5, order 12 applies tax 5 to amount 100. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Env above the file changes for a single request. An override means the environment value for the same key replaces the file value. You answer with the sample, not with a diagram full of arrows. If the file says tax 0 and the environment says 5, order 12 applies tax 5 to amount 100.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Env above the file. Then apply this break: A wrong environment name, TAXES instead of TAX, does not override, and the old file value stays. Both checks belong in the spoken answer.
 
@@ -107,15 +107,15 @@ The failure mode is part of the feature. An empty string and a missing key are d
 
 ## 4. Secrets
 
-Picture a whiteboard. On the left write order 12 and amount 100. A local run of order 12 can use a default password, but the prod run that handles amount 100 takes the password from the environment. On the right write the name Secrets. A secret is a value that causes harm if it leaks, such as a password or a token. It must not live in git. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. A local run of order 12 can use a default password, but the prod run that handles amount 100 takes the password from the environment. On the right write the name Secrets. A secret is a value that causes harm if it leaks, such as a password or a token. It must not live in git. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. If you write a real password into the example file, it gets committed. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Secrets. Keep the name Secrets tied to order 12 and amount 100 so the revision stays concrete.
+A service that only rehearses the success path will ship the bug. If you write a real password into the example file, it gets committed. Write the bad input under the good one.
 
 ### 4.1 No password in git
 
-Separate the word from the effect. The word is No password in git. The effect on the sample is next. What enters git once stays in history. Stop writing passwords there. Keep the example password for order 12 as changeme, and keep the prod secret that protects amount 100 in the environment. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is No password in git. The effect on the sample is next. What enters git once stays in history. Stop writing passwords there. Keep the example password for order 12 as changeme, and keep the prod secret that protects amount 100 in the environment.
 
-Put the boundary next to the result. Deleting the password from the file later is not enough, because an old commit still shows it. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that No password in git must handle.
+Put the boundary next to the result. Deleting the password from the file later is not enough, because an old commit still shows it. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 Local default versus prod
 
@@ -129,26 +129,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: A properties file is text The key name must match the field. | A properties file is text. The key name must match the field in code, or the value goes nowhere.
-line: Conversion means turning the string 5 into the int 5 so you. | Conversion means turning the string 5 into the int 5 so you can multiply with it.
-line: application-dev and application-prod are different files The active profile lays one of. | application-dev and application-prod are different files. The active profile lays one of them on top.
-line: The active profile is a flag given when the process starts, not. | The active profile is a flag given when the process starts, not an if statement buried in business code.
-line: An override means the environment value for the same key replaces the. | An override means the environment value for the same key replaces the file value.
-line: When required config is missing, startup should fail, or the app takes. | When required config is missing, startup should fail, or the app takes traffic with a wrong default.
+line: A properties file is text. The key name must match the field in code, or the value goes nowhere.
+line: Conversion means turning the string 5 into the int 5 so you can multiply with it.
+line: application-dev and application-prod are different files. The active profile lays one of them on top.
+line: The active profile is a flag given when the process starts, not an if statement buried in business code.
+line: An override means the environment value for the same key replaces the file value.
+line: When required config is missing, startup should fail, or the app takes traffic with a wrong default.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Binding properties.** Key and value means this in plain words. A properties file is text. The key name must match the field in code, or the value goes nowhere. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. For order 12, tax=5 applies 5 percent to amount 100. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Profiles.** Read this as a bug you want to prevent. application-dev and application-prod are different files. The active profile lays one of them on top. The safe walk uses order 12 and amount 100. Order 12 with the dev profile chooses db-dev, and amount 100 goes to that url. That is Dev and prod files with the numbers still visible, not a definition floating alone.
-- **3. Environment override.** A reviewer asks what Env above the file changes for a single request. An override means the environment value for the same key replaces the file value. You answer with the sample, not with a diagram full of arrows. If the file says tax 0 and the environment says 5, order 12 applies tax 5 to amount 100. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. Secrets.** Separate the word from the effect. The word is No password in git. The effect on the sample is next. What enters git once stays in history. Stop writing passwords there. Keep the example password for order 12 as changeme, and keep the prod secret that protects amount 100 in the environment. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. Binding properties.** Key and value means this in plain words. A properties file is text. The key name must match the field in code, or the value goes nowhere. Walk the numbers before you add tool names. For order 12, tax=5 applies 5 percent to amount 100. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Profiles.** Read this as a bug you want to prevent. application-dev and application-prod are different files. The active profile lays one of them on top. Order 12 with the dev profile chooses db-dev, and amount 100 goes to that url. That is Dev and prod files with the numbers still visible, not a definition floating alone.
+- **3. Environment override.** A reviewer asks what Env above the file changes for a single request. An override means the environment value for the same key replaces the file value. You answer with the sample, not with a diagram full of arrows. If the file says tax 0 and the environment says 5, order 12 applies tax 5 to amount 100.
+- **4. Secrets.** Separate the word from the effect. The word is No password in git. The effect on the sample is next. What enters git once stays in history. Stop writing passwords there. Keep the example password for order 12 as changeme, and keep the prod secret that protects amount 100 in the environment.
+- **5. Edge.** Boundary: A mistyped key can be ignored and tax stays 0, so check required keys at startup. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain Key and value using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: A properties file is text. The key name must match the field in code, or the value goes nowhere. Sample: For order 12, tax=5 applies 5 percent to amount 100.

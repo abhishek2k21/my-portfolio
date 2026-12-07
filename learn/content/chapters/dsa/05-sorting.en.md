@@ -605,10 +605,10 @@ public class Dsa05I7 {
 
 - **1. Bubble sort.** This `if` does not worry about the rest of the list.
 - **2. Merge sort.** Merge sort does not keep pulling neighbors.
-- **3. The library.**
 - **4. Quick sort.** Quick sort moves one element to its final place and splits the rest into two parts.
 - bubble swaps neighbors and leaves the tail. Merge joins two sorted parts, so it needs `tmp`. On a working `int` array, write `Arrays.sort`.
 - the average is `O(n log n)` when the pivot cuts in half. The worst is `O(n^2)` when the pivot settles at the edge every time, as with sorted input and a last pivot. The space is the stack depth, average `O(log n)`, worst `O(n)`.
+
 ## Practice Questions
 
 1. What is the array after the first pass of `4, 1, 3, 2`? Why does `4` reach the last slot?

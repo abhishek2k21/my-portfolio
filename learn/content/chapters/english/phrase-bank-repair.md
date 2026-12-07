@@ -168,9 +168,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "The order is forty minutes late. I would like a refund". Order chaalees minute late hai. Refund chahiye. Fact, phir ask.
-- **2. Line kaise banti hai.** Sorry plus next step.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Please do the needful" mat bolo. "Please reset the password and reply here" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

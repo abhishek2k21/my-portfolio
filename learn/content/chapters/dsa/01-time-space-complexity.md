@@ -464,6 +464,7 @@ public class Dsa01I7 {
 - **3. Space.** Extra woh hai jo aapka code input ke upar maangta hai.
 - Big O exact step count nahi hai. Yeh growth ka naam hai. Ek loop `O(n)` hai. Poora nested loop `O(n^2)` hai. Fixed variables `O(1)` hain.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `n = 4` pe single loop `4` kyun deta hai, aur nested loop `8` kyun nahi deta?

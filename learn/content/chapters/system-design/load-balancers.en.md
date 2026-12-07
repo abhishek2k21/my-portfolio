@@ -137,7 +137,7 @@ line: Round robin on 10 requests and 3 servers prints 4 3 3. | Round robin with 
 line: Least connections picks index 1 when the open jobs are 2, 0, and 1. | With open jobs 2, 0, and 1, least connections picks index 1.
 line: I remove a dead machine before I count the split. | Remove a dead machine before counting the split.
 line: Sticky is for a local session, not the default. | Sticky belongs to a local session, not to the default.
-line: These counts are a lesson assumption, not a private traffic split. | These counts are a lesson assumption, not a private traffic split.
+line: These counts are a lesson assumption, not a private traffic split.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -148,6 +148,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Round robin.** On paper draw three boxes, 0, 1, and 2. For each request put a tick in the next box, and after the third box return to the first. After ten ticks you should see 4, 3, 3. If you get 5, 5, 0, you alternated two servers and forgot the third. The program puts the same ticks, not with a map, with an int array. The output has spaces: 4, then 3, then 3. Do not expect an extra word.
 - **3. Least connections.** The dry run is direct. Start pick at 0, where open is 2. At i = 1, open is 0, which is smaller than 2, so pick becomes 1. At i = 2, open is 1, which is not smaller than 0, so pick stays 1. Print 1. If you printed 2, you returned the last index, not the minimum. If you printed 0, you let the first machine win every time. Both mistakes come from forgetting the loop condition.
 - **4. Health and stickiness.** Suppose index 1 of the three round robin machines is dead. Ten requests now split across 0 and 2. You might see 5 and 5, or 6 and 4, depending on how you skip the dead index inside the loop. This chapter's program does not count a dead machine, so the 4 3 3 output stays clean. You will do the skip yourself in practice. In the interview say: you remove unhealthy targets before you apply round robin. Otherwise you mix a healthy count with the full fleet count.
+- **5. Edge.** If there are 9 requests, the counts are 3 3 3. If there are 11, they are 4 4 3.
 
 ## Practice Questions
 

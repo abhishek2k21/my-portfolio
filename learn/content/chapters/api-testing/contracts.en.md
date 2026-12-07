@@ -142,7 +142,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 voice: en-US
 line: A contract names the keys before the user breaks. | Name the keys before the user breaks.
 line: I print the missing key names. | Print the missing names.
-line: Unknown states fail. | Unknown states fail.
+line: Unknown states fail.
 line: Presence and allowed values are two checks. | Two checks.
 line: I do not call a schema server. | No schema server call.
 line: An old contract stays until the old client is gone. | The old contract stays with the old client.
@@ -156,6 +156,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The consumer.** The consumer is the code that opens an order by id and does the next step from state. The producer is the one that sends the JSON. The contract sits between them. The test keeps the consumer's list in code. An app like Zerodha might have producer and consumer as different teams. You claim no teams of theirs. In the classroom you keep one list both can read. When the list changes, both tests change together. If only the consumer test changes, the producer will not know. Write a version. lesson-contract-1. On the next change, lesson-contract-2.
 - **3. The name of the fail.** The line should be enough for the producer to know which key left. fail missing id,amount is sound. fail contract is weak. The state fail is a separate line. A Zerodha producer needs both. Do not write them in one paragraph. Two lines. Version lesson-contract-1 sits in the note. The program does not print the version so the output stays on the keys. You add the note. When the list changes, change the version and keep the old output in the old class. The old class is the old contract. That is history.
 - **4. The version.** When the contract changes, do not break the old test. Make a new class. A client like Zerodha may still have an old app reading the old response. Leave lesson-contract-1 as ContractCheck. lesson-contract-2 in a new class can make amount required, or allow a new state. Write the note. Without the note someone will think you fixed a bug. You changed the agreement. An agreement change is a separate commit. A bug fix is separate.
+- **5. Edge.** There is no claim of a Zerodha OpenAPI file.
 
 ## Practice Questions
 

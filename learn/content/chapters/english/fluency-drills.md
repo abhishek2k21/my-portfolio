@@ -96,7 +96,6 @@ line: Give me a second. Here is the short version. | Ek second do. Phir chhota v
 line: The short version: the tests failed, I held the release, the rerun passed. | Chhota version teen beats.
 line: The short version: the cab is late, I am at the gate, I will take the metro. | Cab late, gate pe hoon, metro lunga.
 line: The short version: I am tired, dinner is simple, I will sleep by eleven. | Thaka hoon, dinner simple, gyarah baje so jaunga.
-line: Give me a second. Here is the short version. | Tez bolne se freeze chhupta nahi, words girte hain. Second lo, phir chhota version.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Do you want the short version or the detail? | Chhota version ya detail.
 line: I held the release. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Chunk ek saath bola jaata hai: as far as I know, the point is, I will follow up.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will speak faster so nobody notices the freeze" mat bolo. "Give me a second. Here is the short version" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

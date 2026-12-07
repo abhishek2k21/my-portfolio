@@ -128,6 +128,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The picture.** The YAML has the words many, fewer, and few, and also picture_unit 70, picture_service 20, and picture_ui 10. The words are the shape. The numbers are the picture. Both are the lesson. Do not match them to a dashboard at Uber. If someone sets the flag to false, you set it back to true. The example output should contain both 70, 20, 10 and not a live suite. Do not put the report's 12 into this list.
 - **3. Apart from a gate.** A pyramid says how many checks sit on each layer. A gate says whether a fail stops the release. A company like Uber might keep both. You do not claim their mix. This chapter has only the shape. The next chapter will have the rule: unit and no_critical_bug, fail_stops_release true, a classroom rule. 70 is not an input to that rule. Do not carry it there.
 - **4. What you say.** One minute: a test pyramid is many fast unit checks, fewer service checks, and very few slow UI checks. UI can be flaky, so the top stays small. 70, 20, and 10 are a lesson picture, not a suite at Uber. The tool does not start. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
+- **5. Edge.** You do not invent a coverage percent.
 
 ## Practice Questions
 

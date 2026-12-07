@@ -174,6 +174,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. List program.** Program ka dry run fixed array hai: customer, place, quickly, order. kind() customer aur order ko class kehta hai, place ko method, quickly ko skip. Output char lines usi order mein hain. Edge capital Customer hai. equals case sensitive hai, isliye Customer skip ho jayega. Lesson inputs lower case hain. Interview mein bolo normalise case before the lookup, or the same noun becomes a skip. Version one yeh normalise nahi karta, taaki edge dikhe.
 - **3. Pehla ticket.** DeskOrder ka dry run ek line hai. PlateItem idli, 40 banta hai. FoodTicket 12 us plate ko field mein rakhta hai, isliye association hai, sirf parameter nahi. line() order 12 idli 40 return karta hai. Edge price 0 hai. Program 0 ko reject nahi karta. Paper pe socho: idli 0 phir bhi print ho jayega. Version two gate laga sakti hai, jaise price <= 0 ho to no ticket. Version one dikhata hai ki object graph chhota aur sahi hai.
 - **4. Version two ki list.** List ka dry run char naam hai: payment, map, rating, coupon. Koi constructor nahi. Edge yeh hai ki aap phir bhi Payment class likh do kyunki interview mein gateway sunai deta hai. Us class ka koi input is sentence se nahi aata. Woh guess hai. Zomato jaisi app gateway use karti hai. Aap use version two likho aur order 12 idli 40 ko version one ka proof rakho. Proof chhota hona chahiye.
+- **5. Edge.** Order noun hai. Method ka naam place rakho.
 
 ## Practice Questions
 

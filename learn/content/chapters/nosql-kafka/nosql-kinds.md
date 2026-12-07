@@ -136,6 +136,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Key-value aur column.** Key-value store sawal ek hai: is chabi ki value kya hai? Session, cache, aur cart id yahan fit hote hain. Aap price ki range nahi maang sakte, kyunki value andar band hai. Agar aap andar ka field query karna chahte ho, yeh shape galat hai. Document ya table lo. Key ko aisa banao ki woh poora sawal ho, jaise session:s1. Value chhoti rakho. Badi value har get par copy hoti hai. Print key-value session:s1 -> user42 yahi idea hai.
 - **3. Graph.** Graph store nodes aur edges rakhta hai. Edge ka direction hota hai: Asha se thali ki taraf, ordered naam se. Doosri edge Kabir se idli. Lookup Asha se chalte hue thali milti hai. Yeh tab sahi hai jab sawal rishte ka ho: is insaan ne kya khaya, is item ko kin logon ne khaya, do logon ke beech kitni door ka raasta hai. Table mein yeh kai joins hain. Graph mein yeh walk hai. Print do edges aur ek lookup dikhata hai. Koi graph server nahi hai. Arrays hain.
 - **4. Galat shape.** Agar aap session store se poochho ki price 100 se 200 kaun si hai, aap har value padoge. Woh key-value ka kaam nahi. Document ya SQL filter ka kaam hai. Ulta, agar aap SQL se har request par session dhoondo, woh chalega, par key-value us ek sawal ko chhota rakhta hai. Shape ko sawal se match karo. Product ko resume se match mat karo. Yeh line interview mein strong hai kyunki aap mana karte ho.
+- **5. Edge.** Range price key-value par seedha nahi hai.
 
 ## Practice Questions
 

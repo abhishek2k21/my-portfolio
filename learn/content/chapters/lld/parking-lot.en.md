@@ -184,6 +184,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Park.** The first line of the dry run is parked KA01AB1234 at A1. The method saw null, assigned the plate, and returned the string. The second line is full A1. The method saw a non-null plate and did not assign. The edge is overwriting the plate even on full. Then KA02CD5678 would sit on A1 and the first car would vanish without leave. The program does not overwrite. The output full A1 is the proof of that rule. In an interview, say both lines together.
 - **3. Leave.** Read the dry run in order. park MH12XY1001 succeeds. leave MH99ZZ0000 is missing and the spot still holds the first plate. leave MH12XY1001 prints left and the spot becomes null. park MH12XY1002 succeeds only because the spot became free. The edge is parking the next car even after missing. That would be wrong, because the first car is still there. The program does not clear on missing. The four lines prove that order.
 - **4. Many spots.** A paper dry run of two spots. A1 holds KA01AB1234. A new car KA02CD5678 arrives. The scan sees A1 busy and A2 null, and parks on A2. The line should be parked KA02CD5678 at A2. The program does not run this list. The edge is returning the first busy spot, such as full A1, while A2 is free. The loop must finish. In an interview, say first free, not first spot. An app like Ola might offer the nearest spot. The lesson is first free, not nearest.
+- **5. Edge.** An overwrite makes the first car vanish.
 
 ## Practice Questions
 

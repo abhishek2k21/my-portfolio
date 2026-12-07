@@ -2,15 +2,15 @@
 title: "Thread and Runnable"
 slug: thread-and-runnable
 section: java-concurrency
-description: "Learn Thread and Runnable by tracing order 12 and amount 100, where the task and the worker are different and start returns before join."
+description: "Learn Thread and Runnable where the task and the worker are different and start returns before join."
 tags: [runnable, thread, join]
 ---
 
 ## Introduction
 
-Thread and Runnable is a rule you should be able to say out loud in a backend interview. Runnable is the work written in a run method. Thread is the worker that schedules that work. A picture that helps: the recipe is separate from the cook. Leaving the recipe on the counter is not cooking. You have to start the cook. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Thread and Runnable is a rule you should be able to say out loud in a backend interview. Runnable is the work written in a run method. Thread is the worker that schedules that work. A picture that helps: the recipe is separate from the cook. Leaving the recipe on the counter is not cooking. You have to start the cook. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: Runnable, Thread, join, and start returns immediately. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: calling run directly does not create a new thread. Without start, join has no separate worker to wait for. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: Runnable, Thread, join, and start returns immediately. The edge case that should stay in your notes is this: calling run directly does not create a new thread. Without start, join has no separate worker to wait for. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. Runnable
 
@@ -20,11 +20,11 @@ The failure mode is part of the feature. A Runnable does not hand a result back.
 
 ### 1.1 The task
 
-The task means this in plain words. The task is the lambda or class that says what to do. It does not schedule itself. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The task for order 12 stores amount 100 in the box. If you cannot recompute that by hand, the definition is still foggy.
+The task means this in plain words. The task is the lambda or class that says what to do. It does not schedule itself. Walk the numbers before you add tool names. The task for order 12 stores amount 100 in the box. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for The task is the case people skip. You can start the same task on two threads. If one task object is shared, its fields can race. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
-This program shows The task with the JDK only. It is real JDK code, and it is not a framework simulation. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows The task with the JDK only. It is real JDK code, and it is not a framework simulation.
 
 ```java RunnableAmount.java run
 public class RunnableAmount {
@@ -56,39 +56,39 @@ Now break the sample on purpose. Without a box, main will not know what the task
 
 Hold the helper story to one order. Thread is the worker. start schedules a new thread. run executes the task on the current thread. Do the arithmetic or the status check out loud. Amount 100 for order 12 is written on the worker only when start is called. That concrete line is the whole point of studying Thread with amount 100.
 
-Before you close the page, say the break without looking. Calling start twice on the same thread is an illegal state. Then say the success sample again: order 12, amount 100, under the name Thread. If either sentence is missing, the revision is not done. Keep the name Thread tied to order 12 and amount 100 so the revision stays concrete.
+Before you close the page, say the break without looking. Calling start twice on the same thread is an illegal state. Then say the success sample again: order 12, amount 100, under the name Thread. If either sentence is missing, the revision is not done.
 
 ### 2.1 The worker
 
-Read this as a bug you want to prevent. The worker tells the OS to run this task on a separate stack. The safe walk uses order 12 and amount 100. After start, the worker for order 12 writes amount 100. That is The worker with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. The worker tells the OS to run this task on a separate stack. After start, the worker for order 12 writes amount 100. That is The worker with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. Constructing a Thread object is not start. Forgetting start after new Thread is a common bug. Keep amount 100 as the good input for The worker, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 start, not run
 
-Picture a whiteboard. On the left write order 12 and amount 100. With start, amount 100 for order 12 is written on the worker. With run, that write happens on main. On the right write the name start, not run. start asks for a new thread. If you call run yourself, it runs on the current thread. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. With start, amount 100 for order 12 is written on the worker. With run, that write happens on main. On the right write the name start, not run. start asks for a new thread. If you call run yourself, it runs on the current thread. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. A test can pass with run and never show the concurrency you will have in production. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain start, not run.
+A service that only rehearses the success path will ship the bug. A test can pass with run and never show the concurrency you will have in production. Write the bad input under the good one.
 
 ## 3. join
 
-Start from the sample, then attach the name. Order 12 carries amount 100. The first thread writes first, then after join the second writes second, and then order 12 is printed. Keep order 12 and amount 100 as the sample beside this case. Call this part join. join waits until that thread has finished. Printing immediately after start is a race. A fresher should be able to repeat those two sentences without a slide.
+Start from the sample, then attach the name. Order 12 carries amount 100. The first thread writes first, then after join the second writes second, and then order 12 is printed. Call this part join. join waits until that thread has finished. Printing immediately after start is a race. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. Without join the log order can change. Do not promise that output in an exam. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave join unfinished if you skip that line.
 
 ### 3.1 Wait until done
 
-A reviewer asks what Wait until done changes for a single request. join is a wait. It is not a lock. It only waits for that thread to end. You answer with the sample, not with a diagram full of arrows. Print order 12 and amount 100 only after join returns. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Wait until done changes for a single request. join is a wait. It is not a lock. It only waits for that thread to end. You answer with the sample, not with a diagram full of arrows.
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Wait until done. Then apply this break: A timed join can return while the work is partial. Check whether the thread is still alive. Both checks belong in the spoken answer. Keep the name Wait until done tied to order 12 and amount 100 so the revision stays concrete.
+Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Wait until done. Then apply this break: A timed join can return while the work is partial. Check whether the thread is still alive. Both checks belong in the spoken answer.
 
 ### 3.2 Order of two tasks
 
-Learn the rule by executing it once. If you start the second only after the first join, the order becomes fixed. The execution is small on purpose: order 12, amount 100. First is written, then second, and then the line is printed with order 12. Keep order 12 and amount 100 as the sample beside this case. After that execution, Order of two tasks is a thing you did, not a heading you memorised.
+Learn the rule by executing it once. If you start the second only after the first join, the order becomes fixed. The execution is small on purpose: order 12, amount 100. First is written, then second, and then the line is printed with order 12. After that execution, Order of two tasks is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. Starting both together and expecting an order is wrong. The scheduler does not promise an order. If you describe only the green case, a reviewer will ask what Order of two tasks does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
-This program shows Order of two tasks with the JDK only. It is real JDK code, and it is not a framework simulation. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Order of two tasks with the JDK only. It is real JDK code, and it is not a framework simulation.
 
 ```java JoinSequence.java run
 public class JoinSequence {
@@ -114,15 +114,15 @@ first second order 12
 
 ## 4. start returns immediately
 
-Picture a whiteboard. On the left write order 12 and amount 100. Amount 100 for order 12 might be written before start returns or after it. Join is what makes it certain. On the right write the name start returns immediately. start returning does not mean the work is done. It means the work has been scheduled. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. Amount 100 for order 12 might be written before start returns or after it. Join is what makes it certain. On the right write the name start returns immediately. start returning does not mean the work is done. It means the work has been scheduled. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Sleep does not make the order certain. Sleep and hope hides a race. It does not remove it. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain start returns immediately.
+A service that only rehearses the success path will ship the bug. Sleep does not make the order certain. Sleep and hope hides a race. It does not remove it. Write the bad input under the good one.
 
 ### 4.1 Scheduled, not finished
 
-Separate the word from the effect. The word is Scheduled, not finished. The effect on the sample is next. start gives control back to the caller at once. The worker can run in parallel. Read amount 100 for order 12 after join, not in the next line after start. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is Scheduled, not finished. The effect on the sample is next. start gives control back to the caller at once. The worker can run in parallel. Read amount 100 for order 12 after join, not in the next line after start.
 
-Put the boundary next to the result. If the CPU is busy, the worker can run long after start. Do not depend on timing. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Scheduled, not finished must handle.
+Put the boundary next to the result. If the CPU is busy, the worker can run long after start. Do not depend on timing. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 sleep does not order the work
 
@@ -136,26 +136,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: The task is the lambda or class that says what to do. | The task is the lambda or class that says what to do. It does not schedule itself.
-line: run is void You cannot return a result To publish a number. | run is void. You cannot return a result. To publish a number you need a box on the heap.
-line: The worker tells the OS to run this task on a separate. | The worker tells the OS to run this task on a separate stack.
-line: start asks for a new thread If you call run yourself, it. | start asks for a new thread. If you call run yourself, it runs on the current thread.
-line: join is a wait It is not a lock It only waits. | join is a wait. It is not a lock. It only waits for that thread to end.
-line: If you start the second only after the first join, the order. | If you start the second only after the first join, the order becomes fixed.
+line: The task is the lambda or class that says what to do. It does not schedule itself.
+line: run is void. You cannot return a result. To publish a number you need a box on the heap.
+line: The worker tells the OS to run this task on a separate stack.
+line: start asks for a new thread. If you call run yourself, it runs on the current thread.
+line: join is a wait. It is not a lock. It only waits for that thread to end.
+line: If you start the second only after the first join, the order becomes fixed.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Runnable.** The task means this in plain words. The task is the lambda or class that says what to do. It does not schedule itself. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The task for order 12 stores amount 100 in the box. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Thread.** Read this as a bug you want to prevent. The worker tells the OS to run this task on a separate stack. The safe walk uses order 12 and amount 100. After start, the worker for order 12 writes amount 100. That is The worker with the numbers still visible, not a definition floating alone.
-- **3. join.** A reviewer asks what Wait until done changes for a single request. join is a wait. It is not a lock. It only waits for that thread to end. You answer with the sample, not with a diagram full of arrows. Print order 12 and amount 100 only after join returns. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. start returns immediately.** Separate the word from the effect. The word is Scheduled, not finished. The effect on the sample is next. start gives control back to the caller at once. The worker can run in parallel. Read amount 100 for order 12 after join, not in the next line after start. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. Runnable.** The task means this in plain words. The task is the lambda or class that says what to do. It does not schedule itself. Walk the numbers before you add tool names. The task for order 12 stores amount 100 in the box. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Thread.** Read this as a bug you want to prevent. The worker tells the OS to run this task on a separate stack. After start, the worker for order 12 writes amount 100. That is The worker with the numbers still visible, not a definition floating alone.
+- **3. join.** A reviewer asks what Wait until done changes for a single request. join is a wait. It is not a lock. It only waits for that thread to end. You answer with the sample, not with a diagram full of arrows.
+- **4. start returns immediately.** Separate the word from the effect. The word is Scheduled, not finished. The effect on the sample is next. start gives control back to the caller at once. The worker can run in parallel. Read amount 100 for order 12 after join, not in the next line after start.
+- **5. Edge.** Boundary: You can start the same task on two threads. If one task object is shared, its fields can race. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain The task using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: The task is the lambda or class that says what to do. It does not schedule itself. Sample: The task for order 12 stores amount 100 in the box.
@@ -210,11 +211,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 5. In a code reading of Wait until done, what happens to order 12, and what do you say about the bad input?
 
 :::answer
-**Answer:** Direct answer: join is a wait. It is not a lock. It only waits for that thread to end. Sample: Print order 12 and amount 100 only after join returns.
+**Answer:** Direct answer: join is a wait. It is not a lock. It only waits for that thread to end.
 
 1. Write the inputs: order id 12 and amount 100. The node Start holds that sample.
 2. Apply the rule: join is a wait. It is not a lock. It only waits for that thread to end.
-3. Compute the sample result: Print order 12 and amount 100 only after join returns.
+3.
 4. After that, write the boundary: A timed join can return while the work is partial. Check whether the thread is still alive.
 
 **Edges:** Boundary: A timed join can return while the work is partial. Check whether the thread is still alive. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -223,11 +224,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 6. Teach Order of two tasks to a fresher with one success case, order 12 with amount 100, and one failure.
 
 :::answer
-**Answer:** Direct answer: If you start the second only after the first join, the order becomes fixed. Sample: First is written, then second, and then the line is printed with order 12. Keep order 12 and amount 100 as the sample beside this case.
+**Answer:** Direct answer: If you start the second only after the first join, the order becomes fixed. Sample: First is written, then second, and then the line is printed with order 12.
 
 1. Write the inputs: order id 12 and amount 100. The node First holds that sample.
 2. Apply the rule: If you start the second only after the first join, the order becomes fixed.
-3. Compute the sample result: First is written, then second, and then the line is printed with order 12. Keep order 12 and amount 100 as the sample beside this case.
+3. Compute the sample result: First is written, then second, and then the line is printed with order 12.
 4. After that, write the boundary: Starting both together and expecting an order is wrong. The scheduler does not promise an order.
 
 **Edges:** Boundary: Starting both together and expecting an order is wrong. The scheduler does not promise an order. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -258,7 +259,7 @@ Then say the boundary. A test can pass with run and never show the concurrency y
 :::qa
 What bug ships if the team ignores the boundary of Wait until done?
 ---
-join is a wait. It is not a lock. It only waits for that thread to end. The sample for this answer is order 12 with amount 100. Print order 12 and amount 100 only after join returns. That small dry run should come before any big architecture word, so the listener can see the rule.
+join is a wait. It is not a lock. It only waits for that thread to end. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. A timed join can return while the work is partial. Check whether the thread is still alive. The success case and the break both belong in the answer.
 :::
@@ -266,7 +267,7 @@ Then say the boundary. A timed join can return while the work is partial. Check 
 :::qa
 Why is the happy path alone a weak interview answer for Order of two tasks?
 ---
-If you start the second only after the first join, the order becomes fixed. The sample for this answer is order 12 with amount 100. First is written, then second, and then the line is printed with order 12. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
+If you start the second only after the first join, the order becomes fixed. The sample for this answer is order 12 with amount 100. First is written, then second, and then the line is printed with order 12. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Starting both together and expecting an order is wrong. The scheduler does not promise an order. The success case and the break both belong in the answer.
 :::

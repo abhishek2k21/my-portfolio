@@ -96,7 +96,6 @@ line: My blocker is access to the logs. | Name the blocker in one line. It is th
 line: I will share the update before the deadline. | Use this with a teammate or a manager.
 line: The queue is long. I will miss the bus. | Use this outside, with a driver, a shop, or a stranger.
 line: I have a dentist appointment at 6. I need to leave by 5. | Use this at home, with family or the people you live with.
-line: My blocker is access to the logs. | A blocker should be a noun phrase. A long because-line is hard for the listener to hold.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: What is the deadline? | Ask this back so the other person has a turn.
 line: I raised a pull request. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Standup is yesterday, today, blocker.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "My blocker is I am not able to do because of some access". Keep "My blocker is access to the logs".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

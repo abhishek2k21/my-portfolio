@@ -127,8 +127,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Instance, image, type.** ImageId batata hai kaun si disk se boot hoga. Type, jaise t3.micro, CPU aur memory ka size hai. MinCount aur MaxCount is sample mein 1 hain, kyunki hum ek hi demo machine ki baat kar rahe hain. Yeh numbers lesson choice hain, kisi live fleet ka count nahi. Account id, password, ya asli bucket name file mein mat chhipkao. Yeh page AWS call nahi karti.
 - **2. What you do not copy.** ami- se shuru hone wali asli ids hoti hain, lekin ami-placeholder unme se nahi hai. Maine aisa isliye likha taaki koi is page se copy karke galat image start na kar de. Region badalne pe AMI id bhi badalti hai. Catalog dekho, page ko source mat banao. Least privilege ka matlab hai policy sirf wahi action allow kare jo aapne naam se likha hai.
-- **3. Stop and cost.** Instance jab running hota hai tab paise lagte hain, chahe aap use na karo. Yeh course aapka bill nahi bachata, kyunki yahan se koi instance start nahi hota. Jab aap khud try karo, practice ke baad stop ya terminate karna. Bhoolna hi sabse common bill hai. Account id, password, ya asli bucket name file mein mat chhipkao. Yeh page AWS call nahi karti.
-- **4. Read the JSON.** JSON strict hai: double quotes, koi trailing comma nahi. ImageId, InstanceType, MinCount, MaxCount, phir tag. Example output sirf itna kehta hai ki request shape valid hai. Usme instance id nahi hai, kyunki maine koi instance id invent nahi ki. Least privilege ka matlab hai policy sirf wahi action allow kare jo aapne naam se likha hai.
+- **3. Stop and cost.** Instance jab running hota hai tab paise lagte hain, chahe aap use na karo. Yeh course aapka bill nahi bachata, kyunki yahan se koi instance start nahi hota. Jab aap khud try karo, practice ke baad stop ya terminate karna. Bhoolna hi sabse common bill hai. Yeh page AWS call nahi karti.
+- **4. Read the JSON.** JSON strict hai: double quotes, koi trailing comma nahi. ImageId, InstanceType, MinCount, MaxCount, phir tag. Example output sirf itna kehta hai ki request shape valid hai. Usme instance id nahi hai, kyunki maine koi instance id invent nahi ki.
+- **5. Edge.** ami- se shuru hona akela kaafi nahi.
 
 ## Practice Questions
 

@@ -130,6 +130,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Events and logs.** kubectl describe pod name shows events: Scheduled, Pulling, Pulled, Created, Started, or Failed. Warning Unhealthy is a probe. FailedScheduling is resources. Back-off restarting is the crash loop. Read these lines from the top. The last line can repeat and the real reason stays above. kubectl get events --sort-by=.lastTimestamp puts namespace events on a clock. If there are many events, filter with a field-selector on involvedObject.name. The sample is short.
 - **3. Exec and forward.** kubectl exec -it pod -- sh is a shell. -- is required so flags are not read as the pod's. Distroless has no sh. Then logs and previous. For one command, kubectl exec pod -- printenv APP_MODE. Drop -it in a script. The output can contain a secret. Use printenv carefully. The sample expects APP_MODE demo. If it is empty, the ConfigMap was not mounted.
 - **4. One runbook.** Pending: describe, FailedScheduling, cpu or memory or a taint. ImagePullBackOff: the image name and imagePullSecrets. CrashLoopBackOff: logs --previous, the exception. READY 0/1 and stable RESTARTS: readiness. Rising RESTARTS: liveness. 1/1 and the client fails: endpoints, then the Ingress. Remember this table. The next command is different on each row. Do not run one command on everything.
+- **5. Edge.** Do not guess a company namespace.
 
 ## Practice Questions
 

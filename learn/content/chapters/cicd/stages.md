@@ -130,8 +130,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Named phases.** Order file mein jo likha hai wahi run ka order hai: pehle Test, phir Deploy. Aap Deploy ko upar rakh doge to test se pehle deploy ho sakta hai, jo is lesson ka ulta hai. Demo order service mein pehle unit tests, phir kahin bhejna. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
 - **2. when branch main.** when { branch 'main' } declarative syntax hai. Jenkins us run ki branch ko main se compare karta hai. Match ho to steps chalte hain. Match na ho to stage skip hoti hai aur baaki pipeline aage badh sakti hai agar koi stage baaki ho. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
-- **3. Order is the safety.** Agar Test stage fail hoti hai to Deploy start nahi hona chahiye, chahe branch main ho. Pipeline ka default yahi hai jab aap failure ko ignore nahi karte. Isliye deploy ko test ke baad rakha hai. Main branch bhi kharab test ke saath ship nahi honi chahiye. File mein ek line pe ungli rakho aur bolo us line ka kaam kya hai, phir agali line pe wahi karo.
-- **4. Read this file.** File mein agent any hai, phir Test stage bina when ke, phir Deploy stage jisme when branch main hai, phir echo. Echo yahan asli deploy nahi hai. Woh dikhata hai ki step when ke andar nahi, steps ke andar hai. when aur steps alag blocks hain. Is picture mein asli password, asli bucket name, ya live account se copy kiya hua number mat rakho.
+- **3. Order is the safety.** Agar Test stage fail hoti hai to Deploy start nahi hona chahiye, chahe branch main ho. Pipeline ka default yahi hai jab aap failure ko ignore nahi karte. Isliye deploy ko test ke baad rakha hai. Main branch bhi kharab test ke saath ship nahi honi chahiye.
+- **4. Read this file.** File mein agent any hai, phir Test stage bina when ke, phir Deploy stage jisme when branch main hai, phir echo. Echo yahan asli deploy nahi hai. Woh dikhata hai ki step when ke andar nahi, steps ke andar hai. when aur steps alag blocks hain.
+- **5. Edge.** Agar test bhi sirf main pe ho to feature branch pe bug chhupta hai.
 
 ## Practice Questions
 

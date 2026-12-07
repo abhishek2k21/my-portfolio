@@ -119,9 +119,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Blameless.** If you write 'X pressed the wrong button', people will hide. Write which guard was missing, such as a review or a flag. The template sets blameless true. There is no name. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **2. Timeline and impact.** The template gives three words, not timestamps. Timestamps will come from your incident notes. There is no 14:02 UTC here because no incident happened. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **3. Action items.** An action item has three things: who (a role), when (your date), and what the check is. Without a check the item never finishes. The sample has placeholder words, not a real calendar date. A postmortem is for learning, not blame. Do not invent an impact number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **4. Read the template.** The JSON has title demo checkout template, blameless true, an impact instruction, a timeline of three words, and action items of three words. The example output says no revenue number and no real date. First say the difference between a span and a trace, then read the file. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **2. Timeline and impact.** The template gives three words, not timestamps. Timestamps will come from your incident notes. There is no 14:02 UTC here because no incident happened. First say the difference between a span and a trace, then read the file.
+- **3. Action items.** An action item has three things: who (a role), when (your date), and what the check is. Without a check the item never finishes. The sample has placeholder words, not a real calendar date. A postmortem is for learning, not blame. Do not invent an impact number.
+- **4. Read the template.** The JSON has title demo checkout template, blameless true, an impact instruction, a timeline of three words, and action items of three words. The example output says no revenue number and no real date.
+- **5. Edge.** Do not write the button sentence.
 
 ## Practice Questions
 

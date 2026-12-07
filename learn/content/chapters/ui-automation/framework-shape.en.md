@@ -133,10 +133,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 voice: en-US
 line: I keep tests, pages, data, and config apart. | Four folders stay apart.
 line: A locator lives in pages. A row lives in data. | Locator in pages. Row in data.
-line: The password stays out of the repo. | The password stays out of the repo.
+line: The password stays out of the repo.
 line: One change should touch one folder. | One change, one folder.
 line: I will not open a network connection from config. | No network from config.
-line: An empty folder is not a design. | An empty folder is not a design.
+line: An empty folder is not a design.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -147,6 +147,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The rule of one file.** A misplace shows up when a small change touches many files. You left the locator in the test, so every test changed. Move it to pages. You left a password in the page class, so review showed a secret. Remove it. You left a production url in a data row, so a lesson row could hit a live site. Keep production out of config as a default. On a catalogue like Myntra that mistake is expensive. The same rule holds in the classroom. The program tells you the right home. Think of the file in that home.
 - **3. Secrets and hosts.** Putting a secret inside the framework is the most expensive mistake. Git history does not forget it. In the classroom demo-buyer is enough. Do not write a password. Do not write a real card. On a checkout like Myntra this rule is daily. You claim no vault of theirs. You keep your file clean. ConfigSplit sends a user to data, and user means a name, not a secret. If you pass the kind password, it falls through to tests, which is worse. So do not make password a kind at all. Keep it outside the program.
 - **4. What you say.** The interview line: you split tests, pages, data, and config so one kind of change touches one folder. Locators live in pages, rows in data, the host in config, and the expected result in tests. Passwords stay out. This is a classroom layout, not a Myntra repo. Then say the three lines from ConfigSplit. That is enough. The whiteboard diagram is four boxes. Do not draw twenty. A small tree shows control. A large tree shows copying.
+- **5. Edge.** Add a reports folder when there is a question for it.
 
 ## Practice Questions
 

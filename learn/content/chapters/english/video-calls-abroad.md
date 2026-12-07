@@ -139,7 +139,7 @@ Trap woh line hai jo dimagh mein sahi lagti hai kyunki har Hindi shabd ki jagah 
 
 :::speak
 voice: en-US
-line: Can you hear me? | Audible bhaari hai, hello hello shor.
+line: Audible bhaari hai, hello hello shor.
 line: Could you say that last word again? | Accent ka mazaak band karo.
 line: 10 a.m. India time. | As per ki zaroorat nahi. Time bolo.
 line: The decision we need is the ship date. | Needful call pe bhi khali hai.
@@ -223,9 +223,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "You are on mute. I will wait". Aap mute pe ho. Main rukta hoon. Sharminda mat karo.
-- **2. Line kaise banti hai.** Can you hear me?
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Hello hello am I audible? Hello?" mat bolo. "Can you hear me? If not, I will rejoin" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

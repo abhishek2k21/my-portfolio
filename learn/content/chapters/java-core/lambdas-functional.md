@@ -152,6 +152,7 @@ Agar `greet` checked exception throw karta aur `hello` use handle na kare, to re
 - **3. Method references.** Kabhi lambda sirf ek maujood method ko call karta hai, aur kuch nahi jodta.
 - lambda tab baithta hai jab interface mein ek hi abstract method ho. Method reference wahi lambda hai jab woh seedha ek method ko call karta hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. Lambda poori class ki jagah kab leta hai, aur kab class behtar rehti hai?

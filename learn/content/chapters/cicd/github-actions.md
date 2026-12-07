@@ -135,8 +135,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Workflow, job, step.** Workflow file ka name order-service-ci hai. Uske andar ek hi job build hai. Job ke steps list hain. Yeh teen layers mix mat karo. Jenkins mein pipeline, stage, aur step the. Yahan workflow, job, aur step hain. Naam alag hain, idea paas hai. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
 - **2. Triggers.** on ke neeche push aur pull_request dono hain, aur dono branches list mein sirf main hai. Push ka matlab branch update. Pull request ka matlab review event. Dono pe tests chalne chahiye. Sirf push pe test rakhoge to PR pe bug chhup jayega. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
-- **3. The three steps.** actions/checkout@v4 runner pe repo laata hai. Bina is step ke baad ki commands ko code dikhega hi nahi. actions/setup-java@v4 Temurin distribution se Java 21 lagata hai. java-version 21 is site ke JDK se match karti hai, kisi account id se nahi. Agar koi step fail ho sakta hai to likho ki agla step tab tak kuch nahi karega jab tak failure fix na ho.
-- **4. What this page does not run.** Example output teen lines dikhata hai: checkout, JDK 21, aur unit tests passed. Yeh un steps ka order hai. Is site ne GitHub ko call nahi kiya. Live log mein action ke apne timestamps aur download lines honge. Aap order match karna, har extra line nahi. File ke neeche wala output sirf example hai, aur yeh site build ke time tool start nahi karti.
+- **3. The three steps.** actions/checkout@v4 runner pe repo laata hai. Bina is step ke baad ki commands ko code dikhega hi nahi. actions/setup-java@v4 Temurin distribution se Java 21 lagata hai. java-version 21 is site ke JDK se match karti hai, kisi account id se nahi.
+- **4. What this page does not run.** Example output teen lines dikhata hai: checkout, JDK 21, aur unit tests passed. Yeh un steps ka order hai. Is site ne GitHub ko call nahi kiya. Live log mein action ke apne timestamps aur download lines honge. Aap order match karna, har extra line nahi.
+- **5. Edge.** Jenkins ke stage se naam alag hai, idea paas hai.
 
 ## Practice Questions
 

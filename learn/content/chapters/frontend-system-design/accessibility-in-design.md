@@ -137,6 +137,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Keyboard.** Agar aap ek case dobara suna sako to samajh aa gaya hai ki Tab order kya hai. Tab order visible controls ki sequence hai. Hidden items skip hote hain. Sequence visual upar se neeche se milni chahiye. IRCTC from,search, empty, aur from,to,search print karta hai. Positive tab index se chaalak order mat banao. Source order theek karo. Dialog tab ko tab tak rokega jab tak woh band na ho, phir focus us button pe lautega jisne use khola. Bolte waqt visual order ko tab order se alag rakho, kyunki yeh dono ek cheez nahi hote.
 - **3. Errors.** An error message woh idea hai jiska naam pehle lena chahiye. Error message field se juda text hai. Colour use support kar sakta hai. Colour akela signal nahi ho sakta. IRCTC ko kehna chahiye station nahi mila, sirf box laal nahi karna. Focus pehli error pe lao ya use announce karo, taaki user khoje nahi. Akela message placeholder mein mat rakho. Bolte waqt text ko colour se alag rakho, kyunki yeh dono ek cheez nahi hote.
 - **4. Kaise bolein.** Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three points kya hai. Accessibility tree define karo, tab order kaho, aur kaho errors text hain. IRCTC ki do files naam aur tab sequence dikhati hain. Agar woh poochein kya nahi hatana, to focus ring ka zikr karo. Company ka accessibility score quote mat karo. Bolte waqt tree ko score se alag rakho, kyunki yeh dono ek cheez nahi hote.
+- **5. Edge.** Bina name ke node nameless rehta hai.
 
 ## Practice Questions
 

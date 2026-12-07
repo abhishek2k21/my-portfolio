@@ -132,10 +132,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: A shard is one slice. The shard key picks it. User 42 modulo 4 is shard 2. A hot shard is the slice with the most keys. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 2. | The first checkpoint prints 2.
-line: The second checkpoint prints 3. | The second checkpoint prints 3.
-line: A shard is one slice of the rows. The shard key picks the slice. | A shard is one slice of the rows. The shard key picks the slice.
-line: These figures are a lesson assumption, not a private measurement. | These figures are a lesson assumption, not a private measurement.
+line: The first checkpoint prints 2.
+line: The second checkpoint prints 3.
+line: A shard is one slice of the rows. The shard key picks the slice.
+line: These figures are a lesson assumption, not a private measurement.
 line: I will not invent an internal number for PhonePe. | Do not invent an internal number for PhonePe.
 :::
 
@@ -143,10 +143,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. Shard and key.** A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key. Say this definition before the number, or the listener thinks you saw a PhonePe dashboard. 
+- **1. Shard and key.** A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key. Say this definition before the number, or the listener thinks you saw a PhonePe dashboard.
 - **2. Which shard holds 42.** User id 42 and 4 shards. 42 modulo 4 is 2, so the row lives on shard 2. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. The hot shard.** Users 1, 2, 3, 4, 5, and 9 modulo 4 land as 1, 2, 3, 0, 1, and 1. Shard 1 has three users, which is the max. Do not add this trace to the first output 2 unless the units match. This is not a private PhonePe number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **4. How to say it.** A shard is one slice. The shard key picks it. User 42 modulo 4 is shard 2. A hot shard is the slice with the most keys. That line has both the definition and the room for the number. A shard is one slice of the rows, stored on its own machine. The shard key is the value that picks the slice, here user id modulo the number of shards. A good key spreads rows. A bad key, such as a country code that is the same for almost everyone, makes a hot shard, the slice that receives the most rows. A query that needs every shard is harder than a query that names the key.
+- **3. The hot shard.** Users 1, 2, 3, 4, 5, and 9 modulo 4 land as 1, 2, 3, 0, 1, and 1. Shard 1 has three users, which is the max. Do not add this trace to the first output 2 unless the units match.
+- **4. How to say it.** A shard is one slice. The shard key picks it. User 42 modulo 4 is shard 2. A hot shard is the slice with the most keys. That line has both the definition and the room for the number. A good key spreads rows.
+- **5. Edge.** If the user id is 0, the shard is 0. That is a real slice, not an error.
 
 ## Practice Questions
 

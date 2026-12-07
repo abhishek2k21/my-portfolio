@@ -149,6 +149,7 @@ Autobox is cache se hota hua jaata hai, kyunki autobox `valueOf` hai. `Integer a
 - **3. Parsing and cache.** `Integer.parseInt(String)` primitive `int` deta hai.
 - Integer ka cache -128 se 127 tak hai. Us range ke bahar == do wrappers ko alag bol sakta hai, chahe number same ho. Number ke liye equals use karo.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `int` `null` kyun nahi ho sakta, aur `Integer` kyun ho sakta hai? Form ki khali umar pe kaun sa type behtar hai?

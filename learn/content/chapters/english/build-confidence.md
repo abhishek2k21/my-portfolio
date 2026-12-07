@@ -96,7 +96,6 @@ line: I will have one real conversation today, then stop. | Aaj ek asli baat, ph
 line: In standup I will say the blocker in one line. | Standup mein blocker ek line.
 line: I will tell the driver the gate, out loud, clearly. | Driver ko gate clearly bolunga.
 line: I will tell the story of the day in four lines. | Din ki kahani char lines.
-line: I will have one real conversation today, then stop. | Feeling confidence ke baad aati hai, pehle nahi.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: What is the one line I will say to a person today? | Aaj kisi ko kaun si ek line bolunga?
 line: The line is I work in Pune. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Aaj ka target ek line hai jo aap kisi dusre insaan ko bolo.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will wait until I feel confident and then start" mat bolo. "I will have one real conversation today, then stop" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

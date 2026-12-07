@@ -177,6 +177,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Lock.** Lock ek key hai jiski value owner hai. seat:A1 par req-1 pehli baar ok. Doosri baar key maujood hai, busy. Unlock tabhi key mitaata hai jab owner req-1 ho. Koi aur unlock kare to denied, hamare code mein. Print lock ok, lock busy, unlock. Yeh seat booking wale race ko ek process mein rokta hai. Do machines par yahi map kaafi nahi, kyunki doosri machine ki map alag hai. Shared Redis tab lock banata hai jab sab usi key ko dekhen. Yahan ek map hai. Bolo yeh.
 - **3. Rate limit.** Fixed window ek ginti hai jo window ke shuru mein zero hoti hai aur limit tak badhti hai. Limit 2 hai. Pehli hit allowed 1/2, doosri allowed 2/2, teesri rate limited aur ginti nahi badhti. Print yahi hai, lock ke baad. Window ka time is program mein nahi hai. Hum sirf count dikha rahe hain. Asli window 1 second ya 1 minute hoti hai aur phir count reset. Clock yahan nahi. Bolo: yeh count hai, time window ka simulation nahi.
 - **4. Teen patterns, ek process.** Teen natije yaad rakho. menu:1 miss phir hit. seat:A1 ok phir busy phir unlock. allowed do baar phir limited. Inke peeche ek hi Java map hai. Kai servers ka Redis nahi. Stampede ka code nahi. Sliding window ka code nahi. TTL ka code nahi. In naam ko jhoot mein mat badalna. Naam bolo aur code mein kya hai woh bolo. Interviewer ko yahi chahiye.
+- **5. Edge.** TTL ke bina crash hui owner seat busy chhod dega.
 
 ## Practice Questions
 

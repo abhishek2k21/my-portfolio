@@ -127,7 +127,7 @@ line: The lesson requests are login, create, and fetch. | login, create, and fet
 line: Auth comes before the happy path. | Auth before the happy path.
 line: I keep the token value out of the file. | The token value stays out of the file.
 line: I did not open Postman. | Postman stayed closed.
-line: The print is the run. | The print is the run.
+line: The print is the run.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -138,6 +138,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. A variable name.** The idea of collection variables: after login, a token name is saved, and after create, an id. The next request reads that name. The classroom values are demo-token and 10. A live Paytm token will not appear here. You write the variable name and leave a real value in a secret manager. A lesson value may be printed because it is fake. A real value should not be printed. The program does not print variables yet. Write in your notebook: lesson-token and lesson-id. The name stays. The value can change.
 - **3. Not running it.** The truth is that you did not open a Postman window. You printed names in Java. You claim no collection runner from Paytm. In an interview say: you modeled a collection with three requests and three folders. You did not send them. When you install the tool, build these same names. Do not change the order without a reason. If there is a reason, the expected output changes too, because the order is the test here. The test of a collection is that the names and the count stay stable.
 - **4. The next test.** In the next chapter you will check status and body on the collection's request names. 200 passes and 500 fails. A body with id=10 passes, and a body without id fails. That is a model of pm.test. A Paytm script editor will not open. A Java if will. You already understand the collection, so you know the home of the test: which request and which folder. Without a home, an assert is a number. With a home, it is a case.
+- **5. Edge.** Do not paste the whole JSON into the plan.
 
 ## Practice Questions
 

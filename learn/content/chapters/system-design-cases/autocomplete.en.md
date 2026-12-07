@@ -177,9 +177,9 @@ voice: en-US
 line: The three jobs are the functional scope for this autocomplete lesson. | The three jobs are the functional scope.
 line: The lesson assumption says multiply 2000 by 5 to get 10000. | Say the lesson assumption as multiply 2000 by 5 to get 10000.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency is one request's wait. Throughput is how many finish per second.
-line: The deep-dive check prints 3. | The deep-dive check prints 3.
+line: The deep-dive check prints 3.
 line: I will say the gain and the cost before I call either side best. | Say the gain and the cost before calling either side best.
-line: These figures are a lesson assumption, not a private Flipkart measurement. | These figures are a lesson assumption, not a private Flipkart measurement.
+line: These figures are a lesson assumption, not a private Flipkart measurement.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -191,8 +191,6 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **3. API.** Do not glue create and read onto one path where the method difference disappears. GET /suggest?q=sh returns up to five phrases. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
 - **4. Data model.** Map the row to the API. The create call inserts the row. The read call finds that row by key. A phrase row holds the phrase, a score, and is found by prefix. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. A score can be refreshed on a schedule. The typed prefix does not need a timestamp. Keep names plain. A clever abbreviation will stall you next week.
 - **5. High-level design.** Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the suggest API, an in-memory list of phrases, and the catalog that rebuilds that list. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 10000 and writes are 2000, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
-- **6. Deep dive.** The hard part is counting only phrases that start with the prefix, not phrases that merely contain those letters. Do not spread it past three steps. Step one is the input. Step two is the rule. Step three is the output 3. For each phrase, keep it when it starts with sh. shoe, shirt, and shop stay. bag does not. If you open a new database, a new queue, and a new cache here together, you are giving a second high-level design, not a deep dive. Pick one mechanism and run it to the end. A second mechanism waits until the first one is finished.
-- **7. Trade-offs.** the three matches for sh come from a direct starts-with test The gain shows up when Return phrases that start with that prefix. If the gain is only 'our system is modern,' it is a slogan, not a gain. Tie it to 10000 or to 3. Do not write a gain you cannot justify with a number. Do not say that Flipkart made this choice. You do not have that fact.
 
 ## Practice Questions
 

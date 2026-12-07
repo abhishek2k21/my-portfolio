@@ -92,7 +92,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: One take. Pace, pause, stress, filler, one sound. | One take. Pace, pause, stress, filler, one sound.
+line: One take. Pace, pause, stress, filler, one sound.
 line: Stress was on build, which is what I wanted. | Use this with a teammate or a manager.
 line: I dropped the t in left. I will say left again. | Use this outside, with a driver, a shop, or a stranger.
 line: One umm in the middle. Next time Let me think. | Use this at home, with family or the people you live with.
@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Checklist: pace, pause, stress, filler, sound.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I will re-record until it sounds like a film". Keep "One take. I rushed the word build. I will say that word again".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

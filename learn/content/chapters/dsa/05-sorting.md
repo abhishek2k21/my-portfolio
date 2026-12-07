@@ -597,10 +597,10 @@ public class Dsa05I7 {
 
 - **1. Bubble sort.** Baaki list ki chinta is `if` ko nahi hai.
 - **2. Merge sort.** Merge sort padosi ko baar baar nahi khinchta.
-- **3. The library.**
 - **4. Quick sort.** Quick sort ek element ko uski final jagah pe pahunchata hai, aur baaki list ko do hisse mein baant deta hai.
 - bubble padosi swap karta hai aur tail ko chhod deta hai. Merge do sorted hisse jodta hai, isliye `tmp` chahiye. Kaam ke `int` array pe `Arrays.sort` likho.
 - average `O(n log n)` hai jab pivot aadha kaate. Worst `O(n^2)` hai jab pivot har baar kinare pe settle ho, jaise sorted input aur last pivot. Space stack ki gehrai hai, average `O(log n)`, worst `O(n)`.
+
 ## Practice Questions
 
 1. `4, 1, 3, 2` ke pehle pass ke baad array kya hai? `4` aakhri slot pe kyun pahunchta hai?

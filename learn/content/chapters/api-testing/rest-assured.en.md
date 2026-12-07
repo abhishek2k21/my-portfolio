@@ -144,6 +144,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Why not the library.** The course CI does not start Selenium, Postman, or REST Assured. So do not write the import. Do not write the name of an internal Amazon test jar either. You write an if that prints the same decision. When you build your own Maven project, take the official dependency version from the docs. Inventing a version here is a lie. The concept-model comment tells the reader this is a model. The model output is still exact. You match it. The match is your test, not the library.
 - **3. The body parser is separate.** The next chapter will read the body by key, without acting as a library. BodyCheck is not a concept model because it only splits a string. REST Assured then hides that string. First learn to split the string yourself. Amazon JSON can be long. You start with a semicolon lesson. When you bring a JSON library, the key names stay: id, state, amount. The parser will change. The keys will not. So remember the keys now.
 - **4. Saying the truth.** The interview line: given is the body, when is the name of the call you did not make, and then is the assert. You printed pass when the status was 200 and the state was PLACED. You also split fails for 201 versus the wrong status and the wrong field. You did not import REST Assured. Amazon is the story. Then show the three RestField lines. That is enough. Do not write tutorial code that does not compile. It will catch you.
+- **5. Edge.** A chain's fail can say only fail.
 
 ## Practice Questions
 

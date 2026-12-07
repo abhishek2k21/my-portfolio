@@ -96,7 +96,6 @@ line: Cut the nightly checkout run from 40 minutes to 18 by splitting flaky case
 line: I can defend every bullet in one minute. | Har bullet ek minute mein defend kar sakta hoon.
 line: If I cannot say the number, I drop the number. | Number nahi bol sakta to number hata deta hoon.
 line: I will rewrite three bullets tonight. | Aaj raat teen bullets dubara likhunga.
-line: Cut the nightly checkout run from 40 minutes to 18 by splitting flaky cases. | Various duties mein kaam gayab hai. 40 se 18 mein kaam dikhta hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: What do you think? | Wapas unki rai poochho. Baat ek taraf nahi rehni chahiye.
 line: Found a tax bug that charged users twice. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Verb, what, how, number.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Responsible for testing and various other duties" mat bolo. "Cut the nightly checkout run from 40 minutes to 18 by splitting flaky cases" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

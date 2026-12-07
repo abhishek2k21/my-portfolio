@@ -137,6 +137,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Thread ki state.** ThreadStatesDemo start new print karta hai, phir new se runnable, runnable se running, running se terminated. Runnable ka matlab hai taiyar hai, CPU ka intezaar. Running ka matlab hai CPU ab isi ko de raha hai. Farq yeh hai ki taiyar aur chal raha ek nahi. Kai threads runnable ho sakte hain, CPU ek waqt par ek chalaata hai is simple model mein. Scheduler agla chapter hai. Yahan sirf naam.
 - **3. Share ka niyam.** Do threads ek hi method chala sakte hain. Instructions share hoti hain. Local variables nahi. Yeh isliye hai ki method ka frame stack par banta hai. Menu object heap par ek hai, dono references usi ko dekh sakte hain. Agar aap menu ko local copy bana lo, share khatam, consistency aasaan, memory do guna. Choice hai. Hamare trace mein copy nahi bani. Line clearly kehti hai one menu.
 - **4. Race yahan nahi.** Agar main do Java threads start karta aur dono menu par likhte, print ka order OS decide karti aur expected output tut jaata. Isliye humne threads start nahi kiye. Humne unke naam print kiye. Yeh jhoot nahi hai. Yeh diagram hai. Jab aap race dikhana chahein, lock ke saath ek test likho jiska result fixed ho, jaise atomic count. Bina lock ke flaky test mat banao.
+- **5. Edge.** Blocked tab hai jab lock par ruka ho.
 
 ## Practice Questions
 

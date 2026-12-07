@@ -2,15 +2,15 @@
 title: Caching
 slug: caching
 section: spring
-description: "Learn caching by tracing order 12 and amount 100, where the second read skips the database while the key is fresh."
+description: "Learn caching where the second read skips the database while the key is fresh."
 tags: [cache, evict, ttl]
 ---
 
 ## Introduction
 
-Caching is a rule you should be able to say out loud in a backend interview. A cache means keeping an expensive answer nearby for a short time so the same question does not cost the full price again. A picture that helps: the counter prints the bill for order 12 once, and the second time it shows the same slip. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Caching is a rule you should be able to say out loud in a backend interview. A cache means keeping an expensive answer nearby for a short time so the same question does not cost the full price again. A picture that helps: the counter prints the bill for order 12 once, and the second time it shows the same slip. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: Why cache, Hit and miss, Evict after update, and Keys and TTL. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: if the old amount stays in the cache after an update, the client keeps seeing a stale 100. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: Why cache, Hit and miss, Evict after update, and Keys and TTL. The edge case that should stay in your notes is this: if the old amount stays in the cache after an update, the client keeps seeing a stale 100. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. Why cache
 
@@ -20,7 +20,7 @@ The failure mode is part of the feature. If every request is unique, the cache o
 
 ### 1.1 A repeated read
 
-A repeated read means this in plain words. A repeated read is one whose key is the same. The same order id is the same cache entry. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The first read of order 12 loads amount 100, and the second read returns that same 100. If you cannot recompute that by hand, the definition is still foggy.
+A repeated read means this in plain words. A repeated read is one whose key is the same. The same order id is the same cache entry. Walk the numbers before you add tool names. The first read of order 12 loads amount 100, and the second read returns that same 100. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for A repeated read is the case people skip. If the id changes, it is not a repeat. Do not give order 13 the 100 that belongs to order 12. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
@@ -38,17 +38,17 @@ Before you close the page, say the break without looking. Do not expect a 100 pe
 
 ### 2.1 The first load
 
-Read this as a bug you want to prevent. The first call is a miss. The amount comes from the source and is put into the cache. The safe walk uses order 12 and amount 100. The first read of order 12 loads amount 100 and the load count becomes 1. That is The first load with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. The first call is a miss. The amount comes from the source and is put into the cache. The first read of order 12 loads amount 100 and the load count becomes 1. That is The first load with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. If the load fails, do not put an empty value in the cache, or later callers will treat the error as success. Keep amount 100 as the good input for The first load, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 The second read
 
-Picture a whiteboard. On the left write order 12 and amount 100. The second read of order 12 also returns 100, and the load count stays at 1. On the right write the name The second read. The second read is a hit. The source does not run again. The stored value is returned. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. The second read of order 12 also returns 100, and the load count stays at 1. On the right write the name The second read. The second read is a hit. The source does not run again. The stored value is returned. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. If two processes keep separate caches, a second read on one process can still be the first miss on the other. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain The second read.
+A service that only rehearses the success path will ship the bug. If two processes keep separate caches, a second read on one process can still be the first miss on the other. Write the bad input under the good one.
 
-This program shows The second read with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows The second read with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java CacheSecondRead.java run
 public class CacheSecondRead {
@@ -85,9 +85,9 @@ Now break the sample on purpose. If you forget to evict, the client keeps seeing
 
 ### 3.1 After an update
 
-A reviewer asks what After an update changes for a single request. The update and the evict should be one flow, not something you remember later. You answer with the sample, not with a diagram full of arrows. When the amount for order 12 changes from 100, remove 12 from the cache, or the next read returns the old 100. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what After an update changes for a single request. The update and the evict should be one flow, not something you remember later. You answer with the sample, not with a diagram full of arrows. When the amount for order 12 changes from 100, remove 12 from the cache, or the next read returns the old 100.
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of After an update. Then apply this break: If evict fails and the update succeeds, stale data remains. Log that case. Both checks belong in the spoken answer. Keep the name After an update tied to order 12 and amount 100 so the revision stays concrete.
+Check the rule twice. First with amount 100 on order 12, which should pass the happy path of After an update. Then apply this break: If evict fails and the update succeeds, stale data remains. Log that case. Both checks belong in the spoken answer.
 
 ### 3.2 A stale amount
 
@@ -95,7 +95,7 @@ Learn the rule by executing it once. Stale means the cache holds a value that is
 
 The failure mode is part of the feature. Showing a stale amount on a money screen can cause a wrong decision. Keep the TTL short there, or make evict certain. If you describe only the green case, a reviewer will ask what A stale amount does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
-This program shows A stale amount with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows A stale amount with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java CacheAfterRemove.java run
 public class CacheAfterRemove {
@@ -117,21 +117,21 @@ miss order 12
 
 ## 4. Keys and TTL
 
-Picture a whiteboard. On the left write order 12 and amount 100. The key for order 12 must contain id 12, not only amount 100, or two orders will collide. On the right write the name Keys and TTL. The key is the string that finds the value. TTL is the time after which the value drops by itself. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. The key for order 12 must contain id 12, not only amount 100, or two orders will collide. On the right write the name Keys and TTL. The key is the string that finds the value. TTL is the time after which the value drops by itself. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. An infinite TTL means stale data never leaves. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Keys and TTL. Keep the name Keys and TTL tied to order 12 and amount 100 so the revision stays concrete.
+A service that only rehearses the success path will ship the bug. An infinite TTL means stale data never leaves. Write the bad input under the good one.
 
 ### 4.1 Key design
 
-Separate the word from the effect. The word is Key design. The effect on the sample is next. The key must contain the part that makes the value unique. The id is unique. The amount is not. The key for order 12 and amount 100 should be order 12, so another order keeps its own amount. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is Key design. The effect on the sample is next. The key must contain the part that makes the value unique. The id is unique. The amount is not.
 
-Put the boundary next to the result. Joining unlimited user input into the key can become a memory attack. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Key design must handle.
+Put the boundary next to the result. Joining unlimited user input into the key can become a memory attack. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 Expiry
 
 Hold the helper story to one order. After expiry the key becomes a miss and the next read comes from the source. Do the arithmetic or the status check out loud. Order 12 amount 100 stays in the cache until the TTL ends. That concrete line is the whole point of studying Expiry with amount 100.
 
-Before you close the page, say the break without looking. A very long TTL increases stale data. A very short TTL makes the cache useless. Then say the success sample again: order 12, amount 100, under the name Expiry. If either sentence is missing, the revision is not done. Keep the name Expiry tied to order 12 and amount 100 so the revision stays concrete.
+Before you close the page, say the break without looking. A very long TTL increases stale data. A very short TTL makes the cache useless. Then say the success sample again: order 12, amount 100, under the name Expiry. If either sentence is missing, the revision is not done.
 
 ## Speak it
 
@@ -139,26 +139,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: A repeated read is one whose key is the same The same. | A repeated read is one whose key is the same. The same order id is the same cache entry.
-line: Latency is the time the answer takes to arrive A local cache. | Latency is the time the answer takes to arrive. A local cache is shorter than a network hop.
-line: The first call is a miss The amount comes from the source. | The first call is a miss. The amount comes from the source and is put into the cache.
-line: The second read is a hit The source does not run again. | The second read is a hit. The source does not run again. The stored value is returned.
-line: The update and the evict should be one flow, not something you. | The update and the evict should be one flow, not something you remember later.
-line: Stale means the cache holds a value that is no longer the. | Stale means the cache holds a value that is no longer the database value.
+line: A repeated read is one whose key is the same. The same order id is the same cache entry.
+line: Latency is the time the answer takes to arrive. A local cache is shorter than a network hop.
+line: The first call is a miss. The amount comes from the source and is put into the cache.
+line: The second read is a hit. The source does not run again. The stored value is returned.
+line: The update and the evict should be one flow, not something you remember later.
+line: Stale means the cache holds a value that is no longer the database value.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Why cache.** A repeated read means this in plain words. A repeated read is one whose key is the same. The same order id is the same cache entry. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The first read of order 12 loads amount 100, and the second read returns that same 100. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Hit and miss.** Read this as a bug you want to prevent. The first call is a miss. The amount comes from the source and is put into the cache. The safe walk uses order 12 and amount 100. The first read of order 12 loads amount 100 and the load count becomes 1. That is The first load with the numbers still visible, not a definition floating alone.
-- **3. Evict after update.** A reviewer asks what After an update changes for a single request. The update and the evict should be one flow, not something you remember later. You answer with the sample, not with a diagram full of arrows. When the amount for order 12 changes from 100, remove 12 from the cache, or the next read returns the old 100. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. Keys and TTL.** Separate the word from the effect. The word is Key design. The effect on the sample is next. The key must contain the part that makes the value unique. The id is unique. The amount is not. The key for order 12 and amount 100 should be order 12, so another order keeps its own amount. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. Why cache.** A repeated read means this in plain words. A repeated read is one whose key is the same. The same order id is the same cache entry. Walk the numbers before you add tool names. The first read of order 12 loads amount 100, and the second read returns that same 100. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Hit and miss.** Read this as a bug you want to prevent. The first call is a miss. The amount comes from the source and is put into the cache. The first read of order 12 loads amount 100 and the load count becomes 1. That is The first load with the numbers still visible, not a definition floating alone.
+- **3. Evict after update.** A reviewer asks what After an update changes for a single request. The update and the evict should be one flow, not something you remember later. You answer with the sample, not with a diagram full of arrows. When the amount for order 12 changes from 100, remove 12 from the cache, or the next read returns the old 100.
+- **4. Keys and TTL.** Separate the word from the effect. The word is Key design. The effect on the sample is next. The key must contain the part that makes the value unique. The id is unique. The amount is not.
+- **5. Edge.** Boundary: If the id changes, it is not a repeat. Do not give order 13 the 100 that belongs to order 12. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain A repeated read using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: A repeated read is one whose key is the same. The same order id is the same cache entry. Sample: The first read of order 12 loads amount 100, and the second read returns that same 100.

@@ -1,16 +1,17 @@
 ---
+description: "REST controller ko ek chhota example se samjho, kyunki verb, path, aur status code milkar API banate hain."
 title: "REST controllers"
 slug: rest-apis
 section: spring
-description: "REST controller ko order 12 aur amount 100 se samjho, kyunki verb, path, aur status code milkar API banate hain."
+
 tags: [rest, controller, status-code]
 ---
 
 ## Introduction
 
-REST controllers woh rule hai jo backend interview mein zor se bolna chahiye. REST controller woh class hai jo HTTP request ko method se jodti hai aur status code ke saath body lautati hai. Ek tasveer jo madad karti hai: counter pe token number 12 diya jata hai, aur cashier batata hai paisa 100 mila ya form adhoora hai. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+REST controllers woh rule hai jo backend interview mein zor se bolna chahiye. REST controller woh class hai jo HTTP request ko method se jodti hai aur status code ke saath body lautati hai. Ek tasveer jo madad karti hai: counter pe token number 12 diya jata hai, aur cashier batata hai paisa 100 mila ya form adhoora hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Controller aur path, Status codes, Request body, Idempotency. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: same create request do baar aaye to do order ban sakte hain, jab tak idempotency key na ho. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Controller aur path, Status codes, Request body, Idempotency. Jo edge notes mein rehni chahiye woh yeh hai: same create request do baar aaye to do order ban sakte hain, jab tak idempotency key na ho. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 :::diagram
 title: Request andar, response wapas
@@ -26,11 +27,11 @@ Failure mode feature ka hissa hai. Path aur query dono mein id ho to kaun si jee
 
 ### 1.1 Mapping
 
-Mapping ka matlab yeh hai. Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. GET /orders/12 order 12 dhundhta hai aur amount 100 return karta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Mapping ka matlab yeh hai. Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. GET /orders/12 order 12 dhundhta hai aur amount 100 return karta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Same path pe do GET ho to startup pe conflict aana chahiye, pehli request pe random method nahi. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Mapping poora nahi hota.
 
-Yeh program Mapping ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Mapping ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java RestGetOrder.java run
 public class RestGetOrder {
@@ -54,27 +55,27 @@ GET /orders/12 -> 100
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Url /orders/12 se id 12 nikalta hai aur us row ka amount 100 body mein jaata hai. Is walk ka naam Path variable hai. Path variable url ke fixed hisson ke beech ka badalta hissa hai, jaise orders ke baad ka 12. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Id ko string chhod doge to 12 aur 12abc dono method tak aa sakte hain. Number type galat text ko 400 kar deta hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Path variable ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Id ko string chhod doge to 12 aur 12abc dono method tak aa sakte hain. Number type galat text ko 400 kar deta hai. Path variable ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Status codes
 
-Ek hi order ki kahani rakho. Status code batata hai result ki category: success, client ki galti, ya server ki galti. Hisaab ya status check zor se bolo. Order 12 create hone pe 201 aata hai, aur amount 0 pe 400 aata hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Amount 100 wala yeh concrete line hi Status codes padhne ka matlab hai.
+Ek hi order ki kahani rakho. Status code batata hai result ki category: success, client ki galti, ya server ki galti. Hisaab ya status check zor se bolo. Order 12 create hone pe 201 aata hai, aur amount 0 pe 400 aata hai. Amount 100 wala yeh concrete line hi Status codes padhne ka matlab hai.
 
 Page band karne se pehle break bina dekhe bolo. 200 har cheez pe lagana client ko sach nahi batata. Missing ko 404 do, bad input ko 400. Phir success sample dobara bolo: order 12, amount 100, naam Status codes. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ### 2.1 200, 201, aur 204
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. 200 read ya update ke success ke liye hai, 201 naya resource bana hai, 204 success hai lekin body khaali hai. Safe walk mein order 12 aur amount 100 hai. Order 12 create hone pe 201 id 12 deta hai, aur amount 100 body mein ho sakta hai. Yahi 200, 201, aur 204 hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. 200 read ya update ke success ke liye hai, 201 naya resource bana hai, 204 success hai lekin body khaali hai. Order 12 create hone pe 201 id 12 deta hai, aur amount 100 body mein ho sakta hai. Yahi 200, 201, aur 204 hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Create pe 200 de doge to client soch sakta hai ki naya id nahi bana, sirf purana data aaya. Amount 100 ko 200, 201, aur 204 ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
 ### 2.2 400 aur 404
 
-Whiteboard pe left side order 12 aur amount 100 likho. Amount 0 order 12 create karte waqt 400 deta hai, aur unknown id 404 deti hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Right side pe naam 400 aur 404 likho. 400 ka matlab request ki shape galat hai. 404 ka matlab id sahi shape ki hai lekin row nahi mili. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Amount 0 order 12 create karte waqt 400 deta hai, aur unknown id 404 deti hai. Right side pe naam 400 aur 404 likho. 400 ka matlab request ki shape galat hai. 404 ka matlab id sahi shape ki hai lekin row nahi mili. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Dono ko 500 mat banao. 500 ka matlab server ko khud nahi pata tha ki yeh ho sakta hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap 400 aur 404 samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Dono ko 500 mat banao. 500 ka matlab server ko khud nahi pata tha ki yeh ho sakta hai. Good input ke neeche bad input likho.
 
-Yeh program 400 aur 404 ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program 400 aur 404 ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java RestCreateStatus.java run
 public class RestCreateStatus {
@@ -99,13 +100,13 @@ public class RestCreateStatus {
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki body amount 100 ko number field mein bharti hai. Is walk ka naam Request body hai. Request body JSON hoti hai jo ek object mein map hoti hai. Field ka naam match hona chahiye. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Unknown field ko chup chaap ignore karoge to client ki typo kabhi dikhegi nahi. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Request body ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Unknown field ko chup chaap ignore karoge to client ki typo kabhi dikhegi nahi. Request body ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 JSON se object
 
-Reviewer poochta hai ki JSON se object ek request pe kya badalta hai. JSON text hai. Mapper use object ki field mein karta hai jab naam aur type dono milen. Jawab sample se do, arrow wale diagram se nahi. Body mein amount 100 likha ho to order 12 ke object ki amount field 100 ban jati hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki JSON se object ek request pe kya badalta hai. JSON text hai. Mapper use object ki field mein karta hai jab naam aur type dono milen. Jawab sample se do, arrow wale diagram se nahi. Body mein amount 100 likha ho to order 12 ke object ki amount field 100 ban jati hai.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh JSON se object ka happy path hai. Phir yeh break lagao: Amount ko string bhejoge to number field fail ho sakti hai aur 400 aana chahiye. Dono check boli hui answer mein hone chahiye. Naam JSON se object ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh JSON se object ka happy path hai. Phir yeh break lagao: Amount ko string bhejoge to number field fail ho sakti hai aur 400 aana chahiye. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 Unknown field
 
@@ -115,15 +116,15 @@ Failure mode feature ka hissa hai. Ignore mode mein typo wala amount drop ho jat
 
 ## 4. Idempotency
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ko same key ke saath do baar create karo to amount 100 wala ek hi row rehna chahiye. Right side pe naam Idempotency likho. Idempotent ka matlab hai same request do baar bhejne pe effect ek hi baar ho. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ko same key ke saath do baar create karo to amount 100 wala ek hi row rehna chahiye. Right side pe naam Idempotency likho. Idempotent ka matlab hai same request do baar bhejne pe effect ek hi baar ho. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. POST aksar naya row banata hai, isliye retry do order bana sakta hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Idempotency samjha rahe ho. Naam Idempotency ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. POST aksar naya row banata hai, isliye retry do order bana sakta hai. Good input ke neeche bad input likho.
 
 ### 4.1 PUT aur POST
 
 Shabd aur asar alag karo. Shabd PUT aur POST hai. POST naya resource bana sakta hai. PUT diye hue id pe state set karta hai, isliye do baar same result rehta hai. PUT /orders/12 amount 100 do baar bhejo to row ek hi rehti hai aur amount 100 hi rehta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. POST /orders amount 100 do baar, bina key ke, do rows bana sakta hai. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo PUT aur POST ko handle karna hai. Naam PUT aur POST ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. POST /orders amount 100 do baar, bina key ke, do rows bana sakta hai. Company ka private number mat ghado.
 
 ### 4.2 Same key do baar
 
@@ -137,26 +138,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: A mapping joins a verb and a path to one method Two. | Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye.
-line: A path variable is the changing part of the url between fixed. | Path variable url ke fixed hisson ke beech ka badalta hissa hai, jaise orders ke baad ka 12.
-line: 200 is success for a read or an update, 201 means a. | 200 read ya update ke success ke liye hai, 201 naya resource bana hai, 204 success hai lekin body khaali hai.
-line: 400 means the request shape is wrong 404 means the id shape. | 400 ka matlab request ki shape galat hai. 404 ka matlab id sahi shape ki hai lekin row nahi mili.
-line: JSON is text A mapper puts it into object fields when both. | JSON text hai. Mapper use object ki field mein karta hai jab naam aur type dono milen.
-line: An unknown field is a key the class does not have A. | Unknown field woh key hai jo class mein nahi hai. Policy yeh decide karti hai ki fail karna hai ya ignore.
+line: Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye.
+line: Path variable url ke fixed hisson ke beech ka badalta hissa hai, jaise orders ke baad ka 12.
+line: 200 read ya update ke success ke liye hai, 201 naya resource bana hai, 204 success hai lekin body khaali hai.
+line: 400 ka matlab request ki shape galat hai. 404 ka matlab id sahi shape ki hai lekin row nahi mili.
+line: JSON text hai. Mapper use object ki field mein karta hai jab naam aur type dono milen.
+line: Unknown field woh key hai jo class mein nahi hai. Policy yeh decide karti hai ki fail karna hai ya ignore.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Controller aur path.** Mapping ka matlab yeh hai. Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. GET /orders/12 order 12 dhundhta hai aur amount 100 return karta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Status codes.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. 200 read ya update ke success ke liye hai, 201 naya resource bana hai, 204 success hai lekin body khaali hai. Safe walk mein order 12 aur amount 100 hai. Order 12 create hone pe 201 id 12 deta hai, aur amount 100 body mein ho sakta hai. Yahi 200, 201, aur 204 hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Request body.** Reviewer poochta hai ki JSON se object ek request pe kya badalta hai. JSON text hai. Mapper use object ki field mein karta hai jab naam aur type dono milen. Jawab sample se do, arrow wale diagram se nahi. Body mein amount 100 likha ho to order 12 ke object ki amount field 100 ban jati hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Controller aur path.** Mapping ka matlab yeh hai. Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. GET /orders/12 order 12 dhundhta hai aur amount 100 return karta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Status codes.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. 200 read ya update ke success ke liye hai, 201 naya resource bana hai, 204 success hai lekin body khaali hai. Order 12 create hone pe 201 id 12 deta hai, aur amount 100 body mein ho sakta hai. Yahi 200, 201, aur 204 hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. Request body.** Reviewer poochta hai ki JSON se object ek request pe kya badalta hai. JSON text hai. Mapper use object ki field mein karta hai jab naam aur type dono milen. Jawab sample se do, arrow wale diagram se nahi. Body mein amount 100 likha ho to order 12 ke object ki amount field 100 ban jati hai.
 - **4. Idempotency.** Shabd aur asar alag karo. Shabd PUT aur POST hai. POST naya resource bana sakta hai. PUT diye hue id pe state set karta hai, isliye do baar same result rehta hai. PUT /orders/12 amount 100 do baar bhejo to row ek hi rehti hai aur amount 100 hi rehta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Same path pe do GET ho to startup pe conflict aana chahiye, pehli request pe random method nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Mapping ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye. Sample: GET /orders/12 order 12 dhundhta hai aur amount 100 return karta hai.
@@ -198,11 +200,11 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 4. 400 aur 404 ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
 
 :::answer
-**Jawab:** Seedha jawab: 400 ka matlab request ki shape galat hai. 404 ka matlab id sahi shape ki hai lekin row nahi mili. Sample: Amount 0 order 12 create karte waqt 400 deta hai, aur unknown id 404 deti hai. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+**Jawab:** Seedha jawab: 400 ka matlab request ki shape galat hai. 404 ka matlab id sahi shape ki hai lekin row nahi mili. Sample: Amount 0 order 12 create karte waqt 400 deta hai, aur unknown id 404 deti hai.
 
 1. Inputs likho: order id 12 aur amount 100. Node Input yahi sample hai.
 2. Rule lagao: 400 ka matlab request ki shape galat hai. 404 ka matlab id sahi shape ki hai lekin row nahi mili.
-3. Sample ka result nikaalo: Amount 0 order 12 create karte waqt 400 deta hai, aur unknown id 404 deti hai. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+3. Sample ka result nikaalo: Amount 0 order 12 create karte waqt 400 deta hai, aur unknown id 404 deti hai.
 4. Uske baad boundary likho: Dono ko 500 mat banao. 500 ka matlab server ko khud nahi pata tha ki yeh ho sakta hai.
 
 **Edges:** Boundary: Dono ko 500 mat banao. 500 ka matlab server ko khud nahi pata tha ki yeh ho sakta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
@@ -236,22 +238,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-REST controllers pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur PhonePe ka koi private number mat likhna.
+REST controllers pe ek chhota note likho. Kam se kam char line hon, aur PhonePe ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 200, 201, aur 204 kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-200 read ya update ke success ke liye hai, 201 naya resource bana hai, 204 success hai lekin body khaali hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 create hone pe 201 id 12 deta hai, aur amount 100 body mein ho sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+200 read ya update ke success ke liye hai, 201 naya resource bana hai, 204 success hai lekin body khaali hai. Order 12 create hone pe 201 id 12 deta hai, aur amount 100 body mein ho sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Create pe 200 de doge to client soch sakta hai ki naya id nahi bana, sirf purana data aaya. Happy path aur break dono chahiye.
 :::
 
 :::qa
-400 aur 404 ko order 12 aur amount 100 pe kaise dry-run karoge?
+400 aur 404 ko ek chhota example pe kaise dry-run karoge?
 ---
-400 ka matlab request ki shape galat hai. 404 ka matlab id sahi shape ki hai lekin row nahi mili. Is sawal ka sample order 12 aur amount 100 hai. Amount 0 order 12 create karte waqt 400 deta hai, aur unknown id 404 deti hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+400 ka matlab request ki shape galat hai. 404 ka matlab id sahi shape ki hai lekin row nahi mili. Amount 0 order 12 create karte waqt 400 deta hai, aur unknown id 404 deti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Dono ko 500 mat banao. 500 ka matlab server ko khud nahi pata tha ki yeh ho sakta hai. Happy path aur break dono chahiye.
 :::
@@ -259,7 +261,7 @@ Boundary alag se bolo. Dono ko 500 mat banao. 500 ka matlab server ko khud nahi 
 :::qa
 Agar team JSON se object ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-JSON text hai. Mapper use object ki field mein karta hai jab naam aur type dono milen. Is sawal ka sample order 12 aur amount 100 hai. Body mein amount 100 likha ho to order 12 ke object ki amount field 100 ban jati hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+JSON text hai. Mapper use object ki field mein karta hai jab naam aur type dono milen. Body mein amount 100 likha ho to order 12 ke object ki amount field 100 ban jati hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Amount ko string bhejoge to number field fail ho sakti hai aur 400 aana chahiye. Happy path aur break dono chahiye.
 :::
@@ -267,7 +269,7 @@ Boundary alag se bolo. Amount ko string bhejoge to number field fail ho sakti ha
 :::qa
 Unknown field ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Unknown field woh key hai jo class mein nahi hai. Policy yeh decide karti hai ki fail karna hai ya ignore. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki body mein amount 100 ke saath ammount likha ho to strict mode 400 de. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Unknown field woh key hai jo class mein nahi hai. Policy yeh decide karti hai ki fail karna hai ya ignore. Order 12 ki body mein amount 100 ke saath ammount likha ho to strict mode 400 de. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Ignore mode mein typo wala amount drop ho jata hai aur 0 save ho sakta hai. Happy path aur break dono chahiye.
 :::
@@ -275,7 +277,7 @@ Boundary alag se bolo. Ignore mode mein typo wala amount drop ho jata hai aur 0 
 :::qa
 Mapping samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye. Is sawal ka sample order 12 aur amount 100 hai. GET /orders/12 order 12 dhundhta hai aur amount 100 return karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye. GET /orders/12 order 12 dhundhta hai aur amount 100 return karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Same path pe do GET ho to startup pe conflict aana chahiye, pehli request pe random method nahi. Happy path aur break dono chahiye.
 :::
@@ -283,7 +285,7 @@ Boundary alag se bolo. Same path pe do GET ho to startup pe conflict aana chahiy
 :::qa
 Path variable ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Path variable url ke fixed hisson ke beech ka badalta hissa hai, jaise orders ke baad ka 12. Is sawal ka sample order 12 aur amount 100 hai. Url /orders/12 se id 12 nikalta hai aur us row ka amount 100 body mein jaata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Path variable url ke fixed hisson ke beech ka badalta hissa hai, jaise orders ke baad ka 12. Url /orders/12 se id 12 nikalta hai aur us row ka amount 100 body mein jaata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Id ko string chhod doge to 12 aur 12abc dono method tak aa sakte hain. Number type galat text ko 400 kar deta hai. Happy path aur break dono chahiye.
 :::

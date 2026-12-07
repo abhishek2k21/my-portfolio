@@ -114,8 +114,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Field and value.** In KQL, level: "ERROR" means that value in that field. Quotes help when the value has a space or when you want it exact. If you write only ERROR, with no field, the search can look in many fields. Learn to write the field. Move on when you can say the level order without looking back at the file.
 - **2. Not a count.** Kibana shows a hit count under a query when an index has data. There is no index on this page, so no count is written. We do not even claim 0, because 0 would also be a reading. We say: the count is not on this page. Read a query as a filter, not as a result count.
-- **3. Common slips.** level and Level can differ. The mapping kept level in lowercase. Write that same name in the query. A wrong name can look like zero, but we do not claim zero here. Only this: the name should match. Move on when you can say the level order without looking back at the file.
+- **3. Common slips.** level and Level can differ. The mapping kept level in lowercase. Write that same name in the query. A wrong name can look like zero, but we do not claim zero here. Only this: the name should match.
 - **4. Read the query.** The query joins three conditions with and. The example output writes those three names and says hits are not shown. There is no table of results. It is a filter for reading. Read a query as a filter, not as a result count. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **5. Edge.** Lucene is a different language.
 
 ## Practice Questions
 

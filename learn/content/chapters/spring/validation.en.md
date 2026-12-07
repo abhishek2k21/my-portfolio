@@ -2,15 +2,15 @@
 title: Validation
 slug: validation
 section: spring
-description: "Learn bean validation by tracing order 12 and amount 100, and by rejecting a bad amount before save."
+description: "Learn bean validation and by rejecting a bad amount before save."
 tags: [validation, bean-validation, input]
 ---
 
 ## Introduction
 
-Validation is a rule you should be able to say out loud in a backend interview. Validation means checking input against rules before the business method runs, such as requiring the amount to be at least 1. A picture that helps: a form moves forward at the station only when both the name and the seat are filled, and a blank form never enters the counter. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Validation is a rule you should be able to say out loud in a backend interview. Validation means checking input against rules before the business method runs, such as requiring the amount to be at least 1. A picture that helps: a form moves forward at the station only when both the name and the seat are filled, and a blank form never enters the counter. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: Bean validation, Amount rules, Error messages, and Nested objects and groups. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: amount 0 is invalid even when id 12 is present, because a good id does not repair a bad amount. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: Bean validation, Amount rules, Error messages, and Nested objects and groups. The edge case that should stay in your notes is this: amount 0 is invalid even when id 12 is present, because a good id does not repair a bad amount. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. Bean validation
 
@@ -20,9 +20,9 @@ The failure mode is part of the feature. If you forget Valid, the annotations st
 
 ### 1.1 NotNull and Min
 
-NotNull and Min means this in plain words. NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 with amount 100 passes Min 1, because 100 is greater than 1. If you cannot recompute that by hand, the definition is still foggy.
+NotNull and Min means this in plain words. NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1. Walk the numbers before you add tool names. Order 12 with amount 100 passes Min 1, because 100 is greater than 1. If you cannot recompute that by hand, the definition is still foggy.
 
-The boundary for NotNull and Min is the case people skip. Min 1 rejects amount 0, but NotNull does not, because 0 is not null. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised. Keep the name NotNull and Min tied to order 12 and amount 100 so the revision stays concrete.
+The boundary for NotNull and Min is the case people skip. Min 1 rejects amount 0, but NotNull does not, because 0 is not null. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
 ### 1.2 When the rule runs
 
@@ -34,15 +34,15 @@ Now break the sample on purpose. A service method does not validate itself unles
 
 Hold the helper story to one order. An amount rule says which number is legal. 100 is legal, 0 is not, and a negative number is not. Do the arithmetic or the status check out loud. Order 12 with amount 100 prints valid, and amount 0 produces a message that amount must be at least 1. That concrete line is the whole point of studying Amount rules with amount 100.
 
-Before you close the page, say the break without looking. A huge amount above the limit should also be rejected, not only zero. Then say the success sample again: order 12, amount 100, under the name Amount rules. If either sentence is missing, the revision is not done. Keep the name Amount rules tied to order 12 and amount 100 so the revision stays concrete.
+Before you close the page, say the break without looking. A huge amount above the limit should also be rejected, not only zero. Then say the success sample again: order 12, amount 100, under the name Amount rules. If either sentence is missing, the revision is not done.
 
 ### 2.1 Amount 100 passes
 
-Read this as a bug you want to prevent. The happy path is an amount inside the range. 100 is a small clear example. The safe walk uses order 12 and amount 100. Order 12 and amount 100 both pass: the id is positive and the amount sits between 1 and 100000. That is Amount 100 passes with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. The happy path is an amount inside the range. 100 is a small clear example. That is Amount 100 passes with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. Being inside the range does not mean every business rule is done. A fraud check can still be separate. Keep amount 100 as the good input for Amount 100 passes, then show the input that must not follow the same branch. That pair is the answer.
 
-This program shows Amount 100 passes with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Amount 100 passes with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java AmountValid.java run
 public class AmountValid {
@@ -64,11 +64,11 @@ valid order 12 amount 100
 
 ### 2.2 Amount 0 fails
 
-Picture a whiteboard. On the left write order 12 and amount 100. When order id is 12 and amount is 0, the message says amount must be at least 1. Keep order 12 and amount 100 as the sample beside this case. On the right write the name Amount 0 fails. An amount of zero means no payment. Do not turn it into a valid order. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. When order id is 12 and amount is 0, the message says amount must be at least 1. On the right write the name Amount 0 fails. An amount of zero means no payment. Do not turn it into a valid order. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Do not return 200 with error text. A validation failure should be 400. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Amount 0 fails. Keep the name Amount 0 fails tied to order 12 and amount 100 so the revision stays concrete.
+A service that only rehearses the success path will ship the bug. Do not return 200 with error text. A validation failure should be 400. Write the bad input under the good one.
 
-This program shows Amount 0 fails with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Amount 0 fails with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java AmountZero.java run
 public class AmountZero {
@@ -89,33 +89,33 @@ order 12 amount must be >= 1
 
 ## 3. Error messages
 
-Start from the sample, then attach the name. Order 12 carries amount 100. If the body for order 12 has amount 0, the list contains a message for amount, not for the id. Keep order 12 and amount 100 as the sample beside this case. Call this part Error messages. A field error says which field failed and why. A list can contain several fields. A fresher should be able to repeat those two sentences without a slide.
+Start from the sample, then attach the name. Order 12 carries amount 100. If the body for order 12 has amount 0, the list contains a message for amount, not for the id. Call this part Error messages. A field error says which field failed and why. A list can contain several fields. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. A single generic invalid request leaves the client unsure which field to fix. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Error messages unfinished if you skip that line.
 
 ### 3.1 Field error list
 
-A reviewer asks what Field error list changes for a single request. The validator checks all fields and builds a list of errors. It does not have to stop at the first mistake. You answer with the sample, not with a diagram full of arrows. When order 12 has amount 100 the list stays empty. Amount 0 puts one item in the list. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Field error list changes for a single request. The validator checks all fields and builds a list of errors. It does not have to stop at the first mistake. You answer with the sample, not with a diagram full of arrows. When order 12 has amount 100 the list stays empty. Amount 0 puts one item in the list.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Field error list. Then apply this break: Do not dump the whole object into the log with the list, because the body can hold sensitive data. Both checks belong in the spoken answer.
 
 ### 3.2 One message for the client
 
-Learn the rule by executing it once. The client needs a stable code and a human line, not a stack trace. The execution is small on purpose: order 12, amount 100. For order 12 with amount 0, the message should say the amount must be at least 1, not the class name. Keep order 12 and amount 100 as the sample beside this case. After that execution, One message for the client is a thing you did, not a heading you memorised.
+Learn the rule by executing it once. The client needs a stable code and a human line, not a stack trace. The execution is small on purpose: order 12, amount 100. For order 12 with amount 0, the message should say the amount must be at least 1, not the class name. After that execution, One message for the client is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. If the message contains SQL or a folder path, that is a leak, not validation text. If you describe only the green case, a reviewer will ask what One message for the client does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ## 4. Nested objects and groups
 
-Picture a whiteboard. On the left write order 12 and amount 100. On create for order 12, amount 100 is required. On update, maybe only the status changes and the amount is absent. On the right write the name Nested objects and groups. A nested object is validated only when that field is also marked Valid. Groups say which rules apply to this call. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. On create for order 12, amount 100 is required. On update, maybe only the status changes and the amount is absent. On the right write the name Nested objects and groups. A nested object is validated only when that field is also marked Valid. Groups say which rules apply to this call. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. If you forget groups and run every rule on every call, an update without an amount fails. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Nested objects and groups.
+A service that only rehearses the success path will ship the bug. If you forget groups and run every rule on every call, an update without an amount fails. Write the bad input under the good one.
 
 ### 4.1 Nested object
 
-Separate the word from the effect. The word is Nested object. The effect on the sample is next. Nested means an object such as an address inside the order. Valid on the outside does not automatically run rules inside. Order 12 can have amount 100 correct while city is blank, and the city error appears only when the inner field is also Valid. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is Nested object. The effect on the sample is next. Nested means an object such as an address inside the order. Valid on the outside does not automatically run rules inside. Order 12 can have amount 100 correct while city is blank, and the city error appears only when the inner field is also Valid.
 
-Put the boundary next to the result. Without the inner Valid you will think validation passed, and a blank city will be saved. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Nested object must handle.
+Put the boundary next to the result. Without the inner Valid you will think validation passed, and a blank city will be saved. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 Validate on create only
 
@@ -129,26 +129,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: NotNull rejects a null reference Min is the lower bound of a. | NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1.
-line: The rule runs when the controller parameter is marked Valid Without Valid,. | The rule runs when the controller parameter is marked Valid. Without Valid, the method starts immediately.
-line: The happy path is an amount inside the range 100 is a. | The happy path is an amount inside the range. 100 is a small clear example.
-line: An amount of zero means no payment Do not turn it into. | An amount of zero means no payment. Do not turn it into a valid order.
-line: The validator checks all fields and builds a list of errors It. | The validator checks all fields and builds a list of errors. It does not have to stop at the first mistake.
-line: The client needs a stable code and a human line, not a. | The client needs a stable code and a human line, not a stack trace.
+line: NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1.
+line: The rule runs when the controller parameter is marked Valid. Without Valid, the method starts immediately.
+line: The happy path is an amount inside the range. 100 is a small clear example.
+line: An amount of zero means no payment. Do not turn it into a valid order.
+line: The validator checks all fields and builds a list of errors. It does not have to stop at the first mistake.
+line: The client needs a stable code and a human line, not a stack trace.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Bean validation.** NotNull and Min means this in plain words. NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 with amount 100 passes Min 1, because 100 is greater than 1. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Amount rules.** Read this as a bug you want to prevent. The happy path is an amount inside the range. 100 is a small clear example. The safe walk uses order 12 and amount 100. Order 12 and amount 100 both pass: the id is positive and the amount sits between 1 and 100000. That is Amount 100 passes with the numbers still visible, not a definition floating alone.
-- **3. Error messages.** A reviewer asks what Field error list changes for a single request. The validator checks all fields and builds a list of errors. It does not have to stop at the first mistake. You answer with the sample, not with a diagram full of arrows. When order 12 has amount 100 the list stays empty. Amount 0 puts one item in the list. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. Nested objects and groups.** Separate the word from the effect. The word is Nested object. The effect on the sample is next. Nested means an object such as an address inside the order. Valid on the outside does not automatically run rules inside. Order 12 can have amount 100 correct while city is blank, and the city error appears only when the inner field is also Valid. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. Bean validation.** NotNull and Min means this in plain words. NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1. Walk the numbers before you add tool names. Order 12 with amount 100 passes Min 1, because 100 is greater than 1. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Amount rules.** Read this as a bug you want to prevent. The happy path is an amount inside the range. 100 is a small clear example. That is Amount 100 passes with the numbers still visible, not a definition floating alone.
+- **3. Error messages.** A reviewer asks what Field error list changes for a single request. The validator checks all fields and builds a list of errors. It does not have to stop at the first mistake. You answer with the sample, not with a diagram full of arrows. When order 12 has amount 100 the list stays empty. Amount 0 puts one item in the list.
+- **4. Nested objects and groups.** Separate the word from the effect. The word is Nested object. The effect on the sample is next. Nested means an object such as an address inside the order. Valid on the outside does not automatically run rules inside. Order 12 can have amount 100 correct while city is blank, and the city error appears only when the inner field is also Valid.
+- **5. Edge.** Boundary: Min 1 rejects amount 0, but NotNull does not, because 0 is not null. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain NotNull and Min using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: NotNull rejects a null reference. Min is the lower bound of a number, such as amount at least 1. Sample: Order 12 with amount 100 passes Min 1, because 100 is greater than 1.
@@ -177,11 +178,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 3. Why does Amount 100 passes change the outcome for amount 100 on order 12, and which input must be treated differently?
 
 :::answer
-**Answer:** Direct answer: The happy path is an amount inside the range. 100 is a small clear example. Sample: Order 12 and amount 100 both pass: the id is positive and the amount sits between 1 and 100000.
+**Answer:** Direct answer: The happy path is an amount inside the range. 100 is a small clear example.
 
 1. Write the inputs: order id 12 and amount 100. The node Input holds that sample.
 2. Apply the rule: The happy path is an amount inside the range. 100 is a small clear example.
-3. Compute the sample result: Order 12 and amount 100 both pass: the id is positive and the amount sits between 1 and 100000.
+3.
 4. After that, write the boundary: Being inside the range does not mean every business rule is done. A fraud check can still be separate.
 
 **Edges:** Boundary: Being inside the range does not mean every business rule is done. A fraud check can still be separate. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -190,11 +191,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 4. Walk Amount 0 fails by hand. The id is 12 and the amount is 100. Where can this still fail?
 
 :::answer
-**Answer:** Direct answer: An amount of zero means no payment. Do not turn it into a valid order. Sample: When order id is 12 and amount is 0, the message says amount must be at least 1. Keep order 12 and amount 100 as the sample beside this case.
+**Answer:** Direct answer: An amount of zero means no payment. Do not turn it into a valid order. Sample: When order id is 12 and amount is 0, the message says amount must be at least 1.
 
 1. Write the inputs: order id 12 and amount 100. The node Zero holds that sample.
 2. Apply the rule: An amount of zero means no payment. Do not turn it into a valid order.
-3. Compute the sample result: When order id is 12 and amount is 0, the message says amount must be at least 1. Keep order 12 and amount 100 as the sample beside this case.
+3. Compute the sample result: When order id is 12 and amount is 0, the message says amount must be at least 1.
 4. After that, write the boundary: Do not return 200 with error text. A validation failure should be 400.
 
 **Edges:** Boundary: Do not return 200 with error text. A validation failure should be 400. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -216,11 +217,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 6. Teach One message for the client to a fresher with one success case, order 12 with amount 100, and one failure.
 
 :::answer
-**Answer:** Direct answer: The client needs a stable code and a human line, not a stack trace. Sample: For order 12 with amount 0, the message should say the amount must be at least 1, not the class name. Keep order 12 and amount 100 as the sample beside this case.
+**Answer:** Direct answer: The client needs a stable code and a human line, not a stack trace. Sample: For order 12 with amount 0, the message should say the amount must be at least 1, not the class name.
 
 1. Write the inputs: order id 12 and amount 100. The node Code holds that sample.
 2. Apply the rule: The client needs a stable code and a human line, not a stack trace.
-3. Compute the sample result: For order 12 with amount 0, the message should say the amount must be at least 1, not the class name. Keep order 12 and amount 100 as the sample beside this case.
+3. Compute the sample result: For order 12 with amount 0, the message should say the amount must be at least 1, not the class name.
 4. After that, write the boundary: If the message contains SQL or a folder path, that is a leak, not validation text.
 
 **Edges:** Boundary: If the message contains SQL or a folder path, that is a leak, not validation text. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -235,7 +236,7 @@ Write a short note on Validation. Trace order 12 with amount 100, then name one 
 :::qa
 What is Amount 100 passes, in one definition a fresher can repeat?
 ---
-The happy path is an amount inside the range. 100 is a small clear example. The sample for this answer is order 12 with amount 100. Order 12 and amount 100 both pass: the id is positive and the amount sits between 1 and 100000. That small dry run should come before any big architecture word, so the listener can see the rule.
+The happy path is an amount inside the range. 100 is a small clear example. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Being inside the range does not mean every business rule is done. A fraud check can still be separate. The success case and the break both belong in the answer.
 :::
@@ -243,7 +244,7 @@ Then say the boundary. Being inside the range does not mean every business rule 
 :::qa
 How do you dry-run Amount 0 fails on order 12 with amount 100?
 ---
-An amount of zero means no payment. Do not turn it into a valid order. The sample for this answer is order 12 with amount 100. When order id is 12 and amount is 0, the message says amount must be at least 1. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
+An amount of zero means no payment. Do not turn it into a valid order. The sample for this answer is order 12 with amount 100. When order id is 12 and amount is 0, the message says amount must be at least 1. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Do not return 200 with error text. A validation failure should be 400. The success case and the break both belong in the answer.
 :::
@@ -259,7 +260,7 @@ Then say the boundary. Do not dump the whole object into the log with the list, 
 :::qa
 Why is the happy path alone a weak interview answer for One message for the client?
 ---
-The client needs a stable code and a human line, not a stack trace. The sample for this answer is order 12 with amount 100. For order 12 with amount 0, the message should say the amount must be at least 1, not the class name. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
+The client needs a stable code and a human line, not a stack trace. The sample for this answer is order 12 with amount 100. For order 12 with amount 0, the message should say the amount must be at least 1, not the class name. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. If the message contains SQL or a folder path, that is a leak, not validation text. The success case and the break both belong in the answer.
 :::

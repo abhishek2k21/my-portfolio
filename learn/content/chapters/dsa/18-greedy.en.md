@@ -455,6 +455,7 @@ public class Dsa18I7 {
 - **3. Coins.** `CoinGreedy` makes the amount `16` from the coins `10`, `5`, and `1`.
 - greedy is a local rule that does not open a choice again. Keep a rule only when it does not spoil the best answer. A meeting that starts early, and an arbitrary coin set, are both unsafe examples. The two rules in this chapter are safe on their own data.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. Why is `(2,4)` skipped when `(3,5)` is chosen?

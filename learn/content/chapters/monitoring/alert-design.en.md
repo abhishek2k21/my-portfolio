@@ -125,6 +125,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. for and threshold.** Without for, one scrape spike sends a page and the next minute resolves. The log becomes an alert storm. for reduces that storm. 10m is the lesson. You can choose 2m or 15m. There is no measured flap count. First say the type: counter, gauge, or histogram. Then look at the number.
 - **3. What the rule is not.** The YAML is the shape of a rule. A fire happens when Prometheus sees the condition true. Prometheus did not run here. That is why a fire count of 0 is not written either, because 0 would also be a reading. An SLI is a measurement. An SLO is a target. Do not call them the same thing.
 - **4. Read the YAML.** Read: alert name, expr string, for 10m, label severity page, annotation summary. The example output says not fired and calls 5 a lesson threshold. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **5. Edge.** Write where to look in the summary.
 
 ## Practice Questions
 

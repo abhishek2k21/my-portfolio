@@ -183,9 +183,9 @@ voice: en-US
 line: The three jobs are the functional scope for this rate limiter lesson. | Teen kaam is Rate Limiter lesson ka functional scope hain.
 line: The lesson assumption says multiply 200000 by 64 to get 12800000. | Lesson assumption yeh hai ki 200000 ko 64 se multiply karke 12800000 milta hai.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: The deep-dive check prints 7 3. | Deep dive ka check 7 3 print karta hai.
+line: Deep dive ka check 7 3 print karta hai.
 line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: These figures are a lesson assumption, not a private PhonePe measurement. | Yeh figures lesson assumption hain, PhonePe ka private measurement nahi.
+line: Yeh figures lesson assumption hain, PhonePe ka private measurement nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -197,8 +197,6 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /limits/check user aur route leta hai aur allowed plus remaining wapas karta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
 - **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Ek row mein key, token count, aur last refill time hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. last refill time se pata chalta hai kitne seconds ke tokens jodne hain. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
 - **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: API, shared counter store, aur check ke andar bucket rule. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 12800000 hai aur writes 200000 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-- **6. Deep dive.** Mushkil hissa beete time ke tokens ko cap ke bina paar kiye jodna hai, phir sirf bache hue kharch karna. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 7 3. tokens min(10, 4 + 2 * 3) ban te hain, phir allowed min(tokens, 7) hai aur left tokens minus allowed hai. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-- **7. Trade-offs.** har machine us user aur route ke same bache tokens dekhti hai Yeh gain tab dikhta hai jab Allowed call ke baad kitne tokens bache, woh wapas do. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 12800000 ya 7 3 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. PhonePe ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
 
 ## Practice Questions
 

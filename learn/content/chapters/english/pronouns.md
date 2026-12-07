@@ -96,7 +96,6 @@ line: Please send it to me. | Mujhe bhejo. To I nahi, to me. Object pe me aata h
 line: Please add her to the review. | Her object hai. She nahi.
 line: Tell him to stop at the gate. | Him object hai. He ko tell ke baad mat lagao.
 line: This is our key. The other one is theirs. | Our aur theirs. Possessive alag hai.
-line: Please send it to me. | To ke baad object aata hai. I subject hai. Me object hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Should I send it to you or to her? | You aur her, dono object forms.
 line: My manager and I reviewed it. | Turn ki doosri line, detail ke liye.
@@ -107,9 +106,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "Please send it to me". Mujhe bhejo. To I nahi, to me. Object pe me aata hai.
-- **2. Line kaise banti hai.** My laptop.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Please send it to I" mat bolo. "Please send it to me" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

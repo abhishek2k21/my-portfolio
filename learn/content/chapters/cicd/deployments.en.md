@@ -129,8 +129,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Ship the file you tested.** The deploy command should pick up the file from the earlier stage, not build again. The echo in the sample stops at saying the artifact from the earlier stage will be deployed. A real download step is not here, because Jenkins does not start. The rule is still the same. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
 - **2. A person says yes.** input message pauses the pipeline until a person proceeds. That is the Continuous Delivery click: the artifact is ready, but the deploy is not automatic. The sample message is about a demo environment, not a live city. When you retell this to a friend, use the demo order service and do not invent a private company story.
-- **3. The token stays outside.** credentials('demo-token-id') looks up a secret text or a username and password in the store and binds it to DEMO_TOKEN. Only the id is in the file. If you write a real token in place of the id, it enters git history. When you replace the placeholder, write a new id, not the value. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
-- **4. Read the deploy file.** Read the file: agent any, environment with credentials, then the Deploy stage, when branch main, the input message, then echo. Echo is the deploy placeholder. Input sits inside steps, not inside when. Those are different blocks. Count the braces. When you retell this to a friend, use the demo order service and do not invent a private company story.
+- **3. The token stays outside.** credentials('demo-token-id') looks up a secret text or a username and password in the store and binds it to DEMO_TOKEN. Only the id is in the file. If you write a real token in place of the id, it enters git history. When you replace the placeholder, write a new id, not the value.
+- **4. Read the deploy file.** Read the file: agent any, environment with credentials, then the Deploy stage, when branch main, the input message, then echo. Echo is the deploy placeholder. Input sits inside steps, not inside when. Those are different blocks. Count the braces.
+- **5. Edge.** A gradle build on the production machine is not a deploy.
 
 ## Practice Questions
 

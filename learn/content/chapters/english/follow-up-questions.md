@@ -96,9 +96,7 @@ line: What happened next? | Uske baad kya hua? Ek sawal, unki baat pe.
 line: Was the refund test the one that failed? | Refund test hi fail hua tha?
 line: Did you take the metro after that? | Uske baad metro liya?
 line: And then you slept, or was there more? | Phir so gaye, ya aur kuch tha?
-line: What happened next? | Sawal ke baad apni kahani jod doge to woh sawal nahi rehta.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
-line: What happened next? | Uske baad kya hua?
 line: How long did the outage last? | Turn ki doosri line, detail ke liye.
 :::
 
@@ -107,9 +105,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "What happened next?" Uske baad kya hua? Ek sawal, unki baat pe.
-- **2. Line kaise banti hai.** What happened next?
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "What happened next? Because in my team we do it differently and also yesterday" mat bolo. "What happened next?" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

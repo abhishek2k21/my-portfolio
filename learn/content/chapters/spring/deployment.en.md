@@ -2,27 +2,27 @@
 title: "Deployment: jar and environment"
 slug: deployment
 section: spring
-description: "Learn jar and environment deployment by tracing order 12 and amount 100, with the port and tax coming from the environment."
+description: "Learn jar and environment deployment with the port and tax coming from the environment."
 tags: [jar, environment, deploy]
 ---
 
 ## Introduction
 
-Deployment: jar and environment is a rule you should be able to say out loud in a backend interview. Deployment means running the built jar on a machine, and keeping config in the environment instead of inside the code. A picture that helps: one box contains the whole shop, and a board outside says what the rate is today. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Deployment: jar and environment is a rule you should be able to say out loud in a backend interview. Deployment means running the built jar on a machine, and keeping config in the environment instead of inside the code. A picture that helps: one box contains the whole shop, and a board outside says what the rate is today. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: The runnable jar, Environment, Profiles in prod, and Health on the host. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: a dev password that ships with the prod jar is the cheapest and largest incident. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: The runnable jar, Environment, Profiles in prod, and Health on the host. The edge case that should stay in your notes is this: a dev password that ships with the prod jar is the cheapest and largest incident. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. The runnable jar
 
-Learn the rule by executing it once. A runnable jar is the file you start with java -jar. It contains classes and libraries. The execution is small on purpose: order 12, amount 100. The jar for the app that serves order 12 can be thought of as three parts: app.jar, classes, and lib. Keep order 12 and amount 100 as the sample beside this case. After that execution, The runnable jar is a thing you did, not a heading you memorised.
+Learn the rule by executing it once. A runnable jar is the file you start with java -jar. It contains classes and libraries. The execution is small on purpose: order 12, amount 100. The jar for the app that serves order 12 can be thought of as three parts: app.jar, classes, and lib. After that execution, The runnable jar is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. Copying only the classes folder and leaving the libraries behind makes the process fail at startup with class not found. If you describe only the green case, a reviewer will ask what The runnable jar does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ### 1.1 One runnable jar
 
-One runnable jar means this in plain words. One jar means the deploy unit is one file. The machine does not need a separate server install. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 and amount 100 come from the process that started from this jar. If you cannot recompute that by hand, the definition is still foggy.
+One runnable jar means this in plain words. One jar means the deploy unit is one file. The machine does not need a separate server install. Walk the numbers before you add tool names. If you cannot recompute that by hand, the definition is still foggy.
 
-The boundary for One runnable jar is the case people skip. Starting two jars on the same port makes the second bind fail. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised. Keep the name One runnable jar tied to order 12 and amount 100 so the revision stays concrete.
+The boundary for One runnable jar is the case people skip. Starting two jars on the same port makes the second bind fail. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
 ### 1.2 Inside the jar
 
@@ -30,7 +30,7 @@ Start from the sample, then attach the name. Order 12 carries amount 100. The co
 
 Now break the sample on purpose. Pulling lib out and swapping a version means you are not running what you tested. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Inside the jar unfinished if you skip that line.
 
-This program shows Inside the jar with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Inside the jar with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java BootJarParts.java run
 public class BootJarParts {
@@ -56,11 +56,11 @@ Before you close the page, say the break without looking. Keeping config by edit
 
 ### 2.1 Port and tax
 
-Read this as a bug you want to prevent. The port says where the process listens. Tax says what percent applies to the amount. The safe walk uses order 12 and amount 100. For order 12, TAX 5 on amount 100 makes tax 5, and the port is 8080. That is Port and tax with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. The port says where the process listens. Tax says what percent applies to the amount. For order 12, TAX 5 on amount 100 makes tax 5, and the port is 8080. That is Port and tax with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. If you write port 8080 in code, a second machine needs a new build to change it. Keep amount 100 as the good input for Port and tax, then show the input that must not follow the same branch. That pair is the answer.
 
-This program shows Port and tax with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Port and tax with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java EnvPortTax.java run
 public class EnvPortTax {
@@ -85,9 +85,9 @@ port 8080 tax 5 order 12
 
 ### 2.2 Code and config apart
 
-Picture a whiteboard. On the left write order 12 and amount 100. The jar that serves order 12 and amount 100 is the same in dev and prod, and the TAX value is different. On the right write the name Code and config apart. The same jar can run on many machines when config comes from the environment. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. On the right write the name Code and config apart. The same jar can run on many machines when config comes from the environment. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Baking config into the jar sends the secret into that same artifact. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Code and config apart. Keep the name Code and config apart tied to order 12 and amount 100 so the revision stays concrete.
+A service that only rehearses the success path will ship the bug. Baking config into the jar sends the secret into that same artifact. Write the bad input under the good one.
 
 ## 3. Profiles in prod
 
@@ -97,27 +97,27 @@ Now break the sample on purpose. If you forget the profile flag, a prod host can
 
 ### 3.1 Prod profile
 
-A reviewer asks what Prod profile changes for a single request. The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 uses the real rate when the prod flag is set. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Prod profile changes for a single request. The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 uses the real rate when the prod flag is set.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Prod profile. Then apply this break: If the flag is wrong and the app still starts, health can look up while it writes to the wrong database. Both checks belong in the spoken answer.
 
 ### 3.2 No dev password in prod
 
-Learn the rule by executing it once. A dev password is weak on purpose. Leaving it in prod is an open door. The execution is small on purpose: order 12, amount 100. The password for the prod service that handles order 12 and amount 100 should come from the environment, not from the jar. After that execution, No dev password in prod is a thing you did, not a heading you memorised.
+Learn the rule by executing it once. A dev password is weak on purpose. Leaving it in prod is an open door. The execution is small on purpose: order 12, amount 100. After that execution, No dev password in prod is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. If you name the example file like a prod profile, people will commit it thinking it is real. If you describe only the green case, a reviewer will ask what No dev password in prod does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ## 4. Health on the host
 
-Picture a whiteboard. On the left write order 12 and amount 100. The process for order 12 can be listening on the port, but it is not ready if the database for amount 100 is not ready. On the right write the name Health on the host. Process up means the JVM is alive. Ready means it is fit to take traffic. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. The process for order 12 can be listening on the port, but it is not ready if the database for amount 100 is not ready. On the right write the name Health on the host. Process up means the JVM is alive. Ready means it is fit to take traffic. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. If you send traffic only because the process is up, the first requests will fail. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Health on the host.
+A service that only rehearses the success path will ship the bug. If you send traffic only because the process is up, the first requests will fail. Write the bad input under the good one.
 
 ### 4.1 Process up
 
-Separate the word from the effect. The word is Process up. The effect on the sample is next. Up means the process has not crashed. It does not tell you the dependency is fine. The jar for order 12 is running and port 8080 is bound. That is up. Keep order 12 and amount 100 as the sample beside this case. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is Process up. The effect on the sample is next. Up means the process has not crashed. It does not tell you the dependency is fine. The jar for order 12 is running and port 8080 is bound. That is up.
 
-Put the boundary next to the result. A process can stay up during a deadlock or a full thread pool and still take no requests. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Process up must handle.
+Put the boundary next to the result. A process can stay up during a deadlock or a full thread pool and still take no requests. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 Ready versus live
 
@@ -131,33 +131,34 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: One jar means the deploy unit is one file The machine does. | One jar means the deploy unit is one file. The machine does not need a separate server install.
-line: Inside a Boot jar, classes hold your code and lib holds dependencies. | Inside a Boot jar, classes hold your code and lib holds dependencies.
-line: The port says where the process listens Tax says what percent applies. | The port says where the process listens. Tax says what percent applies to the amount.
-line: The same jar can run on many machines when config comes from. | The same jar can run on many machines when config comes from the environment.
-line: The prod flag is supplied when the process starts Do not pick. | The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code.
-line: A dev password is weak on purpose Leaving it in prod is. | A dev password is weak on purpose. Leaving it in prod is an open door.
+line: One jar means the deploy unit is one file. The machine does not need a separate server install.
+line: Inside a Boot jar, classes hold your code and lib holds dependencies.
+line: The port says where the process listens. Tax says what percent applies to the amount.
+line: The same jar can run on many machines when config comes from the environment.
+line: The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code.
+line: A dev password is weak on purpose. Leaving it in prod is an open door.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. The runnable jar.** One runnable jar means this in plain words. One jar means the deploy unit is one file. The machine does not need a separate server install. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 and amount 100 come from the process that started from this jar. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Environment.** Read this as a bug you want to prevent. The port says where the process listens. Tax says what percent applies to the amount. The safe walk uses order 12 and amount 100. For order 12, TAX 5 on amount 100 makes tax 5, and the port is 8080. That is Port and tax with the numbers still visible, not a definition floating alone.
-- **3. Profiles in prod.** A reviewer asks what Prod profile changes for a single request. The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 uses the real rate when the prod flag is set. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. Health on the host.** Separate the word from the effect. The word is Process up. The effect on the sample is next. Up means the process has not crashed. It does not tell you the dependency is fine. The jar for order 12 is running and port 8080 is bound. That is up. Keep order 12 and amount 100 as the sample beside this case. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. The runnable jar.** One runnable jar means this in plain words. One jar means the deploy unit is one file. The machine does not need a separate server install. Walk the numbers before you add tool names. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Environment.** Read this as a bug you want to prevent. The port says where the process listens. Tax says what percent applies to the amount. For order 12, TAX 5 on amount 100 makes tax 5, and the port is 8080. That is Port and tax with the numbers still visible, not a definition floating alone.
+- **3. Profiles in prod.** A reviewer asks what Prod profile changes for a single request. The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 uses the real rate when the prod flag is set.
+- **4. Health on the host.** Separate the word from the effect. The word is Process up. The effect on the sample is next. Up means the process has not crashed. It does not tell you the dependency is fine. The jar for order 12 is running and port 8080 is bound. That is up.
+- **5. Edge.** Boundary: Starting two jars on the same port makes the second bind fail. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain One runnable jar using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
-**Answer:** Direct answer: One jar means the deploy unit is one file. The machine does not need a separate server install. Sample: Order 12 and amount 100 come from the process that started from this jar.
+**Answer:** Direct answer: One jar means the deploy unit is one file. The machine does not need a separate server install.
 
 1. Write the inputs: order id 12 and amount 100. The node Build holds that sample.
 2. Apply the rule: One jar means the deploy unit is one file. The machine does not need a separate server install.
-3. Compute the sample result: Order 12 and amount 100 come from the process that started from this jar.
+3.
 4. After that, write the boundary: Starting two jars on the same port makes the second bind fail.
 
 **Edges:** Boundary: Starting two jars on the same port makes the second bind fail. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -192,11 +193,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 4. Walk Code and config apart by hand. The id is 12 and the amount is 100. Where can this still fail?
 
 :::answer
-**Answer:** Direct answer: The same jar can run on many machines when config comes from the environment. Sample: The jar that serves order 12 and amount 100 is the same in dev and prod, and the TAX value is different.
+**Answer:** Direct answer: The same jar can run on many machines when config comes from the environment.
 
 1. Write the inputs: order id 12 and amount 100. The node Build holds that sample.
 2. Apply the rule: The same jar can run on many machines when config comes from the environment.
-3. Compute the sample result: The jar that serves order 12 and amount 100 is the same in dev and prod, and the TAX value is different.
+3.
 4. After that, write the boundary: Baking config into the jar sends the secret into that same artifact.
 
 **Edges:** Boundary: Baking config into the jar sends the secret into that same artifact. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -218,11 +219,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 6. Teach No dev password in prod to a fresher with one success case, order 12 with amount 100, and one failure.
 
 :::answer
-**Answer:** Direct answer: A dev password is weak on purpose. Leaving it in prod is an open door. Sample: The password for the prod service that handles order 12 and amount 100 should come from the environment, not from the jar.
+**Answer:** Direct answer: A dev password is weak on purpose. Leaving it in prod is an open door.
 
 1. Write the inputs: order id 12 and amount 100. The node Dev holds that sample.
 2. Apply the rule: A dev password is weak on purpose. Leaving it in prod is an open door.
-3. Compute the sample result: The password for the prod service that handles order 12 and amount 100 should come from the environment, not from the jar.
+3.
 4. After that, write the boundary: If you name the example file like a prod profile, people will commit it thinking it is real.
 
 **Edges:** Boundary: If you name the example file like a prod profile, people will commit it thinking it is real. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -245,7 +246,7 @@ Then say the boundary. If you write port 8080 in code, a second machine needs a 
 :::qa
 How do you dry-run Code and config apart on order 12 with amount 100?
 ---
-The same jar can run on many machines when config comes from the environment. The sample for this answer is order 12 with amount 100. The jar that serves order 12 and amount 100 is the same in dev and prod, and the TAX value is different. That small dry run should come before any big architecture word, so the listener can see the rule.
+The same jar can run on many machines when config comes from the environment. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Baking config into the jar sends the secret into that same artifact. The success case and the break both belong in the answer.
 :::
@@ -261,7 +262,7 @@ Then say the boundary. If the flag is wrong and the app still starts, health can
 :::qa
 Why is the happy path alone a weak interview answer for No dev password in prod?
 ---
-A dev password is weak on purpose. Leaving it in prod is an open door. The sample for this answer is order 12 with amount 100. The password for the prod service that handles order 12 and amount 100 should come from the environment, not from the jar. That small dry run should come before any big architecture word, so the listener can see the rule.
+A dev password is weak on purpose. Leaving it in prod is an open door. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. If you name the example file like a prod profile, people will commit it thinking it is real. The success case and the break both belong in the answer.
 :::
@@ -269,7 +270,7 @@ Then say the boundary. If you name the example file like a prod profile, people 
 :::qa
 What must you refuse to invent about a real company while explaining One runnable jar?
 ---
-One jar means the deploy unit is one file. The machine does not need a separate server install. The sample for this answer is order 12 with amount 100. Order 12 and amount 100 come from the process that started from this jar. That small dry run should come before any big architecture word, so the listener can see the rule.
+One jar means the deploy unit is one file. The machine does not need a separate server install. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Starting two jars on the same port makes the second bind fail. The success case and the break both belong in the answer.
 :::

@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Situation: nightly checkout suite took forty minutes.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "We as a team synergised to optimise the framework" mat bolo. "I split the flaky cases out of the nightly run. It went from forty minutes to eighteen" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

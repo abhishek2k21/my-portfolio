@@ -123,7 +123,8 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **1. Managed engine.** The engine in the sample is postgres. You could choose mysql too, but one engine is enough for one lesson. Pin a version later. For now, SQL is your work, and an OS patch is not your daily SSH job. The output below is an example. This site did not call a cloud API.
 - **2. Password and network.** The MasterUserPassword field is absent from this sample. ManageMasterUserPassword true names the feature that keeps the password in Secrets Manager. If you write the password in JSON, it enters git. Do not do that. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
 - **3. Backups and deletes.** RDS can keep automated backups. The sample does not write a backup retention, so you read the default from the docs instead of memorizing a number from me. A restore matters when someone deletes a table by mistake. Having a backup and testing a restore are different. The output below is an example. This site did not call a cloud API.
-- **4. Read the JSON.** The JSON has the identifier, engine, class, storage, username, public flag, and ManageMasterUserPassword. There is no password field. There is no account id. There is no endpoint. Those three missing pieces are on purpose. Say the resource name out loud and check that it contains the word demo or placeholder, because a real name is not written here.
+- **4. Read the JSON.** The JSON has the identifier, engine, class, storage, username, public flag, and ManageMasterUserPassword. There is no password field. There is no account id. There is no endpoint. Those three missing pieces are on purpose.
+- **5. Edge.** Do not print the password in logs.
 
 ## Practice Questions
 

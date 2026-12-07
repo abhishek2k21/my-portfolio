@@ -378,8 +378,7 @@ id|name|price
 - **3. UPDATE and the missing WHERE.** `UPDATE dish SET price = 90 WHERE id = 1` sirf id 1 ko chhuta hai.
 - **4. DELETE, DROP, and TRUNCATE.** `DELETE FROM dish WHERE id = 3` sirf Chai hatati hai.
 - **5. A full CRUD story.** Insert ke baad do rows: Kurta 500, Shirt 700.
-- `UPDATE` bina `WHERE` ke poori table hai. Pehle wahi filter `SELECT` se gino.
-- INSERT row banata hai, SELECT padhta hai, UPDATE badalta hai, DELETE row hatata hai, DROP table hatata hai. Bina WHERE ke update aur delete sab par lagte hain.
+
 ## Practice Questions
 
 1. `INSERT INTO dish (id, name, price) VALUES (2, 'Idli', 40)` city NULL kyun hai?

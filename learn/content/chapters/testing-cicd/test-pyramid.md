@@ -128,6 +128,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Picture.** YAML mein shabd many, fewer, few hain, aur saath mein picture_unit 70, picture_service 20, picture_ui 10. Shabd shape hain. Numbers picture hain. Dono lesson hain. Uber ke dashboard se mat milao. Agar koi flag ko false kar de, aap true wapas karte ho. Example output mein 70, 20, 10 aur not a live suite dono hone chahiye. Report ke 12 ko is list mein mat daalo.
 - **3. Gate se alag.** Pyramid yeh batata hai kitne checks kis layer pe hon. Gate yeh batata hai fail pe release ruke ya nahi. Uber dono rakh sakti hai. Aap unka mix claim nahi karte. Is chapter mein sirf shape hai. Agle chapter mein rule hoga: unit aur no_critical_bug, fail_stops_release true, classroom rule. 70 us rule ka input nahi hai. Use wahan mat le jaana.
 - **4. Bolna.** Ek minute: test pyramid many fast unit checks, fewer service checks, very few slow UI checks hai. UI flaky ho sakta hai, isliye upar chhota hai. 70, 20, 10 lesson picture hai, Uber ka suite nahi. Tool start nahi hota. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
+- **5. Edge.** Coverage percent invent nahi karte.
 
 ## Practice Questions
 

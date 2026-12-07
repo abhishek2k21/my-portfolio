@@ -107,9 +107,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the line first.** Say this first: "We disagreed on the ship date. I showed the red refund test. We shipped on Monday". A disagreement on the ship date, the red test as evidence, Monday as the result.
-- **2. How the line is built.** Situation in one line.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I have never failed and I always give 110 percent". Keep "I missed a tax case. I added it the next day and wrote the note".
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

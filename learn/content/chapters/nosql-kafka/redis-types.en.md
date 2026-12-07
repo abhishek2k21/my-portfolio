@@ -161,6 +161,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Hash and set.** A hash keeps many fields under one key. HGET of name brings only Asha, without touching city. HSET of city changes it and the name stays. In a string you replace the whole JSON. In a hash you replace one field. This is better when fields update separately. The print hash name=Asha city=Pune shows this. The difference from a document: hash fields are flat, not a nested array. A menu list is not a hash's job. That is a document or a JSON string.
 - **3. Sorted set.** A zset keeps a member with one score. ZADD idli 10. The same member again updates the score. It does not become a second copy. A leaderboard, a delay queue by time, and top items sit here. The print zset idli score=10 shows one member. With two members the smaller score or the larger comes first, depending on how you ask ZRANGE. We did not run a range. The name is enough: a set is unique without order, and a zset is unique with score order.
 - **4. There is no server.** The comment says concept-model. The page will not claim that redis-server ran. You are recognizing types. When you run Redis locally, INCR and LPUSH will do the same work these numbers show, if you give the same order. Persistence, a cluster, and a password are not in this file. Read them when you need the data after the process. For now the map is inside the process.
+- **5. Edge.** If you need order, use a zset.
 
 ## Practice Questions
 

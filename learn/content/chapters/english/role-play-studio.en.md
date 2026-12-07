@@ -96,7 +96,6 @@ line: I will say both sides, then swap tomorrow. | Say both sides, then swap tom
 line: Today I am the reviewer. Tomorrow I am the author of the pull request. | Use this with a teammate or a manager.
 line: Today I am the passenger. Tomorrow I am the driver asking for the gate. | Use this outside, with a driver, a shop, or a stranger.
 line: Today I tell the day. Tomorrow I ask how was your day. | Use this at home, with family or the people you live with.
-line: I will say both sides, then swap tomorrow. | Only your side means you miss their question.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Which side am I skipping? | Ask this back so the other person has a turn.
 line: I am the customer. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Scene: a restaurant, you and the server, you want a less spicy thali and the bill.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I will only practise my side until it is perfect". Keep "I will say both sides, then swap tomorrow".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

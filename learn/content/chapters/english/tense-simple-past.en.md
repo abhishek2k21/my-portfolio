@@ -96,7 +96,6 @@ line: I booked the ticket yesterday. | The ticket was booked yesterday. That day
 line: I shipped the fix yesterday. | Use this with a teammate or a manager.
 line: I took a cab home last night. | Use this outside, with a driver, a shop, or a stranger.
 line: I cooked dinner and slept by eleven. | Use this at home, with family or the people you live with.
-line: I booked the ticket yesterday. | Yesterday is a finished day. Have does not sit with that day.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Did you book the return ticket? | Ask this back so the other person has a turn.
 line: The train left at 6. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Regular verbs take ed: booked, tested, shipped.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I have booked the ticket yesterday". Keep "I booked the ticket yesterday".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

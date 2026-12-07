@@ -466,6 +466,7 @@ public class Dsa06I7 {
 - **3. Lower bound.** A lower bound does not ask for any index of the exact value.
 - binary search tells the truth only on a sorted array. An exact miss is `-1`. In a lower bound, `hi` starts at the length, because the fit can also sit after the end.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. If the array is unsorted, why can throwing away the left from the middle be wrong? Think of one small counterexample.

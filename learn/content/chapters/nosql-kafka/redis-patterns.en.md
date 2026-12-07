@@ -177,6 +177,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Lock.** A lock is a key whose value is the owner. On seat:A1, req-1 is ok the first time. The second time the key exists, so busy. Unlock deletes the key only when the owner is req-1. Someone else unlocking is denied, in our code. The print is lock ok, lock busy, unlock. This stops the seat-booking race inside one process. Across two machines this map is not enough, because the other machine has another map. Shared Redis becomes the lock when everyone looks at the same key. Here there is one map. Say that.
 - **3. Rate limit.** A fixed window is a count that is zero at the start of the window and grows up to the limit. The limit is 2. The first hit is allowed 1/2, the second is allowed 2/2, and the third is rate limited and the count does not grow. That is the print, after the lock. The window's time is not in this program. We only show the count. A real window is one second or one minute and then the count resets. There is no clock here. Say: this is the count, not a simulation of the time window.
 - **4. Three patterns, one process.** Remember three results. menu:1 miss then hit. seat:A1 ok then busy then unlock. allowed twice then limited. Behind them is one Java map. Not Redis across many servers. No stampede code. No sliding window code. No TTL code. Do not turn these names into a lie. Say the name and say what is in the code. That is what an interviewer wants.
+- **5. Edge.** Without a TTL a crashed owner leaves the seat busy.
 
 ## Practice Questions
 

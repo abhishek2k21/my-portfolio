@@ -128,7 +128,7 @@ line: I keep chromium, firefox, and webkit in a fixed order. | Chromium, firefox
 line: I did not launch a browser. | Maine browser launch nahi kiya.
 line: A layout fail is not a timing fail. | Layout fail timing fail nahi hai.
 line: Smoke can run on three engines. The deep suite stays on one. | Smoke teen pe chal sakta hai. Gehra suite ek pe rehta hai.
-line: An empty cell is not a pass. | Khali cell pass nahi hai.
+line: Khali cell pass nahi hai.
 line: Fresh data is required on every engine. | Har engine pe fresh data chahiye.
 :::
 
@@ -140,6 +140,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Kitna chalana hai.** Poora regression teen browsers pe roz chalana aksar budget ke bahar hota hai. Lesson plan: smoke teen names pe, gehra suite sirf chromium pe, layout wale cases webkit pe extra. Yeh WhatsApp ki official policy nahi hai. Yeh classroom split hai. Time teen guna ho jata hai agar aap sab kuch teeno pe daal do. Flaky bhi teen guna dikhai dega agar sleep abhi bhi code mein hai. Pehle ek engine pe flaky hatao. Phir matrix. Ulta karoge to aap teen red bars dekhoge aur cause ek hoga.
 - **3. Report matrix.** Table teen rows ki hai. chromium: flow pass, layout pass. firefox: flow pass, layout pass, kyunki program firefox ko gap nahi deta is sample mein. webkit: flow pass, layout fail jab flag true. Aap firefox ko BrowserGap mein call nahi karte. Notebook mein use pass likho jab tak koi flag na ho. WhatsApp ke teen clients ka real table nahi hai. Aapka table classroom hai. Khali cell mat chhodo. Khali cell log pass samajh lete hain. Likho pass ya not run. not run jhootha pass nahi hai.
 - **4. Seedha jawab.** Tees second: main teen engine names ek fixed order mein rakhta hoon taaki report hil na jaye. Smoke teeno pe, gehra suite ek pe. Layout gap alag bug hai. Is lesson mein webkit fail karta hai jab flag true ho, chromium nahi. Maine launch nahi kiya. Yeh WhatsApp ka matrix nahi hai. Phir teen lines dikhao. Itna kaafi hai. Device farm ka naam mat lo jab tak aapne use chhua na ho. Chhua nahi hai. Model chhua hai.
+- **5. Edge.** Yeh WhatsApp ka support matrix nahi hai.
 
 ## Practice Questions
 

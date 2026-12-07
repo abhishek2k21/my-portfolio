@@ -140,11 +140,11 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: A boundary is the edge of an allowed range. | Boundary allowed range ka edge hai.
+line: Boundary allowed range ka edge hai.
 line: I will list the included value and the excluded neighbour. | Included value aur excluded padosi dono likho.
 line: Zero is excluded and one is included for the lesson range. | Lesson range mein zero excluded hai aur one included hai.
-line: A middle value alone can miss an off-by-one bug. | Sirf beech ki value off-by-one chhod sakti hai.
-line: These numbers are a classroom assumption. | Yeh numbers classroom assumption hain.
+line: Sirf beech ki value off-by-one chhod sakti hai.
+line: Yeh numbers classroom assumption hain.
 line: Each boundary value gets its own row. | Har boundary value ki apni row hoti hai.
 :::
 
@@ -156,6 +156,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Program jo list print kare.** Pehla program BoundaryCheck ek method mark rakhta hai. Value min aur max ke beech hai, dono ends shamil, to woh included return karta hai. Warna excluded. Main chhe samples banata hai: min-1, min, min+1, max-1, max, max+1. Loop unhe fixed order mein print karta hai. Koi Scanner nahi hai, koi random nahi hai, koi socket nahi hai. Isliye output har run pe same rehta hai. Aap javac se compile karke java BoundaryCheck chala sakte ho aur neeche di gayi lines se match kar sakte ho. Yeh concept-model nahi hai. Yeh wahi comparison hai jo aap case mein likhte ho.
 - **3. Case kaise likho.** Boundary case tab weak hota hai jab ek step mein 'try 0, 1, and 100' likha ho. Fail yeh nahi batayega kaun sa number toota. Har number ki apni row honi chahiye, apna expected message ke saath. 0 pe too small. 1 pe ok. 100 pe ok. 101 pe too big. Preconditions mein likho ki user demo account pe hai aur field khali se shuru hoti hai. Steps mein sirf itna: amount bhara, submit dabaya. Expected mein exact message. Agar message abhi requirement mein nahi hai to analysis question khol do aur pass assume mat karo. Yeh wahi STLC habit hai jo pehle chapter mein thi.
 - **4. Whiteboard habit.** Interview whiteboard pe formula likho, phir numbers. Range poocho: inclusive hai ya nahi? Agar woh na bataye to aap assumption bol ke aage badho: I will treat both ends as included unless you say otherwise. Phir six numbers likho aur har ek ka expected. Beech ka ek number tab likho jab woh pooche happy path. Aap 50 ko boundary mat kaho. Aap yeh bhi bolo ki abc alag case hai. Is se interviewer ko pata chalta hai aap edges aur invalid types ko mix nahi karte. Paytm ki public site recharge amounts dikhati hai. Whiteboard ke numbers lesson hain, Paytm ki limit nahi.
+- **5. Edge.** Agar rule less than 100 ho to 100 excluded ho jata hai.
 
 ## Practice Questions
 

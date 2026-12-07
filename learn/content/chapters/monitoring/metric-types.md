@@ -116,8 +116,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Counter.** Counter ko reset karke neeche nahi girate, application code se. Woh badhta rehta hai. Restart pe process naya start karta hai aur counter 0 se shuru ho sakta hai. Prometheus is jump ko samajh kar rate nikalta hai. Sample mein rate nahi hai, sirf total 3 hai. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti.
 - **2. Gauge and histogram.** checkout_queue 4 ka matlab abhi 4 kaam wait kar rahe hain, is lesson line mein. Agli scrape pe 2 ho sakta hai. Gauge current value hai. Use total mat bolo. 4 live broker queue nahi hai. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **3. Exposition text.** Prometheus text format mein # TYPE naam aur type hota hai, phir naam value. Sample mein counter aur gauge dono hain. Yeh format [exposition formats](https://prometheus.io/docs/instrumenting/exposition_formats/) pe likha hai. Humne chhoti lines likhi hain. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the text.** File padho: do TYPE comments, phir do value lines. http_requests_total counter hai. checkout_queue gauge hai. Example output wahi do numbers kehta hai aur lesson line likhta hai. Alert tab bajna chahiye jab insaan kuch kar sake, har wiggle pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **3. Exposition text.** Prometheus text format mein # TYPE naam aur type hota hai, phir naam value. Sample mein counter aur gauge dono hain. Yeh format [exposition formats](https://prometheus.io/docs/instrumenting/exposition_formats/) pe likha hai. Humne chhoti lines likhi hain. Secret ya account id metric label mein mat daalna. Yeh page Prometheus start nahi karti.
+- **4. Read the text.** File padho: do TYPE comments, phir do value lines. http_requests_total counter hai. checkout_queue gauge hai. Example output wahi do numbers kehta hai aur lesson line likhta hai.
+- **5. Edge.** Restart counter ko 0 kar sakta hai.
 
 ## Practice Questions
 

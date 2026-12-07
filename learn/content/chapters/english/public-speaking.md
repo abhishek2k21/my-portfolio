@@ -96,7 +96,6 @@ line: Good morning. I will take twelve minutes, then questions. | Good morning. 
 line: I will pause for questions at the end, not in the middle. | Sawal aakhir mein, beech mein nahi.
 line: I will be brief. The gate is on the left, five minutes from here. | Chhota bolunga. Gate left, paanch minute.
 line: I want ten minutes to explain the plan, then you can object. | Das minute plan, phir aap object kar sakte ho.
-line: Good morning. I will take twelve minutes, then questions. | Nervous wali line kaam se pehle tension deti hai. Time wali line structure deti hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: What questions do you have? | Aapke kya sawal hain. Any questions se better, kyunki woh invite karta hai.
 line: I will take twelve minutes, then questions. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Open: greeting, time, teen points.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I am very nervous, sorry, I will try my best" mat bolo. "Good morning. I will take twelve minutes, then questions" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

@@ -120,7 +120,7 @@ voice: en-US
 line: Grid defines rows and columns together. | Grid builds rows and columns together.
 line: 1fr is one share of free space. | 1fr is a share of free space.
 line: Three columns have four grid lines. | Three columns mean four lines.
-line: span 2 takes two tracks. | span 2 takes two tracks.
+line: span 2 takes two tracks.
 line: auto-fit drops empty tracks. | auto-fit removes empty tracks.
 line: Use flex for one line and grid for a board. | One line is flex. A board is grid.
 :::
@@ -133,6 +133,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Lines and placement.** Grid lines are the edges of tracks. Three columns have lines 1, 2, 3, and 4. Line 1 is the far left in a left-to-right writing mode. grid-column: 1 / 3 places the item from line 1 to line 3, which is the first two columns. The end line is exclusive, like a range. span 2 is those same two tracks without writing a start line. Auto-placement picks the start itself. The sample feature uses span 2, so it takes two columns of the first row and the next item sits in the third column.
 - **3. Alignment.** A grid item stretches to fill its cell by default, on both axes, when the size is auto. justify-items places the item inside the cell on the inline axis. align-items does it on the block axis. place-items: center centers both. The shorthand order is align first, then justify. place-self is the version for one item. Write start or center to turn stretch off. The sample lets items keep stretching and uses padding to bring the text inward. The background is the whole cell, so the stretch is visible.
 - **4. Grid or flex.** First question: does this group have only one direction? A navbar, a cart row, a card's title row: flex. Second question: must the items on the next line sit under the columns of the line above? A board of shows: grid. Flex wrap sends items to the next line, but their left edges do not share a column line unless the basis is so fixed that they happen to match. Grid promises the columns. If you want the promise, write grid. If you only want one line, write flex.
+- **5. Edge.** minmax 0, 1fr can beat the content minimum.
 
 ## Practice Questions
 

@@ -1,16 +1,17 @@
 ---
+description: "Async ko ek chhota example se samjho, kyunki caller ko turant jawab milta hai aur dheema kaam worker pe hota hai."
 title: "Async kaam"
 slug: async
 section: spring
-description: "Async ko order 12 aur amount 100 se samjho, kyunki caller ko turant jawab milta hai aur dheema kaam worker pe hota hai."
+
 tags: [async, executor, accepted]
 ---
 
 ## Introduction
 
-Async kaam woh rule hai jo backend interview mein zor se bolna chahiye. Async ka matlab hai method caller ke thread se alag worker pe chale, aur caller ko turant control wapas mile. Ek tasveer jo madad karti hai: counter token de deta hai, receipt baad mein print hoti hai, line wahi nahi rukti. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Async kaam woh rule hai jo backend interview mein zor se bolna chahiye. Async ka matlab hai method caller ke thread se alag worker pe chale, aur caller ko turant control wapas mile. Ek tasveer jo madad karti hai: counter token de deta hai, receipt baad mein print hoti hai, line wahi nahi rukti. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Async ka idea, Pool, Result, Kya async na karein. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: bina shutdown ya bounded pool ke worker badhte rahenge aur process ya to atak jayega ya memory khatam karega. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Async ka idea, Pool, Result, Kya async na karein. Jo edge notes mein rehni chahiye woh yeh hai: bina shutdown ya bounded pool ke worker badhte rahenge aur process ya to atak jayega ya memory khatam karega. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Async ka idea
 
@@ -20,7 +21,7 @@ Failure mode feature ka hissa hai. Exception worker pe aaye to caller use apne t
 
 ### 1.1 Caller ko wapas
 
-Caller ko wapas ka matlab yeh hai. Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Caller ko wapas ka matlab yeh hai. Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Agar caller phir bhi future.get kare, to woh sync ban jata hai aur async ka fayda khatam. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Caller ko wapas poora nahi hota.
 
@@ -28,7 +29,7 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Agar caller phir 
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki mail amount 100 worker ke andar print karti hai, main thread usse pehle return kar sakta hai. Is walk ka naam Doosre thread pe kaam hai. Kaam doosre thread pe hota hai. Shared mutable data us thread tak safe nahi hai jab tak aap use protect na karo. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Request scope wala bean worker pe nahi milega, kyunki woh scope caller thread se judi hoti hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Doosre thread pe kaam ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Request scope wala bean worker pe nahi milega, kyunki woh scope caller thread se judi hoti hai. Doosre thread pe kaam ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Pool
 
@@ -38,17 +39,17 @@ Page band karne se pehle break bina dekhe bolo. Pool full ho to naya task reject
 
 ### 2.1 Bounded pool
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 ek worker pe chalta hai, doosra task usi worker ke free hone ka wait karta hai. Yahi Bounded pool hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai. Order 12 amount 100 ek worker pe chalta hai, doosra task usi worker ke free hone ka wait karta hai. Yahi Bounded pool hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Queue unlimited ho to memory phir bhi khatam ho sakti hai. Queue ka size bhi cap karo. Amount 100 ko Bounded pool ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
 ### 2.2 Naam wala pool
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ki mail apne pool pe amount 100 ke saath jaati hai, payment ka pool alag rehta hai. Right side pe naam Naam wala pool likho. Naam wala pool alag kaam ko alag workers deta hai, taaki mail ki bheed payment ko na roke. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ki mail apne pool pe amount 100 ke saath jaati hai, payment ka pool alag rehta hai. Right side pe naam Naam wala pool likho. Naam wala pool alag kaam ko alag workers deta hai, taaki mail ki bheed payment ko na roke. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Ek hi common pool pe mail aur payment rakhoge to dheemi mail payment ko late kar degi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Naam wala pool samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Ek hi common pool pe mail aur payment rakhoge to dheemi mail payment ko late kar degi. Good input ke neeche bad input likho.
 
-Yeh program Naam wala pool ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Naam wala pool ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java AsyncMailWait.java run
 public class AsyncMailWait {
@@ -73,15 +74,15 @@ order 12 mailed amount 100
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 accept hote hi 202 milta hai, mail amount 100 baad mein jaati hai. Is walk ka naam Result hai. 202 ka matlab kaam accept ho gaya, complete nahi hua. Baad ki failure alag se batani padti hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. 202 ke baad failure chhup jaye to user sochta hai mail chali gayi. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Result ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. 202 ke baad failure chhup jaye to user sochta hai mail chali gayi. Result ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 202 accepted
 
-Reviewer poochta hai ki 202 accepted ek request pe kya badalta hai. 202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ke liye 202 tab aata hai jab mail baad mein bhejni ho. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki 202 accepted ek request pe kya badalta hai. 202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ke liye 202 tab aata hai jab mail baad mein bhejni ho.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh 202 accepted ka happy path hai. Phir yeh break lagao: 201 aur 202 ko mix mat karo. 201 resource ban gaya. 202 kaam baad mein hoga. Dono check boli hui answer mein hone chahiye. Naam 202 accepted ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh 202 accepted ka happy path hai. Phir yeh break lagao: 201 aur 202 ko mix mat karo. 201 resource ban gaya. 202 kaam baad mein hoga. Dono check boli hui answer mein hone chahiye.
 
-Yeh program 202 accepted ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program 202 accepted ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java AsyncAccepted.java run
 public class AsyncAccepted {
@@ -107,15 +108,15 @@ Failure mode feature ka hissa hai. Sirf log likh kar bhool jana user ko andha ra
 
 ## 4. Kya async na karein
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ki payment amount 100 ka result abhi chahiye. Mail baad mein ho sakti hai. Right side pe naam Kya async na karein likho. Jo jawab user abhi screen pe dekh raha hai, use async mat banao. Jo baad mein ho sakta hai, use banao. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ki payment amount 100 ka result abhi chahiye. Mail baad mein ho sakti hai. Right side pe naam Kya async na karein likho. Jo jawab user abhi screen pe dekh raha hai, use async mat banao. Jo baad mein ho sakta hai, use banao. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Async payment pe user ko success dikh jata hai aur paisa baad mein fail hota hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Kya async na karein samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Async payment pe user ko success dikh jata hai aur paisa baad mein fail hota hai. Good input ke neeche bad input likho.
 
 ### 4.1 Payment jo user dekh raha hai
 
 Shabd aur asar alag karo. Shabd Payment jo user dekh raha hai hai. User jis result ka wait kar raha hai woh sync rehna chahiye, taaki screen sach bole. Order 12 amount 100 ki payment ka jawab abhi chahiye, 202 se kaam nahi chalega. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Timeout phir bhi lagao. Sync ka matlab hamesha ke liye wait karna nahi hai. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Payment jo user dekh raha hai ko handle karna hai.
+Result ke bagal mein boundary rakho. Timeout phir bhi lagao. Sync ka matlab hamesha ke liye wait karna nahi hai. Company ka private number mat ghado.
 
 ### 4.2 Mail jo wait kar sakti hai
 
@@ -129,26 +130,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: Giving control back to the caller is the point of async The. | Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta.
-line: The work happens on another thread Shared mutable data is not safe. | Kaam doosre thread pe hota hai. Shared mutable data us thread tak safe nahi hai jab tak aap use protect na karo.
-line: A bounded pool means the worker count is fixed Extra work waits. | Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai.
-line: A named pool gives different work its own workers, so a crowd. | Naam wala pool alag kaam ko alag workers deta hai, taaki mail ki bheed payment ko na roke.
-line: 202 tells the client the request is queued It is not a. | 202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai.
-line: A later failure does not enter the HTTP response, because the response. | Baad ki failure HTTP response mein nahi aati kyunki response ja chuka hota hai.
+line: Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta.
+line: Kaam doosre thread pe hota hai. Shared mutable data us thread tak safe nahi hai jab tak aap use protect na karo.
+line: Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai.
+line: Naam wala pool alag kaam ko alag workers deta hai, taaki mail ki bheed payment ko na roke.
+line: 202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai.
+line: Baad ki failure HTTP response mein nahi aati kyunki response ja chuka hota hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Async ka idea.** Caller ko wapas ka matlab yeh hai. Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Pool.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 ek worker pe chalta hai, doosra task usi worker ke free hone ka wait karta hai. Yahi Bounded pool hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Result.** Reviewer poochta hai ki 202 accepted ek request pe kya badalta hai. 202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ke liye 202 tab aata hai jab mail baad mein bhejni ho. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Async ka idea.** Caller ko wapas ka matlab yeh hai. Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Pool.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai. Order 12 amount 100 ek worker pe chalta hai, doosra task usi worker ke free hone ka wait karta hai. Yahi Bounded pool hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. Result.** Reviewer poochta hai ki 202 accepted ek request pe kya badalta hai. 202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ke liye 202 tab aata hai jab mail baad mein bhejni ho.
 - **4. Kya async na karein.** Shabd aur asar alag karo. Shabd Payment jo user dekh raha hai hai. User jis result ka wait kar raha hai woh sync rehna chahiye, taaki screen sach bole. Order 12 amount 100 ki payment ka jawab abhi chahiye, 202 se kaam nahi chalega. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Agar caller phir bhi future.get kare, to woh sync ban jata hai aur async ka fayda khatam. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Caller ko wapas ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta. Sample: Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai.
@@ -228,22 +230,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Async kaam pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur WhatsApp ka koi private number mat likhna.
+Async kaam pe ek chhota note likho. Kam se kam char line hon, aur WhatsApp ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Bounded pool kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ek worker pe chalta hai, doosra task usi worker ke free hone ka wait karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Bounded pool ka matlab hai workers ki ginti fixed hai. Usse zyada kaam queue mein ya reject hota hai. Order 12 amount 100 ek worker pe chalta hai, doosra task usi worker ke free hone ka wait karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Queue unlimited ho to memory phir bhi khatam ho sakti hai. Queue ka size bhi cap karo. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Naam wala pool ko order 12 aur amount 100 pe kaise dry-run karoge?
+Naam wala pool ko ek chhota example pe kaise dry-run karoge?
 ---
-Naam wala pool alag kaam ko alag workers deta hai, taaki mail ki bheed payment ko na roke. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki mail apne pool pe amount 100 ke saath jaati hai, payment ka pool alag rehta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Naam wala pool alag kaam ko alag workers deta hai, taaki mail ki bheed payment ko na roke. Order 12 ki mail apne pool pe amount 100 ke saath jaati hai, payment ka pool alag rehta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Ek hi common pool pe mail aur payment rakhoge to dheemi mail payment ko late kar degi. Happy path aur break dono chahiye.
 :::
@@ -251,7 +253,7 @@ Boundary alag se bolo. Ek hi common pool pe mail aur payment rakhoge to dheemi m
 :::qa
 Agar team 202 accepted ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ke liye 202 tab aata hai jab mail baad mein bhejni ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+202 client ko yeh kehta hai ki request queue mein hai. Yeh 200 complete nahi hai. Order 12 amount 100 ke liye 202 tab aata hai jab mail baad mein bhejni ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. 201 aur 202 ko mix mat karo. 201 resource ban gaya. 202 kaam baad mein hoga. Happy path aur break dono chahiye.
 :::
@@ -259,7 +261,7 @@ Boundary alag se bolo. 201 aur 202 ko mix mat karo. 201 resource ban gaya. 202 k
 :::qa
 Baad mein failure ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Baad ki failure HTTP response mein nahi aati kyunki response ja chuka hota hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ki mail fail ho to 202 pehle hi ja chuka hota hai. Status kahin aur likho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Baad ki failure HTTP response mein nahi aati kyunki response ja chuka hota hai. Order 12 amount 100 ki mail fail ho to 202 pehle hi ja chuka hota hai. Status kahin aur likho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Sirf log likh kar bhool jana user ko andha rakhata hai. Ek status row ya retry queue rakho. Happy path aur break dono chahiye.
 :::
@@ -267,7 +269,7 @@ Boundary alag se bolo. Sirf log likh kar bhool jana user ko andha rakhata hai. E
 :::qa
 Caller ko wapas samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Caller ko wapas control dena hi async ka maksad hai. Woh worker ke khatam hone ka wait nahi karta. Order 12 amount 100 ki request mail ke khatam hone se pehle return ho sakti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Agar caller phir bhi future.get kare, to woh sync ban jata hai aur async ka fayda khatam. Happy path aur break dono chahiye.
 :::
@@ -275,7 +277,7 @@ Boundary alag se bolo. Agar caller phir bhi future.get kare, to woh sync ban jat
 :::qa
 Doosre thread pe kaam ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Kaam doosre thread pe hota hai. Shared mutable data us thread tak safe nahi hai jab tak aap use protect na karo. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki mail amount 100 worker ke andar print karti hai, main thread usse pehle return kar sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Kaam doosre thread pe hota hai. Shared mutable data us thread tak safe nahi hai jab tak aap use protect na karo. Order 12 ki mail amount 100 worker ke andar print karti hai, main thread usse pehle return kar sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Request scope wala bean worker pe nahi milega, kyunki woh scope caller thread se judi hoti hai. Happy path aur break dono chahiye.
 :::

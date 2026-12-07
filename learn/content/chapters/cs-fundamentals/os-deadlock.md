@@ -145,6 +145,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Chaar conditions.** Coffman ki chaar conditions deadlock ke liye zaroori maani jaati hain. Mutual exclusion: resource ek waqt par ek thread. Hold and wait: ek lock rakhte hue doosra maango. No preemption: OS lock chheen kar doosre ko na de. Circular wait: cycle. CoffmanCheckDemo chaaron ko true karta hai aur deadlock possible=true print karta hai. Yeh AND hai. Ek false, poora false. Program boolean multiply karta hai, koi scheduler nahi.
 - **3. Banker ka naam.** Banker's algorithm avoidance hai. Har thread apna maximum pehle batata hai. OS tabhi lock deti hai jab koi safe sequence bache, jismein sab apna max lekar khatam ho sakein. Unsafe ka matlab abhi deadlock nahi, par aage ho sakta hai. Yeh ordering se mehnga hai aur maximum sach hona chahiye. Galat max, galat safe. Hamne numbers nahi chalaye. Naam aur farq kaafi hai. Interview mein matrix mat banao jab tak poochha na jaaye.
 - **4. Hang mat chalao.** Lesson program ko terminate hona chahiye. Deadlock ka demo jo atak jaaye, woh demo nahi, bug hai. Isliye strings. Aap figure dekh rahe ho. Jab aap khud synchronized likho, order same rakho aur ek test mein timeout mat lagane ki zarurat na pade. Agar test kabhi kabhi atke, order toot raha hai. Flaky hang ko race mat kehna. Use deadlock ki smell kehna.
+- **5. Edge.** Asli synchronized is order par atak jaata.
 
 ## Practice Questions
 

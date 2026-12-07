@@ -127,7 +127,7 @@ line: The lesson requests are login, create, and fetch. | Lesson requests login,
 line: Auth comes before the happy path. | Auth happy path se pehle aata hai.
 line: I keep the token value out of the file. | Token ki value file se bahar hai.
 line: I did not open Postman. | Maine Postman nahi khola.
-line: The print is the run. | Print hi run hai.
+line: Print hi run hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -138,6 +138,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Variable ka naam.** Collection variables ka idea: login ke baad token ka naam save hota hai, create ke baad id. Agli request wahi naam padhti hai. Value classroom mein demo-token aur 10 hain. Paytm ki live token yahan nahi aayegi. Aap variable ka naam likhte ho, value ko secret manager mein chhodte ho jab woh sachchi ho. Lesson value print ho sakti hai kyunki woh jhoothi hai. Real value print nahi honi chahiye. Program abhi variable print nahi karta. Aap notebook mein likho: lesson-token, lesson-id. Naam stable, value badal sakti hai.
 - **3. Chalana nahi.** Sach yeh hai ki aapne Postman ki window nahi kholi. Aapne Java mein naam print kiye. Paytm ke collection runner ka claim nahi karte. Interview mein bolo: I modeled a collection with three requests and three folders. I did not send them. Jab aap tool install karoge, tab yahi naam bana lena. Order mat badalna bina reason ke. Reason ho to expected output bhi badlega, kyunki yahan order hi test hai. Collection ka test yahi hai ki naam aur count stable hon.
 - **4. Agla test.** Agle chapter mein aap status aur body check karoge, collection ke request names pe. 200 pass, 500 fail. Body mein id=10 pass, bina id fail. Yeh pm.test ka model hai. Paytm ka script editor nahi khulega. Java if khulega. Aap collection ko pehle samajh chuke ho, isliye test ka ghar pata hai: kaun si request, kaun sa folder. Bina ghar ke assert ek number hai. Ghar ke saath woh ek case hai.
+- **5. Edge.** Plan mein poora JSON paste mat karo.
 
 ## Practice Questions
 

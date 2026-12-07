@@ -139,7 +139,7 @@ Trap woh line hai jo dimagh mein sahi lagti hai kyunki har Hindi shabd ki jagah 
 
 :::speak
 voice: en-US
-line: I see it differently. | Fully wrong personal hai.
+line: Fully wrong personal hai.
 line: I do not agree with the date. | Kis hisse se, woh bolo.
 line: I hear your point. The test is still red. | But no katta hai.
 line: We can park this and decide at four. | Agree to disagree kabhi kaam rok deta hai.
@@ -226,6 +226,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** I agree that the copy is ready.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "You are wrong" mat bolo. "I see it differently. The refund test is still red" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

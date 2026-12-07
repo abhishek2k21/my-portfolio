@@ -162,6 +162,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The 300 program.** Read the dry-run output in order. share 100 says the divide worked. A paid 300 names the payer. B owes A 100 and C owes A 100 are the debts. The sum of the debts is 200, which matches A's extra 200. The edge is gluing everything into one line: A paid 300 B 100 C 100. The reason for a failure disappears. Keep separate lines. An app like PhonePe shows rows. The lesson rows are println calls.
 - **3. The remainder.** Dry run: 300 / 3 = 100 and 300 % 3 = 0, line share 100 remainder 0. 100 / 3 = 33 and 100 % 3 = 1, line share 33 remainder 1. 33 * 3 = 99, so one rupee is left. The edge is calling 33 the share and dropping the 1. If three people pay 33, the pot is 99 and the bill was 100. One rupee is short. The program prints the remainder so the short is visible. An app like PhonePe might assign that rupee with a rule. The lesson rule for now is show, not assign.
 - **4. A group later.** A second bill can be 200 on paper, still three people, and the share would differ. The dry run does not add it. The edge is turning 300 + 200 = 500 into one share without saying there were two events. The history disappears. Version one is one event. In an interview, say one bill, one trace. An app like PhonePe shows a feed. The lesson is not a feed. Keep one event perfect.
+- **5. Edge.** Calling the net 300 means the sum is not zero.
 
 ## Practice Questions
 

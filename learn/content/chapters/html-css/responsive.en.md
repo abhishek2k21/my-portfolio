@@ -119,7 +119,7 @@ line: Do not turn zoom off. | Leave zoom on.
 line: Write the small screen first, then min-width. | Small screen first, then min-width.
 line: A rem follows the root font size. | rem follows the root font.
 line: A fluid image uses max-width 100 percent and height auto. | Fluid image: max-width 100 percent, height auto.
-line: Add a breakpoint when the content breaks. | Add a breakpoint when the content breaks.
+line: Add a breakpoint when the content breaks.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -130,6 +130,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Media queries.** A media query is a condition. @media (min-width: 40rem) is true when the viewport is 40rem wide or wider. 40rem is 40 times the root font. If the root is 16px, that is about 640px. If the root grows, the breakpoint grows too, which is a good thing. This pattern is called mobile-first. Base rules, outside any query, are for the small screen: one column and a gap of 12px. Inside the query, the only change is what the large screen adds: two columns. Do not hide the small screen inside the query.
 - **3. Relative units.** rem is the root em. 1.25rem is 1.25 times the root font. Writing heading and paragraph font-size, and a section gap, in rem builds one scale. em multiplies the current font. Padding of 0.5em inside a button grows with that button's own font. Nested em gets hard: a parent at 1.2em and a child at 1.2em become 1.44 together. So keep spacing that belongs to the page scale in rem. Keep spacing that belongs to this component's font in em.
 - **4. Mobile first.** Writing mobile-first does not mean fixing the phone later. It means writing the CSS that looks right with no query first. One column, a font someone can read, buttons a finger can press. Then a min-width query uses the space a large screen gives. If you design on a desktop and then build the phone with max-width, you often hide things. Hiding with display: none can remove content from the accessibility tree. In mobile-first you add. You do not remove.
+- **5. Edge.** user-scalable=no blocks zoom. Do not write it.
 
 ## Practice Questions
 

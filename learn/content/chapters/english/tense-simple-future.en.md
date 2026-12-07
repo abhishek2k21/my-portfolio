@@ -96,7 +96,6 @@ line: I will send the update after lunch. | The decision is now. The update goes
 line: I will raise the pull request before five. | Use this with a teammate or a manager.
 line: I will take a cab if it rains. | Use this outside, with a driver, a shop, or a stranger.
 line: I will call you after dinner. | Use this at home, with family or the people you live with.
-line: I will send the update after lunch. | After will, the verb comes directly. To is extra.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Will you send the update today? | Ask this back so the other person has a turn.
 line: I will add the logs. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Will plus the base verb.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I will to send the update after lunch". Keep "I will send the update after lunch".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

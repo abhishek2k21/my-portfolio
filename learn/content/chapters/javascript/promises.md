@@ -108,12 +108,12 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: A promise is an object for a later value or a failure. | Promise baad ki value ya failure ka object hai.
-line: It settles once, fulfilled or rejected. | Yeh ek baar settle hoti hai, fulfilled ya rejected.
-line: The then callback runs after the current synchronous lines. | then ka callback current synchronous lines ke baad chalta hai.
+line: Promise baad ki value ya failure ka object hai.
+line: Yeh ek baar settle hoti hai, fulfilled ya rejected.
+line: then ka callback current synchronous lines ke baad chalta hai.
 line: placed prints before paid. | placed paid se pehle print hota hai.
-line: catch takes the rejection reason. | catch rejection reason leta hai.
-line: then returns a new promise. | then naya promise return karta hai.
+line: catch rejection reason leta hai.
+line: then naya promise return karta hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -124,6 +124,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. then aur catch.** ready.then((value) => value + " ok") naya promise deta hai jiski value "paid ok" hogi. Pehla promise paid pe rehta hai. then mutate nahi karta. Isliye aap chain kar sakte ho bina purani value khoye. Agar callback promise return kare, agla then uske settle hone ka wait karta hai. Sample itni chain nahi karti. Ek then aur ek sync log order dikhane ke liye kaafi hain. Aap assignment mein chain karke paid ok print kar sakte ho, placed phir bhi pehle.
 - **3. Galtiyan.** Promise.reject bina catch ke process ko hamesha crash nahi karta, lekin warning aati hai aur baad mein future Node ise error bana sakta hai. Sample catch lagati hai. Aap experiment mein catch hataoge to stderr pe warning dikhegi aur stdout khali ho sakta hai. Course ka expected output sirf declined hai, warning nahi. Isliye catch rakho. then ka doosra argument bhi rejection pakadta hai: then(onOk, onErr). Alag catch padhne mein saaf hai. Sample alag catch rakhti hai.
 - **4. Ek chhota design.** paid ko string "error" mat banao. Failure Error object ho. Success data ho. then data padhe, catch error.message. Sample yahi split karti hai. Ek function jo kabhi string de aur kabhi throw kare, caller ko mushkil lagta hai. Promise mein woh split state mein hai. Aap type se nahi, state se jaante ho. typeof promise object hai. State dikhti nahi. then aur catch hi raste hain. Isliye promise ko sync value ki tarah mat padho.
+- **5. Edge.** Do then hon to registration order mein chalenge.
 
 ## Practice Questions
 

@@ -96,7 +96,6 @@ line: I need to deploy this today. | Aaj deploy karna hai. Need ke baad to plus 
 line: I want to add one more test before we ship. | Ship se pehle ek test aur add karna chahta hoon.
 line: I need to get off at the next stop. | Agle stop pe utarna hai.
 line: I finished cooking and started to wash up. | Khaana khatam kiya aur bartan shuru kiye.
-line: I need to deploy this today. | Need ke baad to plus verb aata hai. Ing yahan nahi baithta.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Do you want to review it now or after lunch? | Abhi review ya lunch ke baad.
 line: I enjoy testing the edge cases. | Turn ki doosri line, detail ke liye.
@@ -107,9 +106,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "I need to deploy this today". Aaj deploy karna hai. Need ke baad to plus verb.
-- **2. Line kaise banti hai.** I enjoy testing.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I need deploying this today" mat bolo. "I need to deploy this today" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

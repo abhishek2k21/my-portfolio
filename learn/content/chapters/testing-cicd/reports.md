@@ -125,6 +125,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Source.** Teen files hain. Jenkinsfile command. tests.yml command. result json counts. Zomato ka pipeline inme se koi nahi hai. Agar report mein likho Jenkins ne 1 fail diya, yeh jhoot hai. Jenkins chala nahi. Actions chala nahi. Json aapne likhi. Source ka naam result-lesson.json hona chahiye. Company ka naam source nahi hai. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 - **3. Row.** Safe row: tests 12, failed 1, skipped 0, source the lesson json, label lesson assumption, tool not started, not a Zomato suite. Derived 11 pass alag clause mein. Test name not in file. Itna bolo aur ruko. Down mat jodo. Owner mat jodo. Jenkins mat jodo. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
 - **4. Yaad.** Ek minute: 12, 1, 0 lesson assumption hain. Skip pass nahi hai. Naam file mein nahi hai. Zomato suite nahi hai. Jenkins ne yeh numbers nahi diye. Tool start nahi hua. Yeh classroom hai. Yeh kisi company ka live pipeline nahi hai. Jo number dikhe woh assumption hai. Jenkins ya Actions yahan start nahi hote.
+- **5. Edge.** Zomato ne test disable kiya, yeh sentence mana hai.
 
 ## Practice Questions
 

@@ -224,9 +224,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the line first.** Say this first: "What is your best price for this?" Ask for the best price. Polite and firm.
-- **2. How the line is built.** How much is this?
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Bhai give me best price only no". Keep "What is your best price for this?"
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

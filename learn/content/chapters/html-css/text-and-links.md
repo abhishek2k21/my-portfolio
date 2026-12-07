@@ -118,7 +118,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: A heading level is an outline, not a font size. | h1 outline hai, size CSS hai.
-line: A new thought is a new paragraph. | Naya vichaar naya p hai.
+line: Naya vichaar naya p hai.
 line: Use a list when you have several items. | Kai items hon to list.
 line: Link text should name the destination. | Link ka text jagah bataye.
 line: Strong means importance, not just bold. | strong importance hai.
@@ -133,6 +133,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Lists.** ul unordered list hai. Isme items ka order matlab nahi rakhta, jaise ek thali ke sides. ol ordered list hai. Isme order matlab rakhta hai, jaise recipe ke steps. Dono ke bacche li hote hain, list item. Seedha text ul ke andar mat likho. Har item apne li mein hona chahiye. Browser ul ko bullets deta hai aur ol ko numbers, user agent stylesheet se. Woh numbers aapke content ka hissa nahi hote. CSS unhe hata sakti hai, lekin list phir bhi list rehti hai assistive tech ke liye.
 - **3. Links.** a anchor element hai. Jab uspe href attribute hota hai, to woh link ban jata hai. href ka value address hai. Absolute address `https://` se shuru hota hai aur poori jagah batata hai. Relative address isi site ki doosri file ho sakti hai, jaise `menu.html` ya `places/pune.html`. `#lunch` same page ke ek id pe le jata hai, jab ek element ka id lunch ho. Bina href ke a kahin navigate nahi karta. Link ka visible text 'click here' mat likho. 'Full list' ya 'Pune restaurants' likho, taaki text akela bhi samajh aaye.
 - **4. Emphasis aur images.** strong element strong importance batata hai. 'Kitchen closed' jaise warning isi mein ho sakti hai. em element stress batata hai, jaise sentence ka woh hissa jispe aap bolte waqt zor doge. Browser strong ko aksar bold dikhata hai aur em ko italic, lekin yeh default style hai, matlab nahi. b element sirf bold style ke liye purana hai, bina importance ke. i element italic ke liye hai, jaise ek taxanomic name, bina stress ke. Jab matlab importance ho, strong likho. Jab sirf rang ya weight chahiye, CSS likho.
+- **5. Edge.** Ek page pe kai h1 outline ko bikhra dete hain.
 
 ## Practice Questions
 

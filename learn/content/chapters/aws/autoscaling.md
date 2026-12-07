@@ -120,8 +120,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Three numbers.** MinSize woh floor hai jisase kam instances nahi rehni chahiye. DesiredCapacity target hai. MaxSize ceiling hai. Sample mein floor 1, target 1, ceiling 2 hai taaki aap do machines se aage na socho is lesson mein. Yeh load test ka result nahi hai. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai.
 - **2. Health and replace.** HealthCheckType ELB ka matlab hai group load balancer ke health ko maane. Agar target unhealthy hai to group use replace kar sakta hai. EC2 health alag check hai. Sample ELB isliye likhta hai kyunki pichla chapter balancer tha. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
-- **3. What you attach later.** ASG ko subnets chahiye hote hain taaki instance kisi network mein boot ho. Sample VPCZoneIdentifier chhodta hai. Aap apni subnet ids lagana jab VPC ho. demo-orders-asg naam placeholder hai. Resource ka naam zor se bolo aur dekho ki usme demo ya placeholder shabd hai, kyunki asli naam yahan nahi hai. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
-- **4. Read the JSON.** Keys hain: AutoScalingGroupName, MinSize, MaxSize, DesiredCapacity, HealthCheckType. Koi metric, koi subnet, koi template nahi. Itna padh kar aap group ko count keeper samajh sakte ho. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+- **3. What you attach later.** ASG ko subnets chahiye hote hain taaki instance kisi network mein boot ho. Sample VPCZoneIdentifier chhodta hai. Aap apni subnet ids lagana jab VPC ho. demo-orders-asg naam placeholder hai.
+- **4. Read the JSON.** Keys hain: AutoScalingGroupName, MinSize, MaxSize, DesiredCapacity, HealthCheckType. Koi metric, koi subnet, koi template nahi. Itna padh kar aap group ko count keeper samajh sakte ho. Neeche ka output example hai. Is site ne koi cloud API nahi chalaayi.
+- **5. Edge.** Ek ke bina doosra adhura ho sakta hai.
 
 ## Practice Questions
 

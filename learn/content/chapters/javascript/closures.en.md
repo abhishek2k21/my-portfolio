@@ -131,11 +131,11 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: A closure remembers variables from where it was created. | A closure remembers variables from where it was created.
-line: The counter still changes after the outer function returns. | The counter still changes after the outer return.
+line: A closure remembers variables from where it was created.
+line: The counter still changes after the outer return.
 line: Each call of makeCounter creates a new count. | Each makeCounter call creates a new count.
-line: var in a loop shares one i. | var in a loop shares one i.
-line: let in the for header gives each iteration its own i. | let in the for header gives each iteration its own i.
+line: var in a loop shares one i.
+line: let in the for header gives each iteration its own i.
 line: A closure holds the binding, not a snapshot of an array. | A closure holds the binding, not an array snapshot.
 :::
 
@@ -147,6 +147,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The loop.** for (var i = 0; i < 3; i += 1) keeps changing one i. The functions you create inside the loop do not copy the current value of i. They hold that one binding. After the loop, i is 3, because the test fails when i is 3. Later fns[0]() also gives 3. The sample's second line is 3,3,3. This shows up when you do not call the function inside the loop, and you call it later. If you call it immediately inside the loop, i is the number at that moment, and the closure surprise does not appear.
 - **3. What leaks.** A closure holds the binding, not a copy of the value. If the binding's value is an object or an array, a later push still shows. function hold(list) { return () => list.length; } remembers list. If you list.push(1) outside, the inner length changes. That is a bug when you thought the function took a snapshot. If you want a snapshot, hold list.slice(), or copy a number into a const. A let i binding is new, and an object can still be the same one. The sample holds numbers, not an array, so this is extra.
 - **4. Everyday use.** function onBuy(id) { return () => console.log(id); } gives each button its own id. const handler = onBuy("A1"); handler() prints A1, even if an outer id changes, because the parameter belongs to that call. The listener from the events chapter can be this inner function. In the model, on(button, "click", onBuy("A1")) can put a different id on a different button. The sample files do not click. They show the counter and the loop. The idea is the same: the function runs later and holds the variable from when it was created.
+- **5. Edge.** An inner let count resets every call.
 
 ## Practice Questions
 

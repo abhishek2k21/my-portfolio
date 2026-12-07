@@ -138,6 +138,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. One read.** MenuDocumentDemo prints a last line read dosa price=70. It comes from the second item in the array. There is no network round. One object, one loop. In real Mongo this would be one find, and a projection could exist. Here the loop is the find. The point is that the price is not in a table outside the restaurant. People who keep every dish as a separate row need two reads. Embed makes one read enough when the list is small.
 - **3. Embed or reference.** EmbedVsRefDemo prints four lines. The menu is embedded because it is read with the restaurant. City id c9 is a reference because many restaurants share Pune. One read brings the menu, idli 40 and dosa 70. A second read brings the city name Pune. The cost of two reads is fine when the city changes rarely and many people use it. If you copy the city into one read, a rename of Pune means writing every restaurant.
 - **4. What the server does not do.** Both programs write concept-model in a comment. The page then knows this is not a verified production driver. You are learning embed and reference. You are not running a Mongo shell. When you install Mongo on your machine, apply this same decision to documents. Until then the print is the syllabus. Do not write a false claim, such as that we joined a cluster.
+- **5. Edge.** If the menu is large, think about embed again.
 
 ## Practice Questions
 

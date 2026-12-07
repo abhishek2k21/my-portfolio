@@ -2,15 +2,15 @@
 title: "Concurrent collections"
 slug: concurrent-collections
 section: java-concurrency
-description: "Learn ConcurrentHashMap by tracing order 12 and amount 100, where distinct keys stay safe and merge turns 60 plus 40 into 100."
+description: "Learn ConcurrentHashMap where distinct keys stay safe and merge turns 60 plus 40 into 100."
 tags: [concurrenthashmap, merge, hashmap]
 ---
 
 ## Introduction
 
-Concurrent collections is a rule you should be able to say out loud in a backend interview. A concurrent collection is a data structure that many threads can use together without locking the whole map. A picture that helps: two counters can write different bills. If both write the same bill, a rule is needed so the total is not lost. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Concurrent collections is a rule you should be able to say out loud in a backend interview. A concurrent collection is a data structure that many threads can use together without locking the whole map. A picture that helps: two counters can write different bills. If both write the same bill, a rule is needed so the total is not lost. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: Why HashMap is unsafe, ConcurrentHashMap put, merge, and Check then act. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: containsKey followed by put is still a race, even when the map is concurrent. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: Why HashMap is unsafe, ConcurrentHashMap put, merge, and Check then act. The edge case that should stay in your notes is this: containsKey followed by put is still a race, even when the map is concurrent. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. Why HashMap is unsafe
 
@@ -20,7 +20,7 @@ The failure mode is part of the feature. No exception does not mean safe. Someti
 
 ### 1.1 Two puts at once
 
-Two puts at once means this in plain words. HashMap resize and link updates were written for one thread. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Putting order 12 with amount 100 and key 13 at the same time on a HashMap gives no guarantee. If you cannot recompute that by hand, the definition is still foggy.
+Two puts at once means this in plain words. HashMap resize and link updates were written for one thread. Walk the numbers before you add tool names. Putting order 12 with amount 100 and key 13 at the same time on a HashMap gives no guarantee. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for Two puts at once is the case people skip. SynchronizedMap locks the whole map. That is a different tradeoff from a concurrent map. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
@@ -38,11 +38,11 @@ Before you close the page, say the break without looking. Two plain puts on the 
 
 ### 2.1 Distinct keys
 
-Read this as a bug you want to prevent. Distinct keys do not replace each other's entries. The safe walk uses order 12 and amount 100. Order 12 with amount 100 and the other value 40 both remain in the map. That is Distinct keys with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. Distinct keys do not replace each other's entries. Order 12 with amount 100 and the other value 40 both remain in the map. That is Distinct keys with the numbers still visible, not a definition floating alone.
 
-Interviews stall on the edge, not on the definition. A null key is not allowed in ConcurrentHashMap. HashMap allows one null key. Keep amount 100 as the good input for Distinct keys, then show the input that must not follow the same branch. That pair is the answer. Keep the name Distinct keys tied to order 12 and amount 100 so the revision stays concrete.
+Interviews stall on the edge, not on the definition. A null key is not allowed in ConcurrentHashMap. HashMap allows one null key. Keep amount 100 as the good input for Distinct keys, then show the input that must not follow the same branch. That pair is the answer.
 
-This program shows Distinct keys with the JDK only. It is real JDK code, and it is not a framework simulation. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Distinct keys with the JDK only. It is real JDK code, and it is not a framework simulation.
 
 ```java MapTwoKeys.java run
 public class MapTwoKeys {
@@ -68,9 +68,9 @@ order 100 other 40
 
 ### 2.2 The last put on one key
 
-Picture a whiteboard. On the left write order 12 and amount 100. If you write 100 and then 80 on order 12, 80 remains, not 180. On the right write the name The last put on one key. put on the same key replaces. It does not add. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. If you write 100 and then 80 on order 12, 80 remains, not 180. On the right write the name The last put on one key. put on the same key replaces. It does not add. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. If you need a total, do not use put. Use merge or compute. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain The last put on one key.
+A service that only rehearses the success path will ship the bug. If you need a total, do not use put. Use merge or compute. Write the bad input under the good one.
 
 ## 3. merge
 
@@ -80,11 +80,11 @@ Now break the sample on purpose. Do not put a side effect in the function. It ca
 
 ### 3.1 An atomic add
 
-A reviewer asks what An atomic add changes for a single request. The combine step of merge is atomic for that key. You answer with the sample, not with a diagram full of arrows. On order 12, 60 plus 40 become total 100, no matter which one runs first. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what An atomic add changes for a single request. The combine step of merge is atomic for that key. You answer with the sample, not with a diagram full of arrows. On order 12, 60 plus 40 become total 100, no matter which one runs first.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of An atomic add. Then apply this break: Learn how the first value is stored directly and the function runs when a value is already there. Both checks belong in the spoken answer.
 
-This program shows An atomic add with the JDK only. It is real JDK code, and it is not a framework simulation. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows An atomic add with the JDK only. It is real JDK code, and it is not a framework simulation.
 
 ```java MergeSameKey.java run
 public class MergeSameKey {
@@ -116,15 +116,15 @@ The failure mode is part of the feature. A long function holds the key lock for 
 
 ## 4. Check then act
 
-Picture a whiteboard. On the left write order 12 and amount 100. For order 12 and amount 100, containsKey can be false, another thread can insert 100, and your put can erase it. On the right write the name Check then act. Check then act means look first and write later. Another thread slips in between the two calls. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. On the right write the name Check then act. Check then act means look first and write later. Another thread slips in between the two calls. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. putIfAbsent or merge close that gap. Two separate calls do not. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Check then act. Keep the name Check then act tied to order 12 and amount 100 so the revision stays concrete.
+A service that only rehearses the success path will ship the bug. putIfAbsent or merge close that gap. Two separate calls do not. Write the bad input under the good one.
 
 ### 4.1 The gap in the middle
 
-Separate the word from the effect. The word is The gap in the middle. The effect on the sample is next. The gap exists because containsKey and put are separate atomic calls. Amount 100 for order 12 can arrive from another thread inside that gap. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is The gap in the middle. The effect on the sample is next. The gap exists because containsKey and put are separate atomic calls. Amount 100 for order 12 can arrive from another thread inside that gap.
 
-Put the boundary next to the result. Both calls can be on a concurrent map and the pair is still not atomic. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that The gap in the middle must handle.
+Put the boundary next to the result. Both calls can be on a concurrent map and the pair is still not atomic. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 Use one method
 
@@ -138,26 +138,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: HashMap resize and link updates were written for one thread. | HashMap resize and link updates were written for one thread.
-line: The bug stays quiet A test passes once and production data is. | The bug stays quiet. A test passes once and production data is wrong.
-line: Distinct keys do not replace each other's entries. | Distinct keys do not replace each other's entries.
-line: put on the same key replaces It does not add. | put on the same key replaces. It does not add.
-line: The combine step of merge is atomic for that key. | The combine step of merge is atomic for that key.
-line: The function should only turn two numbers into a new number It. | The function should only turn two numbers into a new number. It should not call a database.
+line: HashMap resize and link updates were written for one thread.
+line: The bug stays quiet. A test passes once and production data is wrong.
+line: Distinct keys do not replace each other's entries.
+line: put on the same key replaces. It does not add.
+line: The combine step of merge is atomic for that key.
+line: The function should only turn two numbers into a new number. It should not call a database.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Why HashMap is unsafe.** Two puts at once means this in plain words. HashMap resize and link updates were written for one thread. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Putting order 12 with amount 100 and key 13 at the same time on a HashMap gives no guarantee. If you cannot recompute that by hand, the definition is still foggy.
-- **2. ConcurrentHashMap put.** Read this as a bug you want to prevent. Distinct keys do not replace each other's entries. The safe walk uses order 12 and amount 100. Order 12 with amount 100 and the other value 40 both remain in the map. That is Distinct keys with the numbers still visible, not a definition floating alone.
-- **3. merge.** A reviewer asks what An atomic add changes for a single request. The combine step of merge is atomic for that key. You answer with the sample, not with a diagram full of arrows. On order 12, 60 plus 40 become total 100, no matter which one runs first. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. Check then act.** Separate the word from the effect. The word is The gap in the middle. The effect on the sample is next. The gap exists because containsKey and put are separate atomic calls. Amount 100 for order 12 can arrive from another thread inside that gap. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. Why HashMap is unsafe.** Two puts at once means this in plain words. HashMap resize and link updates were written for one thread. Walk the numbers before you add tool names. Putting order 12 with amount 100 and key 13 at the same time on a HashMap gives no guarantee. If you cannot recompute that by hand, the definition is still foggy.
+- **2. ConcurrentHashMap put.** Read this as a bug you want to prevent. Distinct keys do not replace each other's entries. Order 12 with amount 100 and the other value 40 both remain in the map. That is Distinct keys with the numbers still visible, not a definition floating alone.
+- **3. merge.** A reviewer asks what An atomic add changes for a single request. The combine step of merge is atomic for that key. You answer with the sample, not with a diagram full of arrows. On order 12, 60 plus 40 become total 100, no matter which one runs first.
+- **4. Check then act.** Separate the word from the effect. The word is The gap in the middle. The effect on the sample is next. The gap exists because containsKey and put are separate atomic calls. Amount 100 for order 12 can arrive from another thread inside that gap.
+- **5. Edge.** Boundary: SynchronizedMap locks the whole map. That is a different tradeoff from a concurrent map. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain Two puts at once using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: HashMap resize and link updates were written for one thread. Sample: Putting order 12 with amount 100 and key 13 at the same time on a HashMap gives no guarantee.

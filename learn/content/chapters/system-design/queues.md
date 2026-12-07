@@ -134,10 +134,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: A queue moves the wait. Max depth in this trace is 3. Three hundred jobs at 25 a second take 12 seconds to drain. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: The first checkpoint prints 3. | Pehla checkpoint 3 print karta hai.
-line: The second checkpoint prints 12. | Doosra checkpoint 12 print karta hai.
-line: A queue holds jobs so the producer can return before the consumer finishes. | Queue jobs rok ke rakhti hai taaki producer consumer ke khatam hone se pehle return kar sake.
-line: These figures are a lesson assumption, not a private measurement. | Yeh figures lesson assumption hain, private measurement nahi.
+line: Pehla checkpoint 3 print karta hai.
+line: Doosra checkpoint 12 print karta hai.
+line: Queue jobs rok ke rakhti hai taaki producer consumer ke khatam hone se pehle return kar sake.
+line: Yeh figures lesson assumption hain, private measurement nahi.
 line: I will not invent an internal number for Ola. | Main Ola ka andar ka number invent nahi karunga.
 :::
 
@@ -147,8 +147,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Queue kyun hai.** Queue producer aur consumer ke beech baithti hai. Depth batati hai kitne jobs wait kar rahe hain. Depth tab badhti hai jab aana, consume rate se zyada ho. Drain time depth ko har second khatam hone wale jobs se divide karke upar round hai. At least once delivery job ko do baar chala sakti hai, isliye worker ko dobara chalna safe hona chahiye. Order aksar ek partition ke andar hota hai, poore system pe nahi. Latency, ek job ka wait, depth ke saath badhti hai chahe consumer ki speed wahi rahe. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Ola ka dashboard dekh liya. Ek system jaise Ola ride request ko queue mein daal sakta hai aur matcher use tab nikaale jab driver lookup khali ho.
 - **2. Sabse gehra size.** Events 1, 1, 1, -1, 1, -1 enqueue ya dequeue karte hain. Size 3 tak jaata hai aur usse upar nahi, isliye max depth 3 hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Ola ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Drain time.** Lesson assumption 300 jobs wait kar rahe hain aur 25 har second khatam hote hain. 300 ko 25 se divide karne pe 12 seconds hain. Is trace ko pehle program ke output 3 se mat jodo jab tak units same na hon. Yeh Ola ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **4. Interview mein kaise bolo.** Queue wait ko shift karti hai. Is trace mein max depth 3 hai. Teen sau jobs, 25 per second, 12 seconds mein drain hote hain. Is line mein definition aur number dono hain. Queue producer aur consumer ke beech baithti hai. Depth batati hai kitne jobs wait kar rahe hain. Depth tab badhti hai jab aana, consume rate se zyada ho. Drain time depth ko har second khatam hone wale jobs se divide karke upar round hai. At least once delivery job ko do baar chala sakti hai, isliye worker ko dobara chalna safe hona chahiye. Order aksar ek partition ke andar hota hai, poore system pe nahi. Latency, ek job ka wait, depth ke saath badhti hai chahe consumer ki speed wahi rahe.
+- **3. Drain time.** Lesson assumption 300 jobs wait kar rahe hain aur 25 har second khatam hote hain. 300 ko 25 se divide karne pe 12 seconds hain. Is trace ko pehle program ke output 3 se mat jodo jab tak units same na hon.
+- **4. Interview mein kaise bolo.** Queue wait ko shift karti hai. Is trace mein max depth 3 hai. Teen sau jobs, 25 per second, 12 seconds mein drain hote hain. Is line mein definition aur number dono hain. Queue producer aur consumer ke beech baithti hai. Depth batati hai kitne jobs wait kar rahe hain.
+- **5. Edge.** Depth 301 aur 25 per second pe upar round 13 seconds hai, 12 nahi.
 
 ## Practice Questions
 

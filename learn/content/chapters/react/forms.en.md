@@ -138,6 +138,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Submit.** One case you can retell is enough to show that you understand Trim then test. Trim the string, then treat an empty result as empty. A name with side spaces is still that name. IRCTC prints empty for spaces and ok:Asha for a padded Asha. Do not send the untrimmed string to the booking call. empty here is a field error, not a network error. When you speak, keep empty separate from ok.
 - **3. Errors.** Field error is the idea to name first. A field error is about that input. Show text next to it. Do not rely on a red border alone. IRCTC can say Enter a passenger name under the box when submit returns empty. A screen reader needs the text, not only a colour. Tie the message to the input with a label and an error id when you build the real markup. When you speak, keep text separate from colour alone.
 - **4. How to say it.** One case you can retell is enough to show that you understand Three parts. State holds the name, onChange updates it, and submit trims and rejects empty after preventDefault. IRCTC's two samples are the change path and the submit path. Say controlled if React state is the source of truth. Mention the label and the text error if they ask about accessibility. When you speak, keep state separate from submit.
+- **5. Edge.** A value without onChange freezes the input.
 
 ## Practice Questions
 

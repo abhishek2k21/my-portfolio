@@ -92,7 +92,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit. | Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit.
+line: Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit.
 line: The sprint goal does not change because a new idea arrived on Wednesday. | Use this with a teammate or a manager.
 line: Fifteen minutes, standing if you can. Then back to work. | Use this outside, with a driver, a shop, or a stranger.
 line: I will time a pretend standup at home. Fifteen minutes, then stop. | Use this at home, with family or the people you live with.
@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Planning: how much the team can take.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Standup is a status meeting for the manager". Keep "Standup is for the team: yesterday, today, blocker".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

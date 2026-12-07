@@ -96,7 +96,6 @@ line: Could you say that again, slowly? | Again, slowly. Not the whole meeting. 
 line: I lost you after the word token. From there, please. | Use this with a teammate or a manager.
 line: Sorry, the traffic is loud. Was that gate two? | Use this outside, with a driver, a shop, or a stranger.
 line: You said eight, right? | Use this at home, with family or the people you live with.
-line: Could you say that again, slowly? | Yes yes shows up when you did not hear. The wrong action comes later.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Which part should I repeat? | Ask this back so the other person has a turn.
 line: Could you spell that? | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Could you say that again, slowly?
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Yes yes, I got it". Keep "Could you say that again, slowly?"
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

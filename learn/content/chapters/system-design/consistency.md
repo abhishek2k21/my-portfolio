@@ -129,10 +129,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: Strong means the latest write. Eventual means a copy can be old for a while. A quorum of five is three. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: The first checkpoint prints 3. | Pehla checkpoint 3 print karta hai.
-line: The second checkpoint prints 2. | Doosra checkpoint 2 print karta hai.
-line: Strong means you read the latest write. Eventual means copies catch up, and a read can be old for a while. | Strong ka matlab latest write padhna hai. Eventual ka matlab copies baad mein milti hain, aur read thodi der purani ho sakti hai.
-line: These figures are a lesson assumption, not a private measurement. | Yeh figures lesson assumption hain, private measurement nahi.
+line: Pehla checkpoint 3 print karta hai.
+line: Doosra checkpoint 2 print karta hai.
+line: Strong ka matlab latest write padhna hai. Eventual ka matlab copies baad mein milti hain, aur read thodi der purani ho sakti hai.
+line: Yeh figures lesson assumption hain, private measurement nahi.
 line: I will not invent an internal number for Amazon. | Main Amazon ka andar ka number invent nahi karunga.
 :::
 
@@ -142,8 +142,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Strong aur eventual.** Strong consistency ka matlab hai read latest write dekhe. Eventual consistency ka matlab hai replicas, data ki copies, baad mein barabar hon, isliye read purani ho sakti hai. Read-your-writes ka matlab hai aap apna update dekho. Causal consistency ka matlab hai aap woh writes dekho jinhone yeh cheez banayi, order mein. Quorum majority hai: paanch copies pe five over two ka floor, plus one, yaani teen. Model isse chuno ki purani read kitni galat mehsoos hogi. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Amazon ka dashboard dekh liya. Ek system jaise Amazon order status quorum se dikha sakta hai aur profile photo us copy se jo baad mein pakde.
 - **2. Quorum kitna hai.** Paanch nodes. Quorum nodes ko do se divide karke plus one hai. Integer math mein paanch divided by two 2 hai, plus one 3 hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Amazon ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Kitni copies purani hain.** Primary version 10 hai. Copies 10, 10, 9, aur 8 hain. Do copies 10 se peeche hain. Is trace ko pehle program ke output 3 se mat jodo jab tak units same na hon. Yeh Amazon ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **4. Interview mein kaise bolo.** Strong matlab latest write. Eventual matlab copy thodi der purani ho sakti hai. Paanch ka quorum teen hai. Is line mein definition aur number dono hain. Strong consistency ka matlab hai read latest write dekhe. Eventual consistency ka matlab hai replicas, data ki copies, baad mein barabar hon, isliye read purani ho sakti hai. Read-your-writes ka matlab hai aap apna update dekho. Causal consistency ka matlab hai aap woh writes dekho jinhone yeh cheez banayi, order mein. Quorum majority hai: paanch copies pe five over two ka floor, plus one, yaani teen. Model isse chuno ki purani read kitni galat mehsoos hogi.
+- **3. Kitni copies purani hain.** Primary version 10 hai. Copies 10, 10, 9, aur 8 hain. Do copies 10 se peeche hain. Is trace ko pehle program ke output 3 se mat jodo jab tak units same na hon.
+- **4. Interview mein kaise bolo.** Strong matlab latest write. Eventual matlab copy thodi der purani ho sakti hai. Paanch ka quorum teen hai. Is line mein definition aur number dono hain.
+- **5. Edge.** Chaar nodes pe quorum 4/2+1 = 3 hai, 2 nahi. Integer division matter karti hai.
 
 ## Practice Questions
 

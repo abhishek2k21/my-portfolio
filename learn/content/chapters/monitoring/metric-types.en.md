@@ -116,8 +116,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Counter.** You do not reset a counter downward from application code. It keeps rising. On restart the process starts fresh and the counter can begin at 0. Prometheus understands that jump and computes a rate. The sample has no rate, only a total of 3. Do not put a secret or an account id in a metric label. This page does not start Prometheus.
 - **2. Gauge and histogram.** checkout_queue 4 means 4 pieces of work are waiting right now, in this lesson line. The next scrape could be 2. A gauge is the current value. Do not call it a total. 4 is not a live broker queue. An alert should ring when a person can do something, not on every wiggle.
-- **3. Exposition text.** In Prometheus text format, a TYPE line names the metric and the type, then a line has the name and the value. The sample has both a counter and a gauge. The format is written at [exposition formats](https://prometheus.io/docs/instrumenting/exposition_formats/). We wrote short lines. Do not put a secret or an account id in a metric label. This page does not start Prometheus.
-- **4. Read the text.** Read the file: two TYPE comments, then two value lines. http_requests_total is a counter. checkout_queue is a gauge. The example output names those two numbers and says they are lesson lines. An alert should ring when a person can do something, not on every wiggle. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **3. Exposition text.** In Prometheus text format, a TYPE line names the metric and the type, then a line has the name and the value. The sample has both a counter and a gauge. The format is written at [exposition formats](https://prometheus.io/docs/instrumenting/exposition_formats/). We wrote short lines. This page does not start Prometheus.
+- **4. Read the text.** Read the file: two TYPE comments, then two value lines. http_requests_total is a counter. checkout_queue is a gauge. The example output names those two numbers and says they are lesson lines. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **5. Edge.** A restart can set a counter back to 0.
 
 ## Practice Questions
 

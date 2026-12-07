@@ -254,6 +254,7 @@ Write-through and write-behind are names only. In write-through the app writes t
 - **3. TTL and eviction.** When memory is full, Redis applies an eviction policy.
 - **4. Persistence: RDB and AOF.** Persistence means writing data to disk so a restart can load it again.
 - **5. Cache-aside, stampede, and invalidation.** ![Cache-aside: the app checks the cache, then the database on a miss](../../../assets/linkedin/redis-cache-aside.png)
+
 ## Practice Questions
 
 1. Why is a cache kept in RAM, and why can the value still be wrong after a hit?

@@ -138,7 +138,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 voice: en-US
 line: The fail line has expected and actual. | Expected and actual on the fail line.
 line: I catch the exact exception type. | Catch the exact type.
-line: A bare fail hides the gap. | A bare fail hides the gap.
+line: A bare fail hides the gap.
 line: One question gets one assert. | One question, one assert.
 line: I do not put a session id in the message. | No session id in the message.
 line: There is no JUnit jar on this page. | No JUnit jar on this page.
@@ -152,6 +152,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The message.** A gap of 10 points you at the bug. 90 is often a wrong factor, not a mystery. A Swiggy total might have used the wrong qty. You start from the message, not from the whole method. Without a message you read the method. With a message you read one line. That is why assert text is expensive. Keep it short and complete. total expected 100 actual 90 is complete. total failed is short and thin. The structure chapter gave the name. Here the numbers arrive.
 - **3. How many asserts.** total 100 and a qty throw are not one question. Two methods. On a Swiggy checkout, total and coupon are separate asserts. Put them in one test and the first fail hides the second. JUnit can stop at the first assert. Our model prints both because they are two calls, not two asserts in one method. Know the difference. The data loop in the next chapter will print three cases and will not stop. That is a different design: one rule, many rows. Here there are two rules.
 - **4. Three cases next.** The next chapter's loop will print three cases. 25 times 4, 10 times 0, and 5 times 2. Three rows of totals like Swiggy. One method, many data. The assertion is this same eq, inside the loop. You already understand one assert. Then you will run it three times. A fail in the middle will show, without stopping the loop. That is a data-driven assert. The structure stays. The rows change.
+- **5. Edge.** This is not a real Swiggy total.
 
 ## Practice Questions
 

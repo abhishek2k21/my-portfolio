@@ -133,8 +133,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. The pipeline block.** The word pipeline is the outer block. Right inside it, agent any means any available agent may run the work. Inside stages, each stage has its own name and its own steps. Those three words are the map of the file. Do not mix them up. When you retell this to a friend, use the demo order service and do not invent a private company story.
 - **2. Stages and steps.** stage('Build') and stage('Test') matter because the log and the UI show the phase by that name. Keep the name short and tied to the work. A name like mystery or step1 means nobody knows what the phase did two weeks later. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
-- **3. The post block.** The post block comes after stages. A step inside always still runs when Build or Test fails. That is why people put cleanup, or a simple finished message, here. In the sample, echo 'pipeline finished' sits inside always. When you retell this to a friend, use the demo order service and do not invent a private company story.
-- **4. What this page checks.** In the Groovy file every { needs a }, and parentheses need to match too. The site build does not start Jenkins, but it can check that the braces balance. You can count them by eye: pipeline, stages, two stage blocks, two steps blocks, post, and always. Say the step names out loud once, from the first step to the last, before you look at the sample file again.
+- **3. The post block.** The post block comes after stages. A step inside always still runs when Build or Test fails. That is why people put cleanup, or a simple finished message, here. In the sample, echo 'pipeline finished' sits inside always.
+- **4. What this page checks.** In the Groovy file every { needs a }, and parentheses need to match too. The site build does not start Jenkins, but it can check that the braces balance. You can count them by eye: pipeline, stages, two stage blocks, two steps blocks, post, and always.
+- **5. Edge.** A scripted pipeline does not keep these places fixed, so the first file should stay declarative.
 
 ## Practice Questions
 

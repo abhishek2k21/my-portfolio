@@ -133,12 +133,12 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: The test names the action. The page keeps the locator. | Test action bolta hai. Page locator rakhti hai.
+line: Test action bolta hai. Page locator rakhti hai.
 line: One class is one screen. | Ek class ek screen hai.
 line: An empty user stays on the page. | Khali user page pe stay karta hai.
 line: I do not put CSS in the expected result. | Expected mein CSS nahi likhta.
-line: The method name should not be html. | Method ka naam html nahi hona chahiye.
-line: No browser opens for this model. | Is model ke liye browser nahi khulta.
+line: Method ka naam html nahi hona chahiye.
+line: Is model ke liye browser nahi khulta.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -149,6 +149,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Test patla rahe.** Test mein teen lines kaafi hain. Data: demo aur lesson. Call: submit. Expect: login submitted. CSS line test mein nahi. Woh PageAction ke field mein hai. Agar aap expect ke andar bhi css likhoge to page object adhoora hai. Expected user ka result hai, locator nahi. login submitted theek hai. css #user theek nahi expected mein. Uber jaisi app pe rider ko result dikhta hai, html nahi. Aapka assert bhi wahi language bole. Program abhi assert nahi karta, print karta hai. Baad ke framework chapter mein if pass fail banega. Yahan print hi check hai.
 - **3. Antipatterns.** God class woh hai jisme login, map, payment, aur profile sab methods hon. Koi bhi change us file ko chhuta hai. Review mushkil hota hai. PageSplit iska jawab hai. Do chhoti classes. Aap teesri tab banate ho jab teesri screen ho. Pehle se fifty methods mat banao. Uber jaisi app badi hai. Aapka classroom do pages ka hai. Jab aap selenium flow likhoge, test in do classes ko call karega. Test ke beech mein locator nahi aayega. Agar aaye to page object ka rule toota hai. Use wapas method mein le jao.
 - **4. Aage ka flow.** Agle chapter mein Selenium ka flow hai: open, find, wait, click. Page object us flow ko method mein band karta hai. Bina page object ke woh char steps har test mein copy honge. Aap dono chapters ko saath padhna. Uber jaisi booking pe yahi char steps har button pe hote hain. Unhe ek baar likho. Concept-model phir bhi rahega kyunki driver nahi hai. Aap print se dekho ge ki order sahi hai. Real jar baad ki baat hai. Pehle design.
+- **5. Edge.** Expected mein locator mat likho.
 
 ## Practice Questions
 

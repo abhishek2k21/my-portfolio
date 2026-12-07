@@ -131,8 +131,8 @@ line: Latency is the wait for one request. Throughput is how many finish per sec
 line: On this path the hops add up to 75 milliseconds. | Is path pe hops ka sum 75 milliseconds hai.
 line: Capacity is 500 per second and 720 arrive, so the gap is 220. | Capacity 500 per second hai aur 720 aati hain, isliye gap 220 hai.
 line: I will not add milliseconds to requests per second. | Main milliseconds ko requests per second mein nahi jodunga.
-line: A queue adds wait on top of the 75 millisecond service time. | Queue 75 millisecond service time ke upar wait jodti hai.
-line: These figures are lesson assumptions, not a private measurement. | Yeh figures lesson assumption hain, koi private measurement nahi.
+line: Queue 75 millisecond service time ke upar wait jodti hai.
+line: Yeh figures lesson assumption hain, koi private measurement nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -143,6 +143,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Throughput: ek second ka kaam.** Capacity ko peak CPU mat samajh lena jab tak aapne measure na kiya ho. Yahan 500 ek di hui assumption hai, taaki subtraction seedhi rahe. Agar asli system 500 tab karta hai jab database healthy hai, aur database slow ho jaaye, to capacity girti hai. Tab gap aur badhta hai. Interview mein bolo: 'Given capacity 500 and arrival 720, the uncovered rate is 220 per second.' Given wala word assumption ko visible rakhta hai.
 - **3. Queue latency badhati hai.** Ek chhota dry run karo. Second 1 pe 220 requests line mein hain aur koi purani line nahi hai. Capacity 500 hai, lekin arrival 720 thi, isliye 220 bachi. Agar agli second bhi wahi gap rahe, line 440 ho jaati hai. Latency tab '75 ms' nahi reh sakti, kyunki 440 requests ka wait service time se bada ho jayega. Yahan main exact queue delay ka formula nahi chahata. Main yeh chahta hoon ki aap direction sahi bolo: line lambi, wait zyada, throughput tab bhi 500.
 - **4. Dono numbers ek saath.** Beginner aksar number pehle bolta hai kyunki number yaad hai. 75 tab tak kamzor hai jab tak aap yeh na kaho ki yeh teen hops ka sum hai. 220 tab tak kamzor hai jab tak aap yeh na kaho ki yeh arrival minus capacity hai. Definition number ko source deti hai. Source ke bina interviewer sochega ki aapne company ka andar ka dashboard dekh liya. Aapne lesson assumption jodi hai. Yeh farak credibility ka hai.
+- **5. Edge.** Agar network hop na ho to 60 ms, lekin phir aap woh scene alag se bolo.
 
 ## Practice Questions
 

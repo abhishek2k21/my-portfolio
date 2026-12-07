@@ -98,7 +98,7 @@ line: The road was closed for an hour. | Sadak ek ghante band thi.
 line: The rent was paid on the second. | Rent do tareekh ko diya gaya.
 line: The bug was fixed yesterday. | Was ke baad participle chahiye. Fix base hai, fixed participle hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
-line: When was it deployed? | When was it deployed se time poochho.
+line: When was it deployed se time poochho.
 line: The bug was found in checkout. | Turn ki doosri line, detail ke liye.
 :::
 
@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Be plus past participle.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "The bug was fix yesterday" mat bolo. "The bug was fixed yesterday" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

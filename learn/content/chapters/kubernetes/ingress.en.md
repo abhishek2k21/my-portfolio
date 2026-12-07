@@ -143,6 +143,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Path types.** Prefix /api matches /api/menu and, in some versions, can also match /apiary, because it is a string prefix. Newer rules treat /api as a path segment so /apiary is not taken. Behavior depends on the version. So think about the path as /api/ with a trailing slash and test it. Exact /api is only /api, not /api/menu. Prefix is more useful for an API. The sample is Prefix. Run one example from your controller's docs. Do not assume from memory.
 - **3. TLS briefly.** spec.tls takes hosts and a secretName. The Secret type is kubernetes.io/tls, with tls.crt and tls.key. Do not put the key in git. A tool such as cert-manager can create the cert later. The sample leaves this complexity out. In an interview, say this much: an Ingress can terminate TLS at the controller, and then HTTP can continue to the Service inside. End-to-end TLS is a different design. Do not call them the same.
 - **4. What to remember.** One minute in an interview: the client sends host and path, the controller reads the rule, the Service sends to ready pods, and the pod answers. Four actors. An Ingress alone listens to nothing. A Service is L4. An Ingress is L7. You want both when HTTP comes from outside. If you are only inside the cluster, you do not need an Ingress. A Service is enough. The sample shows an outside host, so there is an Ingress.
+- **5. Edge.** The path /api is not the container port 8080.
 
 ## Practice Questions
 

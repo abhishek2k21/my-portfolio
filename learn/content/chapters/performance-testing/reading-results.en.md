@@ -115,7 +115,7 @@ line: Ten of one thousand is 1 percent in the lesson file. | 10 of 1000 is 1 per
 line: p95 of 450 ms is not every payment. | 450 ms is not every payment.
 line: Throughput is not in the file because seconds are absent. | Throughput is not in the file.
 line: I do not call this a live dashboard. | Not a live dashboard.
-line: Samples are not users. | Samples are not users.
+line: Samples are not users.
 line: I do not invent a missing key. | Do not invent a missing key.
 :::
 
@@ -127,6 +127,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. What is absent.** If someone says 1000 requests in 10 seconds, that would be 100 per second. The file does not contain 10 seconds. That sentence is not yours. Do not invent a PhonePe rate and say it in an interview. Say throughput is not in the lesson file because seconds are absent. That answer is not weak. It is the SDET answer. What was not measured is not hidden. You call it not in file.
 - **3. How you say it.** A safe sentence: in the lesson file, 10 of 1000 requests are errors, which is 1 percent, and p95 is 450 ms. Throughput is not in the file. This is not a PhonePe dashboard. Say that and stop. Do not add slow. Do not add customers. Do not add a trend. Do not add 800 ms. That discipline is result reading. A colored line on a graph comes later, when a run exists.
 - **4. Remember.** In one minute, the same safe sentence. 10 of 1000 is 1 percent. p95 is 450 ms in the lesson file. Throughput is not in the file. This is not a PhonePe dashboard. These are samples, not users. 200 users belong to another file. This is a classroom. This is not live traffic from a company. A number you see is an assumption. The tool does not start here.
+- **5. Edge.** You do not invent a timeout column.
 
 ## Practice Questions
 

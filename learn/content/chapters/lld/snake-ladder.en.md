@@ -179,6 +179,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The snake.** Dry run: snake(14, 7) puts into the map. land(14) prints 7, and the line is 14 arrow 7. land(8) sees a null next and prints 8. The edge is leaving 14 as 14, which means you forgot the put. Then both lines look like same-square and the snake is gone. The program does the put. In an interview, call the first line a move back, because 7 is less than 14. A game like one on WhatsApp might show direction with animation. The lesson shows direction with the number.
 - **3. The roll.** Dry run in order. step(10, 4): raw 14, map 14 to 7, return 7. step(1, 2): raw 3, map 3 to 11, return 11. step(18, 5): raw 23, 23 > 20, return 18, and the map is not consulted. The edge is consulting the map at 23. If someone links 23 to 2, the token jumps from outside the board. The program checks the range first. In an interview, say overshoot stays, it does not wrap. A game like one on WhatsApp might have a wrap rule. The lesson does not wrap.
 - **4. The win.** A bounce would be 23 - 20 = 3, and the token would go to 20 - 3 = 17. The dry run does not do that. It returns 18. The edge is quietly adding a bounce. The output would become token 17 and the expected result would break. Say version one stays. Bounce is version two and must be written separately. A game like one on WhatsApp might show a rule card. The lesson rule card is this line: if raw > 20, return token.
+- **5. Edge.** If you forget the put, 14 stays 14 too.
 
 ## Practice Questions
 

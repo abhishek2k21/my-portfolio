@@ -180,9 +180,9 @@ voice: en-US
 line: The three jobs are the functional scope for this ride hailing lesson. | Teen kaam is Ride Hailing lesson ka functional scope hain.
 line: The lesson assumption says divide 20000 by 4 to get 5000. | Lesson assumption yeh hai ki 20000 ko 4 se divide karke 5000 milta hai.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: The deep-dive check prints 1. | Deep dive ka check 1 print karta hai.
+line: Deep dive ka check 1 print karta hai.
 line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: These figures are a lesson assumption, not a private Ola measurement. | Yeh figures lesson assumption hain, Ola ka private measurement nahi.
+line: Yeh figures lesson assumption hain, Ola ka private measurement nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -194,8 +194,6 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /rides request banata hai. POST /locations driver ka point store karta hai. GET /rides/{id} match deta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
 - **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Ride row mein id, rider, cell, status, aur driver id hai. Location row mein driver, cell, aur latest point hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Location time batata hai ki point match ke liye kaafi fresh hai ya nahi. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
 - **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: ride API, drivers ka cell index, aur location writer. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 5000 hai aur writes 20000 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-- **6. Deep dive.** Mushkil hissa ek cell ke andar minimum doori chunna hai, jo pehla driver padh mein aa jaaye woh nahi. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 1. Index 0 se shuru karo. Pick tab badlo jab baad ki doori strictly chhoti ho. 150, 800 se chhoti hai aur 400 usse chhoti nahi, isliye pick 1 rehta hai. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-- **7. Trade-offs.** rider ko us cell ki abhi sabse nazdeek car milti hai Yeh gain tab dikhta hai jab Driver ki location update accept karo. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 5000 ya 1 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. Ola ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
 
 ## Practice Questions
 

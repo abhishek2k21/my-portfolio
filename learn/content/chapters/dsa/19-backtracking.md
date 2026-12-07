@@ -510,6 +510,7 @@ public class Dsa19I7 {
 - **3. Permutations.** Permutation ka matlab hai saare letters use hue, aur order alag ho sakta hai.
 - choose, explore, undo. Shared `used` array pe `false` likhna undo hai. Naya `String` banane pe caller ka path khud waisa hi rehta hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `{1, 2}` pe skip-first order mein chaar subsets kaun se hain, aur khali subset screen pe kaise dikhta hai?

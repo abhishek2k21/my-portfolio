@@ -155,6 +155,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Ek galat cheez.** amount abc aur qty -1 ek hi body mein hon to aap nahi jaante kaun sa error pehle aaya. Server ek hi message de sakta hai. Doosra bug chhoot jayega. Ola jaisi validation pehli error pe ruk sakti hai. Aap teen alag bodies bhejte ho, model mein teen alag calls. Har call ek bug. Fix ke baad sirf wahi row pass hoti hai, baaki nahi. Ek mixed body pass ho jaye to aap sochoge sab theek hai. Jhooth. Split rows sach dikhati hain.
 - **3. Contract se pehle.** Agle chapter ka contract teen keys maangega. Negative is chapter mein value galat hai. Contract mein key gayab hai. Dono paas hain aur alag hain. Ola ride response mein id aur state hone chahiye. Aap amount bhi maangte ho classroom mein. Program missing names print karega. Aap pehle negative values saaf karo. Phir keys ki list. List ke bina aap har response ko dekh kar naya assert likhte rahoge. List ek baar likhi jati hai.
 - **4. Bolna.** Ek minute: negative tests expect a clear client error, not a crash. I split required, type, and range. I also split a missing key from an empty value. I do not send the request. Ola is the story. Phir NegativeCase ki teen lines aur EmptyField ki teen lines. Itna kaafi hai. Sirf 400 bolna adhoora hai. Reason bolo.
+- **5. Edge.** Missing versus empty extra split hai.
 
 ## Practice Questions
 

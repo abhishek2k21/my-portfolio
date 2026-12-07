@@ -120,8 +120,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. One query.** rate sits on a counter, not on a gauge. http_requests_total was a counter. sum adds many instances. Without both, you only have one instance's rate. The sample is one expr, not many series. If the sample has a percent, treat it as an assumption, not a company's SLO. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 - **2. Four panels later.** The first panel is traffic because a rate is the straightest counter. The second should be an error ratio, but a ratio needs two series and there is no data here. The third is a latency histogram. The fourth is a queue gauge. Only the first exists now. The docs link is there so you can check the metric type name yourself.
-- **3. When it breaks.** If the panel is empty, three checks: the metric name is the same, the Prometheus target is up, and the series is a counter. Do not call empty zero traffic. None of the three checks happened here, because no process ran. If the sample has a percent, treat it as an assumption, not a company's SLO.
-- **4. Read the panel.** The JSON has a title, type timeseries, and one target refId A. There is no datasource uid, so there is no fake uid such as PROM. The example output is query only, no datapoint. The docs link is there so you can check the metric type name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **3. When it breaks.** If the panel is empty, three checks: the metric name is the same, the Prometheus target is up, and the series is a counter. Do not call empty zero traffic. None of the three checks happened here, because no process ran.
+- **4. Read the panel.** The JSON has a title, type timeseries, and one target refId A. There is no datasource uid, so there is no fake uid such as PROM. The example output is query only, no datapoint.
+- **5. Edge.** Do not write a number in the title.
 
 ## Practice Questions
 

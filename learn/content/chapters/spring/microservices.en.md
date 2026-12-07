@@ -2,15 +2,15 @@
 title: "Microservices, clients, and discovery"
 slug: microservices
 section: spring
-description: "Learn microservices by tracing order 12 and amount 100 across an order service, a payment client, and discovery."
+description: "Learn microservices across an order service, a payment client, and discovery."
 tags: [microservices, webclient, discovery]
 ---
 
 ## Introduction
 
-Microservices, clients, and discovery is a rule you should be able to say out loud in a backend interview. A microservice is a separately deployed service that does one business job and keeps its own data. A picture that helps: one counter only takes orders, another counter only takes payment, and they do not sit inside one desk. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Microservices, clients, and discovery is a rule you should be able to say out loud in a backend interview. A microservice is a separately deployed service that does one business job and keeps its own data. A picture that helps: one counter only takes orders, another counter only takes payment, and they do not sit inside one desk. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: Split by business, HTTP client, Discovery, and Data ownership. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: if both services write the same database, the split is a lie. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: Split by business, HTTP client, Discovery, and Data ownership. The edge case that should stay in your notes is this: if both services write the same database, the split is a lie. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 :::diagram
 title: Two services, separate data
@@ -26,29 +26,29 @@ The failure mode is part of the feature. Turning every class into a service crea
 
 ### 1.1 Order service and payment service
 
-Order service and payment service means this in plain words. The order service owns the order. The payment service owns the money. An HTTP call sits between them. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 with amount 100 is sent from the order service to payment. If you cannot recompute that by hand, the definition is still foggy.
+Order service and payment service means this in plain words. The order service owns the order. The payment service owns the money. An HTTP call sits between them. Walk the numbers before you add tool names. Order 12 with amount 100 is sent from the order service to payment. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for Order service and payment service is the case people skip. If you keep both in one table, you do not get the benefit of a separate deploy. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
 ### 1.2 Not a random class split
 
-Start from the sample, then attach the name. Order 12 carries amount 100. Do not make the tax helper for order 12 and amount 100 its own service if it is only one method. Call this part Not a random class split. A service should be big enough for one team to understand, and small enough to change for one reason. A fresher should be able to repeat those two sentences without a slide.
+Start from the sample, then attach the name. Order 12 carries amount 100. Call this part Not a random class split. A service should be big enough for one team to understand, and small enough to change for one reason. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. Very small services bring a network failure onto every method. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Not a random class split unfinished if you skip that line.
 
 ## 2. HTTP client
 
-Hold the helper story to one order. Feign and WebClient are both HTTP clients. Feign shows the call as an interface. WebClient composes the request. Do the arithmetic or the status check out loud. GET payment for order 12 and amount 100 goes out with a timeout of 300 milliseconds. That concrete line is the whole point of studying HTTP client with amount 100.
+Hold the helper story to one order. Feign and WebClient are both HTTP clients. Feign shows the call as an interface. WebClient composes the request. Do the arithmetic or the status check out loud. That concrete line is the whole point of studying HTTP client with amount 100.
 
-Before you close the page, say the break without looking. Without a timeout, one slow payment call stalls the whole order service. Then say the success sample again: order 12, amount 100, under the name HTTP client. If either sentence is missing, the revision is not done. Keep the name HTTP client tied to order 12 and amount 100 so the revision stays concrete.
+Before you close the page, say the break without looking. Without a timeout, one slow payment call stalls the whole order service. Then say the success sample again: order 12, amount 100, under the name HTTP client. If either sentence is missing, the revision is not done.
 
 ### 2.1 A client call
 
-Read this as a bug you want to prevent. A client call builds the URL of another service and reads the response. It is not a local method call. The safe walk uses order 12 and amount 100. Order 12 with amount 100 is sent to the payment service as a GET. That is A client call with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. A client call builds the URL of another service and reads the response. It is not a local method call. Order 12 with amount 100 is sent to the payment service as a GET. That is A client call with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. Do not expect a local style exception. On the network, timeout, 500, and connection reset are different. Keep amount 100 as the good input for A client call, then show the input that must not follow the same branch. That pair is the answer.
 
-This program shows A client call with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows A client call with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java PayClientCall.java run
 public class PayClientCall {
@@ -70,29 +70,29 @@ GET payment order 12 amount 100 timeoutMs 300
 
 ### 2.2 A timeout must exist
 
-Picture a whiteboard. On the left write order 12 and amount 100. The call for order 12 and amount 100 does not wait longer than 300 milliseconds. On the right write the name A timeout must exist. A timeout is the upper bound on how long you will wait for the other service. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. On the right write the name A timeout must exist. A timeout is the upper bound on how long you will wait for the other service. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. After a timeout the payment might already have happened. Do not cut a second charge with a blind retry. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain A timeout must exist.
+A service that only rehearses the success path will ship the bug. After a timeout the payment might already have happened. Do not cut a second charge with a blind retry. Write the bad input under the good one.
 
 ## 3. Discovery
 
-Start from the sample, then attach the name. Order 12 carries amount 100. pay-a is down and pay-b is up, so order 12 goes through pay-b. Keep order 12 and amount 100 as the sample beside this case. Call this part Discovery. Discovery is a registry where services register their hosts. The client picks a healthy instance by name. A fresher should be able to repeat those two sentences without a slide.
+Start from the sample, then attach the name. Order 12 carries amount 100. pay-a is down and pay-b is up, so order 12 goes through pay-b. Call this part Discovery. Discovery is a registry where services register their hosts. The client picks a healthy instance by name. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. If the registry is stale, the client can treat a dead host as healthy. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Discovery unfinished if you skip that line.
 
 ### 3.1 A registry of hosts
 
-A reviewer asks what A registry of hosts changes for a single request. A registry joins a name to a list of hosts. Do not write the IP in code. You answer with the sample, not with a diagram full of arrows. Order 12 looks up hosts by the name payment, and amount 100 goes on the call after that. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what A registry of hosts changes for a single request. A registry joins a name to a list of hosts. Do not write the IP in code. You answer with the sample, not with a diagram full of arrows. Order 12 looks up hosts by the name payment, and amount 100 goes on the call after that.
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of A registry of hosts. Then apply this break: Do not call an empty list. Fail immediately instead of waiting forever. Both checks belong in the spoken answer. Keep the name A registry of hosts tied to order 12 and amount 100 so the revision stays concrete.
+Check the rule twice. First with amount 100 on order 12, which should pass the happy path of A registry of hosts. Then apply this break: Do not call an empty list. Fail immediately instead of waiting forever. Both checks belong in the spoken answer.
 
 ### 3.2 Pick a healthy host
 
-Learn the rule by executing it once. Healthy means the registry or a health check currently treats that host as up. The execution is small on purpose: order 12, amount 100. Order 12 skips pay-a because it is down, and chooses pay-b. Keep order 12 and amount 100 as the sample beside this case. After that execution, Pick a healthy host is a thing you did, not a heading you memorised.
+Learn the rule by executing it once. Healthy means the registry or a health check currently treats that host as up. The execution is small on purpose: order 12, amount 100. Order 12 skips pay-a because it is down, and chooses pay-b. After that execution, Pick a healthy host is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. Taking the first host and ignoring health wastes the request on a down host. If you describe only the green case, a reviewer will ask what Pick a healthy host does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
-This program shows Pick a healthy host with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Pick a healthy host with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java PickHealthyHost.java run
 public class PickHealthyHost {
@@ -120,15 +120,15 @@ order 12 via pay-b
 
 ## 4. Data ownership
 
-Picture a whiteboard. On the left write order 12 and amount 100. Order 12 amount 100 lives in the order table. The payment lives in its own charge table. On the right write the name Data ownership. Each service owns its tables. Another service does not write those tables directly. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. Order 12 amount 100 lives in the order table. The payment lives in its own charge table. On the right write the name Data ownership. Each service owns its tables. Another service does not write those tables directly. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. A direct write on a shared database breaks both the transaction boundary and the deploy boundary. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Data ownership.
+A service that only rehearses the success path will ship the bug. A direct write on a shared database breaks both the transaction boundary and the deploy boundary. Write the bad input under the good one.
 
 ### 4.1 Each service owns its tables
 
-Separate the word from the effect. The word is Each service owns its tables. The effect on the sample is next. Ownership means a schema change arrives with that team deploy. The column that holds amount 100 for order 12 changes with the order service deploy, not with the payment team. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is Each service owns its tables. The effect on the sample is next. Ownership means a schema change arrives with that team deploy. The column that holds amount 100 for order 12 changes with the order service deploy, not with the payment team.
 
-Put the boundary next to the result. If another service needs the column, give an API, not the table password. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Each service owns its tables must handle.
+Put the boundary next to the result. If another service needs the column, give an API, not the table password. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 No shared database writes
 
@@ -142,26 +142,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: The order service owns the order The payment service owns the money. | The order service owns the order. The payment service owns the money. An HTTP call sits between them.
-line: A service should be big enough for one team to understand, and. | A service should be big enough for one team to understand, and small enough to change for one reason.
-line: A client call builds the URL of another service and reads the. | A client call builds the URL of another service and reads the response. It is not a local method call.
-line: A timeout is the upper bound on how long you will wait. | A timeout is the upper bound on how long you will wait for the other service.
-line: A registry joins a name to a list of hosts Do not. | A registry joins a name to a list of hosts. Do not write the IP in code.
-line: Healthy means the registry or a health check currently treats that host. | Healthy means the registry or a health check currently treats that host as up.
+line: The order service owns the order. The payment service owns the money. An HTTP call sits between them.
+line: A service should be big enough for one team to understand, and small enough to change for one reason.
+line: A client call builds the URL of another service and reads the response. It is not a local method call.
+line: A timeout is the upper bound on how long you will wait for the other service.
+line: A registry joins a name to a list of hosts. Do not write the IP in code.
+line: Healthy means the registry or a health check currently treats that host as up.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Split by business.** Order service and payment service means this in plain words. The order service owns the order. The payment service owns the money. An HTTP call sits between them. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 with amount 100 is sent from the order service to payment. If you cannot recompute that by hand, the definition is still foggy.
-- **2. HTTP client.** Read this as a bug you want to prevent. A client call builds the URL of another service and reads the response. It is not a local method call. The safe walk uses order 12 and amount 100. Order 12 with amount 100 is sent to the payment service as a GET. That is A client call with the numbers still visible, not a definition floating alone.
-- **3. Discovery.** A reviewer asks what A registry of hosts changes for a single request. A registry joins a name to a list of hosts. Do not write the IP in code. You answer with the sample, not with a diagram full of arrows. Order 12 looks up hosts by the name payment, and amount 100 goes on the call after that. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. Data ownership.** Separate the word from the effect. The word is Each service owns its tables. The effect on the sample is next. Ownership means a schema change arrives with that team deploy. The column that holds amount 100 for order 12 changes with the order service deploy, not with the payment team. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. Split by business.** Order service and payment service means this in plain words. The order service owns the order. The payment service owns the money. An HTTP call sits between them. Walk the numbers before you add tool names. Order 12 with amount 100 is sent from the order service to payment. If you cannot recompute that by hand, the definition is still foggy.
+- **2. HTTP client.** Read this as a bug you want to prevent. A client call builds the URL of another service and reads the response. It is not a local method call. Order 12 with amount 100 is sent to the payment service as a GET. That is A client call with the numbers still visible, not a definition floating alone.
+- **3. Discovery.** A reviewer asks what A registry of hosts changes for a single request. A registry joins a name to a list of hosts. Do not write the IP in code. You answer with the sample, not with a diagram full of arrows. Order 12 looks up hosts by the name payment, and amount 100 goes on the call after that.
+- **4. Data ownership.** Separate the word from the effect. The word is Each service owns its tables. The effect on the sample is next. Ownership means a schema change arrives with that team deploy. The column that holds amount 100 for order 12 changes with the order service deploy, not with the payment team.
+- **5. Edge.** Boundary: If you keep both in one table, you do not get the benefit of a separate deploy. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain Order service and payment service using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: The order service owns the order. The payment service owns the money. An HTTP call sits between them. Sample: Order 12 with amount 100 is sent from the order service to payment.
@@ -177,11 +178,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 2. A reviewer asks you to dry-run Not a random class split. Start from order 12 with amount 100. What do you write on the page?
 
 :::answer
-**Answer:** Direct answer: A service should be big enough for one team to understand, and small enough to change for one reason. Sample: Do not make the tax helper for order 12 and amount 100 its own service if it is only one method.
+**Answer:** Direct answer: A service should be big enough for one team to understand, and small enough to change for one reason.
 
 1. Write the inputs: order id 12 and amount 100. The node Capability holds that sample.
 2. Apply the rule: A service should be big enough for one team to understand, and small enough to change for one reason.
-3. Compute the sample result: Do not make the tax helper for order 12 and amount 100 its own service if it is only one method.
+3.
 4. After that, write the boundary: Very small services bring a network failure onto every method.
 
 **Edges:** Boundary: Very small services bring a network failure onto every method. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -203,11 +204,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 4. Walk A timeout must exist by hand. The id is 12 and the amount is 100. Where can this still fail?
 
 :::answer
-**Answer:** Direct answer: A timeout is the upper bound on how long you will wait for the other service. Sample: The call for order 12 and amount 100 does not wait longer than 300 milliseconds.
+**Answer:** Direct answer: A timeout is the upper bound on how long you will wait for the other service.
 
 1. Write the inputs: order id 12 and amount 100. The node Budget holds that sample.
 2. Apply the rule: A timeout is the upper bound on how long you will wait for the other service.
-3. Compute the sample result: The call for order 12 and amount 100 does not wait longer than 300 milliseconds.
+3.
 4. After that, write the boundary: After a timeout the payment might already have happened. Do not cut a second charge with a blind retry.
 
 **Edges:** Boundary: After a timeout the payment might already have happened. Do not cut a second charge with a blind retry. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -229,11 +230,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 6. Teach Pick a healthy host to a fresher with one success case, order 12 with amount 100, and one failure.
 
 :::answer
-**Answer:** Direct answer: Healthy means the registry or a health check currently treats that host as up. Sample: Order 12 skips pay-a because it is down, and chooses pay-b. Keep order 12 and amount 100 as the sample beside this case.
+**Answer:** Direct answer: Healthy means the registry or a health check currently treats that host as up. Sample: Order 12 skips pay-a because it is down, and chooses pay-b.
 
 1. Write the inputs: order id 12 and amount 100. The node Down holds that sample.
 2. Apply the rule: Healthy means the registry or a health check currently treats that host as up.
-3. Compute the sample result: Order 12 skips pay-a because it is down, and chooses pay-b. Keep order 12 and amount 100 as the sample beside this case.
+3. Compute the sample result: Order 12 skips pay-a because it is down, and chooses pay-b.
 4. After that, write the boundary: Taking the first host and ignoring health wastes the request on a down host.
 
 **Edges:** Boundary: Taking the first host and ignoring health wastes the request on a down host. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -256,7 +257,7 @@ Then say the boundary. Do not expect a local style exception. On the network, ti
 :::qa
 How do you dry-run A timeout must exist on order 12 with amount 100?
 ---
-A timeout is the upper bound on how long you will wait for the other service. The sample for this answer is order 12 with amount 100. The call for order 12 and amount 100 does not wait longer than 300 milliseconds. That small dry run should come before any big architecture word, so the listener can see the rule.
+A timeout is the upper bound on how long you will wait for the other service. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. After a timeout the payment might already have happened. Do not cut a second charge with a blind retry. The success case and the break both belong in the answer.
 :::
@@ -272,7 +273,7 @@ Then say the boundary. Do not call an empty list. Fail immediately instead of wa
 :::qa
 Why is the happy path alone a weak interview answer for Pick a healthy host?
 ---
-Healthy means the registry or a health check currently treats that host as up. The sample for this answer is order 12 with amount 100. Order 12 skips pay-a because it is down, and chooses pay-b. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
+Healthy means the registry or a health check currently treats that host as up. The sample for this answer is order 12 with amount 100. Order 12 skips pay-a because it is down, and chooses pay-b. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Taking the first host and ignoring health wastes the request on a down host. The success case and the break both belong in the answer.
 :::
@@ -288,7 +289,7 @@ Then say the boundary. If you keep both in one table, you do not get the benefit
 :::qa
 Which small numbers do you write for Not a random class split, and why those numbers?
 ---
-A service should be big enough for one team to understand, and small enough to change for one reason. The sample for this answer is order 12 with amount 100. Do not make the tax helper for order 12 and amount 100 its own service if it is only one method. That small dry run should come before any big architecture word, so the listener can see the rule.
+A service should be big enough for one team to understand, and small enough to change for one reason. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Very small services bring a network failure onto every method. The success case and the break both belong in the answer.
 :::

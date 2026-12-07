@@ -567,7 +567,7 @@ public class Dsa02I8 {
 - **3. Habits.** Yeh dono programs naye syntax nahi sikhate.
 - **4. Kadane's algorithm.** Kadane ek array ke andar woh lagatar hissa dhoondhta hai jiska sum sabse bada ho.
 - index `0` se shuru hota hai. Range se pehle ka total `pre[L - 1]` hai, `pre[L]` nahi. Rotate mein last value pehle bachaao, aur shift ko end se shuru karo.
-- har index pe ya to purana sum jodo, ya yahin se naya hissa shuru karo. `best` kabhi chhote `cur` ki wajah se neeche nahi aata. Khali array pe `a[0]` mat padhna.
+
 ## Practice Questions
 
 1. Array `2, 1, 3, 4` pe `pre[2]` kitna hai, aur woh kaun se indexes ka sum hai?

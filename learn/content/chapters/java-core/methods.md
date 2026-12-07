@@ -175,6 +175,7 @@ Yahi reason agle chapter mein do accounts alag rehte hain jab do baar `new` hota
 - **3. Pass by value.** Java argument pass karte waqt value ki copy deti hai.
 - method ko `int` ki copy milti hai. Andar `n = n + 1` bahar wale `score` ko nahi badalta.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `share` jaisa chhota method likhne ka fayda kya hai, jab body mein sirf ek divide hai?

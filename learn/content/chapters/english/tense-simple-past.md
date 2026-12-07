@@ -96,7 +96,6 @@ line: I booked the ticket yesterday. | Kal ticket book ki. Din khatam ho chuka h
 line: I shipped the fix yesterday. | Kal fix ship kiya.
 line: I took a cab home last night. | Kal raat cab li.
 line: I cooked dinner and slept by eleven. | Dinner banaya aur gyarah baje so gaya.
-line: I booked the ticket yesterday. | Yesterday finished day hai. Have us din ke saath nahi baithta.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Did you book the return ticket? | Did you book se poochho.
 line: The train left at 6. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Regular verb pe ed: booked, tested, shipped.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I have booked the ticket yesterday" mat bolo. "I booked the ticket yesterday" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

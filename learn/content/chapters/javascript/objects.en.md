@@ -119,10 +119,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 voice: en-US
 line: An object is a group of keys and values. | An object groups keys and values.
 line: Use brackets when the key is a variable. | Brackets when the key is a variable.
-line: const blocks the name, not the fields. | const blocks the name, not the fields.
+line: const blocks the name, not the fields.
 line: In a method call, this is the object before the dot. | this is the object before the dot.
-line: A naked call drops this. | A naked call drops this.
-line: find returns the same object, not a copy. | find returns the same object, not a copy.
+line: A naked call drops this.
+line: find returns the same object, not a copy.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -133,6 +133,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. A method and this.** add(count) { this.items += count; return this.items; } is a method. cart.add(2) adds 2 into items, which started at 0, and returns 2. The second call adds 1 and gives 3. Writing this.items is required. If you write only items, it looks for a parameter or an outer name, not the field. The sample prints 2 and 3. Method shorthand is not an arrow. If it were an arrow, this would not be cart. The functions chapter said this. Keep a method as a normal function.
 - **3. Nesting.** const order = { id: "A1", items: [{ name: "idli", price: 40 }, { name: "dosa", price: 80 }] }. order.items is an array. order.items[0].price is 40. map: order.items.map((item) => item.price) gives [40, 80]. Optional chaining item?.price gives undefined on a missing item, and does not throw. ?. and ?? connect to the operators chapter. ?. stops on null or undefined. It does not stop on price 0, because 0 is not nullish. Remember the difference between ?? and ?. here too.
 - **4. Names and structure.** Keep short nouns such as id, qty, and price. Do not keep data, info, or temp. They say nothing. A boolean field should be isPaid or paid, not flag. A method should be a verb: add, total, rename. The difference between a field and a method shows in the call: order.id is a value, cart.add(1) is a job. Do not give them the same kind of name. In the sample, cart.items is a field and add is a method. A reader understands right after the dot. That naming becomes constructor fields in the class chapter.
+- **5. Edge.** A key with a space is not read with a dot.
 
 ## Practice Questions
 

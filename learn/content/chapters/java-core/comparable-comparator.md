@@ -172,6 +172,7 @@ Comparator ke saath wahi salah hai. Jo comparator aap `TreeSet` ke constructor m
 - **3. Sorted sets.** `TreeSet` ek set hai jo items ko sorted rakhta hai.
 - Comparable class ke andar ek natural order hai. Comparator bahar se doosra order hai. TreeSet zero compare ko duplicate maanta hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `compareTo` negative, zero, aur positive hone ka matlab kya hai? Book aur pen ki price pe sign kya hoga?

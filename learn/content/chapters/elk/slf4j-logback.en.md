@@ -172,8 +172,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. API and implementation.** Your business code asks SLF4J's LoggerFactory for a logger. Which implementation sits on the classpath is a runtime choice. That classpath is not on this page, so we show the same idea with the JDK logger: level, id, and message. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
 - **2. JDK stand-in.** CorrLog joins a string and calls println. It is not a framework. It shows that the line should contain the id. The output is exact: INFO cid=ord-1042 order placed. There is no time, so the test stays stable. A correlation id belongs on every line, not only on an error. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **3. What not to log.** A log line is often visible to many people and it stays in backups. Do not write a card number, a password, an OTP, or a whole customer body. An order id and a service name are enough. There is no sample of real customer data here. Do not put a secret, a password, or a customer body in the log line. This page does not start Elasticsearch.
-- **4. Read the XML.** In the XML, the STDOUT appender writes to the console. The root level is INFO, so DEBUG does not go out by default. The pattern asks for level, cid, and message. This file works when Logback is on the classpath. It is not here. A correlation id belongs on every line, not only on an error.
+- **3. What not to log.** A log line is often visible to many people and it stays in backups. Do not write a card number, a password, an OTP, or a whole customer body. An order id and a service name are enough. There is no sample of real customer data here. This page does not start Elasticsearch.
+- **4. Read the XML.** In the XML, the STDOUT appender writes to the console. The root level is INFO, so DEBUG does not go out by default. The pattern asks for level, cid, and message. This file works when Logback is on the classpath. It is not here.
+- **5. Edge.** Two bindings produce a warning.
 
 ## Practice Questions
 

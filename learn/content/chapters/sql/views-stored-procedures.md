@@ -206,7 +206,7 @@ Is lesson mein trigger ki body nahi hai. Body ke andar semicolon hote hain, aur 
 - **3. The view sees a base-table change.** Doosri script wahi table aur wahi `delhi` view banati hai.
 - **4. Stored procedures and a running alias.** Stored procedure database ke andar ek saved program hai.
 - **5. Where the logic lives.** Database mein logic data ke paas hota hai.
-- view rows ki copy nahi hai. SQLite view ko modify nahi karti, message `cannot modify delhi because it is a view` hai. `CREATE PROCEDURE` yahan execute nahi hua. Chalta hua cousin H2 alias hai, aur `21` ka duguna `42` hai.
+
 ## Practice Questions
 
 1. `delhi` view mein salary kyun nahi hai, aur Rahul kyun result mein nahi aata?

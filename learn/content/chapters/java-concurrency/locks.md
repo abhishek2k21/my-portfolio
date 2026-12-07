@@ -1,16 +1,17 @@
 ---
+description: "ReentrantLock ko ek chhota example se samjho, kyunki lock aur unlock finally mein hote hain aur same thread do baar lock kar sakta hai."
 title: Locks
 slug: locks
 section: java-concurrency
-description: "ReentrantLock ko order 12 aur amount 100 se samjho, kyunki lock aur unlock finally mein hote hain aur same thread do baar lock kar sakta hai."
+
 tags: [reentrantlock, unlock, finally]
 ---
 
 ## Introduction
 
-Locks woh rule hai jo backend interview mein zor se bolna chahiye. Lock ek object hai jo shared code ko ek thread deta hai. Reentrant ka matlab hai wahi thread bina atke dubara lock kar sakta hai. Ek tasveer jo madad karti hai: ek hi aadmi darwaza do baar band kare to use do baar kholna padta hai. Doosra aadmi tab tak bahar hai. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Locks woh rule hai jo backend interview mein zor se bolna chahiye. Lock ek object hai jo shared code ko ek thread deta hai. Reentrant ka matlab hai wahi thread bina atke dubara lock kar sakta hai. Ek tasveer jo madad karti hai: ek hi aadmi darwaza do baar band kare to use do baar kholna padta hai. Doosra aadmi tab tak bahar hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: ReentrantLock, finally, tryLock, Fairness. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: unlock bhool gaye to baaki threads hamesha lock pe ruk jayenge, chahe exception aa gayi ho. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: ReentrantLock, finally, tryLock, Fairness. Jo edge notes mein rehni chahiye woh yeh hai: unlock bhool gaye to baaki threads hamesha lock pe ruk jayenge, chahe exception aa gayi ho. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. ReentrantLock
 
@@ -20,11 +21,11 @@ Failure mode feature ka hissa hai. lock ke baad exception aaye aur unlock na ho 
 
 ### 1.1 lock aur unlock
 
-lock aur unlock ka matlab yeh hai. lock andar jaane ki permission hai. unlock woh permission wapas karna hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+lock aur unlock ka matlab yeh hai. lock andar jaane ki permission hai. unlock woh permission wapas karna hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. unlock do baar karna, lock ek baar, IllegalMonitorStateException jaisa error de sakta hai. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se lock aur unlock poora nahi hota.
 
-Yeh program lock aur unlock ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program lock aur unlock ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
 
 ```java LockTwoAdds.java run
 public class LockTwoAdds {
@@ -61,27 +62,27 @@ total 100 order 12
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 ke chhote add ke liye synchronized kaafi hai. Lock tab lo jab try ya fairness chahiye. Is walk ka naam synchronized se farak hai. ReentrantLock tryLock aur interruptible wait de sakta hai. synchronized yeh choices nahi deta. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Fair lock slow ho sakta hai. Use tabhi on karo jab waiting order business rule ho. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. synchronized se farak ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Fair lock slow ho sakta hai. Use tabhi on karo jab waiting order business rule ho. synchronized se farak ko edge ke bina chhodna nahi chahiye.
 
 ## 2. finally
 
-Ek hi order ki kahani rakho. finally woh block hai jo exception ho ya na ho, chalta hai. Unlock yahin likho. Hisaab ya status check zor se bolo. Order 12 ka lock do baar liya, ek unlock ke baad bhi held rehta hai, doosre unlock pe free hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Amount 100 wala yeh concrete line hi finally padhne ka matlab hai.
+Ek hi order ki kahani rakho. finally woh block hai jo exception ho ya na ho, chalta hai. Unlock yahin likho. Hisaab ya status check zor se bolo. Order 12 ka lock do baar liya, ek unlock ke baad bhi held rehta hai, doosre unlock pe free hota hai. Amount 100 wala yeh concrete line hi finally padhne ka matlab hai.
 
-Page band karne se pehle break bina dekhe bolo. try ke bahar unlock likhoge to exception us line tak pahunchne nahi degi. Phir success sample dobara bolo: order 12, amount 100, naam finally. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye. Naam finally ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Page band karne se pehle break bina dekhe bolo. try ke bahar unlock likhoge to exception us line tak pahunchne nahi degi. Phir success sample dobara bolo: order 12, amount 100, naam finally. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ### 2.1 Exception pe bhi
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Exception lock ko khud unlock nahi karti. Aapko finally chahiye. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 ke beech throw ho to bhi unlock hona chahiye. Yahi Exception pe bhi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Exception lock ko khud unlock nahi karti. Aapko finally chahiye. Order 12 amount 100 ke beech throw ho to bhi unlock hona chahiye. Yahi Exception pe bhi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
-Interview definition pe nahi, edge pe atakta hai. finally mein naya exception purane exception ko chhupa sakta hai. Unlock ko simple rakho. Amount 100 ko Exception pe bhi ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai. Naam Exception pe bhi ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Interview definition pe nahi, edge pe atakta hai. finally mein naya exception purane exception ko chhupa sakta hai. Unlock ko simple rakho. Amount 100 ko Exception pe bhi ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
 ### 2.2 Hold count
 
-Whiteboard pe left side order 12 aur amount 100 likho. Do lock ke baad hold 2 hai, ek unlock ke baad still true hai, doosre ke baad free hai, order 12. Is case ke saath sample order 12 aur amount 100 bhi rakho. Right side pe naam Hold count likho. Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Do lock ke baad hold 2 hai, ek unlock ke baad still true hai, doosre ke baad free hai, order 12. Right side pe naam Hold count likho. Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Ek unlock se kaam khatam mat samjho jab method ne lock do baar kiya ho. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Hold count samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Ek unlock se kaam khatam mat samjho jab method ne lock do baar kiya ho. Good input ke neeche bad input likho.
 
-Yeh program Hold count ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Hold count ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
 
 ```java LockHoldCount.java run
 public class LockHoldCount {
@@ -111,13 +112,13 @@ free false order 12
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 ke liye tryLock false aaye to user ko busy bolo, hamesha wait mat karo. Is walk ka naam tryLock hai. tryLock turant ya timeout pe batata hai lock mila ya nahi. Nahi mila to aap doosra faisla le sakte ho. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Same thread pe tryLock true hota hai kyunki lock reentrant hai. Yeh doosre thread wala false nahi hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. tryLock ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Same thread pe tryLock true hota hai kyunki lock reentrant hai. Yeh doosre thread wala false nahi hai. tryLock ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Wait forever nahi
 
-Reviewer poochta hai ki Wait forever nahi ek request pe kya badalta hai. tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ki screen busy dikha sakti hai jab lock na mile. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Wait forever nahi ek request pe kya badalta hai. tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ki screen busy dikha sakti hai jab lock na mile.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Wait forever nahi ka happy path hai. Phir yeh break lagao: False ko ignore karke shared field likh doge to lock ka koi matlab nahi rehta. Dono check boli hui answer mein hone chahiye. Naam Wait forever nahi ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Wait forever nahi ka happy path hai. Phir yeh break lagao: False ko ignore karke shared field likh doge to lock ka koi matlab nahi rehta. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 Same thread true
 
@@ -127,15 +128,15 @@ Failure mode feature ka hissa hai. Har true pe ek unlock chahiye. Bhool gaye to 
 
 ## 4. Fairness
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 ki chhoti critical section pe unfair aksar kaafi hota hai. Right side pe naam Fairness likho. Fair lock sabse purane waiter ko pehle andar aane deta hai. Unfair lock kisi ko pehle jhaankne de sakta hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 amount 100 ki chhoti critical section pe unfair aksar kaafi hota hai. Right side pe naam Fairness likho. Fair lock sabse purane waiter ko pehle andar aane deta hai. Unfair lock kisi ko pehle jhaankne de sakta hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Fair lock throughput gira sakta hai kyunki har baar line check hoti hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Fairness samjha rahe ho. Naam Fairness ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Fair lock throughput gira sakta hai kyunki har baar line check hoti hai. Good input ke neeche bad input likho.
 
 ### 4.1 Line ka order
 
 Shabd aur asar alag karo. Shabd Line ka order hai. Fairness ka matlab hai jo pehle aaya woh pehle lock paye, starvation kam ho. Order 12 ke waiters amount 100 ke lock ke liye line mein lagen to fair mode purane ko chunta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Fairness business fairness nahi hai. Woh sirf lock ki line hai, payment priority nahi. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Line ka order ko handle karna hai. Naam Line ka order ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. Fairness business fairness nahi hai. Woh sirf lock ki line hai, payment priority nahi. Company ka private number mat ghado.
 
 ### 4.2 Kab unfair theek hai
 
@@ -149,26 +150,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: lock is the permission to enter unlock is giving that permission back. | lock andar jaane ki permission hai. unlock woh permission wapas karna hai.
-line: ReentrantLock can offer tryLock and an interruptible wait synchronized does not offer. | ReentrantLock tryLock aur interruptible wait de sakta hai. synchronized yeh choices nahi deta.
-line: An exception does not unlock for you You need finally. | Exception lock ko khud unlock nahi karti. Aapko finally chahiye.
-line: The hold count of a reentrant lock says how many times this. | Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai.
-line: tryLock false means someone else holds the lock right now You do. | tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate.
-line: If the same thread already owns the lock, tryLock returns true and. | Same thread already owner ho to tryLock true hota hai aur hold count badhta hai.
+line: lock andar jaane ki permission hai. unlock woh permission wapas karna hai.
+line: ReentrantLock tryLock aur interruptible wait de sakta hai. synchronized yeh choices nahi deta.
+line: Exception lock ko khud unlock nahi karti. Aapko finally chahiye.
+line: Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai.
+line: tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate.
+line: Same thread already owner ho to tryLock true hota hai aur hold count badhta hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. ReentrantLock.** lock aur unlock ka matlab yeh hai. lock andar jaane ki permission hai. unlock woh permission wapas karna hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. finally.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Exception lock ko khud unlock nahi karti. Aapko finally chahiye. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 ke beech throw ho to bhi unlock hona chahiye. Yahi Exception pe bhi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. tryLock.** Reviewer poochta hai ki Wait forever nahi ek request pe kya badalta hai. tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ki screen busy dikha sakti hai jab lock na mile. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. ReentrantLock.** lock aur unlock ka matlab yeh hai. lock andar jaane ki permission hai. unlock woh permission wapas karna hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. finally.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Exception lock ko khud unlock nahi karti. Aapko finally chahiye. Order 12 amount 100 ke beech throw ho to bhi unlock hona chahiye. Yahi Exception pe bhi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. tryLock.** Reviewer poochta hai ki Wait forever nahi ek request pe kya badalta hai. tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ki screen busy dikha sakti hai jab lock na mile.
 - **4. Fairness.** Shabd aur asar alag karo. Shabd Line ka order hai. Fairness ka matlab hai jo pehle aaya woh pehle lock paye, starvation kam ho. Order 12 ke waiters amount 100 ke lock ke liye line mein lagen to fair mode purane ko chunta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: unlock do baar karna, lock ek baar, IllegalMonitorStateException jaisa error de sakta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. lock aur unlock ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: lock andar jaane ki permission hai. unlock woh permission wapas karna hai. Sample: Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai.
@@ -210,11 +212,11 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 4. Hold count ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai. Sample: Do lock ke baad hold 2 hai, ek unlock ke baad still true hai, doosre ke baad free hai, order 12. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+**Jawab:** Seedha jawab: Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai. Sample: Do lock ke baad hold 2 hai, ek unlock ke baad still true hai, doosre ke baad free hai, order 12.
 
 1. Inputs likho: order id 12 aur amount 100. Node Twice yahi sample hai.
 2. Rule lagao: Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai.
-3. Sample ka result nikaalo: Do lock ke baad hold 2 hai, ek unlock ke baad still true hai, doosre ke baad free hai, order 12. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+3. Sample ka result nikaalo: Do lock ke baad hold 2 hai, ek unlock ke baad still true hai, doosre ke baad free hai, order 12.
 4. Uske baad boundary likho: Ek unlock se kaam khatam mat samjho jab method ne lock do baar kiya ho.
 
 **Edges:** Boundary: Ek unlock se kaam khatam mat samjho jab method ne lock do baar kiya ho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
@@ -248,22 +250,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Locks pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Paytm ka koi private number mat likhna.
+Locks pe ek chhota note likho. Kam se kam char line hon, aur Paytm ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Exception pe bhi kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Exception lock ko khud unlock nahi karti. Aapko finally chahiye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ke beech throw ho to bhi unlock hona chahiye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Exception lock ko khud unlock nahi karti. Aapko finally chahiye. Order 12 amount 100 ke beech throw ho to bhi unlock hona chahiye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. finally mein naya exception purane exception ko chhupa sakta hai. Unlock ko simple rakho. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Hold count ko order 12 aur amount 100 pe kaise dry-run karoge?
+Hold count ko ek chhota example pe kaise dry-run karoge?
 ---
-Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai. Is sawal ka sample order 12 aur amount 100 hai. Do lock ke baad hold 2 hai, ek unlock ke baad still true hai, doosre ke baad free hai, order 12. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai. Do lock ke baad hold 2 hai, ek unlock ke baad still true hai, doosre ke baad free hai, order 12. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Ek unlock se kaam khatam mat samjho jab method ne lock do baar kiya ho. Happy path aur break dono chahiye.
 :::
@@ -271,7 +273,7 @@ Boundary alag se bolo. Ek unlock se kaam khatam mat samjho jab method ne lock do
 :::qa
 Agar team Wait forever nahi ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ki screen busy dikha sakti hai jab lock na mile. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate. Order 12 amount 100 ki screen busy dikha sakti hai jab lock na mile. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. False ko ignore karke shared field likh doge to lock ka koi matlab nahi rehta. Happy path aur break dono chahiye.
 :::
@@ -279,7 +281,7 @@ Boundary alag se bolo. False ko ignore karke shared field likh doge to lock ka k
 :::qa
 Same thread true ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Same thread already owner ho to tryLock true hota hai aur hold count badhta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke method ke andar dubara tryLock amount 100 ke hisaab ko rokta nahi, count badhta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Same thread already owner ho to tryLock true hota hai aur hold count badhta hai. Order 12 ke method ke andar dubara tryLock amount 100 ke hisaab ko rokta nahi, count badhta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Har true pe ek unlock chahiye. Bhool gaye to bahar wala thread andar nahi aayega. Happy path aur break dono chahiye.
 :::
@@ -287,7 +289,7 @@ Boundary alag se bolo. Har true pe ek unlock chahiye. Bhool gaye to bahar wala t
 :::qa
 lock aur unlock samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-lock andar jaane ki permission hai. unlock woh permission wapas karna hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+lock andar jaane ki permission hai. unlock woh permission wapas karna hai. Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. unlock do baar karna, lock ek baar, IllegalMonitorStateException jaisa error de sakta hai. Happy path aur break dono chahiye.
 :::
@@ -295,7 +297,7 @@ Boundary alag se bolo. unlock do baar karna, lock ek baar, IllegalMonitorStateEx
 :::qa
 synchronized se farak ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-ReentrantLock tryLock aur interruptible wait de sakta hai. synchronized yeh choices nahi deta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ke chhote add ke liye synchronized kaafi hai. Lock tab lo jab try ya fairness chahiye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+ReentrantLock tryLock aur interruptible wait de sakta hai. synchronized yeh choices nahi deta. Order 12 amount 100 ke chhote add ke liye synchronized kaafi hai. Lock tab lo jab try ya fairness chahiye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Fair lock slow ho sakta hai. Use tabhi on karo jab waiting order business rule ho. Happy path aur break dono chahiye.
 :::

@@ -96,7 +96,6 @@ line: I need to deploy this today. | Deploy is required today. Need takes to plu
 line: I want to add one more test before we ship. | Use this with a teammate or a manager.
 line: I need to get off at the next stop. | Use this outside, with a driver, a shop, or a stranger.
 line: I finished cooking and started to wash up. | Use this at home, with family or the people you live with.
-line: I need to deploy this today. | Need takes to plus the verb. The ing form does not sit here.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Do you want to review it now or after lunch? | Ask this back so the other person has a turn.
 line: I enjoy testing the edge cases. | The second line of the short turn. Add it only if they are still listening.
@@ -107,9 +106,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the line first.** Say this first: "I need to deploy this today". Deploy is required today. Need takes to plus the verb.
-- **2. How the line is built.** I enjoy testing.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I need deploying this today". Keep "I need to deploy this today".
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

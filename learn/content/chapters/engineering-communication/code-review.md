@@ -92,7 +92,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: This will double charge on retry. Can we store the key first? | Retry pe double charge hoga. Kya key pehle store kar sakte hain? Sawal, attack nahi.
+line: Retry pe double charge hoga. Kya key pehle store kar sakte hain? Sawal, attack nahi.
 line: I left one bug and one question. I did not leave ten nits. | Ek bug, ek sawal. Das nit nahi.
 line: If I am angry, I wait an hour before I send the review. | Gussa ho to ek ghanta ruko, phir review bhejo.
 line: I will rewrite one sharp comment into a question. | Ek tez comment ko sawal banaunga.
@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "This will double charge on retry. Can we store the key first?" Retry pe double charge hoga. Kya key pehle store kar sakte hain? Sawal, attack nahi.
-- **2. Line kaise banti hai.** Nit: naam.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "This is bad code. Did you even test it?" mat bolo. "This will double charge on retry. Can we store the key first?" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

@@ -270,7 +270,7 @@ Violation ka matlab hai statement rule todti hai, phir engine use reject karta h
 - **3. Foreign key and ON DELETE CASCADE.** Foreign key ka matlab hai child ka column parent ki key ko point kare.
 - **4. ON DELETE SET NULL and RESTRICT.** `ON DELETE SET NULL` parent ke delete pe child ko nahi hataata.
 - **5. Composite keys and violations.** Composite key ka matlab hai key do ya usse zyada columns ki hai.
-- candidate minimal hota hai. Primary chuna hua candidate hai. Alternate baaki candidate hai. `NOT IN` jaisa NULL trap yahan nahi hai. Yahan NULL `UNIQUE` mein kai baar ja sakta hai, isliye key ke saath `NOT NULL` likho. Child bacha ho to `RESTRICT` parent ko nahi hatata.
+
 ## Practice Questions
 
 1. `(id)` candidate kyun hai, aur `(id, code)` super key hokar bhi candidate kyun nahi hai?

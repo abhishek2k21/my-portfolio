@@ -141,6 +141,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Where to keep it.** One case you can retell is enough to show that you understand The store. Local storage survives a reload and any script on the origin can read it. Memory dies with the page and is the place for a token. A password is not stored. Swiggy prints local, memory, and rejected. A draft address is acceptable in local storage. A card number is not. Session storage is still readable by scripts on the page. It is not a secret box. When you speak, keep local storage separate from memory.
 - **3. Showing stale.** Stale while revalidate is the idea to name first. Show the cached body, fetch a new one, and replace or label the result. A failed refresh should not pretend to be new. Swiggy can show the last menu and then swap in today's prices. If a wrong price is harmful, show a spinner instead of stale. Tell the user a refresh is running when the old price might matter. When you speak, keep the old menu separate from a fresh read.
 - **4. How to say it.** One case you can retell is enough to show that you understand Three points. Say hit versus stale versus miss, say where a secret must not live, and say a write is not a cached success. Swiggy's two files show the clock and the store. Mention the city in the key if the menu changes by city. Do not quote a hit rate. When you speak, keep a read separate from a write.
+- **5. Edge.** A stale menu can show an old price.
 
 ## Practice Questions
 

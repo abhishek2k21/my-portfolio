@@ -546,7 +546,8 @@ public class Dsa10I7 {
 - **2. Reverse.** Reverse does not mean writing the values backward into a new array.
 - **3. Slow and fast.** When the fast one cannot move forward, the slow one is in the middle.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** An empty list keeps a `null` head. One node stays that same head. On a cycle this loop never stops, so `seen` is a separate check.
+
 ## Practice Questions
 
 1. What stays in `value` and `next` of a node, and why is `next` of a new node null at the start?

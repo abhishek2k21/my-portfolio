@@ -141,7 +141,7 @@ Trap woh line hai jo dimagh mein sahi lagti hai kyunki har Hindi shabd ki jagah 
 voice: en-US
 line: Water, please. | Take yahan lungaa hai.
 line: Could we get the bill, please? | Give me sakht hai.
-line: How much is the thali? | Rate translate hai.
+line: Rate translate hai.
 line: Could you make it less spicy? | Do less spicy adhura translate hai.
 :::
 
@@ -223,9 +223,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "I will have the veg thali, less spicy, please". Veg thali, kam teekha. Please ke saath.
-- **2. Line kaise banti hai.** A table for two.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Give me bill" mat bolo. "Could we get the bill, please?" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

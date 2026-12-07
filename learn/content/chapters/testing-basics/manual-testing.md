@@ -77,7 +77,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 voice: en-US
 line: Exploratory testing has a mission and a time box. | Exploratory mein mission aur time box hota hai.
 line: I write notes during the session, not after. | Notes session ke dauran likhta hoon, baad mein nahi.
-line: A decline can be the expected result. | Decline expected result ho sakta hai.
+line: Decline expected result ho sakta hai.
 line: I stop when the time box ends. | Time box khatam ho to main rukta hoon.
 line: I will not put a real card number in the note. | Real card number note mein nahi aayega.
 line: Automation waits until the expected text is stable. | Automation tab tak rukti hai jab tak expected text stable na ho.
@@ -91,6 +91,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Notes.** Note ka format char lines ka rakho taaki baad mein padh sako. Setup: build lesson-42, card lesson-fail. Try: amount 100, submit once. Saw: status failed, message declined, order id absent. Next: BUG-8 drafted, question about the cart. Char lines paanch minute mein likh sakte ho. Lambi kahani session ke baad yaad se mat likho. Beech mein likho. Razorpay jaisa dashboard screenshot de sakta hai. Aap text pehle likho, screenshot ka naam baad mein. Screenshot akela 'declined' shabd ko replace nahi karta agar aapne message type nahi kiya.
 - **3. Kab manual sahi hai.** Pehli baar jab aap checkout dekhte ho, aapke paas sahi expected nahi hota. Session us expected ko dhundhta hai. Aap decline message ka exact text note karte ho. Agli baar wahi text scripted case ka expected hai. Teesri baar automation us text ko assert karegi. Order ulta karoge to aap kal ka galat text roz check karoge. Manual isliye pehle hai kyunki seekhna baaki hai. Jab rule stable ho jaye aur roz repeat ho, tab automation sasti padti hai. Razorpay jaisa product roz change kar sakta hai. Aap classroom mein ek hi flow ko is order se chalate ho: session, script, later tool.
 - **4. Automation se pehle.** Automation ka ready signal char haan hai. Message stable hai. Check roz chahiye. Data ka naam fixed hai, random nahi. Expected text exact hai. Char mein se ek na ho to manual rakho. Aap Selenium ko is chapter mein nahi khologe. Agle track mein locator aur wait aayenge, aur woh bhi concept-model honge kyunki browser daemon yahan nahi hai. Aaj aap sirf yeh decide karte ho ki kaun sa manual case us track ka candidate hai. Lesson candidate: paid status for amount 100 with lesson-visa. Jo abhi badal raha hai, jaise naya decline copy, woh session mein rehta hai.
+- **5. Edge.** 25 minute classroom assumption hai, company SLA nahi.
 
 ## Practice Questions
 

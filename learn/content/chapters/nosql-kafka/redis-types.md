@@ -161,6 +161,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Hash aur set.** Hash ek key ke neeche kai fields rakhta hai. HGET name sirf Asha laata hai, city ko chhede bina. HSET city badalta hai aur name rehti hai. String mein aap poora JSON replace karte. Hash mein ek field. Yeh tab behtar hai jab fields alag alag update hon. Print hash name=Asha city=Pune yahi dikhata hai. Document se farq: hash fields flat hain, nested array nahi. Menu ki list hash ka kaam nahi. Woh document ya JSON string hai.
 - **3. Sorted set.** Zset member ko ek score se rakhta hai. ZADD idli 10. Same member dobara naye score par update hota hai, doosri copy nahi. Leaderboard, delay queue by time, aur top items yahan baithte hain. Print zset idli score=10 ek member dikhata hai. Do members hote to chhota score pehle ya bada, jaise aap ZRANGE poochho. Hamne range nahi chalayi. Naam itna hai ki set unique hai bina order ke, zset unique hai score ke order ke saath.
 - **4. Server nahi hai.** Comment concept-model hai. Page yeh nahi kahegi ki redis-server chala. Aap types pehchan rahe ho. Jab aap local Redis chalao, INCR aur LPUSH wahi kaam karenge jo yahan numbers dikhate hain, agar aap wahi order do. Persistence, cluster, aur password is file mein nahi hain. Unhe tab padho jab data process ke baad bhi chahiye. Abhi process ke andar ka map hai.
+- **5. Edge.** Beech ki search lambi list par mehngi hai.
 
 ## Practice Questions
 

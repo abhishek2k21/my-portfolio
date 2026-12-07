@@ -146,6 +146,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. What a mock is.** A mock stands in for a real collaborator. A real notifier would be SMTP. That is a network, and this course forbids it. The counter is local. There is no Netflix provider URL here. You write send yourself and it only increments a number. That is the stub. Verify is a separate step, the if. Mockito does both: stub and verify. You see them apart. The stub counted send. Verify asked for 1. In the miss, the stub is save, which does not count. Verify still asks for 1. The fail is correct.
 - **3. What you do not do.** Do not open a network even in the name of Mockito. There is no Netflix API call here. The counter is local. Do not wait for mail with sleep. That is flaky. You see the number at once. It is deterministic. If you write two test methods, set sends = 0 first. Otherwise the second fail will be wrong. The sample is one main. In the assignment, if there are two checks, show the reset. The old file is one check. Do not change it.
 - **4. What you say.** One minute: you verify that send was called once. A miss prints fail send called 0. You do not send real mail. Netflix is the story. The jar is not here, so a counter is the mock. Then show both lines. That is enough. Do not write an SMTP host. Write the count.
+- **5. Edge.** There is no Netflix provider URL.
 
 ## Practice Questions
 

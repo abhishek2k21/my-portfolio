@@ -179,6 +179,7 @@ A `TreeMap` keeps placing keys on every `put`, so it does a little more work tha
 - **3. Walking the map.** Sometimes you must see every pair, and the pair is not one known key.
 - a new put on the same key removes the old value, and do not print a HashMap directly, because its order is not firm.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. In the phone book, `put` happens three times and `size` is 2. Why?

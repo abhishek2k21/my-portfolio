@@ -115,9 +115,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Four questions.** Latency seconds mein hoti hai. Traffic requests per second ho sakta hai, lekin woh rate hai jo counter se nikalta hai. Sample mein sirf totals hain, rate nahi. 3 ko per second mat padhna. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **2. What to page on.** Page tab jab error ratio ya latency user ko dukh de. Saturation pe aksar ticket kaafi hai, jab tak queue user ko wait na kara de. Alert chapter yahi kehta tha. Yahan koi fire nahi. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **3. Units.** http_request_duration_seconds histogram hona chahiye, sample mein TYPE comment hai. checkout_errors_total counter hai. Queue ko seconds mat naam do. Unit galat hone se alert galat hota hai. Number ko lesson line samajhna, live scrape nahi, kyunki yahan koi server scrape nahi hua. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the text.** Text mein TYPE histogram, HELP sample line, phir do counters. Example output lesson lines kehta hai aur no scrape. 1 aur 3 ko ratio mat bana ke live bolo. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **2. What to page on.** Page tab jab error ratio ya latency user ko dukh de. Saturation pe aksar ticket kaafi hai, jab tak queue user ko wait na kara de. Alert chapter yahi kehta tha. Yahan koi fire nahi. Neeche ka output example hai. Is site ne Grafana ya Prometheus process start nahi ki.
+- **3. Units.** http_request_duration_seconds histogram hona chahiye, sample mein TYPE comment hai. checkout_errors_total counter hai. Queue ko seconds mat naam do. Unit galat hone se alert galat hota hai.
+- **4. Read the text.** Text mein TYPE histogram, HELP sample line, phir do counters. Example output lesson lines kehta hai aur no scrape. 1 aur 3 ko ratio mat bana ke live bolo. Neeche ka output example hai.
+- **5. Edge.** Errors ko total requests se ratio mein dekho, sirf count se nahi.
 
 ## Practice Questions
 

@@ -149,6 +149,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Doosra group.** Program ki teesri aur chauthi line analytics ki hain. C partition 0 aur partition 1 dono padhta hai. Billing ne unhe baant liya tha. Analytics ne nahi, kyunki member ek hai. Dono groups message ko independently padhte hain. Billing ka padhna analytics ka offset nahi badalta. Yeh log ka fayda hai. Queue mein ek reader message le jaata to doosra use na dekhta. Yahan dono dekhte hain.
 - **3. Rebalance.** RebalanceDemo pehle members=2 partitions=2 print karta hai. A owns partition 0. B owns partition 1. Phir B leaves. Phir A owns partition 0 aur A owns partition 1. Khali member nahi bachta. Yeh assignment dubara hui. Jo B padh raha tha, ab A padhega. Agar B ne commit nahi kiya aur crash hua, A wahi messages dubara dekhega. Agar commit ho chuka, A aage se chalega. Program yeh farq print nahi karta. Aap use delivery chapter se jodoge.
 - **4. Ek baar ka matlab.** Once group ke andar hai. Billing A aur B ek hi order-created do baar nahi lenge, jab assignment sahi ho. Across groups once nahi hai. Analytics wahi event lega. Yeh bug nahi hai agar analytics ko chahiye. Bug tab hai jab aap do billing groups bana do alag id se. Dono paise kaatenge. Id ek rakho jahan ek baar chahiye. Do id rakho jahan do kaam hon.
+- **5. Edge.** Teen members aur do partitions mein ek khali rahega.
 
 ## Practice Questions
 
@@ -159,7 +160,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 1. Ek slice ek member.
 2. Dono ek hi event do baar nahi lete.
-3. Yeh copy nahi, baant hai.
+3. Yeh copy nahi, baanta jaata hai.
 
 **Edges:** Teen members aur do partitions mein ek khali rahega.
 :::

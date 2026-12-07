@@ -96,7 +96,6 @@ line: By June I will have been working on this service for a year. | June tak is
 line: By December I will have been owning this on-call for six months. | December tak on-call chhe mahine se meri hogi.
 line: By the time we arrive, we will have been driving for four hours. | Pahunchte pahunchte chaar ghante drive ho chuka hoga.
 line: By next month I will have been paying this rent for two years. | Agle mahine tak do saal se yeh rent de raha hounga.
-line: By June I will have been working on this service for a year. | Have aur working ke beech been chahiye. Bina been ke duration wali line tuti hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: How long will you have been on this team by June? | June tak kitne time se team pe hoge, yeh poochho.
 line: I will have been living in Pune for three years. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Will have been plus verb-ing.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "By June I will have working on this service for a year" mat bolo. "By June I will have been working on this service for a year" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

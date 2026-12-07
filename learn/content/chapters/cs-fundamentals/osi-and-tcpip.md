@@ -145,6 +145,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Chaar naam.** TcpIpWalkDemo chaar lines neeche karta hai: application HTTP GET /menu, transport TCP, internet IP, link ethernet. Phir peer application receives GET /menu. Link yahan ethernet likha hai, ek example. Wi-Fi bhi link hai. Internet layer ka naam network layer se milta hai OSI mein. Transport wahi TCP. Application mein HTTP, DNS, aur bahut kuch aata hai. Chaar naam saat ka summary hain, replacement nahi jab koi saat poochhe.
 - **3. Kya model nahi karta.** Yeh programs network interface use nahi karte. Koi DNS lookup nahi, koi TCP handshake nahi. Woh agle chapters hain. Yahan sirf naam ka order hai. Agar aap socho ki hello kisi server tak gaya, woh galat hai. Print local hai. Concept itna hai ki neeche header jodna aur upar hatana. Implementation baad mein.
 - **4. Agla HTTP hai.** Dono programs ek hi trip hain. Saat naam model hai. Chaar naam suite ki bhasha hai. GET /menu neeche gaya aur peer tak wapas aaya, print mein. Koi tile download nahi hua. Google Maps jaisa system layers use kar sakta hai. Hum unka server nahi bula rahe. Agla chapter HTTP request aur HTTPS ka TLS hai.
+- **5. Edge.** Galat order packet ko tod deta hai.
 
 ## Practice Questions
 

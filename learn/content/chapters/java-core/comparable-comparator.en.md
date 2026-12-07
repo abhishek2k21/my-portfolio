@@ -172,6 +172,7 @@ The same advice sits with a comparator. The comparator you pass to the `TreeSet`
 - **3. Sorted sets.** A `TreeSet` is a set that keeps items sorted.
 - Comparable is one natural order inside the class. Comparator is a second order from outside. TreeSet treats a zero compare as a duplicate.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. What do a negative, a zero, and a positive `compareTo` mean? What sign appears on the prices of the book and the pen?

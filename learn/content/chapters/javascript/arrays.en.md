@@ -116,12 +116,12 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: The first item is at index zero. | The first item is index zero.
-line: The last index is length minus one. | The last index is length minus one.
-line: push adds at the end of the same array. | push adds at the end of the same array.
+line: The first item is index zero.
+line: The last index is length minus one.
+line: push adds at the end of the same array.
 line: map returns a new array and leaves the old one. | map returns a new array.
 line: filter keeps items whose test is true. | filter keeps items with a true test.
-line: Do not use for in on an array. | Do not use for in on an array.
+line: Do not use for in on an array.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -132,6 +132,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. map and filter.** prices.map((price) => price + 2) builds a new array. 10, 25, 5, and 40 become 12, 27, 7, and 42. The arrow is the one from the functions chapter. map keeps the return value. If the arrow uses braces and you forget return, the new array fills with undefined. The expression form gives the value without writing return. The sample uses the expression form. map does not change the original. prices.join(",") at the end still shows 10,25,5,40. That is the proof.
 - **3. Loops and methods.** for (const price of prices) gives each number, not the index. That is enough to build a total. let total = 0 outside the loop, total += price inside. const price because you do not reassign the loop variable. When you need the index, use for (let i = 0; i < prices.length; i += 1) and prices[i]. Do not use for...in. It gives "0", "1" as strings and sometimes extra keys. The conditions chapter gave this warning. Array methods hide the loop. When the total is one number, for...of is direct.
 - **4. A wrong index.** Three items have length 3 and the last index is 2. stops[3] is undefined. That is why the loop test is i < length, not i <= length. i <= length reads undefined on one extra iteration, and a total can become NaN if you add it. The sample takes the last item with length - 1, not by writing the number 2. After push that index becomes 3. A hard-coded 2 stays stuck on the old length. Whenever the list changes, take the index from length.
+- **5. Edge.** stops[-1] is undefined. slice(-1) is not.
 
 ## Practice Questions
 

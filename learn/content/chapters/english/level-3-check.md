@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Chhe prompts: emphasis, idiom ek baar, client tone, ek paragraph ka point, repeat request, aur ek tech word clear.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will copy a film accent and hope the words stay" mat bolo. "I will keep my accent and make the stressed word clear" bolo.
+- **5. Edge.** Ek line mein teen idioms mat bolo. Ek kaafi hai.
 
 ## Practice Questions
 

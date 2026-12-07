@@ -358,7 +358,7 @@ id|star_n|child_n
 - **3. RIGHT JOIN and FULL OUTER JOIN.** `RIGHT JOIN` right table ki har row rakhta hai.
 - **4. Self join, CROSS JOIN, and the old comma.** Self join ka matlab hai ek hi table ko ek query mein do baar use karna.
 - **5. Row multiplication.** Table `b` mein teen rows hain, teeno ka `aid` 1 hai.
-- inner sirf match rakhta hai. Left unmatched left row ko NULL pad deta hai. `WHERE` us pad ko kaat kar left ko inner bana deta hai. Full outer NULL naam ko SQLite pehle sort karta hai. One-to-many `COUNT(*)` children ginnta hai.
+
 ## Practice Questions
 
 1. Inner result mein Asha do baar kyun hai? Rahul, Neha, aur order 12 kyun gayab hain?

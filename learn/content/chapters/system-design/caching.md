@@ -147,10 +147,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: A hit is a fresh key. A miss goes to the source. TTL expires the copy. Invalidation deletes it on a write. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: The first checkpoint prints 1 3. | Pehla checkpoint 1 3 print karta hai.
-line: The second checkpoint prints 2 2. | Doosra checkpoint 2 2 print karta hai.
-line: A hit is a fresh copy. A miss is a trip to the source. | Hit fresh copy hai. Miss source tak ki trip hai.
-line: These figures are a lesson assumption, not a private measurement. | Yeh figures lesson assumption hain, private measurement nahi.
+line: Pehla checkpoint 1 3 print karta hai.
+line: Doosra checkpoint 2 2 print karta hai.
+line: Hit fresh copy hai. Miss source tak ki trip hai.
+line: Yeh figures lesson assumption hain, private measurement nahi.
 line: I will not invent an internal number for Zomato. | Main Zomato ka andar ka number invent nahi karunga.
 :::
 
@@ -161,7 +161,8 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **1. Hit, miss, aur TTL.** Cache kisi mehengi read ki chhoti tez copy hai, jaise menu. Hit ka matlab hai key maujood hai aur uska TTL, time to live, abhi khatam nahi hua. Miss ka matlab hai key nahi hai ya purani hai, isliye aap source padhte ho aur phir result store karte ho. Invalidation source badalte hi copy hata ya badal deta hai, TTL ka intezaar nahi karta. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Zomato ka dashboard dekh liya. Ek system jaise Zomato ek restaurant ka menu memory mein rakh sakta hai taaki agla open database tak na jaaye.
 - **2. TTL wala trace.** Keys menu, menu, menu, aur fare ticks 1, 2, 5, aur 5 pe aati hain, TTL 3 hai. Tick 1 menu ko 4 tak store karta hai. Tick 2 hit hai. Tick 5, 4 ke baad hai, isliye menu miss hai aur fare bhi miss hai. Yeh 1 hit aur 3 misses hain. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo.
 - **3. Invalidation.** Pehli get miss hoti hai aur v1 store karti hai. Agli get hit hai. Remove key hata deta hai. Uske baad ki get miss hoti hai aur v2 store karti hai. Aakhri get hit hai. Yeh 2 hits aur 2 misses hain. Is trace ko pehle program ke output 1 3 se mat jodo jab tak units same na hon.
-- **4. Interview mein kaise bolo.** Hit fresh key hai. Miss source tak jaati hai. TTL copy ko expire karta hai. Invalidation write pe copy hata deta hai. Is line mein definition aur number dono hain. Cache kisi mehengi read ki chhoti tez copy hai, jaise menu. Hit ka matlab hai key maujood hai aur uska TTL, time to live, abhi khatam nahi hua. Miss ka matlab hai key nahi hai ya purani hai, isliye aap source padhte ho aur phir result store karte ho. Invalidation source badalte hi copy hata ya badal deta hai, TTL ka intezaar nahi karta.
+- **4. Interview mein kaise bolo.** Hit fresh key hai. Miss source tak jaati hai. TTL copy ko expire karta hai. Invalidation write pe copy hata deta hai. Is line mein definition aur number dono hain.
+- **5. Edge.** Agar doosri menu read tick 4 pe ho, woh hit hai, kyunki 4 expiry ke barabar hai.
 
 ## Practice Questions
 

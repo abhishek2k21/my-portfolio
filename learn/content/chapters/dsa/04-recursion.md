@@ -439,6 +439,7 @@ public class Dsa04I7 {
 - **3. Digit sum.** Multiply ki jagah aakhri digit plus bacha hua number.
 - base case ke bina recursion rukti nahi. Har call chhota sawal poochti hai aur stack pe wait karti hai. Digit sum mein aakhri digit `% 10` hai aur baaki `/ 10`.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `fact` base case `0` return kare to `fact(5)` kya banega? Kyun?

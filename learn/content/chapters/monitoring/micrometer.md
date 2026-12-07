@@ -152,8 +152,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Library versus model.** Asli Micrometer mein aap Counter.builder se naam dete ho aur increment call karte ho. Registry us number ko rakhti hai. /metrics pe text nikalta hai. Yahan builder class nahi hai, isliye int variable hai. Comment kehta hai concept-model. Docs link isliye hai taaki metric type ka naam aap khud check kar sako.
 - **2. Timer stand-in.** Asli timer count aur total time dono rakhta hai, histogram buckets ke saath. PlainTimer sirf do lines print karta hai: count 1 aur 40 ms. 40 humne choose kiya. Koi checkout time nahi napaa gaya. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **3. Where it meets Prometheus.** Micrometer registry Prometheus meter registry ho sakti hai jo text banati hai. Port aksar 9464 hota hai, jo pichle chapter ka lesson port tha. Yahan HTTP server nahi chala. Programs sirf stdout pe line dete hain. Docs link isliye hai taaki metric type ka naam aap khud check kar sako. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. Read the programs.** PlainCounter mein comment concept-model hai. Class ka naam file se match karta hai. Output ek line hai. Expected fence wahi line hai. Yeh scrape nahi hai. Agar sample mein percent hai to use assumption samajhna, kisi company ka SLO nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **3. Where it meets Prometheus.** Micrometer registry Prometheus meter registry ho sakti hai jo text banati hai. Port aksar 9464 hota hai, jo pichle chapter ka lesson port tha. Yahan HTTP server nahi chala. Programs sirf stdout pe line dete hain.
+- **4. Read the programs.** PlainCounter mein comment concept-model hai. Class ka naam file se match karta hai. Output ek line hai. Expected fence wahi line hai. Yeh scrape nahi hai.
+- **5. Edge.** Naam orders_placed_total counter ki aadat follow karta hai.
 
 ## Practice Questions
 

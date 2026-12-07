@@ -2,15 +2,15 @@
 title: "REST controllers"
 slug: rest-apis
 section: spring
-description: "Learn REST controllers by tracing order 12 and amount 100 through verb, path, and status code."
+description: "Learn REST controllers through verb, path, and status code."
 tags: [rest, controller, status-code]
 ---
 
 ## Introduction
 
-REST controllers is a rule you should be able to say out loud in a backend interview. A REST controller is a class that binds an HTTP request to a method and returns a body with a status code. A picture that helps: the counter is handed token 12, and the cashier says whether 100 was received or the form was incomplete. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+REST controllers is a rule you should be able to say out loud in a backend interview. A REST controller is a class that binds an HTTP request to a method and returns a body with a status code. A picture that helps: the counter is handed token 12, and the cashier says whether 100 was received or the form was incomplete. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: Controller and path, Status codes, Request body, and Idempotency. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: the same create request twice can make two orders unless an idempotency key is present. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: Controller and path, Status codes, Request body, and Idempotency. The edge case that should stay in your notes is this: the same create request twice can make two orders unless an idempotency key is present. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 :::diagram
 title: The request goes in, the response comes back
@@ -26,11 +26,11 @@ The failure mode is part of the feature. If the id is both in the path and in th
 
 ### 1.1 Request mapping
 
-Request mapping means this in plain words. A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. GET /orders/12 finds order 12 and returns amount 100. If you cannot recompute that by hand, the definition is still foggy.
+Request mapping means this in plain words. A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. Walk the numbers before you add tool names. GET /orders/12 finds order 12 and returns amount 100. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for Request mapping is the case people skip. Two GET methods on the same path should conflict at startup, not pick a random method on the first request. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
-This program shows Request mapping with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Request mapping with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java RestGetOrder.java run
 public class RestGetOrder {
@@ -58,23 +58,23 @@ Now break the sample on purpose. If you leave the id as text, both 12 and 12abc 
 
 ## 2. Status codes
 
-Hold the helper story to one order. A status code tells the category of the result: success, a client mistake, or a server mistake. Do the arithmetic or the status check out loud. Creating order 12 returns 201, and amount 0 returns 400. Keep order 12 and amount 100 as the sample beside this case. That concrete line is the whole point of studying Status codes with amount 100.
+Hold the helper story to one order. A status code tells the category of the result: success, a client mistake, or a server mistake. Do the arithmetic or the status check out loud. Creating order 12 returns 201, and amount 0 returns 400. That concrete line is the whole point of studying Status codes with amount 100.
 
 Before you close the page, say the break without looking. Using 200 for every case hides the truth from the client. Use 404 for missing and 400 for bad input. Then say the success sample again: order 12, amount 100, under the name Status codes. If either sentence is missing, the revision is not done.
 
 ### 2.1 200, 201, and 204
 
-Read this as a bug you want to prevent. 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. The safe walk uses order 12 and amount 100. Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. That is 200, 201, and 204 with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. That is 200, 201, and 204 with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. A 200 on create can make the client think no new id was born and only old data came back. Keep amount 100 as the good input for 200, 201, and 204, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 400 and 404
 
-Picture a whiteboard. On the left write order 12 and amount 100. Amount 0 while creating an order returns 400, and an unknown id returns 404. Keep order 12 and amount 100 as the sample beside this case. On the right write the name 400 and 404. 400 means the request shape is wrong. 404 means the id shape is fine but no row was found. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. Amount 0 while creating an order returns 400, and an unknown id returns 404. On the right write the name 400 and 404. 400 means the request shape is wrong. 404 means the id shape is fine but no row was found. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Do not turn both into 500. 500 means the server did not expect this case. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain 400 and 404.
+A service that only rehearses the success path will ship the bug. Do not turn both into 500. 500 means the server did not expect this case. Write the bad input under the good one.
 
-This program shows 400 and 404 with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows 400 and 404 with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java RestCreateStatus.java run
 public class RestCreateStatus {
@@ -103,9 +103,9 @@ Now break the sample on purpose. If you ignore an unknown field quietly, a clien
 
 ### 3.1 JSON into an object
 
-A reviewer asks what JSON into an object changes for a single request. JSON is text. A mapper puts it into object fields when both the name and the type match. You answer with the sample, not with a diagram full of arrows. A body with amount 100 fills amount 100 on the object for order 12. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what JSON into an object changes for a single request. JSON is text. A mapper puts it into object fields when both the name and the type match. You answer with the sample, not with a diagram full of arrows. A body with amount 100 fills amount 100 on the object for order 12.
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of JSON into an object. Then apply this break: Sending amount as text can fail a number field, and the response should be 400. Both checks belong in the spoken answer. Keep the name JSON into an object tied to order 12 and amount 100 so the revision stays concrete.
+Check the rule twice. First with amount 100 on order 12, which should pass the happy path of JSON into an object. Then apply this break: Sending amount as text can fail a number field, and the response should be 400. Both checks belong in the spoken answer.
 
 ### 3.2 Unknown field
 
@@ -115,19 +115,19 @@ The failure mode is part of the feature. In ignore mode the misspelled amount is
 
 ## 4. Idempotency
 
-Picture a whiteboard. On the left write order 12 and amount 100. Creating order 12 twice with the same key should leave one row with amount 100. On the right write the name Idempotency. Idempotent means sending the same request twice causes the effect only once. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. Creating order 12 twice with the same key should leave one row with amount 100. On the right write the name Idempotency. Idempotent means sending the same request twice causes the effect only once. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. POST often creates a new row, so a retry can create two orders. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Idempotency. Keep the name Idempotency tied to order 12 and amount 100 so the revision stays concrete.
+A service that only rehearses the success path will ship the bug. POST often creates a new row, so a retry can create two orders. Write the bad input under the good one.
 
 ### 4.1 PUT and POST
 
-Separate the word from the effect. The word is PUT and POST. The effect on the sample is next. POST can create a new resource. PUT sets state at a given id, so doing it twice leaves the same result. Sending PUT /orders/12 with amount 100 twice leaves one row and amount 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is PUT and POST. The effect on the sample is next. POST can create a new resource. PUT sets state at a given id, so doing it twice leaves the same result. Sending PUT /orders/12 with amount 100 twice leaves one row and amount 100.
 
-Put the boundary next to the result. POST /orders with amount 100 twice, and no key, can create two rows. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that PUT and POST must handle.
+Put the boundary next to the result. POST /orders with amount 100 twice, and no key, can create two rows. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 Same key twice
 
-Hold the helper story to one order. An idempotency key is a unique token from the client. The server does the work once and returns the same answer the second time. Do the arithmetic or the status check out loud. With key abc, order 12 and amount 100 are created once, and the second call returns the same id 12. That concrete line is the whole point of studying Same key twice with amount 100.
+Hold the helper story to one order. An idempotency key is a unique token from the client. The server does the work once and returns the same answer the second time. Do the arithmetic or the status check out loud. That concrete line is the whole point of studying Same key twice with amount 100.
 
 Before you close the page, say the break without looking. If the key lives only in memory and the process restarts, the second call creates the order again. Then say the success sample again: order 12, amount 100, under the name Same key twice. If either sentence is missing, the revision is not done.
 
@@ -137,26 +137,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: A mapping joins a verb and a path to one method Two. | A mapping joins a verb and a path to one method. Two methods should not own the same verb and path.
-line: A path variable is the changing part of the url between fixed. | A path variable is the changing part of the url between fixed parts, such as 12 after orders.
-line: 200 is success for a read or an update, 201 means a. | 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body.
-line: 400 means the request shape is wrong 404 means the id shape. | 400 means the request shape is wrong. 404 means the id shape is fine but no row was found.
-line: JSON is text A mapper puts it into object fields when both. | JSON is text. A mapper puts it into object fields when both the name and the type match.
-line: An unknown field is a key the class does not have A. | An unknown field is a key the class does not have. A policy decides whether to fail or to ignore it.
+line: A mapping joins a verb and a path to one method. Two methods should not own the same verb and path.
+line: A path variable is the changing part of the url between fixed parts, such as 12 after orders.
+line: 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body.
+line: 400 means the request shape is wrong. 404 means the id shape is fine but no row was found.
+line: JSON is text. A mapper puts it into object fields when both the name and the type match.
+line: An unknown field is a key the class does not have. A policy decides whether to fail or to ignore it.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Controller and path.** Request mapping means this in plain words. A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. GET /orders/12 finds order 12 and returns amount 100. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Status codes.** Read this as a bug you want to prevent. 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. The safe walk uses order 12 and amount 100. Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. That is 200, 201, and 204 with the numbers still visible, not a definition floating alone.
-- **3. Request body.** A reviewer asks what JSON into an object changes for a single request. JSON is text. A mapper puts it into object fields when both the name and the type match. You answer with the sample, not with a diagram full of arrows. A body with amount 100 fills amount 100 on the object for order 12. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. Idempotency.** Separate the word from the effect. The word is PUT and POST. The effect on the sample is next. POST can create a new resource. PUT sets state at a given id, so doing it twice leaves the same result. Sending PUT /orders/12 with amount 100 twice leaves one row and amount 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. Controller and path.** Request mapping means this in plain words. A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. Walk the numbers before you add tool names. GET /orders/12 finds order 12 and returns amount 100. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Status codes.** Read this as a bug you want to prevent. 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. That is 200, 201, and 204 with the numbers still visible, not a definition floating alone.
+- **3. Request body.** A reviewer asks what JSON into an object changes for a single request. JSON is text. A mapper puts it into object fields when both the name and the type match. You answer with the sample, not with a diagram full of arrows. A body with amount 100 fills amount 100 on the object for order 12.
+- **4. Idempotency.** Separate the word from the effect. The word is PUT and POST. The effect on the sample is next. POST can create a new resource. PUT sets state at a given id, so doing it twice leaves the same result. Sending PUT /orders/12 with amount 100 twice leaves one row and amount 100.
+- **5. Edge.** Boundary: Two GET methods on the same path should conflict at startup, not pick a random method on the first request. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain Request mapping using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. Sample: GET /orders/12 finds order 12 and returns amount 100.
@@ -198,11 +199,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 4. Walk 400 and 404 by hand. The id is 12 and the amount is 100. Where can this still fail?
 
 :::answer
-**Answer:** Direct answer: 400 means the request shape is wrong. 404 means the id shape is fine but no row was found. Sample: Amount 0 while creating an order returns 400, and an unknown id returns 404. Keep order 12 and amount 100 as the sample beside this case.
+**Answer:** Direct answer: 400 means the request shape is wrong. 404 means the id shape is fine but no row was found. Sample: Amount 0 while creating an order returns 400, and an unknown id returns 404.
 
 1. Write the inputs: order id 12 and amount 100. The node Input holds that sample.
 2. Apply the rule: 400 means the request shape is wrong. 404 means the id shape is fine but no row was found.
-3. Compute the sample result: Amount 0 while creating an order returns 400, and an unknown id returns 404. Keep order 12 and amount 100 as the sample beside this case.
+3. Compute the sample result: Amount 0 while creating an order returns 400, and an unknown id returns 404.
 4. After that, write the boundary: Do not turn both into 500. 500 means the server did not expect this case.
 
 **Edges:** Boundary: Do not turn both into 500. 500 means the server did not expect this case. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -251,7 +252,7 @@ Then say the boundary. A 200 on create can make the client think no new id was b
 :::qa
 How do you dry-run 400 and 404 on order 12 with amount 100?
 ---
-400 means the request shape is wrong. 404 means the id shape is fine but no row was found. The sample for this answer is order 12 with amount 100. Amount 0 while creating an order returns 400, and an unknown id returns 404. Keep order 12 and amount 100 as the sample beside this case. That small dry run should come before any big architecture word, so the listener can see the rule.
+400 means the request shape is wrong. 404 means the id shape is fine but no row was found. The sample for this answer is order 12 with amount 100. Amount 0 while creating an order returns 400, and an unknown id returns 404. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Do not turn both into 500. 500 means the server did not expect this case. The success case and the break both belong in the answer.
 :::

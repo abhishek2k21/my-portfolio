@@ -135,6 +135,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. NXDOMAIN.** DnsMissDemo keeps example.local in the zone, then asks missing.local. map.get returns null. Do not turn null into an address. The program prints null as answer NXDOMAIN. NXDOMAIN means the name does not exist, not that the server is down. SERVFAIL is when the resolver itself fails. We do not print SERVFAIL, because the map worked and the row was absent. Keep this difference clear in an interview. Bad code turns null into 0.0.0.0, which is a lie.
 - **3. Cache and TTL.** A resolver keeps an answer in a cache so the next page opens faster. A short TTL shows a change sooner, and the questions are more. A long TTL means fewer questions, and an old address keeps working longer. In the lesson we do not choose a TTL. We are not writing their number, because it is private or it changes. Say: TTL is a tradeoff, and there is no single correct second.
 - **4. This is not a server.** Remember the two prints. Hit: question A example.local, answer 203.0.113.10. Miss: question A missing.local, answer NXDOMAIN. Both are concept models. A public Google name is not in this output. Their TTL is not here. The next chapter is TCP and UDP, where a connection and a datagram are different. The DNS answer should arrive before TCP, or you will start a handshake without a number.
+- **5. Edge.** This is not the recursive walk.
 
 ## Practice Questions
 

@@ -142,9 +142,9 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 voice: en-US
 line: A strong case has one behaviour and a concrete expected result. | One behaviour and a concrete expected result.
 line: I keep size and price in separate cases. | Size and price stay in separate cases.
-line: An empty expected result is a fail. | An empty expected result fails.
+line: An empty expected result fails.
 line: Twelve steps are a signal to split the case. | Twelve steps mean split the case.
-line: Each case brings its own row. | Each case brings its own row.
+line: Each case brings its own row.
 line: Another person should be able to run this case without me. | Another person can run this case without me.
 :::
 
@@ -156,6 +156,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The score program.** CaseScore keeps a method named score. An empty title returns fail missing title. Empty steps return fail missing steps. An empty expected result returns fail missing expected. If all three are present, it returns pass. Main makes three calls. The first is happy: title, steps, and expected are filled, so pass. The second has an empty expected result, so fail missing expected. The third has an empty title, so fail missing title. The order is fixed. There is no JUnit annotation. These if statements show the same job an assertion will do: the field is present or it is not. This is not a concept model, because no missing library is being acted out. You can apply the same check by hand in a case review.
 - **3. How many steps.** The judge method in StepCount looks at the count. Zero or below is fail empty. One through eight is pass focused. Above eight is weak split this case. Main prints 0, 4, and 12. Four is a sound count because the size-select steps fit: open, choose, add, read the cart. Twelve happens when you put login, search, filter, sort, size, coupon, address, and payment in one case. That is not one behaviour. It is a whole journey, which can be a system smoke, not one functional case. The number eight is a lesson heuristic, not a company law. Understand it. Do not chant it.
 - **4. A last checklist.** The five questions are on the diagram, and the build id belongs on every run. Does the title state behaviour? Does the expected result contain S or 100? Is there one rule? Is there a dress id of its own? Is build lesson-42 written? Do not put the case in the suite without five yes answers. This is like entry, for a case. A team like Myntra will have its own checklist. You use yours here. You can write it on a card. When you write UI automation, these five questions come before the locator. A locator does not save an empty expected result.
+- **5. Edge.** A whole journey can be a smoke, not one functional case.
 
 ## Practice Questions
 

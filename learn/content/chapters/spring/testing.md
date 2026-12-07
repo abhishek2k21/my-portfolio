@@ -1,16 +1,17 @@
 ---
+description: "JUnit, Mockito, MockMvc, aur Testcontainers ko ek chhota example se samjho, kyunki har layer ka test alag hota hai."
 title: "Testing: JUnit, Mockito, MockMvc, Testcontainers"
 slug: testing
 section: spring
-description: "JUnit, Mockito, MockMvc, aur Testcontainers ko order 12 aur amount 100 se samjho, kyunki har layer ka test alag hota hai."
+
 tags: [junit, mockito, mockmvc, testcontainers]
 ---
 
 ## Introduction
 
-Testing: JUnit, Mockito, MockMvc, Testcontainers woh rule hai jo backend interview mein zor se bolna chahiye. Test ek chhota program hai jo expected result se actual result compare karta hai. Alag tools alag layer ke liye hain. Ek tasveer jo madad karti hai: parcel ka wazan 100 pehle dummy scale pe check hota hai, phir asli machine pe. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Testing: JUnit, Mockito, MockMvc, Testcontainers woh rule hai jo backend interview mein zor se bolna chahiye. Test ek chhota program hai jo expected result se actual result compare karta hai. Alag tools alag layer ke liye hain. Ek tasveer jo madad karti hai: parcel ka wazan 100 pehle dummy scale pe check hota hai, phir asli machine pe. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: JUnit, Mockito, MockMvc, Testcontainers ka idea. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: sirf stub se SQL bug nahi pakda jata. Query ke liye asli database chahiye. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: JUnit, Mockito, MockMvc, Testcontainers ka idea. Jo edge notes mein rehni chahiye woh yeh hai: sirf stub se SQL bug nahi pakda jata. Query ke liye asli database chahiye. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. JUnit
 
@@ -20,7 +21,7 @@ Failure mode feature ka hissa hai. Assertion na ho to test green reh sakta hai c
 
 ### 1.1 Test method
 
-Test method ka matlab yeh hai. Test method teen hisse hain: arrange data, act se call, assert se check. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Arrange order 12, act se amount maango, assert karo ki 100 aaya. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Test method ka matlab yeh hai. Test method teen hisse hain: arrange data, act se call, assert se check. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Arrange order 12, act se amount maango, assert karo ki 100 aaya. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Ek test mein paanch asserts alag bugs ko ek hi failure mein mila dete hain. Ek behavior ek test rakho. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Test method poora nahi hota.
 
@@ -28,7 +29,7 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Ek test mein paan
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ke liye expected 100 aur actual 100 ho to pass hota hai. Is walk ka naam Assert equals hai. Assert equals tab pass hota hai jab dono values barabar hon. Message mein expected pehle likho. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. True assert jo hamesha true ho, jaise 1 barabar 1, amount 100 ko check nahi karta. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Assert equals ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. True assert jo hamesha true ho, jaise 1 barabar 1, amount 100 ko check nahi karta. Assert equals ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Mockito
 
@@ -38,11 +39,11 @@ Page band karne se pehle break bina dekhe bolo. Stub jo kuch bhi return kare, au
 
 ### 2.1 Repository stub
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Stub ka matlab hai jab yeh method is argument se chale, tab yeh fixed value do. Safe walk mein order 12 aur amount 100 hai. Id 12 pe stub amount 100 deta hai, isliye order 12 ka test pass hota hai. Yahi Repository stub hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Stub ka matlab hai jab yeh method is argument se chale, tab yeh fixed value do. Id 12 pe stub amount 100 deta hai, isliye order 12 ka test pass hota hai. Yahi Repository stub hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
-Interview definition pe nahi, edge pe atakta hai. Argument matcher bahut loose ho to id 99 bhi 100 de dega aur test jhoot bolega. Amount 100 ko Repository stub ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai. Naam Repository stub ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Interview definition pe nahi, edge pe atakta hai. Argument matcher bahut loose ho to id 99 bhi 100 de dega aur test jhoot bolega. Amount 100 ko Repository stub ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
-Yeh program Repository stub ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Repository stub ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java StubReturn.java run
 public class StubReturn {
@@ -63,29 +64,29 @@ pass order 12
 
 ### 2.2 Call verify
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 save ek baar hona chahiye, do baar nahi. Right side pe naam Call verify likho. Verify yeh check karta hai ki collaborator ki method kitni baar chali. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 amount 100 save ek baar hona chahiye, do baar nahi. Right side pe naam Call verify likho. Verify yeh check karta hai ki collaborator ki method kitni baar chali. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Verify ke bina stub sirf return karta hai. Aap yeh nahi jaan paoge ki save hui bhi ya nahi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Call verify samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Verify ke bina stub sirf return karta hai. Aap yeh nahi jaan paoge ki save hui bhi ya nahi. Good input ke neeche bad input likho.
 
 ## 3. MockMvc
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. GET order 12 pe status 200 aur body amount 100 expect hota hai. Is walk ka naam MockMvc hai. MockMvc server start kiye bina controller ko HTTP request bhejta hai aur status aur body assert karta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Sirf status check karke body chhod doge to amount 0 bhi green test de sakta hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. MockMvc ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Sirf status check karke body chhod doge to amount 0 bhi green test de sakta hai. MockMvc ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 GET perform
 
-Reviewer poochta hai ki GET perform ek request pe kya badalta hai. Perform request banata hai aur controller tak le jata hai, socket khole bina. Jawab sample se do, arrow wale diagram se nahi. GET /orders/12 order 12 ke handler tak jata hai jahan amount 100 ready hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki GET perform ek request pe kya badalta hai. Perform request banata hai aur controller tak le jata hai, socket khole bina. Jawab sample se do, arrow wale diagram se nahi. GET /orders/12 order 12 ke handler tak jata hai jahan amount 100 ready hai.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh GET perform ka happy path hai. Phir yeh break lagao: Asli port 8080 pe call karna MockMvc nahi hai. Woh integration test alag hai. Dono check boli hui answer mein hone chahiye. Naam GET perform ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh GET perform ka happy path hai. Phir yeh break lagao: Asli port 8080 pe call karna MockMvc nahi hai. Woh integration test alag hai. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 Status aur body
 
-Rule ko ek baar chala kar seekho. Status aur body dono assert karo. Ek ke bina doosra adhoora hai. Execution chhoti hai: order 12, amount 100. Status 200 aur body amount 100 dono match karein to pass hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Uske baad Status aur body woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+Rule ko ek baar chala kar seekho. Status aur body dono assert karo. Ek ke bina doosra adhoora hai. Execution chhoti hai: order 12, amount 100. Status 200 aur body amount 100 dono match karein to pass hota hai. Uske baad Status aur body woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. 200 aur body 0 ko pass mat likho. Woh bug ko green bana dega. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Status aur body kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
-Yeh program Status aur body ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Status aur body ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java StatusAssert.java run
 public class StatusAssert {
@@ -107,15 +108,15 @@ pass status 200 amount 100
 
 ## 4. Testcontainers ka idea
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 wali query us container pe chalti hai, in-memory fake grammar pe nahi. Right side pe naam Testcontainers ka idea likho. Testcontainers test ke dauran ek asli database container start karta hai aur baad mein use hata deta hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 amount 100 wali query us container pe chalti hai, in-memory fake grammar pe nahi. Right side pe naam Testcontainers ka idea likho. Testcontainers test ke dauran ek asli database container start karta hai aur baad mein use hata deta hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Docker na ho to yeh test skip ya fail hoga. CI mein Docker hona chahiye. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Testcontainers ka idea samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Docker na ho to yeh test skip ya fail hoga. CI mein Docker hona chahiye. Good input ke neeche bad input likho.
 
 ### 4.1 Asli database
 
 Shabd aur asar alag karo. Shabd Asli database hai. Asli database ka matlab hai wahi engine jo production use karti hai, sirf chhota data. Order 12 amount 100 insert karke wahi select chalao jo app chalati hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. H2 pe pass hone wali query production engine pe fail ho sakti hai, isliye engine match karo. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Asli database ko handle karna hai. Naam Asli database ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. H2 pe pass hone wali query production engine pe fail ho sakti hai, isliye engine match karo. Company ka private number mat ghado.
 
 ### 4.2 Fake SQL ke liye kam hai
 
@@ -129,26 +130,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: A test method has three parts: arrange the data, act by calling,. | Test method teen hisse hain: arrange data, act se call, assert se check.
-line: Assert equals passes when both values are equal Put the expected value. | Assert equals tab pass hota hai jab dono values barabar hon. Message mein expected pehle likho.
-line: A stub means when this method runs with this argument, return this. | Stub ka matlab hai jab yeh method is argument se chale, tab yeh fixed value do.
-line: Verify checks how many times a collaborator method ran. | Verify yeh check karta hai ki collaborator ki method kitni baar chali.
-line: Perform builds the request and takes it to the controller without opening. | Perform request banata hai aur controller tak le jata hai, socket khole bina.
-line: Assert both the status and the body One without the other is. | Status aur body dono assert karo. Ek ke bina doosra adhoora hai.
+line: Test method teen hisse hain: arrange data, act se call, assert se check.
+line: Assert equals tab pass hota hai jab dono values barabar hon. Message mein expected pehle likho.
+line: Stub ka matlab hai jab yeh method is argument se chale, tab yeh fixed value do.
+line: Verify yeh check karta hai ki collaborator ki method kitni baar chali.
+line: Perform request banata hai aur controller tak le jata hai, socket khole bina.
+line: Status aur body dono assert karo. Ek ke bina doosra adhoora hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. JUnit.** Test method ka matlab yeh hai. Test method teen hisse hain: arrange data, act se call, assert se check. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Arrange order 12, act se amount maango, assert karo ki 100 aaya. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Mockito.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Stub ka matlab hai jab yeh method is argument se chale, tab yeh fixed value do. Safe walk mein order 12 aur amount 100 hai. Id 12 pe stub amount 100 deta hai, isliye order 12 ka test pass hota hai. Yahi Repository stub hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. MockMvc.** Reviewer poochta hai ki GET perform ek request pe kya badalta hai. Perform request banata hai aur controller tak le jata hai, socket khole bina. Jawab sample se do, arrow wale diagram se nahi. GET /orders/12 order 12 ke handler tak jata hai jahan amount 100 ready hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. JUnit.** Test method ka matlab yeh hai. Test method teen hisse hain: arrange data, act se call, assert se check. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Arrange order 12, act se amount maango, assert karo ki 100 aaya. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Mockito.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Stub ka matlab hai jab yeh method is argument se chale, tab yeh fixed value do. Id 12 pe stub amount 100 deta hai, isliye order 12 ka test pass hota hai. Yahi Repository stub hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. MockMvc.** Reviewer poochta hai ki GET perform ek request pe kya badalta hai. Perform request banata hai aur controller tak le jata hai, socket khole bina. Jawab sample se do, arrow wale diagram se nahi. GET /orders/12 order 12 ke handler tak jata hai jahan amount 100 ready hai.
 - **4. Testcontainers ka idea.** Shabd aur asar alag karo. Shabd Asli database hai. Asli database ka matlab hai wahi engine jo production use karti hai, sirf chhota data. Order 12 amount 100 insert karke wahi select chalao jo app chalati hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Ek test mein paanch asserts alag bugs ko ek hi failure mein mila dete hain. Ek behavior ek test rakho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Test method ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: Test method teen hisse hain: arrange data, act se call, assert se check. Sample: Arrange order 12, act se amount maango, assert karo ki 100 aaya.
@@ -216,11 +218,11 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 6. Ek fresher ko Status aur body sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
 
 :::answer
-**Jawab:** Seedha jawab: Status aur body dono assert karo. Ek ke bina doosra adhoora hai. Sample: Status 200 aur body amount 100 dono match karein to pass hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+**Jawab:** Seedha jawab: Status aur body dono assert karo. Ek ke bina doosra adhoora hai. Sample: Status 200 aur body amount 100 dono match karein to pass hota hai.
 
 1. Inputs likho: order id 12 aur amount 100. Node Status yahi sample hai.
 2. Rule lagao: Status aur body dono assert karo. Ek ke bina doosra adhoora hai.
-3. Sample ka result nikaalo: Status 200 aur body amount 100 dono match karein to pass hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+3. Sample ka result nikaalo: Status 200 aur body amount 100 dono match karein to pass hota hai.
 4. Uske baad boundary likho: 200 aur body 0 ko pass mat likho. Woh bug ko green bana dega.
 
 **Edges:** Boundary: 200 aur body 0 ko pass mat likho. Woh bug ko green bana dega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
@@ -228,22 +230,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Testing: JUnit, Mockito, MockMvc, Testcontainers pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Amazon ka koi private number mat likhna.
+Testing: JUnit, Mockito, MockMvc, Testcontainers pe ek chhota note likho. Kam se kam char line hon, aur Amazon ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Repository stub kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Stub ka matlab hai jab yeh method is argument se chale, tab yeh fixed value do. Is sawal ka sample order 12 aur amount 100 hai. Id 12 pe stub amount 100 deta hai, isliye order 12 ka test pass hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Stub ka matlab hai jab yeh method is argument se chale, tab yeh fixed value do. Id 12 pe stub amount 100 deta hai, isliye order 12 ka test pass hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Argument matcher bahut loose ho to id 99 bhi 100 de dega aur test jhoot bolega. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Call verify ko order 12 aur amount 100 pe kaise dry-run karoge?
+Call verify ko ek chhota example pe kaise dry-run karoge?
 ---
-Verify yeh check karta hai ki collaborator ki method kitni baar chali. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 save ek baar hona chahiye, do baar nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Verify yeh check karta hai ki collaborator ki method kitni baar chali. Order 12 amount 100 save ek baar hona chahiye, do baar nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Verify ke bina stub sirf return karta hai. Aap yeh nahi jaan paoge ki save hui bhi ya nahi. Happy path aur break dono chahiye.
 :::
@@ -251,7 +253,7 @@ Boundary alag se bolo. Verify ke bina stub sirf return karta hai. Aap yeh nahi j
 :::qa
 Agar team GET perform ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-Perform request banata hai aur controller tak le jata hai, socket khole bina. Is sawal ka sample order 12 aur amount 100 hai. GET /orders/12 order 12 ke handler tak jata hai jahan amount 100 ready hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Perform request banata hai aur controller tak le jata hai, socket khole bina. GET /orders/12 order 12 ke handler tak jata hai jahan amount 100 ready hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Asli port 8080 pe call karna MockMvc nahi hai. Woh integration test alag hai. Happy path aur break dono chahiye.
 :::
@@ -259,7 +261,7 @@ Boundary alag se bolo. Asli port 8080 pe call karna MockMvc nahi hai. Woh integr
 :::qa
 Status aur body ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Status aur body dono assert karo. Ek ke bina doosra adhoora hai. Is sawal ka sample order 12 aur amount 100 hai. Status 200 aur body amount 100 dono match karein to pass hota hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Status aur body dono assert karo. Ek ke bina doosra adhoora hai. Status 200 aur body amount 100 dono match karein to pass hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. 200 aur body 0 ko pass mat likho. Woh bug ko green bana dega. Happy path aur break dono chahiye.
 :::
@@ -267,7 +269,7 @@ Boundary alag se bolo. 200 aur body 0 ko pass mat likho. Woh bug ko green bana d
 :::qa
 Test method samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-Test method teen hisse hain: arrange data, act se call, assert se check. Is sawal ka sample order 12 aur amount 100 hai. Arrange order 12, act se amount maango, assert karo ki 100 aaya. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Test method teen hisse hain: arrange data, act se call, assert se check. Arrange order 12, act se amount maango, assert karo ki 100 aaya. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Ek test mein paanch asserts alag bugs ko ek hi failure mein mila dete hain. Ek behavior ek test rakho. Happy path aur break dono chahiye.
 :::
@@ -275,7 +277,7 @@ Boundary alag se bolo. Ek test mein paanch asserts alag bugs ko ek hi failure me
 :::qa
 Assert equals ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Assert equals tab pass hota hai jab dono values barabar hon. Message mein expected pehle likho. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke liye expected 100 aur actual 100 ho to pass hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Assert equals tab pass hota hai jab dono values barabar hon. Message mein expected pehle likho. Order 12 ke liye expected 100 aur actual 100 ho to pass hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. True assert jo hamesha true ho, jaise 1 barabar 1, amount 100 ko check nahi karta. Happy path aur break dono chahiye.
 :::

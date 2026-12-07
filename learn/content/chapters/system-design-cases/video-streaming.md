@@ -178,9 +178,9 @@ voice: en-US
 line: The three jobs are the functional scope for this video streaming lesson. | Teen kaam is Video Streaming lesson ka functional scope hain.
 line: The lesson assumption says multiply 1000 by 3 to get 3000. | Lesson assumption yeh hai ki 1000 ko 3 se multiply karke 3000 milta hai.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: The deep-dive check prints 800. | Deep dive ka check 800 print karta hai.
+line: Deep dive ka check 800 print karta hai.
 line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: These figures are a lesson assumption, not a private Netflix measurement. | Yeh figures lesson assumption hain, Netflix ka private measurement nahi.
+line: Yeh figures lesson assumption hain, Netflix ka private measurement nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -192,8 +192,6 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. GET /titles/{id} title deta hai. GET /titles/{id}/manifest ladder deta hai. Chunks edge se aate hain. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
 - **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Title row mein id aur name hai. Ladder row mein title id, rung index, aur kbps hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Playback position seconds mein store hoti hai taaki resume zero se shuru na ho. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
 - **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: catalog API, origin jo chunks store karta hai, aur edge jo unhe serve karta hai. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 3000 hai aur writes 1000 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-- **6. Deep dive.** Mushkil hissa stall pe exactly ek rung neeche utarna hai, ek hi move mein sabse neeche nahi koodna. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 800. Agar stalls 0 se bade hon aur index 0 se bada ho, index mein se ek ghatao aur woh kbps padho. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-- **7. Trade-offs.** ek stall 1600 kbps se 800 kbps pe le jaata hai, picture rokne ki jagah Yeh gain tab dikhta hai jab Current rung pe edge se chunks chalao. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 3000 ya 800 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. Netflix ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
 
 ## Practice Questions
 

@@ -2,15 +2,15 @@
 title: "Virtual threads and CompletableFuture"
 slug: virtual-threads-and-futures
 section: java-concurrency
-description: "Learn virtual threads and CompletableFuture by tracing order 12 and amount 100, where join is still required and a future result is certain only when it is complete."
+description: "Learn virtual threads and CompletableFuture where join is still required and a future result is certain only when it is complete."
 tags: [virtual-threads, completablefuture, join]
 ---
 
 ## Introduction
 
-Virtual threads and CompletableFuture is a rule you should be able to say out loud in a backend interview. A virtual thread is a lightweight thread from Java 21 that runs on a carrier platform thread. A CompletableFuture is a result that can become ready later, with more work attached to it. A picture that helps: a small token records the work at the counter, but you do not read the receipt until the token is complete. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Virtual threads and CompletableFuture is a rule you should be able to say out loud in a backend interview. A virtual thread is a lightweight thread from Java 21 that runs on a carrier platform thread. A CompletableFuture is a result that can become ready later, with more work attached to it. A picture that helps: a small token records the work at the counter, but you do not read the receipt until the token is complete. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: Platform and virtual, Join is still required, CompletableFuture, and CPU work and IO. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: without join, main can print before amount 100 is written. Thousands of virtual threads do not help CPU heavy work. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: Platform and virtual, Join is still required, CompletableFuture, and CPU work and IO. The edge case that should stay in your notes is this: without join, main can print before amount 100 is written. Thousands of virtual threads do not help CPU heavy work. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. Platform and virtual
 
@@ -20,9 +20,9 @@ The failure mode is part of the feature. A blocking call is cheap on a virtual t
 
 ### 1.1 An OS thread
 
-An OS thread means this in plain words. A platform thread has its own OS identity. Creating a great many of them is expensive. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Creating a thousand platform threads for order 12 and amount 100 does not help. If you cannot recompute that by hand, the definition is still foggy.
+An OS thread means this in plain words. A platform thread has its own OS identity. Creating a great many of them is expensive. Walk the numbers before you add tool names. If you cannot recompute that by hand, the definition is still foggy.
 
-The boundary for An OS thread is the case people skip. Keep the pool size near the CPU count when the work is calculation. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised. Keep the name An OS thread tied to order 12 and amount 100 so the revision stays concrete.
+The boundary for An OS thread is the case people skip. Keep the pool size near the CPU count when the work is calculation. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
 ### 1.2 A lightweight thread
 
@@ -30,7 +30,7 @@ Start from the sample, then attach the name. Order 12 carries amount 100. The vi
 
 Now break the sample on purpose. A long block inside synchronized can pin the carrier. Keep the lock short. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave A lightweight thread unfinished if you skip that line.
 
-This program shows A lightweight thread with the JDK only. It is real JDK code, and it is not a framework simulation. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows A lightweight thread with the JDK only. It is real JDK code, and it is not a framework simulation.
 
 ```java VirtualAmount.java run
 public class VirtualAmount {
@@ -58,15 +58,15 @@ Before you close the page, say the break without looking. Do not assume a daemon
 
 ### 2.1 start is still early
 
-Read this as a bug you want to prevent. The contract of start is the same on a virtual thread: the work is scheduled, not finished. The safe walk uses order 12 and amount 100. Read amount 100 for order 12 after join. That is start is still early with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. The contract of start is the same on a virtual thread: the work is scheduled, not finished. Read amount 100 for order 12 after join. That is start is still early with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. Do not order a virtual thread with sleep either. That becomes a flaky test. Keep amount 100 as the good input for start is still early, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 Print after the result
 
-Picture a whiteboard. On the left write order 12 and amount 100. The line for order 12 is stable at amount 100 only after join has returned. On the right write the name Print after the result. Put the print after the side effect. Let the writer finish first. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. The line for order 12 is stable at amount 100 only after join has returned. On the right write the name Print after the result. Put the print after the side effect. Let the writer finish first. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. If you have a future, you can use its join or get instead of thread join. Both are waits. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Print after the result.
+A service that only rehearses the success path will ship the bug. If you have a future, you can use its join or get instead of thread join. Both are waits. Write the bad input under the good one.
 
 ## 3. CompletableFuture
 
@@ -76,7 +76,7 @@ Now break the sample on purpose. supplyAsync uses the common pool. Shutting that
 
 ### 3.1 Already complete
 
-A reviewer asks what Already complete changes for a single request. In a completedFuture the result is already there. join does not block. You answer with the sample, not with a diagram full of arrows. Amount 100 for order 12 is available at once because the future is complete. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Already complete changes for a single request. In a completedFuture the result is already there. join does not block. You answer with the sample, not with a diagram full of arrows. Amount 100 for order 12 is available at once because the future is complete.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Already complete. Then apply this break: join on an empty future can wait forever. Do not forget to complete it or to set a timeout. Both checks belong in the spoken answer.
 
@@ -86,7 +86,7 @@ Learn the rule by executing it once. thenApply takes the previous result and bui
 
 The failure mode is part of the feature. An exception inside thenApply completes the future exceptionally. join will throw it. If you describe only the green case, a reviewer will ask what thenApply does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
-This program shows thenApply with the JDK only. It is real JDK code, and it is not a framework simulation. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows thenApply with the JDK only. It is real JDK code, and it is not a framework simulation.
 
 ```java CompletedAmount.java run
 public class CompletedAmount {
@@ -108,19 +108,19 @@ order 12 amount 100
 
 ## 4. CPU work and IO
 
-Picture a whiteboard. On the left write order 12 and amount 100. The small math for order 12 and amount 100 is enough on one thread. A thousand virtual threads do not make it faster. On the right write the name CPU work and IO. A virtual thread is a good fit for IO wait because the carrier can do other work. On CPU work a virtual thread is not magic. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. A thousand virtual threads do not make it faster. On the right write the name CPU work and IO. A virtual thread is a good fit for IO wait because the carrier can do other work. On CPU work a virtual thread is not magic. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Putting blocking tasks on the common pool fills platform threads. Think of a separate pool or virtual threads. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain CPU work and IO.
+A service that only rehearses the success path will ship the bug. Putting blocking tasks on the common pool fills platform threads. Think of a separate pool or virtual threads. Write the bad input under the good one.
 
 ### 4.1 Virtual for IO
 
-Separate the word from the effect. The word is Virtual for IO. The effect on the sample is next. A database or HTTP wait is cheap on a virtual thread because an OS thread does not stay stuck on that one call. A remote call for order 12 and amount 100 can wait on a virtual thread. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is Virtual for IO. The effect on the sample is next. A database or HTTP wait is cheap on a virtual thread because an OS thread does not stay stuck on that one call.
 
-Put the boundary next to the result. Still set a timeout. A virtual thread does not fix an infinite wait. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Virtual for IO must handle.
+Put the boundary next to the result. Still set a timeout. A virtual thread does not fix an infinite wait. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 A small pool for CPU
 
-Hold the helper story to one order. CPU work does not get faster with more threads than cores. Context switches grow. Do the arithmetic or the status check out loud. Keep the loop for order 12 and amount 100 on a small pool, not on a thousand virtual threads. That concrete line is the whole point of studying A small pool for CPU with amount 100.
+Hold the helper story to one order. CPU work does not get faster with more threads than cores. Context switches grow. Do the arithmetic or the status check out loud. That concrete line is the whole point of studying A small pool for CPU with amount 100.
 
 Before you close the page, say the break without looking. If you mix them, the IO benefit gets lost in a CPU queue. Then say the success sample again: order 12, amount 100, under the name A small pool for CPU. If either sentence is missing, the revision is not done.
 
@@ -130,33 +130,34 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: A platform thread has its own OS identity Creating a great many. | A platform thread has its own OS identity. Creating a great many of them is expensive.
-line: When a virtual thread blocks, it can leave the carrier so another. | When a virtual thread blocks, it can leave the carrier so another virtual thread can run on it.
-line: The contract of start is the same on a virtual thread: the. | The contract of start is the same on a virtual thread: the work is scheduled, not finished.
-line: Put the print after the side effect Let the writer finish first. | Put the print after the side effect. Let the writer finish first.
-line: In a completedFuture the result is already there join does not block. | In a completedFuture the result is already there. join does not block.
-line: thenApply takes the previous result and builds a new result It returns. | thenApply takes the previous result and builds a new result. It returns a new future.
+line: A platform thread has its own OS identity. Creating a great many of them is expensive.
+line: When a virtual thread blocks, it can leave the carrier so another virtual thread can run on it.
+line: The contract of start is the same on a virtual thread: the work is scheduled, not finished.
+line: Put the print after the side effect. Let the writer finish first.
+line: In a completedFuture the result is already there. join does not block.
+line: thenApply takes the previous result and builds a new result. It returns a new future.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Platform and virtual.** An OS thread means this in plain words. A platform thread has its own OS identity. Creating a great many of them is expensive. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Creating a thousand platform threads for order 12 and amount 100 does not help. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Join is still required.** Read this as a bug you want to prevent. The contract of start is the same on a virtual thread: the work is scheduled, not finished. The safe walk uses order 12 and amount 100. Read amount 100 for order 12 after join. That is start is still early with the numbers still visible, not a definition floating alone.
-- **3. CompletableFuture.** A reviewer asks what Already complete changes for a single request. In a completedFuture the result is already there. join does not block. You answer with the sample, not with a diagram full of arrows. Amount 100 for order 12 is available at once because the future is complete. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. CPU work and IO.** Separate the word from the effect. The word is Virtual for IO. The effect on the sample is next. A database or HTTP wait is cheap on a virtual thread because an OS thread does not stay stuck on that one call. A remote call for order 12 and amount 100 can wait on a virtual thread. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. Platform and virtual.** An OS thread means this in plain words. A platform thread has its own OS identity. Creating a great many of them is expensive. Walk the numbers before you add tool names. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Join is still required.** Read this as a bug you want to prevent. The contract of start is the same on a virtual thread: the work is scheduled, not finished. Read amount 100 for order 12 after join. That is start is still early with the numbers still visible, not a definition floating alone.
+- **3. CompletableFuture.** A reviewer asks what Already complete changes for a single request. In a completedFuture the result is already there. join does not block. You answer with the sample, not with a diagram full of arrows. Amount 100 for order 12 is available at once because the future is complete.
+- **4. CPU work and IO.** Separate the word from the effect. The word is Virtual for IO. The effect on the sample is next. A database or HTTP wait is cheap on a virtual thread because an OS thread does not stay stuck on that one call.
+- **5. Edge.** Boundary: Keep the pool size near the CPU count when the work is calculation. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain An OS thread using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
-**Answer:** Direct answer: A platform thread has its own OS identity. Creating a great many of them is expensive. Sample: Creating a thousand platform threads for order 12 and amount 100 does not help.
+**Answer:** Direct answer: A platform thread has its own OS identity. Creating a great many of them is expensive.
 
 1. Write the inputs: order id 12 and amount 100. The node OS holds that sample.
 2. Apply the rule: A platform thread has its own OS identity. Creating a great many of them is expensive.
-3. Compute the sample result: Creating a thousand platform threads for order 12 and amount 100 does not help.
+3.
 4. After that, write the boundary: Keep the pool size near the CPU count when the work is calculation.
 
 **Edges:** Boundary: Keep the pool size near the CPU count when the work is calculation. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -268,7 +269,7 @@ Then say the boundary. An exception inside thenApply completes the future except
 :::qa
 What must you refuse to invent about a real company while explaining An OS thread?
 ---
-A platform thread has its own OS identity. Creating a great many of them is expensive. The sample for this answer is order 12 with amount 100. Creating a thousand platform threads for order 12 and amount 100 does not help. That small dry run should come before any big architecture word, so the listener can see the rule.
+A platform thread has its own OS identity. Creating a great many of them is expensive. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Keep the pool size near the CPU count when the work is calculation. The success case and the break both belong in the answer.
 :::

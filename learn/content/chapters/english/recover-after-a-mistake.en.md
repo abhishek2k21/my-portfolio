@@ -96,7 +96,6 @@ line: Sorry, let me say that again. I sent the build. | Sorry, you will say it a
 line: Let me correct that. The run took eighteen minutes, not forty. | Use this with a teammate or a manager.
 line: Sorry, the left gate, not the right. | Use this outside, with a driver, a shop, or a stranger.
 line: I meant 8, not 7. | Use this at home, with family or the people you live with.
-line: Sorry, let me say that again. I sent the build. | An explanation makes the mistake bigger. The right line makes it small.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Is the corrected line clear? | Ask this back so the other person has a turn.
 line: I sent the build. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Sorry, let me say that again.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Sorry sorry I am so bad, let me explain why I said that". Keep "Sorry, let me say that again. I sent the build".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

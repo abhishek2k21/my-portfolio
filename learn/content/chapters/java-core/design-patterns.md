@@ -214,6 +214,7 @@ order.save();
 - **3. Builder and Singleton.** Constructor `new Pizza("large", true)` chhota hai aur is file mein samajh aa jaata hai.
 - Strategy rule badalta hai, Builder naam wale steps se object banata hai, eager Singleton ek object jaldi bana kar global rakh deta hai. Factory chunti hai, Observer batata hai. Ek hi shape ho to seedha code likho. Pattern naam hai, jabardasti nahi.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. Pattern ka naam team ko kaise madad karta hai, agar JDK mein koi `Pattern` class import nahi hoti?

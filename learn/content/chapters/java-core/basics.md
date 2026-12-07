@@ -249,7 +249,7 @@ Is program ko compile karke chalao. Phir `paid` ko `false` karke phir chalao. Ph
 - **3. Pehla program: class aur main.** `public class HelloJava` ek type ka naam hai.
 - **4. Variables.** Variable ek naam hai jispe value rakhi hai.
 - **5. Data types.** Primitive type seedha value rakhta hai, object ka address nahi.
-- code likhna hai to JDK. Code sirf chalana hai to runtime kaafi hai. Seekhne wale ke laptop pe JDK hona chahiye.
+
 ## Practice Questions
 
 1. `.java` file aur `.class` file mein farak kya hai, aur kaun si file JVM chalaati hai?

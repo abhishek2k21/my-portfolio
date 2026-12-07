@@ -135,8 +135,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Workflow, job, step.** The workflow file is named order-service-ci. Inside it there is one job, build. The job has a list of steps. Do not mix those three layers. In Jenkins you had pipeline, stage, and step. Here you have workflow, job, and step. The names differ. The idea is close. If a step can fail, write down that the next step does nothing until that failure is fixed.
 - **2. Triggers.** Under on, both push and pull_request are present, and both branch lists contain only main. Push means a branch update. A pull request means the review event. Tests should run on both. If you test only on push, a bug hides on the pull request. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
-- **3. The three steps.** actions/checkout@v4 fetches the repo onto the runner. Without that step, later commands will not see the code. actions/setup-java@v4 installs Java 21 from the Temurin distribution. java-version 21 matches the JDK used on this site. It is not an account id. If a step can fail, write down that the next step does nothing until that failure is fixed.
-- **4. What this page does not run.** The example output shows three lines: checkout, JDK 21, and unit tests passed. That is the order of the steps. This site did not call GitHub. A live log will include the action's own timestamps and download lines. Match the order, not every extra line. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
+- **3. The three steps.** actions/checkout@v4 fetches the repo onto the runner. Without that step, later commands will not see the code. actions/setup-java@v4 installs Java 21 from the Temurin distribution. java-version 21 matches the JDK used on this site. It is not an account id.
+- **4. What this page does not run.** The example output shows three lines: checkout, JDK 21, and unit tests passed. That is the order of the steps. This site did not call GitHub. A live log will include the action's own timestamps and download lines. Match the order, not every extra line.
+- **5. Edge.** The Jenkins stage name differs. The idea is close.
 
 ## Practice Questions
 

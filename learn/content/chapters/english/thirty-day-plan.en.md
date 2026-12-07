@@ -92,7 +92,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: Week one is sounds and a daily line. Week four is a real call. | Week one is sounds and a daily line. Week four is a real call.
+line: Week one is sounds and a daily line. Week four is a real call.
 line: On day 30 I will give standup without notes. | Use this with a teammate or a manager.
 line: On day 14 I will give a driver the gate without pointing only. | Use this outside, with a driver, a shop, or a stranger.
 line: On day 7 I will record the introduction once. | Use this at home, with family or the people you live with.
@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Each week has a check: can you say four lines without the model.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I will finish the whole course this weekend and then speak". Keep "Ten minutes a day for thirty days. A real line every day".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

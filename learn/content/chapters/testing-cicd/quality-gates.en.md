@@ -124,6 +124,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. What stays out.** If flaky UI sits on the gate, the release stops with no product change. This classroom rule kept UI off the list. The pyramid kept UI small. Both share one reason: timing, animation, and shared data. A UI suite at Paytm does not enter this list. You do not add it. UI can run as information when you have a project. In this lesson, stopping belongs to unit and to the named bug check.
 - **3. Track close.** The CI track closes here. You saw a Groovy stage, an Actions yaml, report counts, the pyramid shape, and now a gate. On no page did Jenkins, Actions, JMeter, or k6 start. Paytm, Google, LinkedIn, Zomato, and Uber were stories. Not policies. mvn -B test was text in both pipeline files. A gate is not the outcome of that command until a run exists.
 - **4. What you say.** One minute: a quality gate stops a release when a chosen check fails. Here the checks are unit and no_critical_bug. There was no run, so not fired. It is not a Paytm policy. UI is not on the list. This is a classroom. This is not a live pipeline from a company. A number you see is an assumption. Jenkins and Actions do not start here.
+- **5. Edge.** A security scan is not in the file.
 
 ## Practice Questions
 

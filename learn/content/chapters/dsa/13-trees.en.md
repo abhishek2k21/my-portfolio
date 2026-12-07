@@ -572,6 +572,7 @@ true
 - **3. Level order.** A level is the line of nodes that are the same number of steps away from the root.
 - null means there is no child. Zero can be a number. Null is an empty reference. A walk returns at null. It does not print null.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. Who is the root of this tree, and who is the parent of 4?

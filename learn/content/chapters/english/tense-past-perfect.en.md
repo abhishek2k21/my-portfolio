@@ -96,7 +96,6 @@ line: I had tested the build before I raised the pull request. | Both actions ar
 line: I had read the ticket before the standup. | Use this with a teammate or a manager.
 line: The cab had left before I reached the gate. | Use this outside, with a driver, a shop, or a stranger.
 line: I had locked the door before I remembered the keys. | Use this at home, with family or the people you live with.
-line: I had tested the build before I raised the pull request. | Both actions are in the past. The earlier one takes had. Have is for a result that matters now.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Had you tested it before you raised the pull request? | Ask this back so the other person has a turn.
 line: Then I raised the pull request. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Had plus the past participle.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I have tested the build before I raised the pull request". Keep "I had tested the build before I raised the pull request".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

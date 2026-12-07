@@ -157,10 +157,11 @@ Clean Code (400)
 ## Summary
 
 - **1. Class and object.** Usme likha hai kaun se fields honge aur kaun se methods honge.
-- **2. Fields and methods.**
 - **3. Constructors and this.** Constructor woh method jaisa block hai jo `new` ke waqt chalta hai aur fields ko shuru ki value deta hai.
 - do accounts chahiye to do baar `new` karo. `second = first` ek hi object ko do naam de deta hai, aur balance share ho jaata hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+- **5. Edge.** `new` zero baar ho to koi account nahi, sirf class ka code. Ek hi `new` ek account banata hai. Do `new` do accounts banate hain, chahe owner ka naam same ho. Constructor arguments missing hon, jaise `new BankAccount()`, to yeh do-argument wala constructor compile pe rok deta hai. `null` owner pass kar sakte ho, tab object banta hai par naam missing rehta hai.
+
 ## Practice Questions
 
 1. Class object kyun nahi hai? `BankAccount` likhne ke baad account kab banta hai?

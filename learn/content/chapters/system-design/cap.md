@@ -139,10 +139,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: When a partition happens I choose consistency or availability. CP refuses the writes. AP accepts them and the copies can disagree. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: The first checkpoint prints 5. | Pehla checkpoint 5 print karta hai.
-line: The second checkpoint prints 5. | Doosra checkpoint 5 print karta hai.
-line: During a partition you keep consistency or availability, not both. | Partition ke dauran aap consistency ya availability rakhte ho, dono nahi.
-line: These figures are a lesson assumption, not a private measurement. | Yeh figures lesson assumption hain, private measurement nahi.
+line: Pehla checkpoint 5 print karta hai.
+line: Doosra checkpoint 5 print karta hai.
+line: Partition ke dauran aap consistency ya availability rakhte ho, dono nahi.
+line: Yeh figures lesson assumption hain, private measurement nahi.
 line: I will not invent an internal number for WhatsApp. | Main WhatsApp ka andar ka number invent nahi karunga.
 :::
 
@@ -152,8 +152,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Partition pe choice.** CAP network partition ke baare mein hai, woh waqt jab kuch machines baat nahi kar paati. Consistency yahan ka matlab hai read alag-alag copies na dekhe. Availability ka matlab hai system phir bhi jawab de. Jab tak partition hai, dono ek saath nahi. CP kuch operations mana kar deta hai taaki copies agree rahein. AP phir bhi jawab deta hai aur copies baad mein milne tak alag ho sakti hain. Partition tolerance asli network pe optional nahi hai. Shaant waqt mein teen mein se do chun lena galat picture hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne WhatsApp ka dashboard dekh liya. Ek system jaise WhatsApp partition ke dauran send mana kar sakta hai, ya accept karke baad mein theek kar sakta hai.
 - **2. Consistency chuno to kitni writes ruki.** Paanch writes aati hain jab partition true hai aur preference consistency hai. Paanchon refuse hoti hain. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh WhatsApp ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Availability chuno to kitna diverge.** Wahi paanch writes availability prefer ke saath accept hoti hain, aur divergence count un paanch ke barabar hai kyunki partition true hai. Is trace ko pehle program ke output 5 se mat jodo jab tak units same na hon. Yeh WhatsApp ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **4. Interview mein kaise bolo.** Jab partition ho, main consistency ya availability chunta hoon. CP writes refuse karta hai. AP unhe accept karta hai aur copies alag ho sakti hain. Is line mein definition aur number dono hain. CAP network partition ke baare mein hai, woh waqt jab kuch machines baat nahi kar paati. Consistency yahan ka matlab hai read alag-alag copies na dekhe. Availability ka matlab hai system phir bhi jawab de. Jab tak partition hai, dono ek saath nahi. CP kuch operations mana kar deta hai taaki copies agree rahein. AP phir bhi jawab deta hai aur copies baad mein milne tak alag ho sakti hain. Partition tolerance asli network pe optional nahi hai. Shaant waqt mein teen mein se do chun lena galat picture hai.
+- **3. Availability chuno to kitna diverge.** Wahi paanch writes availability prefer ke saath accept hoti hain, aur divergence count un paanch ke barabar hai kyunki partition true hai. Is trace ko pehle program ke output 5 se mat jodo jab tak units same na hon.
+- **4. Interview mein kaise bolo.** Jab partition ho, main consistency ya availability chunta hoon. CP writes refuse karta hai. AP unhe accept karta hai aur copies alag ho sakti hain. Is line mein definition aur number dono hain. Jab tak partition hai, dono ek saath nahi.
+- **5. Edge.** Agar partition flag false ho, consistency preference kuch refuse nahi karti, aur divergence zero hai.
 
 ## Practice Questions
 

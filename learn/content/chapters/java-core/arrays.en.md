@@ -179,10 +179,11 @@ Flipkart stores stock as rows of cells, ask the outer list how many rows exist, 
 ## Summary
 
 - **1. What an array is.** The variable holds a reference to that object.
-- **2. Reading and looping.**
 - **3. Two dimensions.** A table makes people think of two indexes: a row and a column.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **4. Edge.** Copying a length `0` array leaves only the new day, with nothing to copy. A length `1` array copies one number. Two equal steps, such as two days of `3000`, are both copied. Calling `.length` on a `null` array throws `NullPointerException`.
+- **5. Edge.** Length `0` has no valid index, so `steps[0]` also crashes. Length `1` has only index `0`. Two slots may hold the same value, such as `3000` twice, and the indexes stay different. A negative index such as `-1` is also `ArrayIndexOutOfBoundsException`.
+
 ## Practice Questions
 
 1. Why can an array's size not change later? What do you have to do when a new day must be added?

@@ -695,7 +695,7 @@ public class Dsa14I7 {
 - **3. Inorder and minimum.** Inorder is the same walk as in the previous chapter: left first, then the node, then right.
 - **4. Delete.** After insert and search, the third job is delete.
 - a smaller key goes left. A key that is not smaller goes right. The rule is on every node, not only on the root. The first insert becomes the root and stays the root.
-- a leaf's place becomes null. One child moves up. With two children, copy the minimum value from the right, then delete that successor. A missing key does not change the line. The time is `O(h)`.
+
 ## Practice Questions
 
 1. After inserting `5, 2, 8, 1`, which node's child is 8, and why?

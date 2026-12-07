@@ -77,7 +77,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 voice: en-US
 line: Exploratory testing has a mission and a time box. | A mission and a time box.
 line: I write notes during the session, not after. | Write notes during the session.
-line: A decline can be the expected result. | A decline can be expected.
+line: A decline can be expected.
 line: I stop when the time box ends. | Stop when the time box ends.
 line: I will not put a real card number in the note. | A real card number stays out of the note.
 line: Automation waits until the expected text is stable. | Automation waits for stable expected text.
@@ -91,6 +91,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Notes.** Keep the note to four lines so you can read it later. Setup: build lesson-42, card lesson-fail. Try: amount 100, submit once. Saw: status failed, message declined, order id absent. Next: BUG-8 drafted, plus a question about the cart. You can write four lines in five minutes. Do not reconstruct a long story from memory after the session. Write in the middle. A dashboard like Razorpay may offer a screenshot. Write the text first and the screenshot name after. A screenshot alone does not replace the word declined if you never typed the message.
 - **3. When manual is the right tool.** The first time you see checkout, you do not yet have the right expected result. The session finds that expected result. You note the exact text of the decline message. The next time, that text is the expected result of a scripted case. The time after that, automation asserts the same text. Reverse the order and you will check yesterday's wrong text every day. Manual comes first because learning is still in progress. When the rule is stable and repeats daily, automation becomes the cheaper run. A product like Razorpay can change often. In the classroom you run one flow in this order: session, script, later tool.
 - **4. Before automation.** The ready signal for automation is four yes answers. The message is stable. The check is needed every day. The data name is fixed, not random. The expected text is exact. If one yes is missing, keep it manual. You will not open Selenium in this chapter. The next track brings locators and waits, and those programs will be concept models because no browser daemon runs here. Today you only decide which manual case is a candidate for that track. The lesson candidate is: paid status for amount 100 with lesson-visa. Whatever is still moving, such as new decline copy, stays in a session.
+- **5. Edge.** Twenty-five minutes is a classroom assumption, not a company SLA.
 
 ## Practice Questions
 

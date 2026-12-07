@@ -118,7 +118,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: A heading level is an outline, not a font size. | h1 is outline. Size is CSS.
-line: A new thought is a new paragraph. | A new thought is a new p.
+line: A new thought is a new p.
 line: Use a list when you have several items. | Several items belong in a list.
 line: Link text should name the destination. | The link text should name the place.
 line: Strong means importance, not just bold. | strong is importance.
@@ -133,6 +133,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Lists.** ul is an unordered list. The order of items does not carry meaning, such as the sides on a plate. ol is an ordered list. Order does carry meaning, such as the steps of a recipe. The children of both are li elements, list items. Do not write bare text inside a ul. Each item needs its own li. The browser gives ul bullets and ol numbers from the user agent stylesheet. Those numbers are not part of your content. CSS can remove them, but the list remains a list for assistive tech.
 - **3. Links.** The a element is an anchor. When it has an href attribute, it becomes a link. The value of href is an address. An absolute address starts with https:// and names the full place. A relative address can be another file on the same site, such as menu.html or places/pune.html. A value of #lunch jumps to an id on the same page, when some element has id lunch. An a with no href does not navigate. Do not write click here as the visible text. Write Full list or Pune restaurants, so the text still makes sense alone.
 - **4. Emphasis and images.** The strong element marks strong importance. A warning such as Kitchen closed can live in it. The em element marks stress, the part of a sentence you would say more firmly. Browsers often show strong as bold and em as italic, but that is default style, not the meaning. The b element is the older way to ask for a bold look without importance. The i element is for italic, such as a taxonomic name, without stress. When the meaning is importance, write strong. When you only want color or weight, write CSS.
+- **5. Edge.** Several h1 elements on one page scatter the outline.
 
 ## Practice Questions
 

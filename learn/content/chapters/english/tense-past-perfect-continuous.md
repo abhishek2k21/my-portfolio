@@ -96,7 +96,6 @@ line: I had been debugging for two hours before the standup. | Standup se pehle 
 line: I had been reading the logs for an hour before I found the error. | Error milne se pehle ek ghanta logs padh raha tha.
 line: I had been walking for twenty minutes before I found the gate. | Gate milne se pehle bees minute chal raha tha.
 line: The rice had been cooking for thirty minutes before I checked it. | Check karne se pehle chaawal tees minute se pak rahe the.
-line: I had been debugging for two hours before the standup. | Had ke baad been aur ing chahiye. Had debugging beech ka hissa gira deta hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: How long had you been debugging before the standup? | How long had you been se duration poochho.
 line: Then the standup started. | Turn ki doosri line, detail ke liye.
@@ -107,9 +106,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle pattern bolo.** Pehle yeh bolo: "I had been debugging for two hours before the standup". Standup se pehle do ghante se debug chal raha tha.
-- **2. Line kaise banti hai.** Had been plus verb-ing.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I had debugging for two hours before the standup" mat bolo. "I had been debugging for two hours before the standup" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

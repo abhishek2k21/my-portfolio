@@ -452,6 +452,7 @@ public class Dsa15I7 {
 - **3. Heap versus full sort.** `4, 1, 7, 3` ko poora sort karoge to `1, 3, 4, 7` milega.
 - `PriorityQueue` integers pe min-heap hai. `poll` sabse chhota nikalta hai. Top K largest ke liye heap ka size K rakho aur extra aane pe usi sabse chhote ko phenk do. Heap ka seedha print sorted line nahi hota.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `5, 1, 3` mein pehla poll 1 kyun hai, jab 5 pehle add hua tha?

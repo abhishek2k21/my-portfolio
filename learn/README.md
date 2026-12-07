@@ -149,7 +149,9 @@ line: I fixed the login bug. | Say this when the standup reaches you.
 :::
 ```
 
-The text before `|` is spoken. The text after `|` is the meaning. In the English file that meaning is English, not Hinglish.
+The text before `|` is the full sentence the reader says. The text after `|` is a short note in the same language, and it must not repeat that sentence. A cut-off line, or the same line twice, fails the build. The English file's speak lines stay in English. A Hinglish chapter speaks Hinglish.
+
+`## Summary` is exactly five bullets. Each bullet is its own point. Do not paste the same sentence into every bullet, and do not reuse the filler pair "order 12 and amount 100".
 
 A brand new topic that is not on the syllabus yet also needs one object in that section's `chapters` array in `learn/syllabus/sections/<id>.json`:
 

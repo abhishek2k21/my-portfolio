@@ -474,6 +474,7 @@ public class Dsa01I7 {
 - **3. Space.** The caller has already given the input array.
 - Big O is not an exact step count. It is the name of the growth. One loop is `O(n)`. A full nested loop is `O(n^2)`. Fixed variables are `O(1)`.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. On `n = 4`, why does the single loop give `4`, and why does the nested loop not give `8`?

@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "As a shopper, I want refund status, so I know the money is coming". Shopper ko refund status chahiye, taaki pata chale paise aa rahe hain.
-- **2. Line kaise banti hai.** As a, I want, so that.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "As a developer I want to refactor the utils" mat bolo. "As a shopper I want refund status so I know the money is coming" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

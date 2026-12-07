@@ -128,10 +128,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: A CDN hit is served at the edge. A miss still goes to the origin. These counts are a lesson assumption. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: The first checkpoint prints 2. | Pehla checkpoint 2 print karta hai.
-line: The second checkpoint prints 1200. | Doosra checkpoint 1200 print karta hai.
-line: The edge is a cache near the user. The origin is the source of the file. | Edge user ke paas ki cache hai. Origin file ka source hai.
-line: These figures are a lesson assumption, not a private measurement. | Yeh figures lesson assumption hain, private measurement nahi.
+line: Pehla checkpoint 2 print karta hai.
+line: Doosra checkpoint 1200 print karta hai.
+line: Edge user ke paas ki cache hai. Origin file ka source hai.
+line: Yeh figures lesson assumption hain, private measurement nahi.
 line: I will not invent an internal number for Netflix. | Main Netflix ka andar ka number invent nahi karunga.
 :::
 
@@ -141,8 +141,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Edge aur origin.** CDN, content delivery network, users ke paas caches ka set hai. Latency yahan ek file request ka wait hai. Hit edge pe jawab milta hai. Miss woh request hai jo edge nahi de paati, isliye origin tak jaati hai. CDN images aur video chunks ke liye acchi jagah hai. Woh private balance ke liye kharab jagah hai jo har click pe badalta hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Netflix ka dashboard dekh liya. Ek system jaise Netflix ek popular image paas ke edge se de sakta hai, har play pe ek origin se nahi.
 - **2. Origin tak gayi requests.** Paanch flags batate hain ki edge pe file pehle se hai ya nahi: true, true, false, true, false. Do flags false hain, isliye do requests origin tak jaati hain. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Edge ne kitne KB bachaye.** Lesson assumption 200 KB ki image aur 6 edge hits hai. 200 guna 6 barabar 1200 KB hai jo origin ko nahi bhejne pade. Is trace ko pehle program ke output 2 se mat jodo jab tak units same na hon. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **4. Interview mein kaise bolo.** CDN hit edge pe milta hai. Miss origin tak jaati hai. Yeh counts lesson assumption hain. Is line mein definition aur number dono hain. CDN, content delivery network, users ke paas caches ka set hai. Latency yahan ek file request ka wait hai. Hit edge pe jawab milta hai. Miss woh request hai jo edge nahi de paati, isliye origin tak jaati hai. CDN images aur video chunks ke liye acchi jagah hai. Woh private balance ke liye kharab jagah hai jo har click pe badalta hai.
+- **3. Edge ne kitne KB bachaye.** Lesson assumption 200 KB ki image aur 6 edge hits hai. 200 guna 6 barabar 1200 KB hai jo origin ko nahi bhejne pade. Is trace ko pehle program ke output 2 se mat jodo jab tak units same na hon.
+- **4. Interview mein kaise bolo.** CDN hit edge pe milta hai. Miss origin tak jaati hai. Yeh counts lesson assumption hain. Is line mein definition aur number dono hain. Latency yahan ek file request ka wait hai. Hit edge pe jawab milta hai.
+- **5. Edge.** Agar paanchon flags true hon, origin count 0 hai.
 
 ## Practice Questions
 

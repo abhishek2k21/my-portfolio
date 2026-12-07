@@ -139,7 +139,7 @@ Do not say "I am going now itself.". Say "I need to go now.". Now is enough.
 
 :::speak
 voice: en-US
-line: I have to go. Talk later. | I have to go is plain.
+line: I have to go is plain.
 line: Bye. | One bye.
 line: Let us talk at 4. | 4 is a time.
 line: I need to go now. | Now is enough.
@@ -158,7 +158,6 @@ line: Priya: Yes. Send me the question before 4. | A condition.
 line: You: I will. Talk at 4. | Confirm.
 line: Priya: Bye. | She closes.
 line: You: Bye. | One bye.
-line: Priya: Bye. | Done.
 :::
 
 ### 8.2 Swap tomorrow
@@ -194,7 +193,6 @@ Say goodbye.
 :::speak
 voice: en-US
 line: Bye. | Casual, with a friend.
-line: Bye. | Neutral, the everyday line.
 line: Bye. Talk at 4. | Polite, when you need respect.
 :::
 
@@ -223,9 +221,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the line first.** Say this first: "I have to get back to a release. Let us talk at 4". You have to get back to a release. Talk at 4. Close it, do not slam it.
-- **2. How the line is built.** This was useful.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Okay okay bye bye bye I go now". Keep "I have to get back to a release. Let us talk at 4".
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

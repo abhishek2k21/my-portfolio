@@ -120,6 +120,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** v mein upar ke daant neeche wale hont ko chhute hain, awaaz ke saath, jaise very, review, have.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I sent the build at tree on Wensday" mat bolo. "I sent the build at three on Wednesday" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

@@ -135,7 +135,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: The header name is Authorization. | Header ka naam Authorization hai.
-line: The lesson token is demo-token. | Lesson token demo-token hai.
+line: Lesson token demo-token hai.
 line: A missing header expects 401. | Missing header 401 expect karta hai.
 line: I do not put the token in the URL. | Token URL mein nahi rakhta.
 line: I do not print a real session. | Real session print nahi karta.
@@ -150,6 +150,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Secret.** demo-token isliye print ho sakta hai kyunki woh jhoothi hai. Real IRCTC session print nahi honi chahiye. Aap galti se dekh lo to line se hatao aur rotate kauno. Classroom mein rotate karne ko kuch hai hi nahi. Habit likho. Report mein pass header present kaafi hai. Value dobara likhna leak hai. Log bhi leak hai. Test output CI mein save hota hai. CI is course mein header nahi bhejta, phir bhi aap output ko saaf rakhte ho. Program ka output saaf hai. Use kharab mat karo assignment mein real key laga kar.
 - **3. 401 ka report.** 401 report: request create, header Authorization missing, expected 401, actual 401, body skipped. Agar actual 200 aaye bina header ke to fail: expected 401 actual 200, server ne open chhod diya. IRCTC jaisi API ko bina token ke ticket nahi dena chahiye. Aap classroom mein yahi expect karte ho. 200 bina header ke security bug hai, success nahi. Use pass mat kaho. Family success hone ke baad bhi expected 401 tha. Exact code jeetta hai.
 - **4. Negative se pehle.** Header ke teen results negative folder ki shuruaat hain, lekin amount ke negative alag hain. Mat milao. IRCTC ticket amount galat ho to 400. Header missing ho to 401. Ek request mein dono galat hon to do bugs chhup jaate hain. Ek galat cheez ek request. Happy path ek. Missing ek. Empty ek. Agle chapter amount required, type, aur range. Aap pehle header saaf karo. Phir body ke negatives. Order se debug hota hai.
+- **5. Edge.** IRCTC ka header format claim nahi hai.
 
 ## Practice Questions
 

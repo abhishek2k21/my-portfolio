@@ -186,9 +186,9 @@ voice: en-US
 line: The three jobs are the functional scope for this payments lesson. | Teen kaam is Payments lesson ka functional scope hain.
 line: The lesson assumption says divide 500 by 50 to get 10. | Lesson assumption yeh hai ki 500 ko 50 se divide karke 10 milta hai.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: The deep-dive check prints 749. | Deep dive ka check 749 print karta hai.
+line: Deep dive ka check 749 print karta hai.
 line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: These figures are a lesson assumption, not a private Razorpay measurement. | Yeh figures lesson assumption hain, Razorpay ka private measurement nahi.
+line: Yeh figures lesson assumption hain, Razorpay ka private measurement nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -200,8 +200,6 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /payments Idempotency-Key header aur amount leta hai. GET /payments/{id} status deta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
 - **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Payment row mein idempotency key, amount, aur status hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Created time support ke liye useful hai, lekin duplicate key decide karti hai. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
 - **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: API, key store, aur ledger jo amount rakhta hai. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 10 hai aur writes 500 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-- **6. Deep dive.** Mushkil hissa yeh hai ki amount sirf tab jodo jab key pehli baar dikhe. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 749. Keys p1, p1, p2 pe chalo. Sirf tab insert karo jab key na ho. Inserted amounts 499 aur 250 ka sum lo. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-- **7. Trade-offs.** p1 wali doosri call aur 499 nahi jodti Yeh gain tab dikhta hai jab Wahi key phir aaye to pehla stored result wapas do. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 10 ya 749 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. Razorpay ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
 
 ## Practice Questions
 

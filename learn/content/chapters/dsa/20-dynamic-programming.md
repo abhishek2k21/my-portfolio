@@ -673,8 +673,7 @@ public class Dsa20I8 {
 - **3. Knapsack.** Item ki value woh faayda hai jo aap rakhna chahte ho.
 - **4. Memoization and tabulation.** Upar wala stairs code pehle se bottom-up hai, do variables ke saath.
 - **5. Kadane, the third classic.** Kadane wahi DP hai jisme state chhoti hai.
-- capacity ki loop right se left chalti hai, taaki `dp[c - weight]` abhi is item se update na hua ho. Warna wahi item do baar jud jaata hai.
-- memoization recursion ko yaad dilati hai. Tabulation chhote index se table bharti hai. Stairs dono se `5` deti hai. Knapsack memo `7` deta hai, `O(nW)`. Kadane ek walk mein `6` deta hai, space `O(1)`, aur all-negative pe sabse kam bura element.
+
 ## Practice Questions
 
 1. `ways(1)`, `ways(2)`, `ways(3)`, aur `ways(4)` ki values kya hain? `ways(4)` ke paanch raaste likho.

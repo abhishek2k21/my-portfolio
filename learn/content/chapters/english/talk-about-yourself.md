@@ -223,9 +223,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "I am Kabir. I work in Pune as a software tester". Naam, sheher, kaam. Char line se zyada nahi jab tak woh poochhe nahi.
-- **2. Line kaise banti hai.** I am Kabir.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I am basically into software and all, like many things" mat bolo. "I am a software tester. I work on checkout" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

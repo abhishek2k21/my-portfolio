@@ -179,9 +179,9 @@ voice: en-US
 line: The three jobs are the functional scope for this chat lesson. | Teen kaam is Chat lesson ka functional scope hain.
 line: The lesson assumption says multiply 2000 by 1000 to get 2000000. | Lesson assumption yeh hai ki 2000 ko 1000 se multiply karke 2000000 milta hai.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: The deep-dive check prints 2. | Deep dive ka check 2 print karta hai.
+line: Deep dive ka check 2 print karta hai.
 line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: These figures are a lesson assumption, not a private WhatsApp measurement. | Yeh figures lesson assumption hain, WhatsApp ka private measurement nahi.
+line: Yeh figures lesson assumption hain, WhatsApp ka private measurement nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -193,8 +193,6 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /messages sender, conversation, aur body store karta hai. GET /conversations/{id}/messages?after= tail deta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
 - **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Message row mein id, conversation id, sender, body, aur time hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Time tail ko order deta hai jab sirf do ids order samjha na paayein. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
 - **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: API, message table, aur per-user cursor. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 2000000 hai aur writes 2000 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-- **6. Deep dive.** Mushkil hissa un ids ko ginna hai jo read cursor se strictly upar hon, taaki cursor wala message padha hua maana jaaye. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 2. Ids 1, 2, 3, 4, 5 pe chalo aur sirf 3 se bade ko gino. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-- **7. Trade-offs.** padhne wala sirf cursor ke baad ki tail maang sakta hai aur history chhod sakta hai Yeh gain tab dikhta hai jab Us conversation ke cursor ke baad ke messages ki list do. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 2000000 ya 2 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. WhatsApp ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
 
 ## Practice Questions
 

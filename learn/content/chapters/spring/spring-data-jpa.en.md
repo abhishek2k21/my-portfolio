@@ -2,15 +2,15 @@
 title: "Spring Data JPA"
 slug: spring-data-jpa
 section: spring
-description: "Learn Spring Data JPA by tracing order 12 and amount 100 through a repository find and save."
+description: "Learn Spring Data JPA through a repository find and save."
 tags: [jpa, repository, entity]
 ---
 
 ## Introduction
 
-Spring Data JPA is a rule you should be able to say out loud in a backend interview. JPA means the map between a Java object and a database row. A Spring Data repository is the interface whose method names build queries. A picture that helps: a slip with id 12 is pulled from a file, and amount 100 is written on that same slip. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Spring Data JPA is a rule you should be able to say out loud in a backend interview. JPA means the map between a Java object and a database row. A Spring Data repository is the interface whose method names build queries. A picture that helps: a slip with id 12 is pulled from a file, and amount 100 is written on that same slip. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: Entity and repository, Find and save, Derived queries, and Paging. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: ignoring an empty Optional as if it were a row makes missing order 12 look like success. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: Entity and repository, Find and save, Derived queries, and Paging. The edge case that should stay in your notes is this: ignoring an empty Optional as if it were a row makes missing order 12 look like success. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. Entity and repository
 
@@ -20,7 +20,7 @@ The failure mode is part of the feature. Sending the entity all the way to the c
 
 ### 1.1 Entity maps a row
 
-Entity maps a row means this in plain words. An entity means a class whose object is one row. A field matches a column. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The row for order 12 fills the entity field amount with 100. If you cannot recompute that by hand, the definition is still foggy.
+Entity maps a row means this in plain words. An entity means a class whose object is one row. A field matches a column. Walk the numbers before you add tool names. The row for order 12 fills the entity field amount with 100. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for Entity maps a row is the case people skip. If the field name differs from the column and there is no annotation, you get the wrong column or an error. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
@@ -38,11 +38,11 @@ Before you close the page, say the break without looking. Calling save when you 
 
 ### 2.1 Find by id
 
-Read this as a bug you want to prevent. Find by id looks for one row. A list scan shows the same idea: stop where the id is 12. The safe walk uses order 12 and amount 100. In ids 3, 12, 40 and amounts 20, 100, 15, order 12 has amount 100. That is Find by id with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. Find by id looks for one row. A list scan shows the same idea: stop where the id is 12. In ids 3, 12, 40 and amounts 20, 100, 15, order 12 has amount 100. That is Find by id with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. When the id is missing, the result should be empty or a clear miss, not the amount of the first row. Keep amount 100 as the good input for Find by id, then show the input that must not follow the same branch. That pair is the answer.
 
-This program shows Find by id with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Find by id with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java RepoFindOrder.java run
 public class RepoFindOrder {
@@ -67,11 +67,11 @@ order 12 amount 100
 
 ### 2.2 Save assigns an id
 
-Picture a whiteboard. On the left write order 12 and amount 100. Saving id 0 and amount 100 assigns id 12 and keeps amount 100. On the right write the name Save assigns an id. An id of 0 on a new row means the database has not assigned an id yet. After save, the id is set. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. Saving id 0 and amount 100 assigns id 12 and keeps amount 100. On the right write the name Save assigns an id. An id of 0 on a new row means the database has not assigned an id yet. After save, the id is set. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. If the client sends id 12 and that id already exists, save can become an update, not a new insert. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Save assigns an id.
+A service that only rehearses the success path will ship the bug. If the client sends id 12 and that id already exists, save can become an update, not a new insert. Write the bad input under the good one.
 
-This program shows Save assigns an id with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Save assigns an id with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java RepoSaveId.java run
 public class RepoSaveId {
@@ -99,9 +99,9 @@ Now break the sample on purpose. Calling get on an empty Optional throws. Check 
 
 ### 3.1 findByStatus
 
-A reviewer asks what findByStatus changes for a single request. findByStatus is a method whose name says to filter on the status column. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 enters the list when the status matches the value you passed. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what findByStatus changes for a single request. findByStatus is a method whose name says to filter on the status column. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 enters the list when the status matches the value you passed.
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of findByStatus. Then apply this break: Passing a null status can make the query return a surprising result, so reject null first. Both checks belong in the spoken answer. Keep the name findByStatus tied to order 12 and amount 100 so the revision stays concrete.
+Check the rule twice. First with amount 100 on order 12, which should pass the happy path of findByStatus. Then apply this break: Passing a null status can make the query return a surprising result, so reject null first. Both checks belong in the spoken answer.
 
 ### 3.2 Optional empty
 
@@ -111,15 +111,15 @@ The failure mode is part of the feature. Calling get on empty throws. Build a 40
 
 ## 4. Paging
 
-Picture a whiteboard. On the left write order 12 and amount 100. With size 2, the first page can hold ids 3 and 12, and amount 100 for 12 is on that page. On the right write the name Paging. Paging does not load the whole table at once. A page number and a size say how many rows arrive this time. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. With size 2, the first page can hold ids 3 and 12, and amount 100 for 12 is on that page. On the right write the name Paging. Paging does not load the whole table at once. A page number and a size say how many rows arrive this time. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Without a sort, page order can change, so the same row can show on two pages or on none. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Paging.
+A service that only rehearses the success path will ship the bug. Without a sort, page order can change, so the same row can show on two pages or on none. Write the bad input under the good one.
 
 ### 4.1 Page size
 
-Separate the word from the effect. The word is Page size. The effect on the sample is next. Page size is how many rows come at once. Size 0 and a huge size are both wrong. With size 2, order 12 can sit on the first page and its amount 100 is in that same slice. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is Page size. The effect on the sample is next. Page size is how many rows come at once. Size 0 and a huge size are both wrong. With size 2, order 12 can sit on the first page and its amount 100 is in that same slice.
 
-Put the boundary next to the result. If the client asks for size 1000000, the server should cap it, or memory runs out. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Page size must handle.
+Put the boundary next to the result. If the client asks for size 1000000, the server should cap it, or memory runs out. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 Sort with the page
 
@@ -133,26 +133,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: An entity means a class whose object is one row A field. | An entity means a class whose object is one row. A field matches a column.
-line: The method name states the intent of the query findById asks for. | The method name states the intent of the query. findById asks for one row by id.
-line: Find by id looks for one row A list scan shows the. | Find by id looks for one row. A list scan shows the same idea: stop where the id is 12.
-line: An id of 0 on a new row means the database has. | An id of 0 on a new row means the database has not assigned an id yet. After save, the id is set.
-line: findByStatus is a method whose name says to filter on the status. | findByStatus is a method whose name says to filter on the status column.
-line: Optional is a box that might hold a value or be empty. | Optional is a box that might hold a value or be empty. Empty means no row was found.
+line: An entity means a class whose object is one row. A field matches a column.
+line: The method name states the intent of the query. findById asks for one row by id.
+line: Find by id looks for one row. A list scan shows the same idea: stop where the id is 12.
+line: An id of 0 on a new row means the database has not assigned an id yet. After save, the id is set.
+line: findByStatus is a method whose name says to filter on the status column.
+line: Optional is a box that might hold a value or be empty. Empty means no row was found.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Entity and repository.** Entity maps a row means this in plain words. An entity means a class whose object is one row. A field matches a column. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. The row for order 12 fills the entity field amount with 100. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Find and save.** Read this as a bug you want to prevent. Find by id looks for one row. A list scan shows the same idea: stop where the id is 12. The safe walk uses order 12 and amount 100. In ids 3, 12, 40 and amounts 20, 100, 15, order 12 has amount 100. That is Find by id with the numbers still visible, not a definition floating alone.
-- **3. Derived queries.** A reviewer asks what findByStatus changes for a single request. findByStatus is a method whose name says to filter on the status column. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 enters the list when the status matches the value you passed. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. Paging.** Separate the word from the effect. The word is Page size. The effect on the sample is next. Page size is how many rows come at once. Size 0 and a huge size are both wrong. With size 2, order 12 can sit on the first page and its amount 100 is in that same slice. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. Entity and repository.** Entity maps a row means this in plain words. An entity means a class whose object is one row. A field matches a column. Walk the numbers before you add tool names. The row for order 12 fills the entity field amount with 100. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Find and save.** Read this as a bug you want to prevent. Find by id looks for one row. A list scan shows the same idea: stop where the id is 12. In ids 3, 12, 40 and amounts 20, 100, 15, order 12 has amount 100. That is Find by id with the numbers still visible, not a definition floating alone.
+- **3. Derived queries.** A reviewer asks what findByStatus changes for a single request. findByStatus is a method whose name says to filter on the status column. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 enters the list when the status matches the value you passed.
+- **4. Paging.** Separate the word from the effect. The word is Page size. The effect on the sample is next. Page size is how many rows come at once. Size 0 and a huge size are both wrong. With size 2, order 12 can sit on the first page and its amount 100 is in that same slice.
+- **5. Edge.** Boundary: If the field name differs from the column and there is no annotation, you get the wrong column or an error. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain Entity maps a row using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: An entity means a class whose object is one row. A field matches a column. Sample: The row for order 12 fills the entity field amount with 100.

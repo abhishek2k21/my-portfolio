@@ -132,12 +132,12 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: An event is a signal. A listener is the function. | An event is a signal. A listener is a function.
+line: An event is a signal. A listener is a function.
 line: Listen first, then emit the signal. | Listen first, then the signal.
-line: The target is where the signal started. | The target is where the signal started.
+line: The target is where the signal started.
 line: Bubbling goes from the target up to the parents. | Bubble goes from the target up to the parents.
 line: preventDefault stops the browser default, not the bubble. | preventDefault stops the default, not the bubble.
-line: One parent listener can cover many buttons. | One parent listener can cover many buttons.
+line: One parent listener can cover many buttons.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -148,6 +148,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The listener.** The real call is button.addEventListener("click", fn). You can write fn as an arrow or a function. In the model, on(node, type, fn) pushes { type, fn } into the listeners array. That is a small account of addEventListener. removeEventListener wants the same function reference. You cannot remove an anonymous arrow because the reference is gone. If you must remove it, keep the function in a const. The sample does not remove. One listener is enough. If there are several, they run in registration order.
 - **3. Bubbling.** Bubble.js emits a click on the child. The child's listener prints buy. Then the loop goes to the parent and prints card. The output is buy, then card. In the real DOM the order is the same: after the target phase, bubble goes through the ancestors. If some node in the middle has no listener, that node is a skip. The chain does not break. The model while runs until parent is missing. The card has no parent, so there are two lines. A third wrapper would be a third line.
 - **4. Form and keyboard.** A form can submit from the button's click, and also from Enter. So put the listener on the form's submit, not on the button's click, when you want to stop the send. event.preventDefault() stops the reload. Then read fields with new FormData(form). That connects to the name attribute from the forms chapter. A field with no name does not appear in FormData. The model has no form. The rule lives in the prose. The click sample is separate. It shows a button action. Do not mix both events in one handler.
+- **5. Edge.** An anonymous function is hard to remove.
 
 ## Practice Questions
 

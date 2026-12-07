@@ -673,7 +673,7 @@ public class Dsa20I8 {
 - **3. Knapsack.** The weight of an item takes space in the bag.
 - **4. Memoization and tabulation.** The stairs code above is already bottom-up, with two variables.
 - **5. Kadane, the third classic.** Add this element to the old stretch, or start a new stretch here.
-- memoization reminds the recursion. Tabulation fills a table from the small index. The stairs give `5` either way. The knapsack memo gives `7`, in `O(nW)`. Kadane gives `6` in one walk, in `O(1)` space, and on an all-negative line it keeps the least bad element.
+
 ## Practice Questions
 
 1. What are the values of `ways(1)`, `ways(2)`, `ways(3)`, and `ways(4)`? Write the five paths for `ways(4)`.

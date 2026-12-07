@@ -186,6 +186,7 @@ Teen jagah ka chhota naksah yaad rakho. `final` variable ek assignment. `final` 
 - **3. final.** `final` variable ko ek baar value milti hai.
 - private field bahar se nahi khulti, static count sab objects ka ek shared number hai, aur final value ek baar set hoti hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `Locker` ka `pin` private hai. `main` pin ko seedha print kyun nahi kar sakta, aur `open` kyun kar sakta hai?

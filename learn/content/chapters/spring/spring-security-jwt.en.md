@@ -2,15 +2,15 @@
 title: "Spring Security and JWT"
 slug: spring-security-jwt
 section: spring
-description: "Learn Spring Security and JWT by tracing order 12 and amount 100 through a token check and a role check."
+description: "Learn Spring Security and JWT through a token check and a role check."
 tags: [security, jwt, authorization]
 ---
 
 ## Introduction
 
-Spring Security and JWT is a rule you should be able to say out loud in a backend interview. A security filter can stop a request before it reaches the method. A JWT is a token of three parts: header, payload, and signature. A picture that helps: the gate checks the id card first, and only then checks whether that card may enter room 12. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Spring Security and JWT is a rule you should be able to say out loud in a backend interview. A security filter can stop a request before it reaches the method. A JWT is a token of three parts: header, payload, and signature. A picture that helps: the gate checks the id card first, and only then checks whether that card may enter room 12. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: Authentication and authorization, Filter chain, JWT shape, and 401 and 403. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: no token is 401, and a token with the wrong role is 403. Those are not the same status. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: Authentication and authorization, Filter chain, JWT shape, and 401 and 403. The edge case that should stay in your notes is this: no token is 401, and a token with the wrong role is 403. Those are not the same status. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 :::diagram
 title: The filter runs before the controller
@@ -27,17 +27,17 @@ The failure mode is part of the feature. Showing a login page with 403 is wrong 
 
 ### 1.1 Who you are
 
-Who you are means this in plain words. Authentication means the server now believes which user this request belongs to. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. If you cannot recompute that by hand, the definition is still foggy.
+Who you are means this in plain words. Authentication means the server now believes which user this request belongs to. Walk the numbers before you add tool names. Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for Who you are is the case people skip. Sending a user id in the body is not authentication, because anyone can type id 12. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
 ### 1.2 What you may do
 
-Start from the sample, then attach the name. Order 12 carries amount 100. Role USER can read order 12 and amount 100. Role GUEST receives 403. Call this part What you may do. Authorization means this identity is or is not allowed to do this action. A fresher should be able to repeat those two sentences without a slide.
+Start from the sample, then attach the name. Order 12 carries amount 100. Role GUEST receives 403. Call this part What you may do. Authorization means this identity is or is not allowed to do this action. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. Being an admin does not have to mean seeing every amount. Tie the rule to the action, not only to login. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave What you may do unfinished if you skip that line.
 
-This program shows What you may do with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows What you may do with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java JwtRoleCheck.java run
 public class JwtRoleCheck {
@@ -60,21 +60,21 @@ public class JwtRoleCheck {
 
 ## 2. Filter chain
 
-Hold the helper story to one order. The filter chain is an ordered list. Each filter can pass the request on or stop it. Do the arithmetic or the status check out loud. Order 12 and amount 100 reach the method only when both the token filter and the role filter pass. That concrete line is the whole point of studying Filter chain with amount 100.
+Hold the helper story to one order. The filter chain is an ordered list. Each filter can pass the request on or stop it. Do the arithmetic or the status check out loud. That concrete line is the whole point of studying Filter chain with amount 100.
 
 Before you close the page, say the break without looking. If the filter order is wrong, the role check runs before the token and the user is still null. Then say the success sample again: order 12, amount 100, under the name Filter chain. If either sentence is missing, the revision is not done.
 
 ### 2.1 A request passes filters
 
-Read this as a bug you want to prevent. Every request walks the chain from the top. The method is at the end. The safe walk uses order 12 and amount 100. The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. That is A request passes filters with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. Every request walks the chain from the top. The method is at the end. The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. That is A request passes filters with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. Leaving a health url outside the chain is a separate rule. Do not mix it with the order api rule. Keep amount 100 as the good input for A request passes filters, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 Stop on failure
 
-Picture a whiteboard. On the left write order 12 and amount 100. The method that would return amount 100 for order 12 does not run when the token is empty. On the right write the name Stop on failure. On failure the filter writes the response and does not continue the chain. The controller is not called. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. The method that would return amount 100 for order 12 does not run when the token is empty. On the right write the name Stop on failure. On failure the filter writes the response and does not continue the chain. The controller is not called. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Skipping a second check inside the controller is wrong when the row level rule is different from the route rule. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Stop on failure.
+A service that only rehearses the success path will ship the bug. Skipping a second check inside the controller is wrong when the row level rule is different from the route rule. Write the bad input under the good one.
 
 ## 3. JWT shape
 
@@ -84,29 +84,29 @@ Now break the sample on purpose. The payload is base64, not encrypted. Anything 
 
 ### 3.1 Three parts
 
-A reviewer asks what Three parts changes for a single request. The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. You answer with the sample, not with a diagram full of arrows. Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Three parts changes for a single request. The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. You answer with the sample, not with a diagram full of arrows. Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read.
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Three parts. Then apply this break: Allowing algorithm none removes the signature, and anyone can build a payload. Both checks belong in the spoken answer. Keep the name Three parts tied to order 12 and amount 100 so the revision stays concrete.
+Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Three parts. Then apply this break: Allowing algorithm none removes the signature, and anyone can build a payload. Both checks belong in the spoken answer.
 
 ### 3.2 Do not put the secret in the token
 
-Learn the rule by executing it once. The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret. The execution is small on purpose: order 12, amount 100. Order 12 and amount 100 can be claims, but a database password cannot be a claim. After that execution, Do not put the secret in the token is a thing you did, not a heading you memorised.
+Learn the rule by executing it once. The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret. The execution is small on purpose: order 12, amount 100. After that execution, Do not put the secret in the token is a thing you did, not a heading you memorised.
 
 The failure mode is part of the feature. Do not write the whole token in the log. A leaked signature can be sent again until it expires. If you describe only the green case, a reviewer will ask what Do not put the secret in the token does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
 
 ## 4. 401 and 403
 
-Picture a whiteboard. On the left write order 12 and amount 100. An empty token on order 12 returns 401. A GUEST role returns 403. Amount 100 is returned in neither case. On the right write the name 401 and 403. 401 means no identity was found. 403 means an identity was found but the action is forbidden. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. An empty token on order 12 returns 401. A GUEST role returns 403. Amount 100 is returned in neither case. On the right write the name 401 and 403. 401 means no identity was found. 403 means an identity was found but the action is forbidden. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Turning both into 404 leaves the client unsure whether to log in or to ask for permission. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain 401 and 403.
+A service that only rehearses the success path will ship the bug. Turning both into 404 leaves the client unsure whether to log in or to ask for permission. Write the bad input under the good one.
 
 ### 4.1 Missing token is 401
 
-Separate the word from the effect. The word is Missing token is 401. The effect on the sample is next. Send 401 when the token is absent, expired, or the signature is wrong. With an empty token, amount 100 for order 12 is not read, and the response is 401 missing token. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is Missing token is 401. The effect on the sample is next. Send 401 when the token is absent, expired, or the signature is wrong. With an empty token, amount 100 for order 12 is not read, and the response is 401 missing token.
 
-Put the boundary next to the result. Do not write in the 401 body that the user does not exist, or you hand out a list of usernames. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Missing token is 401 must handle.
+Put the boundary next to the result. Do not write in the 401 body that the user does not exist, or you hand out a list of usernames. Do not invent a private metric for a company while you explain it.
 
-This program shows Missing token is 401 with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Missing token is 401 with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java JwtNoToken.java run
 public class JwtNoToken {
@@ -136,26 +136,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: Authentication means the server now believes which user this request belongs to. | Authentication means the server now believes which user this request belongs to.
-line: Authorization means this identity is or is not allowed to do this. | Authorization means this identity is or is not allowed to do this action.
-line: Every request walks the chain from the top The method is at. | Every request walks the chain from the top. The method is at the end.
-line: On failure the filter writes the response and does not continue the. | On failure the filter writes the response and does not continue the chain. The controller is not called.
-line: The three parts are joined by dots The header names the algorithm,. | The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret.
-line: The secret stays only on the server It does not go in. | The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret.
+line: Authentication means the server now believes which user this request belongs to.
+line: Authorization means this identity is or is not allowed to do this action.
+line: Every request walks the chain from the top. The method is at the end.
+line: On failure the filter writes the response and does not continue the chain. The controller is not called.
+line: The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret.
+line: The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Authentication and authorization.** Who you are means this in plain words. Authentication means the server now believes which user this request belongs to. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Filter chain.** Read this as a bug you want to prevent. Every request walks the chain from the top. The method is at the end. The safe walk uses order 12 and amount 100. The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. That is A request passes filters with the numbers still visible, not a definition floating alone.
-- **3. JWT shape.** A reviewer asks what Three parts changes for a single request. The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. You answer with the sample, not with a diagram full of arrows. Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. 401 and 403.** Separate the word from the effect. The word is Missing token is 401. The effect on the sample is next. Send 401 when the token is absent, expired, or the signature is wrong. With an empty token, amount 100 for order 12 is not read, and the response is 401 missing token. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. Authentication and authorization.** Who you are means this in plain words. Authentication means the server now believes which user this request belongs to. Walk the numbers before you add tool names. Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Filter chain.** Read this as a bug you want to prevent. Every request walks the chain from the top. The method is at the end. The request for order 12 sees the controller with amount 100 only if earlier filters did not stop it. That is A request passes filters with the numbers still visible, not a definition floating alone.
+- **3. JWT shape.** A reviewer asks what Three parts changes for a single request. The three parts are joined by dots. The header names the algorithm, the payload holds claims, and the signature is made with a secret. You answer with the sample, not with a diagram full of arrows. Access to order 12 is granted only when the three parts exist and the signature verifies before amount 100 is read.
+- **4. 401 and 403.** Separate the word from the effect. The word is Missing token is 401. The effect on the sample is next. Send 401 when the token is absent, expired, or the signature is wrong. With an empty token, amount 100 for order 12 is not read, and the response is 401 missing token.
+- **5. Edge.** Boundary: Sending a user id in the body is not authentication, because anyone can type id 12. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain Who you are using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: Authentication means the server now believes which user this request belongs to. Sample: Order 12 moves forward only after the user is taken from the token, and amount 100 is not shown before that.
@@ -171,11 +172,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 2. A reviewer asks you to dry-run What you may do. Start from order 12 with amount 100. What do you write on the page?
 
 :::answer
-**Answer:** Direct answer: Authorization means this identity is or is not allowed to do this action. Sample: Role USER can read order 12 and amount 100. Role GUEST receives 403.
+**Answer:** Direct answer: Authorization means this identity is or is not allowed to do this action. Role GUEST receives 403.
 
 1. Write the inputs: order id 12 and amount 100. The node Role holds that sample.
 2. Apply the rule: Authorization means this identity is or is not allowed to do this action.
-3. Compute the sample result: Role USER can read order 12 and amount 100. Role GUEST receives 403.
+3. Role GUEST receives 403.
 4. After that, write the boundary: Being an admin does not have to mean seeing every amount. Tie the rule to the action, not only to login.
 
 **Edges:** Boundary: Being an admin does not have to mean seeing every amount. Tie the rule to the action, not only to login. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -223,11 +224,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 6. Teach Do not put the secret in the token to a fresher with one success case, order 12 with amount 100, and one failure.
 
 :::answer
-**Answer:** Direct answer: The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret. Sample: Order 12 and amount 100 can be claims, but a database password cannot be a claim.
+**Answer:** Direct answer: The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret.
 
 1. Write the inputs: order id 12 and amount 100. The node Secret holds that sample.
 2. Apply the rule: The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret.
-3. Compute the sample result: Order 12 and amount 100 can be claims, but a database password cannot be a claim.
+3.
 4. After that, write the boundary: Do not write the whole token in the log. A leaked signature can be sent again until it expires.
 
 **Edges:** Boundary: Do not write the whole token in the log. A leaked signature can be sent again until it expires. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -266,7 +267,7 @@ Then say the boundary. Allowing algorithm none removes the signature, and anyone
 :::qa
 Why is the happy path alone a weak interview answer for Do not put the secret in the token?
 ---
-The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret. The sample for this answer is order 12 with amount 100. Order 12 and amount 100 can be claims, but a database password cannot be a claim. That small dry run should come before any big architecture word, so the listener can see the rule.
+The secret stays only on the server. It does not go in the payload, or anyone who reads the token reads the secret. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Do not write the whole token in the log. A leaked signature can be sent again until it expires. The success case and the break both belong in the answer.
 :::
@@ -282,7 +283,7 @@ Then say the boundary. Sending a user id in the body is not authentication, beca
 :::qa
 Which small numbers do you write for What you may do, and why those numbers?
 ---
-Authorization means this identity is or is not allowed to do this action. The sample for this answer is order 12 with amount 100. Role USER can read order 12 and amount 100. Role GUEST receives 403. That small dry run should come before any big architecture word, so the listener can see the rule.
+Authorization means this identity is or is not allowed to do this action. The sample for this answer is order 12 with amount 100. Role GUEST receives 403. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Being an admin does not have to mean seeing every amount. Tie the rule to the action, not only to login. The success case and the break both belong in the answer.
 :::

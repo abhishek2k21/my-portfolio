@@ -162,6 +162,7 @@ The wildcard `?` means "some type, and I am not naming it." `List<?>` is a list 
 - **3. Bounds.** A bound puts a limit on the type parameter.
 - the compiler checks the promise in Box<T>. new T() cannot be built because of erasure. In a bound you write extends, even when the limit is an interface.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. Why does the type of `get` disappear with a raw `Box`? What exception does a wrong cast throw at runtime?

@@ -209,7 +209,8 @@ Do not drop a custom exception into an empty catch. `SafeWithdraw` prints the me
 - **2. try catch finally.** `try` wraps the lines from which an exception can arrive.
 - **3. throw and throws.** `throw` creates an exception and sends it now.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** When the amount equals the balance, as in `take(100, 100)`, there is no throw and the result is `0`. An amount of `0` returns the whole balance. Remove the catch and the JVM prints a stack trace in place of `blocked`. A balance of `0` sends every positive amount down this same throw.
+
 ## Practice Questions
 
 1. Why does `take(100, 40)` return 60, and why is `"ok"` not printed after `take(100, 140)`?

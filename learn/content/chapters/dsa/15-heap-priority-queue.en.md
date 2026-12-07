@@ -460,6 +460,7 @@ public class Dsa15I7 {
 - **3. Heap versus full sort.** If you sort all of `4, 1, 7, 3`, you get `1, 3, 4, 7`.
 - `PriorityQueue` on integers is a min-heap. `poll` takes out the smallest. For the top K largest values, keep the heap size at K and, when an extra value arrives, throw away that same smallest. Printing the heap directly is not a sorted line.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. In `5, 1, 3`, why is the first poll 1, when 5 was added first?

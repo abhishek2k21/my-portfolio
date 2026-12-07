@@ -107,9 +107,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the line first.** Say this first: "Tell me about yourself. I am Kabir, a tester in Pune. I own checkout regression". About you: Kabir, Pune, a tester, you own checkout regression.
-- **2. How the line is built.** About you.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I am a passionate rockstar ninja". Keep "I am a tester. I own checkout regression. Last quarter the nightly run went from forty minutes to eighteen".
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

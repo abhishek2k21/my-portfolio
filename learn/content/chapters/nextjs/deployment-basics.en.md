@@ -134,6 +134,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Env.** One case you can retell is enough to show that you understand NEXT_PUBLIC. A name that starts with NEXT_PUBLIC is available in the browser bundle. Every other env name stays on the server. Amazon prints client:NEXT_PUBLIC_SITE and server:PAY_KEY. Assume the client bundle is public. Do not hide a key by hoping nobody looks. Server code can read PAY_KEY. A client component cannot, unless you wrongly add the prefix. When you speak, keep a public name separate from a server name.
 - **3. Health and rollback.** A health route is the idea to name first. A health route returns a small ok when the process is ready. Traffic moves to the new host only after that. An Amazon deploy can keep the old host until the new health route says ok. The body is ok, not a list of orders or a password. A failed health check is a reason to keep the old build, not a reason to ignore it. When you speak, keep health separate from the shop page.
 - **4. How to say it.** One case you can retell is enough to show that you understand Three points. Name the two hosts, say where the secret lives, and say traffic waits for health. Amazon's two files show the hosts and the env prefix. Do not quote a company's deploy count or uptime. Mention rollback does not undo a migration. When you speak, keep health separate from traffic.
+- **5. Edge.** Do not turn a preview URL into a public marketing link.
 
 ## Practice Questions
 

@@ -126,6 +126,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Kya likhna hai.** Ek card kaafi hai. Naam, users, ramp, label, started. Amazon ke paanch servers ka diagram mat banayo. Aap unhe jaante nahi. Card git mein rehta hai. Koi bhi fresher use padh kar bol sakta hai kya test hota agar tool hota. Hota word yahan Hindi mein hai, English card mein not started likho. 20 ko 200 mat kar dena copy karte waqt. Peak scenario alag chapter hai. Yahan chhota plan hai taaki shape saaf dikhe.
 - **3. k6 se farq.** JMeter zyada tar GUI se samjhaya jaata hai. k6 zyada tar code se. Dono ka sawal ek hai: kitne virtual users, kitni der, kya check. Amazon inme se koi ek use karti ho. Aap assume nahi karte. Aap dono ka shape jaante ho. Is chapter mein sirf JMeter card hai. Agle chapter mein k6 ki lines hongi, phir bhi binary start nahi hogi. Ladai mat karo kaun better hai. Bolo I can read both shapes and I do not start either here.
 - **4. Bolna.** Ek minute: JMeter ka thread group users aur ramp rakhta hai. Sampler request ka shape hai jo bheja nahi jaata. Listener band hai. Is lesson mein 20 users aur 10 seconds hain, Amazon traffic nahi. File started false kehti hai. Main window nahi kholta. Yeh kaafi hai. Host aur token nahi dikhata.
+- **5. Edge.** Company badalne se traffic sach nahi hota.
 
 ## Practice Questions
 

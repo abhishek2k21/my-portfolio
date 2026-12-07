@@ -130,8 +130,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Named phases.** The order in the file is the order of the run: Test first, then Deploy. If you move Deploy above Test, a deploy can happen before the test, which is the opposite of this lesson. In a demo order service, unit tests come first, then sending it anywhere. Point at one line in the file and say what job that line has, then do the same for the next line.
 - **2. when branch main.** when { branch 'main' } is declarative syntax. Jenkins compares the branch of this run with main. If it matches, the steps run. If it does not match, the stage is skipped and the rest of the pipeline can continue when another stage remains. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
-- **3. Order is the safety.** If the Test stage fails, Deploy should not start, even on main. That is the pipeline default when you do not ignore failures. That is why deploy sits after test. Main should not ship with a broken test either. Point at one line in the file and say what job that line has, then do the same for the next line.
-- **4. Read this file.** The file has agent any, then a Test stage with no when, then a Deploy stage whose when says branch main, then echo. Echo here is not a real deploy. It shows that the step sits inside steps, not inside when. when and steps are different blocks. Keep this picture free of real passwords, real bucket names, and any number copied from a live account.
+- **3. Order is the safety.** If the Test stage fails, Deploy should not start, even on main. That is the pipeline default when you do not ignore failures. That is why deploy sits after test. Main should not ship with a broken test either.
+- **4. Read this file.** The file has agent any, then a Test stage with no when, then a Deploy stage whose when says branch main, then echo. Echo here is not a real deploy. It shows that the step sits inside steps, not inside when. when and steps are different blocks.
+- **5. Edge.** If tests also run only on main, a bug hides on the feature branch.
 
 ## Practice Questions
 

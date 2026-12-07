@@ -312,9 +312,7 @@ Boolean MySQL mein aksar `TINYINT 0/1` dikhta hai. Postgres mein asli `BOOLEAN` 
 - **3. Why a file ledger breaks.** Doosra purane `100` se `10` kaat ke `90` likhta hai.
 - **4. Types and NULL.** SQLite type ko loosely rakhta hai, lekin aap ko column ka matlab pakka rakhna chahiye.
 - **5. DDL, DML, DCL, and TCL.** DDL (data definition language) shape badalta hai: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`.
-- **6. MySQL and Postgres, the dialects a backend meets.** H2 is chapter ke Java programs chalata hai.
-- schema shape hai, instance rows hain. Degree columns hain. Cardinality rows hain. Header row cardinality mein nahi aati.
-- database data hai, DBMS software hai, SQL bhasha hai. NULL unknown hai. `= NULL` rows nahi laata. `IS NULL` laata hai.
+
 ## Practice Questions
 
 1. Database, DBMS, aur SQL mein farak kya hai? RDBMS ka extra wada kya hai?

@@ -138,6 +138,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. HTTPS.** HttpsExtraDemo order yeh hai: TCP connected, TLS handshake done, HTTP GET /menu inside TLS, status 200, wire shows ciphertext. Bina TLS ke pehla program idli dikhata hai. TLS ke saath wire idli nahi dikhati. Beech ka router path nahi padh sakta. Yahi end to end tha OSI chapter mein. Certificate server ka naam sach karta hai. example.local ka certificate yahan nahi hai. Handshake ka byte bhi nahi. Order kaafi hai.
 - **3. Galat status.** Kai APIs 200 ke body mein error chhupa deti hain. Client sochta hai safal, phir field missing. Status ko sach rakho. 4xx client theek kare. 5xx server theek kare. 200 tab jab menu idli jaisa data ho. Hamara body idli hai, error nahi. Yeh chhoti imaandari badi debugging bachati hai.
 - **4. Agla DNS hai.** HTTP chapter ka hisaab: GET /menu HTTP/1.1, Host example.local, 200, body idli. HTTPS par wahi request TLS ke andar, wire ciphertext. 200 ka matlab sach mein data. Cookie aur cache naam hain, print nahi. LinkedIn jaisa system HTTPS dikha sakta hai. Hum unka path nahi likh rahe. Fingerprint bhi nahi hai.
+- **5. Edge.** POST par body hoti. Yahan nahi.
 
 ## Practice Questions
 

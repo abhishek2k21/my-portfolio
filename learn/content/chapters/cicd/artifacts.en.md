@@ -123,8 +123,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. What you save.** The log does not prove you finished the work. The saved file does. If the pipeline ends with no jar, zip, or report archived, the next stage has nothing to keep. In a demo order service, think of app.txt as the receipt that will go forward. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
 - **2. archiveArtifacts.** archiveArtifacts artifacts: 'build/app.txt' tells Jenkins to archive that relative path. The path has to be inside the workspace. If you write the wrong folder, the step finds no file. The default is that no match fails the build, which is a useful gate. A green line with a skipped check is not a success, so name the check that must actually run.
-- **3. What not to archive.** Do not put a password file, a key, or a customer export in the artifact. A team can often download the archive. Whatever the pattern matches gets saved. Keep the pattern small: one jar or one report. Do not archive an entire home directory. Stop when you can explain the failure path without looking, because that is the part beginners usually skip.
-- **4. Read the sample.** The stage name is Package. In steps, the first line creates the file and the second archives it. Both sit in one stage so another stage does not delete the file in between. While you read, find the path build/app.txt in both lines. They should match. A green line with a skipped check is not a success, so name the check that must actually run.
+- **3. What not to archive.** Do not put a password file, a key, or a customer export in the artifact. A team can often download the archive. Whatever the pattern matches gets saved. Keep the pattern small: one jar or one report. Do not archive an entire home directory.
+- **4. Read the sample.** The stage name is Package. In steps, the first line creates the file and the second archives it. Both sit in one stage so another stage does not delete the file in between. While you read, find the path build/app.txt in both lines. They should match.
+- **5. Edge.** The same git sha can still yield two different files if a tool version changed.
 
 ## Practice Questions
 

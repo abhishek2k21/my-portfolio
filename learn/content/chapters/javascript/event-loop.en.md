@@ -119,8 +119,8 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 voice: en-US
 line: The call stack is the list of functions running now. | The call stack is the functions running now.
 line: A microtask runs after the stack is empty and before timers. | A microtask runs after the stack and before timers.
-line: The code after await is a microtask. | The code after await is a microtask.
-line: A resolved promise does not make await synchronous. | A resolved promise does not make await sync.
+line: The code after await is a microtask.
+line: A resolved promise does not make await sync.
 line: Order is sync, then microtask. | The order is sync, then microtask.
 line: Around the call, the order is before, start, after, later. | Around the call: before, start, after, later.
 :::
@@ -133,6 +133,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The microtask.** await Promise.resolve() schedules a microtask even on an already fulfilled promise. That is the spec, not an optimization, so the order stays the same. Even when the promise is already ready, the code after await does not stay sync. That is why Order.js has two separate lines, sync and microtask. If there were no await, both logs would be sync and there would be no queue. One await is enough for this difference. A second await adds another microtask, after the first.
 - **3. Around the call.** Around.js has three sync logs and one microtask. before is first, because it is before main(). main() prints start, then hits await. At that point main returns a promise to the caller, and the rest of the body is a microtask. The caller runs console.log("after"). The stack is empty. Then the microtask prints later. The output is before, start, after, later. Those four lines stay in that order. If you expect later before after, that is wrong. await pauses the function, not the caller.
 - **4. The whole picture.** The event loop repeats these three steps. Run the stack until it is empty. Then microtasks until they are empty. Then one timer or IO callback, then microtasks again. The sample shows only the first two steps, because the third is a timer and we do not want one. That is enough for a frontend interview when the question is the order of await. Keep UI paint near timers in your head, after microtasks. Leave the exact paint timing to the browser. The console order here is solid.
+- **5. Edge.** A second await adds another microtask.
 
 ## Practice Questions
 

@@ -156,6 +156,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Page fault.** PageFaultDemo has three frames, starting empty at -1. Reference 1 faults, frames 1,-1,-1. Then 2, then 3. Now the frames are 1, 2, 3. Reference 1 is a hit, because 1 is present. Reference 4 uses FIFO to remove frame 0, the one that arrived first, page 1. Frames become 4, 2, 3. Faults are 4. There is one hit. This trace is worth remembering. FIFO is first in first out, a name like FCFS in scheduling, and a different thing. Here it is the age of a page, not a job's burst.
 - **3. The process does not need all of RAM.** Demand paging means bring a page when you touch it. Do not fill all of RAM in advance. A process can then run with a virtual space larger than RAM, as long as the pages it needs at one time fit in frames. The working set is the pages in active use now. If the working set is larger than the frames, that is thrashing. We did not count a working set. The idea: only the pages that are needed.
 - **4. The account of two programs.** The first question: where is 22? Page 2 offset 6, and on frame 5 the physical address is 46. The second question: which references fault on three frames? 1, 2, 3, and 4 fault, 1 hits, and FIFO removed 1 to keep 4. Do not turn them into one number. 46 is not the fault count. 4 is not the address. If an interviewer mixes them, you separate them.
+- **5. Edge.** FIFO does not look at use. It looks at arrival time.
 
 ## Practice Questions
 

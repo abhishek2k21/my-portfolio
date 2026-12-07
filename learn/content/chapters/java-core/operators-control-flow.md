@@ -224,6 +224,7 @@ Pehli line `for` ki hai. Doosri line `while` ki hai. `sum` aur `count` alag boxe
 - **3. Loops.** Loop wahi kaam dohrata hai jab tak condition true hai.
 - `int` ko `int` se divide karoge to fraction result mein nahi aata. `5 / 2` ka result `2` hota hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `5 / 2` ka result `2` kyun hota hai? Round hoke `3` kyun nahi banta?

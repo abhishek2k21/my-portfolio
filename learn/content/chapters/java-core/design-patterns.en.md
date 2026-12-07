@@ -222,6 +222,7 @@ Inside `save` there is a loop over the list, and each listener hears a method su
 - **3. Builder and Singleton.** The constructor `new Pizza("large", true)` is short, and in this file it is easy to understand.
 - Strategy swaps a rule, Builder builds an object with named steps, and an eager Singleton builds one object early and keeps it global. A factory chooses, and an observer tells. If there is only one shape, write the direct code. A pattern is a name, not a force.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. How does a pattern's name help a team, if the JDK has no `Pattern` class to import?

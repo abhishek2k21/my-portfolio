@@ -96,7 +96,6 @@ line: Please send it to me. | Send it to me. To I is the wrong shape. The object
 line: Please add her to the review. | Use this with a teammate or a manager.
 line: Tell him to stop at the gate. | Use this outside, with a driver, a shop, or a stranger.
 line: This is our key. The other one is theirs. | Use this at home, with family or the people you live with.
-line: Please send it to me. | After to, you need the object form. I is the subject form. Me is the object form.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Should I send it to you or to her? | Ask this back so the other person has a turn.
 line: My manager and I reviewed it. | The second line of the short turn. Add it only if they are still listening.
@@ -107,9 +106,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the line first.** Say this first: "Please send it to me". Send it to me. To I is the wrong shape. The object form is me.
-- **2. How the line is built.** My laptop.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Please send it to I". Keep "Please send it to me".
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

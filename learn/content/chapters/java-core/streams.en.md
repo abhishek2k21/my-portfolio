@@ -144,6 +144,7 @@ If you keep a middle stream in a variable, such as the stream after the filter, 
 - **3. flatMap and reuse.** When an item is itself a list, `map(List::stream)` will build a stream of streams.
 - a middle step gives a new stream, and an ending step gives a result. After that, do not run the same stream again. For new work, take a new stream() from the source.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. Why is `amounts.stream()` not a copy of the list? After the filter, does 50 stay in the list?

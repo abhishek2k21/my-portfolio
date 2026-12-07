@@ -138,7 +138,7 @@ voice: en-US
 line: Flaky means pass and fail with no product change. | Pass and fail, no product change.
 line: I name timing, animation, or shared data. | Name one of the three causes.
 line: A fresh coupon is the fix for shared data. | A fresh coupon fixes shared data.
-line: Sleep is not the fix. | Sleep is not the fix.
+line: Sleep is not the fix.
 line: A retry is temporary, not a fix. | A retry is temporary.
 line: I run the test alone before I blame the suite. | Run the test alone first.
 :::
@@ -151,6 +151,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Timing and animation.** Timing is flaky when the button sometimes arrives in 200 ms and sometimes in 800 ms, and you kept a 500 ms sleep. Sometimes pass, sometimes fail. Wait until visible clicks at both speeds as long as they are inside the limit. A menu image like Swiggy can be slow. You do not call 800 their number. You name the condition. The timing line of FlakyCause prints that fix. You can join it to the numbers in the WaitTimeout chapter. They are one story. Sleep is the villain of that story.
 - **3. Shared data in more detail.** Share is not only a coupon. A demo user whose address the first test changes, while the second test expects the old address, is shared data too. A cart that still holds an item is the same. An app like Swiggy has both an address and a cart. You do not write a real address. You write a lesson row: user demo-a, cart empty at the start. Each test starts empty or with its own item. Delete at the end. Unique is better than delete, as with the coupon. The data folder of the framework holds these rows. A hardcoded SAVE10 inside the test breaks the rule.
 - **4. The habit.** On every flaky suspicion, ask the same three questions. Is the locator absolute or random? Is the wait a sleep? Is the data shared? After the three, look at the product. On a food app like Swiggy you can ask these in one minute. The program's fixes are the three answers. Remember them. In an interview, give the SAVE10 example. Say the fresh code passes. Say the numbers are a classroom. Say you did not hide it with a retry. That minute makes you sound senior because you separate cause and fix.
+- **5. Edge.** A stable timeout is not flaky.
 
 ## Practice Questions
 

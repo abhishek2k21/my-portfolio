@@ -124,9 +124,9 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: The report line has a name and a result. | Name and result on the line.
-line: A fail includes a screenshot name. | A fail includes a shot name.
+line: A fail includes a shot name.
 line: I do not write image bytes in the program. | No image bytes in the program.
-line: Skip is not a fail. | Skip is not a fail.
+line: Skip is not a fail.
 line: I keep the old line when I retest. | The old line stays on retest.
 line: The file was not created. The name still matters. | No file yet. The name still matters.
 :::
@@ -139,6 +139,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. What the line means.** The report is for the future. Today you know why pay failed. Tomorrow you will not. The line needs the name, the result, and the shot name. A developer should start without a call. A team like LinkedIn may work async. You claim no chat. You keep the line complete. The exit count from the first track comes from these lines: how many pass, how many fail. The program gives two lines, one pass and one fail. You can count them. One pass, one fail. That is the seed of closure.
 - **3. The count.** The sample count is 1 pass and 1 fail. Skip is zero because the program does not know skip. Skip is when the case never ran, like blocked. Do not turn it into a fail. In a suite like LinkedIn, skip disappears if you only show pass and fail. Keep a third number in the notebook. Exit report: pass 1, fail 1, skip 0, build lesson-42. That is a classroom count, not a company dashboard. You can count the program's two lines by eye. Automation will count later. Learn to count by eye now.
 - **4. With data rows.** The next chapter has three cities. Each city needs its own report line: case 1 pass, case 2 fail, case 3 pass. One line hides three rows. On a list like LinkedIn you want to see one failure apart from the others. In the classroom too. ShotName can build a name per row if you put the case number in the test name. Do not change it yet. The next program, CityRows, will print three passes. RowFail will fail in the middle. The report will count those lines. That is the join.
+- **5. Edge.** The fixed png name is for the sample.
 
 ## Practice Questions
 

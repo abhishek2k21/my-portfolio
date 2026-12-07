@@ -138,6 +138,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Submit.** Agar aap ek case dobara suna sako to samajh aa gaya hai ki Trim then test kya hai. String trim karo, phir khaali result ko empty maano. Side spaces wala naam phir bhi wahi naam hai. IRCTC spaces ke liye empty aur padded Asha ke liye ok:Asha print karta hai. Untrimmed string ko booking call mein mat bhejo. Yahan empty field error hai, network error nahi. Bolte waqt empty ko ok se alag rakho, kyunki yeh dono ek cheez nahi hote.
 - **3. Errors.** Field error woh idea hai jiska naam pehle lena chahiye. Field error us input ke baare mein hai. Text uske paas dikhao. Sirf laal border pe bharosa mat karo. IRCTC box ke neeche Enter a passenger name keh sakta hai jab submit empty return kare. Screen reader ko text chahiye, sirf colour nahi. Asli markup mein message ko input se label aur error id se jodo. Bolte waqt text ko sirf colour se alag rakho, kyunki yeh dono ek cheez nahi hote.
 - **4. Kaise bolein.** Agar aap ek case dobara suna sako to samajh aa gaya hai ki Three parts kya hai. State naam rakhti hai, onChange use update karta hai, aur submit preventDefault ke baad trim karke empty reject karta hai. IRCTC ke do samples change path aur submit path hain. Controlled tab kaho jab React state source of truth ho. Agar woh accessibility poochein to label aur text error ka zikr karo. Bolte waqt state ko submit se alag rakho, kyunki yeh dono ek cheez nahi hote.
+- **5. Edge.** value bina onChange ke input freeze ho jaata hai.
 
 ## Practice Questions
 

@@ -123,8 +123,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Controller and agent.** The controller holds the job definition, the log, and the UI. The agent holds the workspace where the code is checked out and the command runs. The split exists so a bad test does not take down the controller. Picture the demo order service compile on the agent, and leave the UI alone. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
 - **2. Labels.** label 'linux' means only the agents that registered with the linux label. It is not a magic scan of the operating system. Somebody gave the agent that label. If the label is wrong, the job can land on a machine that has no JDK. If a step can fail, write down that the next step does nothing until that failure is fixed.
-- **3. What the agent must have.** The agent needs git so the repo can be checked out, a JDK so Java can compile, and a build tool so tests can run. This sample Jenkinsfile does not install those tools. That preparation belongs to the person who builds the agent image. The sample output under the file is an example for reading, and this site does not start the tool while it builds.
-- **4. Read the agent block.** Read the file from top to bottom. Inside pipeline, agent comes first, label 'linux' sits inside it, then stages, then one Test stage, then echo. That order exists so the machine is chosen before the work starts. If you reverse it, the shape breaks. If a step can fail, write down that the next step does nothing until that failure is fixed.
+- **3. What the agent must have.** The agent needs git so the repo can be checked out, a JDK so Java can compile, and a build tool so tests can run. This sample Jenkinsfile does not install those tools. That preparation belongs to the person who builds the agent image.
+- **4. Read the agent block.** Read the file from top to bottom. Inside pipeline, agent comes first, label 'linux' sits inside it, then stages, then one Test stage, then echo. That order exists so the machine is chosen before the work starts. If you reverse it, the shape breaks.
+- **5. Edge.** A controller can also act as an agent, but that habit is a bad one for a heavy build.
 
 ## Practice Questions
 

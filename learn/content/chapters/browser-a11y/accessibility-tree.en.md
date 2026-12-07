@@ -137,6 +137,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Who is in the tree.** One case you can retell is enough to show that you understand Present or absent. Hidden nodes are absent. Visible nodes with a role are present. Visible nodes with no role are generic. WhatsApp prints present:button, absent, and generic. A closed dialog should be absent, not merely moved off screen. Colour contrast does not remove a node. It is still present. When you speak, keep present separate from absent.
 - **3. Two trees.** Two trees is the idea to name first. The render tree decides what is painted. The accessibility tree decides what assistive tech can name. Both start from the DOM. A WhatsApp bubble can be painted and still be nameless if the control has no name. Fixing contrast does not fix a missing name. A node can leave both trees when it is display none. When you speak, keep the render tree separate from the accessibility tree.
 - **4. How to say it.** One case you can retell is enough to show that you understand Three points. Define the accessibility tree, say hidden nodes are absent, and prefer a native control. WhatsApp's two files show the node parts and present versus absent. Mention that the render tree is for pixels if they mix the two. Do not quote an accessibility score. When you speak, keep the definition separate from a score.
+- **5. Edge.** Text hidden with CSS may or may not become a name, and it depends on the role.
 
 ## Practice Questions
 

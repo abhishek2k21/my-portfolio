@@ -259,7 +259,7 @@ One query for each parent row is the N+1 pattern. The first query loads the pare
 - **3. When an index is not used.** An index walks the stored value in sorted order.
 - **4. Selectivity and the cost of writes.** Selectivity means how many rows a filter lets through.
 - **5. Many queries beside one lookup.** It is not a private trace from a company.
-- the left column can search. A function and a leading `%` scan. Default `LIKE 'A%'` also scans until case-sensitive like is on. `SEARCH` on a tiny table is not proof that the planner skipped an index.
+
 ## Practice Questions
 
 1. Why is the primary key an index even though no separate `CREATE INDEX` was written on id?

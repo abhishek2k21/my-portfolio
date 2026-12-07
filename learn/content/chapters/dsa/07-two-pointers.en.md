@@ -468,7 +468,8 @@ public class Dsa07I7 {
 - **2. Palindrome.** The difference is that no sum is built here.
 - **3. When this fails.** A sum from both ends is an honest walk only when you can say this at every step: the smallest remaining value is on the left, and the largest remaining value is on the right.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** One element and an empty input give no pair. Two equal numbers work only from different indexes. If the row is unsorted, sort first, and then the original 1-based index has to be saved separately.
+
 ## Practice Questions
 
 1. On the array `1, 2, 4, 7` and target `6`, which values meet, and how do the pointers reach them?

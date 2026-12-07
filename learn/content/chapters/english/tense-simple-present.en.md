@@ -96,7 +96,6 @@ line: I work in Pune. | This names your job and your city as a habit, not as a t
 line: I review pull requests every morning. | Use this with a teammate or a manager.
 line: This bus goes to Kothrud. | Use this outside, with a driver, a shop, or a stranger.
 line: I cook dinner on weeknights. | Use this at home, with family or the people you live with.
-line: I work in Pune. | Every day marks a habit. The continuous is for an action at this moment, so it fights that time word.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Where do you work? | Ask this back so the other person has a turn.
 line: I usually start at ten. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Say the subject, then the base verb.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I am working in Pune every day". Keep "I work in Pune".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

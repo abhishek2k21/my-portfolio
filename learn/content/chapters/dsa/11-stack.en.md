@@ -498,7 +498,8 @@ accaccacc
 - **2. Next greater.** In the next question the stack holds numbers, not characters.
 - **3. Empty stack.** Do not join the meaning with the same word.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** An empty string is `true`. One `)` is `false`, before any pop. One leftover `(` is `false`. `([)]` is `false` even though the bracket kinds could have matched in another order.
+
 ## Practice Questions
 
 1. In `(())`, in what order do push and pop happen, and why is the stack empty at the end?

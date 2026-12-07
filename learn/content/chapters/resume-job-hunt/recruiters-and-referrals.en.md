@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Hi, I am Kabir, SDET, Pune, thirty days.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Bro please refer me urgently, any company". Keep "I am applying to the checkout SDET role. A four-line blurb is ready if a referral is possible".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

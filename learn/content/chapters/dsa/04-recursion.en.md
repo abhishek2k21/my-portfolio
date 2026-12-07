@@ -447,6 +447,7 @@ public class Dsa04I7 {
 - **3. Digit sum.** Digit sum is the same shape, with a different combine.
 - without a base case, recursion does not stop. Each call asks a smaller question and waits on the stack. In a digit sum the last digit is `% 10` and the rest is `/ 10`.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. If the `fact` base case returns `0`, what does `fact(5)` become? Why?

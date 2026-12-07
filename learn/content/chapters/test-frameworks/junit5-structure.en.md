@@ -135,7 +135,7 @@ line: The names are adds to 4 and adds zero. | adds to 4 and adds zero.
 line: A real runner may reorder methods. | A runner may reorder.
 line: I keep each test independent. | Each test stays independent.
 line: I did not import JUnit. | No JUnit import.
-line: The if is the assert for now. | The if is the assert.
+line: The if is the assert.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -146,6 +146,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. What the class does.** The class name should state the subject. JunitShape is fine for this page. PriceMathTest would be better if this were production. A repo like Google finds tests by package and class together. In the classroom you keep one class. Do not put two subjects in one class, login and math. Split. It is like a page object: one thing, one home. Make a helper only when both tests use it. There is no helper yet. Both methods are direct. Direct is fine.
 - **3. Independent.** testAdd does not need testZero. Each builds its own actual value. A parallel suite like Google is safe only when that is true. You are not running parallel yet. You are building the habit. If testZero depended on a static total from testAdd, a new order would fail it. The model has nothing like that. You can see the numbers live inside each method, not outside. That is independence. Show that in an interview.
 - **4. Assert next.** The next chapter models assertEquals and assertThrows. Expected total 100 passes. 90 fails with the numbers. A bad qty throws and the catch says pass. Tests at Google would use these two assertions a lot. You do not see their code. You see an if and a catch. Structure is this chapter. The message is the next one. Together they make a test. Without structure the message is a script. Without a message the structure is an empty method.
+- **5. Edge.** There is a concept-model comment.
 
 ## Practice Questions
 

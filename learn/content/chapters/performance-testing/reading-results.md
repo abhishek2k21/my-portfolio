@@ -127,6 +127,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Jo nahi hai.** Agar koi kahe 1000 requests 10 seconds mein, to 100 per second banega. File mein 10 seconds nahi hain. Woh sentence aapka nahi hai. PhonePe ka TPS aap invent karke interview mein mat bolo. Bolo throughput is not in the lesson file because seconds are absent. Yeh jawab kamzor nahi hai. Yeh SDET wala jawab hai. Jo nahi maapa, use chup nahi karte, use not in file kehte hain.
 - **3. Kaise bolo.** Safe sentence: in the lesson file, 10 of 1000 requests are errors, which is 1 percent, and p95 is 450 ms. Throughput is not in the file. This is not a PhonePe dashboard. Itna bolo aur ruko. Slow mat jodo. Customers mat jodo. Trend mat jodo. 800 ms mat jodo. Yeh discipline result reading hai. Graph ki rangin line baad mein aayegi jab run ho.
 - **4. Yaad.** Ek minute mein wahi safe sentence. 10 of 1000 is 1 percent. p95 is 450 ms in the lesson file. Throughput is not in the file. This is not a PhonePe dashboard. Users nahi, samples hain. 200 users doosri file hai. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
+- **5. Edge.** Timeout ka column invent nahi karte.
 
 ## Practice Questions
 

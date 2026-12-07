@@ -2,15 +2,15 @@
 title: Transactions
 slug: transactions
 section: spring
-description: "Learn transactions by tracing order 12 and amount 100 so the order and the payment commit or roll back together."
+description: "Learn transactions so the order and the payment commit or roll back together."
 tags: [transaction, commit, rollback]
 ---
 
 ## Introduction
 
-Transactions is a rule you should be able to say out loud in a backend interview. A transaction means several database writes are one group: either all of them commit, or all of them roll back. A picture that helps: the cash box and the receipt book update together. If one changes and the other does not, the books break. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+Transactions is a rule you should be able to say out loud in a backend interview. A transaction means several database writes are one group: either all of them commit, or all of them roll back. A picture that helps: the cash box and the receipt book update together. If one changes and the other does not, the books break. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: Commit and rollback, Transactional boundary, A money example, and Isolation in plain words. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: calling a transactional method from inside the same class can skip the proxy, so no transaction starts. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: Commit and rollback, Transactional boundary, A money example, and Isolation in plain words. The edge case that should stay in your notes is this: calling a transactional method from inside the same class can skip the proxy, so no transaction starts. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 :::diagram
 title: Both writes are one transaction
@@ -27,11 +27,11 @@ The failure mode is part of the feature. If the process crashes before commit, a
 
 ### 1.1 Both rows commit
 
-Both rows commit means this in plain words. Commit happens when both writes succeed inside one transaction. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. For order 12, amount 100 and payment 100 are equal, so the result is commit. If you cannot recompute that by hand, the definition is still foggy.
+Both rows commit means this in plain words. Commit happens when both writes succeed inside one transaction. Walk the numbers before you add tool names. For order 12, amount 100 and payment 100 are equal, so the result is commit. If you cannot recompute that by hand, the definition is still foggy.
 
-The boundary for Both rows commit is the case people skip. If one write already committed on another connection, rollback cannot erase it. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised. Keep the name Both rows commit tied to order 12 and amount 100 so the revision stays concrete.
+The boundary for Both rows commit is the case people skip. If one write already committed on another connection, rollback cannot erase it. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
-This program shows Both rows commit with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Both rows commit with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java TxBothRows.java run
 public class TxBothRows {
@@ -56,7 +56,7 @@ Start from the sample, then attach the name. Order 12 carries amount 100. Order 
 
 Now break the sample on purpose. Deleting only the payment row is not a rollback if the order row was already committed. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Short payment rolls back unfinished if you skip that line.
 
-This program shows Short payment rolls back with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Short payment rolls back with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java TxShortPay.java run
 public class TxShortPay {
@@ -83,25 +83,25 @@ Before you close the page, say the break without looking. If you call the inner 
 
 ### 2.1 One method, two writes
 
-Read this as a bug you want to prevent. Both writes should live in the method that carries the transactional annotation, so there is one boundary. The safe walk uses order 12 and amount 100. The order row and the payment row for order 12 and amount 100 are written in that same method. That is One method, two writes with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. Both writes should live in the method that carries the transactional annotation, so there is one boundary. That is One method, two writes with the numbers still visible, not a definition floating alone.
 
-Interviews stall on the edge, not on the definition. Two separate methods without a shared transaction create two commits. Keep amount 100 as the good input for One method, two writes, then show the input that must not follow the same branch. That pair is the answer. Keep the name One method, two writes tied to order 12 and amount 100 so the revision stays concrete.
+Interviews stall on the edge, not on the definition. Two separate methods without a shared transaction create two commits. Keep amount 100 as the good input for One method, two writes, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 Self invocation
 
-Picture a whiteboard. On the left write order 12 and amount 100. If the inner method for order 12 and amount 100 runs through this, no transaction starts and a partial write can remain. On the right write the name Self invocation. Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. On the right write the name Self invocation. Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Catch this bug in a test: after an exception the row count should be 0, not 1. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Self invocation.
+A service that only rehearses the success path will ship the bug. Catch this bug in a test: after an exception the row count should be 0, not 1. Write the bad input under the good one.
 
 ## 3. A money example
 
-Start from the sample, then attach the name. Order 12 carries amount 100. Amount 100 with payment 100 is a commit. Payment 90 is a rollback. Keep order 12 and amount 100 as the sample beside this case. Call this part A money example. Keep money writes in one transaction. An order without a payment, or a payment without an order, is a wrong book. A fresher should be able to repeat those two sentences without a slide.
+Start from the sample, then attach the name. Order 12 carries amount 100. Amount 100 with payment 100 is a commit. Payment 90 is a rollback. Call this part A money example. Keep money writes in one transaction. An order without a payment, or a payment without an order, is a wrong book. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. If you send the email before rollback finishes, the user sees success when the database has no row. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave A money example unfinished if you skip that line.
 
 ### 3.1 Equal amounts
 
-A reviewer asks what Equal amounts changes for a single request. Equal amounts mean the payment gave what the order asked. Only then should both rows remain. You answer with the sample, not with a diagram full of arrows. Order 12 amount 100 and payment 100 match, so the outcome is commit order 12. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Equal amounts changes for a single request. Equal amounts mean the payment gave what the order asked. Only then should both rows remain. You answer with the sample, not with a diagram full of arrows. Order 12 amount 100 and payment 100 match, so the outcome is commit order 12.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Equal amounts. Then apply this break: Do not compare money with a binary float. Keep money in integer minor units so 0.1 and 0.2 errors stay away. Both checks belong in the spoken answer.
 
@@ -113,15 +113,15 @@ The failure mode is part of the feature. Showing a success screen and rolling ba
 
 ## 4. Isolation in plain words
 
-Picture a whiteboard. On the left write order 12 and amount 100. If order 12 with amount 100 is not committed yet, another request should not read it. On the right write the name Isolation in plain words. Isolation says how much of another transaction's unfinished changes this transaction can see. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. If order 12 with amount 100 is not committed yet, another request should not read it. On the right write the name Isolation in plain words. Isolation says how much of another transaction's unfinished changes this transaction can see. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. A dirty read means you read data from another transaction that can still roll back. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Isolation in plain words.
+A service that only rehearses the success path will ship the bug. A dirty read means you read data from another transaction that can still roll back. Write the bad input under the good one.
 
 ### 4.1 Dirty read
 
-Separate the word from the effect. The word is Dirty read. The effect on the sample is next. A dirty read happens when another transaction reads your amount before you commit. Order 12 amount 100 is still in an open transaction. If another request reads 100 and you roll back, it read a lie. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is Dirty read. The effect on the sample is next. A dirty read happens when another transaction reads your amount before you commit. Order 12 amount 100 is still in an open transaction. If another request reads 100 and you roll back, it read a lie.
 
-Put the boundary next to the result. Do not run a report on a dirty read, because the total can vanish later. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Dirty read must handle.
+Put the boundary next to the result. Do not run a report on a dirty read, because the total can vanish later. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 Read committed
 
@@ -135,26 +135,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: Commit happens when both writes succeed inside one transaction. | Commit happens when both writes succeed inside one transaction.
-line: Rollback happens when a rule inside the group breaks, such as a. | Rollback happens when a rule inside the group breaks, such as a payment that is less than the amount.
-line: Both writes should live in the method that carries the transactional annotation,. | Both writes should live in the method that carries the transactional annotation, so there is one boundary.
-line: Self invocation means a class calls its own method through this The. | Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped.
-line: Equal amounts mean the payment gave what the order asked Only then. | Equal amounts mean the payment gave what the order asked. Only then should both rows remain.
-line: A short payment means the group failed Do not leave the order. | A short payment means the group failed. Do not leave the order row committed alone.
+line: Commit happens when both writes succeed inside one transaction.
+line: Rollback happens when a rule inside the group breaks, such as a payment that is less than the amount.
+line: Both writes should live in the method that carries the transactional annotation, so there is one boundary.
+line: Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped.
+line: Equal amounts mean the payment gave what the order asked. Only then should both rows remain.
+line: A short payment means the group failed. Do not leave the order row committed alone.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Commit and rollback.** Both rows commit means this in plain words. Commit happens when both writes succeed inside one transaction. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. For order 12, amount 100 and payment 100 are equal, so the result is commit. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Transactional boundary.** Read this as a bug you want to prevent. Both writes should live in the method that carries the transactional annotation, so there is one boundary. The safe walk uses order 12 and amount 100. The order row and the payment row for order 12 and amount 100 are written in that same method. That is One method, two writes with the numbers still visible, not a definition floating alone.
-- **3. A money example.** A reviewer asks what Equal amounts changes for a single request. Equal amounts mean the payment gave what the order asked. Only then should both rows remain. You answer with the sample, not with a diagram full of arrows. Order 12 amount 100 and payment 100 match, so the outcome is commit order 12. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. Isolation in plain words.** Separate the word from the effect. The word is Dirty read. The effect on the sample is next. A dirty read happens when another transaction reads your amount before you commit. Order 12 amount 100 is still in an open transaction. If another request reads 100 and you roll back, it read a lie. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. Commit and rollback.** Both rows commit means this in plain words. Commit happens when both writes succeed inside one transaction. Walk the numbers before you add tool names. For order 12, amount 100 and payment 100 are equal, so the result is commit. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Transactional boundary.** Read this as a bug you want to prevent. Both writes should live in the method that carries the transactional annotation, so there is one boundary. That is One method, two writes with the numbers still visible, not a definition floating alone.
+- **3. A money example.** A reviewer asks what Equal amounts changes for a single request. Equal amounts mean the payment gave what the order asked. Only then should both rows remain. You answer with the sample, not with a diagram full of arrows. Order 12 amount 100 and payment 100 match, so the outcome is commit order 12.
+- **4. Isolation in plain words.** Separate the word from the effect. The word is Dirty read. The effect on the sample is next. A dirty read happens when another transaction reads your amount before you commit. Order 12 amount 100 is still in an open transaction. If another request reads 100 and you roll back, it read a lie.
+- **5. Edge.** Boundary: If one write already committed on another connection, rollback cannot erase it. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain Both rows commit using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: Commit happens when both writes succeed inside one transaction. Sample: For order 12, amount 100 and payment 100 are equal, so the result is commit.
@@ -183,11 +184,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 3. Why does One method, two writes change the outcome for amount 100 on order 12, and which input must be treated differently?
 
 :::answer
-**Answer:** Direct answer: Both writes should live in the method that carries the transactional annotation, so there is one boundary. Sample: The order row and the payment row for order 12 and amount 100 are written in that same method.
+**Answer:** Direct answer: Both writes should live in the method that carries the transactional annotation, so there is one boundary.
 
 1. Write the inputs: order id 12 and amount 100. The node Start holds that sample.
 2. Apply the rule: Both writes should live in the method that carries the transactional annotation, so there is one boundary.
-3. Compute the sample result: The order row and the payment row for order 12 and amount 100 are written in that same method.
+3.
 4. After that, write the boundary: Two separate methods without a shared transaction create two commits.
 
 **Edges:** Boundary: Two separate methods without a shared transaction create two commits. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -196,11 +197,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 4. Walk Self invocation by hand. The id is 12 and the amount is 100. Where can this still fail?
 
 :::answer
-**Answer:** Direct answer: Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped. Sample: If the inner method for order 12 and amount 100 runs through this, no transaction starts and a partial write can remain.
+**Answer:** Direct answer: Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped.
 
 1. Write the inputs: order id 12 and amount 100. The node Outside holds that sample.
 2. Apply the rule: Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped.
-3. Compute the sample result: If the inner method for order 12 and amount 100 runs through this, no transaction starts and a partial write can remain.
+3.
 4. After that, write the boundary: Catch this bug in a test: after an exception the row count should be 0, not 1.
 
 **Edges:** Boundary: Catch this bug in a test: after an exception the row count should be 0, not 1. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -241,7 +242,7 @@ Write a short note on Transactions. Trace order 12 with amount 100, then name on
 :::qa
 What is One method, two writes, in one definition a fresher can repeat?
 ---
-Both writes should live in the method that carries the transactional annotation, so there is one boundary. The sample for this answer is order 12 with amount 100. The order row and the payment row for order 12 and amount 100 are written in that same method. That small dry run should come before any big architecture word, so the listener can see the rule.
+Both writes should live in the method that carries the transactional annotation, so there is one boundary. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Two separate methods without a shared transaction create two commits. The success case and the break both belong in the answer.
 :::
@@ -249,7 +250,7 @@ Then say the boundary. Two separate methods without a shared transaction create 
 :::qa
 How do you dry-run Self invocation on order 12 with amount 100?
 ---
-Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped. The sample for this answer is order 12 with amount 100. If the inner method for order 12 and amount 100 runs through this, no transaction starts and a partial write can remain. That small dry run should come before any big architecture word, so the listener can see the rule.
+Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. Catch this bug in a test: after an exception the row count should be 0, not 1. The success case and the break both belong in the answer.
 :::

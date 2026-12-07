@@ -221,6 +221,7 @@ The difference is syntax, and a little of the model. Maven trusts XML and a long
 - **3. Gradle.** Gradle also has a build file, often `build.gradle`.
 - a build tool builds the classpath and does compile, test, and package from one command. A coordinate is group:artifact:version. 1.0.0 is a release. 1.0.0-SNAPSHOT is still moving. Maven speaks XML, and Gradle speaks a script. Both use the folder src/main/java.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. Why does a hand-written classpath start to break as soon as a new library arrives?

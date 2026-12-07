@@ -120,8 +120,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Pull, not push.** The app serves text on a URL, such as /metrics. Prometheus opens that URL on an interval. In this basic model the app does not push to Prometheus. Pushgateway is a different tool. Do not use it at the start unless the job is short-lived. First say the type: counter, gauge, or histogram. Then look at the number.
 - **2. Interval.** scrape_interval 15s means a pull every 15 seconds. That is a lesson choice. A faster scrape is more load. A slower one can miss a short spike. There is no measured lag here. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **3. What you query later.** PromQL is Prometheus's query language. rate(http_requests_total[5m]) computes a per-second rate from a counter on a 5 minute window. That query is not in the sample config. 5m can be a lesson window, not measured traffic. First say the type: counter, gauge, or histogram. Then look at the number. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **4. Read the YAML.** The YAML uses two spaces. global scrape_interval, then a scrape_configs list, one job, static_configs, one target. The example output names those three things and says the process did not start. An SLI is a measurement. An SLO is a target. Do not call them the same thing. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **3. What you query later.** PromQL is Prometheus's query language. rate(http_requests_total[5m]) computes a per-second rate from a counter on a 5 minute window. That query is not in the sample config. 5m can be a lesson window, not measured traffic. First say the type: counter, gauge, or histogram. Then look at the number.
+- **4. Read the YAML.** The YAML uses two spaces. global scrape_interval, then a scrape_configs list, one job, static_configs, one target. The example output names those three things and says the process did not start. An SLI is a measurement. An SLO is a target. Do not call them the same thing.
+- **5. Edge.** A down-target graph is not shown.
 
 ## Practice Questions
 

@@ -96,7 +96,6 @@ line: If we can move the date to Thursday, I can keep the same scope. | Date Thu
 line: I can start Monday if the offer matches the band we discussed. | Monday join, agar band wahi rahe jiski baat hui. Nakli number nahi.
 line: I can wait ten minutes, or I can cancel and take the metro. | Das minute wait, ya metro. Do options.
 line: I can cook if you pick up the milk. | Main banata hoon agar doodh tum le aao.
-line: If we can move the date to Thursday, I can keep the same scope. | Please please mein trade nahi hai. If we can mein trade hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Which one can move, the date or the scope? | Date move hogi ya scope.
 line: I cannot add the report and still ship on Monday. | Turn ki doosri line, detail ke liye.
@@ -107,9 +106,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "If we can move the date to Thursday, I can keep the same scope". Date Thursday kar do to scope wahi rahega. Trade, bheekh nahi.
-- **2. Line kaise banti hai.** If we can X, I can Y.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Please please, it is not possible from my end" mat bolo. "If we can move the date to Thursday, I can keep the same scope" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

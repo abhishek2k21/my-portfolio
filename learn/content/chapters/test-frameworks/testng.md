@@ -127,9 +127,9 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 voice: en-US
 line: Priority is the order of a story, not a thread. | Priority story ka order hai, thread nahi.
 line: Smoke runs login. Nightly runs search. | Smoke login chalata hai. Nightly search.
-line: Skip is not a pass. | Skip pass nahi hai.
+line: Skip pass nahi hai.
 line: I did not import TestNG. | Maine TestNG import nahi kiya.
-line: A group chooses which tests run. | Group yeh choose karta hai kaun se tests chalenge.
+line: Group yeh choose karta hai kaun se tests chalenge.
 line: I keep the thread count at zero in this lesson. | Is lesson mein thread count zero hai.
 :::
 
@@ -141,6 +141,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. JUnit se farq.** JUnit 5 aur TestNG dono test method chalate hain. Farq names ka hai: tags versus groups, order versus priority. Myntra koi ek use karti hogi. Aap claim nahi karte. Aap dono ko model kar sakte ho. Ladai mat karo. Interview mein bolo: I can name a group and a priority, and I know a JUnit method is the same idea. Jar dono ke missing hain. if aur array dono jagah hain. Tool badlega. Test ek method rahega.
 - **3. Kaun chalta hai.** Smoke chhota rakho. Login. Myntra ka poora search smoke mein daaloge to woh smoke nahi rahega. Nightly mein search theek hai. Deep suite aur bhi bada ho sakta hai, is model mein nahi. Aap do groups se shuru karte ho. Teesra tab jab sawal ho. Khali group mat banao. Program unknown pe skip deta hai. Aap us skip ko report mein likho agar koi galat naam chala de. Galat naam chala hi nahi. Pass nahi.
 - **4. Mockito aage.** Agle chapter mein Mockito verify ka counter hai. send ek baar, pass send called 1. save bina send, fail send called 0. Myntra order save ke baad mail jaana chahiye classroom mein. Aap real mail nahi bhejte. Aap counter badhate ho. TestNG group us test ko nightly mein rakh sakta hai. Abhi group alag hai, mock alag. Dono concept-model hain. Jar dono ke nahi. Aap if se verify karte ho.
+- **5. Edge.** Default priority pe bharosa mat karo.
 
 ## Practice Questions
 

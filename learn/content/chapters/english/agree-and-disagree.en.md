@@ -139,7 +139,7 @@ Do not say "Let us agree to disagree only.". Say "We can park this and decide at
 
 :::speak
 voice: en-US
-line: I see it differently. | I see it differently stays on the idea.
+line: I see it differently stays on the idea.
 line: I do not agree with the date. | Name the part you do not agree with.
 line: I hear your point. The test is still red. | Hear the point, then the fact.
 line: We can park this and decide at four. | Park it with a time.
@@ -226,6 +226,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** I agree that the copy is ready.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "You are wrong". Keep "I see it differently. The refund test is still red".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

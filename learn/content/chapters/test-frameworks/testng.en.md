@@ -127,9 +127,9 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 voice: en-US
 line: Priority is the order of a story, not a thread. | Order of a story, not a thread.
 line: Smoke runs login. Nightly runs search. | Smoke is login. Nightly is search.
-line: Skip is not a pass. | Skip is not a pass.
+line: Skip is not a pass.
 line: I did not import TestNG. | No TestNG import.
-line: A group chooses which tests run. | A group chooses which tests.
+line: A group chooses which tests.
 line: I keep the thread count at zero in this lesson. | Thread count stays zero.
 :::
 
@@ -141,6 +141,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Beside JUnit.** JUnit 5 and TestNG both run a test method. The difference is the names: tags versus groups, order versus priority. Myntra would use one of them. You claim nothing. You can model both. Do not fight. In an interview say: I can name a group and a priority, and I know a JUnit method is the same idea. Both jars are missing. An if and an array are in both places. The tool will change. A test will stay a method.
 - **3. What runs.** Keep smoke small. Login. If you put all of Myntra search into smoke, it stops being smoke. Search is fine in nightly. A deep suite can be even bigger, and it is not in this model. You start with two groups. A third waits for a question. Do not make an empty group. The program returns skip for an unknown name. Write that skip in the report if someone runs a wrong name. A wrong name did not run. It is not a pass.
 - **4. Mockito next.** The next chapter has a counter for Mockito verify. One send is pass send called 1. save without send is fail send called 0. In a classroom, a Myntra order save should send mail after. You do not send real mail. You increment a counter. A TestNG group could keep that test in nightly. For now the group is separate and the mock is separate. Both are concept models. Neither jar is here. You verify with an if.
+- **5. Edge.** Do not trust a default priority.
 
 ## Practice Questions
 

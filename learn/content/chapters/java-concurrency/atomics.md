@@ -1,16 +1,17 @@
 ---
+description: "AtomicInteger ko ek chhota example se samjho, kyunki addAndGet ek step hai aur compareAndSet sirf tab jeetta hai jab value wahi ho."
 title: Atomics
 slug: atomics
 section: java-concurrency
-description: "AtomicInteger ko order 12 aur amount 100 se samjho, kyunki addAndGet ek step hai aur compareAndSet sirf tab jeetta hai jab value wahi ho."
+
 tags: [atomic, cas, volatile]
 ---
 
 ## Introduction
 
-Atomics woh rule hai jo backend interview mein zor se bolna chahiye. Atomic ka matlab hai padhna aur likhna beech mein doosre thread ko dikhe bina ek step mein ho. AtomicInteger wahi int hai. Ek tasveer jo madad karti hai: counter pe ek hi dabao se 50 jud jata hai. Do log alag alag 0 dekh kar 50 nahi likh pate. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Atomics woh rule hai jo backend interview mein zor se bolna chahiye. Atomic ka matlab hai padhna aur likhna beech mein doosre thread ko dikhe bina ek step mein ho. AtomicInteger wahi int hai. Ek tasveer jo madad karti hai: counter pe ek hi dabao se 50 jud jata hai. Do log alag alag 0 dekh kar 50 nahi likh pate. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: AtomicInteger, addAndGet, compareAndSet, volatile kaafi nahi. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: do compareAndSet ek hi 100 se 80 aur 70 karna chahen to doosra fail hota hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: AtomicInteger, addAndGet, compareAndSet, volatile kaafi nahi. Jo edge notes mein rehni chahiye woh yeh hai: do compareAndSet ek hi 100 se 80 aur 70 karna chahen to doosra fail hota hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. AtomicInteger
 
@@ -20,11 +21,11 @@ Failure mode feature ka hissa hai. get aur phir set alag alag atomic hain, unka 
 
 ### 1.1 Ek step
 
-Ek step ka matlab yeh hai. Ek step ka matlab hai doosra thread aadha update nahi dekhta. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 pe 50 plus 50 atomic add se 100 banate hain. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Ek step ka matlab yeh hai. Ek step ka matlab hai doosra thread aadha update nahi dekhta. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 pe 50 plus 50 atomic add se 100 banate hain. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Plain int ka plus plus ek step nahi hai. Use atomic se replace karo jab share ho. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Ek step poora nahi hota.
 
-Yeh program Ek step ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Ek step ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
 
 ```java AtomicAdds.java run
 public class AtomicAdds {
@@ -52,7 +53,7 @@ count 100 order 12
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 get karke baad mein set karna race hai, addAndGet nahi. Is walk ka naam get aur set alag hai. get value de deta hai. set use badal deta hai. Dono ke beech koi aur set kar sakta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Is pattern ko check then act kehte hain. Atomic class iske liye compareAndSet deti hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. get aur set alag ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Is pattern ko check then act kehte hain. Atomic class iske liye compareAndSet deti hai. get aur set alag ko edge ke bina chhodna nahi chahiye.
 
 ## 2. addAndGet
 
@@ -62,29 +63,29 @@ Page band karne se pehle break bina dekhe bolo. Return value ko ignore karke pur
 
 ### 2.1 Jodo aur naya do
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Return naya value hai, purana nahi. Agli line usi naya number se chal sakti hai. Safe walk mein order 12 aur amount 100 hai. Order 12 pe do addAndGet 50 ke baad total 100 hota hai. Yahi Jodo aur naya do hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Return naya value hai, purana nahi. Agli line usi naya number se chal sakti hai. Order 12 pe do addAndGet 50 ke baad total 100 hota hai. Yahi Jodo aur naya do hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Negative add bhi atomic hai. Galti se minus bhejoge to total ghat jayega, race se nahi. Amount 100 ko Jodo aur naya do ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
 ### 2.2 Join phir print
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ka 100 tab print karo jab dono threads join ho chuke hon. Right side pe naam Join phir print likho. Atomic add khatam hone ka wait nahi karta. Join ya future woh wait hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ka 100 tab print karo jab dono threads join ho chuke hon. Right side pe naam Join phir print likho. Atomic add khatam hone ka wait nahi karta. Join ya future woh wait hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Atomic hone ke baad bhi bina join ke 0 se 100 kuch bhi dikh sakta hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Join phir print samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Atomic hone ke baad bhi bina join ke 0 se 100 kuch bhi dikh sakta hai. Good input ke neeche bad input likho.
 
 ## 3. compareAndSet
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Pehla CAS 100 ko 80 banata hai aur true hota hai. Doosra 100 expect karke false hota hai, order 12. Is walk ka naam compareAndSet hai. compareAndSet tabhi badalta hai jab abhi wahi value ho jo aapne dekhi thi. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. False ko ignore karke aage badhna lost update wapas le aata hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. compareAndSet ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. False ko ignore karke aage badhna lost update wapas le aata hai. compareAndSet ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Tabhi jab value wahi ho
 
-Reviewer poochta hai ki Tabhi jab value wahi ho ek request pe kya badalta hai. CAS do cheezein ek saath karta hai: compare aur set. Beech mein koi nahi ghus sakta. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe pehli call amount 100 ko 80 karti hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Tabhi jab value wahi ho ek request pe kya badalta hai. CAS do cheezein ek saath karta hai: compare aur set. Beech mein koi nahi ghus sakta. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe pehli call amount 100 ko 80 karti hai.
 
 Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Tabhi jab value wahi ho ka happy path hai. Phir yeh break lagao: Loop mein false pe dubara try karna common hai. Bina limit ke woh CPU kha sakta hai. Dono check boli hui answer mein hone chahiye.
 
-Yeh program Tabhi jab value wahi ho ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Tabhi jab value wahi ho ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
 
 ```java CasAmount.java run
 public class CasAmount {
@@ -106,27 +107,27 @@ first true second false now 80 order 12
 
 ### 3.2 Doosra fail
 
-Rule ko ek baar chala kar seekho. Doosra CAS purani expectation 100 le kar aata hai, lekin value 80 ho chuki hai, isliye false. Execution chhoti hai: order 12, amount 100. Order 12 pe now 80 rehta hai. 70 nahi likha jata. Is case ke saath sample order 12 aur amount 100 bhi rakho. Uske baad Doosra fail woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+Rule ko ek baar chala kar seekho. Doosra CAS purani expectation 100 le kar aata hai, lekin value 80 ho chuki hai, isliye false. Execution chhoti hai: order 12, amount 100. Order 12 pe now 80 rehta hai. 70 nahi likha jata. Uske baad Doosra fail woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
 Failure mode feature ka hissa hai. False ka matlab bug hamesha nahi hota. Kabhi iska matlab hai kisi aur ne pehle update kar diya. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Doosra fail kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ## 4. volatile kaafi nahi
 
-Whiteboard pe left side order 12 aur amount 100 likho. Dono threads amount 100 ko latest maan kar bhi ek hi 100 se 101 likh sakte hain, order 12 ke counter pe. Right side pe naam volatile kaafi nahi likho. volatile latest write dikhata hai. Woh teen steps ko ek step nahi banata. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Dono threads amount 100 ko latest maan kar bhi ek hi 100 se 101 likh sakte hain, order 12 ke counter pe. Right side pe naam volatile kaafi nahi likho. volatile latest write dikhata hai. Woh teen steps ko ek step nahi banata. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Ek writer aur kai readers wale flag pe volatile theek hai. Counter pe nahi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap volatile kaafi nahi samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Ek writer aur kai readers wale flag pe volatile theek hai. Counter pe nahi. Good input ke neeche bad input likho.
 
 ### 4.1 Latest value
 
 Shabd aur asar alag karo. Shabd Latest value hai. volatile ka wada visibility hai. Purani cache copy nahi dikhegi. Order 12 ka flag amount 100 ke baad true ho, to reader ko true dikhega. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Visibility ka matlab atomic increment nahi. Dono shabd interview mein alag rakho. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Latest value ko handle karna hai. Naam Latest value ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. Visibility ka matlab atomic increment nahi. Dono shabd interview mein alag rakho. Company ka private number mat ghado.
 
 ### 4.2 Counter ke liye atomic
 
 Ek hi order ki kahani rakho. Counter ko atomic chahiye kyunki do latest reads ek hi number dekh sakte hain. Hisaab ya status check zor se bolo. Order 12 pe dono ne 100 dekha aur dono ne 101 likha to ek increment kho gaya. Amount 100 wala yeh concrete line hi Counter ke liye atomic padhne ka matlab hai.
 
-Page band karne se pehle break bina dekhe bolo. volatile int++ ko theek nahi karta. AtomicInteger.incrementAndGet karta hai. Phir success sample dobara bolo: order 12, amount 100, naam Counter ke liye atomic. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye. Naam Counter ke liye atomic ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Page band karne se pehle break bina dekhe bolo. volatile int++ ko theek nahi karta. AtomicInteger.incrementAndGet karta hai. Phir success sample dobara bolo: order 12, amount 100, naam Counter ke liye atomic. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ## Speak it
 
@@ -134,26 +135,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: One step means another thread does not see a half finished update. | Ek step ka matlab hai doosra thread aadha update nahi dekhta.
-line: get returns the value set replaces it Between them someone else can. | get value de deta hai. set use badal deta hai. Dono ke beech koi aur set kar sakta hai.
-line: The return is the new value, not the old one The next. | Return naya value hai, purana nahi. Agli line usi naya number se chal sakti hai.
-line: An atomic add does not wait for the thread to finish Join. | Atomic add khatam hone ka wait nahi karta. Join ya future woh wait hai.
-line: CAS does two things together: compare and set Nobody can enter in. | CAS do cheezein ek saath karta hai: compare aur set. Beech mein koi nahi ghus sakta.
-line: The second CAS still expects 100, but the value is already 80,. | Doosra CAS purani expectation 100 le kar aata hai, lekin value 80 ho chuki hai, isliye false.
+line: Ek step ka matlab hai doosra thread aadha update nahi dekhta.
+line: get value de deta hai. set use badal deta hai. Dono ke beech koi aur set kar sakta hai.
+line: Return naya value hai, purana nahi. Agli line usi naya number se chal sakti hai.
+line: Atomic add khatam hone ka wait nahi karta. Join ya future woh wait hai.
+line: CAS do cheezein ek saath karta hai: compare aur set. Beech mein koi nahi ghus sakta.
+line: Doosra CAS purani expectation 100 le kar aata hai, lekin value 80 ho chuki hai, isliye false.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. AtomicInteger.** Ek step ka matlab yeh hai. Ek step ka matlab hai doosra thread aadha update nahi dekhta. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 pe 50 plus 50 atomic add se 100 banate hain. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. addAndGet.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Return naya value hai, purana nahi. Agli line usi naya number se chal sakti hai. Safe walk mein order 12 aur amount 100 hai. Order 12 pe do addAndGet 50 ke baad total 100 hota hai. Yahi Jodo aur naya do hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. compareAndSet.** Reviewer poochta hai ki Tabhi jab value wahi ho ek request pe kya badalta hai. CAS do cheezein ek saath karta hai: compare aur set. Beech mein koi nahi ghus sakta. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe pehli call amount 100 ko 80 karti hai. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. AtomicInteger.** Ek step ka matlab yeh hai. Ek step ka matlab hai doosra thread aadha update nahi dekhta. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 pe 50 plus 50 atomic add se 100 banate hain. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. addAndGet.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Return naya value hai, purana nahi. Agli line usi naya number se chal sakti hai. Order 12 pe do addAndGet 50 ke baad total 100 hota hai. Yahi Jodo aur naya do hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. compareAndSet.** Reviewer poochta hai ki Tabhi jab value wahi ho ek request pe kya badalta hai. CAS do cheezein ek saath karta hai: compare aur set. Beech mein koi nahi ghus sakta. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe pehli call amount 100 ko 80 karti hai.
 - **4. volatile kaafi nahi.** Shabd aur asar alag karo. Shabd Latest value hai. volatile ka wada visibility hai. Purani cache copy nahi dikhegi. Order 12 ka flag amount 100 ke baad true ho, to reader ko true dikhega. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Plain int ka plus plus ek step nahi hai. Use atomic se replace karo jab share ho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Ek step ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: Ek step ka matlab hai doosra thread aadha update nahi dekhta. Sample: Order 12 pe 50 plus 50 atomic add se 100 banate hain.
@@ -221,11 +223,11 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 6. Ek fresher ko Doosra fail sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
 
 :::answer
-**Jawab:** Seedha jawab: Doosra CAS purani expectation 100 le kar aata hai, lekin value 80 ho chuki hai, isliye false. Sample: Order 12 pe now 80 rehta hai. 70 nahi likha jata. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+**Jawab:** Seedha jawab: Doosra CAS purani expectation 100 le kar aata hai, lekin value 80 ho chuki hai, isliye false. Sample: Order 12 pe now 80 rehta hai. 70 nahi likha jata.
 
 1. Inputs likho: order id 12 aur amount 100. Node First yahi sample hai.
 2. Rule lagao: Doosra CAS purani expectation 100 le kar aata hai, lekin value 80 ho chuki hai, isliye false.
-3. Sample ka result nikaalo: Order 12 pe now 80 rehta hai. 70 nahi likha jata. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+3. Sample ka result nikaalo: Order 12 pe now 80 rehta hai. 70 nahi likha jata.
 4. Uske baad boundary likho: False ka matlab bug hamesha nahi hota. Kabhi iska matlab hai kisi aur ne pehle update kar diya.
 
 **Edges:** Boundary: False ka matlab bug hamesha nahi hota. Kabhi iska matlab hai kisi aur ne pehle update kar diya. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
@@ -233,22 +235,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Atomics pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Zerodha ka koi private number mat likhna.
+Atomics pe ek chhota note likho. Kam se kam char line hon, aur Zerodha ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Jodo aur naya do kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Return naya value hai, purana nahi. Agli line usi naya number se chal sakti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe do addAndGet 50 ke baad total 100 hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Return naya value hai, purana nahi. Agli line usi naya number se chal sakti hai. Order 12 pe do addAndGet 50 ke baad total 100 hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Negative add bhi atomic hai. Galti se minus bhejoge to total ghat jayega, race se nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Join phir print ko order 12 aur amount 100 pe kaise dry-run karoge?
+Join phir print ko ek chhota example pe kaise dry-run karoge?
 ---
-Atomic add khatam hone ka wait nahi karta. Join ya future woh wait hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka 100 tab print karo jab dono threads join ho chuke hon. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Atomic add khatam hone ka wait nahi karta. Join ya future woh wait hai. Order 12 ka 100 tab print karo jab dono threads join ho chuke hon. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Atomic hone ke baad bhi bina join ke 0 se 100 kuch bhi dikh sakta hai. Happy path aur break dono chahiye.
 :::
@@ -256,7 +258,7 @@ Boundary alag se bolo. Atomic hone ke baad bhi bina join ke 0 se 100 kuch bhi di
 :::qa
 Agar team Tabhi jab value wahi ho ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-CAS do cheezein ek saath karta hai: compare aur set. Beech mein koi nahi ghus sakta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe pehli call amount 100 ko 80 karti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+CAS do cheezein ek saath karta hai: compare aur set. Beech mein koi nahi ghus sakta. Order 12 pe pehli call amount 100 ko 80 karti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Loop mein false pe dubara try karna common hai. Bina limit ke woh CPU kha sakta hai. Happy path aur break dono chahiye.
 :::
@@ -264,7 +266,7 @@ Boundary alag se bolo. Loop mein false pe dubara try karna common hai. Bina limi
 :::qa
 Doosra fail ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Doosra CAS purani expectation 100 le kar aata hai, lekin value 80 ho chuki hai, isliye false. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe now 80 rehta hai. 70 nahi likha jata. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Doosra CAS purani expectation 100 le kar aata hai, lekin value 80 ho chuki hai, isliye false. Order 12 pe now 80 rehta hai. 70 nahi likha jata. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. False ka matlab bug hamesha nahi hota. Kabhi iska matlab hai kisi aur ne pehle update kar diya. Happy path aur break dono chahiye.
 :::
@@ -272,7 +274,7 @@ Boundary alag se bolo. False ka matlab bug hamesha nahi hota. Kabhi iska matlab 
 :::qa
 Ek step samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-Ek step ka matlab hai doosra thread aadha update nahi dekhta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe 50 plus 50 atomic add se 100 banate hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Ek step ka matlab hai doosra thread aadha update nahi dekhta. Order 12 pe 50 plus 50 atomic add se 100 banate hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Plain int ka plus plus ek step nahi hai. Use atomic se replace karo jab share ho. Happy path aur break dono chahiye.
 :::
@@ -280,7 +282,7 @@ Boundary alag se bolo. Plain int ka plus plus ek step nahi hai. Use atomic se re
 :::qa
 get aur set alag ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-get value de deta hai. set use badal deta hai. Dono ke beech koi aur set kar sakta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 get karke baad mein set karna race hai, addAndGet nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+get value de deta hai. set use badal deta hai. Dono ke beech koi aur set kar sakta hai. Order 12 amount 100 get karke baad mein set karna race hai, addAndGet nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Is pattern ko check then act kehte hain. Atomic class iske liye compareAndSet deti hai. Happy path aur break dono chahiye.
 :::

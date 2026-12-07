@@ -138,7 +138,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 voice: en-US
 line: The fail line has expected and actual. | Fail line mein expected aur actual hote hain.
 line: I catch the exact exception type. | Main exact exception type pakadta hoon.
-line: A bare fail hides the gap. | Sirf fail gap chhupa deta hai.
+line: Sirf fail gap chhupa deta hai.
 line: One question gets one assert. | Ek sawal ko ek assert milta hai.
 line: I do not put a session id in the message. | Message mein session id nahi rakhta.
 line: There is no JUnit jar on this page. | Is page pe JUnit jar nahi hai.
@@ -152,6 +152,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Message.** 10 ka farq aapko bug ki taraf le jata hai. 90 aksar 100 minus 10 ya 25 guna 3.6 jaisa kuch nahi, seedha galat factor. Swiggy total mein qty kam ho sakti hai. Aap message se shuru karte ho, code se nahi. Message na ho to aap poori method padhte ho. Message ho to aap ek line padhte ho. Isliye assert ka text mehnga hai. Use chhota aur poora rakho. total expected 100 actual 90 poora hai. total failed chhota hai aur adhoora. Google structure ne naam diya. Yahan numbers aaye.
 - **3. Kitne asserts.** total 100 aur qty throw ek sawal nahi. Do methods. Swiggy checkout mein total aur coupon alag asserts hain. Aap unhe ek test mein daaloge to pehla fail doosre ko chhupa dega. JUnit pehla assert pe ruk sakta hai. Hamara model dono print karta hai kyunki woh do calls hain, ek method ke do asserts nahi. Farq jaan lo. Data loop agle chapter mein teen cases print karega aur rukega nahi. Woh alag design hai: ek rule, kai rows. Yahan do rules hain.
 - **4. Teen cases aage.** Agle chapter ka loop teen cases print karega. 25 guna 4, 10 guna 0, 5 guna 2. Swiggy totals ke teen rows. Ek method, kai data. Assertion yahi eq hai, loop ke andar. Aap pehle ek assert samajh chuke ho. Phir use teen baar chalaoge. Beech wala fail bhi dikhega, loop ruke bina. Yahi data-driven ka assert hai. Structure same. Rows badalti hain.
+- **5. Edge.** Swiggy ka real total nahi hai.
 
 ## Practice Questions
 

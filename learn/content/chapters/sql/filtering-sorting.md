@@ -329,7 +329,7 @@ Logical order matlab hai result ka matlab kya hai. Engine andar se index use kar
 - **3. IN, BETWEEN, LIKE, and IS NULL.** `city IN ('Delhi','Pune')` un dono mein se koi bhi ho.
 - **4. DISTINCT, ORDER BY, LIMIT, OFFSET.** `DISTINCT name` do Anand ko ek kar deta hai.
 - **5. Logical order of a query.** Logical order yeh hai: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `DISTINCT`, `ORDER BY`, `LIMIT`.
-- `WHERE` unknown ko nahi rakhta. `= NULL` mat likho. `AND` unknown se giraata hai jab doosra hissa true na ho. `LIMIT` sort ke baad kaatta hai.
+
 ## Practice Questions
 
 1. `city = 'Delhi' AND veg = 1` sample mein sirf id 1 kyun hai? Spice kyun girti hai?

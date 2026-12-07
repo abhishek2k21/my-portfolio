@@ -138,7 +138,7 @@ line: 401 is a client problem. 500 is a server problem. | 401 client hai. 500 se
 line: I write the method, the path, and the body. | Main method, path, aur body likhta hoon.
 line: I do not send a request in this lesson. | Is lesson mein request nahi bhejta.
 line: I will not put a live key in the report. | Live key report mein nahi aayegi.
-line: Family first, then the exact code. | Pehle family, phir exact code.
+line: Pehle family, phir exact code.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -149,6 +149,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Pass ka matlab.** Family pass ka poora matlab nahi hai. Create ka expected 201 ho to 200 bhi success hai lekin case fail ho sakta hai. Aap expected number likho. Family sirf yeh batati hai ki 500 ko 400 jaisa mat samjho. Razorpay jaisa API docs expected code likhte hain. Aap docs ka private page claim nahi karte. Aap lesson expected likhte ho: POST /lesson/orders expects 201. 200 aaye to fail expected 201 actual 200. Woh line baad ke StatusMatch jaisi hai. Yahan aap family se start karte ho taaki 500 ko client bug na kaho.
 - **3. Report.** API bug ki line UI bug se chhoti hoti hai aur zyada exact. Method POST, path /lesson/orders, expected 201, actual 500, body amount=100. Razorpay jaisi payment pe aap card number is line mein nahi daalte. Classroom amount kaafi hai. 500 family server hai, isliye aap apna payload pehle check karte ho phir server. Agar payload amount=abc ho to pehle client case likho, 500 ko blame mat karo. Family aapko yeh order deti hai. Report mein family ka shabd bhi likho: actual 500 server.
 - **4. Aage collection.** Agle chapter mein aap requests ko collection mein rakhoge. Login, create, fetch. Order fixed. Postman software nahi chalegi. Java array chalega aur concept-model comment hoga. Razorpay jaisi team collection rakhti hogi. Aap unki file claim nahi karte. Aap teen naam seekhte ho. HTTP ka status abhi aapka hai. Collection sirf un requests ka folder hai. Bina status samjhe collection ek sundar list hai. Pehle family, phir folder.
+- **5. Edge.** 201 ko fail mat samjho sirf isliye ki woh 200 nahi.
 
 ## Practice Questions
 

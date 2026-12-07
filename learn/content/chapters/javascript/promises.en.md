@@ -108,12 +108,12 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: A promise is an object for a later value or a failure. | A promise is an object for a later value or a failure.
-line: It settles once, fulfilled or rejected. | It settles once, fulfilled or rejected.
-line: The then callback runs after the current synchronous lines. | The then callback runs after the current synchronous lines.
-line: placed prints before paid. | placed prints before paid.
-line: catch takes the rejection reason. | catch takes the rejection reason.
-line: then returns a new promise. | then returns a new promise.
+line: A promise is an object for a later value or a failure.
+line: It settles once, fulfilled or rejected.
+line: The then callback runs after the current synchronous lines.
+line: placed prints before paid.
+line: catch takes the rejection reason.
+line: then returns a new promise.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -124,6 +124,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. then and catch.** ready.then((value) => value + " ok") gives a new promise whose value will be "paid ok". The first promise stays on paid. then does not mutate it. That is why you can chain without losing the old value. If the callback returns a promise, the next then waits for that one to settle. The sample does not chain that far. One then and one sync log are enough to show the order. In the assignment you can chain and print paid ok, and placed is still first.
 - **3. Mistakes.** Promise.reject without catch does not always crash the process, and a warning appears, and a future Node can turn that into an error. The sample attaches catch. If you remove catch in an experiment, a warning shows on stderr and stdout can be empty. The course's expected output is only declined, not the warning. So keep catch. The second argument of then also takes a rejection: then(onOk, onErr). A separate catch is clearer to read. The sample keeps a separate catch.
 - **4. A small design.** Do not make paid the string "error". A failure should be an Error object. Success should be data. then reads data. catch reads error.message. The sample splits them that way. A function that sometimes returns a string and sometimes throws is hard for the caller. In a promise, the split is in the state. You know by the state, not by a type tag. typeof promise is object. The state is not visible. then and catch are the ways in. So do not read a promise like a sync value.
+- **5. Edge.** Two thens run in registration order.
 
 ## Practice Questions
 

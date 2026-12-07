@@ -134,7 +134,7 @@ line: One method runs three cases. | Ek method teen cases chalata hai.
 line: The cases are 100, 0, and 10. | Cases 100, 0, aur 10 hain.
 line: The middle fail does not stop the loop in this model. | Is model mein beech ka fail loop nahi rokta.
 line: I did not import a parameterized test annotation. | Maine parameterized annotation import nahi kiya.
-line: Each row brings its own expected result. | Har row apna expected laati hai.
+line: Har row apna expected laati hai.
 line: A real runner may stop. This model continues. | Real runner ruk sakta hai. Yeh model aage badhta hai.
 :::
 
@@ -146,6 +146,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Ek method.** Teen methods likhoge to multiply ka bug teen jagah fix hoga. Loop mein ek jagah. Zomato ke sau items hon to copy impossible hai. Teen rows se aap yeh mehsoos karte ho. Data alag array mein hai, logic loop mein. Framework ke data folder yahi idea tha. Yahan array us folder ka model hai. Annotation @CsvSource hota. Aap use likhte nahi kyunki import tootega. Comment concept-model kaafi hai. Interview mein bolo: one method, three rows, I did not import JUnit.
 - **3. Kitni rows.** Teen rows teen sawal hain: normal multiply, zero qty, chhota multiply. Zomato ke har dish ka row nahi chahiye. Equivalence: ek representative. 25 aur 4 normal class hai. 0 alag class hai kyunki total 0 hota hai. 5 aur 2 wahi normal class ka doosra sample hai, loop dikhane ke liye, naya rule nahi. Aap chaarva normal row se kuch naya nahi seekhte. Isliye teen. Homework mein naya rule ho to nayi row, nayi class. Purani teen mat badhana.
 - **4. Parallel se pehle.** Agle chapter mein do results join honge fixed order mein. Data rows yahan teen hain aur sequential hain. Parallel unhe ek saath chala sakta hai. Shared array kharab ho jayega. Zomato ke do orders ek list mein likhte waqt lock chahiye. Aap abhi lock nahi seekh rahe. Aap seekh rahe ho ki model race nahi karega. Pehle teen lines stable. Phir do results ko array mein rakh kar print. Thread nahi. Yahi agla page hai.
+- **5. Edge.** Model continued likho jab farq ho.
 
 ## Practice Questions
 

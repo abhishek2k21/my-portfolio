@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "The README says what it does, how to run it, and what I would not do again". README batata hai kya karta hai, kaise chalta hai, aur kya dobara nahi karunga.
-- **2. Line kaise banti hai.** What.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I have many repos. Please look around" mat bolo. "Start with this repo. The README has the run steps. It is a refund test harness" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

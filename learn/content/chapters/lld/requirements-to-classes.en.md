@@ -174,6 +174,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. The list program.** The program dry run is a fixed array: customer, place, quickly, order. kind() calls customer and order a class, place a method, and quickly a skip. The output is four lines in that order. The edge is capital Customer. equals is case sensitive, so Customer would become a skip. The lesson inputs are lower case. In an interview, say normalise case before the lookup, or the same noun becomes a skip. Version one does not normalise, so the edge stays visible.
 - **3. The first ticket.** The DeskOrder dry run is one line. A PlateItem idli at 40 is created. FoodTicket 12 keeps that plate in a field, so this is an association, not only a parameter. line() returns order 12 idli 40. The edge is price 0. The program does not reject 0. On paper, idli 0 would still print. Version two can add a gate, such as no ticket when price <= 0. Version one shows that the object graph is small and honest.
 - **4. The version-two list.** The dry run of the list is four names: payment, map, rating, coupon. There is no constructor. The edge is writing a Payment class anyway because an interview mentioned a gateway. That class has no input from this sentence. It is a guess. An app like Zomato uses a gateway. Write it as version two and keep order 12 idli 40 as the proof of version one. The proof should stay small.
+- **5. Edge.** Order is a noun. Keep the method name as place.
 
 ## Practice Questions
 

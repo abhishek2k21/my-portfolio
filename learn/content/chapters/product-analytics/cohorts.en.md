@@ -117,8 +117,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Same start, same window.** Without a starting event there is no cohort. Without a window there is none either. Write both: sign_up, and the week of 1 Jan as a lesson label, not a real campaign. 1 Jan here is an example date, not a calendar claim. The docs link is there so you can check the tool name yourself.
 - **2. Compare carefully.** Compare two cohorts only when both use the same start event and the same window rule. A gap between 40 and 50 on different rules is useless. The sample does not give a second number. The event name should come from the tracking plan. Do not invent a new name on the spot.
-- **3. Building one.** If sign_up is not in the plan, the cohort cannot be built. Tracking plan first, then the cohort. That is the order. The sample assumes the names exist. The docs link is there so you can check the tool name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **4. Read the note.** The text file will write the definition, the event, the window, and the 100 assumption. The example output says definition plus assumption, not Netflix subscribers. The event name should come from the tracking plan. Do not invent a new name on the spot. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **3. Building one.** If sign_up is not in the plan, the cohort cannot be built. Tracking plan first, then the cohort. That is the order. The sample assumes the names exist. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **4. Read the note.** The text file will write the definition, the event, the window, and the 100 assumption. The example output says definition plus assumption, not Netflix subscribers. The event name should come from the tracking plan. Do not invent a new name on the spot.
+- **5. Edge.** A funnel on one cohort comes later.
 
 ## Practice Questions
 

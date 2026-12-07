@@ -138,10 +138,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: Resources are nouns. 2xx means success, 4xx means the client, 5xx means the server. Two of these three paths carry a numeric id. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 3 2 1. | The first checkpoint prints 3 2 1.
-line: The second checkpoint prints 2. | The second checkpoint prints 2.
-line: A resource is a noun the client can point at. The status code says what to do next. | A resource is a noun the client can point at. The status code says what to do next.
-line: These figures are a lesson assumption, not a private measurement. | These figures are a lesson assumption, not a private measurement.
+line: The first checkpoint prints 3 2 1.
+line: The second checkpoint prints 2.
+line: A resource is a noun the client can point at. The status code says what to do next.
+line: These figures are a lesson assumption, not a private measurement.
 line: I will not invent an internal number for Myntra. | Do not invent an internal number for Myntra.
 :::
 
@@ -149,10 +149,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. Resource and method.** Design the API as resources, nouns such as /orders/12, and use the HTTP method as the verb. GET reads, POST creates, PUT replaces. 200 and 201 are success. 400 is bad input. 404 means the resource is missing. 409 is a conflict. 429 means too many calls. 500 is the server's fault. The error body should say what the client can do next. Do not put a secret in the URL, because logs keep it. Lists need a page size. Idempotency, meaning a retry does not do the work twice, belongs on writes that the client may repeat. Say this definition before the number, or the listener thinks you saw a Myntra dashboard. 
+- **1. Resource and method.** Design the API as resources, nouns such as /orders/12, and use the HTTP method as the verb. GET reads, POST creates, PUT replaces. 200 and 201 are success. 400 is bad input. 404 means the resource is missing. 409 is a conflict. 429 means too many calls. 500 is the server's fault. The error body should say what the client can do next. Do not put a secret in the URL, because logs keep it. Lists need a page size. Idempotency, meaning a retry does not do the work twice, belongs on writes that the client may repeat. Say this definition before the number, or the listener thinks you saw a Myntra dashboard.
 - **2. Status class.** Codes 200, 201, 400, 404, 500, and 200. Three are 2xx, two are 4xx, and one is 5xx. The print is 3 2 1. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. Paths that carry an id.** Paths /orders/12 and /orders/12/items both carry the numeric id 12. /health does not. The count is 2. Do not add this trace to the first output 3 2 1 unless the units match. This is not a private Myntra number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **4. How to say it.** Resources are nouns. 2xx means success, 4xx means the client, 5xx means the server. Two of these three paths carry a numeric id. That line has both the definition and the room for the number. Design the API as resources, nouns such as /orders/12, and use the HTTP method as the verb. GET reads, POST creates, PUT replaces. 200 and 201 are success. 400 is bad input. 404 means the resource is missing. 409 is a conflict. 429 means too many calls. 500 is the server's fault. The error body should say what the client can do next. Do not put a secret in the URL, because logs keep it. Lists need a page size. Idempotency, meaning a retry does not do the work twice, belongs on writes that the client may repeat.
+- **3. Paths that carry an id.** Paths /orders/12 and /orders/12/items both carry the numeric id 12. /health does not. The count is 2. Do not add this trace to the first output 3 2 1 unless the units match.
+- **4. How to say it.** Resources are nouns. 2xx means success, 4xx means the client, 5xx means the server. Two of these three paths carry a numeric id. That line has both the definition and the room for the number. GET reads, POST creates, PUT replaces. 200 and 201 are success. 400 is bad input. 404 means the resource is missing. 409 is a conflict. 429 means too many calls. 500 is the server's fault. Lists need a page size.
+- **5. Edge.** A code 301 is not counted, because it is not 2xx, 4xx, or 5xx in this program.
 
 ## Practice Questions
 

@@ -96,7 +96,6 @@ line: By June I will have been working on this service for a year. | By June the
 line: By December I will have been owning this on-call for six months. | Use this with a teammate or a manager.
 line: By the time we arrive, we will have been driving for four hours. | Use this outside, with a driver, a shop, or a stranger.
 line: By next month I will have been paying this rent for two years. | Use this at home, with family or the people you live with.
-line: By June I will have been working on this service for a year. | Been has to sit between have and working. Without been, the duration line is broken.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: How long will you have been on this team by June? | Ask this back so the other person has a turn.
 line: I will have been living in Pune for three years. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Will have been plus verb-ing.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "By June I will have working on this service for a year". Keep "By June I will have been working on this service for a year".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

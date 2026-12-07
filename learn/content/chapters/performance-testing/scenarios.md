@@ -128,6 +128,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Ek path.** Ek path pe kai scenarios isliye hain taaki aap sawal badlo, system ka naam na badlo. IRCTC story ek hi rehti hai. Count badalta hai. Agar aap har count pe naya company naam likhoge, reader sochega paanch alag sites measure hui hain. Nahi hui. Ek file, paanch numbers, ek flag. Example output mein paanchon numbers aur flag dikhne chahiye. Duration not set bhi likhna, kyunki woh field gayab hai.
 - **3. Report line.** Ek report line aisi hoti hai: peak, 200, lesson-scenarios.yml, lesson assumption, not live bookings. IRCTC ka naam optional story hai, number ka source nahi. Agar line mein sirf IRCTC 200 ho, use kaato. Reader ko source chahiye. Duration not set alag line hai. Use khali mat chhodo, warna koi 60 minutes bhar dega. Khali field jhoot ko invite karti hai. Aap use bolte ho.
 - **4. Bolna.** Ek minute: smoke 5, average 50, peak 200, soak 30, spike 5 se 200. Sab lesson assumption hain. IRCTC ticket line nahi. Duration YAML mein nahi, isliye not set. Tool start nahi hota. Source file ka naam hai. Yeh classroom hai. Yeh kisi company ka live traffic nahi hai. Jo number dikhe woh assumption hai. Tool yahan start nahi hota.
+- **5. Edge.** Same number, different question.
 
 ## Practice Questions
 

@@ -164,6 +164,7 @@ Instance wala `synchronized` method alag lock leta hai, us object ka `this`. Sta
 - **3. Shared data.** Do threads yeh teen kadam ek saath kar sakte hain.
 - naya thread start se banta hai, run se nahi. Khatam hone ka intezaar join se karo. Thread.stop kabhi mat call karna.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. Thread process se alag kaise hai? `count` do threads ko ek hi variable kyun dikhta hai?

@@ -158,6 +158,7 @@ IRCTC measures the gap between a booking day and a journey day with `Period`, an
 - **3. java.time.** That is enough for an exam date, and it is enough for a journey date that is only a day.
 - Optional is for a return, not for a field. Give a cheap default with orElse. Build an expensive backup with orElseGet only when the box is empty.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. Why does `cityOf("XXX")` not return `null`? What is the difference, for the caller, between an empty optional and `null`?

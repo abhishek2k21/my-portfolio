@@ -458,6 +458,7 @@ public class Dsa06I7 {
 - **3. Lower bound.** Lower bound exact value ka koi bhi index nahi maangta.
 - binary search sirf sorted array pe sach bolta hai. Exact miss `-1` hai. Lower bound mein `hi` length se shuru hota hai, kyunki fit ant ke baad bhi ho sakti hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. Array unsorted ho to beech se left phenkna galat kyun ho sakta hai? Ek chhota counterexample socho.

@@ -96,7 +96,6 @@ line: Give me a second. Here is the short version. | Buy a second, then give the
 line: The short version: the tests failed, I held the release, the rerun passed. | Use this with a teammate or a manager.
 line: The short version: the cab is late, I am at the gate, I will take the metro. | Use this outside, with a driver, a shop, or a stranger.
 line: The short version: I am tired, dinner is simple, I will sleep by eleven. | Use this at home, with family or the people you live with.
-line: Give me a second. Here is the short version. | Speed does not hide a freeze. It drops words. Take a second, then give the short version.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: Do you want the short version or the detail? | Ask this back so the other person has a turn.
 line: I held the release. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** A chunk is said as one piece: as far as I know, the point is, I will follow up.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I will speak faster so nobody notices the freeze". Keep "Give me a second. Here is the short version".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

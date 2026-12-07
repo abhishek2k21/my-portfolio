@@ -254,7 +254,7 @@ Write-through aur write-behind sirf naam se. Write-through mein app cache aur da
 - **3. TTL and eviction.** Jab memory full ho, Redis ek eviction policy lagata hai.
 - **4. Persistence: RDB and AOF.** Persistence ka matlab hai data disk par likhna taaki restart use phir load kar sake.
 - **5. Cache-aside, stampede, and invalidation.** ![Cache-aside: the app checks the cache, then the database on a miss](../../../assets/linkedin/redis-cache-aside.png)
-- cache galat ya khali ho sakti hai. `TTL` `-1` no expiry hai, `-2` missing key hai. `allkeys-lru` aath policies mein se ek hai. RDB snapshot hai, AOF write log hai. Picture cache-aside hai. Stampede par lock teen waiters ko 1 rebuild tak laata hai. TTL invalidation ka backstop hai, akela plan nahi.
+
 ## Practice Questions
 
 1. Cache RAM mein kyun rakhi jaati hai, aur hit hone ke baad bhi value galat kyun ho sakti hai?

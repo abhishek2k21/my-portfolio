@@ -96,7 +96,6 @@ line: Cut the nightly checkout run from 40 minutes to 18 by splitting flaky case
 line: I can defend every bullet in one minute. | Use this with a teammate or a manager.
 line: If I cannot say the number, I drop the number. | Use this outside, with a driver, a shop, or a stranger.
 line: I will rewrite three bullets tonight. | Use this at home, with family or the people you live with.
-line: Cut the nightly checkout run from 40 minutes to 18 by splitting flaky cases. | Various duties hide the work. 40 to 18 shows it.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: What do you think? | Ask this back so the other person has a turn.
 line: Found a tax bug that charged users twice. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Verb, what, how, number.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "Responsible for testing and various other duties". Keep "Cut the nightly checkout run from 40 minutes to 18 by splitting flaky cases".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

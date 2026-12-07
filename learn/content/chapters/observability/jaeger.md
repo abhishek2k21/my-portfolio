@@ -114,9 +114,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. What you look at.** UI mein root span request hai aur children database ya next service hain. Lamba bar slow span hai. Sample mein koi bar length nahi hai, kyunki koi trace render nahi hua. Idea tree ka hai. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **2. How data gets there.** App OTLP se collector ko bhejti hai. Collector Jaeger exporter se Jaeger ko bhej sakta hai. Sample collector sirf debug tha, Jaeger exporter nahi. Isliye UI khali rahegi jab tak export na badlo. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **3. Reading a tree without numbers.** Sawal yeh hai: time kis span mein gaya. Root lamba aur child chhota ho to app khud slow hai. Child lamba ho to woh dependency slow hai. Yeh sawal tab poochhna jab tree dikhe. Yahan tree nahi hai. Pehle span aur trace ka farak bolo, phir file padho. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **4. What this page shows.** Hum screenshot nahi laga rahe kyunki usme count ya duration ho sakta hai jo humne measure nahi kiya. Text se tree samjho. Jab aap Jaeger chalao tab screenshot apna rakho. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **2. How data gets there.** App OTLP se collector ko bhejti hai. Collector Jaeger exporter se Jaeger ko bhej sakta hai. Sample collector sirf debug tha, Jaeger exporter nahi. Isliye UI khali rahegi jab tak export na badlo. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna.
+- **3. Reading a tree without numbers.** Sawal yeh hai: time kis span mein gaya. Root lamba aur child chhota ho to app khud slow hai. Child lamba ho to woh dependency slow hai. Yeh sawal tab poochhna jab tree dikhe. Yahan tree nahi hai.
+- **4. What this page shows.** Hum screenshot nahi laga rahe kyunki usme count ya duration ho sakta hai jo humne measure nahi kiya. Text se tree samjho. Jab aap Jaeger chalao tab screenshot apna rakho. Postmortem blame nahi, seekhna hai. Impact ka number invent mat karna.
+- **5. Edge.** Jaeger exporter sample mein nahi tha.
 
 ## Practice Questions
 

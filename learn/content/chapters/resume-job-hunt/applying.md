@@ -92,8 +92,8 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: Ten careful applications beat fifty clicks. | Das dhyan se bhari applications, pachaas clicks se behtar.
-line: Status: applied, screen, interview, offer, no. | Status: applied, screen, interview, offer, no.
+line: Das dhyan se bhari applications, pachaas clicks se behtar.
+line: Status: applied, screen, interview, offer, no.
 line: I will not apply from a cab with one thumb. | Cab se anguthe se apply nahi karunga.
 line: Sunday evening is the batch. Ten, then stop. | Sunday shaam batch. Das, phir ruk.
 line: I sent ten applications. Each note names one proof. | 100 clicks mein proof nahi hota. Das notes mein hota hai.
@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "Ten careful applications beat fifty clicks". Das dhyan se bhari applications, pachaas clicks se behtar.
-- **2. Line kaise banti hai.** Har hafte das.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I applied to 100 jobs last night" mat bolo. "I sent ten applications. Each note names one proof" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

@@ -131,11 +131,11 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: A closure remembers variables from where it was created. | Closure banne wali jagah ke variables yaad rakhti hai.
-line: The counter still changes after the outer function returns. | Outer return ke baad bhi counter badalta hai.
+line: Closure banne wali jagah ke variables yaad rakhti hai.
+line: Outer return ke baad bhi counter badalta hai.
 line: Each call of makeCounter creates a new count. | makeCounter ki har call nayi count banati hai.
-line: var in a loop shares one i. | Loop mein var ek hi i share karta hai.
-line: let in the for header gives each iteration its own i. | for header ka let har iteration ko apni i deta hai.
+line: Loop mein var ek hi i share karta hai.
+line: for header ka let har iteration ko apni i deta hai.
 line: A closure holds the binding, not a snapshot of an array. | Closure binding pakadti hai, array ki snapshot nahi.
 :::
 
@@ -147,6 +147,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Loop.** for (var i = 0; i < 3; i += 1) ek hi i badalta rehta hai. Jo functions aap loop ke andar banate ho, woh i ki current value copy nahi karti. Woh usi ek binding ko pakadti hain. Loop khatam hone ke baad i 3 hai, kyunki test fail tab hota hai jab i 3 ho. Baad mein fns[0]() bhi 3 deta hai. Sample ki doosri line 3,3,3 hai. Yeh tab dikhta hai jab aap function ko loop ke andar call nahi karte, baad mein karte ho. Loop ke andar turant call karoge to i tab ka number hoga, closure ka surprise nahi.
 - **3. Kya leak hota hai.** Closure value ki copy nahi, binding pakadti hai. Agar binding ka value object ya array ho, push baad mein bhi dikhega. function hold(list) { return () => list.length; } list ko yaad rakhta hai. Bahar list.push(1) karoge to andar ki length badlegi. Yeh tab bug hai jab aap sochte ho function ne snapshot le liya. Snapshot chahiye ho to list.slice() se copy pakdo, ya number ko const mein copy karo. let i ki binding nayi hai, lekin object ek hi reh sakta hai. Sample numbers pakadti hai, array nahi, isliye yeh extra hai.
 - **4. Roz ka istemal.** function onBuy(id) { return () => console.log(id); } har button ko apni id deta hai. const handler = onBuy("A1"); handler() A1 print karta hai, chahe bahar id badal jaye, kyunki parameter us call ka hai. Events chapter ka listener yahi inner function ho sakta hai. Model mein on(button, "click", onBuy("A1")) alag id alag button pe lag sakta hai. Sample files click nahi karti. Woh counter aur loop dikhati hain. Idea same hai: function baad mein chalegi aur banne waqt ka variable pakdegi.
+- **5. Edge.** Andar let count har call ko reset karti hai.
 
 ## Practice Questions
 

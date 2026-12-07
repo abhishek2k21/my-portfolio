@@ -1,16 +1,17 @@
 ---
+description: "ConcurrentHashMap ko ek chhota example se samjho, kyunki alag keys safe rehti hain aur same key ka merge 60 aur 40 ko 100 banata hai."
 title: "Concurrent collections"
 slug: concurrent-collections
 section: java-concurrency
-description: "ConcurrentHashMap ko order 12 aur amount 100 se samjho, kyunki alag keys safe rehti hain aur same key ka merge 60 aur 40 ko 100 banata hai."
+
 tags: [concurrenthashmap, merge, hashmap]
 ---
 
 ## Introduction
 
-Concurrent collections woh rule hai jo backend interview mein zor se bolna chahiye. Concurrent collection woh data structure hai jise kai threads ek saath use kar sakein bina poora map lock kiye. Ek tasveer jo madad karti hai: do counters alag bills likh sakte hain. Ek hi bill pe dono likhein to koi rule chahiye jo total na khoye. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Concurrent collections woh rule hai jo backend interview mein zor se bolna chahiye. Concurrent collection woh data structure hai jise kai threads ek saath use kar sakein bina poora map lock kiye. Ek tasveer jo madad karti hai: do counters alag bills likh sakte hain. Ek hi bill pe dono likhein to koi rule chahiye jo total na khoye. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: HashMap unsafe hai, ConcurrentHashMap put, merge, Check then act. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: containsKey ke baad put ab bhi race hai, chahe map concurrent ho. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: HashMap unsafe hai, ConcurrentHashMap put, merge, Check then act. Jo edge notes mein rehni chahiye woh yeh hai: containsKey ke baad put ab bhi race hai, chahe map concurrent ho. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. HashMap unsafe hai
 
@@ -20,7 +21,7 @@ Failure mode feature ka hissa hai. Exception na aaye iska matlab safe nahi. Kabh
 
 ### 1.1 Do put ek saath
 
-Do put ek saath ka matlab yeh hai. HashMap resize aur link update ek thread ke liye likhe gaye hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 aur key 13 ko ek saath HashMap pe rakhna guarantee nahi deta. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Do put ek saath ka matlab yeh hai. HashMap resize aur link update ek thread ke liye likhe gaye hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 aur key 13 ko ek saath HashMap pe rakhna guarantee nahi deta. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. SynchronizedMap poora map lock karta hai. Woh concurrent map se alag tradeoff hai. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Do put ek saath poora nahi hota.
 
@@ -28,7 +29,7 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. SynchronizedMap p
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 kabhi dikhe kabhi na dikhe, yeh race ki nishani hai. Is walk ka naam Crash zaroori nahi hai. Bug chup rehta hai. Test ek baar pass ho jata hai aur production pe data galat hota hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Isliye shared map ke liye HashMap mat chuno jab writers ek se zyada hon. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Crash zaroori nahi ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Isliye shared map ke liye HashMap mat chuno jab writers ek se zyada hon. Crash zaroori nahi ko edge ke bina chhodna nahi chahiye.
 
 ## 2. ConcurrentHashMap put
 
@@ -38,11 +39,11 @@ Page band karne se pehle break bina dekhe bolo. Same key pe do plain put mein la
 
 ### 2.1 Alag keys
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Alag keys ek doosre ki entry ko replace nahi karti. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 aur other 40 dono map mein rehte hain. Yahi Alag keys hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Alag keys ek doosre ki entry ko replace nahi karti. Order 12 amount 100 aur other 40 dono map mein rehte hain. Yahi Alag keys hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
-Interview definition pe nahi, edge pe atakta hai. Null key ConcurrentHashMap mein allowed nahi. HashMap mein ek null key hoti hai. Amount 100 ko Alag keys ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai. Naam Alag keys ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Interview definition pe nahi, edge pe atakta hai. Null key ConcurrentHashMap mein allowed nahi. HashMap mein ek null key hoti hai. Amount 100 ko Alag keys ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
-Yeh program Alag keys ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Alag keys ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
 
 ```java MapTwoKeys.java run
 public class MapTwoKeys {
@@ -68,23 +69,23 @@ order 100 other 40
 
 ### 2.2 Last put same key
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 pe pehle 100 aur phir 80 likho to 80 rehta hai, 180 nahi. Right side pe naam Last put same key likho. Same key pe put replace karta hai, add nahi karta. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 pe pehle 100 aur phir 80 likho to 80 rehta hai, 180 nahi. Right side pe naam Last put same key likho. Same key pe put replace karta hai, add nahi karta. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Total chahiye to put mat use karo. merge ya compute use karo. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Last put same key samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Total chahiye to put mat use karo. merge ya compute use karo. Good input ke neeche bad input likho.
 
 ## 3. merge
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. 60 aur 40 order 12 pe jude to total 100 hota hai. Is walk ka naam merge hai. merge key na ho to value daalta hai. Key ho to dono values ko function se jodta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Function ko side effect mat do. Woh ek se zyada baar chal sakti hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. merge ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Function ko side effect mat do. Woh ek se zyada baar chal sakti hai. merge ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Atomic jod
 
-Reviewer poochta hai ki Atomic jod ek request pe kya badalta hai. merge ka combine step us key ke liye atomic hota hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe 60 plus 40 total 100 banate hain, chahe kaun pehle chale. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Atomic jod ek request pe kya badalta hai. merge ka combine step us key ke liye atomic hota hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe 60 plus 40 total 100 banate hain, chahe kaun pehle chale.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Atomic jod ka happy path hai. Phir yeh break lagao: Integer sum null ko handle karne ka tarika jaan lo. Pehli value seedhi rakhi jati hai. Dono check boli hui answer mein hone chahiye. Naam Atomic jod ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Atomic jod ka happy path hai. Phir yeh break lagao: Integer sum null ko handle karne ka tarika jaan lo. Pehli value seedhi rakhi jati hai. Dono check boli hui answer mein hone chahiye.
 
-Yeh program Atomic jod ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Atomic jod ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
 
 ```java MergeSameKey.java run
 public class MergeSameKey {
@@ -116,15 +117,15 @@ Failure mode feature ka hissa hai. Lambi function lock ko der tak pakde rehti ha
 
 ## 4. Check then act
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 ke liye containsKey false aaya, doosra thread 100 daal chuka, aapka put use mita sakta hai. Right side pe naam Check then act likho. Check then act ka matlab hai pehle dekho phir likho. Dono ke beech doosra thread ghus jata hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 amount 100 ke liye containsKey false aaya, doosra thread 100 daal chuka, aapka put use mita sakta hai. Right side pe naam Check then act likho. Check then act ka matlab hai pehle dekho phir likho. Dono ke beech doosra thread ghus jata hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. putIfAbsent ya merge yeh gap band karte hain. Do alag calls nahi. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Check then act samjha rahe ho. Naam Check then act ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. putIfAbsent ya merge yeh gap band karte hain. Do alag calls nahi. Good input ke neeche bad input likho.
 
 ### 4.1 Beech ka gap
 
 Shabd aur asar alag karo. Shabd Beech ka gap hai. Gap isliye hai kyunki containsKey aur put alag atomic calls hain. Order 12 amount 100 is gap mein doosre thread se aa sakta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Dono calls concurrent map pe hon, phir bhi joda atomic nahi hota. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Beech ka gap ko handle karna hai. Naam Beech ka gap ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. Dono calls concurrent map pe hon, phir bhi joda atomic nahi hota. Company ka private number mat ghado.
 
 ### 4.2 Ek method use karo
 
@@ -138,26 +139,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: HashMap resize and link updates were written for one thread. | HashMap resize aur link update ek thread ke liye likhe gaye hain.
-line: The bug stays quiet A test passes once and production data is. | Bug chup rehta hai. Test ek baar pass ho jata hai aur production pe data galat hota hai.
-line: Distinct keys do not replace each other's entries. | Alag keys ek doosre ki entry ko replace nahi karti.
-line: put on the same key replaces It does not add. | Same key pe put replace karta hai, add nahi karta.
-line: The combine step of merge is atomic for that key. | merge ka combine step us key ke liye atomic hota hai.
-line: The function should only turn two numbers into a new number It. | Function sirf do numbers ka naya number de. Woh database call na kare.
+line: HashMap resize aur link update ek thread ke liye likhe gaye hain.
+line: Bug chup rehta hai. Test ek baar pass ho jata hai aur production pe data galat hota hai.
+line: Alag keys ek doosre ki entry ko replace nahi karti.
+line: Same key pe put replace karta hai, add nahi karta.
+line: merge ka combine step us key ke liye atomic hota hai.
+line: Function sirf do numbers ka naya number de. Woh database call na kare.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. HashMap unsafe hai.** Do put ek saath ka matlab yeh hai. HashMap resize aur link update ek thread ke liye likhe gaye hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 aur key 13 ko ek saath HashMap pe rakhna guarantee nahi deta. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. ConcurrentHashMap put.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Alag keys ek doosre ki entry ko replace nahi karti. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 aur other 40 dono map mein rehte hain. Yahi Alag keys hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. merge.** Reviewer poochta hai ki Atomic jod ek request pe kya badalta hai. merge ka combine step us key ke liye atomic hota hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe 60 plus 40 total 100 banate hain, chahe kaun pehle chale. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. HashMap unsafe hai.** Do put ek saath ka matlab yeh hai. HashMap resize aur link update ek thread ke liye likhe gaye hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 aur key 13 ko ek saath HashMap pe rakhna guarantee nahi deta. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. ConcurrentHashMap put.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Alag keys ek doosre ki entry ko replace nahi karti. Order 12 amount 100 aur other 40 dono map mein rehte hain. Yahi Alag keys hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. merge.** Reviewer poochta hai ki Atomic jod ek request pe kya badalta hai. merge ka combine step us key ke liye atomic hota hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe 60 plus 40 total 100 banate hain, chahe kaun pehle chale.
 - **4. Check then act.** Shabd aur asar alag karo. Shabd Beech ka gap hai. Gap isliye hai kyunki containsKey aur put alag atomic calls hain. Order 12 amount 100 is gap mein doosre thread se aa sakta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: SynchronizedMap poora map lock karta hai. Woh concurrent map se alag tradeoff hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Do put ek saath ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: HashMap resize aur link update ek thread ke liye likhe gaye hain. Sample: Order 12 amount 100 aur key 13 ko ek saath HashMap pe rakhna guarantee nahi deta.
@@ -237,22 +239,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Concurrent collections pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Flipkart ka koi private number mat likhna.
+Concurrent collections pe ek chhota note likho. Kam se kam char line hon, aur Flipkart ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Alag keys kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Alag keys ek doosre ki entry ko replace nahi karti. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 aur other 40 dono map mein rehte hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Alag keys ek doosre ki entry ko replace nahi karti. Order 12 amount 100 aur other 40 dono map mein rehte hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Null key ConcurrentHashMap mein allowed nahi. HashMap mein ek null key hoti hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Last put same key ko order 12 aur amount 100 pe kaise dry-run karoge?
+Last put same key ko ek chhota example pe kaise dry-run karoge?
 ---
-Same key pe put replace karta hai, add nahi karta. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe pehle 100 aur phir 80 likho to 80 rehta hai, 180 nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Same key pe put replace karta hai, add nahi karta. Order 12 pe pehle 100 aur phir 80 likho to 80 rehta hai, 180 nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Total chahiye to put mat use karo. merge ya compute use karo. Happy path aur break dono chahiye.
 :::
@@ -260,7 +262,7 @@ Boundary alag se bolo. Total chahiye to put mat use karo. merge ya compute use k
 :::qa
 Agar team Atomic jod ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-merge ka combine step us key ke liye atomic hota hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe 60 plus 40 total 100 banate hain, chahe kaun pehle chale. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+merge ka combine step us key ke liye atomic hota hai. Order 12 pe 60 plus 40 total 100 banate hain, chahe kaun pehle chale. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Integer sum null ko handle karne ka tarika jaan lo. Pehli value seedhi rakhi jati hai. Happy path aur break dono chahiye.
 :::
@@ -268,7 +270,7 @@ Boundary alag se bolo. Integer sum null ko handle karne ka tarika jaan lo. Pehli
 :::qa
 Function simple rakho ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Function sirf do numbers ka naya number de. Woh database call na kare. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount pieces 60 aur 40 ka sum 100 hai, usme mail mat bhejo. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Function sirf do numbers ka naya number de. Woh database call na kare. Order 12 amount pieces 60 aur 40 ka sum 100 hai, usme mail mat bhejo. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Lambi function lock ko der tak pakde rehti hai aur map slow ho jata hai. Happy path aur break dono chahiye.
 :::
@@ -276,7 +278,7 @@ Boundary alag se bolo. Lambi function lock ko der tak pakde rehti hai aur map sl
 :::qa
 Do put ek saath samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-HashMap resize aur link update ek thread ke liye likhe gaye hain. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 aur key 13 ko ek saath HashMap pe rakhna guarantee nahi deta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+HashMap resize aur link update ek thread ke liye likhe gaye hain. Order 12 amount 100 aur key 13 ko ek saath HashMap pe rakhna guarantee nahi deta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. SynchronizedMap poora map lock karta hai. Woh concurrent map se alag tradeoff hai. Happy path aur break dono chahiye.
 :::
@@ -284,7 +286,7 @@ Boundary alag se bolo. SynchronizedMap poora map lock karta hai. Woh concurrent 
 :::qa
 Crash zaroori nahi ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Bug chup rehta hai. Test ek baar pass ho jata hai aur production pe data galat hota hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 kabhi dikhe kabhi na dikhe, yeh race ki nishani hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Bug chup rehta hai. Test ek baar pass ho jata hai aur production pe data galat hota hai. Order 12 amount 100 kabhi dikhe kabhi na dikhe, yeh race ki nishani hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Isliye shared map ke liye HashMap mat chuno jab writers ek se zyada hon. Happy path aur break dono chahiye.
 :::

@@ -124,8 +124,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. One front door.** Agar user seedha ek EC2 IP pe aaye to woh ek machine ke down hone pe ruk jaata hai. Balancer beech mein hota hai. Demo order service mein /health wala path tabhi kaam karega jab app woh path sach mein serve kare. Jab aap placeholder aur asli value ka farak bina file dekhe bata sako, tab aage badho.
 - **2. Health checks.** Balancer /health ko call karta hai. Matcher 200 kehta hai ki yeh code healthy hai. App ko yeh path dena hoga, warna saare targets unhealthy dikhenge aur traffic nahi milega. Yeh measured uptime nahi hai. JSON ko upar se neeche padho aur woh ek field bolo jo beginner ko pehle badalni chahiye.
-- **3. What is missing on purpose.** Load balancer ARN mein account id hoti hai. Isliye sample target group tak rukta hai aur ARN nahi likhta. Aap console mein apna ARN dekho ge. Use blog ya is course mein paste mat karna. Jab aap placeholder aur asli value ka farak bina file dekhe bata sako, tab aage badho. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
-- **4. Read the JSON.** JSON name, protocol, port, health protocol, path, do counts, aur matcher dikhata hai. Instance list nahi hai. ARN nahi hai. Example output yahi baat dohraata hai: shape accepted, counts are lesson choices. JSON ko upar se neeche padho aur woh ek field bolo jo beginner ko pehle badalni chahiye. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+- **3. What is missing on purpose.** Load balancer ARN mein account id hoti hai. Isliye sample target group tak rukta hai aur ARN nahi likhta. Aap console mein apna ARN dekho ge. Use blog ya is course mein paste mat karna. Yeh sirf seekhne ka example hai, kisi live account ka number nahi, isliye isse production mat samajhna.
+- **4. Read the JSON.** JSON name, protocol, port, health protocol, path, do counts, aur matcher dikhata hai. Instance list nahi hai. ARN nahi hai. Example output yahi baat dohraata hai: shape accepted, counts are lesson choices.
+- **5. Edge.** Ek IP single point of failure hai.
 
 ## Practice Questions
 

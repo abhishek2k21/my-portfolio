@@ -1,16 +1,17 @@
 ---
+description: "ExecutorService ko ek chhota example se samjho, kyunki pool worker reuse karta hai aur shutdown ke bina process rukta nahi."
 title: ExecutorService
 slug: executor-service
 section: java-concurrency
-description: "ExecutorService ko order 12 aur amount 100 se samjho, kyunki pool worker reuse karta hai aur shutdown ke bina process rukta nahi."
+
 tags: [executor, future, shutdown]
 ---
 
 ## Introduction
 
-ExecutorService woh rule hai jo backend interview mein zor se bolna chahiye. ExecutorService tasks ki queue aur workers ka pool hai. Aap har kaam pe naya Thread nahi banate. Ek tasveer jo madad karti hai: do cooks pehle se kitchen mein hain. Har parcel ke liye naya cook hire nahi hota. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+ExecutorService woh rule hai jo backend interview mein zor se bolna chahiye. ExecutorService tasks ki queue aur workers ka pool hai. Aap har kaam pe naya Thread nahi banate. Ek tasveer jo madad karti hai: do cooks pehle se kitchen mein hain. Har parcel ke liye naya cook hire nahi hota. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Pool aur naya thread, submit aur Future, shutdown, Ek worker ka order. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: shutdown bhool gaye to worker user thread zinda rehta hai aur program print ke baad bhi band nahi hota. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Pool aur naya thread, submit aur Future, shutdown, Ek worker ka order. Jo edge notes mein rehni chahiye woh yeh hai: shutdown bhool gaye to worker user thread zinda rehta hai aur program print ke baad bhi band nahi hota. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Pool aur naya thread
 
@@ -20,29 +21,29 @@ Failure mode feature ka hissa hai. Pool size unlimited chhod doge to phir se bah
 
 ### 1.1 Reuse
 
-Reuse ka matlab yeh hai. Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Reuse ka matlab yeh hai. Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Har request pe new Thread likhna pool nahi hai. Woh wahi mehnga raasta hai. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Reuse poora nahi hota. Naam Reuse ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Har request pe new Thread likhna pool nahi hai. Woh wahi mehnga raasta hai. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Reuse poora nahi hota.
 
 ### 1.2 Queue
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 single worker pe turant chal sakta hai kyunki queue khali hai. Is walk ka naam Queue hai. Queue tab kaam aati hai jab saare workers busy hon. Task line mein khadi rehti hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Unbounded queue memory kha sakti hai. Reject policy soch kar chuno. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Queue ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Unbounded queue memory kha sakti hai. Reject policy soch kar chuno. Queue ko edge ke bina chhodna nahi chahiye.
 
 ## 2. submit aur Future
 
 Ek hi order ki kahani rakho. submit turant Future deta hai. get us Future pe wait karta hai aur result lata hai. Hisaab ya status check zor se bolo. Order 12 ki task 100 return karti hai aur get wahi 100 deta hai. Amount 100 wala yeh concrete line hi submit aur Future padhne ka matlab hai.
 
-Page band karne se pehle break bina dekhe bolo. get bina timeout ke hamesha ruk sakta hai agar task atak jaye. Phir success sample dobara bolo: order 12, amount 100, naam submit aur Future. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye. Naam submit aur Future ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Page band karne se pehle break bina dekhe bolo. get bina timeout ke hamesha ruk sakta hai agar task atak jaye. Phir success sample dobara bolo: order 12, amount 100, naam submit aur Future. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
 
 ### 2.1 Receipt
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 receipt pe likha aata hai jab task return karti hai. Yahi Receipt hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai. Order 12 amount 100 receipt pe likha aata hai jab task return karti hai. Yahi Receipt hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
-Interview definition pe nahi, edge pe atakta hai. Future ko ignore kar doge to exception task ke andar kho jayegi. Amount 100 ko Receipt ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai. Naam Receipt ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Interview definition pe nahi, edge pe atakta hai. Future ko ignore kar doge to exception task ke andar kho jayegi. Amount 100 ko Receipt ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
-Yeh program Receipt ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Receipt ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
 
 ```java SingleWorker.java run
 public class SingleWorker {
@@ -65,21 +66,21 @@ order 12 amount 100
 
 ### 2.2 get phir aage
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ka amount 100 get se milta hai, phir print hota hai. Right side pe naam get phir aage likho. get tab tak agle line pe nahi jata jab tak result na aa jaye ya exception na ho. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ka amount 100 get se milta hai, phir print hota hai. Right side pe naam get phir aage likho. get tab tak agle line pe nahi jata jab tak result na aa jaye ya exception na ho. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Task ke andar exception ExecutionException mein lapet kar aati hai. Use khali mat nigalna. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap get phir aage samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Task ke andar exception ExecutionException mein lapet kar aati hai. Use khali mat nigalna. Good input ke neeche bad input likho.
 
 ## 3. shutdown
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 get ke baad shutdown hota hai aur program ruk jata hai. Is walk ka naam shutdown hai. shutdown nayi task lena band karta hai. Jo andar hai use khatam hone deta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. shutdownNow interrupt karta hai. Use tabhi lo jab kaam chhodna ho, result ke baad nahi. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. shutdown ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. shutdownNow interrupt karta hai. Use tabhi lo jab kaam chhodna ho, result ke baad nahi. shutdown ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Nayi task nahi
 
-Reviewer poochta hai ki Nayi task nahi ek request pe kya badalta hai. Shutdown ke baad submit RejectedExecutionException de sakta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 wala result pehle le lo, phir door band karo. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Nayi task nahi ek request pe kya badalta hai. Shutdown ke baad submit RejectedExecutionException de sakta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 wala result pehle le lo, phir door band karo.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Nayi task nahi ka happy path hai. Phir yeh break lagao: Business code ke beech mein shutdown galat jagah hai. Woh lifecycle ka kaam hai. Dono check boli hui answer mein hone chahiye. Naam Nayi task nahi ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Nayi task nahi ka happy path hai. Phir yeh break lagao: Business code ke beech mein shutdown galat jagah hai. Woh lifecycle ka kaam hai. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 Process ruk sake
 
@@ -89,17 +90,17 @@ Failure mode feature ka hissa hai. shutdown aur shutdownNow alag hain. Result ch
 
 ## 4. Ek worker ka order
 
-Whiteboard pe left side order 12 aur amount 100 likho. 60 aur 40 ek hi task mein jude to order 12 ka total 100 fixed hai. Right side pe naam Ek worker ka order likho. Single thread executor tasks ko submit order mein chalata hai kyunki worker ek hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+60 aur 40 ek hi task mein jude to order 12 ka total 100 fixed hai. Right side pe naam Ek worker ka order likho. Single thread executor tasks ko submit order mein chalata hai kyunki worker ek hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Do workers pe order ka wada nahi hota. Wahan lock ya atomic alag se chahiye. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Ek worker ka order samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Do workers pe order ka wada nahi hota. Wahan lock ya atomic alag se chahiye. Good input ke neeche bad input likho.
 
 ### 4.1 Submit order
 
 Shabd aur asar alag karo. Shabd Submit order hai. Ek worker queue ko order mein khali karta hai. Doosra task pehle wale ke beech mein nahi ghushta. Order 12 ki ek task 60 phir 40 jodti hai aur total 100 deti hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Do alag tasks do workers pe ho to 40 pehle chal sakta hai. Single worker pe nahi. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Submit order ko handle karna hai. Naam Submit order ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Result ke bagal mein boundary rakho. Do alag tasks do workers pe ho to 40 pehle chal sakta hai. Single worker pe nahi. Company ka private number mat ghado.
 
-Yeh program Submit order ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Submit order ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
 
 ```java SubmitOrder.java run
 public class SubmitOrder {
@@ -137,26 +138,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: Reuse means the thread does not die It waits for the next. | Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai.
-line: The queue matters when every worker is busy The task stands in. | Queue tab kaam aati hai jab saare workers busy hon. Task line mein khadi rehti hai.
-line: A Future is a receipt Whether the work is running or queued,. | Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai.
-line: get does not go to the next line until the result arrives. | get tab tak agle line pe nahi jata jab tak result na aa jaye ya exception na ho.
-line: After shutdown, submit can throw RejectedExecutionException. | Shutdown ke baad submit RejectedExecutionException de sakta hai.
-line: Pool threads are user threads They keep the JVM alive. | Pool ke threads user threads hote hain. Woh JVM ko zinda rakhte hain.
+line: Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai.
+line: Queue tab kaam aati hai jab saare workers busy hon. Task line mein khadi rehti hai.
+line: Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai.
+line: get tab tak agle line pe nahi jata jab tak result na aa jaye ya exception na ho.
+line: Shutdown ke baad submit RejectedExecutionException de sakta hai.
+line: Pool ke threads user threads hote hain. Woh JVM ko zinda rakhte hain.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Pool aur naya thread.** Reuse ka matlab yeh hai. Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. submit aur Future.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 receipt pe likha aata hai jab task return karti hai. Yahi Receipt hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. shutdown.** Reviewer poochta hai ki Nayi task nahi ek request pe kya badalta hai. Shutdown ke baad submit RejectedExecutionException de sakta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 wala result pehle le lo, phir door band karo. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Pool aur naya thread.** Reuse ka matlab yeh hai. Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. submit aur Future.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai. Order 12 amount 100 receipt pe likha aata hai jab task return karti hai. Yahi Receipt hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. shutdown.** Reviewer poochta hai ki Nayi task nahi ek request pe kya badalta hai. Shutdown ke baad submit RejectedExecutionException de sakta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 wala result pehle le lo, phir door band karo.
 - **4. Ek worker ka order.** Shabd aur asar alag karo. Shabd Submit order hai. Ek worker queue ko order mein khali karta hai. Doosra task pehle wale ke beech mein nahi ghushta. Order 12 ki ek task 60 phir 40 jodti hai aur total 100 deti hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Har request pe new Thread likhna pool nahi hai. Woh wahi mehnga raasta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Reuse ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai. Sample: Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai.
@@ -236,22 +238,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-ExecutorService pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Amazon ka koi private number mat likhna.
+ExecutorService pe ek chhota note likho. Kam se kam char line hon, aur Amazon ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Receipt kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 receipt pe likha aata hai jab task return karti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai. Order 12 amount 100 receipt pe likha aata hai jab task return karti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Future ko ignore kar doge to exception task ke andar kho jayegi. Happy path aur break dono chahiye.
 :::
 
 :::qa
-get phir aage ko order 12 aur amount 100 pe kaise dry-run karoge?
+get phir aage ko ek chhota example pe kaise dry-run karoge?
 ---
-get tab tak agle line pe nahi jata jab tak result na aa jaye ya exception na ho. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ka amount 100 get se milta hai, phir print hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+get tab tak agle line pe nahi jata jab tak result na aa jaye ya exception na ho. Order 12 ka amount 100 get se milta hai, phir print hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Task ke andar exception ExecutionException mein lapet kar aati hai. Use khali mat nigalna. Happy path aur break dono chahiye.
 :::
@@ -259,7 +261,7 @@ Boundary alag se bolo. Task ke andar exception ExecutionException mein lapet kar
 :::qa
 Agar team Nayi task nahi ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-Shutdown ke baad submit RejectedExecutionException de sakta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 wala result pehle le lo, phir door band karo. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Shutdown ke baad submit RejectedExecutionException de sakta hai. Order 12 amount 100 wala result pehle le lo, phir door band karo. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Business code ke beech mein shutdown galat jagah hai. Woh lifecycle ka kaam hai. Happy path aur break dono chahiye.
 :::
@@ -267,7 +269,7 @@ Boundary alag se bolo. Business code ke beech mein shutdown galat jagah hai. Woh
 :::qa
 Process ruk sake ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Pool ke threads user threads hote hain. Woh JVM ko zinda rakhte hain. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 print ho chuka ho aur shutdown na ho to terminal wapas nahi aata. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Pool ke threads user threads hote hain. Woh JVM ko zinda rakhte hain. Order 12 amount 100 print ho chuka ho aur shutdown na ho to terminal wapas nahi aata. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. shutdown aur shutdownNow alag hain. Result chahiye to pehle get, phir soft shutdown. Happy path aur break dono chahiye.
 :::
@@ -275,7 +277,7 @@ Boundary alag se bolo. shutdown aur shutdownNow alag hain. Result chahiye to peh
 :::qa
 Reuse samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai. Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Har request pe new Thread likhna pool nahi hai. Woh wahi mehnga raasta hai. Happy path aur break dono chahiye.
 :::
@@ -283,7 +285,7 @@ Boundary alag se bolo. Har request pe new Thread likhna pool nahi hai. Woh wahi 
 :::qa
 Queue ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Queue tab kaam aati hai jab saare workers busy hon. Task line mein khadi rehti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 single worker pe turant chal sakta hai kyunki queue khali hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Queue tab kaam aati hai jab saare workers busy hon. Task line mein khadi rehti hai. Order 12 amount 100 single worker pe turant chal sakta hai kyunki queue khali hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Unbounded queue memory kha sakti hai. Reject policy soch kar chuno. Happy path aur break dono chahiye.
 :::

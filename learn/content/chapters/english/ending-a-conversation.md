@@ -139,7 +139,7 @@ Trap woh line hai jo dimagh mein sahi lagti hai kyunki har Hindi shabd ki jagah 
 
 :::speak
 voice: en-US
-line: I have to go. Talk later. | Take your leave bhaari hai.
+line: Take your leave bhaari hai.
 line: Bye. | Ek bye.
 line: Let us talk at 4. | See later time nahi hai.
 line: I need to go now. | Itself extra hai.
@@ -158,7 +158,6 @@ line: Priya: Yes. Send me the question before 4. | Haan. Sawal pehle bhej dena.
 line: You: I will. Talk at 4. | Bhejunga. 4 baje.
 line: Priya: Bye. | Bye.
 line: You: Bye. | Bye.
-line: Priya: Bye. | Bye.
 :::
 
 ### 8.2 Kal side badlo
@@ -194,7 +193,6 @@ Bye.
 :::speak
 voice: en-US
 line: Bye. | Casual, dost ke saath.
-line: Bye. | Neutral, roz ki line.
 line: Bye. Talk at 4. | Polite, jab respect chahiye.
 :::
 
@@ -215,7 +213,7 @@ line: Let us talk at 4. | 4 baje baat.
 line: I will send a note before then. | Pehle note.
 line: Is 4 a good time? | 4 theek hai?
 line: Talk at 4. | 4 baje.
-line: Bye. | Bye.
+line: Bye.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -223,9 +221,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "I have to get back to a release. Let us talk at 4". Release pe wapas jaana hai. 4 baje baat karte hain. Band karo, door mat patko.
-- **2. Line kaise banti hai.** This was useful.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Okay okay bye bye bye I go now" mat bolo. "I have to get back to a release. Let us talk at 4" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

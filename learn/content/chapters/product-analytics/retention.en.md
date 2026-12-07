@@ -115,8 +115,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Start and return.** The start event might be sign_up and the return might be app_open. Both names should come from the plan. The sample numbers are an assumption on this pair. On a different pair, 40 means something else. The output below is an example shape. Mixpanel or GA does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
 - **2. The 40 of 100.** 40 divided by 100 is 0.4 on this assumption. You may call it 40 percent retention only in class, with the label. It is not live retention. It is not a Zomato percent. This number is a lesson assumption, not a live reading from a dashboard, so do not turn it into a fact.
-- **3. Curves without a chart.** There are only two points so a curve does not appear with a fake 12 percent in week 4. We do not give a week 4 number. Your data will. The output below is an example shape. Mixpanel or GA does not start here. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **4. Read the note.** The text file will keep two lines and a label. The example output says assumptions only. There is no cohort chart, because the next chapter will define that group. This number is a lesson assumption, not a live reading from a dashboard, so do not turn it into a fact. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **3. Curves without a chart.** There are only two points so a curve does not appear with a fake 12 percent in week 4. We do not give a week 4 number. Your data will. The output below is an example shape. Mixpanel or GA does not start here.
+- **4. Read the note.** The text file will keep two lines and a label. The example output says assumptions only. There is no cohort chart, because the next chapter will define that group.
+- **5. Edge.** Do not divide it by the funnel.
 
 ## Practice Questions
 

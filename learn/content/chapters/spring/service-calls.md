@@ -1,16 +1,17 @@
 ---
+description: "Services ke beech sync aur async ko ek chhota example se samjho, kyunki payment ka wait aur mail ka event alag faisle hain."
 title: "Services ke beech sync aur async"
 slug: service-calls
 section: spring
-description: "Services ke beech sync aur async ko order 12 aur amount 100 se samjho, kyunki payment ka wait aur mail ka event alag faisle hain."
+
 tags: [sync, async, events]
 ---
 
 ## Introduction
 
-Services ke beech sync aur async woh rule hai jo backend interview mein zor se bolna chahiye. Sync call ka matlab hai caller jawab ka wait karta hai. Async event ka matlab hai message baad mein process hota hai aur caller pehle return kar chuka hota hai. Ek tasveer jo madad karti hai: payment counter pe khade ho to receipt ka wait karte ho. Ghar pahunchne ke baad coupon baad mein aa sakta hai. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Services ke beech sync aur async woh rule hai jo backend interview mein zor se bolna chahiye. Sync call ka matlab hai caller jawab ka wait karta hai. Async event ka matlab hai message baad mein process hota hai aur caller pehle return kar chuka hota hai. Ek tasveer jo madad karti hai: payment counter pe khade ho to receipt ka wait karte ho. Ghar pahunchne ke baad coupon baad mein aa sakta hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Sync call, Sync kab sahi hai, Async event, Kaise chunein. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: event do baar aa sakta hai. Consumer ko same order 12 do baar process karke do mail nahi bhejni chahiye. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Sync call, Sync kab sahi hai, Async event, Kaise chunein. Jo edge notes mein rehni chahiye woh yeh hai: event do baar aa sakta hai. Consumer ko same order 12 do baar process karke do mail nahi bhejni chahiye. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 :::diagram
 title: Call tab tak wait karti hai
@@ -26,11 +27,11 @@ Failure mode feature ka hissa hai. Sync chain lambi ho to ek dheemi service sabk
 
 ### 1.1 Caller wait karta hai
 
-Caller wait karta hai ka matlab yeh hai. Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 sync payment pe paid 100 tabhi likhta hai jab payment jawab de de. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Caller wait karta hai ka matlab yeh hai. Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 sync payment pe paid 100 tabhi likhta hai jab payment jawab de de. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Wait ko timeout do. Bina timeout ke caller hamesha ke liye ruk sakta hai. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Caller wait karta hai poora nahi hota.
 
-Yeh program Caller wait karta hai ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Caller wait karta hai ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java SyncWaitPay.java run
 public class SyncWaitPay {
@@ -53,7 +54,7 @@ sync order 12 paid 100 waited true
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 ka spinner tab rukta hai jab payment ka sach aa jaye. Is walk ka naam User spinner pe hai hai. Spinner isliye ghoomta hai kyunki user usi jawab ka wait kar raha hai jo sync call laayegi. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Spinner ke peeche 202 dekar paid dikha doge to jhoot ho jayega. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. User spinner pe hai ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Spinner ke peeche 202 dekar paid dikha doge to jhoot ho jayega. User spinner pe hai ko edge ke bina chhodna nahi chahiye.
 
 ## 2. Sync kab sahi hai
 
@@ -63,29 +64,29 @@ Page band karne se pehle break bina dekhe bolo. Jo faisla baad mein badal sake, 
 
 ### 2.1 Payment se pehle confirm nahi
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Confirm se pehle payment isliye chahiye kyunki bina paise ke order sach nahi hai. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 ke bina confirm nahi hota. Yahi Payment se pehle confirm nahi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Confirm se pehle payment isliye chahiye kyunki bina paise ke order sach nahi hai. Order 12 amount 100 ke bina confirm nahi hota. Yahi Payment se pehle confirm nahi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
-Interview definition pe nahi, edge pe atakta hai. Payment pending ko confirm dikhana baad mein cancel ki bheed banata hai. Amount 100 ko Payment se pehle confirm nahi ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai. Naam Payment se pehle confirm nahi ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Interview definition pe nahi, edge pe atakta hai. Payment pending ko confirm dikhana baad mein cancel ki bheed banata hai. Amount 100 ko Payment se pehle confirm nahi ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
 ### 2.2 Amount abhi pata hona chahiye
 
-Whiteboard pe left side order 12 aur amount 100 likho. Amount 100 pata chale tab order 12 ship branch pe jata hai, warna nahi. Right side pe naam Amount abhi pata hona chahiye likho. Agla branch tabhi chunta hai jab amount pata ho. Andaza kafi nahi. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Amount 100 pata chale tab order 12 ship branch pe jata hai, warna nahi. Right side pe naam Amount abhi pata hona chahiye likho. Agla branch tabhi chunta hai jab amount pata ho. Andaza kafi nahi. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Default amount laga kar aage badhna galat stock aur galat bill dono banata hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Amount abhi pata hona chahiye samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Default amount laga kar aage badhna galat stock aur galat bill dono banata hai. Good input ke neeche bad input likho.
 
 ## 3. Async event
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 place hone pe OrderPlaced event jata hai aur response 202 ho sakta hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Is walk ka naam Async event hai. Event ek message hai jo kehta hai kuch ho chuka. Consumer use baad mein padhta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 place hone pe OrderPlaced event jata hai aur response 202 ho sakta hai. Is walk ka naam Async event hai. Event ek message hai jo kehta hai kuch ho chuka. Consumer use baad mein padhta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Event ko database commit se pehle bhejoge to consumer aisi row padhega jo rollback ho chuki hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Async event ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Event ko database commit se pehle bhejoge to consumer aisi row padhega jo rollback ho chuki hai. Async event ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 OrderPlaced
 
-Reviewer poochta hai ki OrderPlaced ek request pe kya badalta hai. Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam. Jawab sample se do, arrow wale diagram se nahi. Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki OrderPlaced ek request pe kya badalta hai. Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam. Jawab sample se do, arrow wale diagram se nahi. Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai.
 
 Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh OrderPlaced ka happy path hai. Phir yeh break lagao: Event mein poora order object mat daalo agar amount 100 baad mein badal sakta hai. Id bhejo aur consumer current row padhe. Dono check boli hui answer mein hone chahiye.
 
-Yeh program OrderPlaced ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program OrderPlaced ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java EventAccepted.java run
 public class EventAccepted {
@@ -112,15 +113,15 @@ Failure mode feature ka hissa hai. Mailer down ho to event queue mein rehna chah
 
 ## 4. Kaise chunein
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ki payment sync hai kyunki amount 100 ke bina confirm galat hai. Mail event hai. Right side pe naam Kaise chunein likho. Sawal yeh hai: kya agla faisla is jawab ke bina galat ho jayega? Haan ho to sync. Nahi ho to event. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ki payment sync hai kyunki amount 100 ke bina confirm galat hai. Mail event hai. Right side pe naam Kaise chunein likho. Sawal yeh hai: kya agla faisla is jawab ke bina galat ho jayega? Haan ho to sync. Nahi ho to event. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Duplicate event aayega. Consumer ko same kaam do baar karne se nuksan nahi hona chahiye. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Kaise chunein samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Duplicate event aayega. Consumer ko same kaam do baar karne se nuksan nahi hona chahiye. Good input ke neeche bad input likho.
 
 ### 4.1 Ek sawal
 
 Shabd aur asar alag karo. Shabd Ek sawal hai. Ek sawal poochne se design clear hota hai. Jo abhi chahiye sync, jo baad mein ho sake event. Order 12 amount 100 abhi chahiye, isliye payment sync hai. Mail baad mein chal sakti hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Dono ko sync rakhne se system simple dikhta hai lekin ek dheemi mail payment ko rok deti hai. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Ek sawal ko handle karna hai.
+Result ke bagal mein boundary rakho. Dono ko sync rakhne se system simple dikhta hai lekin ek dheemi mail payment ko rok deti hai. Company ka private number mat ghado.
 
 ### 4.2 Do baar delivery
 
@@ -134,26 +135,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: Waiting means the caller thread does not move on until the response. | Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye.
-line: The spinner turns because the user is waiting for the answer the. | Spinner isliye ghoomta hai kyunki user usi jawab ka wait kar raha hai jo sync call laayegi.
-line: Payment comes before confirm because an order without money is not true. | Confirm se pehle payment isliye chahiye kyunki bina paise ke order sach nahi hai.
-line: The next branch is chosen only when the amount is known A. | Agla branch tabhi chunta hai jab amount pata ho. Andaza kafi nahi.
-line: The event name should be past tense, because it reports work that. | Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam.
-line: The mailer is a consumer It reads the event and sends mail,. | Mailer consumer hai. Woh event padh kar mail bhejta hai, user ke request thread pe nahi.
+line: Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye.
+line: Spinner isliye ghoomta hai kyunki user usi jawab ka wait kar raha hai jo sync call laayegi.
+line: Confirm se pehle payment isliye chahiye kyunki bina paise ke order sach nahi hai.
+line: Agla branch tabhi chunta hai jab amount pata ho. Andaza kafi nahi.
+line: Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam.
+line: Mailer consumer hai. Woh event padh kar mail bhejta hai, user ke request thread pe nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Sync call.** Caller wait karta hai ka matlab yeh hai. Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 sync payment pe paid 100 tabhi likhta hai jab payment jawab de de. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Sync kab sahi hai.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Confirm se pehle payment isliye chahiye kyunki bina paise ke order sach nahi hai. Safe walk mein order 12 aur amount 100 hai. Order 12 amount 100 ke bina confirm nahi hota. Yahi Payment se pehle confirm nahi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Async event.** Reviewer poochta hai ki OrderPlaced ek request pe kya badalta hai. Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam. Jawab sample se do, arrow wale diagram se nahi. Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Sync call.** Caller wait karta hai ka matlab yeh hai. Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 sync payment pe paid 100 tabhi likhta hai jab payment jawab de de. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Sync kab sahi hai.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Confirm se pehle payment isliye chahiye kyunki bina paise ke order sach nahi hai. Order 12 amount 100 ke bina confirm nahi hota. Yahi Payment se pehle confirm nahi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. Async event.** Reviewer poochta hai ki OrderPlaced ek request pe kya badalta hai. Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam. Jawab sample se do, arrow wale diagram se nahi. Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai.
 - **4. Kaise chunein.** Shabd aur asar alag karo. Shabd Ek sawal hai. Ek sawal poochne se design clear hota hai. Jo abhi chahiye sync, jo baad mein ho sake event. Order 12 amount 100 abhi chahiye, isliye payment sync hai. Mail baad mein chal sakti hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Wait ko timeout do. Bina timeout ke caller hamesha ke liye ruk sakta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Caller wait karta hai ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye. Sample: Order 12 sync payment pe paid 100 tabhi likhta hai jab payment jawab de de.
@@ -208,11 +210,11 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 5. OrderPlaced ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
 
 :::answer
-**Jawab:** Seedha jawab: Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam. Sample: Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+**Jawab:** Seedha jawab: Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam. Sample: Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai.
 
 1. Inputs likho: order id 12 aur amount 100. Node Commit yahi sample hai.
 2. Rule lagao: Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam.
-3. Sample ka result nikaalo: Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai. Is case ke saath sample order 12 aur amount 100 bhi rakho.
+3. Sample ka result nikaalo: Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai.
 4. Uske baad boundary likho: Event mein poora order object mat daalo agar amount 100 baad mein badal sakta hai. Id bhejo aur consumer current row padhe.
 
 **Edges:** Boundary: Event mein poora order object mat daalo agar amount 100 baad mein badal sakta hai. Id bhejo aur consumer current row padhe. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
@@ -233,22 +235,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Services ke beech sync aur async pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Flipkart ka koi private number mat likhna.
+Services ke beech sync aur async pe ek chhota note likho. Kam se kam char line hon, aur Flipkart ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Payment se pehle confirm nahi kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Confirm se pehle payment isliye chahiye kyunki bina paise ke order sach nahi hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ke bina confirm nahi hota. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Confirm se pehle payment isliye chahiye kyunki bina paise ke order sach nahi hai. Order 12 amount 100 ke bina confirm nahi hota. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Payment pending ko confirm dikhana baad mein cancel ki bheed banata hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Amount abhi pata hona chahiye ko order 12 aur amount 100 pe kaise dry-run karoge?
+Amount abhi pata hona chahiye ko ek chhota example pe kaise dry-run karoge?
 ---
-Agla branch tabhi chunta hai jab amount pata ho. Andaza kafi nahi. Is sawal ka sample order 12 aur amount 100 hai. Amount 100 pata chale tab order 12 ship branch pe jata hai, warna nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Agla branch tabhi chunta hai jab amount pata ho. Andaza kafi nahi. Amount 100 pata chale tab order 12 ship branch pe jata hai, warna nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Default amount laga kar aage badhna galat stock aur galat bill dono banata hai. Happy path aur break dono chahiye.
 :::
@@ -256,7 +258,7 @@ Boundary alag se bolo. Default amount laga kar aage badhna galat stock aur galat
 :::qa
 Agar team OrderPlaced ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai. Is case ke saath sample order 12 aur amount 100 bhi rakho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Event ka naam past tense hona chahiye, kyunki yeh bata raha hai ho chuka kaam. Order 12 ke commit ke baad OrderPlaced id 12 ke saath jaata hai aur caller ko 202 milta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Event mein poora order object mat daalo agar amount 100 baad mein badal sakta hai. Id bhejo aur consumer current row padhe. Happy path aur break dono chahiye.
 :::
@@ -264,7 +266,7 @@ Boundary alag se bolo. Event mein poora order object mat daalo agar amount 100 b
 :::qa
 Mailer baad mein ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Mailer consumer hai. Woh event padh kar mail bhejta hai, user ke request thread pe nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 confirm hone ke baad mail jaati hai, response se pehle nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Mailer consumer hai. Woh event padh kar mail bhejta hai, user ke request thread pe nahi. Order 12 amount 100 confirm hone ke baad mail jaati hai, response se pehle nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Mailer down ho to event queue mein rehna chahiye, response ko fail mat karo. Happy path aur break dono chahiye.
 :::
@@ -272,7 +274,7 @@ Boundary alag se bolo. Mailer down ho to event queue mein rehna chahiye, respons
 :::qa
 Caller wait karta hai samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye. Is sawal ka sample order 12 aur amount 100 hai. Order 12 sync payment pe paid 100 tabhi likhta hai jab payment jawab de de. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Wait ka matlab hai caller ka thread tab tak aage nahi badhta jab tak response na aaye. Order 12 sync payment pe paid 100 tabhi likhta hai jab payment jawab de de. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Wait ko timeout do. Bina timeout ke caller hamesha ke liye ruk sakta hai. Happy path aur break dono chahiye.
 :::
@@ -280,7 +282,7 @@ Boundary alag se bolo. Wait ko timeout do. Bina timeout ke caller hamesha ke liy
 :::qa
 User spinner pe hai ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Spinner isliye ghoomta hai kyunki user usi jawab ka wait kar raha hai jo sync call laayegi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ka spinner tab rukta hai jab payment ka sach aa jaye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Spinner isliye ghoomta hai kyunki user usi jawab ka wait kar raha hai jo sync call laayegi. Order 12 amount 100 ka spinner tab rukta hai jab payment ka sach aa jaye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Spinner ke peeche 202 dekar paid dikha doge to jhoot ho jayega. Happy path aur break dono chahiye.
 :::

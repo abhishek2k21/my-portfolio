@@ -152,6 +152,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Round robin.** RoundRobinDemo uses the left array 4 and 3, quantum 2. The first slice is job 1, time 0 to 2, left 2. Then job 2, 2 to 4, left 1. Then job 1, 4 to 6, left 0, finished. Then job 2, 6 to 7, left 0, because the remainder 1 was smaller than the quantum. The slice is the minimum of quantum and left. That is why the last piece is 1, not 2. The total time is 7, bursts 4 plus 3. No time disappeared. Only the order changed.
 - **3. Which metric.** In round robin job 2 gets the CPU at time 2, so the response is 2, even though it finishes at time 7. In FCFS, if job 2 were third, the response would be larger. An interactive screen wants a small response. A batch report wants turnaround, finished soon in total. So one scheduler is not right everywhere. A small quantum for a screen. FCFS or a long quantum for a long calculation. We are not writing their queue.
 - **4. Remember the numbers.** People see total 6 and 7 and call FCFS faster. The jobs differ. 3 plus 1 plus 2 is 6, and 4 plus 3 is 7. The scheduler did not create the time. The bursts did. A comparison is when the same bursts run on both policies. That can be an assignment. Here there are two different questions: what a convoy is, and what a quantum slice is. Do not make them one race.
+- **5. Edge.** Arrival is assumed at 0 for all.
 
 ## Practice Questions
 

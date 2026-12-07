@@ -92,7 +92,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: To do, in progress, in review, done. One card in progress. | To do, in progress, in review, done. Ek waqt pe ek card in progress.
+line: To do, in progress, in review, done. Ek waqt pe ek card in progress.
 line: I move the card when the work moves, not at the end of the day in a batch. | Card tab hilta hai jab kaam hile, din ke aakhir mein ek saath nahi.
 line: A queue with one person cooking moves faster than five half-made plates. | Ek insaan ek plate poori kare, paanch aadhi nahi.
 line: I will draw four columns and put one real task in progress. | Char columns, ek asli kaam in progress.
@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Card pe story id, title, owner.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I have five cards in progress so I look busy" mat bolo. "One card in progress. The others stay in to do" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

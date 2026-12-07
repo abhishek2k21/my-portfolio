@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Intro: naam, sheher, role, abhi ka kaam.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Yesterday I did many things, today also many things, blocker is there" mat bolo. "Yesterday I reran the suite. Today I am on the refund test. My blocker is access to the logs" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

@@ -447,6 +447,7 @@ public class Dsa18I7 {
 - **3. Coins.** `CoinGreedy` amount `16` ko coins `10`, `5`, `1` se banata hai.
 - greedy ek local rule hai jo choice wapas nahi kholti. Rule tabhi rakho jab woh best jawab ko kharab na kare. Jaldi shuru hone wali meeting aur har coin set, yeh dono unsafe misaal hain. Is chapter ke do rules apne data pe safe hain.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `(2,4)` skip kyun hoti hai jab `(3,5)` chun li jaati hai?

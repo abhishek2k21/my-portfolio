@@ -96,7 +96,6 @@ line: I had tested the build before I raised the pull request. | Pull request se
 line: I had read the ticket before the standup. | Standup se pehle ticket padh chuka tha.
 line: The cab had left before I reached the gate. | Main gate pe pahunchun usse pehle cab nikal chuki thi.
 line: I had locked the door before I remembered the keys. | Keys yaad aane se pehle darwaza lock ho chuka tha.
-line: I had tested the build before I raised the pull request. | Dono kaam past mein hain. Pehle wale pe had chahiye. Have ab wale result ke liye hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Had you tested it before you raised the pull request? | Had you tested se order poochho.
 line: Then I raised the pull request. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Had plus past participle.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I have tested the build before I raised the pull request" mat bolo. "I had tested the build before I raised the pull request" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

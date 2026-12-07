@@ -95,11 +95,9 @@ voice: en-US
 line: We have paused the release while we fix checkout. | Checkout fix hone tak release ruki hai. Client wali line, calm.
 line: The build is red. | Teammate ke saath chhoti line.
 line: The tests are failing, so I have held the release. | Manager ko reason chahiye.
-line: We have paused the release while we fix checkout. | Client ko calm action chahiye.
 line: We found a problem in the API, and we are fixing it. | Busted casual hai aur your blame hai. Client ko problem aur action chahiye.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Who is listening, a teammate or a client? | Sunne wala teammate hai ya client.
-line: The tests are failing, so I have held the release. | Turn ki doosri line, detail ke liye.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -110,6 +108,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Casual mein short words.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Hey, your API is busted" mat bolo. "We found a problem in the API, and we are fixing it" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

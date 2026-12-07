@@ -138,6 +138,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. TCP kya vaada karta hai.** TCP ka vaada hai: jo bytes pahunche, woh order mein hon, ya gap bhara jaaye. Retransmit ka matlab wahi bytes dubara bhejo jab ack time par na aaye. Timeout woh der hai jitni wait kiya. Hamne timeout print nahi kiya, kyunki clock nahi hai. Handshake wala program sirf setup hai. Reliability ka code is file mein nahi. Interview mein vaada bolo, phir kaho print mein retry ki line nahi hai. Jhoot mat jodo.
 - **3. UDP.** UdpSendDemo paanch line hai. datagram 1 sent. datagram 2 sent. no ack waited. datagram 2 lost in this story. sender does not retry. Loss ko program ne khud choose kiya, random se nahi, taaki output har run same rahe. Asli network kabhi 2 ko giraaye, kabhi nahi. Lesson ek kahani fix karti hai. Bolo: yeh probability nahi, yeh ek likha hua loss hai. UDP khud retry nahi karta. App chahe to upar se retry kare.
 - **4. Choice.** Menu page, seat book, payment: TCP, kyunki loss chhupna nahi chahiye aur order matter karta hai. Live dot on a map, ek voice blip: UDP soch sakte ho, kyunki purana blip bekaar hai. Dono programs concept-model hain. WhatsApp ka message id is output mein nahi. Unki port list nahi. Agla bada walk URL chapter hai, jahan DNS ke baad yahi handshake aata hai, phir TLS.
+- **5. Edge.** Security wala ISN is file mein nahi.
 
 ## Practice Questions
 

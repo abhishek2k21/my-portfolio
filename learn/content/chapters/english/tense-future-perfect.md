@@ -96,9 +96,8 @@ line: I will have merged the branch by Friday. | Friday tak merge ho chuka hoga.
 line: I will have deployed the fix before the demo. | Demo se pehle fix deploy ho chuka hoga.
 line: I will have reached the station by 5. | 5 baje tak station pahunch chuka hounga.
 line: I will have finished dinner by the time you call. | Aapke call tak dinner khatam ho chuka hoga.
-line: I will have merged the branch by Friday. | Will ke baad have aur participle chahiye. Will merged dono hisse gira deta hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
-line: Will you have merged it by Friday? | Will you have merged se deadline poochho.
+line: Will you have merged se deadline poochho.
 line: I will have sent the note. | Turn ki doosri line, detail ke liye.
 :::
 
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Will have plus past participle.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will merged the branch by Friday" mat bolo. "I will have merged the branch by Friday" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

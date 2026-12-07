@@ -92,7 +92,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: Planning sets the sprint. Standup is the blocker. Review shows the slice. Retro changes one habit. | Planning sprint set karti hai. Standup blocker. Review slice dikhati hai. Retro ek aadat badalti hai.
+line: Planning sprint set karti hai. Standup blocker. Review slice dikhati hai. Retro ek aadat badalti hai.
 line: The sprint goal does not change because a new idea arrived on Wednesday. | Wednesday ko nayi idea aayi to sprint goal nahi badalta.
 line: Fifteen minutes, standing if you can. Then back to work. | Pandrah minute. Phir kaam pe.
 line: I will time a pretend standup at home. Fifteen minutes, then stop. | Ghar pe pretend standup. Pandrah minute, ruk.
@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Planning: team kitna le sakti hai.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Standup is a status meeting for the manager" mat bolo. "Standup is for the team: yesterday, today, blocker" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

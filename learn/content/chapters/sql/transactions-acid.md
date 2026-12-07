@@ -259,7 +259,7 @@ wait
 - **3. ACID in plain words.** Atomicity: group poora rahe ya poora mite.
 - **4. Isolation levels and anomalies.** `READ UNCOMMITTED` doosri transaction ka abhi commit na hua likha hua data dikha sakta hai.
 - **5. Locks and deadlock.** Kai transactions ek hi row padh sakti hain.
-- SQLite boxes dirty read nahi dikhate. H2 box dikhata hai. Rollback 100 aur 40 lautata hai. Savepoint 70 rakhta hai. Commit ke baad crash ka wada hai, demo nahi. Deadlock do waits ka circle hai.
+
 ## Practice Questions
 
 1. Transfer script ke andar dry run 70 aur 70 kyun hai, aur `SELECT` 100 aur 40 kyun dikhata hai?

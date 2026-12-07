@@ -96,7 +96,6 @@ line: Good morning. I will take twelve minutes, then questions. | Good morning. 
 line: I will pause for questions at the end, not in the middle. | Use this with a teammate or a manager.
 line: I will be brief. The gate is on the left, five minutes from here. | Use this outside, with a driver, a shop, or a stranger.
 line: I want ten minutes to explain the plan, then you can object. | Use this at home, with family or the people you live with.
-line: Good morning. I will take twelve minutes, then questions. | The nervous line hands them your tension before the work. The time line gives them a structure.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: What questions do you have? | Ask this back so the other person has a turn.
 line: I will take twelve minutes, then questions. | The second line of the short turn. Add it only if they are still listening.
@@ -110,6 +109,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Open with a greeting, the time, and three points.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I am very nervous, sorry, I will try my best". Keep "Good morning. I will take twelve minutes, then questions".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

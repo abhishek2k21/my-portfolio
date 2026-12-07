@@ -321,7 +321,7 @@ depth
 - **3. Subquery in FROM and a CTE.** It runs first, and the outer query reads it as a table.
 - **4. Recursive CTE.** The anchor is the first part, read straight from the table.
 - **5. Window functions.** A window function is a calculation over a set of rows that does not fold those rows into one.
-- if the `NOT IN` list contains NULL, the result can be empty. `EXISTS` stops at the first match. A correlated subquery runs once per outer row. A window does not fold rows the way `GROUP BY` does.
+
 ## Practice Questions
 
 1. Why does the `IN` query return Asha and Rahul, and why does Neha drop? Is her NULL city the reason?

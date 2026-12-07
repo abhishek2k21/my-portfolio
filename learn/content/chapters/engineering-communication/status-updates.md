@@ -92,7 +92,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: Green: refunds are healthy. Yellow: the queue is slow. Red: charges are failing. | Green: refunds theek. Yellow: queue slow. Red: charges fail ho rahe hain.
+line: Green: refunds theek. Yellow: queue slow. Red: charges fail ho rahe hain.
 line: Red. Checkout charges are failing. We rolled back. Next update in 30 minutes. | Red. Charges fail. Rollback ho gaya. 30 minute mein update.
 line: Green. I am home. No action. | Green. Ghar pahunch gaya. Kuch nahi karna.
 line: I will write one yellow update in four lines. | Ek yellow update char lines mein.
@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "Green: refunds are healthy. Yellow: the queue is slow. Red: charges are failing". Green: refunds theek. Yellow: queue slow. Red: charges fail ho rahe hain.
-- **2. Line kaise banti hai.** Green: no action.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "All good, kind of, mostly fine I think" mat bolo. "Yellow. The refund queue is slow. Next update at 5" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

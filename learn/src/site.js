@@ -11,8 +11,11 @@
   function paintToggle() {
     if (!toggle) return;
     var dark = isDark();
+    var english = root.getAttribute("data-lang") === "en";
     toggle.setAttribute("aria-pressed", dark ? "true" : "false");
-    toggle.textContent = dark ? "Light mode" : "Dark mode";
+    var off = english ? toggle.getAttribute("data-en-off") : toggle.getAttribute("data-hi-off");
+    var on = english ? toggle.getAttribute("data-en-on") : toggle.getAttribute("data-hi-on");
+    toggle.textContent = dark ? (on || "Light mode") : (off || "Dark mode");
   }
 
   paintToggle();
@@ -43,6 +46,11 @@
         /* the toggle still applies for this page */
       }
       paintLang();
+      paintToggle();
+      document.querySelectorAll("[data-placeholder-en]").forEach(function (field) {
+        var englishNow = root.getAttribute("data-lang") === "en";
+        field.setAttribute("placeholder", field.getAttribute(englishNow ? "data-placeholder-en" : "data-placeholder-hi") || "");
+      });
       if (typeof window.__learnRerender === "function") window.__learnRerender();
     });
   });
@@ -247,14 +255,18 @@
       return scoreItem(b, tokensOf(words)) - scoreItem(a, tokensOf(words));
     });
 
+    var english = document.documentElement.getAttribute("data-lang") === "en";
     if (!raw) {
-      status.textContent = items.length + " notes. Type a word, or tag:jvm.";
+      status.textContent = english
+        ? items.length + " notes. Type a word, or tag:jvm."
+        : items.length + " notes. Ek shabd likho, ya tag:jvm.";
       results.innerHTML = "";
       return;
     }
 
-    status.textContent =
-      matched.length + (matched.length === 1 ? " result" : " results");
+    status.textContent = english
+      ? matched.length + (matched.length === 1 ? " result" : " results")
+      : matched.length + " nateeje";
     results.innerHTML = matched
       .slice(0, 40)
       .map(function (item) {
@@ -291,7 +303,8 @@
       render(input ? input.value : "");
     })
     .catch(function () {
-      status.textContent = "Search index could not be loaded.";
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      status.textContent = english ? "Search index could not be loaded." : "Search index load nahi hua.";
     });
 
   window.__learnRerender = function () {

@@ -133,12 +133,12 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: The test names the action. The page keeps the locator. | The test names the action. The page keeps the locator.
+line: The test names the action. The page keeps the locator.
 line: One class is one screen. | One class, one screen.
 line: An empty user stays on the page. | An empty user stays.
 line: I do not put CSS in the expected result. | CSS stays out of the expected result.
-line: The method name should not be html. | The method name should not be html.
-line: No browser opens for this model. | No browser opens for this model.
+line: The method name should not be html.
+line: No browser opens for this model.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -149,6 +149,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Keep the test thin.** Three lines are enough in the test. Data: demo and lesson. Call: submit. Expect: login submitted. The CSS line is not in the test. It is in the PageAction field. If you also write css inside the expected result, the page object is unfinished. The expected result is the user's outcome, not the locator. login submitted is sound. css #user is not sound as an expected result. On an app like Uber the rider sees an outcome, not html. Your assert should speak that language too. The program does not assert yet. It prints. A later framework chapter will turn the if into pass or fail. Here the print is the check.
 - **3. Antipatterns.** A god class holds login, map, payment, and profile methods together. Any change touches that file. Review gets hard. PageSplit is the answer. Two small classes. You add a third when there is a third screen. Do not create fifty methods in advance. An app like Uber is large. Your classroom has two pages. When you write the Selenium flow, the test will call these classes. A locator will not appear in the middle of the test. If it does, the page object rule broke. Move it back into a method.
 - **4. The flow ahead.** The next chapter is a Selenium flow: open, find, wait, click. The page object wraps that flow in a method. Without the page object those four steps get copied into every test. Read the two chapters together. On a booking flow like Uber those four steps sit on every button. Write them once. The concept model remains because there is no driver. You will see from the print that the order is right. A real jar is a later concern. Design comes first.
+- **5. Edge.** Do not write the locator as the expected result.
 
 ## Practice Questions
 

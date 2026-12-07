@@ -120,8 +120,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. A page, not a number.** Shuruat mein ek table kaafi hai. Chart tab banao jab aap jaante ho kaun sa field count karna hai. Bina sawal ke chart sirf rang hota hai. Is lesson mein chart hai hi nahi, taaki number na banana pade. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.
 - **2. Saved search JSON.** JSON attributes mein title, columns, aur sort hain. Title kehta hai lesson filter. Hits, total, ya aggregations nahi hain. Example output bhi yahi kehta hai: columns only. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **3. How you use it.** Sawaal likho: is cid ki lines kya hain. Phir columns wahi rakho. Doosra sawaal, jaise kitni errors per minute, alag panel hai aur use tab banao jab data ho. Abhi data nahi hai, isliye doosra panel nahi hai. Line ko zor se padho aur usme level aur message alag alag dikhao, kyunki dono ka kaam alag hai.
-- **4. Read the JSON.** File chhoti hai. attributes ke andar teen cheezein. Example output columns only kehta hai. Agar aapko hits key dikhe kisi export mein to use yahan expect mat karo. Humne use chhoda hai. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **3. How you use it.** Sawaal likho: is cid ki lines kya hain. Phir columns wahi rakho. Doosra sawaal, jaise kitni errors per minute, alag panel hai aur use tab banao jab data ho. Abhi data nahi hai, isliye doosra panel nahi hai.
+- **4. Read the JSON.** File chhoti hai. attributes ke andar teen cheezein. Example output columns only kehta hai. Agar aapko hits key dikhe kisi export mein to use yahan expect mat karo. Humne use chhoda hai. Neeche ka output example hai. Is site ne koi log cluster nahi chalaya.
+- **5. Edge.** Lesson filter shabd title mein hai.
 
 ## Practice Questions
 

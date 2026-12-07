@@ -142,6 +142,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Test ka naam.** Naam fail hone pe kaam aata hai. status is 200 padhte hi aap jaante ho kya toota. test1 padh kar kuch nahi. PhonePe jaisi suite mein sau tests ho sakte hain. Naam hi pehli madad hai. Collection ka request naam doosri madad hai. Dono likho. Folder negative ho to naam bhi negative bole: empty amount is 400. Happy path ke naam se negative mat chhupao. Program line pass status 200 already naam jaisa hai. Aap usi style ko apne test ka title banao.
 - **3. Script nahi.** pm.test ek function hota hai jisme aap expect likhte ho. Yahan function ka naam test hai aur expect println hai. PhonePe ke workspace ka script copy nahi karna. Aap if likhte ho. Concept-model comment batata hai ki yeh Postman nahi hai. Output exact hai. Agar aap pm. expect ka JavaScript yahan chhipkaoge to node ise nahi chalayega is file ke andar, kyunki file Java hai. Galat language mat milao. Java if kaafi hai. Jab Postman install ho, tab wahi if unke syntax mein likh lena.
 - **4. Aage library.** REST Assured given when then bolta hai. Given headers aur body. When POST. Then status aur field. Is course mein when call nahi hai. Then wahi if hai jo aapne PostmanCheck mein likha. PhonePe ka client library nahi hai yahan. Amazon wala agla chapter us naam ko model karega. Aap pehle samajh lo ki then ka matlab assert hai. Naam sundar hai. Kaam wahi status aur body hai. Tool badlega. Kaam nahi.
+- **5. Edge.** PhonePe ka code claim nahi hai.
 
 ## Practice Questions
 

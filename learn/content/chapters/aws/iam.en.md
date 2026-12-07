@@ -124,8 +124,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Who, what, which.** A policy statement joins those three. Allow means this call may happen. Deny means it may not. In the sample, Effect is Allow and there is one Action. If you turn Action into star, a lot of calls open. The docs link is there so you can check the field names yourself instead of inventing them.
 - **2. This allow is narrow.** s3:ListAllMyBuckets asks for Resource star because it is not about one bucket. It lists the buckets in the account. Star here is not full S3 admin. The action is limited. Policy docs: [access policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html). If a sample contains a number, treat it as a lesson choice, not a metric from a live account.
-- **3. Users, roles, groups.** An IAM user fits a person, and a role is the better default for EC2 or Lambda. A role gives temporary credentials. Sticking a long access key on a machine is a bad habit. The sample policy can also sit on a role. The docs link is there so you can check the field names yourself instead of inventing them.
-- **4. Read the policy.** Version is 2012-10-17 again. Sid is ListBucketsOnly. Effect is Allow. The Action array has one action. Resource is star. After those five points the policy ends. There is no Condition. If a sample contains a number, treat it as a lesson choice, not a metric from a live account. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
+- **3. Users, roles, groups.** An IAM user fits a person, and a role is the better default for EC2 or Lambda. A role gives temporary credentials. Sticking a long access key on a machine is a bad habit. The sample policy can also sit on a role.
+- **4. Read the policy.** Version is 2012-10-17 again. Sid is ListBucketsOnly. Effect is Allow. The Action array has one action. Resource is star. After those five points the policy ends. There is no Condition. This remains only a learning example, not a number from a live account, so do not treat the copy as production.
+- **5. Edge.** This is not a password manager.
 
 ## Practice Questions
 

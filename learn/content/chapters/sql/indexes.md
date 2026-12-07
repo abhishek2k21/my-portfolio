@@ -259,7 +259,7 @@ Ek query har parent row pe, yeh N+1 pattern hai. Pehli query parents laati hai. 
 - **3. When an index is not used.** `UPPER(name) = 'ASHA'` column ko pehle badal kar compare karta hai.
 - **4. Selectivity and the cost of writes.** Selectivity ka matlab hai filter kitni rows chhodta hai.
 - **5. Many queries beside one lookup.** Neeche wali drawing ek lesson ki drawing hai.
-- left column search karta hai. Function aur leading `%` scan karte hain. Default `LIKE 'A%'` bhi scan hai jab tak case-sensitive like on na ho. Chhoti table ka `SEARCH` yeh proof nahi ki planner ne index chhod diya.
+
 ## Practice Questions
 
 1. Primary key index kyun hai, jab `CREATE INDEX` alag se id pe nahi likha?

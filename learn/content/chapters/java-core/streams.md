@@ -144,6 +144,7 @@ Agar aap beech ki stream variable mein rakhte ho, jaise filter ke baad wala stre
 - **3. flatMap and reuse.** Jab ek item khud ek list ho, to `map(List::stream)` ek stream of streams bana dega.
 - beech ka step naya stream deta hai, ant ka step result. Uske baad wahi stream dubara mat chalao. Naya kaam ho to source se naya stream() lo.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `amounts.stream()` list ki copy kyun nahi hai? Filter ke baad list mein 50 rehta hai ya nahi?

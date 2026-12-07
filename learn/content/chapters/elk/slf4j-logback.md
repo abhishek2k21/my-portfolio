@@ -172,8 +172,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. API and implementation.** Aapka business code SLF4J ke LoggerFactory se logger maangta hai. Kaun si implementation classpath pe hai, yeh runtime decide karti hai. Is page pe woh classpath hai hi nahi, isliye hum JDK ke logger se wahi idea dikhate hain: level, id, message. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti.
 - **2. JDK stand-in.** CorrLog ek string jod kar println karta hai. Yeh framework nahi hai. Yeh dikhata hai ki line mein id honi chahiye. Output exact hai: INFO cid=ord-1042 order placed. Time nahi hai, isliye test stable rehta hai. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
-- **3. What not to log.** Log line aksar kai logon ke saamne hoti hai aur backup mein rehti hai. Card number, password, OTP, ya poora customer body mat likho. Order id aur service name kaafi hain. Swiggy ke real customer data ka koi sample yahan nahi hai. Secret, password, ya customer body log line mein mat daalna. Yeh page Elasticsearch start nahi karti.
-- **4. Read the XML.** XML mein STDOUT appender console pe likhta hai. Root level INFO hai, matlab DEBUG default pe nahi jayega. Pattern level, cid, aur message maangta hai. Yeh file tab kaam karegi jab Logback classpath pe ho. Yahan nahi hai. Correlation id har line pe hona chahiye, sirf error pe nahi. Yeh sirf seekhne ka example hai, kisi live system ka number nahi, isliye isse production mat samajhna.
+- **3. What not to log.** Log line aksar kai logon ke saamne hoti hai aur backup mein rehti hai. Card number, password, OTP, ya poora customer body mat likho. Order id aur service name kaafi hain. Swiggy ke real customer data ka koi sample yahan nahi hai. Yeh page Elasticsearch start nahi karti.
+- **4. Read the XML.** XML mein STDOUT appender console pe likhta hai. Root level INFO hai, matlab DEBUG default pe nahi jayega. Pattern level, cid, aur message maangta hai. Yeh file tab kaam karegi jab Logback classpath pe ho. Yahan nahi hai.
+- **5. Edge.** Do bindings warning deti hain.
 
 ## Practice Questions
 

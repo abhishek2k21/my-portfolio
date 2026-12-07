@@ -178,6 +178,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Vend.** Dry run: insert(50) coins 50 karta hai aur inserted 50 print karta hai. vend dekhta hai 50 >= 20, refund 30 nikalta hai, coins 0 karta hai, item refund 30 print karta hai. Edge check ke baad box clear karna bhoolna. Agli call phir se item degi. Program clear karta hai. Interview mein teen steps bolo: compare, compute change, zero the box. IRCTC jaisi machine yahi order rakhti hai. Lesson ek item pe yahi order dikhata hai.
 - **3. Cancel.** Dry run: insert(15) coin 15 print karta hai. cancel box ko variable mein save karta hai, box 0 karta hai, refund 15 print karta hai. Order zaroori hai: pehle save, phir zero. Edge zero pehle, phir save. Refund 0 aa jayega aur customer ka 15 box mein atak jayega, kyunki zero ke baad save 0 hai. Program save pehle karta hai. Interview mein bolo copy, then clear. IRCTC jaisi machine yahi order rakhegi. Lesson teen lines mein yahi prove karta hai.
 - **4. Card baad mein.** Card ka dry run is chapter mein nahi. Edge Http call se 50 authorize karna. Program compile ho bhi jaye to trace network pe depend karega. Bolo no network in version one. IRCTC ka real gateway yahan nahi hai. Coin box memory mein hai. 50 aur 15 wahi se aate hain. Socket mat kholo.
+- **5. Edge.** Box 50 pe chhodo to doosri vend muft mein chal jayegi.
 
 ## Practice Questions
 

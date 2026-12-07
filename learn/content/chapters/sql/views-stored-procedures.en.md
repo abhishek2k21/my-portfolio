@@ -206,7 +206,7 @@ This lesson does not include a trigger body. Semicolons inside a body become ext
 - **3. The view sees a base-table change.** The second script builds the same table and the same `delhi` view.
 - **4. Stored procedures and a running alias.** A stored procedure is a saved program inside the database.
 - **5. Where the logic lives.** Logic in the database sits close to the data.
-- a view is not a copy of rows. SQLite does not modify a view, and the message is `cannot modify delhi because it is a view`. `CREATE PROCEDURE` was not executed here. The running cousin is the H2 alias, and twice `21` is `42`.
+
 ## Practice Questions
 
 1. Why is salary absent from the `delhi` view, and why is Rahul absent from the result?

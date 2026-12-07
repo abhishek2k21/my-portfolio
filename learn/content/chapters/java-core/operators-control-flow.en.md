@@ -229,7 +229,8 @@ Swiggy walks a line of orders with `for` when the count is known, and count rema
 - **2. Decisions.** A decision sends the program to a different line.
 - **3. Loops.** A loop repeats the same work while a condition is true.
 - Read the trace again, including the empty input and the one-item case.
-- Read the trace again, including the empty input and the one-item case.
+- **5. Edge.** `0 / 2` is `0`. `2 / 5` is also `0`, because `5` does not fit into two even once. `-5 / 2` is `-2`, toward zero, not `-3`. `5 / 0` throws `ArithmeticException`.
+
 ## Practice Questions
 
 1. Why does `5 / 2` give `2`? Why does it refuse to round up to `3`?

@@ -178,9 +178,9 @@ voice: en-US
 line: The three jobs are the functional scope for this file storage lesson. | Teen kaam is File Storage lesson ka functional scope hain.
 line: The lesson assumption says multiply 50 by 4 to get 200. | Lesson assumption yeh hai ki 50 ko 4 se multiply karke 200 milta hai.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: The deep-dive check prints 4. | Deep dive ka check 4 print karta hai.
+line: Deep dive ka check 4 print karta hai.
 line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: These figures are a lesson assumption, not a private Google measurement. | Yeh figures lesson assumption hain, Google ka private measurement nahi.
+line: Yeh figures lesson assumption hain, Google ka private measurement nahi.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -192,8 +192,6 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /files metadata banata hai. PUT ek chunk upload karta hai. GET /files/{id} download karta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
 - **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. File row mein id, name, size, aur owner hai. Chunk row mein file id, index, aur byte location hai. Replica doosri byte copy hoti, doosri metadata row nahi. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Completed time tab set hoti hai jab 0 se n-1 tak har chunk index maujood ho. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
 - **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: metadata API, bytes ka object store, aur popular downloads ke liye edge. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 200 hai aur writes 50 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-- **6. Deep dive.** Mushkil hissa yeh hai ki file ko kitne chunks chahiye, upar round karke taaki remainder ka bhi ek chunk ho. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 4. chunks (fileMb + chunkMb - 1) / chunkMb hai. 4 plus 1 minus 1, ko 1 se divide, 4 hai. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-- **7. Trade-offs.** failed upload ek chunk retry karta hai, poore 4 MB ko nahi Yeh gain tab dikhta hai jab Bytes chunks mein upload karo. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 200 ya 4 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. Google ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
 
 ## Practice Questions
 

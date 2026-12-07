@@ -137,6 +137,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Secret.** echo -n demo | base64 ZGVtbw== deta hai. Newline mat jodna, isliye -n. echo bina -n ke alag string banata hai. data.token wahi value hai. kubectl get secret app-secret -o jsonpath token nikaalta hai, phir base64 -d demo dikhata hai. Jo bhi yeh command chala sake, woh secret jaanta hai. Isliye RBAC get secrets ko restrict karo. Sample command sirf itna dikhane ke liye hai. Production token ko chat mein decode mat karo.
 - **3. Change.** Config badalne ka safe tareeka naya pod hai. rollout restart Deployment ko naya ReplicaSet jaisa roll deta hai bina image badle. Pods naye env ke saath aate hain. Sirf ConfigMap edit karke sochna ki live app badal gayi, galat hai jab env use ho. File mount pe bhi app ko reload code chahiye. Bahut si apps ke paas woh code nahi hota. Restart assume karo. Zero downtime ke liye rolling chapter wala pattern use hoga.
 - **4. Pod snippet.** Pod YAML mein env ke neeche valueFrom. secretKeyRef.name app-secret. key token. ConfigMap ke liye configMapKeyRef. Dono ek saath ho sakte hain. Image mein yeh values nahi hoti. Twelve-factor style yahi hai: config bahar. Docker -e jaisa, lekin yahan object hai jo kai pods share karte hain. Ek ConfigMap, teen replicas. Ek jagah badla, teen restarts. Yeh faayda hai aur yahi reason restart zaroori hai.
+- **5. Edge.** CreateContainerConfigError galat key ka naam hai.
 
 ## Practice Questions
 

@@ -2,15 +2,15 @@
 title: ExecutorService
 slug: executor-service
 section: java-concurrency
-description: "Learn ExecutorService by tracing order 12 and amount 100, where a pool reuses a worker and shutdown lets the process stop."
+description: "Learn ExecutorService where a pool reuses a worker and shutdown lets the process stop."
 tags: [executor, future, shutdown]
 ---
 
 ## Introduction
 
-ExecutorService is a rule you should be able to say out loud in a backend interview. ExecutorService is a queue of tasks plus a pool of workers. You do not construct a new Thread for every job. A picture that helps: two cooks are already in the kitchen. A new cook is not hired for every parcel. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+ExecutorService is a rule you should be able to say out loud in a backend interview. ExecutorService is a queue of tasks plus a pool of workers. You do not construct a new Thread for every job. A picture that helps: two cooks are already in the kitchen. A new cook is not hired for every parcel. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: Pool versus a new thread, submit and Future, shutdown, and One worker keeps order. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: if you forget shutdown, the worker stays a user thread and the program does not end after the print. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: Pool versus a new thread, submit and Future, shutdown, and One worker keeps order. The edge case that should stay in your notes is this: if you forget shutdown, the worker stays a user thread and the program does not end after the print. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. Pool versus a new thread
 
@@ -20,7 +20,7 @@ The failure mode is part of the feature. If you leave the pool size unlimited, y
 
 ### 1.1 Reuse the worker
 
-Reuse the worker means this in plain words. Reuse means the thread does not die. It waits for the next task. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 with amount 100 runs on one worker, and that worker stays until shutdown. If you cannot recompute that by hand, the definition is still foggy.
+Reuse the worker means this in plain words. Reuse means the thread does not die. It waits for the next task. Walk the numbers before you add tool names. Order 12 with amount 100 runs on one worker, and that worker stays until shutdown. If you cannot recompute that by hand, the definition is still foggy.
 
 The boundary for Reuse the worker is the case people skip. Writing new Thread on every request is not a pool. It is the expensive path again. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
@@ -34,15 +34,15 @@ Now break the sample on purpose. An unbounded queue can eat memory. Choose a rej
 
 Hold the helper story to one order. submit returns a Future immediately. get waits on that Future and brings the result. Do the arithmetic or the status check out loud. The task for order 12 returns 100, and get returns that same 100. That concrete line is the whole point of studying submit and Future with amount 100.
 
-Before you close the page, say the break without looking. get without a timeout can wait forever if the task gets stuck. Then say the success sample again: order 12, amount 100, under the name submit and Future. If either sentence is missing, the revision is not done. Keep the name submit and Future tied to order 12 and amount 100 so the revision stays concrete.
+Before you close the page, say the break without looking. get without a timeout can wait forever if the task gets stuck. Then say the success sample again: order 12, amount 100, under the name submit and Future. If either sentence is missing, the revision is not done.
 
 ### 2.1 The receipt
 
-Read this as a bug you want to prevent. A Future is a receipt. Whether the work is running or queued, the receipt is in your hand. The safe walk uses order 12 and amount 100. Amount 100 for order 12 arrives on the receipt when the task returns. That is The receipt with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. A Future is a receipt. Whether the work is running or queued, the receipt is in your hand. Amount 100 for order 12 arrives on the receipt when the task returns. That is The receipt with the numbers still visible, not a definition floating alone.
 
-Interviews stall on the edge, not on the definition. If you ignore the Future, an exception inside the task is lost. Keep amount 100 as the good input for The receipt, then show the input that must not follow the same branch. That pair is the answer. Keep the name The receipt tied to order 12 and amount 100 so the revision stays concrete.
+Interviews stall on the edge, not on the definition. If you ignore the Future, an exception inside the task is lost. Keep amount 100 as the good input for The receipt, then show the input that must not follow the same branch. That pair is the answer.
 
-This program shows The receipt with the JDK only. It is real JDK code, and it is not a framework simulation. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows The receipt with the JDK only. It is real JDK code, and it is not a framework simulation.
 
 ```java SingleWorker.java run
 public class SingleWorker {
@@ -65,9 +65,9 @@ order 12 amount 100
 
 ### 2.2 get, then move on
 
-Picture a whiteboard. On the left write order 12 and amount 100. Amount 100 for order 12 comes from get, and then it is printed. On the right write the name get, then move on. get does not go to the next line until the result arrives or an exception does. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. Amount 100 for order 12 comes from get, and then it is printed. On the right write the name get, then move on. get does not go to the next line until the result arrives or an exception does. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. An exception inside the task arrives wrapped in ExecutionException. Do not swallow it empty. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain get, then move on.
+A service that only rehearses the success path will ship the bug. An exception inside the task arrives wrapped in ExecutionException. Do not swallow it empty. Write the bad input under the good one.
 
 ## 3. shutdown
 
@@ -77,9 +77,9 @@ Now break the sample on purpose. shutdownNow interrupts. Use it when you mean to
 
 ### 3.1 No new tasks
 
-A reviewer asks what No new tasks changes for a single request. After shutdown, submit can throw RejectedExecutionException. You answer with the sample, not with a diagram full of arrows. Take the result for order 12 and amount 100 first, then close the door. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what No new tasks changes for a single request. After shutdown, submit can throw RejectedExecutionException. You answer with the sample, not with a diagram full of arrows.
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of No new tasks. Then apply this break: shutdown in the middle of business code is the wrong place. It belongs to lifecycle. Both checks belong in the spoken answer. Keep the name No new tasks tied to order 12 and amount 100 so the revision stays concrete.
+Check the rule twice. First with amount 100 on order 12, which should pass the happy path of No new tasks. Then apply this break: shutdown in the middle of business code is the wrong place. It belongs to lifecycle. Both checks belong in the spoken answer.
 
 ### 3.2 Let the process stop
 
@@ -89,17 +89,17 @@ The failure mode is part of the feature. shutdown and shutdownNow are different.
 
 ## 4. One worker keeps order
 
-Picture a whiteboard. On the left write order 12 and amount 100. If 60 and 40 are added inside one task, the total for order 12 is a fixed 100. On the right write the name One worker keeps order. A single thread executor runs tasks in submit order because there is one worker. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. If 60 and 40 are added inside one task, the total for order 12 is a fixed 100. On the right write the name One worker keeps order. A single thread executor runs tasks in submit order because there is one worker. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Two workers do not promise order. You still need a lock or an atomic there. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain One worker keeps order.
+A service that only rehearses the success path will ship the bug. Two workers do not promise order. You still need a lock or an atomic there. Write the bad input under the good one.
 
 ### 4.1 Submit order
 
-Separate the word from the effect. The word is Submit order. The effect on the sample is next. One worker empties the queue in order. The second task does not enter in the middle of the first. One task for order 12 adds 60 then 40 and returns total 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is Submit order. The effect on the sample is next. One worker empties the queue in order. The second task does not enter in the middle of the first. One task for order 12 adds 60 then 40 and returns total 100.
 
-Put the boundary next to the result. Two separate tasks on two workers can run 40 first. On a single worker they cannot. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Submit order must handle.
+Put the boundary next to the result. Two separate tasks on two workers can run 40 first. On a single worker they cannot. Do not invent a private metric for a company while you explain it.
 
-This program shows Submit order with the JDK only. It is real JDK code, and it is not a framework simulation. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Submit order with the JDK only. It is real JDK code, and it is not a framework simulation.
 
 ```java SubmitOrder.java run
 public class SubmitOrder {
@@ -137,26 +137,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: Reuse means the thread does not die It waits for the next. | Reuse means the thread does not die. It waits for the next task.
-line: The queue matters when every worker is busy The task stands in. | The queue matters when every worker is busy. The task stands in line.
-line: A Future is a receipt Whether the work is running or queued,. | A Future is a receipt. Whether the work is running or queued, the receipt is in your hand.
-line: get does not go to the next line until the result arrives. | get does not go to the next line until the result arrives or an exception does.
-line: After shutdown, submit can throw RejectedExecutionException. | After shutdown, submit can throw RejectedExecutionException.
-line: Pool threads are user threads They keep the JVM alive. | Pool threads are user threads. They keep the JVM alive.
+line: Reuse means the thread does not die. It waits for the next task.
+line: The queue matters when every worker is busy. The task stands in line.
+line: A Future is a receipt. Whether the work is running or queued, the receipt is in your hand.
+line: get does not go to the next line until the result arrives or an exception does.
+line: After shutdown, submit can throw RejectedExecutionException.
+line: Pool threads are user threads. They keep the JVM alive.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. Pool versus a new thread.** Reuse the worker means this in plain words. Reuse means the thread does not die. It waits for the next task. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. Order 12 with amount 100 runs on one worker, and that worker stays until shutdown. If you cannot recompute that by hand, the definition is still foggy.
-- **2. submit and Future.** Read this as a bug you want to prevent. A Future is a receipt. Whether the work is running or queued, the receipt is in your hand. The safe walk uses order 12 and amount 100. Amount 100 for order 12 arrives on the receipt when the task returns. That is The receipt with the numbers still visible, not a definition floating alone.
-- **3. shutdown.** A reviewer asks what No new tasks changes for a single request. After shutdown, submit can throw RejectedExecutionException. You answer with the sample, not with a diagram full of arrows. Take the result for order 12 and amount 100 first, then close the door. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. One worker keeps order.** Separate the word from the effect. The word is Submit order. The effect on the sample is next. One worker empties the queue in order. The second task does not enter in the middle of the first. One task for order 12 adds 60 then 40 and returns total 100. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. Pool versus a new thread.** Reuse the worker means this in plain words. Reuse means the thread does not die. It waits for the next task. Walk the numbers before you add tool names. Order 12 with amount 100 runs on one worker, and that worker stays until shutdown. If you cannot recompute that by hand, the definition is still foggy.
+- **2. submit and Future.** Read this as a bug you want to prevent. A Future is a receipt. Whether the work is running or queued, the receipt is in your hand. Amount 100 for order 12 arrives on the receipt when the task returns. That is The receipt with the numbers still visible, not a definition floating alone.
+- **3. shutdown.** A reviewer asks what No new tasks changes for a single request. After shutdown, submit can throw RejectedExecutionException. You answer with the sample, not with a diagram full of arrows.
+- **4. One worker keeps order.** Separate the word from the effect. The word is Submit order. The effect on the sample is next. One worker empties the queue in order. The second task does not enter in the middle of the first. One task for order 12 adds 60 then 40 and returns total 100.
+- **5. Edge.** Boundary: Writing new Thread on every request is not a pool. It is the expensive path again. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain Reuse the worker using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: Reuse means the thread does not die. It waits for the next task. Sample: Order 12 with amount 100 runs on one worker, and that worker stays until shutdown.
@@ -211,11 +212,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 5. In a code reading of No new tasks, what happens to order 12, and what do you say about the bad input?
 
 :::answer
-**Answer:** Direct answer: After shutdown, submit can throw RejectedExecutionException. Sample: Take the result for order 12 and amount 100 first, then close the door.
+**Answer:** Direct answer: After shutdown, submit can throw RejectedExecutionException.
 
 1. Write the inputs: order id 12 and amount 100. The node Running holds that sample.
 2. Apply the rule: After shutdown, submit can throw RejectedExecutionException.
-3. Compute the sample result: Take the result for order 12 and amount 100 first, then close the door.
+3.
 4. After that, write the boundary: shutdown in the middle of business code is the wrong place. It belongs to lifecycle.
 
 **Edges:** Boundary: shutdown in the middle of business code is the wrong place. It belongs to lifecycle. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
@@ -259,7 +260,7 @@ Then say the boundary. An exception inside the task arrives wrapped in Execution
 :::qa
 What bug ships if the team ignores the boundary of No new tasks?
 ---
-After shutdown, submit can throw RejectedExecutionException. The sample for this answer is order 12 with amount 100. Take the result for order 12 and amount 100 first, then close the door. That small dry run should come before any big architecture word, so the listener can see the rule.
+After shutdown, submit can throw RejectedExecutionException. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
 
 Then say the boundary. shutdown in the middle of business code is the wrong place. It belongs to lifecycle. The success case and the break both belong in the answer.
 :::

@@ -1,16 +1,17 @@
 ---
+description: "Learn the N plus one problem by counting queries around a small example."
 title: "The N plus one query problem"
 slug: n-plus-one
 section: spring
-description: "Learn the N plus one problem by counting queries around order 12 and amount 100."
+
 tags: [n-plus-one, join-fetch, lazy]
 ---
 
 ## Introduction
 
-The N plus one query problem is a rule you should be able to say out loud in a backend interview. N plus one means the first query loads N parents, and then one extra query runs for the children of each parent. A picture that helps: the list of three parcels is asked once, and then each parcel bill is requested from the counter separately. Keep order 12 and amount 100 on a scrap of paper while you read, because small numbers make the rule visible. By the end you should trace those two numbers without guessing.
+The N plus one query problem is a rule you should be able to say out loud in a backend interview. N plus one means the first query loads N parents, and then one extra query runs for the children of each parent. A picture that helps: the list of three parcels is asked once, and then each parcel bill is requested from the counter separately. By the end you should trace those two numbers without guessing.
 
-The chapter walks four stops: The extra queries, Why it shows up, Fixes, and How you notice. Each stop uses order 12 and amount 100 so the story stays concrete. The edge case that should stay in your notes is this: three orders cost 4 queries, one list plus three children, until a join replaces them. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+The chapter walks four stops: The extra queries, Why it shows up, Fixes, and How you notice. The edge case that should stay in your notes is this: three orders cost 4 queries, one list plus three children, until a join replaces them. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
 
 ## 1. The extra queries
 
@@ -20,11 +21,11 @@ The failure mode is part of the feature. With one order the problem looks small.
 
 ### 1.1 One plus N
 
-One plus N means this in plain words. The formula one plus N is one query for the parent list and one child query per parent. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. For three orders the query count is 4, and the sample order 12 shows amount 100. If you cannot recompute that by hand, the definition is still foggy.
+One plus N means this in plain words. The formula one plus N is one query for the parent list and one child query per parent. Walk the numbers before you add tool names. For three orders the query count is 4, and the sample order 12 shows amount 100. If you cannot recompute that by hand, the definition is still foggy.
 
-The boundary for One plus N is the case people skip. Treat N as the page size. A bigger page increases the extra queries too. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised. Keep the name One plus N tied to order 12 and amount 100 so the revision stays concrete.
+The boundary for One plus N is the case people skip. Treat N as the page size. A bigger page increases the extra queries too. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
 
-This program shows One plus N with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows One plus N with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java CountNPlusOne.java run
 public class CountNPlusOne {
@@ -57,29 +58,29 @@ Before you close the page, say the break without looking. A JSON serializer can 
 
 ### 2.1 Lazy list
 
-Read this as a bug you want to prevent. A lazy list starts as an empty proxy. Reading it fires a database call. The safe walk uses order 12 and amount 100. Order 12 with amount 100 is already in the parent query, but its items arrive in a separate query. That is Lazy list with the numbers still visible, not a definition floating alone.
+Read this as a bug you want to prevent. A lazy list starts as an empty proxy. Reading it fires a database call. Order 12 with amount 100 is already in the parent query, but its items arrive in a separate query. That is Lazy list with the numbers still visible, not a definition floating alone.
 
 Interviews stall on the edge, not on the definition. Touching a lazy list after the session is closed throws, and you do not even get the extra query. Keep amount 100 as the good input for Lazy list, then show the input that must not follow the same branch. That pair is the answer.
 
 ### 2.2 Each item hits the database
 
-Picture a whiteboard. On the left write order 12 and amount 100. One of three items belongs to order 12 with amount 100, and that item still costs one call. On the right write the name Each item hits the database. Each item gets its own call because the association did not ask for the data up front. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. One of three items belongs to order 12 with amount 100, and that item still costs one call. On the right write the name Each item hits the database. Each item gets its own call because the association did not ask for the data up front. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Adding a cache still leaves the first request as N plus 1. A cache helps the second request, not the first. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain Each item hits the database.
+A service that only rehearses the success path will ship the bug. Adding a cache still leaves the first request as N plus 1. A cache helps the second request, not the first. Write the bad input under the good one.
 
 ## 3. Fixes
 
-Start from the sample, then attach the name. Order 12 carries amount 100. Three orders now cost 1 query, with sample id 12 included. Keep order 12 and amount 100 as the sample beside this case. Call this part Fixes. A join fetch loads parent and child in one SQL statement. An entity graph states the same intent. A fresher should be able to repeat those two sentences without a slide.
+Start from the sample, then attach the name. Order 12 carries amount 100. Three orders now cost 1 query, with sample id 12 included. Call this part Fixes. A join fetch loads parent and child in one SQL statement. An entity graph states the same intent. A fresher should be able to repeat those two sentences without a slide.
 
 Now break the sample on purpose. Paging together with a join can duplicate rows and lie about the page size. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Fixes unfinished if you skip that line.
 
 ### 3.1 Join fetch
 
-A reviewer asks what Join fetch changes for a single request. Join fetch brings child columns in the same query, so the later loop does not need a separate call. You answer with the sample, not with a diagram full of arrows. Three orders and sample 12 now arrive in one query, and amount 100 is in that same result. Order 12 and amount 100 stay on the page until the result is obvious.
+A reviewer asks what Join fetch changes for a single request. Join fetch brings child columns in the same query, so the later loop does not need a separate call. You answer with the sample, not with a diagram full of arrows. Three orders and sample 12 now arrive in one query, and amount 100 is in that same result.
 
 Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Join fetch. Then apply this break: One join on a huge collection can create a very wide result. Sometimes two queries, parents then children by ids, are better. Both checks belong in the spoken answer.
 
-This program shows Join fetch with the JDK only. It is a concept-model because the framework jars are not on the classpath. The printed line is fixed, so you can match it by hand for order 12 and amount 100.
+This program shows Join fetch with the JDK only. It is a concept-model because the framework jars are not on the classpath.
 
 ```java CountJoinFetch.java run
 public class CountJoinFetch {
@@ -106,15 +107,15 @@ The failure mode is part of the feature. One query is a lie if some lazy field i
 
 ## 4. How you notice
 
-Picture a whiteboard. On the left write order 12 and amount 100. If the log shows four SQL statements while loading the list that includes order 12 and amount 100, that is N plus 1. On the right write the name How you notice. The way to notice is an SQL log or a test assertion that captures the query count. The two sides belong together, or the answer is only a slogan.
+Picture a whiteboard. On the right write the name How you notice. The way to notice is an SQL log or a test assertion that captures the query count. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Noticing for the first time in production is expensive. Assert the count in a test. Write the bad input under the good one. The good one stays order 12 and amount 100 while you explain How you notice.
+A service that only rehearses the success path will ship the bug. Noticing for the first time in production is expensive. Assert the count in a test. Write the bad input under the good one.
 
 ### 4.1 Log the SQL
 
-Separate the word from the effect. The word is Log the SQL. The effect on the sample is next. An SQL log shows each statement. You count them. You do not only look at the time. Four statements on the page for order 12 and amount 100 mean one list query and then three child queries. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+Separate the word from the effect. The word is Log the SQL. The effect on the sample is next. An SQL log shows each statement. You count them. You do not only look at the time.
 
-Put the boundary next to the result. With the log off, latency alone makes a slow query and N plus 1 look the same. Do not invent a private metric for a company while you explain it. The only numbers you need are order 12 and amount 100, plus the break that Log the SQL must handle.
+Put the boundary next to the result. With the log off, latency alone makes a slow query and N plus 1 look the same. Do not invent a private metric for a company while you explain it.
 
 ### 4.2 Count queries in a test
 
@@ -128,26 +129,27 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: The formula one plus N is one query for the parent list. | The formula one plus N is one query for the parent list and one child query per parent.
-line: Write the small count on the whiteboard Three parents, four round trips. | Write the small count on the whiteboard. Three parents, four round trips.
-line: A lazy list starts as an empty proxy Reading it fires a. | A lazy list starts as an empty proxy. Reading it fires a database call.
-line: Each item gets its own call because the association did not ask. | Each item gets its own call because the association did not ask for the data up front.
-line: Join fetch brings child columns in the same query, so the later. | Join fetch brings child columns in the same query, so the later loop does not need a separate call.
-line: One query means one round trip The data is the same Only. | One query means one round trip. The data is the same. Only the repeated trips stopped.
+line: The formula one plus N is one query for the parent list and one child query per parent.
+line: Write the small count on the whiteboard. Three parents, four round trips.
+line: A lazy list starts as an empty proxy. Reading it fires a database call.
+line: Each item gets its own call because the association did not ask for the data up front.
+line: Join fetch brings child columns in the same query, so the later loop does not need a separate call.
+line: One query means one round trip. The data is the same. Only the repeated trips stopped.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
 
 ## Summary
 
-- **1. The extra queries.** One plus N means this in plain words. The formula one plus N is one query for the parent list and one child query per parent. Walk the numbers before you add tool names. Order id is 12 and the amount is 100. For three orders the query count is 4, and the sample order 12 shows amount 100. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Why it shows up.** Read this as a bug you want to prevent. A lazy list starts as an empty proxy. Reading it fires a database call. The safe walk uses order 12 and amount 100. Order 12 with amount 100 is already in the parent query, but its items arrive in a separate query. That is Lazy list with the numbers still visible, not a definition floating alone.
-- **3. Fixes.** A reviewer asks what Join fetch changes for a single request. Join fetch brings child columns in the same query, so the later loop does not need a separate call. You answer with the sample, not with a diagram full of arrows. Three orders and sample 12 now arrive in one query, and amount 100 is in that same result. Order 12 and amount 100 stay on the page until the result is obvious.
-- **4. How you notice.** Separate the word from the effect. The word is Log the SQL. The effect on the sample is next. An SQL log shows each statement. You count them. You do not only look at the time. Four statements on the page for order 12 and amount 100 mean one list query and then three child queries. Anyone who can only say the word, and cannot show order 12 and amount 100, is not ready for the interview yet.
+- **1. The extra queries.** One plus N means this in plain words. The formula one plus N is one query for the parent list and one child query per parent. Walk the numbers before you add tool names. For three orders the query count is 4, and the sample order 12 shows amount 100. If you cannot recompute that by hand, the definition is still foggy.
+- **2. Why it shows up.** Read this as a bug you want to prevent. A lazy list starts as an empty proxy. Reading it fires a database call. Order 12 with amount 100 is already in the parent query, but its items arrive in a separate query. That is Lazy list with the numbers still visible, not a definition floating alone.
+- **3. Fixes.** A reviewer asks what Join fetch changes for a single request. Join fetch brings child columns in the same query, so the later loop does not need a separate call. You answer with the sample, not with a diagram full of arrows. Three orders and sample 12 now arrive in one query, and amount 100 is in that same result.
+- **4. How you notice.** Separate the word from the effect. The word is Log the SQL. The effect on the sample is next. An SQL log shows each statement. You count them. You do not only look at the time.
+- **5. Edge.** Boundary: Treat N as the page size. A bigger page increases the extra queries too. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
 
 ## Practice Questions
 
-1. Explain One plus N using order 12 and amount 100. What is the direct result, and what breaks at the boundary?
+1. What is the direct result, and what breaks at the boundary?
 
 :::answer
 **Answer:** Direct answer: The formula one plus N is one query for the parent list and one child query per parent. Sample: For three orders the query count is 4, and the sample order 12 shows amount 100.

@@ -112,11 +112,11 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: An async function always returns a promise. | async function hamesha promise return karti hai.
-line: await reads the value, not the promise object. | await value padhta hai, promise object nahi.
-line: await pauses that function, not the whole file. | await us function ko rokta hai, poori file ko nahi.
-line: Two awaits run in source order. | Do await source order mein chalte hain.
-line: A rejected await goes to catch like a throw. | Rejected await catch mein throw ki tarah jata hai.
+line: async function hamesha promise return karti hai.
+line: await value padhta hai, promise object nahi.
+line: await us function ko rokta hai, poori file ko nahi.
+line: Do await source order mein chalte hain.
+line: Rejected await catch mein throw ki tarah jata hai.
 line: Start the promise before you await it if you want work to overlap. | Kaam overlap karna ho to promise pehle banao, phir await.
 :::
 
@@ -128,6 +128,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Do awaits.** Sequence.js pehle ticket await karti hai, phir seat, phir dono print. Output ticket, seat hai. Dusra await pehle line tak nahi pahunchta. Yahi sequential flow hai. Agar aap dono ko ek saath shuru karna chahte, pehle dono promises banao, phir await: const a = Promise.resolve("ticket"); const b = Promise.resolve("seat"); phir await a; await b. Resolve hone wale promises pe farak chhota hai. Real slow kaam pe pehle start karna time bachata hai. Sample already resolved hai, isliye order dikhana kaafi hai.
 - **3. try aur catch.** async function main() { try { await Promise.reject(new Error("declined")); } catch (error) { console.log(error.message); } } declined print karega. await rejected promise pe throw ki tarah catch mein chala jata hai. Yeh .catch jaisa hi reason hai, syntax function ke andar hai. Sample success hai, yeh pattern assignment ka hai. Bina try ke rejection main() ki promise ko reject karti hai. Caller ko catch chahiye. Sample caller catch nahi lagati, isliye success path hi rakhi hai.
 - **4. Chhoti file.** Har sample ka shape yahi hai. Comment, async function main, andar await Promise.resolve, console.log, phir main(). Isse output stable hai. Aap extra log beech mein daaloge to expected output badlega. Course ki file ko pehle jaisa chalao, phir copy mein experiment. Await.js confirmed deti hai. Sequence.js ticket aur seat. Dono mein sirf success hai. Error alag copy mein try karo taaki expected file na toote.
+- **5. Edge.** await 5 bhi number 5 deta hai.
 
 ## Practice Questions
 

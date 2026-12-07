@@ -178,9 +178,9 @@ voice: en-US
 line: The three jobs are the functional scope for this video streaming lesson. | The three jobs are the functional scope.
 line: The lesson assumption says multiply 1000 by 3 to get 3000. | Say the lesson assumption as multiply 1000 by 3 to get 3000.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency is one request's wait. Throughput is how many finish per second.
-line: The deep-dive check prints 800. | The deep-dive check prints 800.
+line: The deep-dive check prints 800.
 line: I will say the gain and the cost before I call either side best. | Say the gain and the cost before calling either side best.
-line: These figures are a lesson assumption, not a private Netflix measurement. | These figures are a lesson assumption, not a private Netflix measurement.
+line: These figures are a lesson assumption, not a private Netflix measurement.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -192,8 +192,6 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **3. API.** Do not glue create and read onto one path where the method difference disappears. GET /titles/{id} returns the title. GET /titles/{id}/manifest returns the ladder. Chunks are fetched from the edge. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
 - **4. Data model.** Map the row to the API. The create call inserts the row. The read call finds that row by key. A title row holds id and name. A ladder row holds title id, rung index, and kbps. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. A playback position in seconds is stored so resume does not start at zero. Keep names plain. A clever abbreviation will stall you next week.
 - **5. High-level design.** Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the catalog API, the origin that stores chunks, and the edge that serves them. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 3000 and writes are 1000, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
-- **6. Deep dive.** The hard part is stepping down exactly one rung on a stall, and not jumping to the bottom in one move. Do not spread it past three steps. Step one is the input. Step two is the rule. Step three is the output 800. If stalls are greater than 0 and the index is greater than 0, subtract one from the index and read that kbps. If you open a new database, a new queue, and a new cache here together, you are giving a second high-level design, not a deep dive. Pick one mechanism and run it to the end. A second mechanism waits until the first one is finished.
-- **7. Trade-offs.** one stall moves from 1600 kbps to 800 kbps instead of stopping the picture The gain shows up when Play chunks from the edge at the current rung. If the gain is only 'our system is modern,' it is a slogan, not a gain. Tie it to 3000 or to 800. Do not write a gain you cannot justify with a number. Do not say that Netflix made this choice. You do not have that fact.
 
 ## Practice Questions
 

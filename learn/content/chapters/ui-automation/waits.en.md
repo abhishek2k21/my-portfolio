@@ -139,9 +139,9 @@ voice: en-US
 line: I click when the element is visible. | Click when it is visible.
 line: I wait while it is hidden. | Wait while it is hidden.
 line: I time out when the limit passes and it is still missing. | Timeout when it is still missing after the limit.
-line: A fixed sleep is not my first choice. | A fixed sleep is not the first choice.
+line: A fixed sleep is not the first choice.
 line: I write the locator and the last state in the report. | Write the locator and the last state.
-line: These numbers are a classroom limit. | These numbers are a classroom limit.
+line: These numbers are a classroom limit.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -152,6 +152,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Why not a fixed sleep.** A fixed sleep loses in two directions. If the page is fast, you waited for nothing. If the page is slow, you clicked too early anyway. Both lose. A condition wait clicks quickly on a fast page and keeps waiting on a slow page until the limit. That is what WaitTimeout shows: wait at 200, click when visible. Timing is a large cause of a flaky test. Flaky means the test passes and fails with no product change. Sleep hides timing. It does not repair it. A media app like Netflix often shows a spinner. You claim no spinner seconds. You name the condition: visible.
 - **3. A wait in the report.** Write three facts in a timeout report. Locator: css #play. Last state: hidden. Limit: 1000 lesson ms. Expected: visible. With that, a developer can see that the click never happened. The word timeout alone is not enough. A player like Netflix can hold many buttons. Without the locator you do not know which one. Without the state you do not know whether it was missing or hidden. Without the limit you do not know whether you allowed a millisecond or a minute. These three lines come straight from the concept model. You copy them into a bug when a classroom page is actually late. There is no page here, so the bug is optional. The facts are required.
 - **4. The answer you say.** The interview line: you click when the element is visible, you wait while it is hidden, and you time out when the limit passes and it is still missing. You do not start with a fixed sleep. The lesson numbers are 200 and 1000, a classroom, not a Netflix player budget. Then say the three output lines. That is enough. If they ask about implicit waits, say that is a driver default and you prefer an explicit condition so you know which element is waiting. Mixing the two makes time strange. One style, written down.
+- **5. Edge.** 1000 is not a real Netflix timeout.
 
 ## Practice Questions
 

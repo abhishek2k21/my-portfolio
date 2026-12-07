@@ -360,7 +360,7 @@ public class KeysetPage {
 - **3. N plus one round trips.** A loop then runs a separate query for each order's user.
 - **4. Do not hide the indexed column.** `city = 'Delhi'` looks that value up directly, so the plan is `SEARCH t USING INDEX idx_city`.
 - **5. Keyset pages instead of OFFSET.** `LIMIT 2 OFFSET 2` on this four-row table returns id `3` and id `4`, Neha and Kabir.
-- `idx_city` searches, and `ORDER BY id` wants a temp b-tree. `SELECT *` also brings salary. A loop over three orders is four trips, and a join is one. A function and a leading `%` scan. The keyset is `id > 2`.
+
 ## Practice Questions
 
 1. Why is the first plan line `SEARCH t USING INDEX idx_city`, and why does the second plan have a temp b-tree?

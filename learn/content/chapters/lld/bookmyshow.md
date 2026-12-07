@@ -181,6 +181,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Ek seat.** Dry run output se padho. A1 booked for Neha ka matlab flag true ho gaya aur naam Neha hai. A1 taken ka matlab doosri call ne flag nahi badla. Edge yeh hai ki taken pe bhi naam Ravi se replace ho jaye. Phir pehli user gayab hai aur screen pe Ravi hai. Program replace nahi karta. Interview mein dono lines bolo: success stores the name, failure leaves the name. Paytm jaisi app isi rule ko bade hall pe lagati hai. Yahan ek seat hai.
 - **3. Hall.** Dry run: book A1 Neha success, row A1=Neha A2=free. A2 ko chheda hi nahi gaya. Edge yeh hai ki book A1 galti se A2 ko bhi Neha likh de. Phir neighbour gayab hai aur do seats ek user ki ho jayengi. Program sirf ek key put karta hai. Row line is bug ko pakadne ke liye hai. Agar sirf A1 Neha print karo to A2 ka state andekha reh jata hai. Paytm jaisi app row dikhati hai. Lesson ek string mein row dikhata hai.
 - **4. Do log ek seat.** Sequence dry run: call 1 Neha, call 2 Ravi, output booked phir taken. Koi overlap nahi. Edge yeh hai ki aap race ka diagram pehle banao jab tak yeh do lines na dikhao. Interviewer sequence poochega. Lines dikhao, phir bolo do threads would both see free if the check and the write are separate. Version one mein check aur write ek method mein hain, phir bhi ek thread hai. Lock ka naam baad mein.
+- **5. Edge.** Taken pe naam replace ho to pehli user gayab hai.
 
 ## Practice Questions
 

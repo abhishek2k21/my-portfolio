@@ -134,11 +134,11 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: A class method lives on the prototype. | Class method prototype pe rehti hai.
+line: Class method prototype pe rehti hai.
 line: new builds the instance and the constructor sets fields. | new instance banata hai aur constructor fields set karta hai.
-line: Always write new in front of the class. | Class ke aage hamesha new likho.
+line: Class ke aage hamesha new likho.
 line: Call super before you use this in a subclass. | Subclass mein this se pehle super call karo.
-line: super.method keeps this as the child instance. | super.method this ko child instance rakhti hai.
+line: super.method this ko child instance rakhti hai.
 line: Use a class when you need many instances. | Class tab jab kai instances chahiye.
 :::
 
@@ -150,6 +150,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. extends.** class Captain extends Rider { constructor(name, vehicle) { super(name); this.vehicle = vehicle; } }. super(name) Rider constructor chalata hai, jo this.name set karta hai. Usse pehle this.vehicle likhna error hai. JavaScript derived constructor mein this tab tak ready nahi karta. Sample vehicle bike hai aur name Ravi. label() super.label() + " / " + this.vehicle return karti hai. Parent label sirf name deti hai. Child use extend karti hai. Output Ravi / bike hai.
 - **3. Kab class.** Class tab likho jab aap kai instances banana chahte ho aur methods share karni hon. Ek config object ke liye class extra hai. const config = { tax: 18 } seedha hai. new Config() sirf ek baar ho to fayda kam hai. Cart kai users ke liye banega, isliye class fit hai. Sample ek instance dikhati hai kyunki output chhota hai. Design mein do socho. Methods mein this use ho aur data har object ka alag ho, to class ya factory closure dono chalenge. Class padhne mein familiar hai.
 - **4. Chhoti class.** Chhoti class padhi jati hai. Owner aur count kaafi hain. add sirf count badalti hai. Discount, tax, aur print ek hi class mein mat ghuso. Print caller kare, jaise functions chapter mein return aur console.log alag the. Sample class return karti hai aur bahar console.log hai. Yeh test ke liye better hai. Aap add ka result variable mein rakh sakte ho. Side effect constructor mein mat daalo. Constructor sirf fields. Method kaam.
+- **5. Edge.** count own field hai, prototype pe nahi.
 
 ## Practice Questions
 

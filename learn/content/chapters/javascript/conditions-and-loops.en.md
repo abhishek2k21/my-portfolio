@@ -126,10 +126,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 voice: en-US
 line: Only the first true branch runs. | The first true branch runs.
 line: Zero is falsy, so test the number directly. | 0 is falsy. Test the number directly.
-line: switch matches with triple equals. | switch matches with triple equals.
-line: Write break at the end of a case. | Write break at the end of a case.
+line: switch matches with triple equals.
+line: Write break at the end of a case.
 line: A for loop updates the index after the body. | for updates the index after the body.
-line: continue skips this pass. break leaves the loop. | continue skips this pass. break leaves the loop.
+line: continue skips this pass. break leaves the loop.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -140,6 +140,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. switch.** switch compares one value to several cases, with strict equality. switch (city) { case "Pune": ... break; } runs only when city is exactly "Pune". "pune" will not match. If you skip break, execution falls into the next case. Sometimes that is on purpose, when two cases share one body. Most of the time it is a bug. Write break at the end of each case unless you mark the fall-through with a comment. default comes last and is for an unknown city.
 - **3. Loops.** A for loop has three parts: init, test, and update. for (let i = 0; i < fares.length; i += 1) runs the index from 0 up to one less than length. The last index is length - 1, because arrays start at 0. The loop stops when the test is false. The update happens after the body. while keeps only the test. while (left > 0) runs until you decrease left inside. If you forget to decrease it, the loop never stops. The update slot is visible in for, so for is safer for an index loop.
 - **4. break and continue.** continue does not kill the loop. It jumps to the update, in a for, and the next iteration starts. In a while it goes back to the test, so forgetting the update before continue inside a while can make an infinite loop. In a for the update slot runs by itself, so continue is safe. That is why the sample keeps continue inside for. 0 is skipped, 40 and 15 are added, and the total is 55. If you write break instead of continue, the total is only 40 and 15 never appears. The difference between the two keywords is clear from the output.
+- **5. Edge.** Without braces the next line can sit outside the if.
 
 ## Practice Questions
 

@@ -129,6 +129,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Publish.** -p 8080:80 can open 8080 on every interface. Other machines can reach the laptop if a firewall does not stop them. -p 127.0.0.1:8080:80 opens only loopback on that machine. Loopback is safer for a demo. In production a reverse proxy often listens on 80 or 443 and reaches the container over the inside network, without publishing the app port on the host. That is a later design. For now, understand -p: it is not a DNS name. It is a socket on the host.
 - **3. Inspect and debug.** The Containers object of docker network inspect demo-net has names and IPs. If api is not in the list, it is not on the network. docker network connect demo-net api can join it later, without a recreate. Disconnect separates it. You can move a running container. It is still better to write --network on the new run so a compose file or a script does not forget. The IP in inspect is an example. Do not copy it into config.
 - **4. A wrong assumption.** People copy an IP from inspect into application.properties. On the next deploy the IP changes and the app breaks. Keep an env variable API_BASE=http://api:8080. That name travels with the network. Baking an IP into a properties file in the image is two mistakes at once: environment inside a layer, and an unstable address. Use runtime -e. A name like the sample APP is enough. No real service-discovery product is required here.
+- **5. Edge.** The laptop does not know those names. It needs a publish.
 
 ## Practice Questions
 

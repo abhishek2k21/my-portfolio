@@ -121,7 +121,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 voice: en-US
 line: I store the two results, then I print them in a fixed order. | Do results store karta hoon, phir fixed order mein print.
 line: There is no thread and no race in this sample. | Is sample mein thread nahi aur race nahi.
-line: A shared cart makes parallel flaky. | Shared cart parallel ko flaky banata hai.
+line: Shared cart parallel ko flaky banata hai.
 line: I do not use sleep to force an order. | Order ke liye sleep nahi lagata.
 line: Checkout then search is one locked order. | Checkout then search ek locked order hai.
 line: I can explain a race without running one. | Main race ko bina chalaye explain kar sakta hoon.
@@ -135,6 +135,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Kya share nahi.** Parallel mein shared cart yeh karega ki kabhi checkout pehle item hataye kabhi search. Result badlega. Uber ride ka driver object share mat karo. Har test apna ride id laye. Static int sends Mockito chapter mein hai, aur woh bhi ek test ke andar hai, do tests ke beech nahi. Agar do tests ek static badlen to parallel flaky hai. Coupon SAVE10 pehle chapter ka hai. Parallel mein woh aur tez fail hoga. Fresh code har test. Yahi teen rules hain.
 - **3. Report order.** Agar har run ka order badle to aap sochoge test flaky hai jabki sirf print mila. Uber ke logs mein yeh hota hai. Aap classroom mein use nahi karte. Fixed order se diff sirf sachche fail pe laal hota hai. ParallelJoin ki joined line bhi fixed hai. then ka order checkout phir search hai, array wale se alag. Dono programs alag order dikhate hain taaki aap samjho order aap choose karte ho, race nahi. Choose karke lock karo. Expected likho.
 - **4. Bolna.** Ek minute: parallel runs tests together for speed. Shared cart, static fields, and one coupon make it flaky. This lesson stores two results and prints them in a fixed order. checkout then search on one sample, search then checkout on the other. I did not start a thread. Uber is the story. Phir ParallelJoin ki joined line dikhao. Itna kaafi hai. Thread.sleep se order mat sikhao.
+- **5. Edge.** Asli threads course ke bahar, sort ke saath.
 
 ## Practice Questions
 

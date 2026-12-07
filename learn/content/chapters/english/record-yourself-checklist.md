@@ -92,7 +92,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: One take. Pace, pause, stress, filler, one sound. | Ek take. Pace, pause, stress, filler, ek sound.
+line: Ek take. Pace, pause, stress, filler, ek sound.
 line: Stress was on build, which is what I wanted. | Stress build pe tha, yahi chahiye tha.
 line: I dropped the t in left. I will say left again. | Left ka t gira. Left dubara bolunga.
 line: One umm in the middle. Next time Let me think. | Beech mein ek umm. Agli baar Let me think.
@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Checklist: pace, pause, stress, filler, sound.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will re-record until it sounds like a film" mat bolo. "One take. I rushed the word build. I will say that word again" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

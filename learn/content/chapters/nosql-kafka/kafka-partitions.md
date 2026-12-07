@@ -148,6 +148,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Key slice choosti hai.** KeyToPartitionDemo order-1, order-2, aur phir order-1 chalata hai. Partition abs(hashCode) % n hai, n 2. order-1 dono baar partition 0. order-2 partition 1. Yeh deterministic hai. Random nahi. Kafka ka default partitioner murmur2 hai, Java hashCode nahi. Interview mein mat kehna ki broker yahi hashCode use karta hai. Kehna: same key same partition, hash se. Hamara hash Java ka hashCode hai.
 - **3. Padhna bhi slice se.** Reader ko partition 0 offset 1 do to message c hai. Partition 1 offset 1 abhi hai hi nahi, next 1 hai, matlab offset 0 likha ja chuka hai aur 1 khali hai. Galat partition par sahi offset galat message hai ya missing. Isliye commit bhi dono numbers yaad rakhe. Sirf offset commit karna kai slices par bhatakta hai. Agla chapter group ke saath commit ka idea layega. Yahan address seekho.
 - **4. Hash ko jhoot mat bolo.** Students broker ka source padhe bina hash ka naam lete hain aur phir output galat predict karte hain. Hamara program predict karta hai kyunki sum chhota hai. order-1 do baar 0. Yeh test hai. Jab aap asli client chalao, partition number alag ho sakta hai. Idea pass hona chahiye, number hamesha yahi nahi. Comment concept-model yahi seema hai. Page ko pata chalega yeh broker nahi hai.
+- **5. Edge.** Sirf offset bolna adhoora hai.
 
 ## Practice Questions
 

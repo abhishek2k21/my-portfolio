@@ -139,10 +139,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: When a partition happens I choose consistency or availability. CP refuses the writes. AP accepts them and the copies can disagree. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 5. | The first checkpoint prints 5.
-line: The second checkpoint prints 5. | The second checkpoint prints 5.
-line: During a partition you keep consistency or availability, not both. | During a partition you keep consistency or availability, not both.
-line: These figures are a lesson assumption, not a private measurement. | These figures are a lesson assumption, not a private measurement.
+line: The first checkpoint prints 5.
+line: The second checkpoint prints 5.
+line: During a partition you keep consistency or availability, not both.
+line: These figures are a lesson assumption, not a private measurement.
 line: I will not invent an internal number for WhatsApp. | Do not invent an internal number for WhatsApp.
 :::
 
@@ -150,10 +150,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. The choice during a partition.** CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture. Say this definition before the number, or the listener thinks you saw a WhatsApp dashboard. 
+- **1. The choice during a partition.** CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture. Say this definition before the number, or the listener thinks you saw a WhatsApp dashboard.
 - **2. How many writes stop if you choose consistency.** Five writes arrive while partition is true and the preference is consistency. All five are refused. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. How much diverges if you choose availability.** The same five writes with availability preferred are accepted, and the divergence count equals those five because the partition is true. Do not add this trace to the first output 5 unless the units match. This is not a private WhatsApp number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **4. How to say it.** When a partition happens I choose consistency or availability. CP refuses the writes. AP accepts them and the copies can disagree. That line has both the definition and the room for the number. CAP is about a network partition, a time when some machines cannot talk. Consistency here means a read does not see disagreeing copies. Availability means the system still answers. You cannot have both while the partition lasts. CP refuses some operations so the copies stay in agreement. AP answers anyway and the copies may diverge until they merge. Partition tolerance is not optional on a real network. The old slogan of picking two out of three in calm times is the wrong picture.
+- **3. How much diverges if you choose availability.** The same five writes with availability preferred are accepted, and the divergence count equals those five because the partition is true. Do not add this trace to the first output 5 unless the units match.
+- **4. How to say it.** When a partition happens I choose consistency or availability. CP refuses the writes. AP accepts them and the copies can disagree. That line has both the definition and the room for the number. Availability means the system still answers. You cannot have both while the partition lasts.
+- **5. Edge.** If the partition flag is false, a consistency preference refuses nothing, and divergence is zero.
 
 ## Practice Questions
 

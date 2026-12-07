@@ -162,6 +162,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Program 300.** Dry run output ko order mein padho. share 100 batata hai divide hua. A paid 300 batata hai payer. B owes A 100 aur C owes A 100 debts hain. Sum of debts 200, jo A ke extra 200 se match karta hai. Edge ek line mein sab chipka dena: A paid 300 B 100 C 100. Fail ka reason gayab ho jayega. Alag lines rakho. PhonePe jaisi app rows dikhati hai. Lesson println rows hain.
 - **3. Remainder.** Dry run: 300 / 3 = 100 aur 300 % 3 = 0, line share 100 remainder 0. 100 / 3 = 33 aur 100 % 3 = 1, line share 33 remainder 1. 33 * 3 = 99, ek rupaya bacha. Edge 33 ko hi share bolkar 1 drop kar dena. Teen log 33 dein to 99 jama honge, bill 100 tha. Ek rupaya short. Program remainder print karta hai taaki short dikhe. PhonePe jaisi app is paise ko kisi rule se baant sakti hai. Lesson rule abhi show hai, assign nahi.
 - **4. Group baad mein.** Doosra bill paper pe 200 ho sakta hai, phir bhi teen log, share alag. Dry run use jodta nahi. Edge 300 + 200 = 500 ko ek share bana dena bina bole ki do events the. History gayab. Version one ek event hai. Interview mein bolo one bill, one trace. PhonePe jaisi app feed dikhati hai. Lesson feed nahi hai. Ek event perfect rakho.
+- **5. Edge.** Net 300 bolne se sum zero nahi rehta.
 
 ## Practice Questions
 

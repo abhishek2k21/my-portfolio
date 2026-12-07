@@ -450,6 +450,7 @@ h
 - **3. Limits.** If the promise breaks, the array goes to the wrong slot, or it falls outright.
 - `letter - 'a'` is only for `a` through `z`. Check the length before an anagram. After plus and minus, every slot must be zero.
 - Read the trace again, including the empty input and the one-item case.
+
 ## Practice Questions
 
 1. Which index is `'d' - 'a'`? Does `count` store the letter at that index, or the count?

@@ -126,8 +126,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. Index and document.** An index name can be app-logs, for the lesson. A document is the JSON that holds cid and msg. The field cid is a key in that document. Do not mix those three words. An index is not a folder you open over SSH. The docs link is there so you can check a field name yourself.
 - **2. Health words, not a reading.** Elasticsearch health has names: green, yellow, and red. Green means assigned shards are treated as fine. Yellow means the primary exists but a replica is not assigned. Red means a primary is missing. Those are words. This page did not ping a cluster, so we claim no color. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
-- **3. Write path.** First think of the index with a mapping, then write documents. Without a mapping, Elasticsearch guesses, and cid might become text. The sample does not leave it to a guess. It writes the types. The docs link is there so you can check a field name yourself. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **4. Read the mapping.** Inside properties there are five fields: cid, level, service, msg, and @timestamp. The first three are keywords, msg is text, and the timestamp is a date. The example output repeats those types. There is no live acknowledged response, because no API call was made. If a sample contains a count, treat it as a lesson choice, not a live stat from a cluster.
+- **3. Write path.** First think of the index with a mapping, then write documents. Without a mapping, Elasticsearch guesses, and cid might become text. The sample does not leave it to a guess. It writes the types. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **4. Read the mapping.** Inside properties there are five fields: cid, level, service, msg, and @timestamp. The first three are keywords, msg is text, and the timestamp is a date. The example output repeats those types. There is no live acknowledged response, because no API call was made.
+- **5. Edge.** ord-1042 should not be cut into pieces.
 
 ## Practice Questions
 

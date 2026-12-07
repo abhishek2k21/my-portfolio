@@ -137,6 +137,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. A thread's state.** ThreadStatesDemo prints start new, then new to runnable, runnable to running, and running to terminated. Runnable means ready, waiting for a CPU. Running means the CPU is giving time to this one now. The difference is that ready and running are not the same. Many threads can be runnable. In this simple model a CPU runs one at a time. The scheduler is the next chapter. Here only the names.
 - **3. The rule of sharing.** Two threads can run the same method. The instructions are shared. The local variables are not. That is because the method frame is built on the stack. The menu object is one on the heap, and both references can see it. If you make a local copy of the menu, sharing ends, consistency is easier, and memory doubles. It is a choice. In our trace no copy was made. The line clearly says one menu.
 - **4. No race here.** If main started two Java threads and both wrote the menu, the OS would decide the print order and the expected output would break. So we did not start threads. We printed their names. This is not a lie. It is a diagram. When you want to show a race, write a test with a lock whose result is fixed, such as an atomic count. Do not build a flaky test without a lock.
+- **5. Edge.** Blocked is when it has stopped on a lock.
 
 ## Practice Questions
 

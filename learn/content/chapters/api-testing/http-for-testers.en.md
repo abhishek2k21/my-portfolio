@@ -138,7 +138,7 @@ line: 401 is a client problem. 500 is a server problem. | 401 client. 500 server
 line: I write the method, the path, and the body. | Method, path, and body.
 line: I do not send a request in this lesson. | No request is sent.
 line: I will not put a live key in the report. | No live key in the report.
-line: Family first, then the exact code. | Family first, then the exact code.
+line: Family first, then the exact code.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -149,6 +149,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. What pass means.** Family is not the whole meaning of pass. If a create expects 201, 200 is still success and the case can still fail. Write the expected number. Family only stops you from treating 500 like 400. API docs like Razorpay write the expected code. You claim no private docs page. You write a lesson expected result: POST /lesson/orders expects 201. If 200 arrives, the fail is expected 201 actual 200. That line looks like StatusMatch later. Here you start from the family so you do not call 500 a client bug.
 - **3. The report.** An API bug line is shorter than a UI bug line and more exact. Method POST, path /lesson/orders, expected 201, actual 500, body amount=100. On a payment like Razorpay you do not put a card number in this line. The classroom amount is enough. 500 is the server family, so you check your payload first and then the server. If the payload is amount=abc, write the client case first and do not blame 500. The family gives you that order. Also write the family word in the report: actual 500 server.
 - **4. A collection next.** In the next chapter you will keep requests in a collection. Login, create, and fetch. The order is fixed. Postman the product will not run. A Java array will run, with a concept-model comment. A team like Razorpay will keep a collection. You claim no file of theirs. You learn three names. The HTTP status is already yours. A collection is only a folder of those requests. Without the status, a collection is a pretty list. Family first, then the folder.
+- **5. Edge.** Do not treat 201 as fail only because it is not 200.
 
 ## Practice Questions
 

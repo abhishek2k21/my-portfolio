@@ -1,16 +1,17 @@
 ---
+description: "IoC aur DI ko ek chhota example se samjho, kyunki container helper deta hai aur class khud new nahi karti."
 title: "IoC aur Dependency Injection"
 slug: spring-core-di
 section: spring
-description: "IoC aur DI ko order 12 aur amount 100 se samjho, kyunki container helper deta hai aur class khud new nahi karti."
+
 tags: [ioc, dependency-injection, container]
 ---
 
 ## Introduction
 
-IoC aur Dependency Injection woh rule hai jo backend interview mein zor se bolna chahiye. Inversion of Control, short mein IoC, ka matlab hai ki aapki class helper ko new nahi karti. Dependency Injection, short mein DI, ka matlab hai ki woh helper bahar se pass hota hai. Ek tasveer jo madad karti hai: restaurant order 12 khud plate karta hai, rider ko platform deta hai, restaurant rider ko hire nahi karta. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+IoC aur Dependency Injection woh rule hai jo backend interview mein zor se bolna chahiye. Inversion of Control, short mein IoC, ka matlab hai ki aapki class helper ko new nahi karti. Dependency Injection, short mein DI, ka matlab hai ki woh helper bahar se pass hota hai. Ek tasveer jo madad karti hai: restaurant order 12 khud plate karta hai, rider ko platform deta hai, restaurant rider ko hire nahi karta. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Container new ka malik hai, Pass karne ke do tarike, Interface aur fake, Startup pe fail. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: agar helper ka naam missing hai to app start hote hi fail honi chahiye, amount 100 ke beech mein nahi. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Container new ka malik hai, Pass karne ke do tarike, Interface aur fake, Startup pe fail. Jo edge notes mein rehni chahiye woh yeh hai: agar helper ka naam missing hai to app start hote hi fail honi chahiye, amount 100 ke beech mein nahi. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Container new ka malik hai
 
@@ -20,7 +21,7 @@ Failure mode feature ka hissa hai. Agar business method ke andar phir bhi new li
 
 ### 1.1 Inversion of Control
 
-Inversion of Control ka matlab yeh hai. IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 se pehle container billing object aur tax helper bana chuka hota hai, isliye amount 100 request ke andar new nahi hota. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Inversion of Control ka matlab yeh hai. IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 se pehle container billing object aur tax helper bana chuka hota hai, isliye amount 100 request ke andar new nahi hota. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Agar aapka code helper pe new karta rehta hai, to container control mein nahi hai aur test helper ko badal nahi sakta. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Inversion of Control poora nahi hota.
 
@@ -28,9 +29,9 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Agar aapka code h
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki billing ko tax percent 5 milta hai, amount 100 ka tax 5 banta hai, aur total 105 return hota hai. Is walk ka naam Dependency injection hai. DI ka matlab hai ki zaroori object parameter ki tarah aata hai, isliye class apni zaroorat likhti hai, use khud nahi banati. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Null helper amount 100 ke pehle use pe crash karega, jo startup failure se late hai. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Dependency injection ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Null helper amount 100 ke pehle use pe crash karega, jo startup failure se late hai. Dependency injection ko edge ke bina chhodna nahi chahiye.
 
-Yeh program Dependency injection ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Dependency injection ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java DiOrderTotal.java run
 public class DiOrderTotal {
@@ -59,27 +60,27 @@ Page band karne se pehle break bina dekhe bolo. Private field ko reflection se s
 
 ### 2.1 Constructor injection
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Constructor injection helper ko constructor argument banati hai, isliye field final reh sakti hai aur object kabhi aadha nahi hota. Safe walk mein order 12 aur amount 100 hai. Order 12 ke liye new Billing(tax) helper store karta hai, phir amount 100 pe 5 percent tax laga kar total 105 deta hai. Yahi Constructor injection hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Constructor injection helper ko constructor argument banati hai, isliye field final reh sakti hai aur object kabhi aadha nahi hota. Order 12 ke liye new Billing(tax) helper store karta hai, phir amount 100 pe 5 percent tax laga kar total 105 deta hai. Yahi Constructor injection hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Argument bhoolna compile error hai, jo pehli order pe null pointer se zyada clear aur pehle aata hai. Amount 100 ko Constructor injection ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
 ### 2.2 Setter injection
 
-Whiteboard pe left side order 12 aur amount 100 likho. Pehle khaali billing banti hai, phir setTax chalta hai, aur tab order 12 amount 100 leta hai. Right side pe naam Setter injection likho. Setter injection pehle object banati hai aur helper baad mein set karti hai, yeh tabhi theek hai jab helper sach mein optional ho. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Pehle khaali billing banti hai, phir setTax chalta hai, aur tab order 12 amount 100 leta hai. Right side pe naam Setter injection likho. Setter injection pehle object banati hai aur helper baad mein set karti hai, yeh tabhi theek hai jab helper sach mein optional ho. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Agar request construction aur setter ke beech aa jaye, to amount 100 null helper ke saath chala jata hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Setter injection samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Agar request construction aur setter ke beech aa jaye, to amount 100 null helper ke saath chala jata hai. Good input ke neeche bad input likho.
 
 ## 3. Interface aur fake
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 pe TaxCalculator.tax 5 return kare, chahe peeche wala object asli ho ya fake. Is walk ka naam Interface aur fake hai. Interface pe depend karne se wahi billing class asli tax client se bhi baat karti hai aur test ke fake se bhi. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Concrete HTTP class pe depend karoge to unit test ko network chahiye padega. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Interface aur fake ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Concrete HTTP class pe depend karoge to unit test ko network chahiye padega. Interface aur fake ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 Interface pe likho
 
-Reviewer poochta hai ki Interface pe likho ek request pe kya badalta hai. Interface methods ki list hai bina body ke, aur billing ko interface type rakhna chahiye, ek concrete class nahi. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe TaxCalculator.tax(100) 5 return karta hai, chahe peeche real client ho ya fake. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki Interface pe likho ek request pe kya badalta hai. Interface methods ki list hai bina body ke, aur billing ko interface type rakhna chahiye, ek concrete class nahi. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe TaxCalculator.tax(100) 5 return karta hai, chahe peeche real client ho ya fake.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Interface pe likho ka happy path hai. Phir yeh break lagao: Agar billing seedha HTTP class import kare, to unit test network ke bina nahi chalega. Dono check boli hui answer mein hone chahiye. Naam Interface pe likho ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Interface pe likho ka happy path hai. Phir yeh break lagao: Agar billing seedha HTTP class import kare, to unit test network ke bina nahi chalega. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 Test mein fake
 
@@ -89,17 +90,17 @@ Failure mode feature ka hissa hai. Agar fake hamesha 0 de aur production tax 5 h
 
 ## 4. Startup pe fail
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 amount 100 tab tak nahi chalta jab tak taxPercent naam register na ho. Right side pe naam Startup pe fail likho. Achhi failure woh hai jo container start hote waqt aaye, jab app abhi traffic lene se inkaar kar sakti hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 amount 100 tab tak nahi chalta jab tak taxPercent naam register na ho. Right side pe naam Startup pe fail likho. Achhi failure woh hai jo container start hote waqt aaye, jab app abhi traffic lene se inkaar kar sakti hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Circular dependency ka matlab hai do class ek doosre ko constructor mein maangti hain, isliye koi pehle ban nahi sakti. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Startup pe fail samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Circular dependency ka matlab hai do class ek doosre ko constructor mein maangti hain, isliye koi pehle ban nahi sakti. Good input ke neeche bad input likho.
 
 ### 4.1 Missing bean
 
 Shabd aur asar alag karo. Shabd Missing bean hai. Bean woh object hai jise container manage karta hai, aur missing bean ka matlab hai ki jo naam maanga gaya woh register hi nahi tha. Billing taxPercent maangti hai, map mein naam nahi hai, aur order 12 amount 100 ke saath chalta hi nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Naam ki spelling galat ho aur aap default 0 laga do, to yeh baad mein logic bug jaisa dikhega, startup pe nahi. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Missing bean ko handle karna hai.
+Result ke bagal mein boundary rakho. Naam ki spelling galat ho aur aap default 0 laga do, to yeh baad mein logic bug jaisa dikhega, startup pe nahi. Company ka private number mat ghado.
 
-Yeh program Missing bean ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Missing bean ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java DiMissingBean.java run
 public class DiMissingBean {
@@ -134,26 +135,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: IoC means the framework, the library that starts the app, calls new,. | IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai.
-line: DI means a required object arrives as a parameter, so the class. | DI ka matlab hai ki zaroori object parameter ki tarah aata hai, isliye class apni zaroorat likhti hai, use khud nahi banati.
-line: Constructor injection passes the helper as a constructor argument, so the field. | Constructor injection helper ko constructor argument banati hai, isliye field final reh sakti hai aur object kabhi aadha nahi hota.
-line: Setter injection builds the object first and sets the helper later, which. | Setter injection pehle object banati hai aur helper baad mein set karti hai, yeh tabhi theek hai jab helper sach mein optional ho.
-line: An interface is a list of methods without bodies, and billing should. | Interface methods ki list hai bina body ke, aur billing ko interface type rakhna chahiye, ek concrete class nahi.
-line: A fake is a test object that returns a fixed answer, and. | Fake ek test object hai jo fixed jawab deta hai, aur injection hi test ko woh fake pass karne deta hai.
+line: IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai.
+line: DI ka matlab hai ki zaroori object parameter ki tarah aata hai, isliye class apni zaroorat likhti hai, use khud nahi banati.
+line: Constructor injection helper ko constructor argument banati hai, isliye field final reh sakti hai aur object kabhi aadha nahi hota.
+line: Setter injection pehle object banati hai aur helper baad mein set karti hai, yeh tabhi theek hai jab helper sach mein optional ho.
+line: Interface methods ki list hai bina body ke, aur billing ko interface type rakhna chahiye, ek concrete class nahi.
+line: Fake ek test object hai jo fixed jawab deta hai, aur injection hi test ko woh fake pass karne deta hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Container new ka malik hai.** Inversion of Control ka matlab yeh hai. IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 se pehle container billing object aur tax helper bana chuka hota hai, isliye amount 100 request ke andar new nahi hota. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Pass karne ke do tarike.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Constructor injection helper ko constructor argument banati hai, isliye field final reh sakti hai aur object kabhi aadha nahi hota. Safe walk mein order 12 aur amount 100 hai. Order 12 ke liye new Billing(tax) helper store karta hai, phir amount 100 pe 5 percent tax laga kar total 105 deta hai. Yahi Constructor injection hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Interface aur fake.** Reviewer poochta hai ki Interface pe likho ek request pe kya badalta hai. Interface methods ki list hai bina body ke, aur billing ko interface type rakhna chahiye, ek concrete class nahi. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe TaxCalculator.tax(100) 5 return karta hai, chahe peeche real client ho ya fake. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Container new ka malik hai.** Inversion of Control ka matlab yeh hai. IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 se pehle container billing object aur tax helper bana chuka hota hai, isliye amount 100 request ke andar new nahi hota. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Pass karne ke do tarike.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Constructor injection helper ko constructor argument banati hai, isliye field final reh sakti hai aur object kabhi aadha nahi hota. Order 12 ke liye new Billing(tax) helper store karta hai, phir amount 100 pe 5 percent tax laga kar total 105 deta hai. Yahi Constructor injection hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. Interface aur fake.** Reviewer poochta hai ki Interface pe likho ek request pe kya badalta hai. Interface methods ki list hai bina body ke, aur billing ko interface type rakhna chahiye, ek concrete class nahi. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe TaxCalculator.tax(100) 5 return karta hai, chahe peeche real client ho ya fake.
 - **4. Startup pe fail.** Shabd aur asar alag karo. Shabd Missing bean hai. Bean woh object hai jise container manage karta hai, aur missing bean ka matlab hai ki jo naam maanga gaya woh register hi nahi tha. Billing taxPercent maangti hai, map mein naam nahi hai, aur order 12 amount 100 ke saath chalta hi nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Agar aapka code helper pe new karta rehta hai, to container control mein nahi hai aur test helper ko badal nahi sakta. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Inversion of Control ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai. Sample: Order 12 se pehle container billing object aur tax helper bana chuka hota hai, isliye amount 100 request ke andar new nahi hota.
@@ -233,22 +235,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-IoC aur Dependency Injection pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Swiggy ka koi private number mat likhna.
+IoC aur Dependency Injection pe ek chhota note likho. Kam se kam char line hon, aur Swiggy ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Constructor injection kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-Constructor injection helper ko constructor argument banati hai, isliye field final reh sakti hai aur object kabhi aadha nahi hota. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke liye new Billing(tax) helper store karta hai, phir amount 100 pe 5 percent tax laga kar total 105 deta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Constructor injection helper ko constructor argument banati hai, isliye field final reh sakti hai aur object kabhi aadha nahi hota. Order 12 ke liye new Billing(tax) helper store karta hai, phir amount 100 pe 5 percent tax laga kar total 105 deta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Argument bhoolna compile error hai, jo pehli order pe null pointer se zyada clear aur pehle aata hai. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Setter injection ko order 12 aur amount 100 pe kaise dry-run karoge?
+Setter injection ko ek chhota example pe kaise dry-run karoge?
 ---
-Setter injection pehle object banati hai aur helper baad mein set karti hai, yeh tabhi theek hai jab helper sach mein optional ho. Is sawal ka sample order 12 aur amount 100 hai. Pehle khaali billing banti hai, phir setTax chalta hai, aur tab order 12 amount 100 leta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Setter injection pehle object banati hai aur helper baad mein set karti hai, yeh tabhi theek hai jab helper sach mein optional ho. Pehle khaali billing banti hai, phir setTax chalta hai, aur tab order 12 amount 100 leta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Agar request construction aur setter ke beech aa jaye, to amount 100 null helper ke saath chala jata hai. Happy path aur break dono chahiye.
 :::
@@ -256,7 +258,7 @@ Boundary alag se bolo. Agar request construction aur setter ke beech aa jaye, to
 :::qa
 Agar team Interface pe likho ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-Interface methods ki list hai bina body ke, aur billing ko interface type rakhna chahiye, ek concrete class nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 pe TaxCalculator.tax(100) 5 return karta hai, chahe peeche real client ho ya fake. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Interface methods ki list hai bina body ke, aur billing ko interface type rakhna chahiye, ek concrete class nahi. Order 12 pe TaxCalculator.tax(100) 5 return karta hai, chahe peeche real client ho ya fake. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Agar billing seedha HTTP class import kare, to unit test network ke bina nahi chalega. Happy path aur break dono chahiye.
 :::
@@ -264,7 +266,7 @@ Boundary alag se bolo. Agar billing seedha HTTP class import kare, to unit test 
 :::qa
 Test mein fake ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Fake ek test object hai jo fixed jawab deta hai, aur injection hi test ko woh fake pass karne deta hai. Is sawal ka sample order 12 aur amount 100 hai. Fake amount 100 pe 5 deta hai, isliye order 12 ka test total 105 expect karta hai aur asli service call nahi karta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Fake ek test object hai jo fixed jawab deta hai, aur injection hi test ko woh fake pass karne deta hai. Fake amount 100 pe 5 deta hai, isliye order 12 ka test total 105 expect karta hai aur asli service call nahi karta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Agar fake hamesha 0 de aur production tax 5 ho, to test bug chhupa dega, isliye test ka naam stubbed rate bolna chahiye. Happy path aur break dono chahiye.
 :::
@@ -272,7 +274,7 @@ Boundary alag se bolo. Agar fake hamesha 0 de aur production tax 5 ho, to test b
 :::qa
 Inversion of Control samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 se pehle container billing object aur tax helper bana chuka hota hai, isliye amount 100 request ke andar new nahi hota. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+IoC ka matlab hai ki framework, woh library jo app ko start karti hai, new call karti hai, aur aapki class ko taiyar object milta hai. Order 12 se pehle container billing object aur tax helper bana chuka hota hai, isliye amount 100 request ke andar new nahi hota. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Agar aapka code helper pe new karta rehta hai, to container control mein nahi hai aur test helper ko badal nahi sakta. Happy path aur break dono chahiye.
 :::
@@ -280,7 +282,7 @@ Boundary alag se bolo. Agar aapka code helper pe new karta rehta hai, to contain
 :::qa
 Dependency injection ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-DI ka matlab hai ki zaroori object parameter ki tarah aata hai, isliye class apni zaroorat likhti hai, use khud nahi banati. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ki billing ko tax percent 5 milta hai, amount 100 ka tax 5 banta hai, aur total 105 return hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+DI ka matlab hai ki zaroori object parameter ki tarah aata hai, isliye class apni zaroorat likhti hai, use khud nahi banati. Order 12 ki billing ko tax percent 5 milta hai, amount 100 ka tax 5 banta hai, aur total 105 return hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Null helper amount 100 ke pehle use pe crash karega, jo startup failure se late hai. Happy path aur break dono chahiye.
 :::

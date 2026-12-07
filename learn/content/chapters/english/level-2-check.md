@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Har prompt ek kaam ka scene hai, grammar ka naam nahi.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I will read all six models and then speak" mat bolo. "I will speak each prompt, then open that model" bolo.
+- **5. Edge.** Ek line mein do grammar trick mat ghusaao. Ek pattern, ek line.
 
 ## Practice Questions
 

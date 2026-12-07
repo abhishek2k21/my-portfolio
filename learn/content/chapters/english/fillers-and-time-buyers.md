@@ -92,7 +92,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: Let me think. How do I put this? | Let me think. How do I put this? Do time-buyers. Umm nahi.
+line: Let me think. How do I put this? Do time-buyers. Umm nahi.
 line: Just a second. The blocker is access to the logs. | Ek second. Blocker logs ka access hai.
 line: How do I put this? The gate on the left, the blue board. | Kaise kahun? Left gate, blue board.
 line: Let me think. Dinner at 8, not 7. | Sochta hoon. Dinner 8 baje, 7 nahi.
@@ -107,9 +107,10 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 ## Summary
 
 - **1. Pehle line bolo.** Pehle yeh bolo: "Let me think. How do I put this?" Let me think. How do I put this? Do time-buyers. Umm nahi.
-- **2. Line kaise banti hai.** Let me think.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Umm umm umm" mat bolo. "Let me think. How do I put this?" bolo.
+- **4. Edge.** Apna naam ya sheher mat badlo is drill mein.
+- **5. Edge.** Agar ending gir jaye to line do baar bolo.
 
 ## Practice Questions
 

@@ -120,8 +120,9 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 - **1. A page, not a number.** A table is enough at the start. Build a chart when you know which field you want to count. A chart without a question is only color. This lesson has no chart, so no number has to be invented. Read the line out loud and point at the level and the message separately, because they do different jobs.
 - **2. Saved search JSON.** The JSON attributes hold a title, columns, and a sort. The title says lesson filter. There are no hits, no total, and no aggregations. The example output says the same: columns only. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
-- **3. How you use it.** Write the question: what are the lines for this cid. Then keep those columns. A second question, such as how many errors per minute, is another panel, and you build it when you have data. There is no data now, so there is no second panel. Read the line out loud and point at the level and the message separately, because they do different jobs.
-- **4. Read the JSON.** The file is small. Three things sit inside attributes. The example output says columns only. If you see a hits key in some export, do not expect it here. We left it out. The output below is an example. This site did not run a log cluster. This remains only a learning example, not a number from a live system, so do not treat the copy as production.
+- **3. How you use it.** Write the question: what are the lines for this cid. Then keep those columns. A second question, such as how many errors per minute, is another panel, and you build it when you have data. There is no data now, so there is no second panel.
+- **4. Read the JSON.** The file is small. Three things sit inside attributes. The example output says columns only. If you see a hits key in some export, do not expect it here. We left it out. The output below is an example. This site did not run a log cluster.
+- **5. Edge.** The words lesson filter are in the title.
 
 ## Practice Questions
 

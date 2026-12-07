@@ -96,10 +96,8 @@ line: If I finish by four, I will raise the pull request. | A real future. Finis
 line: If the tests stay red, I will not deploy. | Use this with a teammate or a manager.
 line: If the cab cancels, I will take the metro. | Use this outside, with a driver, a shop, or a stranger.
 line: If you are late, dinner will be in the fridge. | Use this at home, with family or the people you live with.
-line: If I finish by four, I will raise the pull request. | The if-clause of a real future keeps a present form. Will stays in the result.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: What will you do if the tests fail? | Ask this back so the other person has a turn.
-line: If I finish by four, I will raise the pull request. | The second line of the short turn. Add it only if they are still listening.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -110,6 +108,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Do not put will in the if-clause when the result already has will.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "If I will finish by four, I will raise the pull request". Keep "If I finish by four, I will raise the pull request".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

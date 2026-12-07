@@ -92,7 +92,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: The thing you click to pay. The button. | Jispe click karke pay karte ho. Button. Pehle describe, phir shabd aa jaye to use karo.
+line: Jispe click karke pay karte ho. Button. Pehle describe, phir shabd aa jaye to use karo.
 line: The place in the tool where the jobs wait. The queue. | Tool mein jahan jobs ruki hoti hain. Queue.
 line: The place where the trains stop under the road. The metro. | Jahan train sadak ke neeche rukti hai. Metro.
 line: The paper the landlord wants. The receipt. | Jo paper landlord maangta hai. Receipt.
@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Receipt: the paper that proves I paid.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I forgot the word, I am so bad at English" mat bolo. "The thing you click to pay. The button" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

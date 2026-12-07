@@ -139,6 +139,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Live regions.** One case you can retell is enough to show that you understand A live region. A live region announces a change. Assertive interrupts. Polite waits. Off means do not announce. Paytm prints assertive, polite, and off. A payment failure is assertive. A balance refresh is polite. A decorative icon is off. Do not put assertive on a region that updates on a timer. When you speak, keep assertive separate from polite.
 - **3. Landmarks.** Landmarks is the idea to name first. Landmarks name the large parts of a page so a reader can jump. One main, a nav if there are links, and a form if there is a payment form. Paytm can mark the pay form as the main task and the footer links as nav. Do not wrap every card in a landmark. Too many jumps is noise. Name a nav if there are two, such as primary and footer. When you speak, keep main separate from every card.
 - **4. How to say it.** One case you can retell is enough to show that you understand Three points. Prefer native HTML, pick the live mode, and name the outline. Paytm's two files show native versus aria and the three live modes. Mention the label if they ask about the amount field. Do not quote an accessibility score. When you speak, keep native HTML separate from a score.
+- **5. Edge.** An ARIA role does not add the keyboard.
 
 ## Practice Questions
 

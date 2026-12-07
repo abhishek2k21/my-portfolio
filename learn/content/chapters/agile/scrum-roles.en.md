@@ -92,7 +92,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: The product owner orders the work. The team builds it. The scrum master clears blockers. | The product owner orders the work. The team builds it. The scrum master clears blockers.
+line: The product owner orders the work. The team builds it. The scrum master clears blockers.
 line: I do not wait for the scrum master to tell me the next bug. | Use this with a teammate or a manager.
 line: The person who orders the menu is not the person who cooks. | Use this outside, with a driver, a shop, or a stranger.
 line: I will explain the three roles without a chart. | Use this at home, with family or the people you live with.
@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Product owner: value and order.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "The scrum master assigns my tasks". Keep "I pull the next story. The scrum master helps if I am blocked".
+- **5. Edge.** Do not change your city or your job in this first pass.
 
 ## Practice Questions
 

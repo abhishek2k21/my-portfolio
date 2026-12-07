@@ -200,6 +200,7 @@ Chunte waqt is order mein socho. Field almost hamesha private. Package ke andar 
 - **3. Organizing your packages.** Apna package ka naam kaam se rakho, company ke slogan se nahi.
 - **4. Access modifiers.** Member sirf usi class ke andar dikhta hai.
 - package ka naam folder hai, class ka naam file hai. private class tak, default package tak, protected package aur subclass tak, public har us jagah tak jahan class khud dikhti ho.
+
 ## Practice Questions
 
 1. `package shop.orders;` ke baad class file kis folder mein honi chahiye, aur `java` command pe poora naam kya likhoge?

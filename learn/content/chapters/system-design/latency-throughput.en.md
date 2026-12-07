@@ -131,8 +131,8 @@ line: Latency is the wait for one request. Throughput is how many finish per sec
 line: On this path the hops add up to 75 milliseconds. | The hops on this path add to 75 milliseconds.
 line: Capacity is 500 per second and 720 arrive, so the gap is 220. | Capacity is 500 per second, 720 arrive, and the gap is 220.
 line: I will not add milliseconds to requests per second. | Do not add milliseconds to requests per second.
-line: A queue adds wait on top of the 75 millisecond service time. | A queue adds wait on top of the 75 millisecond service time.
-line: These figures are lesson assumptions, not a private measurement. | These figures are lesson assumptions, not a private measurement.
+line: A queue adds wait on top of the 75 millisecond service time.
+line: These figures are lesson assumptions, not a private measurement.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -143,6 +143,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Throughput: work finished in one second.** Do not treat capacity as peak CPU until you have measured it. Here 500 is a given assumption, so the subtraction stays simple. If a real system does 500 only while the database is healthy, and the database slows down, capacity falls. Then the gap grows. In the interview say: given capacity 500 and arrival 720, the uncovered rate is 220 per second. The word given keeps the assumption visible.
 - **3. A queue raises latency.** Do a small dry run. At second 1 there are 220 requests in line and no older line. Capacity is 500, but arrival was 720, so 220 remain. If the next second has the same gap, the line becomes 440. Latency cannot stay '75 ms' then, because the wait of 440 requests will exceed the service time. I am not asking for an exact queue-delay formula here. I want the direction right: a longer line, a longer wait, and throughput still 500.
 - **4. Both numbers together.** A beginner often says the number first because the number is what they remember. 75 is weak until you say it is the sum of three hops. 220 is weak until you say it is arrival minus capacity. The definition gives the number a source. Without a source, the interviewer may think you saw a company's internal dashboard. You added a lesson assumption. That difference is credibility.
+- **5. Edge.** If there is no network hop, the sum is 60 ms, but then you must say that is a different scene.
 
 ## Practice Questions
 

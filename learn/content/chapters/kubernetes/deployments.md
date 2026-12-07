@@ -153,6 +153,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Selector.** Agar selector app: menu-api hai aur template label app: other hai, to create fail. Error selector does not match template labels jaisa hota hai. Yeh tab hota hai jab koi label rename kare aur selector bhool jaaye. Purane Deployment ka selector change karna mushkil hai. Woh immutable hota hai kai versions mein. Naya naam naya Deployment hai. Purane ko delete karke naya banana downtime ho sakta hai. Isliye pehle din label sahi rakho. app naam stable rakho.
 - **3. Commands.** kubectl get deploy menu-api READY 3/3 dikha sakta hai. UP-TO-DATE kitne pods latest template pe hain. AVAILABLE kitne minimum time se ready hain. Rollout ke dauran UP-TO-DATE aur AVAILABLE alag ho sakte hain. Abhi static count mein teeno 3 hone chahiye jab sab theek ho. 0/3 image pull ya crash hai. describe deployment events dikhata hai. ReplicaFailure wahan hota hai. get rs se dekho CURRENT 0 hai ya nahi.
 - **4. Kitne replicas.** replicas: 0 pods hata deta hai aur Deployment object rehta hai. Wapas 3 karne pe pods laut aate hain. Yeh delete se alag hai. Maintenance mein kabhi scale to zero hota hai. Bhool jao to app gayab lagti hai aur object get deploy mein maujood hota hai. READY 0/0 dekh kar samajh jao. Sample 3 rakhta hai. Production number capacity se aata hai, is file se nahi. Koi company ka 3 yahan claim nahi hai.
+- **5. Edge.** scale command file se drift kar sakti hai. File update karo.
 
 ## Practice Questions
 

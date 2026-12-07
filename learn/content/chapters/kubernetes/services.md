@@ -142,6 +142,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Types.** 10.96.0.12 jaisa address cluster ki service range se aata hai. Woh aapka laptop ka address nahi. Ping uspe aksar fail hota hai, kyunki woh kube-proxy ka rule hai, hamesha ek real interface nahi. curl cluster ke andar se karo. Laptop se directly curl mat karo aur yeh mat kaho Service tooti hai. port-forward use karo. Sample IP example hai. Aapka cluster doosri range de sakta hai. Use company network map mat samajhna.
 - **3. Selector bugs.** Sabse common bug label typo hai. Service app: menu dikhe aur pod app: menu-api. Endpoints empty. get pods -l app=menu khali. get pods -l app=menu-api teen pods. Selector ko pod ke label jaisa karo, ya ulta. Deployment ke template labels bhi wahi hone chahiye, pichhle chapter se. Teen jagah ek string: template, selector of deploy, selector of service. Ek jagah galat likha to traffic nahi jaata aur pods chal rahe dikhte hain. Yeh bahut confusing lagta hai. Endpoints se pakdo.
 - **4. Daily use.** kubectl apply -f service.yaml Service banata hai chahe pods abhi na hon. Endpoints baad mein bhar jaate hain jab pods ready hon. Order: Deployment pehle ya Service pehle, dono chalenge. Empty endpoints shuru mein normal hai. Hamesha ke liye empty hai to label bug hai. get svc TYPE aur PORT dikhata hai. CLUSTER-IP None na ho. External-IP ClusterIP type pe empty hota hai. Woh missing cloud nahi hai. Type hi andar ka hai.
+- **5. Edge.** Replica count 3 hone se endpoints 3 nahi bante jab tak ready na hon.
 
 ## Practice Questions
 

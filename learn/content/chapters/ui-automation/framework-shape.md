@@ -133,10 +133,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 voice: en-US
 line: I keep tests, pages, data, and config apart. | Tests, pages, data, aur config alag rehte hain.
 line: A locator lives in pages. A row lives in data. | Locator pages mein hai. Row data mein hai.
-line: The password stays out of the repo. | Password repo se bahar rehta hai.
+line: Password repo se bahar rehta hai.
 line: One change should touch one folder. | Ek change ek folder chhue.
 line: I will not open a network connection from config. | Config se network nahi kholunga.
-line: An empty folder is not a design. | Khali folder design nahi hai.
+line: Khali folder design nahi hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -147,6 +147,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Ek file ka rule.** Misplace tab dikhta hai jab ek chhota change bahut si files chhue. Aapne locator test mein chhoda, isliye har test badla. Use pages mein le jao. Aapne password page class mein chhoda, isliye review mein secret dikha. Use hatao. Aapne production url data row mein chhoda, isliye koi lesson row live site pe chali gayi. Use config se bahar rakho aur production ko default mat banao. Myntra jaisi catalogue pe yeh galti mehngi hai. Classroom mein bhi wahi rule hai. Program aapko sahi ghar batata hai. Aap file ko us ghar mein socho.
 - **3. Secret aur host.** Framework ke andar secret rakhna sabse mehngi galti hai. Git history use bhoolti nahi. Classroom mein demo-buyer kaafi hai. Password mat likho. Real card mat likho. Myntra jaisi checkout pe yeh rule roz ka hai. Aap unke vault claim nahi karte. Aap apni file ko saaf rakhte ho. ConfigSplit user ko data mein bhejta hai, lekin user ka matlab naam hai, secret nahi. Agar aap kind password doge to woh tests mein gir jayega, jo aur bura hai. Isliye password ko kind hi mat banao. Use program se bahar rakho.
 - **4. Bolna.** Interview line: I split tests, pages, data, and config so one kind of change touches one folder. Locators live in pages, rows in data, the host in config, and the expected result in tests. Passwords stay out. This is a classroom layout, not a Myntra repo. Phir ConfigSplit ki teen lines bolo. Itna kaafi hai. Tree ka diagram whiteboard pe char boxes ka hai. Bees boxes mat banao. Chhote tree se aap control dikhate ho. Bade tree se aap copy dikhate ho.
+- **5. Edge.** Reports folder tab jab sawal ho.
 
 ## Practice Questions
 

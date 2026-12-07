@@ -114,10 +114,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: A selector is a pattern that matches elements. | Selector pattern hai.
-line: A declaration sets one property. | Declaration ek property set karti hai.
-line: The cascade picks one winner for each property. | Cascade har property ka ek winner chunta hai.
+line: Declaration ek property set karti hai.
+line: Cascade har property ka ek winner chunta hai.
 line: Specificity is a tuple, not a pile of points. | Specificity tuple hai, points nahi.
-line: One id beats any number of classes. | Ek id kitni bhi classes se aage hai.
+line: Ek id kitni bhi classes se aage hai.
 line: If specificity ties, the later rule wins. | Specificity same ho to baad wala rule jeetta hai.
 :::
 
@@ -129,6 +129,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Type, class, aur id.** Type selector tag name hota hai: `p`, `h1`, `article`, `a`. Yeh har us naam ke element se match karta hai, page ke kisi bhi hisse mein, jab tak aap use combinator se narrow na karo. `p { color: #222222; }` hero card ke price paragraph pe bhi lagta hai aur neeche wale teaching line pe bhi. Yeh tab theek hai jab har paragraph ka base color same ho. Yeh tab galat hai jab aap sirf price ka color badalna chahte ho. Uske liye class hai. Type selector specificity mein sabse halka hota hai.
 - **3. Combinators.** `article p` descendant combinator hai. Beech ka space matlab hai p article ke andar kahin bhi ho. `article > p` child combinator hai. Yeh sirf woh p hai jo article ka seedha child ho, pote nahi. Card ke structure mein price paragraph seedha child hai, isliye dono match karte hain. Agar aap price ko ek div ke andar daal do, to `article > p` usse miss kar dega aur `article p` phir bhi pakdega. Combinator khud specificity nahi badhata. Weight un selectors ka hai jo uske dono taraf hain.
 - **4. Cascade aur specificity.** Cascade ka matlab hai ek element ki ek property ke liye ek computed winner. Kai declarations match kar sakti hain. Browser unhe sort karta hai. Pehle origin aur importance. Aapki normal author style user agent ki normal style ko hara deti hai. `!important` importance badal deta hai. Yeh specificity ka point nahi hai. Author stylesheet ka !important normal inline style ko bhi hara sakta hai. Isliye !important rare rakho. Woh agli file ko band kar deta hai. Normal inline `style` attribute normal selectors ko hara deta hai. Shuruat mein inline style mat likho.
+- **5. Edge.** Jo property likhi hi nahi, woh race mein nahi hai.
 
 ## Practice Questions
 

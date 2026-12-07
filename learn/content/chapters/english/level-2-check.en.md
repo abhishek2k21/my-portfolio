@@ -110,6 +110,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. How the line is built.** Each prompt is a work scene, not the name of a grammar rule.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I will read all six models and then speak". Keep "I will speak each prompt, then open that model".
+- **5. Edge.** Do not stuff two grammar tricks into one line. One pattern, one line.
 
 ## Practice Questions
 

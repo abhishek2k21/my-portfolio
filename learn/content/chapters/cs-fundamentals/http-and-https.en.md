@@ -138,6 +138,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. HTTPS.** HttpsExtraDemo's order is: TCP connected, TLS handshake done, HTTP GET /menu inside TLS, status 200, wire shows ciphertext. Without TLS the first program shows idli. With TLS the wire does not show idli. A router in the middle cannot read the path. That was end to end in the OSI chapter. A certificate proves the server's name. There is no certificate for example.local here. There is no handshake byte either. The order is enough.
 - **3. The wrong status.** Many APIs hide an error in the body of a 200. The client thinks it succeeded, then a field is missing. Keep the status true. 4xx means the client should fix it. 5xx means the server should fix it. 200 is for when the data is like menu idli. Our body is idli, not an error. This small honesty saves a lot of debugging.
 - **4. Next is DNS.** The account of the HTTP chapter: GET /menu HTTP/1.1, Host example.local, 200, body idli. On HTTPS the same request is inside TLS, and the wire is ciphertext. 200 means the data is real. Cookie and cache are names, not a print. We are not writing their path.
+- **5. Edge.** POST would have a body. Not here.
 
 ## Practice Questions
 

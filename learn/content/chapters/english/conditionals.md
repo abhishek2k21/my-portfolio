@@ -96,10 +96,8 @@ line: If I finish by four, I will raise the pull request. | Chaar baje tak khata
 line: If the tests stay red, I will not deploy. | Tests red rahe to deploy nahi karunga.
 line: If the cab cancels, I will take the metro. | Cab cancel hui to metro lunga.
 line: If you are late, dinner will be in the fridge. | Late aaye to dinner fridge mein hoga.
-line: If I finish by four, I will raise the pull request. | If future condition mein present form rakhta hai. Will result mein rehta hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: What will you do if the tests fail? | Tests fail hue to kya karoge.
-line: If I finish by four, I will raise the pull request. | Turn ki doosri line, detail ke liye.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
@@ -110,6 +108,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** If wali clause mein will mat lagao jab result mein will hai.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "If I will finish by four, I will raise the pull request" mat bolo. "If I finish by four, I will raise the pull request" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

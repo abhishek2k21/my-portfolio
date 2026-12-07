@@ -96,7 +96,6 @@ line: I had been debugging for two hours before the standup. | The debugging wen
 line: I had been reading the logs for an hour before I found the error. | Use this with a teammate or a manager.
 line: I had been walking for twenty minutes before I found the gate. | Use this outside, with a driver, a shop, or a stranger.
 line: The rice had been cooking for thirty minutes before I checked it. | Use this at home, with family or the people you live with.
-line: I had been debugging for two hours before the standup. | After had, you need been and the ing form. Had debugging drops the middle piece.
 line: Let me think. | Use this when you need a second, then finish the main line.
 line: How long had you been debugging before the standup? | Ask this back so the other person has a turn.
 line: Then the standup started. | The second line of the short turn. Add it only if they are still listening.
@@ -107,9 +106,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the pattern first.** Say this first: "I had been debugging for two hours before the standup". The debugging went on for two hours, and then the standup arrived.
-- **2. How the line is built.** Had been plus verb-ing.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "I had debugging for two hours before the standup". Keep "I had been debugging for two hours before the standup".
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

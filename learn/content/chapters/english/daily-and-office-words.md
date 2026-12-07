@@ -96,7 +96,6 @@ line: My blocker is access to the logs. | Blocker ek line mein bolo. Lambi kahan
 line: I will share the update before the deadline. | Deadline se pehle update. Before the deadline.
 line: The queue is long. I will miss the bus. | Queue lambi hai. Bus miss ho sakti hai.
 line: I have a dentist appointment at 6. I need to leave by 5. | Appointment 6 baje hai. 5 baje nikalna hai.
-line: My blocker is access to the logs. | Blocker ek noun phrase hona chahiye. Lambi because wali line sunne wale ko pakad nahi aati.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: What is the deadline? | Deadline poochho, andaza mat lagao.
 line: I raised a pull request. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Standup: kal, aaj, blocker.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "My blocker is I am not able to do because of some access" mat bolo. "My blocker is access to the logs" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

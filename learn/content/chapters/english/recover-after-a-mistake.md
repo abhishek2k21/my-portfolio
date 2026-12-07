@@ -96,7 +96,6 @@ line: Sorry, let me say that again. I sent the build. | Sorry, dubara bolta hoon
 line: Let me correct that. The run took eighteen minutes, not forty. | Sahi karta hoon. Atharah minute, chaalees nahi.
 line: Sorry, the left gate, not the right. | Left gate, right nahi.
 line: I meant 8, not 7. | 8 baje, 7 nahi.
-line: Sorry, let me say that again. I sent the build. | Explanation se galti badi ho jaati hai. Sahi line use chhoti karti hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Is the corrected line clear? | Sahi line clear hai?
 line: I sent the build. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Sorry, let me say that again.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "Sorry sorry I am so bad, let me explain why I said that" mat bolo. "Sorry, let me say that again. I sent the build" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

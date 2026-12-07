@@ -96,7 +96,6 @@ line: I work in Pune. | Main Pune mein kaam karta hoon. Yeh roz ki aadat hai, is
 line: I review pull requests every morning. | Har subah pull requests dekhta hoon. Yeh aadat hai.
 line: This bus goes to Kothrud. | Yeh bus Kothrud jaati hai. Fact hai.
 line: I cook dinner on weeknights. | Weeknight ko dinner banata hoon.
-line: I work in Pune. | Every day aadat hai. Continuous is minute ke liye hai, isliye time word se ladta hai.
 line: Let me think. | Sochne ke liye Let me think bolo, phir line poori karo. Khamoshi mat rakho.
 line: Where do you work? | Unse poochho woh kahan kaam karte hain.
 line: I usually start at ten. | Turn ki doosri line, detail ke liye.
@@ -110,6 +109,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Subject bolo, phir base verb.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "I am working in Pune every day" mat bolo. "I work in Pune" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 

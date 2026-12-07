@@ -179,9 +179,9 @@ voice: en-US
 line: The three jobs are the functional scope for this distributed cache lesson. | The three jobs are the functional scope.
 line: The lesson assumption says multiply 20000 by 1024 to get 20480000. | Say the lesson assumption as multiply 20000 by 1024 to get 20480000.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency is one request's wait. Throughput is how many finish per second.
-line: The deep-dive check prints 10 2. | The deep-dive check prints 10 2.
+line: The deep-dive check prints 10 2.
 line: I will say the gain and the cost before I call either side best. | Say the gain and the cost before calling either side best.
-line: These figures are a lesson assumption, not a private Amazon measurement. | These figures are a lesson assumption, not a private Amazon measurement.
+line: These figures are a lesson assumption, not a private Amazon measurement.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -193,8 +193,6 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **3. API.** Do not glue create and read onto one path where the method difference disappears. GET /cache/{key} returns the value or a miss. PUT /cache/{key} stores a value and a TTL. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
 - **4. Data model.** Map the row to the API. The create call inserts the row. The read call finds that row by key. A cache entry holds key, value, expiry, and the slot that picked the node. A shard here means that slot, one slice of the keys. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. Expiry is the TTL. After it, the entry is stale and the next get is a miss. Keep names plain. A clever abbreviation will stall you next week.
 - **5. High-level design.** Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the app server, the cache nodes, and the database behind a miss. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 20480000 and writes are 20000, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
-- **6. Deep dive.** The hard part is computing slot and node with modulo so every server agrees where key 42 lives. Do not spread it past three steps. Step one is the input. Step two is the rule. Step three is the output 10 2. slot is 42 mod 16, which is 10. node is 10 mod 4, which is 2. If you open a new database, a new queue, and a new cache here together, you are giving a second high-level design, not a deep dive. Pick one mechanism and run it to the end. A second mechanism waits until the first one is finished.
-- **7. Trade-offs.** every app server can find key 42 on node 2 without asking the others The gain shows up when Put a value with a TTL, which means a time after which the entry is stale. If the gain is only 'our system is modern,' it is a slogan, not a gain. Tie it to 20480000 or to 10 2. Do not write a gain you cannot justify with a number. Do not say that Amazon made this choice. You do not have that fact.
 
 ## Practice Questions
 

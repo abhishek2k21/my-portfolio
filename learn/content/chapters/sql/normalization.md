@@ -244,7 +244,7 @@ phone
 - **3. Second normal form.** 2NF tab sawal hai jab primary key composite ho, yaani do ya zyada columns.
 - **4. Third normal form and BCNF.** 3NF ka matlab hai transitive dependency na ho.
 - **5. Denormalization.** Is chapter ki teen rows pe join dheema nahi hai.
-- `Rahul, Neha` 1NF todta hai. Instructor sirf course pe hai, yeh 2NF todta hai. Phone instructor pe hai, yeh 3NF todta hai. BCNF har determinant ko candidate key maangta hai. View copy nahi hai. Summary copy hai, aur use refresh chahiye.
+
 ## Practice Questions
 
 1. Meera ka phone output ki kaun si do rows pe hai, aur ek copy badalne se update anomaly kaise banti hai?

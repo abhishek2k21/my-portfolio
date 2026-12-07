@@ -1,26 +1,27 @@
 ---
+description: "Config aur profiles ko ek chhota example se samjho, kyunki dev aur prod ki setting alag honi chahiye."
 title: "Config aur profiles"
 slug: config-profiles
 section: spring
-description: "Config aur profiles ko order 12 aur amount 100 se samjho, kyunki dev aur prod ki setting alag honi chahiye."
+
 tags: [config, profiles, environment]
 ---
 
 ## Introduction
 
-Config aur profiles woh rule hai jo backend interview mein zor se bolna chahiye. Config woh values hain jo code ke bahar rehti hain, aur profile un values ka naam hai jo ek environment ke liye active hoti hain. Ek tasveer jo madad karti hai: ek hi lock hai, lekin ghar ki chabi aur office ki chabi alag pocket mein rehti hai. Padhte waqt order 12 aur amount 100 kagaz pe rakho, kyunki chhote number rule ko dikha dete hain. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Config aur profiles woh rule hai jo backend interview mein zor se bolna chahiye. Config woh values hain jo code ke bahar rehti hain, aur profile un values ka naam hai jo ek environment ke liye active hoti hain. Ek tasveer jo madad karti hai: ek hi lock hai, lekin ghar ki chabi aur office ki chabi alag pocket mein rehti hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
 
-Is chapter mein char stops hain: Properties bind, Profiles, Environment override, Secrets. Har stop order 12 aur amount 100 use karta hai, isliye kahani concrete rehti hai. Jo edge notes mein rehni chahiye woh yeh hai: prod password ko git mein commit karna sabse bada config bug hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+Is chapter mein char stops hain: Properties bind, Profiles, Environment override, Secrets. Jo edge notes mein rehni chahiye woh yeh hai: prod password ko git mein commit karna sabse bada config bug hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
 
 ## 1. Properties bind
 
 Rule ko ek baar chala kar seekho. Property ek key value pair hai. Binding us string ko field ke type mein badal kar object mein bhar deti hai. Execution chhoti hai: order 12, amount 100. Order 12 pe tax key 5 bind hoti hai, amount 100 ka tax 5 banta hai. Uske baad Properties bind woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
 
-Failure mode feature ka hissa hai. Galat type, jaise tax ki jagah text, startup pe fail hona chahiye. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Properties bind kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi. Naam Properties bind ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Failure mode feature ka hissa hai. Galat type, jaise tax ki jagah text, startup pe fail hona chahiye. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Properties bind kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
 
 ### 1.1 Key aur value
 
-Key aur value ka matlab yeh hai. Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Key aur value ka matlab yeh hai. Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
 
 Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Typo wali key silently ignore ho sakti hai aur tax 0 reh jata hai, isliye startup pe required key check karo. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Key aur value poora nahi hota.
 
@@ -28,9 +29,9 @@ Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Typo wali key sil
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 ko int tax 5 se multiply karke 5 deta hai, string jod kar 1005 nahi. Is walk ka naam Type conversion hai. Conversion ka matlab hai string 5 ko int 5 banana, taaki aap uspe multiply kar sako. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Khali string ko number mein convert karna fail hota hai. Default chup chap 0 mat banao. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Type conversion ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Khali string ko number mein convert karna fail hota hai. Default chup chap 0 mat banao. Type conversion ko edge ke bina chhodna nahi chahiye.
 
-Yeh program Type conversion ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Type conversion ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java TaxBind.java run
 public class TaxBind {
@@ -58,11 +59,11 @@ Page band karne se pehle break bina dekhe bolo. Active profile set na ho to gala
 
 ### 2.1 Dev aur prod file
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai. Safe walk mein order 12 aur amount 100 hai. Order 12 profile dev pe db-dev choosta hai aur amount 100 usi url pe jaata hai. Yahi Dev aur prod file hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai. Order 12 profile dev pe db-dev choosta hai aur amount 100 usi url pe jaata hai. Yahi Dev aur prod file hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
 
 Interview definition pe nahi, edge pe atakta hai. Dono files mein same key ho to profile wali value jeetti hai, base file nahi. Amount 100 ko Dev aur prod file ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
 
-Yeh program Dev aur prod file ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai. Print ek fixed line hai, isliye order 12 aur amount 100 ko haath se match kar sakte ho.
+Yeh program Dev aur prod file ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
 
 ```java ProfilePick.java run
 public class ProfilePick {
@@ -83,21 +84,21 @@ dev db-dev order 12 amount 100
 
 ### 2.2 Active profile flag
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 tab db-dev use karta hai jab flag dev ho, aur amount 100 usi choice pe depend karta hai. Right side pe naam Active profile flag likho. Active profile ek flag hai jo process start hote waqt diya jata hai, code ke andar if se nahi. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 tab db-dev use karta hai jab flag dev ho, aur amount 100 usi choice pe depend karta hai. Right side pe naam Active profile flag likho. Active profile ek flag hai jo process start hote waqt diya jata hai, code ke andar if se nahi. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Code mein profile ka naam hard-code karoge to test aur prod dono ek hi file pe atak jayenge. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Active profile flag samjha rahe ho.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Code mein profile ka naam hard-code karoge to test aur prod dono ek hi file pe atak jayenge. Good input ke neeche bad input likho.
 
 ## 3. Environment override
 
 Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki TAX env 5 ho to amount 100 ka tax 5 hai, chahe file mein kuch aur ho. Is walk ka naam Environment override hai. Environment variable property ko override karti hai. Jo process ke bahar set hai, woh file se upar hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
 
-Ab sample ko jaan boojh kar todo. Missing required env pe app ko start hote hi rukna chahiye, pehli request pe nahi. Notes mein order 12 aur amount 100 success row reh sakti hai, lekin boundary batati hai code ko kya rokna hai ya kya dobara karna hai. Environment override ko edge ke bina chhodna nahi chahiye.
+Ab sample ko jaan boojh kar todo. Missing required env pe app ko start hote hi rukna chahiye, pehli request pe nahi. Environment override ko edge ke bina chhodna nahi chahiye.
 
 ### 3.1 File ke upar env
 
-Reviewer poochta hai ki File ke upar env ek request pe kya badalta hai. Override ka matlab hai same key ki env value file value ko hata deti hai. Jawab sample se do, arrow wale diagram se nahi. File tax 0 kahe aur env 5 de, to order 12 amount 100 pe tax 5 hi lagega. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+Reviewer poochta hai ki File ke upar env ek request pe kya badalta hai. Override ka matlab hai same key ki env value file value ko hata deti hai. Jawab sample se do, arrow wale diagram se nahi. File tax 0 kahe aur env 5 de, to order 12 amount 100 pe tax 5 hi lagega.
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh File ke upar env ka happy path hai. Phir yeh break lagao: Galat env naam, jaise TAXES ki jagah TAX, override nahi karega aur purani file value chalegi. Dono check boli hui answer mein hone chahiye. Naam File ke upar env ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh File ke upar env ka happy path hai. Phir yeh break lagao: Galat env naam, jaise TAXES ki jagah TAX, override nahi karega aur purani file value chalegi. Dono check boli hui answer mein hone chahiye.
 
 ### 3.2 Missing env
 
@@ -107,15 +108,15 @@ Failure mode feature ka hissa hai. Khali string aur missing key alag hain. Khali
 
 ## 4. Secrets
 
-Whiteboard pe left side order 12 aur amount 100 likho. Order 12 ka local run default password se chal sakta hai, lekin amount 100 wala prod run env se password leta hai. Right side pe naam Secrets likho. Secret woh value hai jo leak hone pe nuksan kare, jaise password ya token. Woh git mein nahi honi chahiye. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Order 12 ka local run default password se chal sakta hai, lekin amount 100 wala prod run env se password leta hai. Right side pe naam Secrets likho. Secret woh value hai jo leak hone pe nuksan kare, jaise password ya token. Woh git mein nahi honi chahiye. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Example file mein asli password likh doge to woh commit ho jata hai. Good input ke neeche bad input likho. Good input order 12 aur amount 100 hi hai jab aap Secrets samjha rahe ho. Naam Secrets ko order 12 aur amount 100 se baandh kar rakho, kyunki revision concrete honi chahiye.
+Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Example file mein asli password likh doge to woh commit ho jata hai. Good input ke neeche bad input likho.
 
 ### 4.1 Git mein password nahi
 
 Shabd aur asar alag karo. Shabd Git mein password nahi hai. Jo ek baar git mein chala gaya, woh history mein rehta hai. Password wahan likhna band karo. Order 12 ke example mein password changeme rakho, aur amount 100 wale prod secret ko env pe rakho. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
 
-Result ke bagal mein boundary rakho. Baad mein file se password hata dena kaafi nahi, kyunki purana commit use ab bhi dikhata hai. Company ka private number mat ghado. Jo numbers chahiye woh order 12 aur amount 100 hain, aur woh break jo Git mein password nahi ko handle karna hai.
+Result ke bagal mein boundary rakho. Baad mein file se password hata dena kaafi nahi, kyunki purana commit use ab bhi dikhata hai. Company ka private number mat ghado.
 
 ### 4.2 Local default
 
@@ -129,26 +130,27 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: A properties file is text The key name must match the field. | Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati.
-line: Conversion means turning the string 5 into the int 5 so you. | Conversion ka matlab hai string 5 ko int 5 banana, taaki aap uspe multiply kar sako.
-line: application-dev and application-prod are different files The active profile lays one of. | application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai.
-line: The active profile is a flag given when the process starts, not. | Active profile ek flag hai jo process start hote waqt diya jata hai, code ke andar if se nahi.
-line: An override means the environment value for the same key replaces the. | Override ka matlab hai same key ki env value file value ko hata deti hai.
-line: When required config is missing, startup should fail, or the app takes. | Required config missing ho to startup fail honi chahiye, warna app galat default ke saath traffic le leti hai.
+line: Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati.
+line: Conversion ka matlab hai string 5 ko int 5 banana, taaki aap uspe multiply kar sako.
+line: application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai.
+line: Active profile ek flag hai jo process start hote waqt diya jata hai, code ke andar if se nahi.
+line: Override ka matlab hai same key ki env value file value ko hata deti hai.
+line: Required config missing ho to startup fail honi chahiye, warna app galat default ke saath traffic le leti hai.
 :::
 
 Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
 
 ## Summary
 
-- **1. Properties bind.** Key aur value ka matlab yeh hai. Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order id 12 hai aur amount 100 hai. Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Profiles.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai. Safe walk mein order 12 aur amount 100 hai. Order 12 profile dev pe db-dev choosta hai aur amount 100 usi url pe jaata hai. Yahi Dev aur prod file hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Environment override.** Reviewer poochta hai ki File ke upar env ek request pe kya badalta hai. Override ka matlab hai same key ki env value file value ko hata deti hai. Jawab sample se do, arrow wale diagram se nahi. File tax 0 kahe aur env 5 de, to order 12 amount 100 pe tax 5 hi lagega. Jab tak result saaf na ho, order 12 aur amount 100 page pe rehne chahiye.
+- **1. Properties bind.** Key aur value ka matlab yeh hai. Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+- **2. Profiles.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai. Order 12 profile dev pe db-dev choosta hai aur amount 100 usi url pe jaata hai. Yahi Dev aur prod file hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+- **3. Environment override.** Reviewer poochta hai ki File ke upar env ek request pe kya badalta hai. Override ka matlab hai same key ki env value file value ko hata deti hai. Jawab sample se do, arrow wale diagram se nahi. File tax 0 kahe aur env 5 de, to order 12 amount 100 pe tax 5 hi lagega.
 - **4. Secrets.** Shabd aur asar alag karo. Shabd Git mein password nahi hai. Jo ek baar git mein chala gaya, woh history mein rehta hai. Password wahan likhna band karo. Order 12 ke example mein password changeme rakho, aur amount 100 wale prod secret ko env pe rakho. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
+- **5. Edge.** Boundary: Typo wali key silently ignore ho sakti hai aur tax 0 reh jata hai, isliye startup pe required key check karo. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
 
 ## Practice Questions
 
-1. Key aur value ko order 12 aur amount 100 se samjhao. Seedha result kya hai, aur boundary pe kya toot ta hai?
+1. Seedha result kya hai, aur boundary pe kya toot ta hai?
 
 :::answer
 **Jawab:** Seedha jawab: Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati. Sample: Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai.
@@ -228,22 +230,22 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 ## Assignment
 
-Config aur profiles pe ek chhota note likho. Order 12 aur amount 100 ka dry run likho, phir ek boundary likho jahan input missing, zero, late, ya repeat ho. Kam se kam char line hon, aur Paytm ka koi private number mat likhna.
+Config aur profiles pe ek chhota note likho. Kam se kam char line hon, aur Paytm ka koi private number mat likhna.
 
 ## Q&A
 
 :::qa
 Dev aur prod file kya hai, ek aisi definition mein jo fresher dohra sake?
 ---
-application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 profile dev pe db-dev choosta hai aur amount 100 usi url pe jaata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+application-dev aur application-prod alag files hain. Active profile unme se ek ko upar rakhti hai. Order 12 profile dev pe db-dev choosta hai aur amount 100 usi url pe jaata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Dono files mein same key ho to profile wali value jeetti hai, base file nahi. Happy path aur break dono chahiye.
 :::
 
 :::qa
-Active profile flag ko order 12 aur amount 100 pe kaise dry-run karoge?
+Active profile flag ko ek chhota example pe kaise dry-run karoge?
 ---
-Active profile ek flag hai jo process start hote waqt diya jata hai, code ke andar if se nahi. Is sawal ka sample order 12 aur amount 100 hai. Order 12 tab db-dev use karta hai jab flag dev ho, aur amount 100 usi choice pe depend karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Active profile ek flag hai jo process start hote waqt diya jata hai, code ke andar if se nahi. Order 12 tab db-dev use karta hai jab flag dev ho, aur amount 100 usi choice pe depend karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Code mein profile ka naam hard-code karoge to test aur prod dono ek hi file pe atak jayenge. Happy path aur break dono chahiye.
 :::
@@ -251,7 +253,7 @@ Boundary alag se bolo. Code mein profile ka naam hard-code karoge to test aur pr
 :::qa
 Agar team File ke upar env ki boundary ignore kare to kaun sa bug ship hota hai?
 ---
-Override ka matlab hai same key ki env value file value ko hata deti hai. Is sawal ka sample order 12 aur amount 100 hai. File tax 0 kahe aur env 5 de, to order 12 amount 100 pe tax 5 hi lagega. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Override ka matlab hai same key ki env value file value ko hata deti hai. File tax 0 kahe aur env 5 de, to order 12 amount 100 pe tax 5 hi lagega. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Galat env naam, jaise TAXES ki jagah TAX, override nahi karega aur purani file value chalegi. Happy path aur break dono chahiye.
 :::
@@ -259,7 +261,7 @@ Boundary alag se bolo. Galat env naam, jaise TAXES ki jagah TAX, override nahi k
 :::qa
 Missing env ke liye sirf happy path interview mein kamzor jawab kyun hai?
 ---
-Required config missing ho to startup fail honi chahiye, warna app galat default ke saath traffic le leti hai. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 tabhi tax lagaye jab TAX maujood ho, khaali hone pe start mat hone do. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Required config missing ho to startup fail honi chahiye, warna app galat default ke saath traffic le leti hai. Order 12 amount 100 tabhi tax lagaye jab TAX maujood ho, khaali hone pe start mat hone do. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Khali string aur missing key alag hain. Khali string ko valid zero mat samjho. Happy path aur break dono chahiye.
 :::
@@ -267,7 +269,7 @@ Boundary alag se bolo. Khali string aur missing key alag hain. Khali string ko v
 :::qa
 Key aur value samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
 ---
-Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati. Is sawal ka sample order 12 aur amount 100 hai. Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Properties file text hoti hai. Key ka naam code ke field se match hona chahiye, warna value kahin nahi jaati. Order 12 ke liye tax=5 amount 100 pe 5 percent lagata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Typo wali key silently ignore ho sakti hai aur tax 0 reh jata hai, isliye startup pe required key check karo. Happy path aur break dono chahiye.
 :::
@@ -275,7 +277,7 @@ Boundary alag se bolo. Typo wali key silently ignore ho sakti hai aur tax 0 reh 
 :::qa
 Type conversion ke liye kaun se chhote number likhte ho, aur wohi kyun?
 ---
-Conversion ka matlab hai string 5 ko int 5 banana, taaki aap uspe multiply kar sako. Is sawal ka sample order 12 aur amount 100 hai. Order 12 amount 100 ko int tax 5 se multiply karke 5 deta hai, string jod kar 1005 nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+Conversion ka matlab hai string 5 ko int 5 banana, taaki aap uspe multiply kar sako. Order 12 amount 100 ko int tax 5 se multiply karke 5 deta hai, string jod kar 1005 nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
 
 Boundary alag se bolo. Khali string ko number mein convert karna fail hota hai. Default chup chap 0 mat banao. Happy path aur break dono chahiye.
 :::

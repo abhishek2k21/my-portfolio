@@ -178,9 +178,9 @@ voice: en-US
 line: The three jobs are the functional scope for this news feed lesson. | The three jobs are the functional scope.
 line: The lesson assumption says multiply 500 by 200 to get 100000. | Say the lesson assumption as multiply 500 by 200 to get 100000.
 line: Latency is the wait for one request. Throughput is how many finish per second. | Latency is one request's wait. Throughput is how many finish per second.
-line: The deep-dive check prints 0 1. | The deep-dive check prints 0 1.
+line: The deep-dive check prints 0 1.
 line: I will say the gain and the cost before I call either side best. | Say the gain and the cost before calling either side best.
-line: These figures are a lesson assumption, not a private LinkedIn measurement. | These figures are a lesson assumption, not a private LinkedIn measurement.
+line: These figures are a lesson assumption, not a private LinkedIn measurement.
 :::
 
 Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
@@ -192,8 +192,6 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **3. API.** Do not glue create and read onto one path where the method difference disappears. POST /posts creates the text. GET /feed?cursor= reads the inbox. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
 - **4. Data model.** Map the row to the API. The create call inserts the row. The read call finds that row by key. A post row holds id, author, text, and time. An inbox row holds user, post id, and time. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. Time orders the home list when many posts arrive in the same second. Keep names plain. A clever abbreviation will stall you next week.
 - **5. High-level design.** Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the post service, the follow list, and the per-user inbox. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 100000 and writes are 500, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
-- **6. Deep dive.** The hard part is refusing fanout once followers pass a cutoff, and building that home list at read time instead. Do not spread it past three steps. Step one is the input. Step two is the rule. Step three is the output 0 1. If followers are above 5000, fanout writes are 0 and the pull flag is 1. Otherwise fanout equals the follower count. If you open a new database, a new queue, and a new cache here together, you are giving a second high-level design, not a deep dive. Pick one mechanism and run it to the end. A second mechanism waits until the first one is finished.
-- **7. Trade-offs.** a normal account's home read is a short inbox lookup, not a join over every follow The gain shows up when Read the home feed with a cursor. If the gain is only 'our system is modern,' it is a slogan, not a gain. Tie it to 100000 or to 0 1. Do not write a gain you cannot justify with a number. Do not say that LinkedIn made this choice. You do not have that fact.
 
 ## Practice Questions
 

@@ -139,6 +139,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. A dialog.** One case you can retell is enough to show that you understand Focus return. Remember the opener. While the dialog is open, focus stays inside. On close, focus goes back to that opener. Ola prints back:book, inside, and rejected. Move focus into the dialog when it opens, not onto the page behind. Escape should close and then return focus. When you speak, keep inside separate from back.
 - **3. Order.** Source order is the idea to name first. Focus follows source order. Make that order match the screen. A positive tabIndex creates a second, surprising order. Ola should tab from pickup to drop to Book, in that visual order. tabIndex 0 only adds an element that is not focusable by default, such as a custom control you could not avoid. CSS order and flex reversal can split visual order from tab order. Fix the source. When you speak, keep source order separate from a positive tabIndex.
 - **4. How to say it.** One case you can retell is enough to show that you understand Three points. Say how tab and enter differ, say focus returns from a dialog, and say the ring stays. Ola's two files show the key labels and the return label. Mention a skip link if the header is long. Do not say the page is keyboard ready because it has buttons somewhere. When you speak, keep the path separate from a click handler.
+- **5. Edge.** A div that only listens for click does not run from tab.
 
 ## Practice Questions
 

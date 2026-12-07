@@ -129,10 +129,10 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 :::speak
 voice: en-US
 line: Strong means the latest write. Eventual means a copy can be old for a while. A quorum of five is three. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 3. | The first checkpoint prints 3.
-line: The second checkpoint prints 2. | The second checkpoint prints 2.
-line: Strong means you read the latest write. Eventual means copies catch up, and a read can be old for a while. | Strong means you read the latest write. Eventual means copies catch up, and a read can be old for a while.
-line: These figures are a lesson assumption, not a private measurement. | These figures are a lesson assumption, not a private measurement.
+line: The first checkpoint prints 3.
+line: The second checkpoint prints 2.
+line: Strong means you read the latest write. Eventual means copies catch up, and a read can be old for a while.
+line: These figures are a lesson assumption, not a private measurement.
 line: I will not invent an internal number for Amazon. | Do not invent an internal number for Amazon.
 :::
 
@@ -140,10 +140,11 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 
 ## Summary
 
-- **1. Strong and eventual.** Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel. Say this definition before the number, or the listener thinks you saw a Amazon dashboard. 
+- **1. Strong and eventual.** Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel. Say this definition before the number, or the listener thinks you saw a Amazon dashboard.
 - **2. How big a quorum is.** Five nodes. A quorum is nodes divided by two, plus one. Five divided by two is 2 in integer math, plus one is 3. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. How many copies are stale.** The primary is version 10. Copies are 10, 10, 9, and 8. Two copies are behind 10. Do not add this trace to the first output 3 unless the units match. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **4. How to say it.** Strong means the latest write. Eventual means a copy can be old for a while. A quorum of five is three. That line has both the definition and the room for the number. Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel.
+- **3. How many copies are stale.** The primary is version 10. Copies are 10, 10, 9, and 8. Two copies are behind 10. Do not add this trace to the first output 3 unless the units match.
+- **4. How to say it.** Strong means the latest write. Eventual means a copy can be old for a while. A quorum of five is three. That line has both the definition and the room for the number. Read-your-writes means you see your own update.
+- **5. Edge.** Four nodes give quorum 4/2+1 = 3, not 2. Integer division matters.
 
 ## Practice Questions
 

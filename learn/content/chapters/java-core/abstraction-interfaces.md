@@ -260,6 +260,7 @@ Jab compile error aaye ki method missing hai, to interface ki poori chain padho.
 - **3. Inheritance in interfaces.** Interface doosre interface ko extend kar sakta hai.
 - abstract class ka object nahi banta. Variable us type ka ho sakta hai. Asal object us child ka hota hai jisne adhoore method ka body likha hai.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `ShapeDemo` mein `Shape shape = new Square(6)` allowed hai, aur `new Shape()` allowed kyun nahi hai?

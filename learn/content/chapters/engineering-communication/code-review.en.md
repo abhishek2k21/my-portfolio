@@ -92,7 +92,7 @@ Shadowing means you hear a line and speak with it, a little behind the voice. Do
 
 :::speak
 voice: en-US
-line: This will double charge on retry. Can we store the key first? | This will double charge on retry. Can we store the key first? A question, not an attack.
+line: This will double charge on retry. Can we store the key first? A question, not an attack.
 line: I left one bug and one question. I did not leave ten nits. | Use this with a teammate or a manager.
 line: If I am angry, I wait an hour before I send the review. | Use this outside, with a driver, a shop, or a stranger.
 line: I will rewrite one sharp comment into a question. | Use this at home, with family or the people you live with.
@@ -107,9 +107,10 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 ## Summary
 
 - **1. Say the line first.** Say this first: "This will double charge on retry. Can we store the key first?" This will double charge on retry. Can we store the key first? A question, not an attack.
-- **2. How the line is built.** Nit: a name.
 - **3. Three situations, one fact.** A four-line turn is enough. Do not look at notes.
 - **4. The mistake and the repair.** Do not keep "This is bad code. Did you even test it?" Keep "This will double charge on retry. Can we store the key first?"
+- **4. Edge.** Do not change your city or your job in this first pass.
+- **5. Edge.** If an ending drops, say the line twice.
 
 ## Practice Questions
 

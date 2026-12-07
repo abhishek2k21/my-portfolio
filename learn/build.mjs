@@ -1096,6 +1096,72 @@ function duplicateCompanyCards(sections) {
   return errors;
 }
 
+function glossCompletesSay(say, gloss) {
+  if (!gloss) return false;
+  const norm = (value) => value.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  const left = norm(say).split(" ").filter(Boolean);
+  const right = norm(gloss).split(" ").filter(Boolean);
+  if (left.length < 4) return false;
+  for (let drop = 0; drop <= 3; drop += 1) {
+    const head = left.slice(0, left.length - drop);
+    if (head.length < 4) continue;
+    if (head.every((word, index) => word === right[index]) && right.length > head.length) return true;
+  }
+  return false;
+}
+
+function validateSpeak(blocks, lang) {
+  const errors = [];
+  const hinglish = /\b(hai|hain|mein|hum|yeh|isliye|kyunki|nahi|nahin|matlab|jaise|chahiye|dekho|yaad|samajh|karo|hota|hoti|hote|wala|wali)\b/i;
+  for (const block of blocks) {
+    if (block.type !== "speak") continue;
+    const seen = new Set();
+    block.lines.forEach((line, index) => {
+      const say = (line.say || "").trim();
+      const gloss = (line.gloss || "").trim();
+      const label = `Speak it line ${index + 1}`;
+      if (!say) errors.push(`${label} is empty`);
+      if (seen.has(say)) errors.push(`${label} is repeated`);
+      seen.add(say);
+      if (glossCompletesSay(say, gloss)) errors.push(`${label} is cut off and repeated in the note beside it`);
+      if (lang === "en" && (hinglish.test(say) || hinglish.test(gloss))) {
+        errors.push(`${label} shows Hinglish in an English chapter`);
+      }
+    });
+  }
+  return errors;
+}
+
+function summaryItems(blocks) {
+  const start = blocks.findIndex(
+    (block) => block.type === "heading" && block.level === 2 && block.text.trim().toLowerCase() === "summary",
+  );
+  if (start < 0) return null;
+  const items = [];
+  for (let i = start + 1; i < blocks.length; i += 1) {
+    const block = blocks[i];
+    if (block.type === "heading" && block.level === 2) break;
+    if (block.type === "ul") items.push(...block.items);
+  }
+  return items;
+}
+
+function validateSummary(blocks) {
+  const items = summaryItems(blocks);
+  if (!items) return ["missing section \"## Summary\""];
+  const errors = [];
+  if (items.length !== 5) errors.push(`Summary needs 5 key points, found ${items.length}`);
+  const seen = new Set();
+  items.forEach((item, index) => {
+    const body = item.replace(/\*\*[^*]+\*\*/g, "").replace(/\s+/g, " ").trim();
+    if (body.length < 20) errors.push(`Summary point ${index + 1} is too short to be a real point`);
+    const key = body.toLowerCase();
+    if (seen.has(key)) errors.push(`Summary point ${index + 1} repeats an earlier point`);
+    seen.add(key);
+  });
+  return errors;
+}
+
 function hasRunnableCode(blocks) {
   let found = false;
   const walk = (list) => {
@@ -1165,6 +1231,14 @@ function validateChapter(file, blocks, codeKind, lang = "hi") {
   const prose = plainText(blocks.filter((block) => block.type !== "code"), { skipCompanyHi: lang === "en" });
   if (wordCount(prose) < 700) errors.push(`chapter is too short (${wordCount(prose)} words, need 700)`);
   errors.push(...validateVisualPolicy(file, blocks, lang));
+  errors.push(...validateSpeak(blocks, lang));
+  errors.push(...validateSummary(blocks));
+  if (/order 12 (?:aur|and) amount 100|order id 12 hai aur amount 100|order id is 12 and the amount is 100/i.test(prose)) {
+    errors.push("repeated formula: order 12 and amount 100");
+  }
+  if (/\bbaant hai\b|\bhle\b|\bja hain\b/i.test(prose)) {
+    errors.push("Hinglish typo: use a real verb instead of baant hai, hle, or ja hain");
+  }
 
   blocks.forEach((block, index) => {
     if (block.type !== "code" || block.lang !== "sql") return;
@@ -1888,7 +1962,7 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
   ${extraHead}
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
   <div class="backdrop" data-backdrop hidden></div>
   <header class="top">
     <div class="top__inner">
@@ -1906,8 +1980,8 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
           <button type="button" data-lang-set="hi">Hinglish</button>
           <button type="button" data-lang-set="en">English</button>
         </div>
-        <button class="tool" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
-        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
       </div>
     </div>
   </header>
@@ -1961,6 +2035,10 @@ function sectionLinks(sections, depth, currentId) {
     .join("");
 }
 
+function bi(hi, en) {
+  return `<span class="lang-hi">${esc(hi)}</span><span class="lang-en">${esc(en || hi)}</span>`;
+}
+
 function chapterSidebar(sections, depth, current) {
   const blocks = sections
     .map((section) => {
@@ -1968,11 +2046,12 @@ function chapterSidebar(sections, depth, current) {
         .map((chapter, index) => {
           const num = String(index + 1).padStart(2, "0");
           const here = current && current.section === section.id && current.slug === chapter.slug;
+          const label = bi(chapter.title, chapter.enTitle || chapter.title);
           if (!chapter.written) {
-            return `<li><span class="soon"><span class="num">${num}</span>${esc(chapter.title)}</span></li>`;
+            return `<li><span class="soon"><span class="num">${num}</span>${label}</span></li>`;
           }
           const currentAttr = here ? ' aria-current="page"' : "";
-          return `<li><a href="${esc(rel(depth, chapter.url))}"${currentAttr}><span class="num">${num}</span>${esc(chapter.title)}</a></li>`;
+          return `<li><a href="${esc(rel(depth, chapter.url))}"${currentAttr}><span class="num">${num}</span>${label}</a></li>`;
         })
         .join("");
       return `<p class="side-label">${esc(section.title)}</p><ol class="chapter-nav">${items}</ol>`;
@@ -2193,11 +2272,11 @@ function renderSection(section, depth = 2) {
           const num = String(index + 1).padStart(2, "0");
           const summary = `<span class="summary"><span class="lang-hi">${esc(chapter.summary)}</span><span class="lang-en">${esc(chapter.enDescription || chapter.summaryEn || chapter.summary)}</span></span>`;
           if (!chapter.written) {
-            return `<li><div class="row"><span class="num">${num}</span><span><strong>${esc(chapter.title)}</strong>${summary}</span><span class="badge">Coming soon</span></div></li>`;
+            return `<li><div class="row"><span class="num">${num}</span><span><strong>${bi(chapter.title, chapter.enTitle || chapter.title)}</strong>${summary}</span><span class="badge">${bi("Abhi nahi", "Coming soon")}</span></div></li>`;
           }
           const badge = chapter.runnable
-            ? `<span class="badge badge--ready">Ready</span>`
-            : `<span class="badge">Notes</span>`;
+            ? `<span class="badge badge--ready">${bi("Taiyaar", "Ready")}</span>`
+            : `<span class="badge">${bi("Note", "Notes")}</span>`;
           return `<li><a href="${esc(chapter.slug)}/"><span class="num">${num}</span><span><strong><span class="lang-hi">${esc(chapter.title)}</span><span class="lang-en">${esc(chapter.enTitle || chapter.title)}</span></strong>${summary}</span>${badge}</a></li>`;
         })
         .join("");
@@ -2275,10 +2354,10 @@ function renderSearch() {
       <p class="lede"><span class="lang-hi">Chapter, blog post, ya tag. Example: <code>HashMap</code> ya <code>tag:jvm</code>.</span><span class="lang-en">Chapter, blog post, or tag. Example: <code>HashMap</code> or <code>tag:jvm</code>.</span></p>
     </header>
     <form class="search-form" data-search data-index="../search-index.json" data-root="../" role="search">
-      <input name="q" type="search" placeholder="JVM, ArrayList, blog..." aria-label="Search notes">
-      <button class="btn" type="submit">Search</button>
+      <input name="q" type="search" placeholder="JVM, ArrayList, blog..." data-placeholder-hi="JVM, ArrayList, blog..." data-placeholder-en="JVM, ArrayList, blog..." aria-label="Search notes">
+      <button class="btn" type="submit">${bi("Khojo", "Search")}</button>
     </form>
-    <p class="muted" data-status>Loading notes...</p>
+    <p class="muted" data-status><span class="lang-hi">Notes load ho rahe hain...</span><span class="lang-en">Loading notes...</span></p>
     <ul class="results" data-results></ul>`;
   return layout({
     title: "Search — Learn",

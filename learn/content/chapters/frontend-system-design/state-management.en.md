@@ -138,6 +138,7 @@ Checklist for this drill: pace (not a race), a pause at the comma, stress on the
 - **2. Server or client.** One case you can retell is enough to show that you understand Server state. Server state is a fact the server decides, such as the fare. Client state is a draft the server has not accepted. Uber prints server, client, and rejected. After the server replies, replace the client guess with that reply. A secret is not a state field you render. When you speak, keep server state separate from a draft.
 - **3. One owner.** One owner is the idea to name first. If two places can change a copy, they will disagree. Pick one owner and let everyone else read. Uber's map and list should both read the lifted pickup. A derived label, such as a formatted fare, is not a second owner. Compute it. When you cannot tell the owner, the design is not ready. When you speak, keep the owner separate from a copy.
 - **4. How to say it.** One case you can retell is enough to show that you understand Three points. Name the owner, name the server fact, and name what is allowed in the URL. Uber's two files cover the owner and the source. Say why theme is context and pickup is not. Mention a late reply if they ask about a moving pin. When you speak, keep the owner separate from the source.
+- **5. Edge.** Lift it later if two screens need it.
 
 ## Practice Questions
 

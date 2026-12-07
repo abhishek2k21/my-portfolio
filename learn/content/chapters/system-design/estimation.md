@@ -129,10 +129,10 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 :::speak
 voice: en-US
 line: I write the lesson assumption first. One thousand users times twenty actions is twenty thousand requests. Storage keeps two copies, so the bytes are twenty million. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: The first checkpoint prints 20000. | Pehla checkpoint 20000 print karta hai.
-line: The second checkpoint prints 20000000. | Doosra checkpoint 20000000 print karta hai.
-line: An estimate is an assumption you can recompute, not a memorized traffic chart. | Estimate woh assumption hai jise aap dobara nikal sako, yaad kiya hua traffic chart nahi.
-line: These figures are a lesson assumption, not a private measurement. | Yeh figures lesson assumption hain, private measurement nahi.
+line: Pehla checkpoint 20000 print karta hai.
+line: Doosra checkpoint 20000000 print karta hai.
+line: Estimate woh assumption hai jise aap dobara nikal sako, yaad kiya hua traffic chart nahi.
+line: Yeh figures lesson assumption hain, private measurement nahi.
 line: I will not invent an internal number for LinkedIn. | Main LinkedIn ka andar ka number invent nahi karunga.
 :::
 
@@ -142,8 +142,9 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 
 - **1. Pehle assumption.** Back-of-the-envelope estimation assumption likh kar multiply karta hai. Throughput, ek second mein kitni requests finish hoti hain, user count nahi hai. Yahan lesson assumption 1000 users aur har ek ke 20 actions hai, isliye daily requests 20000 hain. Storage rows guna bytes guna copies hai. Replica, data ki copy, isliye copy count 2 hai: primary plus ek replica. Peak alag assumption hai. Yeh lesson average ke andar peak nahi chhupata. Inmein se koi figure kisi company ka private QPS nahi hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne LinkedIn ka dashboard dekh liya. Ek system jaise LinkedIn design ko stated daily action count se shuru kar sakta hai, secret dashboard se nahi.
 - **2. Requests.** Lesson assumption 1000 users aur har ek ke 20 actions hai, ek din ke liye. 1000 guna 20 barabar 20000 requests hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Storage.** 20000 rows, har ek 500 bytes, aur 2 copies, primary plus ek replica. 20000 guna 500 guna 2 barabar 20000000 bytes hai. Is trace ko pehle program ke output 20000 se mat jodo jab tak units same na hon. Yeh LinkedIn ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **4. Interview mein kaise bolo.** Main pehle lesson assumption likhta hoon. Ek hazaar users guna bees actions bees hazaar requests hain. Storage do copies rakhta hai, isliye bytes do crore hain. Is line mein definition aur number dono hain. Back-of-the-envelope estimation assumption likh kar multiply karta hai. Throughput, ek second mein kitni requests finish hoti hain, user count nahi hai. Yahan lesson assumption 1000 users aur har ek ke 20 actions hai, isliye daily requests 20000 hain. Storage rows guna bytes guna copies hai. Replica, data ki copy, isliye copy count 2 hai: primary plus ek replica. Peak alag assumption hai. Yeh lesson average ke andar peak nahi chhupata. Inmein se koi figure kisi company ka private QPS nahi hai.
+- **3. Storage.** 20000 rows, har ek 500 bytes, aur 2 copies, primary plus ek replica. 20000 guna 500 guna 2 barabar 20000000 bytes hai. Is trace ko pehle program ke output 20000 se mat jodo jab tak units same na hon.
+- **4. Interview mein kaise bolo.** Main pehle lesson assumption likhta hoon. Ek hazaar users guna bees actions bees hazaar requests hain. Storage do copies rakhta hai, isliye bytes do crore hain. Is line mein definition aur number dono hain. Storage rows guna bytes guna copies hai. Peak alag assumption hai. Yeh lesson average ke andar peak nahi chhupata.
+- **5. Edge.** Agar replica bhool kar 1 copy lo, storage 10000000 bytes hai, 20000000 ka aadha.
 
 ## Practice Questions
 

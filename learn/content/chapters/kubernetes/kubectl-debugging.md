@@ -130,6 +130,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Events aur logs.** kubectl describe pod naam events: Scheduled, Pulling, Pulled, Created, Started, ya Failed. Warning Unhealthy probe. FailedScheduling resources. Back-off restarting. In lines ko upar se padho. Aakhri line repeat ho sakti hai aur asli reason upar reh jaata hai. kubectl get events --sort-by=.lastTimestamp namespace ke events time pe rakhta hai. Bahut events hon to field-selector se involvedObject.name filter karo. Sample short hai.
 - **3. Exec aur forward.** kubectl exec -it pod -- sh shell hai. -- zaroori hai taaki flags pod ke na samjhe. Distroless mein sh nahi. Tab logs aur previous. Command ek baar ke liye kubectl exec pod -- printenv APP_MODE. -it hatao script mein. Output mein secret ho sakta hai. printenv carefully. Sample APP_MODE demo expect karta hai. Agar empty aaye to ConfigMap mount hua nahi.
 - **4. Ek runbook.** Pending: describe, FailedScheduling, cpu ya memory ya taint. ImagePullBackOff: image naam aur imagePullSecrets. CrashLoopBackOff: logs --previous, exception. READY 0/1 aur RESTARTS stable: readiness. RESTARTS badh rahe: liveness. 1/1 aur client fail: endpoints, phir Ingress. Yeh table yaad rakho. Har row ka agla command alag hai. Ek hi command sab pe mat chalao.
+- **5. Edge.** Company namespace guess mat karo.
 
 ## Practice Questions
 

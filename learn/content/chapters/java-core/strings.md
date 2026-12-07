@@ -157,6 +157,7 @@ Bengaluru
 - **3. Building text.** Naam jodna, path jodna, aur log line jodna roz ka kaam hai.
 - text compare karna ho to `equals` use karo. `==` poochta hai ki reference same object pe hai ya nahi.
 - Trace dubara padho, khali input aur ek item ka case bhi.
+
 ## Practice Questions
 
 1. `raw.trim()` call karke `raw` ko print karo to spaces kyun rehti hain? Result kahan jaata hai?

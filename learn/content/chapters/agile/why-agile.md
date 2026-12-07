@@ -92,7 +92,7 @@ Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Po
 
 :::speak
 voice: en-US
-line: Ship a small slice this week. Learn. Then the next slice. | Is hafte chhota tukda ship karo. Seekho. Phir agla tukda.
+line: Is hafte chhota tukda ship karo. Seekho. Phir agla tukda.
 line: A big-bang release hid the tax bug for a month. | Ek bade release ne tax bug ek mahine chhupaya.
 line: A food app can ship one city first, not the whole country. | Food app pehle ek sheher, poora desh nahi.
 line: I will explain agile in four lines, without jargon. | Agile char lines mein, jargon ke bina.
@@ -110,6 +110,7 @@ Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress,
 - **2. Line kaise banti hai.** Plan thoda, banao, dikhao, badlo.
 - **3. Teen jagah, ek fact.** Char line ka chhota turn kaafi hai. Notes mat dekho.
 - **4. Galti aur repair.** "We are agile so we do not write anything down" mat bolo. "We ship a small slice this week and write down what we learned" bolo.
+- **5. Edge.** Apna naam ya sheher mat badlo is drill mein.
 
 ## Practice Questions
 
