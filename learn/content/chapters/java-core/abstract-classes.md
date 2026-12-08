@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Ticket jo bina fare ke ban sake, bus pass aur metro pass dono `0` print karte hain, aur counter kuch nahi leti. Shared line, naam plus fare, asli hai. Fare khud ek number nahi. Abstract method har child ko woh number dene pe majboor karti hai, aur parent pe `new` mana hai taaki aadha ticket constructor se bahar na nikle. Interviewer woh baant chahta hai: parent pe shared code, aur ek chhed jo child bhare. Asli job mein har ticket ki ek receipt line hoti hai, aur fare sirf bus ya metro jaanta hai.
+Abstraction wale chapter ne kaha tha ki caller ko action dikhe, steps nahi. Yeh chapter us idea ka pehla Java tool hai, idea ki doosri definition nahi. Ticket jo bina fare ke ban sake, bus pass aur metro pass dono `0` print karte hain, aur counter kuch nahi leti. Shared line, naam plus fare, asli hai. Fare khud ek number nahi. Abstract method har child ko woh number dene pe majboor karti hai, aur parent pe `new` mana hai taaki aadha ticket constructor se bahar na nikle. Interviewer woh baant chahta hai: parent pe shared code, aur ek chhed jo child bhare. Asli job mein har ticket ki ek receipt line hoti hai, aur fare sirf bus ya metro jaanta hai.
 
 ## Definition
 
@@ -29,7 +29,7 @@ Class abstract ho sakti hai jab har method ki body ho. `abstract class Gate` ke 
 
 ### Chhed jo child bhare
 
-`abstract int fare();` ke baad semicolon hai aur braces nahi. `line()` concrete hai. Woh `name + " " + fare()` return karti hai. Jab `line` `BusTicket` pe chale, `fare()` child ki method hai, pichhle chapter wala hi dispatch, aur number `25` hai. `MetroTicket` pe `40` hai. Parent ek imaan daar return nahi likh sakta tha, kyunki dono fare alag hain. `fare` ko concrete chhod kar `0` return karna compile ho jata aur kuch charge nahi karta. Abstract us galti ko compile error bana deta hai us child pe jo method bhool jaaye.
+`abstract int fare();` ke baad semicolon hai aur braces nahi. `line()` concrete hai. Woh `name + " " + fare()` return karti hai. Jab `line` `BusTicket` pe chale, `fare()` child ki method hai, polymorphism wale chapter wala hi dispatch, aur number `25` hai. `MetroTicket` pe `40` hai. Parent ek imaan daar return nahi likh sakta tha, kyunki dono fare alag hain. `fare` ko concrete chhod kar `0` return karna compile ho jata aur kuch charge nahi karta. Abstract us galti ko compile error bana deta hai us child pe jo method bhool jaaye.
 
 Jo child `fare` na likhe, use khud abstract hona padta hai. Concrete class, jise aap `new` kar sako, ko har abstract method ki body likhni padti hai jo inherit ho. `Ticket` ka constructor is maayne mein ab bhi chahiye ki children `super(name)` call karte hain. Abstract classes ke constructors ho sakte hain. Aap unpe `new` nahi karte. `super` se naam store hota hai. `name` yahan private nahi, taaki examples chhote rahein. Encapsulation ka niyam tab bhi lagta hai jab baad ki class field chhupaye. Is chapter ka point abstract method hai, `private` pe doosri baar nahi.
 
@@ -208,5 +208,5 @@ Use har abstract method ki body likhni padti hai jo inherit ho, aur parent ka wo
 :::qa
 Parent ki line child ka fare kaise dekhti hai?
 ---
-line fare() call karti hai. Variable Ticket hai aur object BusTicket ya MetroTicket, isliye call child ki body use karti hai, jo pichhle chapter ka polymorphism hai. Parent method mein class ke naam ka switch nahi. Teesra ticket ka matlab naya child apne fare ke saath, aur jo loop line call karti hai woh nahi badalti. Interface waisa hi vaada bina fields ke rakh sakta hai, aur woh agla chapter hai.
+line fare() call karti hai. Variable Ticket hai aur object BusTicket ya MetroTicket, isliye call child ki body use karti hai, jo polymorphism wale chapter ka rule hai. Parent method mein class ke naam ka switch nahi. Teesra ticket ka matlab naya child apne fare ke saath, aur jo loop line call karti hai woh nahi badalti. Interface waisa hi vaada bina fields ke rakh sakta hai, aur woh agla chapter hai.
 :::

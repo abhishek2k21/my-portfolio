@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Bus ticket ke paas fare hai aur label hai. Woh do vaade hain, fields se bhara ek parent nahi. Agar dono vaade abstract classes hon, ticket dono ko extend nahi kar sakta, kyunki class ka ek parent hota hai. Woh dono interfaces implement kar sakta hai, aur gate ticket ko `Payable` ki tarah pakad sakti hai bina yeh jaane ki woh `Named` bhi hai. Interviewer woh baant chahta hai, aur yeh ki interface ka field asal mein kya hai. Asli job mein payment call ko sirf `fare()` chahiye, jo bus ticket aur baad ka koi card share kare jo ticket ho hi nahi.
+Abstraction wale chapter ne interface ko doosra tool kaha aur wahi ruka. Yeh chapter woh contract hai. Bus ticket ke paas fare hai aur label hai. Woh do vaade hain, fields se bhara ek parent nahi. Agar dono vaade abstract classes hon, ticket dono ko extend nahi kar sakta, kyunki class ka ek parent hota hai. Woh dono interfaces implement kar sakta hai, aur gate ticket ko `Payable` ki tarah pakad sakti hai bina yeh jaane ki woh `Named` bhi hai. Interviewer woh baant chahta hai, aur yeh ki interface ka field asal mein kya hai. Asli job mein payment call ko sirf `fare()` chahiye, jo bus ticket aur baad ka koi card share kare jo ticket ho hi nahi.
 
 ## Definition
 

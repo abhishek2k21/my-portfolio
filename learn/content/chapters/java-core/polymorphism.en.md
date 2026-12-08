@@ -179,7 +179,7 @@ card.gate() prints staff, because the method follows the object. card.kind print
 - **Fields hide.** `card.kind` uses the parent's field. `card.gate()` uses the child's method.
 - **One loop.** Call the method the parent has. Do not ask each object for its class name.
 
-Next, a parent that has no complete `gate` of its own will force every child to write one. That is an abstract class. This chapter's `Pass` was still a real object you could `new`.
+Next is abstraction: the caller sees the action and not the steps. An abstract class, the parent you do not construct, comes after that idea and after a short project. This chapter's `Pass` was still a real object you could `new`.
 
 ## Practice
 

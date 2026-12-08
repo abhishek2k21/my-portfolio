@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-A ticket that can be constructed with no fare lets a bus pass and a metro pass both print `0`, and the counter charges nothing. The shared line, name plus fare, is real. The fare itself is not one number. An abstract method forces every child to supply that number, and `new` on the parent is refused so a half ticket cannot leave the constructor. Interviewers want that split: shared code on the parent, a hole the child must fill. Where you'll see this in a real job: one receipt line for every ticket, and a fare that only the bus or the metro knows.
+The abstraction chapter already said the caller should see the action and not the steps. This chapter is the first Java tool for that, not a second definition of the idea. A ticket that can be constructed with no fare lets a bus pass and a metro pass both print `0`, and the counter charges nothing. The shared line, name plus fare, is real. The fare itself is not one number. An abstract method forces every child to supply that number, and `new` on the parent is refused so a half ticket cannot leave the constructor. Interviewers want that split: shared code on the parent, a hole the child must fill. Where you'll see this in a real job: one receipt line for every ticket, and a fare that only the bus or the metro knows.
 
 ## Definition
 
@@ -29,7 +29,7 @@ A class can be abstract even when every method has a body. `abstract class Gate`
 
 ### The hole the child fills
 
-`abstract int fare();` has a semicolon and no braces. `line()` is concrete. It returns `name + " " + fare()`. When `line` runs on a `BusTicket`, `fare()` is the child's method, the same dispatch as the last chapter, and the number is `25`. On a `MetroTicket` it is `40`. The parent could not have written one honest return, because the two fares differ. Leaving `fare` concrete and returning `0` would compile and charge nothing. Abstract makes that mistake a compile error on the child that forgets the method.
+`abstract int fare();` has a semicolon and no braces. `line()` is concrete. It returns `name + " " + fare()`. When `line` runs on a `BusTicket`, `fare()` is the child's method, the same dispatch as the polymorphism chapter, and the number is `25`. On a `MetroTicket` it is `40`. The parent could not have written one honest return, because the two fares differ. Leaving `fare` concrete and returning `0` would compile and charge nothing. Abstract makes that mistake a compile error on the child that forgets the method.
 
 A child that does not write `fare` must itself be abstract. A concrete class, one you can `new`, has to fill every abstract method it inherits. The constructor on `Ticket` is still required in the sense that the children call `super(name)`. Abstract classes can have constructors. You just do not call `new` on them. `super` is how the name gets stored. `name` is not private here so the examples stay short. The encapsulation rule still applies when a later class hides the field. This chapter's point is the abstract method, not a second pass over `private`.
 
@@ -208,5 +208,5 @@ It must write a body for every abstract method it inherits, and it must call the
 :::qa
 How does line on the parent see the child's fare?
 ---
-line calls fare(). The variable is Ticket and the object is BusTicket or MetroTicket, so the call uses the child's body, which is polymorphism from the previous chapter. The parent method does not contain a switch on the class name. Adding a third ticket means a new child with its own fare, and the loop that calls line does not change. An interface can hold the same kind of promise without fields, and that is the next chapter.
+line calls fare(). The variable is Ticket and the object is BusTicket or MetroTicket, so the call uses the child's body, which is polymorphism from the polymorphism chapter. The parent method does not contain a switch on the class name. Adding a third ticket means a new child with its own fare, and the loop that calls line does not change. An interface can hold the same kind of promise without fields, and that is the next chapter.
 :::

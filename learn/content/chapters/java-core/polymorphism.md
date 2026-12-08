@@ -179,7 +179,7 @@ card.gate() staff print karta hai, kyunki method object ke peeche chalti hai. ca
 - **Fields chhupte hain.** `card.kind` parent ka field use karta hai. `card.gate()` child ki method.
 - **Ek loop.** Woh method call karo jo parent ke paas ho. Har object se uski class ka naam mat poochho.
 
-Aage aisa parent jiske paas apna poora `gate` nahi, har child ko ek likhne pe majboor karega. Woh abstract class hai. Is chapter ka `Pass` ab bhi asli object tha jise aap `new` kar sakte the.
+Aage abstraction hai: caller ko action dikhe, steps nahi. Abstract class, jise aap construct nahi karte, us idea ke baad aur ek chhote project ke baad aati hai. Is chapter ka `Pass` ab bhi asli object tha jise aap `new` kar sakte the.
 
 ## Practice
 

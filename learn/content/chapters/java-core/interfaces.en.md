@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-A bus ticket has a fare and a label. Those are two promises, not one parent full of fields. If both promises are abstract classes, the ticket cannot extend both, because a class has one parent. It can implement both interfaces, and the gate can hold the ticket as `Payable` without knowing it is also `Named`. Interviewers want that split, and what a field on an interface actually is. Where you'll see this in a real job: a payment call that only needs `fare()`, shared by a bus ticket and a later card that is not a ticket at all.
+The abstraction chapter named an interface as the second tool and stopped there. This chapter is that contract. A bus ticket has a fare and a label. Those are two promises, not one parent full of fields. If both promises are abstract classes, the ticket cannot extend both, because a class has one parent. It can implement both interfaces, and the gate can hold the ticket as `Payable` without knowing it is also `Named`. Interviewers want that split, and what a field on an interface actually is. Where you'll see this in a real job: a payment call that only needs `fare()`, shared by a bus ticket and a later card that is not a ticket at all.
 
 ## Definition
 
