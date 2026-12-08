@@ -71,24 +71,22 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 19 of 27</p>
       <p class="lede">Optional instead of null, and java.time dates that do not use now().</p>
       <ul class="meta">
-        <li>21 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=optional">optional</a> <a class="tag" href="../../../search/?tag=date-time">date-time</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-optional">1. Optional</a><ol><li><a href="#hi-11-the-null-problem">1.1 The null problem</a></li><li><a href="#hi-12-of-empty-orelse">1.2 of, empty, orElse</a></li></ol></li><li><a href="#hi-2-do-not-overuse-optional">2. Do not overuse Optional</a><ol><li><a href="#hi-21-not-for-fields">2.1 Not for fields</a></li><li><a href="#hi-22-orelse-versus-orelseget">2.2 orElse versus orElseGet</a></li></ol></li><li><a href="#hi-3-javatime">3. java.time</a><ol><li><a href="#hi-31-localdate">3.1 LocalDate</a></li><li><a href="#hi-32-period-and-a-formatter">3.2 Period and a formatter</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Abhishek, ek code <code>BLR</code> sheher Bengaluru hai. Code <code>XXX</code> kisi sheher pe nahi hai. Purana tarika <code>null</code> lautana hai. Bhool se us <code>null</code> pe method call ho to <code>NullPointerException</code> aata hai. <code>Optional</code> us missing ko type ka hissa bana deta hai. Box mein value hai, ya box khaali hai. Dono haalat method ke return mein dikhti hain.</p>
 <p>Doosra hissa tareekh ka hai. Padhai 5 December 2026 se hai. Exam 5 January 2027 ko hai. Beech ka gap ek mahina hai, extra din nahi. <code>java.time</code> yeh gap seedha nikalta hai. Purani <code>java.util.Date</code> is kaam ke liye mat uthao. Woh mutable hai, aur usme month 0 se shuru hota tha. December wahan 11 tha. <code>LocalDate</code> mein December 12 hai.</p>
 <p>Is chapter mein <code>now()</code> nahi hai. Aaj ki tareekh har din badalti hai, lesson ka output kal jhoot ho jaata. Dono tareekhein <code>of</code> se fixed hain. Optional wala program do lines deta hai: <code>Bengaluru</code> aur <code>unknown</code>. Date wala program teen lines: <code>1</code>, <code>0</code>, aur <code>2026-12-05</code>. Pehle socho, phir chalao.</p>
-<p>Backend mein repository aksar kehti hai: is id ki row nahi mili. Wahan <code>Optional</code> return hota hai. Schedule, invoice ki date, exam ki date, yeh <code>LocalDate</code> pe rehti hain. Dono tools is chapter mein hain kyunki dono &quot;missing ya galat value&quot; se bachate hain. Ek null se, doosra purani date class se.</p>
-<h2 id="hi-1-optional"><a href="#hi-1-optional">1. Optional</a></h2>
-<h3 id="hi-11-the-null-problem"><a href="#hi-11-the-null-problem">1.1 The null problem</a></h3>
-<p><code>null</code> ka matlab hai reference kisi object pe nahi hai. Empty string usse alag hai. Empty string ek object hai. <code>null</code> pe <code>.length()</code> crash karta hai. Yeh aap pehle padh chuke ho. Problem yeh hai ki method ka return type <code>String</code> ho to caller ko yaad rakhna padta hai: yeh <code>null</code> ho sakta hai. Type us yaad ko nahi dikhata. Signature dono haalat mein <code>String</code> hi kehta hai.</p>
-<p><code>cityOf</code> ka kaam sheher ka naam dena hai jab code pata ho. <code>XXX</code> pata nahi hai. <code>null</code> lauta dete to <code>main</code> ko har call pe check likhna padta. Ek jagah check bhool gaye, program fat jaata hai. <code>Optional&lt;String&gt;</code> lautaane se method yeh bolti hai: result mil bhi sakta hai aur nahi bhi. Caller <code>orElse</code> jaisa method use karta hai. Bhool ab bhi ho sakti hai, <code>get</code> se, lekin seedha raasta <code>orElse</code> hai jo khaali box pe default de deta hai.</p>
-<p><code>&quot;BLR&quot;.equals(code)</code> constant ko left pe rakhta hai. Agar <code>code</code> khud <code>null</code> ho, to yeh <code>equals</code> false dega, crash nahi karega. <code>code.equals(&quot;BLR&quot;)</code> null code pe fat jaata. Sample <code>main</code> null nahi bhejta. Phir bhi yahi form rakho jab string compare karo aur doosri side bahar se aaye. Unknown code <code>empty</code> optional deta hai. Known code box ke andar <code>&quot;Bengaluru&quot;</code> rakhta hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Optional&lt;T&gt; ek box hai jo ya to value rakhta hai ya khaali hai. Yeh missing value ko type mein dikhata hai. Bina check ke get khaali box pe throw karta hai. orElse fallback deta hai. LocalDate calendar date hai bina time aur bina zone ke. plusDays nayi date lautaata hai. Purana java.util.Date yeh API nahi hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force null lautaata hai aur ummeed karta hai ki har caller check kare. Better return, jab absence normal ho, Optional hai. Optimal use chhoti return value hai, entity ka field nahi aur parameter nahi. orElse optimal hai jab asli fallback ho. get brute unwrap hai. Dates ke liye optimal type LocalDate ya LocalDateTime hai, milliseconds ka long nahi jise aap haath se format karo.</p>
+<h4 id="hi-11-the-null-problem"><a href="#hi-11-the-null-problem">1.1 The null problem</a></h4>
 <p>Optional har null ki jagah nahi hai. Local variable jo aapne abhi <code>new</code> se banaya, uspe optional ka kagaz extra hai. Optional tab hai jab value gayab ho sakti hai aur woh gayab hona aap caller ko batana chahte ho. Sheher ka code isi category mein hai.</p>
-<h3 id="hi-12-of-empty-orelse"><a href="#hi-12-of-empty-orelse">1.2 of, empty, orElse</a></h3>
+<h4 id="hi-12-of-empty-orelse"><a href="#hi-12-of-empty-orelse">1.2 of, empty, orElse</a></h4>
 <p><code>Optional.of(&quot;Bengaluru&quot;)</code> box mein value rakhta hai. Value <code>null</code> nahi honi chahiye. <code>Optional.of(null)</code> turant <code>NullPointerException</code> deta hai. Jab aapke paas asli naam ho, <code>of</code> use karo. Woh galti pakadta hai agar naam galti se null ho.</p>
-<p><code>Optional.empty()</code> khaali box hai. <code>XXX</code> ke liye yahi return hota hai. Khaali box aur <code>of(null)</code> ek cheez nahi hain. Doosra crash hai. Pehla sahi &quot;nahi mila&quot; hai. <code>Optional.ofNullable(name)</code> beech ka form hai: name null ho to empty, warna box. Sample use nahi karta, kyunki dono raaste saaf hain. <code>of</code> jab value pakki ho. <code>empty</code> jab na ho. <code>ofNullable</code> tab jab aapke haath mein ek variable ho jo null ho sakta hai aur aap use box mein daalna chahte ho.</p>
 <p><code>orElse(&quot;unknown&quot;)</code> box kholo. Value ho to woh do. Khaali ho to <code>&quot;unknown&quot;</code> do. <code>cityOf(&quot;BLR&quot;)</code> value deta hai, isliye pehli line Bengaluru hai. <code>cityOf(&quot;XXX&quot;)</code> khaali hai, isliye doosri line unknown hai. <code>get()</code> khaali box pe <code>NoSuchElementException</code> deta hai. Sample <code>get</code> nahi bulata. Jab default pata ho, <code>orElse</code> seedha hai.</p>
 <figure class="code"><figcaption><span>OptionalDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Optional;
 
@@ -109,29 +107,17 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Bengaluru
 unknown</code></pre></figure>
-<p>Dono lines <code>orElse</code> ke baad ki value hain. Optional khud print nahi hota. <code>Optional[Bengaluru]</code> jaisa debug text is program mein nahi hai, kyunki humne box ko <code>orElse</code> se khol liya. <code>main</code> do codes bhejta hai. Teesra code bhi <code>XXX</code> ki tarah unknown hoga, jab tak aap <code>if</code> mein use na jodo. Method ek sheher jaanti hai. Baaki codes khaali box hain.</p>
 <figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>javac OptionalDemo.java
 java OptionalDemo</code></pre></figure>
 <p><code>orElse</code> ke baad result ordinary <code>String</code> hai. Uspe aap length le sakte ho. Khaali optional pe length lene se pehle <code>orElse</code> ya koi aur kholna zaroori hai. Box pe <code>.length()</code> nahi hota. Andar ki string pe hota hai.</p>
-<h2 id="hi-2-do-not-overuse-optional"><a href="#hi-2-do-not-overuse-optional">2. Do not overuse Optional</a></h2>
-<h3 id="hi-21-not-for-fields"><a href="#hi-21-not-for-fields">2.1 Not for fields</a></h3>
-<p><code>Optional</code> return type ke liye bana hai. JDK ki salah yahi hai. Field mein mat rakho. Class ke andar <code>Optional&lt;String&gt; city</code> rakhoge to do tareeke se missing ban jaati hai. Field khud <code>null</code> ho sakti hai, aur field ke andar ka optional khaali ho sakta hai. Padhne wala dono ko alag check karega. Ek missing ke liye do haalat galti hai.</p>
-<p><code>Optional</code> serialize hone ki pehchan nahi rakhta. Jo objects save hote hain, unke fields mein yeh box uljhan banata hai. Har object ek extra box bhi banata hai, chahe value hamesha ho. Jab value hamesha honi chahiye, seedha <code>String</code> rakho. Jab value gayab ho sakti hai field pe, to <code>null</code> ko apne rules se handle karo, ya khaali string ka matlab likh kar rakho, jo bhi domain sahi ho. Method ke return mein <code>Optional</code> lao jab caller ko &quot;nahi mila&quot; dikhana ho.</p>
+<h4 id="hi-21-not-for-fields"><a href="#hi-21-not-for-fields">2.1 Not for fields</a></h4>
 <p>Parameter mein bhi <code>Optional</code> kam hi rakho. Caller ko box bana kar dena padta hai ek aam value ke liye. Seedha <code>String code</code> lo, jaise <code>cityOf</code> leti hai. Return pe box do. Is split se call chhoti rehti hai aur missing sirf result mein dikhti hai.</p>
-<p><code>get</code> ko bina check ke mat sikho. Interview mein log <code>isPresent</code> phir <code>get</code> likhte hain. Woh chalega, lekin <code>orElse</code>, <code>orElseGet</code>, ya <code>ifPresent</code> aksar chhote hain. <code>ifPresent</code> tab jab khaali hone pe kuch karna hi na ho. Sample ko default chahiye, isliye <code>orElse</code> hai. Field wale optional ko &quot;safe null&quot; mat kehna. Woh safe tab hai jab return type ho aur caller use khole.</p>
-<h3 id="hi-22-orelse-versus-orelseget"><a href="#hi-22-orelse-versus-orelseget">2.2 orElse versus orElseGet</a></h3>
-<p>Dono khaali box pe ek backup dete hain. Farak yeh hai ki backup kab banta hai. <code>orElse</code> ka argument pehle se taiyar hota hai, phir method call hoti hai. Java arguments ko call se pehle evaluate karti hai. Aap <code>orElse(slowLookup())</code> likho to <code>slowLookup</code> tab bhi chalti hai jab box mein Bengaluru pehle se ho. Mehanga kaam har baar hota hai. Result shayad phekaa jaaye, kyunki value maujood thi.</p>
-<p><code>orElseGet</code> ek supplier maangta hai. Woh chhota lambda hai jo value tab banata hai jab box khaali ho. <code>orElseGet(() -&gt; slowLookup())</code> known code pe <code>slowLookup</code> ko chhedta hi nahi. Unknown code pe chalaata hai. Jab backup ek sasta constant ho, jaise <code>&quot;unknown&quot;</code>, <code>orElse</code> seedha aur saaf hai. Sample yahi karta hai. String literal sasti hai. Jab backup database call ho, file read ho, ya koi bhaari hisaab ho, <code>orElseGet</code> use karo taaki woh tabhi chale jab sach mein value na mili ho.</p>
-<p>Dono methods box ko kholte hain. Dono ke baad <code>String</code> milta hai, optional nahi. <code>orElse</code> ko <code>null</code> dekar &quot;null wapas&quot; mat lo. Usse aap phir null pe aa jaate ho, jisse yeh chapter bach raha tha. Default asli value ho: <code>unknown</code>, khaali string agar domain use maane, ya koi number. <code>orElseGet</code> ka lambda bhi <code>null</code> return kare, to wahi problem wapas hai. Backup ko null mat banana.</p>
+<h4 id="hi-22-orelse-versus-orelseget"><a href="#hi-22-orelse-versus-orelseget">2.2 orElse versus orElseGet</a></h4>
 <blockquote class="note"><p>Yaad rakho: Optional return ke liye hai, field ke liye nahi. Sasta default orElse se do. Mehanga backup orElseGet se tab banao jab box khaali ho.</p></blockquote>
-<h2 id="hi-3-javatime"><a href="#hi-3-javatime">3. java.time</a></h2>
-<h3 id="hi-31-localdate"><a href="#hi-31-localdate">3.1 LocalDate</a></h3>
+<h4 id="hi-31-localdate"><a href="#hi-31-localdate">3.1 LocalDate</a></h4>
 <p><code>LocalDate</code> ek calendar ki tareekh hai. Din, mahina, saal. Ghadi ka time isme nahi hai. Time zone isme nahi hai. Exam ki tareekh ke liye yahi kaafi hai. Jab ghante chahiye hon tab <code>LocalDateTime</code> hai. Jab zone chahiye, jaise Bangalore ka shaam ka slot, tab <code>ZonedDateTime</code> hai. Is chapter ka program sirf din rakhta hai, isliye <code>LocalDate</code> hai.</p>
-<p><code>LocalDate.of(2026, 12, 5)</code> 5 December 2026 hai. Mahina 1 se 12 hai. 12 December hai, 11 nahi. Yeh woh farak hai jo purani <code>Date</code> aur <code>Calendar</code> mein logon ko off-by-one deta tha. Naye code mein <code>java.util.Date</code> mat laao. Use badalna bhi mushkil hai, kyunki woh object mutable hai: ek tareekh variable ko aap set karke badal dete ho, aur jo doosra usi object ko pakde hue hai woh badlav dekh leta hai. <code>LocalDate</code> nahi badalti. <code>start.plusDays(1)</code> naya object deta hai. <code>start</code> 5 December hi rehti hai. Sample <code>plusDays</code> call nahi karta. Rule yaad rakho jab aap gap nikalne ke baad asli exam date sambhaloge.</p>
-<p><code>LocalDate.now()</code> system ki aaj ki tareekh leta hai. Lesson mein use mat likhna. Kal output badal jaayega aur aapka expected output jhoot lagega. Fixed <code>of</code> se dono din bandho. Test bhi isi tarah stable rehta hai. Server ki &quot;aaj&quot; chahiye ho to woh ek jagah ho, har line mein <code>now()</code> faila hua na ho. Yahan woh jagah hai hi nahi.</p>
 <p><code>java.util.Date</code> ko <code>LocalDate</code> samajh kar mix mat karna. Purani API kisi library se aa jaaye to use border pe convert karo, andar <code>Date</code> mat ghumao. Is course ke naye programs <code>java.time</code> use karte hain.</p>
-<h3 id="hi-32-period-and-a-formatter"><a href="#hi-32-period-and-a-formatter">3.2 Period and a formatter</a></h3>
-<p><code>Period.between(start, exam)</code> start se exam tak ka calendar gap hai. Saal, mahina, aur din ke tukde. 5 December 2026 se 5 January 2027 tak ek poora mahina hai. Din wahi 5 hai, isliye extra din 0 hain. <code>getMonths()</code> mahine wala tukda deta hai, saal ko mahino mein jod kar nahi. <code>getYears()</code> alag hai. <code>getDays()</code> bache hue din hain, poore gap ko dinon mein badal kar nahi. Is sample mein saal 0 hai, mahina 1 hai, din 0 hain. Program mahina aur din print karta hai: 1 phir 0.</p>
+<h4 id="hi-32-period-and-a-formatter"><a href="#hi-32-period-and-a-formatter">3.2 Period and a formatter</a></h4>
 <p>Agar exam 6 January hota to din 1 hota. Agar exam agle saal 5 December hota to <code>getYears()</code> 1 hota aur <code>getMonths()</code> 0. <code>getMonths()</code> ko &quot;kul mahine&quot; mat padhna. Woh period ka mahina-field hai. Kul din chahiye hon to <code>ChronoUnit.DAYS.between</code> jaisa sawal hota hai. Sample woh nahi poochta. Woh period ke tukde poochta hai.</p>
 <p><code>Duration</code> ghante aur second ke liye hai. <code>Period</code> din, mahina, saal ke liye. Exam ki tareekh pe <code>Duration</code> mat lagana. Woh time ka gap hai, calendar ka nahi.</p>
 <p><code>start.format(DateTimeFormatter.ISO_LOCAL_DATE)</code> tareekh ko <code>2026-12-05</code> banata hai. Saal, mahina, din, dash ke saath. <code>LocalDate</code> ka <code>toString</code> isi form mein hota hai. Program <code>format</code> likhta hai taaki formatter aankhon ke saamne ho. India ki <code>05/12/2026</code> form alag pattern maangti hai. Sample pattern nahi badalta, taaki output fixed rahe. Pattern baad mein try karna. Abhi ISO line teesri line hai.</p>
@@ -155,13 +141,15 @@ java OptionalDemo</code></pre></figure>
 0
 2026-12-05</code></pre></figure>
 <p>Pehli line mahina hai, ek. Doosri line extra din hai, zero. Teesri line start ki ISO form hai, exam ki nahi. <code>exam</code> 2027-01-05 hota, agar usse format karte. Program <code>start</code> ko format karta hai. <code>now</code> kahin nahi hai, isliye yeh teen lines kal bhi yahi rahengi.</p>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>OptionalDemo Bengaluru print karta hai. Box mein woh shehar tha, aur code ne use aise method se khola jo tab safe hai jab aap jaante ho value maujood hai, ya orElse se. Agar box khaali hota, andha get throw karta. ExamDate 1 print karta hai. Yeh din hai, mahina, ya dates ke hisaab se dinon ki count. LocalDate call padho aur 1 ko poori date maan ne se pehle unit ka naam lo.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Khaali ho sakne wali value pe Optional.get().</li><li>Har entity pe Optional field. Box shor ban jaata hai.</li><li>Purane Date constructors se date parse karna. LocalDate.parse ya DateTimeFormatter use karo.</li><li>orElse(expensive()) jab fallback mehnga ho. Argument tab bhi banta hai jab box bhara ho. orElseGet supplier leta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Optional.</strong> <code>null</code> ka matlab hai reference kisi object pe nahi hai.</li><li><strong>2. Do not overuse Optional.</strong> Class ke andar <code>Optional&lt;String&gt; city</code> rakhoge to do tareeke se missing ban jaati hai.</li><li><strong>3. java.time.</strong> Jab ghante chahiye hon tab <code>LocalDateTime</code> hai.</li><li>Optional return ke liye hai, field ke liye nahi. Sasta default orElse se do. Mehanga backup orElseGet se tab banao jab box khaali ho.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li><code>cityOf(&quot;XXX&quot;)</code> <code>null</code> kyun nahi lauti? Khaali optional aur <code>null</code> mein farak kya hai caller ke liye?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>cityOf(&quot;XXX&quot;)</code> <code>null</code> nahi lauti. Woh khaali <code>Optional</code> lauti hai. Caller us box pe <code>orElse</code> chala sakta hai. Seedha <code>null</code> milta to agla method call <code>NullPointerException</code> de deta, kyunki reference kisi object pe hota hi nahi.</p>
-<p><code>Optional</code> ek chhota dabba hai. Do shakal hain: andar value hai, ya dabba khaali hai. Khaali dabba bhi ek object hai. <code>null</code> ka matlab hai reference gayab hai.</p>
-<p><code>&quot;BLR&quot;.equals(&quot;XXX&quot;)</code> false hai, isliye method <code>Optional.empty()</code> deti hai. Pehli line poochti hai kya result <code>null</code> hai, aur <code>false</code> aata hai kyunki dabba mila. Doosri line khaali dabba <code>orElse(&quot;unknown&quot;)</code> se kholti hai, isliye <code>unknown</code>. Teesri line <code>&quot;BLR&quot;</code> hai: dabbe mein <code>&quot;Bengaluru&quot;</code> hai, <code>orElse</code> use hi rakhta hai. Chauthi line code <code>null</code> hai. Constant <code>equals</code> ke left pe hai, comparison false, crash nahi, phir <code>unknown</code>. Paanchvi line khaali string hai. Woh <code>&quot;BLR&quot;</code> nahi, isliye <code>unknown</code>.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>cityOf(&quot;XXX&quot;)</code> <code>null</code> nahi lauti. Woh khaali <code>Optional</code> lauti hai. Caller us box pe <code>orElse</code> chala sakta hai. Seedha <code>null</code> milta to agla method call <code>NullPointerException</code> de deta, kyunki reference kisi object pe hota hi nahi. <code>Optional</code> ek chhota dabba hai.</p>
 <figure class="code"><figcaption><span>OptEmptyAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Optional;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> OptEmptyAnswer {
@@ -185,12 +173,9 @@ java OptionalDemo</code></pre></figure>
 unknown
 Bengaluru
 unknown
-unknown</code></pre></figure>
-<p><strong>Edges:</strong> <code>null</code> code empty path pe rehta hai aur program nahi girta. Ek known code <code>&quot;BLR&quot;</code> hi bhara dabba hai. Khaali string bhi ek missing code hai, screen pe <code>&quot;XXX&quot;</code> jaisa hi <code>unknown</code>.</p></div></details>
+unknown</code></pre></figure></div></details>
 <ol start="2"><li><code>Optional.of(null)</code> kya karta hai? <code>empty()</code> usse alag kyun hai? <code>ofNullable</code> kab beech ka raasta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>Optional.of(null)</code> turant <code>NullPointerException</code> deta hai. Box banta hi nahi. <code>empty()</code> alag hai: woh sahi khaali dabba hai, exception nahi. <code>ofNullable</code> beech ka raasta hai. Argument <code>null</code> ho to empty, warna <code>of</code> ki tarah box.</p>
-<p><code>of</code> ka matlab hai value pehle se asli hai. <code>empty</code> ka matlab hai result hi &quot;nahi mila&quot; hai. <code>ofNullable</code> tab use karo jab haath mein ek variable ho jo null ho sakta hai.</p>
-<p><code>try</code> <code>Optional.of(null)</code> bulata hai. Call wahin fail hoti hai, catch <code>of-null:NullPointerException</code> likhta hai. <code>Optional.empty().isPresent()</code> <code>false</code> hai: dabba hai, value nahi. <code>Optional.ofNullable(null).isPresent()</code> bhi <code>false</code> hai, lekin throw nahi hua. <code>Optional.ofNullable(&quot;Bengaluru&quot;).orElse(&quot;unknown&quot;)</code> value pakadta hai, isliye aakhri line <code>Bengaluru</code> hai, default nahi.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>Optional.of(null)</code> turant <code>NullPointerException</code> deta hai. Box banta hi nahi. <code>empty()</code> alag hai: woh sahi khaali dabba hai, exception nahi. <code>ofNullable</code> beech ka raasta hai. Argument <code>null</code> ho to empty, warna <code>of</code> ki tarah box. <code>of</code> ka matlab hai value pehle se asli hai.</p>
 <figure class="code"><figcaption><span>OptOfNullAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Optional;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> OptOfNullAnswer {
@@ -210,12 +195,9 @@ unknown</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>of-null:NullPointerException
 false
 false
-Bengaluru</code></pre></figure>
-<p><strong>Edges:</strong> <code>of(null)</code> crash hai. <code>empty()</code> &quot;nahi mila&quot; ka sahi roop hai. Ek non-null naam bhara dabba banta hai. <code>ofNullable(null)</code> woh had hai jahan null variable empty ban jaata hai, exception nahi.</p></div></details>
+Bengaluru</code></pre></figure></div></details>
 <ol start="3"><li><code>orElse(&quot;unknown&quot;)</code> BLR pe Bengaluru kyun deta hai aur XXX pe unknown kyun? <code>get()</code> khaali box pe kya karta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>orElse(&quot;unknown&quot;)</code> bhare box pe andar ki value deta hai aur khaali box pe default. Isliye BLR pe <code>Bengaluru</code> aata hai aur XXX pe <code>unknown</code>. <code>get()</code> khaali box pe <code>NoSuchElementException</code> phenkta hai, kyunki uske paas default hai hi nahi.</p>
-<p><code>orElse</code> dabbe ko ordinary <code>String</code> bana deta hai. <code>get</code> bhi kholta hai, lekin khaali hone pe woh normal jawab nahi, failure hai.</p>
-<p><code>cityOf(&quot;BLR&quot;)</code> <code>&quot;Bengaluru&quot;</code> rakhta hai, <code>orElse</code> wahi string deta hai, pehli line <code>Bengaluru</code>. <code>cityOf(&quot;XXX&quot;)</code> empty hai, isliye <code>orElse</code> <code>&quot;unknown&quot;</code> deta hai. <code>try</code> dubara <code>cityOf(&quot;XXX&quot;).get()</code> bulata hai. Element nahi hai, catch chalta hai, teesri line <code>get:NoSuchElementException</code>. Exception pakdi gayi, isliye process phir bhi theek se khatam hota hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>orElse(&quot;unknown&quot;)</code> bhare box pe andar ki value deta hai aur khaali box pe default. Isliye BLR pe <code>Bengaluru</code> aata hai aur XXX pe <code>unknown</code>. <code>get()</code> khaali box pe <code>NoSuchElementException</code> phenkta hai, kyunki uske paas default hai hi nahi. <code>orElse</code> dabbe ko ordinary <code>String</code> bana deta hai.</p>
 <figure class="code"><figcaption><span>OptOrElseAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.NoSuchElementException;
 <span class="tok-k">import</span> java.util.Optional;
 
@@ -241,143 +223,36 @@ Bengaluru</code></pre></figure>
 }</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Bengaluru
 unknown
-get:NoSuchElementException</code></pre></figure>
-<p><strong>Edges:</strong> Ek bhara box apna sheher deta hai, default nahi. Khaali box <code>orElse</code> se <code>unknown</code> likhta hai. <code>get</code> khaali pe throw karta hai, yahi had hai. Default <code>null</code> doge to caller ke haath <code>null</code> wapas aa jaayega. Yeh run aisa nahi karta.</p></div></details>
-<ol start="4"><li><code>Optional</code> field mein rakhna kyun theek nahi maana jaata? Do missing haalat ka matlab kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Field mein <code>Optional</code> rakhna theek nahi maana jaata, kyunki ek missing sheher ki do shakal ban jaati hain. Field khud <code>null</code> ho sakti hai, aur field ke andar ka dabba khaali bhi ho sakta hai. Padhne wale ko dono check karne padte hain, aur ek check bhool jaata hai.</p>
-<p><code>Optional</code> return ke liye hai: method bolti hai result gayab ho sakta hai. Field storage hai. Storage pehle se null ho sakti hai. Doosri khaali shakal usi baat ke liye doosra check hai.</p>
-<p><code>blank.city</code> kabhi set nahi hua, pehli line <code>true</code> hai, field khud <code>null</code> hai. <code>emptyBox.city</code> asli <code>Optional.empty()</code> hai, <code>isPresent()</code> chal sakta hai aur <code>false</code> likhta hai. Yeh doosri tarah ki missing hai. <code>filled.city</code> mein <code>&quot;BLR&quot;</code> hai, <code>orElse</code> <code>BLR</code> likhta hai. <code>blank.city</code> pe <code>isPresent</code> bulaoge to throw hoga, kyunki box hai hi nahi, sirf null field hai.</p>
-<figure class="code"><figcaption><span>OptFieldAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Optional;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> OptFieldAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> Ticket {
-        Optional&lt;String&gt; city;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        Ticket blank = <span class="tok-k">new</span> Ticket();
-        Ticket emptyBox = <span class="tok-k">new</span> Ticket();
-        emptyBox.city = Optional.empty();
-        Ticket filled = <span class="tok-k">new</span> Ticket();
-        filled.city = Optional.of(<span class="tok-s">&quot;BLR&quot;</span>);
-        <span class="tok-c">// A null field and an empty box are two different absences</span>
-        System.out.println(blank.city == <span class="tok-l">null</span>);
-        System.out.println(emptyBox.city.isPresent());
-        System.out.println(filled.city.orElse(<span class="tok-s">&quot;missing&quot;</span>));
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
-false
-BLR</code></pre></figure>
-<p><strong>Edges:</strong> <code>null</code> field aur khaali dabba dono &quot;sheher nahi&quot; hain. Ek bhara box <code>BLR</code> likhta hai. Khaali dabba kholna safe hai. Had yeh hai ki null field pe method call <code>NullPointerException</code> hai. Return wala <code>Optional</code> yahi gadbadi method ki boundary pe dikhane ke liye hai, field ke do roop banane ke liye nahi.</p></div></details>
-<ol start="5"><li><code>orElse(slowLookup())</code> value maujood hone pe bhi lookup kyun chala sakta hai? <code>orElseGet</code> usse kaise bachata hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>orElse(slowLookup())</code> value maujood hone pe bhi lookup chala sakta hai, kyunki Java method mein ghusne se pehle har argument bana leti hai. <code>orElseGet</code> supplier leta hai aur use tabhi bulata hai jab box khaali ho. Bhara box us kaam ko chhedta hi nahi.</p>
-<p>Supplier yahan ek lambda hai jo backup usi waqt banata hai jab use poocha jaaye. <code>orElse</code> backup pehle se bana hua maangta hai. Sasta word <code>&quot;unknown&quot;</code> <code>orElse</code> mein theek hai. Database call theek nahi.</p>
-<p><code>calls</code> 0 se shuru hai, <code>full</code> mein <code>&quot;Bengaluru&quot;</code> hai. <code>full.orElse(lookup(calls))</code> pehle <code>lookup</code> chalata hai, <code>calls</code> 1 ho jaata hai, argument <code>&quot;slow&quot;</code> hai. Box bhara hai, <code>orElse</code> <code>&quot;slow&quot;</code> phenk deta hai, pehli line <code>Bengaluru</code>. <code>orElseGet</code> wala lambda nahi chalta. Doosri line phir <code>Bengaluru</code>, teesri line ab bhi <code>1</code>. Phir khaali box <code>orElseGet</code> use karta hai, lambda chalta hai, chauthi line <code>slow</code>, aur <code>calls</code> <code>2</code> dikhta hai.</p>
-<figure class="code"><figcaption><span>OptOrElseGetAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Optional;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> OptOrElseGetAnswer {
-    <span class="tok-k">static</span> String lookup(<span class="tok-k">int</span>[] calls) {
-        calls[<span class="tok-n">0</span>] = calls[<span class="tok-n">0</span>] + <span class="tok-n">1</span>;
-        <span class="tok-k">return</span> <span class="tok-s">&quot;slow&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-k">int</span>[] calls = {<span class="tok-n">0</span>};
-        Optional&lt;String&gt; full = Optional.of(<span class="tok-s">&quot;Bengaluru&quot;</span>);
-        <span class="tok-c">// The argument of orElse is built before orElse runs</span>
-        String fromOrElse = full.orElse(lookup(calls));
-        String fromGet = full.orElseGet(() -&gt; lookup(calls));
-        System.out.println(fromOrElse);
-        System.out.println(fromGet);
-        System.out.println(calls[<span class="tok-n">0</span>]);
-        Optional&lt;String&gt; empty = Optional.empty();
-        System.out.println(empty.orElseGet(() -&gt; lookup(calls)));
-        System.out.println(calls[<span class="tok-n">0</span>]);
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Bengaluru
-Bengaluru
-1
-slow
-2</code></pre></figure>
-<p><strong>Edges:</strong> Ek bhara box <code>orElse</code> ka argument chukaata hai aur <code>orElseGet</code> ka lambda chhod deta hai. Khaali box hi woh lambda chalata hai. Backup <code>null</code> dega to caller ke paas phir <code>null</code> aa jaayega, isliye supplier asli string de. Had mehangi lookup hai: use <code>orElse</code> mein chhod doge to woh har call pe chalega, chahe sheher pehle se ho.</p></div></details>
-<ol start="6"><li><code>LocalDate.of</code> mein month 12 December kyun hai? <code>Period</code> ki lines 1 aur 0 kyun hain? <code>java.util.Date</code> naye code mein kyun nahi?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>LocalDate.of</code> mein month 12 December hai, kyunki <code>java.time</code> mahine 1 se 12 tak ginta hai. <code>Period</code> ki lines 1 aur 0 isliye hain kyunki 5 December 2026 se 5 January 2027 tak month field 1 hai aur bache hue din 0 hain. Naye code mein <code>java.util.Date</code> nahi, kyunki woh object setter se badal jaata hai aur uske mahine 0 se 11 the, December 11 hota tha.</p>
-<p><code>Period</code> calendar ka gap hai, saal, mahina, aur din alag fields mein. <code>getMonths()</code> sirf mahine wali field hai. Saal ko mahino mein jod kar nahi batati. <code>getDays()</code> bache hue din hain, poore gap ko dinon mein badla hua total nahi.</p>
-<p><code>start</code> <code>LocalDate.of(2026, 12, 5)</code> hai, <code>getMonthValue()</code> <code>12</code> likhta hai. <code>exam</code> 5 January 2027 hai. <code>Period.between(start, exam)</code> ki month field 1 aur day field 0 hai, agli do lines wahi hain. <code>ISO_LOCAL_DATE</code> <code>start</code> ko <code>2026-12-05</code> banata hai. Wahi din apne aap se naapo to <code>0</code> phir <code>0</code>. <code>exam.plusDays(1)</code> 6 January hai, us gap ki day field <code>1</code> likhti hai. Is file mein <code>java.util.Date</code> banta hi nahi. Purani <code>Date</code> pe setter us object ko badal deta hai jo doosra variable ab bhi pakde hai. <code>LocalDate</code> pe aisa setter nahi. <code>plusDays</code> naya din deta hai, <code>start</code> wahin rehta hai.</p>
-<figure class="code"><figcaption><span>DatePeriodAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.time.LocalDate;
-<span class="tok-k">import</span> java.time.Period;
-<span class="tok-k">import</span> java.time.format.DateTimeFormatter;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> DatePeriodAnswer {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        LocalDate start = LocalDate.of(<span class="tok-n">2026</span>, <span class="tok-n">12</span>, <span class="tok-n">5</span>);
-        LocalDate exam = LocalDate.of(<span class="tok-n">2027</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>);
-        Period gap = Period.between(start, exam);
-        <span class="tok-c">// Month 12 is December. The period fields are months then leftover days.</span>
-        System.out.println(start.getMonthValue());
-        System.out.println(gap.getMonths());
-        System.out.println(gap.getDays());
-        System.out.println(start.format(DateTimeFormatter.ISO_LOCAL_DATE));
-        Period sameDay = Period.between(start, start);
-        System.out.println(sameDay.getMonths());
-        System.out.println(sameDay.getDays());
-        Period oneDay = Period.between(start, exam.plusDays(<span class="tok-n">1</span>));
-        System.out.println(oneDay.getDays());
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>12
-1
-0
-2026-12-05
-0
-0
-1</code></pre></figure>
-<p><strong>Edges:</strong> Wahi din zero period hai: mahine 0, din 0. Ek extra din day field ko 1 kar deta hai. <code>null</code> date <code>between</code> ko nahi de sakte. <code>getMonths()</code> ki had yeh hai ki ek saal aur ek mahina ka gap bhi month field 1 dikhata hai. Lesson kal bhi wahi lines chahe to <code>of</code> se fixed din do, <code>now()</code> mat bulao.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p>Ek method likho jo hostel code le aur <code>Optional&lt;String&gt;</code> de. Ek code aap choose karo, jaise <code>H1</code>, aur uska naam <code>of</code> se do. Baaki codes pe <code>empty</code> do. <code>main</code> mein ek known code aur ek unknown code <code>orElse</code> se print karo. Default koi saaf word ho, jaise <code>unknown</code>. <code>get</code> mat bulana. <code>now</code> mat bulana. Constant ko <code>equals</code> ke left pe rakhna.</p>
-<p>Doosri file mein do <code>LocalDate.of</code> tareekhein rakho. Start 5 December 2026 rakh sakte ho ya koi aur fixed din, exam uske baad ka fixed din. <code>Period.between</code> se mahine ka tukda aur din ka tukda print karo. Phir start ko <code>ISO_LOCAL_DATE</code> se print karo. <code>LocalDate.now</code> aur <code>java.util.Date</code> is file mein na hon. Paper pe teen numbers ya strings likho, phir output milao. Agar aap exam ko ek din aage badalte ho to din wala tukda badlega, yeh ek baar try karke wapas sample jaisa fixed din rakh sakte ho.</p>
-<p>Bonus: ek sentence comment mein likho ki mehangi backup ke liye <code>orElseGet</code> kyun hai, chahe aap use call na karo. Field mein <code>Optional</code> mat rakhna. Class mein sheher ho to seedha <code>String</code> rakho aur method <code>Optional</code> lautaaye.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Optional null ki jagah kya karta hai?</summary><div class="qa__a prose"><p><code>null</code> gayab value hai, lekin return type <code>String</code> use dikhata nahi. Caller check bhool jaata hai aur <code>NullPointerException</code> aa jaata hai. <code>Optional&lt;String&gt;</code> bolta hai ki value ho sakti hai aur nahi bhi. <code>cityOf</code> known code pe naam deti hai aur unknown pe khaali box.</p>
-<p><code>&quot;BLR&quot;.equals(code)</code> null code pe crash nahi karta. Khaali box pe <code>orElse</code> default de deta hai. <code>get</code> khaali box pe exception deta hai, isliye sample <code>get</code> nahi use karta. Optional har variable pe mat chadhao. Wahan lagao jahan missing result ka hissa ho.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>of, empty, aur orElse ka kaam kya hai?</summary><div class="qa__a prose"><p><code>Optional.of</code> box mein asli value rakhta hai. <code>null</code> doge to turant exception aayegi. <code>Optional.empty</code> khaali box hai, <code>XXX</code> jaisa unknown. <code>ofNullable</code> null ko khaali box bana deta hai aur baaki value ko <code>of</code> ki tarah rakhta hai. Sample ko <code>ofNullable</code> ki zaroorat nahi, kyunki dono raaste alag likhe hain.</p>
-<p><code>orElse</code> value ho to value deta hai, khaali ho to default. BLR pe Bengaluru, XXX pe unknown. Uske baad result <code>String</code> hai. Box print nahi hota. Default ko <code>null</code> mat dena, warna aap phir usi null pe aa jaate ho.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Optional ko field kyun nahi banana chahiye?</summary><div class="qa__a prose"><p>Field <code>null</code> ho sakti hai aur andar ka optional khaali bhi ho sakta hai. Ek missing ke do roop ho jaate hain. <code>Optional</code> return ke liye socha gaya hai, jahan method &quot;nahi mila&quot; bolti hai. Woh serialize hone wala simple field bhi nahi hai.</p>
-<p>Class mein sheher hamesha ho to seedha <code>String</code> rakho. Gayab ho sakti hai to domain ka rule likho, har field ko box mat banao. Parameter bhi seedha <code>String</code> rakho, jaise <code>cityOf</code> karti hai. Box return pe do. <code>isPresent</code> ke baad <code>get</code> se better <code>orElse</code> hai jab default pata ho.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>orElse aur orElseGet mein farak kya hai?</summary><div class="qa__a prose"><p><code>orElse</code> ka argument call se pehle ban jaata hai. <code>orElse(slowLookup())</code> tab bhi lookup karega jab box mein pehle se sheher ho. Sasta literal, jaise <code>unknown</code>, isme theek hai. Mehanga kaam har call pe jaayega, chahe result phekaa jaaye.</p>
-<p><code>orElseGet</code> supplier leta hai, ek lambda jo tab chalta hai jab box khaali ho. Known code pe woh lambda rukha rehta hai. Backup <code>null</code> na de. Dono methods ke baad optional nahi rehta, andar ki value ya default rehti hai.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>java.util.Date ki jagah LocalDate kyun hai?</summary><div class="qa__a prose"><p><code>Date</code> purani class hai. Month 0 se 11 tak tha, December 11. Object mutable hai, isliye ek hissa badlega to doosra hissa wahi object pakad kar badlav dekh lega. <code>LocalDate.of(2026, 12, 5)</code> mein 12 December hai. Object badalta nahi. <code>plusDays</code> naya din deta hai, purana wahi rehta hai.</p>
-<p>Time chahiye to <code>LocalDateTime</code>. Zone chahiye to <code>ZonedDateTime</code>. Sirf exam ka din ho to <code>LocalDate</code> kaafi hai. <code>now()</code> lesson mein mat likho, output har din badal jaayega. Fixed <code>of</code> rakho. Naye code mein <code>java.util.Date</code> shuru mat karo.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Period.between is example mein 1 aur 0 kyun deta hai?</summary><div class="qa__a prose"><p>5 December 2026 se 5 January 2027 ek calendar mahina hai. Din dono tareekhon pe 5 hai, isliye bacha hua din 0 hai. <code>getMonths()</code> period ka mahina-field hai, saal ko jod kar kul mahine nahi. <code>getDays()</code> wahi bacha hua din hai. Program yeh do tukde print karta hai, phir start ko ISO form mein.</p>
-<p><code>Duration</code> seconds ke liye hai. Date ke gap pe <code>Period</code> hai. Teesri line <code>2026-12-05</code> hai kyunki formatter <code>ISO_LOCAL_DATE</code> hai aur format <code>start</code> pe hai, exam pe nahi. Kal bhi yahi teen lines rahengi, kyunki <code>now</code> hai hi nahi.</p></div></details></div>
+get:NoSuchElementException</code></pre></figure></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Optional null ki jagah kya karta hai?</summary><div class="qa__a prose"><p><code>null</code> gayab value hai, lekin return type <code>String</code> use dikhata nahi. Caller check bhool jaata hai aur <code>NullPointerException</code> aa jaata hai. <code>Optional&lt;String&gt;</code> bolta hai ki value ho sakti hai aur nahi bhi. <code>cityOf</code> known code pe naam deti hai aur unknown pe khaali box. <code>&quot;BLR&quot;.equals(code)</code> null code pe crash nahi karta.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>of, empty, aur orElse ka kaam kya hai?</summary><div class="qa__a prose"><p><code>Optional.of</code> box mein asli value rakhta hai. <code>null</code> doge to turant exception aayegi. <code>Optional.empty</code> khaali box hai, <code>XXX</code> jaisa unknown. <code>ofNullable</code> null ko khaali box bana deta hai aur baaki value ko <code>of</code> ki tarah rakhta hai. Sample ko <code>ofNullable</code> ki zaroorat nahi, kyunki dono raaste alag likhe hain.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Optional ko field kyun nahi banana chahiye?</summary><div class="qa__a prose"><p>Field <code>null</code> ho sakti hai aur andar ka optional khaali bhi ho sakta hai. Ek missing ke do roop ho jaate hain. <code>Optional</code> return ke liye socha gaya hai, jahan method &quot;nahi mila&quot; bolti hai. Woh serialize hone wala simple field bhi nahi hai. Class mein sheher hamesha ho to seedha <code>String</code> rakho.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>orElse aur orElseGet mein farak kya hai?</summary><div class="qa__a prose"><p><code>orElse</code> ka argument call se pehle ban jaata hai. <code>orElse(slowLookup())</code> tab bhi lookup karega jab box mein pehle se sheher ho. Sasta literal, jaise <code>unknown</code>, isme theek hai. Mehanga kaam har call pe jaayega, chahe result phekaa jaaye. <code>orElseGet</code> supplier leta hai, ek lambda jo tab chalta hai jab box khaali ho.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>java.util.Date ki jagah LocalDate kyun hai?</summary><div class="qa__a prose"><p><code>Date</code> purani class hai. Month 0 se 11 tak tha, December 11. Object mutable hai, isliye ek hissa badlega to doosra hissa wahi object pakad kar badlav dekh lega. <code>LocalDate.of(2026, 12, 5)</code> mein 12 December hai. Object badalta nahi. <code>plusDays</code> naya din deta hai, purana wahi rehta hai. Time chahiye to <code>LocalDateTime</code>. Zone chahiye to <code>ZonedDateTime</code>.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh padho. Yeh is chapter ke official pages hain.</p>
+<ol><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" rel="noopener noreferrer" target="_blank">Optional</a></li><li><a href="https://docs.oracle.com/javase/tutorial/datetime/iso/index.html" rel="noopener noreferrer" target="_blank">Date time</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html" rel="noopener noreferrer" target="_blank">LocalDate</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDateTime.html" rel="noopener noreferrer" target="_blank">LocalDateTime</a></li><li><a href="https://docs.oracle.com/javase/tutorial/datetime/iso/period.html" rel="noopener noreferrer" target="_blank">Period and duration</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/package-summary.html" rel="noopener noreferrer" target="_blank">The time package</a></li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../streams/"><span>Pichla</span><strong>Streams API</strong></a><a class="pager__next" href="../file-io/"><span>Agla</span><strong>File IO</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 19 of 27</p>
       <p class="lede">Optional instead of null, and java.time dates that do not call now().</p>
       <ul class="meta">
-        <li>25 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=optional">optional</a> <a class="tag" href="../../../search/?tag=date-time">date-time</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-optional">1. Optional</a><ol><li><a href="#en-11-the-null-problem">1.1 The null problem</a></li><li><a href="#en-12-of-empty-orelse">1.2 of, empty, orElse</a></li></ol></li><li><a href="#en-2-do-not-overuse-optional">2. Do not overuse Optional</a><ol><li><a href="#en-21-not-for-fields">2.1 Not for fields</a></li><li><a href="#en-22-orelse-versus-orelseget">2.2 orElse versus orElseGet</a></li></ol></li><li><a href="#en-3-javatime">3. java.time</a><ol><li><a href="#en-31-localdate">3.1 LocalDate</a></li><li><a href="#en-32-period-and-a-formatter">3.2 Period and a formatter</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>A station code such as <code>BLR</code> means the city Bengaluru. A code such as <code>XXX</code> does not name any city. The old habit is to return <code>null</code>. If a later line calls a method on that <code>null</code>, the program throws <code>NullPointerException</code>. <code>Optional</code> makes the missing value part of the type. The box holds a value, or the box is empty. Both states are visible in the method's return type, so the caller does not have to remember a secret rule that lives only in a comment.</p>
 <p>The second half of this chapter is about dates. Suppose study starts on 5 December 2026 and the exam is on 5 January 2027. The gap is one calendar month, with no extra day. <code>java.time</code> computes that gap directly. Do not pick up the old <code>java.util.Date</code> for this job. That class is mutable, and its month numbers started at 0, so December was 11. In <code>LocalDate</code>, December is 12.</p>
 <p>This chapter never calls <code>now()</code>. Today's date changes every day, so a lesson's expected output would become false tomorrow. Both dates are fixed with <code>of</code>. The Optional program prints two lines: <code>Bengaluru</code> and <code>unknown</code>. The date program prints three lines: <code>1</code>, <code>0</code>, and <code>2026-12-05</code>. Read the code first, then run it and match those lines.</p>
-<p>In a backend service, a repository often has to say that no row was found for an id. Returning <code>Optional</code> is a clear way to say that. A schedule, an invoice date, and an exam date belong on <code>LocalDate</code>. Both tools are in this chapter because both protect you from a missing or wrong value. One protects you from null. The other protects you from the old date class.</p>
-<p>IRCTC uses the same pair of ideas. A journey needs a date, and a city or station code might be missing. The samples below are lessons about <code>Optional</code> and <code>java.time</code>. They are not a claim about IRCTC's private code, private numbers, or internal design.</p>
-<h2 id="en-1-optional"><a href="#en-1-optional">1. Optional</a></h2>
-<h3 id="en-11-the-null-problem"><a href="#en-11-the-null-problem">1.1 The null problem</a></h3>
-<p><code>null</code> means the reference does not point at an object. An empty string is a different thing. An empty string is an object. Calling <code>.length()</code> on <code>null</code> crashes. You have already met that crash. The deeper problem is the return type. If a method's return type is <code>String</code>, the caller has to remember that the result might be <code>null</code>. The type does not show that memory. The signature says <code>String</code> in both cases.</p>
-<p><code>cityOf</code> should give the city name when the code is known. <code>XXX</code> is not known. If the method returned <code>null</code>, <code>main</code> would need a check on every call. Forget the check in one place and the program breaks. Returning <code>Optional&lt;String&gt;</code> says the result might be present and might be absent. The caller uses a method such as <code>orElse</code>. A mistake is still possible if someone calls <code>get</code>, but the straight path is <code>orElse</code>, which supplies a default when the box is empty.</p>
-<p><code>&quot;BLR&quot;.equals(code)</code> keeps the constant on the left. If <code>code</code> itself is <code>null</code>, this <code>equals</code> returns false and does not crash. <code>code.equals(&quot;BLR&quot;)</code> breaks when the code is null. The sample <code>main</code> does not pass null. Keep this form anyway when you compare a string and the other side comes from outside. An unknown code returns an empty optional. A known code keeps <code>&quot;Bengaluru&quot;</code> inside the box.</p>
-<p>Optional is not a replacement for every null. A local variable you just created with <code>new</code> does not need the extra paper of an optional. Use Optional when a value can be absent and you want to tell the caller about that absence. A city code is in that category. IRCTC returns <code>Optional</code> from a lookup of a station code, and return an empty box when the code is not in the table. That is the same idea as <code>cityOf</code>. It is a lesson, not a description of a private IRCTC table.</p>
-<h3 id="en-12-of-empty-orelse"><a href="#en-12-of-empty-orelse">1.2 of, empty, orElse</a></h3>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>Optional&lt;T&gt; is a box that either holds a value or is empty. It makes a missing value visible in the type. get without a check throws if the box is empty. orElse supplies a fallback. LocalDate is a calendar date with no time and no zone. plusDays returns a new date. The old java.util.Date is not this API.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force returns null and hopes every caller checks. The better return, when absence is normal, is Optional. The optimal use is a small return value, not a field on an entity and not a parameter. orElse is optimal when you have a real fallback. get is the brute unwrap. For dates, the optimal type is LocalDate or LocalDateTime, not a long of milliseconds you format by hand.</p>
+<h4 id="en-12-of-empty-orelse"><a href="#en-12-of-empty-orelse">1.2 of, empty, orElse</a></h4>
 <p><code>Optional.of(&quot;Bengaluru&quot;)</code> puts a value in the box. The value must not be <code>null</code>. <code>Optional.of(null)</code> throws <code>NullPointerException</code> immediately. When you have a real name, use <code>of</code>. It catches the mistake if the name is accidentally null.</p>
-<p><code>Optional.empty()</code> is an empty box. That is the return for <code>XXX</code>. An empty box and <code>of(null)</code> are not the same thing. The second one crashes. The first one is a correct &quot;not found&quot;. <code>Optional.ofNullable(name)</code> is the middle form: if the name is null the result is empty, otherwise it is a box. The sample does not use it, because the two paths are already clear. Use <code>of</code> when the value is certain. Use <code>empty</code> when it is not there. Use <code>ofNullable</code> when you already hold a variable that might be null and you want to put it in a box.</p>
-<p><code>orElse(&quot;unknown&quot;)</code> opens the box. If a value is present, it returns that value. If the box is empty, it returns <code>&quot;unknown&quot;</code>. <code>cityOf(&quot;BLR&quot;)</code> has a value, so the first line is Bengaluru. <code>cityOf(&quot;XXX&quot;)</code> is empty, so the second line is unknown. <code>get()</code> throws <code>NoSuchElementException</code> on an empty box. The sample never calls <code>get</code>. When the default is known, <code>orElse</code> is the direct call.</p>
 <figure class="code"><figcaption><span>OptionalDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Optional;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> OptionalDemo {
@@ -397,34 +272,20 @@ slow
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Bengaluru
 unknown</code></pre></figure>
-<p>Both lines are the value after <code>orElse</code>. The Optional itself is not printed. Debug text such as <code>Optional[Bengaluru]</code> is not in this program, because the box was opened with <code>orElse</code>. <code>main</code> sends two codes. A third code would also print unknown, the same way <code>XXX</code> does, until you add it to the <code>if</code>. The method knows one city. Every other code is an empty box.</p>
 <figure class="code"><figcaption><span>Shell</span><button type="button" data-copy>Copy</button></figcaption><pre><code>javac OptionalDemo.java
 java OptionalDemo</code></pre></figure>
 <p>After <code>orElse</code>, the result is an ordinary <code>String</code>. You can take its length. Before you take a length from an empty optional, you must open it with <code>orElse</code> or another method. The box has no <code>.length()</code>. The string inside does.</p>
-<h2 id="en-2-do-not-overuse-optional"><a href="#en-2-do-not-overuse-optional">2. Do not overuse Optional</a></h2>
-<h3 id="en-21-not-for-fields"><a href="#en-21-not-for-fields">2.1 Not for fields</a></h3>
+<h4 id="en-21-not-for-fields"><a href="#en-21-not-for-fields">2.1 Not for fields</a></h4>
 <p><code>Optional</code> was made for return types. That is the JDK guidance. Do not store it in a field. If a class holds <code>Optional&lt;String&gt; city</code>, absence appears in two ways. The field itself can be <code>null</code>, and the optional inside the field can be empty. A reader has to check both. Two states for one kind of missing value is a mistake.</p>
-<p><code>Optional</code> is not meant to be serialized. Objects that get saved become awkward when a field is this box. Every object also allocates an extra box, even when the value is always present. When a value must always be there, keep a plain <code>String</code>. When a field can be absent, handle <code>null</code> with your own rules, or write down what an empty string means, whichever the domain says is right. Bring <code>Optional</code> back on the method return when you need to show the caller &quot;not found&quot;.</p>
 <p>Keep <code>Optional</code> rare as a parameter too. The caller has to build a box just to pass an ordinary value. Take a plain <code>String code</code>, the way <code>cityOf</code> does. Put the box on the return. That split keeps the call short, and the missing value shows up only in the result.</p>
-<p>Do not learn <code>get</code> without a check. In interviews people write <code>isPresent</code> and then <code>get</code>. That works, but <code>orElse</code>, <code>orElseGet</code>, or <code>ifPresent</code> are often shorter. Use <code>ifPresent</code> when there is nothing to do if the box is empty. The sample needs a default, so it uses <code>orElse</code>. Do not call a field-level optional a &quot;safe null&quot;. It is safe when it is a return type and the caller opens it.</p>
 <p>IRCTC returns <code>Optional</code> from a method that looks up a city code, and still keep the city on a ticket as a plain field once the ticket exists. That split is the lesson. It is not a claim about how IRCTC stores tickets.</p>
-<h3 id="en-22-orelse-versus-orelseget"><a href="#en-22-orelse-versus-orelseget">2.2 orElse versus orElseGet</a></h3>
-<p>Both methods give a backup when the box is empty. The difference is when the backup is built. The argument to <code>orElse</code> is prepared before the method runs. Java evaluates arguments before the call. If you write <code>orElse(slowLookup())</code>, <code>slowLookup</code> still runs even when the box already holds Bengaluru. Expensive work happens every time. The result may be thrown away, because a value was already present.</p>
-<p><code>orElseGet</code> asks for a supplier. That supplier is a small lambda that builds the value only when the box is empty. <code>orElseGet(() -&gt; slowLookup())</code> does not touch <code>slowLookup</code> for a known code. It runs for an unknown code. When the backup is a cheap constant, such as <code>&quot;unknown&quot;</code>, <code>orElse</code> is direct and clear. The sample does that. A string literal is cheap. When the backup is a database call, a file read, or a heavy calculation, use <code>orElseGet</code> so it runs only when the value really was missing.</p>
-<p>Both methods open the box. After either one you have a <code>String</code>, not an optional. Do not pass <code>null</code> to <code>orElse</code> to &quot;get null back&quot;. That returns you to null, which is the problem this chapter is avoiding. The default should be a real value: <code>unknown</code>, an empty string if the domain accepts that, or some number. If the <code>orElseGet</code> lambda also returns <code>null</code>, the same problem comes back. Do not build a null backup.</p>
+<h4 id="en-22-orelse-versus-orelseget"><a href="#en-22-orelse-versus-orelseget">2.2 orElse versus orElseGet</a></h4>
 <blockquote class="note"><p>Remember: Optional is for a return, not for a field. Give a cheap default with orElse. Build an expensive backup with orElseGet only when the box is empty.</p></blockquote>
-<h2 id="en-3-javatime"><a href="#en-3-javatime">3. java.time</a></h2>
-<h3 id="en-31-localdate"><a href="#en-31-localdate">3.1 LocalDate</a></h3>
-<p><code>LocalDate</code> is a calendar date. Day, month, and year. It has no clock time. It has no time zone. That is enough for an exam date, and it is enough for a journey date that is only a day. When you need hours, use <code>LocalDateTime</code>. When you need a zone, such as an evening slot in Bangalore, use <code>ZonedDateTime</code>. The program in this chapter stores only a day, so it uses <code>LocalDate</code>.</p>
-<p><code>LocalDate.of(2026, 12, 5)</code> is 5 December 2026. The month runs from 1 to 12. 12 is December, not 11. That is the difference that gave people off-by-one bugs in the old <code>Date</code> and <code>Calendar</code>. Do not bring <code>java.util.Date</code> into new code. It is also hard to change safely, because the object is mutable: you can <code>set</code> a date variable and anyone else holding that same object sees the change. <code>LocalDate</code> does not change. <code>start.plusDays(1)</code> returns a new object. <code>start</code> stays 5 December. The sample never calls <code>plusDays</code>. Remember the rule for later, when you keep a real exam date after you have measured a gap.</p>
-<p><code>LocalDate.now()</code> takes the system's date for today. Do not write it in a lesson. Tomorrow the output would change and your expected output would look false. Bind both days with a fixed <code>of</code>. A test stays stable the same way. If a server needs &quot;today&quot;, keep that in one place. Do not scatter <code>now()</code> across every line. This lesson has no such place.</p>
+<h4 id="en-31-localdate"><a href="#en-31-localdate">3.1 LocalDate</a></h4>
 <p>Do not mix <code>java.util.Date</code> into code while thinking of it as <code>LocalDate</code>. If an old API arrives from a library, convert it at the border. Do not pass <code>Date</code> around inside. New programs in this course use <code>java.time</code>.</p>
 <p>IRCTC stores a journey date as a <code>LocalDate</code> created with <code>of</code>, so the day does not drift when the clock changes. The dates in the sample are fixed lesson dates. They are not a published IRCTC timetable.</p>
-<h3 id="en-32-period-and-a-formatter"><a href="#en-32-period-and-a-formatter">3.2 Period and a formatter</a></h3>
-<p><code>Period.between(start, exam)</code> is the calendar gap from start to exam. It is split into years, months, and days. From 5 December 2026 to 5 January 2027 is one full month. The day number is 5 on both dates, so the extra days are 0. <code>getMonths()</code> returns the month part of the period. It does not add the years in as extra months. <code>getYears()</code> is separate. <code>getDays()</code> is the leftover days, not the whole gap converted into days. In this sample the years are 0, the months are 1, and the days are 0. The program prints the months and the days: 1, then 0.</p>
-<p>If the exam were 6 January, the day part would be 1. If the exam were 5 December of the next year, <code>getYears()</code> would be 1 and <code>getMonths()</code> would be 0. Do not read <code>getMonths()</code> as &quot;total months&quot;. It is the month field of the period. If you need a total number of days, that is a question for something like <code>ChronoUnit.DAYS.between</code>. The sample does not ask that. It asks for the parts of the period.</p>
+<h4 id="en-32-period-and-a-formatter"><a href="#en-32-period-and-a-formatter">3.2 Period and a formatter</a></h4>
 <p><code>Duration</code> is for hours and seconds. <code>Period</code> is for days, months, and years. Do not put <code>Duration</code> on an exam date. That is a gap in time, not a gap on the calendar.</p>
-<p><code>start.format(DateTimeFormatter.ISO_LOCAL_DATE)</code> turns the date into <code>2026-12-05</code>. Year, month, day, with dashes. <code>toString</code> on a <code>LocalDate</code> uses the same form. The program writes <code>format</code> so the formatter is visible. An Indian form such as <code>05/12/2026</code> needs a different pattern. The sample does not change the pattern, so the output stays fixed. Try a pattern later. For now the ISO line is the third line.</p>
 <figure class="code"><figcaption><span>ExamDate.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.time.LocalDate;
 <span class="tok-k">import</span> java.time.Period;
 <span class="tok-k">import</span> java.time.format.DateTimeFormatter;
@@ -446,13 +307,15 @@ java OptionalDemo</code></pre></figure>
 2026-12-05</code></pre></figure>
 <p>The first line is the month part, one. The second line is the extra days, zero. The third line is the ISO form of the start, not of the exam. <code>exam</code> would be <code>2027-01-05</code> if you formatted that one. The program formats <code>start</code>. There is no <code>now</code> anywhere, so these three lines stay the same tomorrow.</p>
 <p>IRCTC measures the gap between a booking day and a journey day with <code>Period</code>, and print the journey day with <code>ISO_LOCAL_DATE</code>. The numbers in this program are the lesson's fixed dates. They are not a private IRCTC statistic.</p>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>OptionalDemo prints Bengaluru. The box held that city, and the code unwrapped it with a method that is safe when you already know it is present, or with orElse. If the box were empty, a blind get would throw. ExamDate prints 1. That is a day, a month, or a count of days the date math produced. Read the LocalDate call and name the unit before you treat 1 as a whole date.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Optional.get() on a value that may be empty.</li><li>An Optional field on every entity. The box becomes noise.</li><li>Parsing a date with the old Date constructors. Use LocalDate.parse or a DateTimeFormatter.</li><li>orElse(expensive()) when the fallback is costly. The argument is built even when the box is full. orElseGet takes a supplier.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Optional.</strong> <code>null</code> means the reference does not point at an object.</li><li><strong>2. Do not overuse Optional.</strong> If a class holds <code>Optional&lt;String&gt; city</code>, absence appears in two ways.</li><li><strong>3. java.time.</strong> That is enough for an exam date, and it is enough for a journey date that is only a day.</li><li>Optional is for a return, not for a field. Give a cheap default with orElse. Build an expensive backup with orElseGet only when the box is empty.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>Why does <code>cityOf(&quot;XXX&quot;)</code> not return <code>null</code>? What is the difference, for the caller, between an empty optional and <code>null</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>cityOf(&quot;XXX&quot;)</code> returns an empty <code>Optional</code>, not <code>null</code>. The caller can open that box with <code>orElse</code>. A <code>null</code> return points at no object, so the next method call throws <code>NullPointerException</code>.</p>
-<p>An <code>Optional</code> is a small container with two shapes: a value inside, or empty. Empty is still an object. <code>null</code> means the reference itself is missing.</p>
-<p>Walk the prints. <code>&quot;BLR&quot;.equals(&quot;XXX&quot;)</code> is false, so the method takes <code>Optional.empty()</code>. The first line asks whether that result is <code>null</code>, and it prints <code>false</code> because a box came back. The second line opens the empty box with <code>orElse(&quot;unknown&quot;)</code> and prints <code>unknown</code>. The third line is the known code <code>&quot;BLR&quot;</code>: the box holds <code>&quot;Bengaluru&quot;</code>, so <code>orElse</code> keeps that city. The fourth line passes a <code>null</code> code. The constant sits on the left of <code>equals</code>, the comparison is false, and the method still returns empty, printed as <code>unknown</code>. The fifth line is the empty string, which is not <code>&quot;BLR&quot;</code>, so it is <code>unknown</code> too.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>cityOf(&quot;XXX&quot;)</code> returns an empty <code>Optional</code>, not <code>null</code>. The caller can open that box with <code>orElse</code>. A <code>null</code> return points at no object, so the next method call throws <code>NullPointerException</code>. An <code>Optional</code> is a small container with two shapes: a value inside, or empty.</p>
 <figure class="code"><figcaption><span>OptEmptyAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Optional;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> OptEmptyAnswer {
@@ -476,12 +339,9 @@ java OptionalDemo</code></pre></figure>
 unknown
 Bengaluru
 unknown
-unknown</code></pre></figure>
-<p><strong>Edges:</strong> A <code>null</code> code stays on the empty path and does not crash. One known code, <code>&quot;BLR&quot;</code>, is the only full box in this method. An empty string is one more missing code, same screen as <code>&quot;XXX&quot;</code>.</p></div></details>
+unknown</code></pre></figure></div></details>
 <ol start="2"><li>What does <code>Optional.of(null)</code> do? Why is <code>empty()</code> different? When is <code>ofNullable</code> the middle path?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>Optional.of(null)</code> throws <code>NullPointerException</code> before any box exists. <code>empty()</code> is a real empty box and does not throw. <code>ofNullable</code> is the middle path: a <code>null</code> argument becomes empty, and any other reference is boxed the way <code>of</code> would box it.</p>
-<p><code>of</code> means &quot;this value is already real.&quot; <code>empty</code> means &quot;absence is the result.&quot; <code>ofNullable</code> means &quot;this variable might be null; box it only when it is not.&quot;</p>
-<p>Walk the prints. The <code>try</code> calls <code>Optional.of(null)</code>. The call fails at once, and the catch prints <code>of-null:NullPointerException</code>. <code>Optional.empty().isPresent()</code> prints <code>false</code>: the box is there, the value is not. <code>Optional.ofNullable(null).isPresent()</code> also prints <code>false</code>, and it got there without throwing. <code>Optional.ofNullable(&quot;Bengaluru&quot;).orElse(&quot;unknown&quot;)</code> finds a value, so the last line is <code>Bengaluru</code> rather than the default.</p>
 <figure class="code"><figcaption><span>OptOfNullAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Optional;
 
 <span class="tok-k">public</span> <span class="tok-k">class</span> OptOfNullAnswer {
@@ -501,12 +361,9 @@ unknown</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>of-null:NullPointerException
 false
 false
-Bengaluru</code></pre></figure>
-<p><strong>Edges:</strong> <code>of(null)</code> is the crash. <code>empty()</code> is the supported way to say nothing was found. One non-null name becomes a full box. <code>ofNullable(null)</code> is the limit that accepts a nullable variable and turns it into empty instead of throwing.</p></div></details>
+Bengaluru</code></pre></figure></div></details>
 <ol start="3"><li>Why does <code>orElse(&quot;unknown&quot;)</code> return Bengaluru for BLR and unknown for XXX? What does <code>get()</code> do on an empty box?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>orElse(&quot;unknown&quot;)</code> returns the inner value when the box is full and the default when the box is empty, so BLR prints <code>Bengaluru</code> and XXX prints <code>unknown</code>. <code>get()</code> on an empty box throws <code>NoSuchElementException</code> because it has no default to give back.</p>
-<p><code>orElse</code> unwraps the box into an ordinary <code>String</code>. <code>get</code> unwraps too, but an empty box is then a failure instead of a normal answer.</p>
-<p>Walk the prints. <code>cityOf(&quot;BLR&quot;)</code> boxes <code>&quot;Bengaluru&quot;</code>, and <code>orElse</code> returns that string, so the first line is <code>Bengaluru</code>. <code>cityOf(&quot;XXX&quot;)</code> returns empty, so <code>orElse</code> supplies <code>&quot;unknown&quot;</code>. The <code>try</code> calls <code>get</code> on a fresh empty box from <code>cityOf(&quot;XXX&quot;)</code>. There is no element, the catch runs, and the third line is <code>get:NoSuchElementException</code>. The process still ends normally because the exception was caught.</p>
 <figure class="code"><figcaption><span>OptOrElseAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.NoSuchElementException;
 <span class="tok-k">import</span> java.util.Optional;
 
@@ -532,118 +389,16 @@ Bengaluru</code></pre></figure>
 }</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Bengaluru
 unknown
-get:NoSuchElementException</code></pre></figure>
-<p><strong>Edges:</strong> One full box returns its city and ignores the default. An empty box with <code>orElse</code> prints <code>unknown</code>. <code>get</code> on empty is the limit that throws. Passing <code>null</code> as the default would hand <code>null</code> back to the caller, which this run does not do.</p></div></details>
-<ol start="4"><li>Why is storing <code>Optional</code> in a field considered a poor fit? What do two missing states mean?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Storing <code>Optional</code> in a field is a poor fit because one missing city then has two shapes. The field reference can be <code>null</code>, and the box inside the field can be empty. A reader has to test both, and one of the tests gets forgotten.</p>
-<p><code>Optional</code> is a return type: a method says the result might be absent. A field is storage. Storage can already be null, so a second empty shape adds a second check for the same fact.</p>
-<p>Walk the prints. <code>blank.city</code> was never assigned, so the first line is <code>true</code>: the field itself is <code>null</code>. <code>emptyBox.city</code> is a real <code>Optional.empty()</code>, so <code>isPresent()</code> is legal and prints <code>false</code>. That is the second kind of missing. <code>filled.city</code> holds <code>&quot;BLR&quot;</code>, and <code>orElse</code> prints <code>BLR</code>. Calling <code>isPresent</code> on <code>blank.city</code> would throw, because there is no box yet, only a null field.</p>
-<figure class="code"><figcaption><span>OptFieldAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Optional;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> OptFieldAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">final</span> <span class="tok-k">class</span> Ticket {
-        Optional&lt;String&gt; city;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        Ticket blank = <span class="tok-k">new</span> Ticket();
-        Ticket emptyBox = <span class="tok-k">new</span> Ticket();
-        emptyBox.city = Optional.empty();
-        Ticket filled = <span class="tok-k">new</span> Ticket();
-        filled.city = Optional.of(<span class="tok-s">&quot;BLR&quot;</span>);
-        <span class="tok-c">// A null field and an empty box are two different absences</span>
-        System.out.println(blank.city == <span class="tok-l">null</span>);
-        System.out.println(emptyBox.city.isPresent());
-        System.out.println(filled.city.orElse(<span class="tok-s">&quot;missing&quot;</span>));
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
-false
-BLR</code></pre></figure>
-<p><strong>Edges:</strong> A <code>null</code> field and an empty box are both &quot;no city.&quot; One filled box prints <code>BLR</code>. An empty box is safe to open. The limit is a method call on the null field: that is a <code>NullPointerException</code>, which is the mess a return-type <code>Optional</code> was meant to keep at the boundary of the method.</p></div></details>
-<ol start="5"><li>Why can <code>orElse(slowLookup())</code> run the lookup even when a value is already present? How does <code>orElseGet</code> avoid that?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>orElse(slowLookup())</code> can run the lookup while a value is already present, because Java builds every argument before it enters the method. <code>orElseGet</code> takes a supplier and calls it only when the box is empty, so a full box never starts that work.</p>
-<p>A supplier here is a lambda that builds the backup at the moment it is asked. <code>orElse</code> wants the backup value already built. A cheap literal such as <code>&quot;unknown&quot;</code> is fine in <code>orElse</code>. A database call is not.</p>
-<p>Walk the prints. <code>calls</code> starts at 0 and <code>full</code> holds <code>&quot;Bengaluru&quot;</code>. <code>full.orElse(lookup(calls))</code> must evaluate <code>lookup</code> first, so <code>calls</code> becomes 1 and the argument is <code>&quot;slow&quot;</code>. The box is full, <code>orElse</code> drops <code>&quot;slow&quot;</code>, and the first line is <code>Bengaluru</code>. <code>orElseGet(() -&gt; lookup(calls))</code> does not run the lambda. The second line is <code>Bengaluru</code> again, and the third line is still <code>1</code>. The empty box then uses <code>orElseGet</code>, the lambda runs, the fourth line is <code>slow</code>, and <code>calls</code> prints <code>2</code>.</p>
-<figure class="code"><figcaption><span>OptOrElseGetAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Optional;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> OptOrElseGetAnswer {
-    <span class="tok-k">static</span> String lookup(<span class="tok-k">int</span>[] calls) {
-        calls[<span class="tok-n">0</span>] = calls[<span class="tok-n">0</span>] + <span class="tok-n">1</span>;
-        <span class="tok-k">return</span> <span class="tok-s">&quot;slow&quot;</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-k">int</span>[] calls = {<span class="tok-n">0</span>};
-        Optional&lt;String&gt; full = Optional.of(<span class="tok-s">&quot;Bengaluru&quot;</span>);
-        <span class="tok-c">// The argument of orElse is built before orElse runs</span>
-        String fromOrElse = full.orElse(lookup(calls));
-        String fromGet = full.orElseGet(() -&gt; lookup(calls));
-        System.out.println(fromOrElse);
-        System.out.println(fromGet);
-        System.out.println(calls[<span class="tok-n">0</span>]);
-        Optional&lt;String&gt; empty = Optional.empty();
-        System.out.println(empty.orElseGet(() -&gt; lookup(calls)));
-        System.out.println(calls[<span class="tok-n">0</span>]);
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Bengaluru
-Bengaluru
-1
-slow
-2</code></pre></figure>
-<p><strong>Edges:</strong> One full box still pays for an <code>orElse</code> argument and skips the <code>orElseGet</code> lambda. An empty box is the only time that lambda runs. A <code>null</code> backup would put <code>null</code> back in the caller's hands, so the supplier must return a real string. The limit is an expensive lookup: leave it in <code>orElse</code> and it runs on every call, including the calls that already have a city.</p></div></details>
-<ol start="6"><li>Why is month 12 December in <code>LocalDate.of</code>? Why are the <code>Period</code> lines 1 and 0? Why does new code avoid <code>java.util.Date</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Month 12 in <code>LocalDate.of</code> is December because <code>java.time</code> numbers months from 1 to 12. The <code>Period</code> lines are 1 and 0 because 5 December 2026 to 5 January 2027 is one month field and zero leftover days. New code avoids <code>java.util.Date</code> because that object can be mutated in place and its months ran from 0 to 11, so December was 11.</p>
-<p>A <code>Period</code> is a calendar gap stored as separate year, month, and day fields. <code>getMonths()</code> is only the month field. It does not add the years back in as extra months. <code>getDays()</code> is the leftover days, not the whole gap converted into a day count.</p>
-<p>Walk the prints. <code>start</code> is <code>LocalDate.of(2026, 12, 5)</code>, so <code>getMonthValue()</code> prints <code>12</code>. <code>exam</code> is 5 January 2027. <code>Period.between(start, exam)</code> has month field 1 and day field 0, which are the next two lines. <code>ISO_LOCAL_DATE</code> formats <code>start</code> as <code>2026-12-05</code>. The same day measured against itself prints <code>0</code> and then <code>0</code>. <code>exam.plusDays(1)</code> is 6 January, and the day field of that gap prints <code>1</code>. This file never constructs <code>java.util.Date</code>. A setter on an old <code>Date</code> would change the object every other variable still holds. <code>LocalDate</code> has no such setter. <code>plusDays</code> returns a new date and leaves <code>start</code> where it was.</p>
-<figure class="code"><figcaption><span>DatePeriodAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.time.LocalDate;
-<span class="tok-k">import</span> java.time.Period;
-<span class="tok-k">import</span> java.time.format.DateTimeFormatter;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> DatePeriodAnswer {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        LocalDate start = LocalDate.of(<span class="tok-n">2026</span>, <span class="tok-n">12</span>, <span class="tok-n">5</span>);
-        LocalDate exam = LocalDate.of(<span class="tok-n">2027</span>, <span class="tok-n">1</span>, <span class="tok-n">5</span>);
-        Period gap = Period.between(start, exam);
-        <span class="tok-c">// Month 12 is December. The period fields are months then leftover days.</span>
-        System.out.println(start.getMonthValue());
-        System.out.println(gap.getMonths());
-        System.out.println(gap.getDays());
-        System.out.println(start.format(DateTimeFormatter.ISO_LOCAL_DATE));
-        Period sameDay = Period.between(start, start);
-        System.out.println(sameDay.getMonths());
-        System.out.println(sameDay.getDays());
-        Period oneDay = Period.between(start, exam.plusDays(<span class="tok-n">1</span>));
-        System.out.println(oneDay.getDays());
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>12
-1
-0
-2026-12-05
-0
-0
-1</code></pre></figure>
-<p><strong>Edges:</strong> The same day is a zero period: months 0, days 0. One extra day moves the day field to 1. A <code>null</code> date cannot be passed to <code>between</code>. The limit of <code>getMonths()</code> is that a gap of one year plus one month still reports the month field as 1. A lesson that must print the same lines tomorrow should pass fixed dates to <code>of</code>, not call <code>now()</code>.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write a method that takes a hostel code and returns <code>Optional&lt;String&gt;</code>. Choose one code, such as <code>H1</code>, and return its name with <code>of</code>. Return <code>empty</code> for every other code. In <code>main</code>, print one known code and one unknown code through <code>orElse</code>. The default should be a clear word, such as <code>unknown</code>. Do not call <code>get</code>. Do not call <code>now</code>. Keep the constant on the left of <code>equals</code>.</p>
-<p>In a second file, keep two <code>LocalDate.of</code> dates. The start can be 5 December 2026 or another fixed day, and the exam should be a later fixed day. Print the month part and the day part from <code>Period.between</code>. Then print the start with <code>ISO_LOCAL_DATE</code>. <code>LocalDate.now</code> and <code>java.util.Date</code> must not appear in this file. Write the three numbers or strings on paper, then match the output. If you move the exam one day later, the day part changes. Try that once, then put the fixed day back so it matches the sample shape.</p>
-<p>Bonus: in a comment, write one sentence about why <code>orElseGet</code> exists for an expensive backup, even if you do not call it. Do not store <code>Optional</code> in a field. If the class has a city, keep a plain <code>String</code> and let the method return <code>Optional</code>.</p>
-<p>IRCTC does the same split: a method returns <code>Optional</code> for a missing city code, and a journey date stays a fixed <code>LocalDate</code>. Your assignment is that lesson on a hostel code and two dates. It is not an IRCTC integration.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What does Optional do in place of null?</summary><div class="qa__a prose"><p><code>null</code> is an absent value, but a return type of <code>String</code> does not show it. The caller forgets the check and gets a <code>NullPointerException</code>. <code>Optional&lt;String&gt;</code> says the value might be there and might not. <code>cityOf</code> returns a name for a known code and an empty box for an unknown code.</p>
-<p><code>&quot;BLR&quot;.equals(code)</code> does not crash when the code is null. <code>orElse</code> supplies a default on an empty box. <code>get</code> throws on an empty box, so the sample does not use <code>get</code>. Do not wrap every variable. Use Optional where absence is part of the result. IRCTC returns that box for a missing city code.</p></div></details>
-<details class="note qa" id="en-q2"><summary>What do of, empty, and orElse do?</summary><div class="qa__a prose"><p><code>Optional.of</code> puts a real value in the box. Pass <code>null</code> and you get an exception at once. <code>Optional.empty</code> is an empty box, the unknown case such as <code>XXX</code>. <code>ofNullable</code> turns null into an empty box and keeps any other value the way <code>of</code> would. The sample does not need <code>ofNullable</code>, because the two paths are written separately.</p>
-<p><code>orElse</code> returns the value when it is present, and the default when the box is empty. BLR becomes Bengaluru. XXX becomes unknown. After that, the result is a <code>String</code>. The box is not printed. Do not pass <code>null</code> as the default, or you are back on null again.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why should Optional not be a field?</summary><div class="qa__a prose"><p>A field can be <code>null</code>, and the optional inside it can also be empty. One kind of absence then has two shapes. <code>Optional</code> is intended for a return, where a method says &quot;not found&quot;. It is also not a simple field that serializes cleanly.</p>
-<p>If a city on the class must always exist, keep a plain <code>String</code>. If it can be absent, write the domain rule. Do not box every field. Keep the parameter a plain <code>String</code> too, the way <code>cityOf</code> does. Put the box on the return. When a default is known, <code>orElse</code> is a better habit than <code>isPresent</code> followed by <code>get</code>.</p></div></details>
-<details class="note qa" id="en-q4"><summary>What is the difference between orElse and orElseGet?</summary><div class="qa__a prose"><p>The argument to <code>orElse</code> is built before the call. <code>orElse(slowLookup())</code> still runs the lookup when the box already holds a city. A cheap literal, such as <code>unknown</code>, is fine there. Expensive work would run on every call, even if the result is thrown away.</p>
-<p><code>orElseGet</code> takes a supplier, a lambda that runs only when the box is empty. On a known code that lambda stays idle. The backup must not return <code>null</code>. After either method, the optional is gone. What remains is the inner value or the default.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why LocalDate instead of java.util.Date?</summary><div class="qa__a prose"><p><code>Date</code> is an old class. Its month ran from 0 to 11, so December was 11. The object is mutable, so if one part of the program changes it, another part holding the same object sees the change. In <code>LocalDate.of(2026, 12, 5)</code>, 12 is December. The object does not change. <code>plusDays</code> returns a new day. The old one stays as it was.</p>
-<p>When you need a time, use <code>LocalDateTime</code>. When you need a zone, use <code>ZonedDateTime</code>. When you only have an exam day or a journey day, <code>LocalDate</code> is enough. Do not write <code>now()</code> in a lesson. The output would change every day. Keep a fixed <code>of</code>. Do not start new code with <code>java.util.Date</code>.</p></div></details>
-<details class="note qa" id="en-q6"><summary>Why does Period.between return 1 and 0 in this example?</summary><div class="qa__a prose"><p>From 5 December 2026 to 5 January 2027 is one calendar month. The day number is 5 on both dates, so the leftover days are 0. <code>getMonths()</code> is the month field of the period, not the total months after adding years. <code>getDays()</code> is that leftover day count. The program prints those two parts, then prints the start in ISO form.</p>
-<p><code>Duration</code> is for seconds. A date gap uses <code>Period</code>. The third line is <code>2026-12-05</code> because the formatter is <code>ISO_LOCAL_DATE</code> and <code>format</code> is called on <code>start</code>, not on the exam. The same three lines will appear tomorrow, because <code>now</code> is not in the program. IRCTC measures a journey gap the same way, with fixed dates in a lesson and no private figure attached.</p></div></details></div>
+get:NoSuchElementException</code></pre></figure></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does Optional do in place of null?</summary><div class="qa__a prose"><p><code>null</code> is an absent value, but a return type of <code>String</code> does not show it. The caller forgets the check and gets a <code>NullPointerException</code>. <code>Optional&lt;String&gt;</code> says the value might be there and might not. <code>cityOf</code> returns a name for a known code and an empty box for an unknown code.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What do of, empty, and orElse do?</summary><div class="qa__a prose"><p><code>Optional.of</code> puts a real value in the box. Pass <code>null</code> and you get an exception at once. <code>Optional.empty</code> is an empty box, the unknown case such as <code>XXX</code>. <code>ofNullable</code> turns null into an empty box and keeps any other value the way <code>of</code> would. The sample does not need <code>ofNullable</code>, because the two paths are written separately.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why should Optional not be a field?</summary><div class="qa__a prose"><p>A field can be <code>null</code>, and the optional inside it can also be empty. One kind of absence then has two shapes. <code>Optional</code> is intended for a return, where a method says &quot;not found&quot;. It is also not a simple field that serializes cleanly. If a city on the class must always exist, keep a plain <code>String</code>.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What is the difference between orElse and orElseGet?</summary><div class="qa__a prose"><p>The argument to <code>orElse</code> is built before the call. <code>orElse(slowLookup())</code> still runs the lookup when the box already holds a city. A cheap literal, such as <code>unknown</code>, is fine there. Expensive work would run on every call, even if the result is thrown away.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Why LocalDate instead of java.util.Date?</summary><div class="qa__a prose"><p><code>Date</code> is an old class. Its month ran from 0 to 11, so December was 11. The object is mutable, so if one part of the program changes it, another part holding the same object sees the change. In <code>LocalDate.of(2026, 12, 5)</code>, 12 is December. The object does not change. <code>plusDays</code> returns a new day.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Read these next. They are the official pages for this chapter.</p>
+<ol><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" rel="noopener noreferrer" target="_blank">Optional</a></li><li><a href="https://docs.oracle.com/javase/tutorial/datetime/iso/index.html" rel="noopener noreferrer" target="_blank">Date time</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html" rel="noopener noreferrer" target="_blank">LocalDate</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDateTime.html" rel="noopener noreferrer" target="_blank">LocalDateTime</a></li><li><a href="https://docs.oracle.com/javase/tutorial/datetime/iso/period.html" rel="noopener noreferrer" target="_blank">Period and duration</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/package-summary.html" rel="noopener noreferrer" target="_blank">The time package</a></li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../streams/"><span>Previous</span><strong>Streams API</strong></a><a class="pager__next" href="../file-io/"><span>Next</span><strong>File IO</strong></a></nav>
     </div>
       

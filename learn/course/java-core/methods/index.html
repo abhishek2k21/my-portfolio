@@ -71,25 +71,23 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 5 of 27</p>
       <p class="lede">Methods, return values, overloading, aur pass by value.</p>
       <ul class="meta">
-        <li>21 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=methods">methods</a> <a class="tag" href="../../../search/?tag=parameters">parameters</a> <a class="tag" href="../../../search/?tag=overloading">overloading</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-why-methods">1. Why methods</a><ol><li><a href="#hi-11-a-named-piece-of-work">1.1 A named piece of work</a></li><li><a href="#hi-12-return-and-void">1.2 Return and void</a></li></ol></li><li><a href="#hi-2-overloading">2. Overloading</a><ol><li><a href="#hi-21-same-name-different-parameters">2.1 Same name different parameters</a></li><li><a href="#hi-22-what-does-not-overload">2.2 What does not overload</a></li></ol></li><li><a href="#hi-3-pass-by-value">3. Pass by value</a><ol><li><a href="#hi-31-int-does-not-change-outside">3.1 int does not change outside</a></li><li><a href="#hi-32-a-reference-copy-still-sees-the-object">3.2 A reference copy still sees the object</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-1-why-methods">1. Why methods</a></li><li><a href="#hi-2-overloading">2. Overloading</a></li><li><a href="#hi-3-pass-by-value">3. Pass by value</a></li><li><a href="#hi-varargs">Varargs</a></li></ol></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p><code>main</code> lambi hoti jaati hai to usme bill, tip, area, aur score ek saath padhne padte hain. Method us kaam ko ek naam de deta hai. Naam bulane se wahi kaam phir chalta hai. Copy-paste ki jagah ek jagah likho, kai jagah call karo.</p>
 <p>Is chapter mein teen sawal hain. Method return kyun karta hai, aur <code>void</code> ka matlab kya hai jab koi value wapas nahi aani? Ek hi naam, <code>area</code>, do parameter lists ke saath kaise rehta hai, aur kaun sa farak overload nahi banata? Java argument ko copy kyun karti hai, isliye <code>int</code> method ke andar badalne pe bahar wahi ka wahi kyun rehta hai?</p>
 <p>Programs teen hain. Pehla bill ko logon mein baantta hai aur tip jodta hai. Doosra square aur rectangle dono ko <code>area</code> kehta hai. Teesra <code>score</code> ko method mein bhejta hai aur dikhata hai ki bahar wala number nahi badla. Teesra idea, reference ki copy, prose mein hai. Uske liye alag runnable file nahi hai, kyunki <code>PassByValue</code> sirf <code>int</code> dikhata hai.</p>
 <p>Backend mein method hi service ka chhota hissa hota hai. <code>share</code> jaise naam se reader ko contract milta hai: do <code>int</code> do, ek <code>int</code> lo. Contract galat hua to compiler rokta hai. Yahi clarity badi class se pehle chahiye.</p>
-<h2 id="hi-1-why-methods"><a href="#hi-1-why-methods">1. Why methods</a></h2>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Method ek named block hai jiske parameters aur return type hote hain. void ka matlab hai koi returned value nahi. Overloading same naam hai alag parameter list ke saath. Java value pass karti hai: int parameter ek copy hai, isliye method ke andar badalne se caller ka variable nahi badalta. Varargs parameter, int... likha hua, extra arguments ko array mein pack karta hai. Khaali call zero-length array pack karti hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force wahi arithmetic har main mein paste karta hai. Better step us arithmetic ko naam aur return type deta hai, jaise share. Optimal call site returned value print karta hai aur yeh expect nahi karta ki method caller ke int ko edit kare. Varargs optimal parameter hai jab ints ki count fixed nahi. Overloading optimal naam hai jab do calls parameter list se alag hon, boolean flag se nahi.</p>
+<h3 id="hi-1-why-methods"><a href="#hi-1-why-methods">1. Why methods</a></h3>
 <p>Method class ke andar ek named block hai. Abhi yeh <code>static</code> hain, kyunki <code>main</code> bhi <code>static</code> hai aur agla chapter object banayega. <code>static</code> ka matlab yahan itna hai: object banaye bina call kar sakte ho. <code>share(900, 3)</code> likhna kaafi hai. <code>BillSplit.share(900, 3)</code> bhi chalta hai. Same class ke andar chhota naam theek hai.</p>
-<h3 id="hi-11-a-named-piece-of-work"><a href="#hi-11-a-named-piece-of-work">1.1 A named piece of work</a></h3>
-<p><code>share</code> ka kaam ek line ka hai, phir bhi uska naam us line se better hai. Naam batata hai ki yeh total ko logon mein baant raha hai. <code>total / people</code> padhoge to maths dikhegi, irada nahi. Agli baar wahi baant chaahiye to naam dobara likho. Rule badle, jaise minimum ek rupaya, to ek method badlo. Paanch copy-paste jagah khud nahi sudhrenge.</p>
-<p>Parameter method ka input hai. <code>share</code> ke andar <code>total</code> aur <code>people</code> local variables hain. Woh sirf us method ki call tak zinda rehte hain. <code>main</code> ke variables unke naam se nahi milte. Call <code>share(900, 3)</code> pehli value ko <code>total</code> mein copy karti hai aur doosri ko <code>people</code> mein. Naam match karna zaroori nahi. <code>main</code> mein <code>each</code> hai. Method mein <code>total</code> hai. Jo pass hota hai woh value hai, naam nahi.</p>
-<p>Integer division yahan bhi hai. <code>900 / 3</code> exact <code>300</code> hai. <code>1000 / 3</code> hota to method <code>333</code> deti, aur ek rupaya truncate ho jaata. Method ka return type <code>int</code> hai, aur <code>int / int</code> bhi <code>int</code> hai. Method purani galti ko chhupa nahi deti. Woh usi operator ko ek naam de deti hai. Bacha hua hissa chahiye ho to alag se <code>total % people</code> sochna padega. Yeh program remainder nahi maangta.</p>
-<h3 id="hi-12-return-and-void"><a href="#hi-12-return-and-void">1.2 Return and void</a></h3>
+<h4 id="hi-12-return-and-void"><a href="#hi-12-return-and-void">1.2 Return and void</a></h4>
 <p><code>return</code> method ka jawab hai, aur method wahin khatam ho jaata hai. <code>return</code> ke baad ki line us path pe nahi chalti. <code>share</code> jawab <code>int</code> deta hai. Call ki jagah woh <code>int</code> baith jaata hai. <code>int each = share(900, 3);</code> ka matlab hai: method chalao, <code>300</code> lo, <code>each</code> mein rakho.</p>
-<p><code>addTip</code> bhi <code>int</code> return karta hai. <code>addTip(each, 20)</code> us <code>300</code> mein <code>20</code> jod kar <code>320</code> deta hai. Dono methods print nahi karte. Print <code>main</code> ka kaam hai. Yeh banta rehna accha hai. Method hisaab kare. Caller decide kare ki print karna hai, save karna hai, ya agle method ko dena hai. <code>addTip(each, 20)</code> seedha <code>println</code> mein diya gaya hai. Beech ka variable zaroori nahi jab value ek hi baar chahiye.</p>
-<p><code>void</code> ka matlab hai: koi jawab nahi. Aisa method kaam karta hai, value nahi laata. <code>int x = bump(score)</code> compile nahi hoga, kyunki <code>bump</code> ke paas dene ko <code>int</code> nahi hai. <code>void</code> method ko statement ki tarah call karte ho. Agle section ka <code>bump</code> isi tarah ka hai. Woh demo hai. Production mein <code>void</code> tab likhte ho jab kaam side effect ho, jaise print, ya kisi object ki field badalna. <code>bump</code> sirf yeh dikhane ke liye hai ki local copy badalti hai.</p>
 <figure class="code"><figcaption><span>BillSplit.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BillSplit {
     <span class="tok-c">// total split across people, integer division</span>
     <span class="tok-k">static</span> <span class="tok-k">int</span> share(<span class="tok-k">int</span> total, <span class="tok-k">int</span> people) {
@@ -110,16 +108,12 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>300
 320</code></pre></figure>
 <p><code>900 / 3</code> se <code>300</code>. Us <code>300</code> pe tip <code>20</code> jodne se <code>320</code>. Pehli line share hai. Doosri line tip ke baad ki amount hai. <code>each</code> <code>300</code> hi rehta hai, kyunki <code>addTip</code> naya number return karta hai. Woh <code>each</code> ko chhedta nahi.</p>
-<h2 id="hi-2-overloading"><a href="#hi-2-overloading">2. Overloading</a></h2>
+<h3 id="hi-2-overloading"><a href="#hi-2-overloading">2. Overloading</a></h3>
 <p>Kabhi ek English naam do related kaamon pe baithta hai. Square ka area ek side se banta hai. Rectangle ka area lambai aur chaudai se. Dono ko <code>area</code> kehna padhta hai. Java yeh tab allow karti hai jab parameter list alag ho.</p>
-<h3 id="hi-21-same-name-different-parameters"><a href="#hi-21-same-name-different-parameters">2.1 Same name different parameters</a></h3>
-<p>Overloading ka matlab hai: same class mein same method name, alag parameter list. List ka matlab count, order, aur types hain. <code>area(int side)</code> ek <code>int</code> leta hai. <code>area(int length, int width)</code> do <code>int</code> leta hai. Compiler call dekh kar choose karta hai. <code>area(4)</code> ek argument hai, isliye square wala method. <code>area(4, 5)</code> do arguments hain, isliye rectangle wala method.</p>
-<p>Yeh choice compile time pe hoti hai. Compiler ko arguments dikh rahe hain, woh method ki body tabhi baandh deta hai. Run time pe object ki asli class dekh kar body badalna overriding hai. Woh agle OOP chapters ka topic hai. Overload mein body isliye chalti hai kyunki argument list match karti hai. Naam akela identity nahi hai. Naam plus parameter list identity hai.</p>
+<h4 id="hi-21-same-name-different-parameters"><a href="#hi-21-same-name-different-parameters">2.1 Same name different parameters</a></h4>
 <p><code>4 * 4</code> se <code>16</code>. <code>4 * 5</code> se <code>20</code>. Dono <code>int</code> hain. Method print nahi karta. <code>main</code> print karta hai. Comment file mein likha hai: ek argument square hai, do arguments rectangle hain. Comment compiler ke liye nahi hai. Compiler list se decide karta hai. Comment aapke liye hai.</p>
-<h3 id="hi-22-what-does-not-overload"><a href="#hi-22-what-does-not-overload">2.2 What does not overload</a></h3>
-<p>Sirf return type badal dena overload nahi hai. <code>int area(int side)</code> aur <code>double area(int side)</code> dono ek saath nahi reh sakte. Call <code>area(4)</code> likhne pe compiler ko sirf arguments dikhte hain, ek <code>int</code>. Woh yeh nahi dekhta ki aap result <code>double</code> mein rakhoge ya <code>int</code> mein. Do methods mein se choose karne ka tarika uske paas nahi bachta. Isliye return type overload ki key nahi hai.</p>
+<h4 id="hi-22-what-does-not-overload"><a href="#hi-22-what-does-not-overload">2.2 What does not overload</a></h4>
 <p>Sirf parameter ka naam badalna bhi overload nahi hai. <code>area(int side)</code> aur <code>area(int x)</code> ek hi list hai: ek <code>int</code>. Naam method ke andar ka local label hai. Bahar se call <code>area(4)</code> dono mein same dikhegi. Compiler doosri method ko naya nahi maanta.</p>
-<p><code>static</code> laga ya hata dena bhi list ko nahi badalta. Key hamesha parameters ki hai. Jab do methods same kaam ke lagte hon aur list same ho, doosra naam do. Jab list sach mein alag ho, tab overload saaf rehta hai. <code>area(4)</code> aur <code>area(4, 5)</code> padh ke insaan bhi samajh jaata hai kaun sa wala hai. Woh test rakhna. Sirf compiler ke liye overload mat likhna.</p>
 <figure class="code"><figcaption><span>OverloadDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OverloadDemo {
     <span class="tok-k">static</span> <span class="tok-k">int</span> area(<span class="tok-k">int</span> side) {
         <span class="tok-k">return</span> side * side;
@@ -139,12 +133,9 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>16
 20</code></pre></figure>
 <p><code>16</code> square hai. <code>20</code> rectangle hai. Dono lines same naam se aati hain. Farq parentheses ke andar ka count hai.</p>
-<h2 id="hi-3-pass-by-value"><a href="#hi-3-pass-by-value">3. Pass by value</a></h2>
+<h3 id="hi-3-pass-by-value"><a href="#hi-3-pass-by-value">3. Pass by value</a></h3>
 <p>Java argument pass karte waqt value ki copy deti hai. Method ko apna variable milta hai. Woh variable caller ke variable ka doosra naam nahi hai. Yahi rule <code>int</code> pe saaf dikhta hai. Object pe bhi wahi rule hai, bas value ek reference hoti hai. Woh doosra hissa prose mein hai.</p>
-<h3 id="hi-31-int-does-not-change-outside"><a href="#hi-31-int-does-not-change-outside">3.1 int does not change outside</a></h3>
-<p><code>score</code> <code>main</code> mein <code>10</code> hai. <code>bump(score)</code> us <code>10</code> ki copy <code>n</code> mein daalta hai. <code>bump</code> ke andar <code>n = n + 1</code> us copy ko <code>11</code> bana deta hai. <code>score</code> ka box <code>main</code> mein pada rehta hai. Use kisine assign nahi kiya. Method khatam hoti hai to <code>n</code> khatam ho jaata hai. <code>11</code> usi ke saath jaata hai. Print <code>10</code> hai.</p>
-<p>Log sochte hain method caller ke variable ko chhed legi, kyunki unhone <code>score</code> pass kiya. Pass hote waqt number copy hua, box share nahi hua. Do boxes hain. Ek mein <code>10</code> hai aur rehta hai. Doosre mein pehle <code>10</code> aata hai, phir <code>11</code> ho jaata hai, phir box gayab. Isi ko pass by value kehte hain. Value gayi, variable nahi gaya.</p>
-<p><code>bump</code> <code>void</code> hai aur return bhi nahi karta. Agar irada <code>score</code> badhana hota, to method <code>int</code> return karti aur <code>main</code> likhta: <code>score = bump(score);</code>. Assignment caller ke box pe hoti. Method ke andar ki assignment caller ke box pe nahi hoti. Yeh program wahi dikhane ke liye hai. <code>bump</code> ko apne project mein rakhne layak helper mat samajhna. Yeh rule ka demo hai.</p>
+<h4 id="hi-31-int-does-not-change-outside"><a href="#hi-31-int-does-not-change-outside">3.1 int does not change outside</a></h4>
 <figure class="code"><figcaption><span>PassByValue.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PassByValue {
     <span class="tok-k">static</span> <span class="tok-k">void</span> bump(<span class="tok-k">int</span> n) {
         n = n + <span class="tok-n">1</span>;
@@ -161,8 +152,7 @@
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10</code></pre></figure>
 <p>Output <code>11</code> hone ki ummeed tod do. <code>11</code> method ke andar tha. Bahar wala <code>score</code> <code>10</code> hai. Yahi line is program ka poora sabak hai.</p>
 <blockquote class="note"><p>Yaad rakho: method ko <code>int</code> ki copy milti hai. Andar <code>n = n + 1</code> bahar wale <code>score</code> ko nahi badalta.</p></blockquote>
-<h3 id="hi-32-a-reference-copy-still-sees-the-object"><a href="#hi-32-a-reference-copy-still-sees-the-object">3.2 A reference copy still sees the object</a></h3>
-<p>Object ka variable reference rakhta hai. Pass by value us reference ki copy banata hai. Copy bhi usi object ko point karti hai. Method agar us object ki field badle, to caller ko bhi badlav dikhega, kyunki object ek hi hai. Method agar parameter ko naye object pe set kar de, to woh sirf local copy ko modta hai. Caller ka variable purane object pe rehta hai.</p>
+<h4 id="hi-32-a-reference-copy-still-sees-the-object"><a href="#hi-32-a-reference-copy-still-sees-the-object">3.2 A reference copy still sees the object</a></h4>
 <p>Sketch yeh hai. Yeh poori file nahi hai. <code>PassByValue.java</code> yeh nahi chalata. Woh sirf <code>int</code> dikhata hai.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>static void deposit(BankAccount account, int amount) {
     account.balance = account.balance + amount;
@@ -171,14 +161,33 @@
 static void replace(BankAccount account) {
     account = new BankAccount(&quot;Temp&quot;, 0);
 }</code></pre></figure>
-<p><code>deposit</code> reference ke peeche jaakar <code>balance</code> badalta hai. Caller ka account wahi object hai, isliye uska balance badla dikhega. <code>replace</code> parameter <code>account</code> ko naye object pe le jaata hai. Caller ka variable nahi hilta. Purana account purane balance ke saath rehta hai. Do alag kaam hain. Field badalna object ko chhedta hai. Variable ko dobara assign karna sirf local reference ko chhedta hai.</p>
-<p>Yahi reason agle chapter mein do accounts alag rehte hain jab do baar <code>new</code> hota hai. Reference copy object ki copy nahi hai. <code>new</code> object ki copy banata hai. Assignment reference ki copy banata hai. In dono lines ko alag rakhoge to &quot;method ne mera object badal diya&quot; aur &quot;method ne mera variable badal diya&quot; ka farak saaf rahega.</p>
+<h3 id="hi-varargs"><a href="#hi-varargs">Varargs</a></h3>
+<p>A varargs parameter packs the extra arguments into an array. An empty call is a zero-length array, so the loop adds nothing.</p>
+<figure class="code"><figcaption><span>VarargsDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> VarargsDemo {
+    <span class="tok-c">// the last parameter packs every extra int</span>
+    <span class="tok-k">static</span> <span class="tok-k">int</span> sum(<span class="tok-k">int</span>... nums) {
+        <span class="tok-k">int</span> total = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> n : nums) total += n;
+        <span class="tok-k">return</span> total;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        System.out.println(sum(<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>));
+        System.out.println(sum());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
+0</code></pre></figure>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>BillSplit 300 print karta hai, phir 320. share(900, 3) hai 900 / 3, yaani 300. addTip 20 jodta hai aur 320 lautaata hai. Caller ka each 300 hi rehta hai. OverloadDemo 16 print karta hai, jo ek argument wale area se 4 * 4 hai. PassByValue 10 print karta hai: method ne apni copy badli, caller ka score 10 raha. VarargsDemo 1 + 2 + 3 ke liye 6 print karta hai, phir khaali call ke liye 0.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Yeh expect karna ki method caller ka int badal de. Parameter copy hai.</li><li>Sirf return type se overload karna. Parameter list alag honi chahiye.</li><li>Varargs parameter ke baad koi parameter rakhna. Varargs aakhir mein hona chahiye.</li><li>Khaali varargs call se null expect karna. Array maujood hai aur uski length 0 hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Why methods.</strong> Method class ke andar ek named block hai.</li><li><strong>2. Overloading.</strong> Kabhi ek English naam do related kaamon pe baithta hai.</li><li><strong>3. Pass by value.</strong> Java argument pass karte waqt value ki copy deti hai.</li><li>method ko <code>int</code> ki copy milti hai. Andar <code>n = n + 1</code> bahar wale <code>score</code> ko nahi badalta.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li><code>share</code> jaisa chhota method likhne ka fayda kya hai, jab body mein sirf ek divide hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>share</code> jaisa chhota method isliye faydemand hai kyunki naam bataata hai ki <code>900</code> teen logon mein baanta ja raha hai. Sirf <code>900 / 3</code> likhoge to maths dikhegi, irada nahi.</p>
-<ol><li>Parameter method ka input hai. <code>share(900, 3)</code> pehli value <code>total</code> mein copy karta hai aur doosri <code>people</code> mein.</li><li>Body <code>total / people</code> karti hai. <code>900 / 3</code> exact <code>300</code> hai. Return type <code>int</code> hai, isliye result <code>int</code> hi rehta hai.</li><li>Kal rule badle, jaise kam se kam ek rupaya dena, to sirf <code>share</code> badlega. Paanch jagah copy-paste ki hui divide khud nahi badlegi.</li><li>Caller <code>300</code> print kar sakta hai, save kar sakta hai, ya agle method ko de sakta hai. Method khud print nahi karta.</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>share</code> jaisa chhota method isliye faydemand hai kyunki naam bataata hai ki <code>900</code> teen logon mein baanta ja raha hai. Sirf <code>900 / 3</code> likhoge to maths dikhegi, irada nahi. 1. Parameter method ka input hai.</p>
 <figure class="code"><figcaption><span>MetShareAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MetShareAnswer {
     <span class="tok-k">static</span> <span class="tok-k">int</span> share(<span class="tok-k">int</span> total, <span class="tok-k">int</span> people) {
         <span class="tok-k">return</span> total / people;
@@ -190,11 +199,9 @@ static void replace(BankAccount account) {
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>300</code></pre></figure>
-<p><strong>Edges:</strong> <code>people</code> <code>0</code> ho to <code>900 / 0</code> <code>ArithmeticException</code> deta hai. <code>people</code> <code>1</code> ho to result poora <code>900</code> hai, baantne ko ek hi insaan. <code>total</code> <code>0</code> ho to result <code>0</code> hai. <code>1000 / 3</code> <code>333</code> deta hai, ek rupaya <code>int</code> division kaat deti hai. <code>null</code> yahan nahi, dono parameters <code>int</code> hain.</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>300</code></pre></figure></div></details>
 <ol start="2"><li><code>return</code> ke baad usi method mein aur code kyun nahi chalta?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>return</code> method ka jawab dekar usi method ko wahin khatam kar deta hai. Uske baad ki line us path pe chalti hi nahi.</p>
-<ol><li><code>share(900, 3)</code> body mein <code>return total / people</code> likha hai. <code>900 / 3</code> ka hisaab <code>300</code> hai.</li><li><code>return</code> woh <code>300</code> caller ko de deta hai aur method se bahar nikal jaata hai. Caller <code>int each = share(900, 3)</code> mein wahi <code>300</code> rakhta hai.</li><li><code>return</code> ke baad koi aur line likhoge to compiler use unreachable maanta hai. Unreachable ka matlab hai woh line kabhi chal hi nahi sakti, isliye file compile nahi hoti.</li><li>Print, save, ya agla hisaab caller kare. Method jawab de chuka.</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>return</code> method ka jawab dekar usi method ko wahin khatam kar deta hai. Uske baad ki line us path pe chalti hi nahi. 1. <code>share(900, 3)</code> body mein <code>return total / people</code> likha hai. <code>900 / 3</code> ka hisaab <code>300</code> hai. 2.</p>
 <figure class="code"><figcaption><span>MetReturnAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MetReturnAnswer {
     <span class="tok-k">static</span> <span class="tok-k">int</span> share(<span class="tok-k">int</span> total, <span class="tok-k">int</span> people) {
         <span class="tok-k">return</span> total / people;
@@ -207,11 +214,9 @@ static void replace(BankAccount account) {
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>300</code></pre></figure>
-<p><strong>Edges:</strong> <code>return 0</code> jaldi likh doge to baad ka hisaab compile hi nahi hoga. Ek hi return, <code>share(0, 1)</code>, <code>0</code> deta hai aur wahin rukta hai. <code>people</code> <code>0</code> ho to return tak pahunchne se pehle divide crash karti hai. Do callers same method ko alag numbers de sakte hain. Har call apna return alag leti hai.</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>300</code></pre></figure></div></details>
 <ol start="3"><li><code>void</code> method ko <code>int x = bump(score)</code> kyun assign nahi kar sakte?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>int x = bump(score)</code> compile nahi hota, kyunki <code>bump</code> <code>void</code> hai. <code>void</code> ka matlab hai method koi value wapas nahi deta, aur <code>int</code> box ko value chahiye.</p>
-<ol><li><code>score</code> <code>10</code> hai. <code>bump(score)</code> us <code>10</code> ki copy leta hai aur copy mein <code>1</code> jodta hai.</li><li>Method ka return type <code>void</code> hai. Dene ko koi <code>int</code> hai hi nahi.</li><li>Assignment right side se value maangti hai. <code>void</code> call value nahi hai, isliye compiler ruk jaata hai.</li><li><code>void</code> method ko statement ki tarah call karo: <code>bump(score);</code>. Neeche wahi legal call hai. <code>score</code> print <code>10</code> rehta hai, kyunki copy badli thi, box nahi.</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>int x = bump(score)</code> compile nahi hota, kyunki <code>bump</code> <code>void</code> hai. <code>void</code> ka matlab hai method koi value wapas nahi deta, aur <code>int</code> box ko value chahiye. 1. <code>score</code> <code>10</code> hai. <code>bump(score)</code> us <code>10</code> ki copy leta hai aur copy mein <code>1</code> jodta hai. 2.</p>
 <figure class="code"><figcaption><span>MetVoidAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MetVoidAnswer {
     <span class="tok-k">static</span> <span class="tok-k">void</span> bump(<span class="tok-k">int</span> n) {
         n = n + <span class="tok-n">1</span>;
@@ -225,132 +230,36 @@ static void replace(BankAccount account) {
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10</code></pre></figure>
-<p><strong>Edges:</strong> <code>bump</code> ko <code>int</code> return karaoge aur <code>score = bump(score)</code> likhoge to assignment chalega. Bina assign kiye call, chahe <code>score</code> <code>0</code> ho ya <code>1</code>, compile hoti hai. <code>null</code> yahan nahi, <code>score</code> <code>int</code> hai. Do baar <code>bump(score)</code> call karoge to bhi bahar wala <code>score</code> <code>10</code> rehta hai.</p></div></details>
-<ol start="4"><li><code>area(4)</code> aur <code>area(4, 5)</code> compiler kaun si body choose karta hai, aur kab?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Compiler <code>area(4)</code> ke liye ek-<code>int</code> wali body chunta hai aur <code>area(4, 5)</code> ke liye do-<code>int</code> wali body. Yeh choice compile time pe hoti hai, jab arguments dikh rahe hote hain.</p>
-<ol><li>Overload ka matlab hai same naam, alag parameter list. List ka matlab count, order, aur types hain.</li><li><code>area(4)</code> mein ek argument hai, <code>4</code>. Compiler <code>area(int side)</code> chunta hai. <code>4 * 4</code> se <code>16</code>.</li><li><code>area(4, 5)</code> mein do arguments hain. Compiler <code>area(int length, int width)</code> chunta hai. <code>4 * 5</code> se <code>20</code>.</li><li>Run time pe object ki class yahan body nahi badalti. Dono calls <code>main</code> mein likhe hain, arguments pehle se pata hain.</li></ol>
-<figure class="code"><figcaption><span>MetAreaAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MetAreaAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> area(<span class="tok-k">int</span> side) {
-        <span class="tok-k">return</span> side * side;
-    }
-
-    <span class="tok-k">static</span> <span class="tok-k">int</span> area(<span class="tok-k">int</span> length, <span class="tok-k">int</span> width) {
-        <span class="tok-k">return</span> length * width;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one int selects the square body; two ints select the rectangle body</span>
-        System.out.println(area(<span class="tok-n">4</span>));
-        System.out.println(area(<span class="tok-n">4</span>, <span class="tok-n">5</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>16
-20</code></pre></figure>
-<p><strong>Edges:</strong> <code>area(0)</code> square body se <code>0</code> deta hai. <code>area(1)</code> <code>1</code> deta hai. <code>area(4, 4)</code> rectangle body chalati hai, square nahi, kyunki arguments do hain, result <code>16</code>. Koi call jisme <code>double</code> ho, jaise <code>area(4.0)</code>, in dono <code>int</code> lists se match nahi karegi. <code>null</code> argument yahan nahi, types <code>int</code> hain.</p></div></details>
-<ol start="5"><li>Sirf return type alag ho to overload kyun nahi banta?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Sirf return type alag ho to overload nahi banta, kyunki compiler call pe sirf arguments dekhta hai, result kis type mein rakha jayega yeh nahi.</p>
-<ol><li><code>area(4)</code> likhte waqt compiler ko ek <code>int</code> dikhta hai. Use nahi dikhta ki aap result <code>int</code> box mein rakhoge ya <code>double</code> box mein.</li><li><code>int area(int side)</code> aur <code>double area(int side)</code> dono ki parameter list same hai: ek <code>int</code>. List same ho to yeh do methods nahi, ek hi signature do baar hai.</li><li>Signature ka matlab hai naam plus parameter list. Return type signature ki key nahi hai.</li><li>Parameter ka naam badalna bhi kaafi nahi. <code>area(int side)</code> aur <code>area(int x)</code> bhi ek hi list hai. Compiler doosri method ko naya nahi maanta, file compile nahi hoti.</li></ol>
-<p><strong>Edges:</strong> Ek hi <code>int</code> argument wala call, chahe result ko ignore karo, compiler ko phir bhi do bodies mein se choose karne ka tarika nahi milta. Zero arguments ki do methods bhi tabhi alag hain jab list sach mein alag ho. <code>null</code> yahan faisla nahi karta, kyunki <code>int</code> parameter <code>null</code> ho hi nahi sakta. Do alag return types tab chalenge jab parameter count ya type alag ho, jaise ek <code>int</code> aur do <code>int</code>.</p></div></details>
-<ol start="6"><li><code>bump</code> ke baad <code>score</code> <code>10</code> kyun rehta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>bump</code> ke baad <code>score</code> <code>10</code> rehta hai kyunki method ko <code>10</code> ki copy milti hai. Andar wali copy <code>11</code> ban kar method ke saath khatam ho jaati hai.</p>
-<ol><li><code>main</code> mein <code>score</code> ka box <code>10</code> hai. Pass by value ka matlab hai argument ki value copy hoti hai, caller ka box share nahi hota.</li><li><code>bump</code> ka parameter <code>n</code> doosra box hai. Shuru mein usme bhi <code>10</code> aata hai.</li><li><code>n = n + 1</code> sirf <code>n</code> ko <code>11</code> karta hai. <code>score</code> pe koi assignment nahi hui.</li><li>Method khatam, <code>n</code> gayab, <code>11</code> usi ke saath gaya. Print <code>10</code> hai.</li></ol>
-<figure class="code"><figcaption><span>MetBumpAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MetBumpAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">void</span> bump(<span class="tok-k">int</span> n) {
-        n = n + <span class="tok-n">1</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// bump adds 1 to its own copy, then that copy is thrown away</span>
-        <span class="tok-k">int</span> score = <span class="tok-n">10</span>;
-        bump(score);
-        System.out.println(score);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10</code></pre></figure>
-<p><strong>Edges:</strong> <code>score</code> <code>0</code> ho to copy <code>1</code> banegi aur bahar <code>0</code> hi rahega. <code>score</code> <code>1</code> ho to bahar <code>1</code> rahega. <code>score = bump(score)</code> tabhi bahar badlega jab method <code>int</code> return kare. Yahan <code>void</code> hai, return hai hi nahi. Do baar call karna bhi <code>score</code> ko <code>10</code> hi chhodta hai. <code>null</code> nahi, type <code>int</code> hai.</p></div></details>
-<ol start="7"><li>Object pass karne pe field badalna caller ko kyun dikhta hai, aur parameter ko <code>new</code> se badalna kyun nahi dikhta?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Field badalna caller ko dikhta hai kyunki copy bhi usi object ko point karti hai. Parameter ko <code>new</code> se badalna nahi dikhta, kyunki woh sirf method ke local reference ko naye object pe le jaata hai.</p>
-<ol><li><code>account</code> caller ke paas balance <code>100</code> wala object hai. Method ko us reference ki copy milti hai. Reference ka matlab hai object ka pata, object ki copy nahi.</li><li><code>deposit</code> us pata se <code>balance = balance + 40</code> karta hai. Object ek hai, isliye caller ka balance <code>140</code> ho jaata hai.</li><li><code>replace</code> likhta hai <code>account = new Wallet(0)</code>. Yeh assignment copy wale local variable pe hai. Caller ka variable purane object pe rehta hai.</li><li>Print <code>140</code> hai. Naya wallet balance <code>0</code> ke saath method ke andar hi reh gaya.</li></ol>
-<figure class="code"><figcaption><span>MetRefAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MetRefAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Wallet {
-        <span class="tok-k">int</span> balance;
-
-        Wallet(<span class="tok-k">int</span> balance) {
-            <span class="tok-k">this</span>.balance = balance;
-        }
-    }
-
-    <span class="tok-k">static</span> <span class="tok-k">void</span> deposit(Wallet account, <span class="tok-k">int</span> amount) {
-        account.balance = account.balance + amount;
-    }
-
-    <span class="tok-k">static</span> <span class="tok-k">void</span> replace(Wallet account) {
-        account = <span class="tok-k">new</span> Wallet(<span class="tok-n">0</span>);
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// deposit edits the one object; replace only retargets its own copy</span>
-        Wallet account = <span class="tok-k">new</span> Wallet(<span class="tok-n">100</span>);
-        deposit(account, <span class="tok-n">40</span>);
-        replace(account);
-        System.out.println(account.balance);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>140</code></pre></figure>
-<p><strong>Edges:</strong> Amount <code>0</code> ho to balance <code>100</code> rehta hai, object wahi. Ek hi object do callers ke paas ho to field badalna dono ko dikhega. <code>replace</code> ke baad purana balance <code>140</code> hi rehta hai, <code>0</code> nahi. <code>account</code> <code>null</code> ho to <code>deposit</code> field likhte hi <code>NullPointerException</code> deta hai. Do alag <code>new Wallet(100)</code> do objects hain, ek ka deposit doosre ko nahi chhuta.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p><code>Parcel.java</code> likho. Do <code>static</code> methods ka naam <code>cost</code> rakho. Pehla sirf <code>int packets</code> le aur <code>packets * 30</code> return kare. Doosra <code>int packets</code> aur <code>int extra</code> le aur <code>packets * 30 + extra</code> return kare. Yeh overload hai, kyunki parameter list alag hai.</p>
-<p><code>main</code> mein <code>cost(5)</code> print karo, phir <code>cost(5, 30)</code> print karo.</p>
-<p>Phir ek <code>void</code> method <code>addOne</code> likho jo apne <code>int</code> parameter mein <code>1</code> jod de. <code>main</code> mein <code>int seals = 10</code> rakho, <code>addOne(seals)</code> call karo, aur <code>seals</code> print karo. Bahar wala number nahi badalna chahiye.</p>
-<p>Output is shape ka hona chahiye:</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>150
-180
-10</code></pre></figure>
-<p>Rules:</p>
-<ul><li>Dono <code>cost</code> methods <code>int</code> return karein. Print <code>main</code> kare.</li><li>Sirf return type badal kar teesra <code>cost</code> mat banana. Woh compile nahi hoga.</li><li><code>addOne</code> ke andar ki assignment ko bahar ka update mat samajhna. Pass by value yahi check kar raha hai.</li><li>Reference wala <code>deposit</code> is file mein mat jodna. Woh agle chapter ke object pe saaf dikhega.</li></ul>
-<p>Bonus: <code>cost(5, 30)</code> ke result ko ek variable mein rakho aur usme <code>addOne</code> jaisa pattern try karo. Variable tabhi badlega jab aap return value ko wapas assign karo.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Method likhne ka fayda kya hai jab kaam ek line ka ho?</summary><div class="qa__a prose"><p>Naam irada dikhata hai. <code>share</code> padh ke pata chalta hai ki total logon mein bat raha hai. <code>total / people</code> sirf maths hai. Agli jagah wahi rule chahiye to method dobara call karte ho. Rule badle to ek body badalti hai. Paanch copy-paste jagah alag-alag reh jaati hain.</p>
-<p>Parameter contract hai. Do <code>int</code> aayenge, ek <code>int</code> jayega. Galat type bhejoge to compiler rok dega. Backend mein yahi chhote methods service ko padhne layak rakhte hain. Lambi <code>main</code> mein bill, tip, aur check ek saath hone lagte hain.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>return aur void mein farak kya hai?</summary><div class="qa__a prose"><p><code>return</code> jawab deta hai aur method ko wahin khatam karta hai. Call ki jagah woh value baith jaati hai, jaise <code>share(900, 3)</code> ki jagah <code>300</code>. Us value ko variable mein rakh sakte ho, print kar sakte ho, ya agle method ko de sakte ho. <code>addTip</code> bhi yahi karta hai. Woh <code>each</code> ko chhedta nahi. Woh naya number deta hai.</p>
-<p><code>void</code> ka matlab jawab nahi hai. Use <code>int</code> ki tarah assign nahi kar sakte. Call ek statement hoti hai. <code>void</code> tab theek hai jab kaam side effect ho. <code>bump</code> is chapter mein side effect dikhane ke liye hai, aur woh side effect local copy tak simat jaata hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Overloading kaun sa rule follow karti hai?</summary><div class="qa__a prose"><p>Same name tab do methods ho sakte hain jab parameter list alag ho. Count, order, ya types alag hone chahiye. <code>area(int)</code> aur <code>area(int, int)</code> isliye chal jaate hain. Compiler call ke arguments dekh kar body choose karta hai. <code>area(4)</code> square hai. <code>area(4, 5)</code> rectangle hai. Yeh choice compile time pe hoti hai.</p>
-<p>Overriding se isko alag rakhna. Overriding mein list same hoti hai aur child class nayi body deti hai. Woh run time pe object dekh kar chalti hai. Overload mein list hi pehchan hai. Naam akela pehchan nahi hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Sirf return type badalne se overload kyun nahi banta?</summary><div class="qa__a prose"><p>Compiler overload arguments se choose karta hai, result ko rakhne ki jagah se nahi. <code>area(4)</code> mein use ek <code>int</code> dikhta hai. <code>int area(int)</code> aur <code>double area(int)</code> dono us call pe fit baithte hain. Phir decide karne ka koi rule nahi bachta. Java dono ko ek saath rakhne deti nahi.</p>
-<p>Parameter ka naam badalna bhi kaafi nahi. <code>side</code> aur <code>x</code> dono ek <code>int</code> hain. Bahar se call same dikhti hai. List same hai to method same hai. Naya naam do, ya list sach mein badlo. Return type ko alag karne se naya method nahi banta.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>Pass by value int pe kya karta hai?</summary><div class="qa__a prose"><p>Call <code>bump(score)</code> number <code>10</code> ki copy parameter <code>n</code> mein daalti hai. <code>n = n + 1</code> us copy ko <code>11</code> karta hai. <code>score</code> doosra box hai. Use method ne assign nahi kiya, isliye woh <code>10</code> rehta hai. Method khatam hote hi <code>n</code> jaata hai. <code>11</code> usi ke saath jaata hai.</p>
-<p>Agar bahar wala number badalna ho to method naya <code>int</code> return kare aur caller <code>score = ...</code> likhe. Assignment usi method mein honi chahiye jiske paas box hai. Doosri method ke paas box ki copy hai, box khud nahi.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Object pass karne pe field change kyun dikhta hai?</summary><div class="qa__a prose"><p>Object wale variable mein reference hota hai. Java us reference ki copy deti hai, object ki copy nahi. Copy bhi usi object ko point karti hai. Method <code>account.balance</code> badle to woh object badalta hai. Caller ka variable usi object pe hai, isliye naya balance dikhta hai.</p>
-<p>Parameter ko <code>new</code> se doosre object pe set karoge to sirf local copy mudti hai. Caller ka variable purane object pe rehta hai. Field edit aur variable reassignment alag hain. <code>PassByValue.java</code> sirf pehla case, <code>int</code>, dikhata hai. Reference wala hissa yahi rule hai, value ke roop mein address ki copy.</p></div></details></div>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10</code></pre></figure></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Method likhne ka fayda kya hai jab kaam ek line ka ho?</summary><div class="qa__a prose"><p>Naam irada dikhata hai. <code>share</code> padh ke pata chalta hai ki total logon mein bat raha hai. <code>total / people</code> sirf maths hai. Agli jagah wahi rule chahiye to method dobara call karte ho. Rule badle to ek body badalti hai. Paanch copy-paste jagah alag-alag reh jaati hain. Parameter contract hai. Do <code>int</code> aayenge, ek <code>int</code> jayega.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>return aur void mein farak kya hai?</summary><div class="qa__a prose"><p><code>return</code> jawab deta hai aur method ko wahin khatam karta hai. Call ki jagah woh value baith jaati hai, jaise <code>share(900, 3)</code> ki jagah <code>300</code>. Us value ko variable mein rakh sakte ho, print kar sakte ho, ya agle method ko de sakte ho. <code>addTip</code> bhi yahi karta hai. Woh <code>each</code> ko chhedta nahi.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Overloading kaun sa rule follow karti hai?</summary><div class="qa__a prose"><p>Same name tab do methods ho sakte hain jab parameter list alag ho. Count, order, ya types alag hone chahiye. <code>area(int)</code> aur <code>area(int, int)</code> isliye chal jaate hain. Compiler call ke arguments dekh kar body choose karta hai. <code>area(4)</code> square hai. <code>area(4, 5)</code> rectangle hai. Yeh choice compile time pe hoti hai. Overriding se isko alag rakhna.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Sirf return type badalne se overload kyun nahi banta?</summary><div class="qa__a prose"><p>Compiler overload arguments se choose karta hai, result ko rakhne ki jagah se nahi. <code>area(4)</code> mein use ek <code>int</code> dikhta hai. <code>int area(int)</code> aur <code>double area(int)</code> dono us call pe fit baithte hain. Phir decide karne ka koi rule nahi bachta. Java dono ko ek saath rakhne deti nahi. Parameter ka naam badalna bhi kaafi nahi.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Pass by value int pe kya karta hai?</summary><div class="qa__a prose"><p>Call <code>bump(score)</code> number <code>10</code> ki copy parameter <code>n</code> mein daalti hai. <code>n = n + 1</code> us copy ko <code>11</code> karta hai. <code>score</code> doosra box hai. Use method ne assign nahi kiya, isliye woh <code>10</code> rehta hai. Method khatam hote hi <code>n</code> jaata hai. <code>11</code> usi ke saath jaata hai.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh padho. Yeh is chapter ke official pages hain.</p>
+<ol><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/methods.html" rel="noopener noreferrer" target="_blank">Defining methods</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/arguments.html" rel="noopener noreferrer" target="_blank">Passing information</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/classes.html" rel="noopener noreferrer" target="_blank">Classes</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/returnvalue.html" rel="noopener noreferrer" target="_blank">Return a value</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/nutsandbolts/index.html" rel="noopener noreferrer" target="_blank">Language basics</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/index.html" rel="noopener noreferrer" target="_blank">Objects</a></li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../strings/"><span>Pichla</span><strong>Strings</strong></a><a class="pager__next" href="../oop-classes-objects/"><span>Agla</span><strong>OOP Classes &amp; Objects</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 5 of 27</p>
       <p class="lede">Methods, return values, overloading, and pass by value.</p>
       <ul class="meta">
-        <li>23 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=methods">methods</a> <a class="tag" href="../../../search/?tag=parameters">parameters</a> <a class="tag" href="../../../search/?tag=overloading">overloading</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-why-methods">1. Why methods</a><ol><li><a href="#en-11-a-named-piece-of-work">1.1 A named piece of work</a></li><li><a href="#en-12-return-and-void">1.2 Return and void</a></li></ol></li><li><a href="#en-2-overloading">2. Overloading</a><ol><li><a href="#en-21-same-name-different-parameters">2.1 Same name, different parameters</a></li><li><a href="#en-22-what-fails-to-overload">2.2 What fails to overload</a></li></ol></li><li><a href="#en-3-pass-by-value">3. Pass by value</a><ol><li><a href="#en-31-an-int-stays-the-same-outside">3.1 An int stays the same outside</a></li><li><a href="#en-32-a-copy-of-a-reference-still-sees-the-object">3.2 A copy of a reference still sees the object</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a><ol><li><a href="#en-2-overloading">2. Overloading</a></li><li><a href="#en-varargs">Varargs</a></li></ol></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>When <code>main</code> grows long, a bill, a tip, an area, and a score all have to be read in one place. A method gives that work a name. Calling the name runs the same work again. Write it in one place and call it from many places, instead of copying and pasting.</p>
 <p>This chapter answers three questions. Why does a method return a value, and what does <code>void</code> mean when no value comes back? How can one name, <code>area</code>, live with two parameter lists, and which difference fails to make an overload? Why does Java pass a copy of the argument, so an <code>int</code> changed inside the method stays the same outside?</p>
 <p>There are three programs. The first splits a bill across people and adds a tip. The second calls both a square and a rectangle <code>area</code>. The third sends <code>score</code> into a method and shows that the number outside stayed the same. The third idea, a copy of a reference, lives in the prose. It has no separate runnable file, because <code>PassByValue</code> shows only the <code>int</code>.</p>
-<p>In a backend service, a method is a small piece of the service. A name such as <code>share</code> gives the reader a contract: give two <code>int</code> values, receive one <code>int</code>. A broken contract is something the compiler stops. That clarity is what you want before a large class arrives.</p>
-<h2 id="en-1-why-methods"><a href="#en-1-why-methods">1. Why methods</a></h2>
-<p>A method is a named block inside a class. For now these methods are <code>static</code>, because <code>main</code> is <code>static</code> too and the next chapter will build objects. Here <code>static</code> means this much: you can call the method without building an object. Writing <code>share(900, 3)</code> is enough. <code>BillSplit.share(900, 3)</code> also works. Inside the same class, the short name is fine.</p>
-<h3 id="en-11-a-named-piece-of-work"><a href="#en-11-a-named-piece-of-work">1.1 A named piece of work</a></h3>
-<p>The body of <code>share</code> is one line, and the name is still better than the line. The name says that this splits a total across people. Read <code>total / people</code> and you see the maths, while the purpose stays in the name. The next time you need the same split, write the name again. When the rule changes, such as a minimum of one rupee, change one method. Five copy-pasted places will not fix themselves.</p>
-<p>A parameter is the method's input. Inside <code>share</code>, <code>total</code> and <code>people</code> are local variables. They live only for that call of the method. They are separate from variables of the same spelling in <code>main</code>. The call <code>share(900, 3)</code> copies the first value into <code>total</code> and the second into <code>people</code>. The names do not have to match. <code>main</code> has <code>each</code>. The method has <code>total</code>. What gets passed is the value. The name stays behind.</p>
-<p>Integer division is here as well. <code>900 / 3</code> is an exact <code>300</code>. <code>1000 / 3</code> would make the method return <code>333</code>, and one rupee would be truncated. The method's return type is <code>int</code>, and <code>int / int</code> is also <code>int</code>. A method does not hide the old mistake. It gives that same operator a name. The leftover part needs a separate thought, <code>total % people</code>. This program asks for no remainder.</p>
-<h3 id="en-12-return-and-void"><a href="#en-12-return-and-void">1.2 Return and void</a></h3>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A method is a named block with parameters and a return type. void means there is no returned value. Overloading is the same name with a different parameter list. Java passes the value: an int parameter is a copy, so changing it inside the method does not change the caller's variable. A varargs parameter, written int..., packs the extra arguments into an array. An empty call packs a zero-length array.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force pastes the same arithmetic into every main. The better step gives that arithmetic a name and a return type, as share does. The optimal call site prints the returned value and does not expect the method to edit the caller's int. Varargs is the optimal parameter when the count of ints is not fixed. Overloading is the optimal name when two calls differ by the parameter list, not by a boolean flag.</p>
+<h4 id="en-12-return-and-void"><a href="#en-12-return-and-void">1.2 Return and void</a></h4>
 <p><code>return</code> is the method's answer, and the method ends right there. A line after <code>return</code> does not run on that path. <code>share</code> answers with an <code>int</code>. That <code>int</code> sits in the place of the call. <code>int each = share(900, 3);</code> means: run the method, take <code>300</code>, and store it in <code>each</code>.</p>
-<p><code>addTip</code> also returns an <code>int</code>. <code>addTip(each, 20)</code> adds <code>20</code> to that <code>300</code> and gives <code>320</code>. Neither method prints. Printing is <code>main</code>'s job. Keeping it that way is a good habit. The method does the arithmetic. The caller decides whether to print, to save, or to hand the value to the next method. <code>addTip(each, 20)</code> is given straight to <code>println</code>. A middle variable is optional when the value is needed only once.</p>
-<p><code>void</code> means there is no answer. A method like that does work, and it brings no value back. <code>int x = bump(score)</code> will fail to compile, because <code>bump</code> has no <code>int</code> to give. You call a <code>void</code> method as a statement. The <code>bump</code> in the next section is that kind of method. It is a demo. In production you write <code>void</code> when the work is a side effect, such as printing, or changing a field of some object. <code>bump</code> exists only to show that a local copy changes.</p>
 <figure class="code"><figcaption><span>BillSplit.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BillSplit {
     <span class="tok-c">// total split across people, integer division</span>
     <span class="tok-k">static</span> <span class="tok-k">int</span> share(<span class="tok-k">int</span> total, <span class="tok-k">int</span> people) {
@@ -372,16 +281,12 @@ static void replace(BankAccount account) {
 320</code></pre></figure>
 <p><code>900 / 3</code> gives <code>300</code>. Adding a tip of <code>20</code> to that <code>300</code> gives <code>320</code>. The first line is the share. The second line is the amount after the tip. <code>each</code> stays <code>300</code>, because <code>addTip</code> returns a new number. It leaves <code>each</code> alone.</p>
 <p>PhonePe puts a bill split in a method named <code>share</code> and a tip in a method named <code>addTip</code>. The caller prints. The methods return numbers. Call the name again and the same contract runs again.</p>
-<h2 id="en-2-overloading"><a href="#en-2-overloading">2. Overloading</a></h2>
+<h3 id="en-2-overloading"><a href="#en-2-overloading">2. Overloading</a></h3>
 <p>Sometimes one English name sits on two related jobs. A square's area is built from one side. A rectangle's area is built from length and width. Both deserve the name <code>area</code>. Java allows that when the parameter lists differ.</p>
-<h3 id="en-21-same-name-different-parameters"><a href="#en-21-same-name-different-parameters">2.1 Same name, different parameters</a></h3>
-<p>Overloading means this: the same method name in the same class, with a different parameter list. The list means the count, the order, and the types. <code>area(int side)</code> takes one <code>int</code>. <code>area(int length, int width)</code> takes two <code>int</code> values. The compiler looks at the call and chooses. <code>area(4)</code> has one argument, so it is the square method. <code>area(4, 5)</code> has two arguments, so it is the rectangle method.</p>
-<p>That choice happens at compile time. The compiler can see the arguments, and it binds the method body then. Changing the body at run time by looking at the object's real class is overriding. That belongs to the later OOP chapters. In an overload, the body runs because the argument list matches. The name alone is not the identity. The name plus the parameter list is the identity.</p>
+<h4 id="en-21-same-name-different-parameters"><a href="#en-21-same-name-different-parameters">2.1 Same name, different parameters</a></h4>
 <p><code>4 * 4</code> gives <code>16</code>. <code>4 * 5</code> gives <code>20</code>. Both are <code>int</code>. The method does not print. <code>main</code> prints. The comment in the file says: one argument is the square, two arguments are the rectangle. The comment is for you. The compiler decides from the list.</p>
-<h3 id="en-22-what-fails-to-overload"><a href="#en-22-what-fails-to-overload">2.2 What fails to overload</a></h3>
-<p>Changing only the return type fails to make an overload. <code>int area(int side)</code> and <code>double area(int side)</code> cannot live together. On the call <code>area(4)</code> the compiler sees only the arguments, one <code>int</code>. It does not look at whether you will store the result in a <code>double</code> or in an <code>int</code>. It has no remaining way to choose between the two methods. The return type is outside the overload's key.</p>
+<h4 id="en-22-what-fails-to-overload"><a href="#en-22-what-fails-to-overload">2.2 What fails to overload</a></h4>
 <p>Changing only a parameter's name also fails to make an overload. <code>area(int side)</code> and <code>area(int x)</code> are one list: one <code>int</code>. The name is a local label inside the method. From the outside, the call <code>area(4)</code> would look the same in both. The compiler treats the second method as a repeat.</p>
-<p>Adding or removing <code>static</code> also leaves the list unchanged. The key is always the parameters. When two methods look like the same job and the list is the same, give the second one a new name. When the list is truly different, the overload stays clear. A person reading <code>area(4)</code> and <code>area(4, 5)</code> can tell which one is which. Keep that test. Write an overload for the reader, and let the compiler follow.</p>
 <figure class="code"><figcaption><span>OverloadDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OverloadDemo {
     <span class="tok-k">static</span> <span class="tok-k">int</span> area(<span class="tok-k">int</span> side) {
         <span class="tok-k">return</span> side * side;
@@ -402,12 +307,8 @@ static void replace(BankAccount account) {
 20</code></pre></figure>
 <p><code>16</code> is the square. <code>20</code> is the rectangle. Both lines come from the same name. The difference is the count inside the parentheses.</p>
 <p>PhonePe offers one name for a one-number cost and a two-number cost, and the compiler would pick from the argument list. The picture is the same idea as <code>area</code>. One argument, one body. Two arguments, the other body.</p>
-<h2 id="en-3-pass-by-value"><a href="#en-3-pass-by-value">3. Pass by value</a></h2>
-<p>When Java passes an argument, it gives a copy of the value. The method receives its own variable. That variable is a fresh box. The caller's variable keeps a separate box. The rule is easy to see on an <code>int</code>. On an object the rule is the same rule, and the value happens to be a reference. That second part lives in the prose.</p>
-<h3 id="en-31-an-int-stays-the-same-outside"><a href="#en-31-an-int-stays-the-same-outside">3.1 An int stays the same outside</a></h3>
+<h4 id="en-31-an-int-stays-the-same-outside"><a href="#en-31-an-int-stays-the-same-outside">3.1 An int stays the same outside</a></h4>
 <p><code>score</code> is <code>10</code> in <code>main</code>. <code>bump(score)</code> puts a copy of that <code>10</code> into <code>n</code>. Inside <code>bump</code>, <code>n = n + 1</code> makes that copy <code>11</code>. The box for <code>score</code> stays in <code>main</code>. Nobody assigned to it. When the method ends, <code>n</code> ends. The <code>11</code> leaves with it. The print is <code>10</code>.</p>
-<p>People expect the method to touch the caller's variable, because they passed <code>score</code>. At the moment of the call, the number was copied, and the box was not shared. There are two boxes. One holds <code>10</code> and keeps holding <code>10</code>. The other receives <code>10</code> first, then becomes <code>11</code>, then the box disappears. That is pass by value. The value went. The variable stayed home.</p>
-<p><code>bump</code> is <code>void</code> and it returns nothing. If the goal had been to increase <code>score</code>, the method would return an <code>int</code> and <code>main</code> would write <code>score = bump(score);</code>. The assignment would land on the caller's box. An assignment inside the method lands on the method's box. This program exists to show that. Treat <code>bump</code> as a demo of the rule, and leave it out of a real project as a helper.</p>
 <figure class="code"><figcaption><span>PassByValue.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PassByValue {
     <span class="tok-k">static</span> <span class="tok-k">void</span> bump(<span class="tok-k">int</span> n) {
         n = n + <span class="tok-n">1</span>;
@@ -424,8 +325,7 @@ static void replace(BankAccount account) {
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10</code></pre></figure>
 <p>Drop the hope that the output will be <code>11</code>. The <code>11</code> lived inside the method. The <code>score</code> outside is <code>10</code>. That line is the whole lesson of this program.</p>
 <blockquote class="note"><p>Remember this: the method receives a copy of the <code>int</code>. Inside, <code>n = n + 1</code> leaves the outside <code>score</code> unchanged.</p></blockquote>
-<h3 id="en-32-a-copy-of-a-reference-still-sees-the-object"><a href="#en-32-a-copy-of-a-reference-still-sees-the-object">3.2 A copy of a reference still sees the object</a></h3>
-<p>An object's variable holds a reference. Pass by value makes a copy of that reference. The copy points at the same object. If the method changes a field of that object, the caller sees the change as well, because there is one object. If the method sets the parameter to a new object, it only redirects the local copy. The caller's variable still points at the old object.</p>
+<h4 id="en-32-a-copy-of-a-reference-still-sees-the-object"><a href="#en-32-a-copy-of-a-reference-still-sees-the-object">3.2 A copy of a reference still sees the object</a></h4>
 <p>The sketch is below. It is a fragment, and <code>PassByValue.java</code> does not run it. That file shows only the <code>int</code>.</p>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>static void deposit(BankAccount account, int amount) {
     account.balance = account.balance + amount;
@@ -434,15 +334,33 @@ static void replace(BankAccount account) {
 static void replace(BankAccount account) {
     account = new BankAccount(&quot;Temp&quot;, 0);
 }</code></pre></figure>
-<p><code>deposit</code> goes through the reference and changes <code>balance</code>. The caller's account is that same object, so its balance will show the change. <code>replace</code> takes the parameter <code>account</code> over to a new object. The caller's variable stays put. The old account stays with its old balance. Those are two different jobs. Changing a field touches the object. Assigning the variable again touches only the local reference.</p>
-<p>That is why the next chapter's two accounts stay apart when <code>new</code> happens twice. A copied reference is a copy of the address. <code>new</code> builds another object. Assignment copies the reference. Keep those two lines apart and the difference stays clear: &quot;the method changed my object&quot; is one event, and &quot;the method changed my variable&quot; is another.</p>
-<p>PhonePe passes an amount by copying the number, so the caller's box stays at <code>10</code> after a local bump. On a wallet object, a copied reference would still see the same wallet, and a field change would show up for the caller. Reassigning the parameter would leave the caller's variable on the original wallet.</p>
+<h3 id="en-varargs"><a href="#en-varargs">Varargs</a></h3>
+<p>A varargs parameter packs the extra arguments into an array. An empty call is a zero-length array, so the loop adds nothing.</p>
+<figure class="code"><figcaption><span>VarargsDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> VarargsDemo {
+    <span class="tok-c">// the last parameter packs every extra int</span>
+    <span class="tok-k">static</span> <span class="tok-k">int</span> sum(<span class="tok-k">int</span>... nums) {
+        <span class="tok-k">int</span> total = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> n : nums) total += n;
+        <span class="tok-k">return</span> total;
+    }
+
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        System.out.println(sum(<span class="tok-n">1</span>, <span class="tok-n">2</span>, <span class="tok-n">3</span>));
+        System.out.println(sum());
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>6
+0</code></pre></figure>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>BillSplit prints 300, then 320. share(900, 3) is 900 / 3, which is 300. addTip adds 20 and returns 320. The caller's each stays 300. OverloadDemo prints 16, which is 4 * 4 from the one-argument area. PassByValue prints 10: the method changed its copy, and the caller's score stayed 10. VarargsDemo prints 6 for 1 + 2 + 3, then 0 for the empty call.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Expecting a method to change the caller's int. The parameter is a copy.</li><li>Overloading by return type only. The parameter list must differ.</li><li>Putting a parameter after the varargs parameter. Varargs must be last.</li><li>Calling an empty varargs method and expecting null. The array exists and its length is 0.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Why methods.</strong> A method is a named block inside a class.</li><li><strong>2. Overloading.</strong> Sometimes one English name sits on two related jobs.</li><li><strong>3. Pass by value.</strong> When Java passes an argument, it gives a copy of the value.</li><li>Read the trace again, including the empty input and the one-item case.</li><li><strong>5. Edge.</strong> If <code>people</code> is <code>0</code>, <code>900 / 0</code> throws <code>ArithmeticException</code>. If <code>people</code> is <code>1</code>, the result is the whole <code>900</code>, because there is one person. If <code>total</code> is <code>0</code>, the result is <code>0</code>. <code>1000 / 3</code> returns <code>333</code>, and <code>int</code> division drops the leftover rupee. <code>null</code> does not apply, because both parameters are <code>int</code>.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>What is the benefit of a small method such as <code>share</code>, when the body is only one division?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A small method such as <code>share</code> is useful because the name says that <code>900</code> is being split across three people. A bare <code>900 / 3</code> shows the maths and hides the intent.</p>
-<ol><li>A parameter is the method's input. <code>share(900, 3)</code> copies the first value into <code>total</code> and the second into <code>people</code>.</li><li>The body does <code>total / people</code>. <code>900 / 3</code> is exactly <code>300</code>. The return type is <code>int</code>, so the result stays an <code>int</code>.</li><li>If the rule changes later, such as paying at least one rupee, only <code>share</code> has to change. Five pasted copies of the division will not change themselves.</li><li>The caller can print <code>300</code>, store it, or pass it to the next method. The method itself does not print.</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A small method such as <code>share</code> is useful because the name says that <code>900</code> is being split across three people. A bare <code>900 / 3</code> shows the maths and hides the intent. 1. A parameter is the method's input.</p>
 <figure class="code"><figcaption><span>MetShareAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MetShareAnswer {
     <span class="tok-k">static</span> <span class="tok-k">int</span> share(<span class="tok-k">int</span> total, <span class="tok-k">int</span> people) {
         <span class="tok-k">return</span> total / people;
@@ -454,11 +372,9 @@ static void replace(BankAccount account) {
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>300</code></pre></figure>
-<p><strong>Edges:</strong> If <code>people</code> is <code>0</code>, <code>900 / 0</code> throws <code>ArithmeticException</code>. If <code>people</code> is <code>1</code>, the result is the whole <code>900</code>, because there is one person. If <code>total</code> is <code>0</code>, the result is <code>0</code>. <code>1000 / 3</code> returns <code>333</code>, and <code>int</code> division drops the leftover rupee. <code>null</code> does not apply, because both parameters are <code>int</code>.</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>300</code></pre></figure></div></details>
 <ol start="2"><li>Why does further code in the same method stay off the path after <code>return</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>return</code> hands back the method's answer and ends that method on the same line. Later code on that path does not run.</p>
-<ol><li>Inside <code>share(900, 3)</code> the line is <code>return total / people</code>. The arithmetic <code>900 / 3</code> is <code>300</code>.</li><li><code>return</code> gives that <code>300</code> to the caller and leaves the method. The caller stores it with <code>int each = share(900, 3)</code>.</li><li>A line written after <code>return</code> is unreachable. Unreachable means the line can never run, so the file does not compile.</li><li>Printing, saving, or the next calculation belongs to the caller. The method has already answered.</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>return</code> hands back the method's answer and ends that method on the same line. Later code on that path does not run. 1. Inside <code>share(900, 3)</code> the line is <code>return total / people</code>. The arithmetic <code>900 / 3</code> is <code>300</code>. 2.</p>
 <figure class="code"><figcaption><span>MetReturnAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MetReturnAnswer {
     <span class="tok-k">static</span> <span class="tok-k">int</span> share(<span class="tok-k">int</span> total, <span class="tok-k">int</span> people) {
         <span class="tok-k">return</span> total / people;
@@ -471,11 +387,9 @@ static void replace(BankAccount account) {
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>300</code></pre></figure>
-<p><strong>Edges:</strong> An early <code>return 0</code> makes any later arithmetic fail to compile. One return, <code>share(0, 1)</code>, gives <code>0</code> and stops there. If <code>people</code> is <code>0</code>, the division throws before a return is reached. Two callers can pass different numbers. Each call receives its own return.</p></div></details>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>300</code></pre></figure></div></details>
 <ol start="3"><li>Why can you not assign a <code>void</code> method with <code>int x = bump(score)</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>int x = bump(score)</code> does not compile, because <code>bump</code> is <code>void</code>. <code>void</code> means the method returns no value, and an <code>int</code> box needs a value.</p>
-<ol><li><code>score</code> is <code>10</code>. <code>bump(score)</code> receives a copy of that <code>10</code> and adds <code>1</code> to the copy.</li><li>The method's return type is <code>void</code>. There is no <code>int</code> to give back.</li><li>An assignment needs a value on the right. A <code>void</code> call is not a value, so the compiler stops.</li><li>Call a <code>void</code> method as a statement: <code>bump(score);</code>. The legal call below does that. The printed <code>score</code> stays <code>10</code>, because the copy changed and the caller's box did not.</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>int x = bump(score)</code> does not compile, because <code>bump</code> is <code>void</code>. <code>void</code> means the method returns no value, and an <code>int</code> box needs a value. 1. <code>score</code> is <code>10</code>. <code>bump(score)</code> receives a copy of that <code>10</code> and adds <code>1</code> to the copy. 2.</p>
 <figure class="code"><figcaption><span>MetVoidAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MetVoidAnswer {
     <span class="tok-k">static</span> <span class="tok-k">void</span> bump(<span class="tok-k">int</span> n) {
         n = n + <span class="tok-n">1</span>;
@@ -489,107 +403,16 @@ static void replace(BankAccount account) {
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10</code></pre></figure>
-<p><strong>Edges:</strong> If <code>bump</code> returned an <code>int</code> and you wrote <code>score = bump(score)</code>, the assignment would compile. A call with no assignment compiles whether <code>score</code> is <code>0</code> or <code>1</code>. <code>null</code> does not apply, because <code>score</code> is an <code>int</code>. Calling <code>bump(score)</code> twice still leaves the outside <code>score</code> at <code>10</code>.</p></div></details>
-<ol start="4"><li>Which body does the compiler choose for <code>area(4)</code> and for <code>area(4, 5)</code>, and when does it choose?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The compiler chooses the one-<code>int</code> body for <code>area(4)</code> and the two-<code>int</code> body for <code>area(4, 5)</code>. The choice happens at compile time, while the arguments are visible.</p>
-<ol><li>Overload means the same name with a different parameter list. The list is the count, the order, and the types.</li><li><code>area(4)</code> has one argument, <code>4</code>. The compiler picks <code>area(int side)</code>. <code>4 * 4</code> is <code>16</code>.</li><li><code>area(4, 5)</code> has two arguments. The compiler picks <code>area(int length, int width)</code>. <code>4 * 5</code> is <code>20</code>.</li><li>The object's class does not swap the body at run time here. Both calls are written in <code>main</code>, and the arguments are known ahead of the run.</li></ol>
-<figure class="code"><figcaption><span>MetAreaAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MetAreaAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> area(<span class="tok-k">int</span> side) {
-        <span class="tok-k">return</span> side * side;
-    }
-
-    <span class="tok-k">static</span> <span class="tok-k">int</span> area(<span class="tok-k">int</span> length, <span class="tok-k">int</span> width) {
-        <span class="tok-k">return</span> length * width;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// one int selects the square body; two ints select the rectangle body</span>
-        System.out.println(area(<span class="tok-n">4</span>));
-        System.out.println(area(<span class="tok-n">4</span>, <span class="tok-n">5</span>));
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>16
-20</code></pre></figure>
-<p><strong>Edges:</strong> <code>area(0)</code> uses the square body and returns <code>0</code>. <code>area(1)</code> returns <code>1</code>. <code>area(4, 4)</code> runs the rectangle body, not the square, because there are two arguments, and the result is <code>16</code>. A call with a <code>double</code>, such as <code>area(4.0)</code>, matches neither of these <code>int</code> lists. A <code>null</code> argument does not apply, because the types are <code>int</code>.</p></div></details>
-<ol start="5"><li>Why does a difference in the return type alone fail to make an overload?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A difference in the return type alone does not make an overload, because the compiler looks only at the arguments at the call, not at the type of box where you might store the result.</p>
-<ol><li>When you write <code>area(4)</code>, the compiler sees one <code>int</code>. It does not see whether you will store the result in an <code>int</code> box or a <code>double</code> box.</li><li><code>int area(int side)</code> and <code>double area(int side)</code> have the same parameter list: one <code>int</code>. The same list means this is one signature written twice, not two methods.</li><li>A signature is the name plus the parameter list. The return type is not the key of that signature.</li><li>Renaming a parameter is not enough either. <code>area(int side)</code> and <code>area(int x)</code> are still one list. The compiler does not treat the second method as new, and the file does not compile.</li></ol>
-<p><strong>Edges:</strong> A call with one <code>int</code>, even if the caller ignores the result, still gives the compiler no way to pick between two bodies. Two methods with zero arguments are distinct only when the lists really differ. <code>null</code> does not decide this, because an <code>int</code> parameter cannot be <code>null</code>. Two different return types are legal when the parameter count or the parameter type differs, such as one <code>int</code> versus two <code>int</code> values.</p></div></details>
-<ol start="6"><li>Why is <code>score</code> still <code>10</code> after <code>bump</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> After <code>bump</code>, <code>score</code> is still <code>10</code> because the method receives a copy of <code>10</code>. The copy becomes <code>11</code> and then disappears with the method.</p>
-<ol><li>In <code>main</code>, the box <code>score</code> holds <code>10</code>. Pass by value means the argument's value is copied. The caller's box is not shared.</li><li>The parameter <code>n</code> inside <code>bump</code> is a second box. It starts by holding <code>10</code> as well.</li><li><code>n = n + 1</code> changes only <code>n</code> to <code>11</code>. Nothing assigns to <code>score</code>.</li><li>The method ends, <code>n</code> is gone, and <code>11</code> goes with it. The print is <code>10</code>.</li></ol>
-<figure class="code"><figcaption><span>MetBumpAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MetBumpAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">void</span> bump(<span class="tok-k">int</span> n) {
-        n = n + <span class="tok-n">1</span>;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// bump adds 1 to its own copy, then that copy is thrown away</span>
-        <span class="tok-k">int</span> score = <span class="tok-n">10</span>;
-        bump(score);
-        System.out.println(score);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10</code></pre></figure>
-<p><strong>Edges:</strong> If <code>score</code> is <code>0</code>, the copy becomes <code>1</code> and the outside value stays <code>0</code>. If <code>score</code> is <code>1</code>, the outside value stays <code>1</code>. The outside box changes only with an assignment such as <code>score = bump(score)</code>, and that needs <code>bump</code> to return an <code>int</code>. This <code>bump</code> is <code>void</code>, so there is no return. Calling it twice still leaves <code>score</code> at <code>10</code>. <code>null</code> does not apply, because the type is <code>int</code>.</p></div></details>
-<ol start="7"><li>When you pass an object, why does a field change show up for the caller, and why does replacing the parameter with <code>new</code> stay invisible to the caller?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> A field change shows up for the caller because the copied reference still points at the same object. Replacing the parameter with <code>new</code> stays invisible, because that assignment only retargets the method's local reference.</p>
-<ol><li>The caller holds an object whose balance is <code>100</code>. The method receives a copy of that reference. A reference is the address of an object, not a copy of the object.</li><li><code>deposit</code> follows the address and does <code>balance = balance + 40</code>. There is one object, so the caller's balance becomes <code>140</code>.</li><li><code>replace</code> does <code>account = new Wallet(0)</code>. That assignment hits the local variable that holds the copy. The caller's variable still points at the old object.</li><li>The print is <code>140</code>. The new wallet, with balance <code>0</code>, stayed inside the method.</li></ol>
-<figure class="code"><figcaption><span>MetRefAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MetRefAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">class</span> Wallet {
-        <span class="tok-k">int</span> balance;
-
-        Wallet(<span class="tok-k">int</span> balance) {
-            <span class="tok-k">this</span>.balance = balance;
-        }
-    }
-
-    <span class="tok-k">static</span> <span class="tok-k">void</span> deposit(Wallet account, <span class="tok-k">int</span> amount) {
-        account.balance = account.balance + amount;
-    }
-
-    <span class="tok-k">static</span> <span class="tok-k">void</span> replace(Wallet account) {
-        account = <span class="tok-k">new</span> Wallet(<span class="tok-n">0</span>);
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// deposit edits the one object; replace only retargets its own copy</span>
-        Wallet account = <span class="tok-k">new</span> Wallet(<span class="tok-n">100</span>);
-        deposit(account, <span class="tok-n">40</span>);
-        replace(account);
-        System.out.println(account.balance);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>140</code></pre></figure>
-<p><strong>Edges:</strong> An amount of <code>0</code> leaves the balance at <code>100</code>, on the same object. If two callers share one object, a field change shows up for both. After <code>replace</code>, the old balance is still <code>140</code>, not <code>0</code>. If <code>account</code> is <code>null</code>, <code>deposit</code> throws <code>NullPointerException</code> as soon as it writes the field. Two separate <code>new Wallet(100)</code> calls are two objects, and a deposit on one does not touch the other.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write <code>Parcel.java</code>. Give two <code>static</code> methods the name <code>cost</code>. The first takes only <code>int packets</code> and returns <code>packets * 30</code>. The second takes <code>int packets</code> and <code>int extra</code> and returns <code>packets * 30 + extra</code>. This is an overload, because the parameter lists differ.</p>
-<p>In <code>main</code>, print <code>cost(5)</code>, then print <code>cost(5, 30)</code>.</p>
-<p>Then write a <code>void</code> method <code>addOne</code> that adds <code>1</code> to its own <code>int</code> parameter. In <code>main</code>, keep <code>int seals = 10</code>, call <code>addOne(seals)</code>, and print <code>seals</code>. The number outside should stay as it was.</p>
-<p>The output should have this shape:</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>150
-180
-10</code></pre></figure>
-<p>Rules:</p>
-<ul><li>Both <code>cost</code> methods should return <code>int</code>. <code>main</code> should print.</li><li>Leave a third <code>cost</code> out. A method that differs only in the return type will fail to compile.</li><li>An assignment inside <code>addOne</code> is an update of the copy. Pass by value is the check this file is making.</li><li>Leave the reference-style <code>deposit</code> out of this file. It will be clear on an object in the next chapter.</li></ul>
-<p>Bonus: store the result of <code>cost(5, 30)</code> in a variable and try the <code>addOne</code> pattern on it. The variable changes only when you assign the returned value back.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What is the benefit of a method when the work is one line?</summary><div class="qa__a prose"><p>The name shows the purpose. Read <code>share</code> and you can tell that a total is being split across people. <code>total / people</code> is only the maths. The next place that needs the same rule calls the method again. When the rule changes, one body changes. Five copy-pasted places would drift apart.</p>
-<p>A parameter is a contract. Two <code>int</code> values come in, and one <code>int</code> goes out. Send the wrong type and the compiler stops you. In a backend service, these small methods keep the service readable. A long <code>main</code> starts to hold the bill, the tip, and the check all at once.</p></div></details>
-<details class="note qa" id="en-q2"><summary>What is the difference between return and void?</summary><div class="qa__a prose"><p><code>return</code> gives an answer and ends the method right there. That value sits in the place of the call, as <code>300</code> sits in the place of <code>share(900, 3)</code>. You can store that value in a variable, print it, or hand it to the next method. <code>addTip</code> does the same thing. It leaves <code>each</code> alone. It gives a new number.</p>
-<p><code>void</code> means there is no answer. You cannot assign it as if it were an <code>int</code>. The call is a statement. <code>void</code> fits when the work is a side effect. In this chapter <code>bump</code> exists to show a side effect, and that side effect stays inside the local copy.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Which rule does overloading follow?</summary><div class="qa__a prose"><p>Two methods can share a name when the parameter lists differ. The count, the order, or the types have to differ. <code>area(int)</code> and <code>area(int, int)</code> work for that reason. The compiler looks at the call's arguments and chooses the body. <code>area(4)</code> is the square. <code>area(4, 5)</code> is the rectangle. That choice happens at compile time.</p>
-<p>Keep this apart from overriding. In overriding the list is the same and a child class gives a new body. That runs at run time by looking at the object. In an overload, the list is the identity. The name alone is not the identity.</p></div></details>
-<details class="note qa" id="en-q4"><summary>Why does changing only the return type fail to make an overload?</summary><div class="qa__a prose"><p>The compiler chooses an overload from the arguments, and it ignores the place where you meant to store the result. In <code>area(4)</code> it sees one <code>int</code>. Both <code>int area(int)</code> and <code>double area(int)</code> fit that call. Then no rule remains for the choice. Java refuses to keep both.</p>
-<p>Changing a parameter's name is also too little. <code>side</code> and <code>x</code> are both one <code>int</code>. From the outside the call looks the same. The same list means the same method. Give a new name, or truly change the list. Separating the return type builds no new method.</p></div></details>
-<details class="note qa" id="en-q5"><summary>What does pass by value do on an int?</summary><div class="qa__a prose"><p>The call <code>bump(score)</code> puts a copy of the number <code>10</code> into the parameter <code>n</code>. <code>n = n + 1</code> makes that copy <code>11</code>. <code>score</code> is a second box. The method never assigned to it, so it stays <code>10</code>. When the method ends, <code>n</code> goes away. The <code>11</code> goes with it.</p>
-<p>When the outside number should change, the method returns a new <code>int</code> and the caller writes <code>score = ...</code>. The assignment has to happen in the method that owns the box. The other method has a copy of the value, and the box itself stays with the caller.</p></div></details>
-<details class="note qa" id="en-q6"><summary>Why does a field change show up when you pass an object?</summary><div class="qa__a prose"><p>An object variable holds a reference. Java gives a copy of that reference. The object stays one object. The copy points at that same object. When the method changes <code>account.balance</code>, that object changes. The caller's variable is on that same object, so the new balance shows up.</p>
-<p>Set the parameter to a different object with <code>new</code> and only the local copy turns. The caller's variable stays on the old object. A field edit and a variable reassignment are different. <code>PassByValue.java</code> shows only the first case, the <code>int</code>. The reference part is the same rule, with the value in the form of a copied address.</p></div></details></div>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>10</code></pre></figure></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What is the benefit of a method when the work is one line?</summary><div class="qa__a prose"><p>The name shows the purpose. Read <code>share</code> and you can tell that a total is being split across people. <code>total / people</code> is only the maths. The next place that needs the same rule calls the method again. When the rule changes, one body changes. Five copy-pasted places would drift apart. A parameter is a contract.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What is the difference between return and void?</summary><div class="qa__a prose"><p><code>return</code> gives an answer and ends the method right there. That value sits in the place of the call, as <code>300</code> sits in the place of <code>share(900, 3)</code>. You can store that value in a variable, print it, or hand it to the next method. <code>addTip</code> does the same thing. It leaves <code>each</code> alone.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Which rule does overloading follow?</summary><div class="qa__a prose"><p>Two methods can share a name when the parameter lists differ. The count, the order, or the types have to differ. <code>area(int)</code> and <code>area(int, int)</code> work for that reason. The compiler looks at the call's arguments and chooses the body. <code>area(4)</code> is the square. <code>area(4, 5)</code> is the rectangle. That choice happens at compile time.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why does changing only the return type fail to make an overload?</summary><div class="qa__a prose"><p>The compiler chooses an overload from the arguments, and it ignores the place where you meant to store the result. In <code>area(4)</code> it sees one <code>int</code>. Both <code>int area(int)</code> and <code>double area(int)</code> fit that call. Then no rule remains for the choice. Java refuses to keep both. Changing a parameter's name is also too little.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What does pass by value do on an int?</summary><div class="qa__a prose"><p>The call <code>bump(score)</code> puts a copy of the number <code>10</code> into the parameter <code>n</code>. <code>n = n + 1</code> makes that copy <code>11</code>. <code>score</code> is a second box. The method never assigned to it, so it stays <code>10</code>. When the method ends, <code>n</code> goes away. The <code>11</code> goes with it.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Read these next. They are the official pages for this chapter.</p>
+<ol><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/methods.html" rel="noopener noreferrer" target="_blank">Defining methods</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/arguments.html" rel="noopener noreferrer" target="_blank">Passing information</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/classes.html" rel="noopener noreferrer" target="_blank">Classes</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/returnvalue.html" rel="noopener noreferrer" target="_blank">Return a value</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/nutsandbolts/index.html" rel="noopener noreferrer" target="_blank">Language basics</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/index.html" rel="noopener noreferrer" target="_blank">Objects</a></li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../strings/"><span>Previous</span><strong>Strings</strong></a><a class="pager__next" href="../oop-classes-objects/"><span>Next</span><strong>OOP Classes &amp; Objects</strong></a></nav>
     </div>
       

@@ -71,20 +71,20 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 23 of 27</p>
       <p class="lede">Stack versus heap, garbage collection, and the errors that mean memory trouble.</p>
       <ul class="meta">
-        <li>23 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=jvm">jvm</a> <a class="tag" href="../../../search/?tag=heap">heap</a> <a class="tag" href="../../../search/?tag=gc">gc</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-stack-and-heap">1. Stack and heap</a><ol><li><a href="#hi-11-local-variables">1.1 Local variables</a></li><li><a href="#hi-12-objects">1.2 Objects</a></li></ol></li><li><a href="#hi-2-garbage-collection">2. Garbage collection</a><ol><li><a href="#hi-21-unreachable-objects">2.1 Unreachable objects</a></li><li><a href="#hi-22-young-and-old-in-simple-words">2.2 Young and old in simple words</a></li></ol></li><li><a href="#hi-3-leaks-and-errors">3. Leaks and errors</a><ol><li><a href="#hi-31-a-static-list-that-only-grows">3.1 A static list that only grows</a></li><li><a href="#hi-32-outofmemoryerror-versus-stackoverflowerror">3.2 OutOfMemoryError versus StackOverflowError</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
 <p>Program chal raha hai, iska matlab JVM memory use kar rahi hai. Kuch values method ke andar chhoti zindagi jeeti hain. Kuch objects methods ke beech shared rehte hain. Jab koi object kisi ko nahi chahiye, garbage collector use hata sakta hai. Aap <code>free</code> nahi likhte. Aap reference chhodte ho, collector kaam karta hai.</p>
 <p>Is chapter mein teen sawal hain. Stack aur heap alag kyun hain? Collector unreachable object ko kaise dhundhta hai, aur young aur old ka simple matlab kya hai? Memory ki dikkat <code>OutOfMemoryError</code> aur <code>StackOverflowError</code> mein kaise banti hai, aur ek list jo sirf badhti hai leak kyun kehlaati hai?</p>
 <p>Dono programs khatam hote hain. Koi infinite recursion nahi hai. Koi list ko tab tak nahi bharte jab tak process crash ho. <code>System.gc</code> ek hint hai, command nahi. Hum use call nahi karte. Pehle socho har line kiski zindagi chhoti hai, phir output dekho.</p>
-<p>Backend mein yeh farak tab samajh aata hai jab server dheere dheere memory khaata hai. Request khatam ho gayi, lekin object ek static list mein pada rehta hai. Heap bhar jaata hai. Doosri taraf ek method khud ko bina rukhe bulati hai to stack bhar jaata hai. Dono errors alag hain. Dono ka ilaaj alag hai. Isliye naam yaad rakhna kaafi nahi. Jagah yaad rakhni hai.</p>
-<h2 id="hi-1-stack-and-heap"><a href="#hi-1-stack-and-heap">1. Stack and heap</a></h2>
-<h3 id="hi-11-local-variables"><a href="#hi-11-local-variables">1.1 Local variables</a></h3>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Method call ke local variables stack frame mein rehte hain. Frame tab jaata hai jab method return kare. new se bane objects heap pe rehte hain. Garbage collection heap object ko tab leti hai jab koi live reference use na pahuncha sake. Static list jo sirf objects jodti hai un objects ko class ki zindagi tak reachable rakhti hai. Yeh amal mein leak hai: collector unhe nahi le sakta.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force Runtime numbers print karke unhe leak kehta hai. Better picture stack frame aur heap object ka farak hai. Optimal fix us cache ke liye jo sirf badhe, ek raasta baahar hai: remove, clear, ya bounded size. System.gc ek request hai, promise nahi. Optimal aadat reference chhodna hai, collector se bheek nahi.</p>
+<h4 id="hi-11-local-variables"><a href="#hi-11-local-variables">1.1 Local variables</a></h4>
 <p>Har thread ki apni stack hoti hai. Method call ek frame push karti hai. Frame ke andar parameters aur local variables rehte hain. Method return karti hai to frame pop ho jaata hai. Agli call naya frame laati hai. Socho bartan ki ek dher, sabse upar wala bartan abhi wala method hai. Kaam khatam, bartan hata do.</p>
-<p><code>depth</code> isi dher ko chhoti si ginti se dikhati hai. <code>depth(4)</code> ek frame banata hai jisme <code>left</code> ki value <code>4</code> hai. Woh <code>depth(3)</code> ko bulata hai. Phir <code>2</code>, phir <code>1</code>, phir <code>0</code>. <code>left == 0</code> pe method <code>0</code> return karti hai. Har caller us result mein <code>1</code> jodta hai. Chaar calls milkar <code>4</code> banate hain. Base case woh rukawat hai. Bina rukawat ke dher badhta rahega.</p>
-<p>Har call ka <code>left</code> alag hai. <code>depth(4)</code> wala frame <code>4</code> rakhta hai jab neeche wala frame <code>3</code> rakhta hai. Woh ek variable share nahi karte. Return ke baad neeche wala frame hatt jaata hai, upar wala apna <code>1 +</code> karke khud return karta hai. Isliye recursion padhte waqt &quot;ek hi left badal raha hai&quot; mat sochna. Har frame ki apni copy hai.</p>
 <p><code>main</code> ke andar <code>String name</code> bhi ek local variable hai. Variable khud us frame mein hai jo <code>main</code> ka hai. <code>&quot;Abhishek&quot;</code> ek <code>String</code> object hai. Object heap pe rehta hai. Variable us object ko point karta hai. <code>println</code> pehle <code>4</code> likhta hai, phir naam. Dono lines isliye aati hain kyunki recursion ruk jaati hai aur <code>main</code> aage badhta hai.</p>
 <figure class="code"><figcaption><span>StackDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StackDemo {
     <span class="tok-k">static</span> <span class="tok-k">int</span> depth(<span class="tok-k">int</span> left) {
@@ -104,31 +104,15 @@
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
 Abhishek</code></pre></figure>
-<p>Pehli line recursion ka result hai. Doosri line local variable ka text hai. Comment file mein likha hai: yeh infinite recursion nahi hai. <code>left</code> har call pe ek kam hota hai aur zero pe ruk jaata hai. Agar base case hata doge to yahi method stack bhar degi. Woh version yahan nahi chalega. Hum crash nahi dikhate. Hum rukawat dikhate hain.</p>
 <p>Stack chhoti hoti hai, heap ke muqable. Frames ke liye woh theek hai. Hazaar objects store karne ki jagah stack nahi hai. Objects heap pe jaate hain. Local variable sirf unka address, ya primitive value, frame mein rakhta hai. <code>int left</code> ki value frame mein hai. <code>name</code> ka address frame mein hai. Characters object mein hain.</p>
-<h3 id="hi-12-objects"><a href="#hi-12-objects">1.2 Objects</a></h3>
-<p>Heap woh shared area hai jahan objects bante hain. <code>new</code> wahan memory maangta hai. <code>ArrayList</code>, <code>String</code>, aapka order object, sab heap pe rehte hain. Saari threads ek hi heap dekhti hain. Stack alag hoti hai har thread ki. Isliye ek thread ka local variable doosri thread seedha nahi padh sakti, jab tak aap reference kisi shared jagah pe na rakh do.</p>
-<p>String literal thodi khaas hoti hai. JVM same text ko dobara use kar sakti hai, string pool se. Pool bhi heap ki duniya mein hai. Isliye <code>name</code> method ke khatam hone pe gayab ho jaata hai, lekin literal <code>&quot;Abhishek&quot;</code> pool ki wajah se turant &quot;kachra&quot; maan lena hamesha sahi nahi. Seekhne ke liye saaf object woh hai jo aap <code>new</code> se banate ho aur jise koi static jagah pakad ke na baithe.</p>
-<p>Jab <code>main</code> return karti hai, uska frame hatt jaata hai. Local references uske saath jaate hain. Agar koi aur reference nahi bacha, to object unreachable ho jaata hai. Collector use baad mein hata sakta hai. &quot;Baad mein&quot; important hai. Reference chhoot te hi memory wapas nahi aati. Collector apne time pe aata hai. Aap us waqt ko business code se control nahi karte.</p>
+<h4 id="hi-12-objects"><a href="#hi-12-objects">1.2 Objects</a></h4>
 <p>Do threads ek hi object ko heap pe dekh sakti hain. Concurrency chapter ka counter isi wajah se careful tha. Object shared hai. Stack shared nahi hai. Jab aap socho &quot;yeh variable private hai&quot;, to poochho: variable local hai, ya object kisi static field ya doosri thread ke haath mein hai? Local hona aur object ka private hona alag baatein hain.</p>
-<h2 id="hi-2-garbage-collection"><a href="#hi-2-garbage-collection">2. Garbage collection</a></h2>
-<h3 id="hi-21-unreachable-objects"><a href="#hi-21-unreachable-objects">2.1 Unreachable objects</a></h3>
-<p>Garbage collection ka rule seedha hai. Jo object kisi zinda reference se pahunch ke bahar hai, use collector hata sakta hai. Zinda shuruaat kuch roots se hoti hai. Method ke local variables roots hain, jab tak frame zinda hai. Static fields bhi roots hain, jab tak class loaded hai. In roots se jo chain ban jaaye, woh objects reachable hain. Baaki unreachable hain.</p>
+<h4 id="hi-21-unreachable-objects"><a href="#hi-21-unreachable-objects">2.1 Unreachable objects</a></h4>
 <p>Aap object ko free nahi karte. Aap reference hataate ho. Local variable method ke end pe khud hatt jaata hai. List mein se <code>remove</code> ya <code>clear</code> andar ke references hataata hai. <code>null</code> assign karna bhi reference todta hai. Jab aakhri reference ja chuka ho, object unreachable hai. Collector uski memory ko baad ke objects ke liye wapas le sakta hai.</p>
-<p><code>System.gc</code> sirf ek hint hai. Aap JVM se request kar sakte ho ki collector ek baar soche. JVM us request ko maan bhi sakti hai aur ignore bhi kar sakti hai. Yeh memory wapas laane ka button nahi hai. Business method ke end pe <code>System.gc</code> likhna galat aadat hai. Timing slow ho sakti hai, aur leak phir bhi leak rehti hai agar reference aapne khud pakda hua hai. Is chapter ka koi program yeh hint call nahi karta.</p>
-<p>Ek chhoti soch: teen objects bane, method ne unhe ek local list mein rakha, method khatam hui, list local thi. Frame gaya, list gayi, teen objects unreachable ho sakte hain. Collector unhe tab lega jab use jagah chahiye, ya jab uski policy bole. Aapke <code>println</code> ko collector ka wait nahi karna chahiye. Program sahi tab hai jab references sahi hon, na ki jab aapne collector ko aawaz di ho.</p>
-<h3 id="hi-22-young-and-old-in-simple-words"><a href="#hi-22-young-and-old-in-simple-words">2.2 Young and old in simple words</a></h3>
-<p>Zyada tar objects ki zindagi chhoti hoti hai. Request aayi, thodi calculation hui, response gaya, beech ke objects kisiko nahi chahiye. JVM is aadat ko maan kar heap ko generations mein sochti hai. Naye objects young area mein aate hain. Wahan chhoti safai tez hoti hai, kyunki zyada tar naye objects pehle hi marr chuke hote hain. Is chhoti safai ko log minor collection kehte hain.</p>
-<p>Jo object kai chhoti safaaiyon ke baad bhi kisi root se pahunch mein hai, use collector old area ki taraf badha deta hai. Promote ka yahi matlab hai: yeh object lambi zindagi wala lagta hai, isliye use young room se nikaal kar old room mein rakh do. Old area ki safai kam hoti hai. Jab hoti hai, to pause lamba ho sakta hai, kyunki wahan woh objects hain jinhe aapne sambhal ke rakha hai.</p>
-<p>Yeh picture seekhne ke liye kaafi hai. Asli collector, jaise aaj kal ka default G1, regions mein kaam karta hai, lekin young aur old ka idea uske andar bhi maujood hai. Naam aur flags yaad karne ki jaldi nahi. Jaldi yeh hai: chhoti zindagi wale objects saste hain, lambi zindagi wale objects aapki zimmedari hain. Jo cheez aap static list mein hamesha ke liye daalte ho, woh young room mein tik ke nahi rehti. Woh old ki taraf jaati hai aur heap pe baith jaati hai.</p>
-<h2 id="hi-3-leaks-and-errors"><a href="#hi-3-leaks-and-errors">3. Leaks and errors</a></h2>
-<h3 id="hi-31-a-static-list-that-only-grows"><a href="#hi-31-a-static-list-that-only-grows">3.1 A static list that only grows</a></h3>
-<p>Java mein leak ka matlab C wala bhoola hua <code>free</code> nahi hai. Yahan leak ka matlab hai: aap woh reference pakde hue ho jo ab kaam ka nahi. Collector object ko nahi chhu sakta, kyunki aapki chain us tak pahunchti hai. Sabse seedhi kahani ek <code>static</code> list hai jo sirf <code>add</code> karti hai. Static field class ke saath zinda rehta hai. Class tab tak zinda rehti hai jab tak program chalta hai. Har order us list mein chala jaata hai. Koi <code>remove</code> nahi. List badhti rehti hai. Heap bharti rehti hai.</p>
+<h4 id="hi-31-a-static-list-that-only-grows"><a href="#hi-31-a-static-list-that-only-grows">3.1 A static list that only grows</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>static List&lt;String&gt; orders = new ArrayList&lt;&gt;();
 orders.add(&quot;order-1&quot;);
 orders.add(&quot;order-2&quot;);</code></pre></figure>
-<p>Yeh sketch padhne ke liye hai. Yeh running file nahi hai. Isme <code>clear</code> nahi hai. Agar har request ek naya id is list mein daalti rahe, aur list static ho, to objects request ke khatam hone ke baad bhi reachable rehte hain. Wohi leak hai. Server crash tab karta hai jab heap aur nahi badh sakti. Hum woh had yahan nahi laate.</p>
-<p>Neeche wala program ulta habit dikhata hai, aur khatam hota hai. List local hai, static nahi. Do strings add hoti hain. Size <code>2</code> print hota hai. <code>clear</code> andar ke references hata deta hai. Size <code>0</code> print hota hai. List object khud <code>main</code> ke frame se reachable rehta hai, jab tak method chalti hai. Andar ke <code>&quot;order-1&quot;</code> aur <code>&quot;order-2&quot;</code> clear ke baad list se jude nahi rehte. Method ke end pe list bhi local hone ki wajah se chhoot sakti hai.</p>
 <figure class="code"><figcaption><span>LeakSketch.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.List;
 
@@ -146,22 +130,21 @@ orders.add(&quot;order-2&quot;);</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 0</code></pre></figure>
-<p>Pehli line bataati hai ki do cheezein andar hain. Doosri line bataati hai ki <code>clear</code> ke baad ginti zero hai. Yeh program memory ko bhar kar girta nahi. Yeh dikhata hai ki reference hatana aapke haath mein hai. Collector tab madad kar sakta hai jab aapne chain tod di ho. Static list jo sirf badhti hai, woh chain nahi todti. Local list jo <code>clear</code> ho jaati hai, woh todti hai.</p>
 <p>Cache likhte waqt yahi sawal poochho. Kya is map mein purani entry nikalne ka rasta hai? Kya key request ke baad bhi padi rahegi? Agar jawab &quot;hamesha add, kabhi remove&quot; hai, to aap leak likh rahe ho, chahe class ka naam <code>Cache</code> ho. Naam se memory nahi chhootti. Reference se chhootti hai.</p>
-<h3 id="hi-32-outofmemoryerror-versus-stackoverflowerror"><a href="#hi-32-outofmemoryerror-versus-stackoverflowerror">3.2 OutOfMemoryError versus StackOverflowError</a></h3>
-<p><code>OutOfMemoryError</code> tab aata hai jab JVM nayi memory nahi de paati. Heap wali aam shakal yeh hai: objects itne reachable hain, ya ek allocation itni badi hai, ki young aur old milkar bhi jagah nahi bana paate. Message mein aksar Java heap space dikhta hai. Static list jo sirf badhti hai, woh isi error ki kahani hai, lambi chalane pe. Is page pe hum us had tak list nahi bharte. Error ka naam pehchaan lo. Use jaan boojh kar produce mat karo.</p>
-<p><code>StackOverflowError</code> heap ki kahani nahi hai. Yeh usi thread ki stack ki kahani hai. Frames itne gad gaye ki naya frame nahi ban sakta. Sabse aam wajah recursion hai jiski base case nahi, ya base case tak pahunchne mein bahut saari calls hain. <code>depth</code> is page pe safe hai kyunki <code>left == 0</code> pe woh return karti hai. Char frames ke baad dher kam hota hai. Agar woh <code>if</code> na hota, to yahi method stack error tak jaati.</p>
+<h4 id="hi-32-outofmemoryerror-versus-stackoverflowerror"><a href="#hi-32-outofmemoryerror-versus-stackoverflowerror">3.2 OutOfMemoryError versus StackOverflowError</a></h4>
 <table><thead><tr><th>Error</th><th>Jagah</th><th>Aam wajah</th></tr></thead><tbody><tr><td>OutOfMemoryError</td><td>heap</td><td>reachable objects jo chhoote nahi, ya bahut badi allocation</td></tr><tr><td>StackOverflowError</td><td>ek thread ki stack</td><td>recursion jo rukti nahi</td></tr></tbody></table>
 <p>Dono <code>Error</code> hain. Inhe pakad ke ignore karna ilaaj nahi hai. <code>OutOfMemoryError</code> ke baad process aksar beemar hi rehta hai. <code>StackOverflowError</code> us thread ka stack bataata hai, heap ko khali nahi karta. Log mein stack trace padho. Heap error pe poochho: kaun si collection badh rahi hai? Stack error pe poochho: kaun si method khud ko bula rahi hai?</p>
 <p>Heap ka maximum number print karke seekhna is chapter ka raasta nahi. Woh number aapki machine pe alag hoga, aur woh GC ka rule nahi batata. Rule yeh hai: chhoti zindagi stack frame aur young object mein rakho, lambi zindagi sirf tab rakho jab sach mein chahiye, aur recursion ko ek aisi rukawat do jo zaroor aaye.</p>
 <blockquote class="note"><p>Yaad rakho: local variables stack frame mein rehte hain, objects heap pe. Collector unreachable object hata sakta hai. <code>System.gc</code> sirf hint hai. <code>OutOfMemoryError</code> heap ki dikkat hai. <code>StackOverflowError</code> stack ki dikkat hai. Is page ka code dono errors se pehle ruk jaata hai.</p></blockquote>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>StackDemo 4 print karta hai. Recursive ya nested call ne frames banaye, aur 4 woh depth hai ya woh value jo frames return hone pe bachi. Method return ke baad frames gayab hain. Printed 4 returned value hai, aisa frame nahi jise aap ab bhi chhu sako. LeakSketch 2 print karta hai. Local list ne do items rakhe. clear, ya method ka ant, unhe chhodta hai. Unhi items ki static list phir bhi reachable rehti.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Local variable ko heap leak kehna. Frame method ke saath marta hai.</li><li>Static collection jo sirf jodti hai.</li><li>Application code mein System.gc() ko fix maan lena.</li><li>OutOfMemoryError ko slow collector se milana. Ek ka matlab heap request poori nahi kar saka. Doosre ka matlab collector kaam kar raha hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
 <ul><li><strong>1. Stack and heap.</strong> Frame ke andar parameters aur local variables rehte hain.</li><li><strong>2. Garbage collection.</strong> Jo object kisi zinda reference se pahunch ke bahar hai, use collector hata sakta hai.</li><li><strong>3. Leaks and errors.</strong> Java mein leak ka matlab C wala bhoola hua <code>free</code> nahi hai.</li><li>local variables stack frame mein rehte hain, objects heap pe. Collector unreachable object hata sakta hai. <code>System.gc</code> sirf hint hai. <code>OutOfMemoryError</code> heap ki dikkat hai. <code>StackOverflowError</code> stack ki dikkat hai. Is page ka code dono errors se pehle ruk jaata hai.</li><li>Trace dubara padho, khali input aur ek item ka case bhi.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
 <ol><li><code>depth(4)</code> chaar kyun return karti hai, aur har call ka <code>left</code> alag kyun hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>depth(4)</code> 4 isliye return karti hai kyunki har call <code>1 + depth(left - 1)</code> deti hai, aur <code>depth(0)</code> 0 deti hai. 1 ki chaar jod 4 banati hain. Har call ka <code>left</code> alag hai, kyunki har call ka apna stack frame hai aur parameter usi frame mein rehta hai.</p>
-<p>Stack frame ek call ka private hissa hai. Us call ke parameters aur locals wahin rehte hain. <code>left</code> heap pe ek shared variable nahi hai.</p>
-<p><code>depth(4)</code> 4 dekhti hai, <code>depth(3)</code> bulati hai. Us frame ka <code>left</code> 3 hai, phir 2, phir 1, phir <code>depth(0)</code> jo 0 de kar rukti hai. Jis frame ka left 1 hai woh <code>1 + 0</code> deta hai. Left 2 wala <code>1 + 1</code>. Phir <code>1 + 2</code>, phir <code>1 + 3</code>, jo 4 hai. Pehli line <code>4</code>. <code>depth(0)</code> <code>0</code> likhti hai. <code>depth(1)</code> <code>1</code> likhti hai.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>depth(4)</code> 4 isliye return karti hai kyunki har call <code>1 + depth(left - 1)</code> deti hai, aur <code>depth(0)</code> 0 deti hai. 1 ki chaar jod 4 banati hain.</p>
 <figure class="code"><figcaption><span>StackDepthAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StackDepthAnswer {
     <span class="tok-k">static</span> <span class="tok-k">int</span> depth(<span class="tok-k">int</span> left) {
         <span class="tok-k">if</span> (left == <span class="tok-n">0</span>) {
@@ -179,12 +162,9 @@ orders.add(&quot;order-2&quot;);</code></pre></figure>
 }</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
 0
-1</code></pre></figure>
-<p><strong>Edges:</strong> Zero rukawat hai: ek frame 0 deta hai, aage call nahi. Ek step, <code>depth(1)</code>, 1 deta hai. <code>left</code> <code>int</code> hai, <code>null</code> argument ho hi nahi sakta. Had <code>left == 0</code> hata dena hai. Frames rukte nahi, us thread ki stack <code>StackOverflowError</code> deti hai. Yeh program rukawat rakhta hai.</p></div></details>
+1</code></pre></figure></div></details>
 <ol start="2"><li><code>String name</code> ka variable kahan rehta hai, aur <code>String</code> object kahan rehta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Variable <code>String name</code> <code>main</code> ke stack frame mein rehta hai aur ek reference pakde rehta hai. <code>String</code> object, <code>&quot;Abhishek&quot;</code> ke characters, heap pe rehte hain.</p>
-<p>Reference chhota value hai jo batata hai object kahan hai. <code>main</code> return kare to frame chala jaata hai. Object tab tak rehta hai jab tak koi reference use pahunch sake. String literal pool mein bhi reh sakta hai, aur pool bhi heap ki duniya hai.</p>
-<p><code>name</code> <code>&quot;Abhishek&quot;</code> pe set hai. Pehli line wahi text hai. <code>length()</code> heap object padhti hai aur <code>8</code> likhti hai. Khaali string <code>&quot;&quot;</code> bhi object hai, uski length <code>0</code>. Phir <code>name</code> ko <code>null</code> diya jaata hai: variable frame mein rehta hai, kisi object pe nahi. Aakhri line <code>true</code>.</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Variable <code>String name</code> <code>main</code> ke stack frame mein rehta hai aur ek reference pakde rehta hai. <code>String</code> object, <code>&quot;Abhishek&quot;</code> ke characters, heap pe rehte hain. Reference chhota value hai jo batata hai object kahan hai. <code>main</code> return kare to frame chala jaata hai.</p>
 <figure class="code"><figcaption><span>NameHeapAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NameHeapAnswer {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         String name = <span class="tok-s">&quot;Abhishek&quot;</span>;
@@ -199,12 +179,9 @@ orders.add(&quot;order-2&quot;);</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
 8
 0
-true</code></pre></figure>
-<p><strong>Edges:</strong> <code>null</code> ka matlab variable hai, object nahi, isliye uspe <code>length</code> mat bulao. Khaali string length 0 ka ek object hai, null nahi. Ek character bhi heap object hai, reference frame mein. Had yeh sochna hai ki characters local variable ke andar baithe hain. Sirf reference baithe hain.</p></div></details>
+true</code></pre></figure></div></details>
 <ol start="3"><li>Unreachable ka matlab kya hai, aur <code>System.gc</code> use guarantee kyun nahi banata?</li></ol>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Unreachable ka matlab koi root references ke peeche object tak nahi pahunchta. Roots mein zinda stack locals aur static fields aate hain. <code>System.gc</code> ise guarantee nahi banata. Woh hint hai, runtime use nazarandaaz kar sakta hai.</p>
-<p>Collector unreachable objects baad mein apne time pe hata sakta hai. Aakhri reference chhootne ka matlab yeh nahi ki agle line pe bytes wapas aa gaye.</p>
-<p><code>new String(&quot;order-1&quot;)</code> object banata hai, local <code>order</code> root hai jo use point karta hai. Pehli line <code>order-1</code>. <code>order = null</code> woh root chhodta hai. Aur koi point na kare to object unreachable hai. <code>System.gc()</code> collection maangta hai, wada nahi karta. Aakhri line <code>true</code> hai kyunki variable null hai, collection chali ho ya na chali ho.</p>
 <figure class="code"><figcaption><span>UnreachableHintAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> UnreachableHintAnswer {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         String order = <span class="tok-k">new</span> String(<span class="tok-s">&quot;order-1&quot;</span>);
@@ -216,136 +193,38 @@ true</code></pre></figure>
     }
 }</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>order-1
-true</code></pre></figure>
-<p><strong>Edges:</strong> Ek extra reference, jaise list jo string ab bhi pakde, object ko reachable rakhti hai. Khaali local jo kabhi set nahi hua, sirf null hai, collect karne ko object nahi. <code>System.gc</code> us object pe kuch nahi badalta jo ab bhi referenced ho. Had yeh padhna hai ki is line pe memory wapas aa gayi. Nahi aayi.</p></div></details>
-<ol start="4"><li>Young area aur old area ka farak simple words mein kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Young area woh jagah hai jahan naye objects allocate hote hain, aur zyadatar agle minor collection pe mar jaate hain. Old area un objects ko rakhta hai jo kai collections se bach gaye, aur use kam baar collect kiya jaata hai.</p>
-<p>Minor collection young objects ko dekhti hai. Promotion survivor ko old area mein le jaata hai. Yeh program generation number print nahi kar sakta. Woh naya local dikhata hai, aur ek static root jo object ko lambi der pakad sakta hai.</p>
-<p><code>new String(&quot;ticket&quot;)</code> taazi allocation hai, jo young area se shuru hoti hai. Pehli line <code>ticket</code>. <code>main</code> return kare to woh local root nahi rehta. <code>kept</code> static hai, class load rahe tab tak root hai. <code>kept.add(&quot;kept&quot;)</code> us chain pe ek string rakhta hai. Doosri line <code>1</code>.</p>
-<figure class="code"><figcaption><span>YoungOldAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.List;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> YoungOldAnswer {
-    <span class="tok-k">static</span> List&lt;String&gt; kept = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        String ticket = <span class="tok-k">new</span> String(<span class="tok-s">&quot;ticket&quot;</span>);
-        System.out.println(ticket);
-        <span class="tok-c">// A static list is a long-lived root. The local name dies with main.</span>
-        kept.add(<span class="tok-s">&quot;kept&quot;</span>);
-        System.out.println(kept.size());
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ticket
-1</code></pre></figure>
-<p><strong>Edges:</strong> Bilkul naya object young se shuru hota hai. Ek static reference use itni der rakh sakta hai ki baad ki collection use promote kar de. Jiska koi root nahi, woh promote nahi hota; young space se hat sakta hai. Is print ki had yeh hai ki <code>1</code> list ka size hai, yeh report nahi ki runtime ne kaun sa area chuna. <code>System.gc</code> promotion ka wada nahi karta.</p></div></details>
-<ol start="5"><li>Static list jo sirf <code>add</code> karti hai, collector uske objects ko kyun nahi le jaata?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Collector un objects ko nahi le jaata, kyunki static list root hai aur <code>add</code> chain ko sirf lamba karta hai. Jis object tak root pahunch sake, woh reachable hai, garbage nahi.</p>
-<p>Yahan leak bhoola hua <code>free</code> nahi hai. Woh reference hai jo aap tab bhi pakde ho jab request khatam ho chuki.</p>
-<p><code>held</code> static hai, class load rahe tab tak jeeta hai. <code>add(&quot;order-1&quot;)</code> ek string rakhta hai. <code>remove</code> ya <code>clear</code> nahi bula. Lines <code>1</code> aur <code>order-1</code>. Collector static field dekhta hai, phir list, phir string. String wahin rehti hai.</p>
-<figure class="code"><figcaption><span>StaticHoldAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.List;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> StaticHoldAnswer {
-    <span class="tok-k">static</span> List&lt;String&gt; held = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        held.add(<span class="tok-s">&quot;order-1&quot;</span>);
-        <span class="tok-c">// The static list is a root, so the collector must leave the string alone</span>
-        System.out.println(held.size());
-        System.out.println(held.get(<span class="tok-n">0</span>));
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-order-1</code></pre></figure>
-<p><strong>Edges:</strong> Khaali static list mein element nahi, list object khud reachable rehta hai. Ek string add ho aur kabhi remove na ho, woh kaafi hai rehne ke liye. Static field ko <code>null</code> kar do to poori chain chhoot jaati hai. Had woh cache hai jo sirf <code>add</code> karti hai. Class ka naam objects ko unreachable nahi banata.</p></div></details>
-<ol start="6"><li><code>LeakSketch</code> do numbers kyun print karta hai, <code>2</code> phir <code>0</code>?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>LeakSketch</code> <code>2</code> phir <code>0</code> isliye print karta hai kyunki local list mein do strings add hoti hain, size print hota hai, <code>clear</code> andar ke references hata deta hai, size dubara print hota hai.</p>
-<p><code>clear</code> list ko khaali karta hai. List object ko khatam nahi karta. List <code>main</code> se reachable rehti hai jab tak <code>main</code> return na kare. Strings unreachable ho jaati hain agar koi aur root unhe point na kare.</p>
-<p><code>local</code> <code>main</code> ki nayi <code>ArrayList</code> hai, static field nahi. Do <code>add</code> <code>&quot;order-1&quot;</code> aur <code>&quot;order-2&quot;</code> rakhte hain. Pehli line <code>2</code>. <code>clear</code> dono slots hata deta hai. Doosri line <code>0</code>. Yeh run heap nahi bharta. Andar ke references jaate hue dikhta hai.</p>
-<figure class="code"><figcaption><span>LeakClearAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.List;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> LeakClearAnswer {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        List&lt;String&gt; local = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        local.add(<span class="tok-s">&quot;order-1&quot;</span>);
-        local.add(<span class="tok-s">&quot;order-2&quot;</span>);
-        System.out.println(local.size());
-        local.clear();
-        <span class="tok-c">// clear drops the inner references. The list object itself is still local.</span>
-        System.out.println(local.size());
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
-0</code></pre></figure>
-<p><strong>Edges:</strong> Ek <code>add</code> phir <code>clear</code> <code>1</code> phir <code>0</code> likhega. Khaali list <code>0</code> aur <code>0</code>. <code>null</code> list clear nahi ho sakti. Had list ko static bana kar sirf <code>add</code> karna hai: doosra number 0 se upar rahega, collector strings ko nahi le jaayega.</p></div></details>
-<ol start="7"><li><code>OutOfMemoryError</code> aur <code>StackOverflowError</code> alag jagah kyun bharte hain?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>OutOfMemoryError</code> aur <code>StackOverflowError</code> alag jagah bharte hain. Pehla tab aata hai jab heap allocation nahi de paati, aksar isliye ki bahut objects ab bhi reachable hain ya ek array bahut bada hai. Doosra tab aata hai jab ek thread naya stack frame nahi daal paati, aksar isliye ki recursion ki rukawat nahi.</p>
-<p>Heap shared object area hai. Har thread ki apni stack hai. Ek bharna doosre ke bharne ka matlab nahi. Dono <code>Error</code> hain. Unhe pakad kar aage badhna ilaaj nahi.</p>
-<p><code>depth(4)</code> tab rukti hai jab <code>left</code> 0 ho, 4 return karti hai, pehli line <code>4</code>. Program phir do jagah ke naam likhta hai, <code>heap</code> aur <code>stack</code>, aur return karta hai. Heap fail hone tak allocate nahi karta, stack fail hone tak recurse nahi karta.</p>
-<figure class="code"><figcaption><span>TwoErrorsAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TwoErrorsAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> depth(<span class="tok-k">int</span> left) {
-        <span class="tok-k">if</span> (left == <span class="tok-n">0</span>) {
-            <span class="tok-k">return</span> <span class="tok-n">0</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-n">1</span> + depth(left - <span class="tok-n">1</span>);
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Stop while the stack and the heap still have room</span>
-        System.out.println(depth(<span class="tok-n">4</span>));
-        System.out.println(<span class="tok-s">&quot;heap&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;stack&quot;</span>);
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
-heap
-stack</code></pre></figure>
-<p><strong>Edges:</strong> <code>depth(0)</code> ek frame use karti hai aur 0 deti hai. Har call ek frame tab tak safe hai jab tak rukawat pahunch sake. Badi list ke andar <code>null</code> slot bhi heap leta hai. Had dono errors ko jaan kar paida karna hai. Yeh page dono jagah ka naam leta hai aur unse pehle return karta hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p><code>FrameNote.java</code> likho. Ek method <code>steps</code> ho jo <code>int left</code> le. <code>left</code> zero ho to <code>0</code> return kare. Warna <code>1 + steps(left - 1)</code> return kare. <code>main</code> mein <code>steps(3)</code> print karo. Uske baad ek local <code>ArrayList</code> banao, usme ek string <code>&quot;note&quot;</code> daalo, size print karo, <code>clear</code> karo, size phir print karo.</p>
-<p>Example shape:</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-1
-0</code></pre></figure>
-<p>Rules:</p>
-<ul><li>Base case hatao mat. Program khatam hona chahiye.</li><li>List ko static mat banana. Local rakho, aur <code>clear</code> se khali karo.</li><li>Heap size poochhne wala runtime call mat likhna.</li><li><code>System.gc</code> mat likhna. Woh sirf hint hai, aur is assignment ka hisaab nahi.</li><li>Public class ka naam file ke naam se match kare.</li><li>Teen line ka output upar wale shape jaisa ho.</li></ul>
-<p>Bonus: ek comment mein likho ki <code>steps</code> ka frame stack pe hai aur list ka object heap pe hai. Comment chalta nahi. Woh aapke liye yaad hai.</p>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Stack aur heap mein farak kya hai?</summary><div class="qa__a prose"><p>Stack har thread ki apni hoti hai. Method call ek frame rakhti hai. Parameters aur local variables us frame mein rehte hain. Method return karti hai to frame hatt jaata hai. <code>int</code> ki value yahin padti hai. Reference variable ka address bhi yahin padta hai.</p>
-<p>Heap shared hoti hai. <code>new</code> se bana object wahan rehta hai. Saari threads us object ko dekh sakti hain agar unke paas reference ho. Stack chhoti hoti hai aur call ke hisaab se badhti ghatti hai. Heap objects ke hisaab se bharti hai. Dono ko ek memory mat keh dena.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Garbage collector object ko kab hata sakta hai?</summary><div class="qa__a prose"><p>Jab object kisi root se pahunch ke bahar ho. Roots mein zinda method ke local variables aur static fields aate hain. Inse jo chain banti hai, woh objects reachable hain. Jinki chain toot chuki hai, woh unreachable hain. Collector unki memory baad mein reuse kar sakta hai.</p>
-<p>Aap <code>free</code> nahi likhte. Aap reference chhodte ho. <code>clear</code>, <code>remove</code>, ya method ka khatam hona, yeh sab reference hata sakte hain. Hataate hi memory usi millisecond wapas aaye, yeh wada nahi hai. Collector apni policy pe aata hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>System.gc likhne se memory kyun nahi khali maan leni chahiye?</summary><div class="qa__a prose"><p><code>System.gc</code> JVM ko ek hint deta hai. JVM us hint ko chala bhi sakti hai aur chhod bhi sakti hai. Yeh button nahi hai jo leak ko theek kar de. Agar aapne object ko static list mein pakda hua hai, to collector use chhod nahi sakta, chahe aap hint kitni baar do.</p>
-<p>Is chapter ka koi program yeh call nahi karta. Aadat yeh rakho: reference sahi rakho, collector ko apna time do. Production method ke aakhir mein hint lagana slow aur bekaar dono ho sakta hai. Leak ka ilaaj hint nahi, chhoot hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Young aur old generation ka simple matlab kya hai?</summary><div class="qa__a prose"><p>Naye objects young area mein aate hain. Zyada tar ki zindagi chhoti hoti hai, isliye wahan ki safai tez aur aksar hoti hai. Jo object kai safaaiyon ke baad bhi kisi root se juda hai, use old area ki taraf promote kar diya jaata hai.</p>
-<p>Old area kam safa hota hai. Wahan woh data rehta hai jise aap lambi der pakadte ho. Static collection jo sirf badhti hai, wahi objects old ki taraf jaate hain aur heap ko bharte hain. Chhoti zindagi sasti hai. Lambi zindagi aapki zimmedari hai.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>Java mein memory leak kaise ho sakta hai jab GC hai?</summary><div class="qa__a prose"><p>Collector sirf unreachable object hata sakta hai. Agar aap reference pakde rehte ho, to object reachable rehta hai. <code>static</code> list jo har request pe <code>add</code> karti hai aur kabhi <code>remove</code> nahi karti, leak ka seedha sample hai. Objects request ke khatam hone ke baad bhi list ki wajah se zinda rehte hain.</p>
-<p><code>LeakSketch</code> yeh leak nahi karta. List local hai. Do items ke baad <code>clear</code> size ko zero kar deta hai. Output <code>2</code> phir <code>0</code> hai. Program crash nahi karta. Asli khatra woh list hai jo program ki poori zindagi badhti rahe. Cache likho to nikalne ka rasta bhi likho.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>OutOfMemoryError aur StackOverflowError alag kaise hain?</summary><div class="qa__a prose"><p><code>OutOfMemoryError</code> tab aata hai jab allocation ke liye heap ki jagah nahi banti. Bahut saare reachable objects, ya ek bahut badi allocation, yeh aam wajah hai. Static list jo sirf badhti hai, lambi daud pe isi error ki taraf jaati hai. Hum us had tak program nahi chalate.</p>
-<p><code>StackOverflowError</code> ek thread ki stack bharne pe aata hai. Bina base case ke recursion frames gadte jaati hai. <code>StackDemo</code> safe hai kyunki zero pe rukti hai aur <code>4</code> print karti hai. Dono errors ko catch karke ignore mat karo. Heap error pe growing collection dhundho. Stack error pe woh method dhundho jo khud ko bina rukawat ke bula rahi hai.</p></div></details></div>
+true</code></pre></figure></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Stack aur heap mein farak kya hai?</summary><div class="qa__a prose"><p>Stack har thread ki apni hoti hai. Method call ek frame rakhti hai. Parameters aur local variables us frame mein rehte hain. Method return karti hai to frame hatt jaata hai. <code>int</code> ki value yahin padti hai. Reference variable ka address bhi yahin padta hai. Heap shared hoti hai. <code>new</code> se bana object wahan rehta hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Garbage collector object ko kab hata sakta hai?</summary><div class="qa__a prose"><p>Jab object kisi root se pahunch ke bahar ho. Roots mein zinda method ke local variables aur static fields aate hain. Inse jo chain banti hai, woh objects reachable hain. Jinki chain toot chuki hai, woh unreachable hain. Collector unki memory baad mein reuse kar sakta hai. Aap <code>free</code> nahi likhte. Aap reference chhodte ho.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>System.gc likhne se memory kyun nahi khali maan leni chahiye?</summary><div class="qa__a prose"><p><code>System.gc</code> JVM ko ek hint deta hai. JVM us hint ko chala bhi sakti hai aur chhod bhi sakti hai. Yeh button nahi hai jo leak ko theek kar de. Agar aapne object ko static list mein pakda hua hai, to collector use chhod nahi sakta, chahe aap hint kitni baar do.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Young aur old generation ka simple matlab kya hai?</summary><div class="qa__a prose"><p>Naye objects young area mein aate hain. Zyada tar ki zindagi chhoti hoti hai, isliye wahan ki safai tez aur aksar hoti hai. Jo object kai safaaiyon ke baad bhi kisi root se juda hai, use old area ki taraf promote kar diya jaata hai. Old area kam safa hota hai.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Java mein memory leak kaise ho sakta hai jab GC hai?</summary><div class="qa__a prose"><p>Collector sirf unreachable object hata sakta hai. Agar aap reference pakde rehte ho, to object reachable rehta hai. <code>static</code> list jo har request pe <code>add</code> karti hai aur kabhi <code>remove</code> nahi karti, leak ka seedha sample hai. Objects request ke khatam hone ke baad bhi list ki wajah se zinda rehte hain. <code>LeakSketch</code> yeh leak nahi karta.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh padho. Yeh is chapter ke official pages hain.</p>
+<ol><li><a href="https://docs.oracle.com/en/java/javase/21/gctuning/introduction-garbage-collection-tuning.html" rel="noopener noreferrer" target="_blank">Garbage collection</a></li><li><a href="https://docs.oracle.com/javase/tutorial/getStarted/intro/definition.html" rel="noopener noreferrer" target="_blank">The JVM</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" rel="noopener noreferrer" target="_blank">Object</a></li><li><a href="https://docs.oracle.com/javase/tutorial/getStarted/index.html" rel="noopener noreferrer" target="_blank">Getting started</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runtime.html" rel="noopener noreferrer" target="_blank">Runtime</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/objects.html" rel="noopener noreferrer" target="_blank">Stack and heap in the language tour</a></li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../concurrency/"><span>Pichla</span><strong>Concurrency</strong></a><a class="pager__next" href="../java-8-to-21/"><span>Agla</span><strong>Java 8 to 21 Features</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">Java Core</a> · Chapter 23 of 27</p>
       <p class="lede">Stack versus heap, garbage collection, and the errors that mean memory trouble.</p>
       <ul class="meta">
-        <li>24 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=jvm">jvm</a> <a class="tag" href="../../../search/?tag=heap">heap</a> <a class="tag" href="../../../search/?tag=gc">gc</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-stack-and-heap">1. Stack and heap</a><ol><li><a href="#en-11-local-variables">1.1 Local variables</a></li><li><a href="#en-12-objects">1.2 Objects</a></li></ol></li><li><a href="#en-2-garbage-collection">2. Garbage collection</a><ol><li><a href="#en-21-unreachable-objects">2.1 Unreachable objects</a></li><li><a href="#en-22-young-and-old-in-simple-words">2.2 Young and old in simple words</a></li></ol></li><li><a href="#en-3-leaks-and-errors">3. Leaks and errors</a><ol><li><a href="#en-31-a-static-list-that-only-grows">3.1 A static list that only grows</a></li><li><a href="#en-32-outofmemoryerror-versus-stackoverflowerror">3.2 OutOfMemoryError versus StackOverflowError</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
 <p>A running program means the JVM is using memory. Some values live a short life inside a method. Some objects stay shared across methods. When nobody needs an object, the garbage collector can remove it. You do not write <code>free</code>. You drop the reference, and the collector does the work.</p>
 <p>This chapter asks three questions. Why are the stack and the heap different? How does the collector find an unreachable object, and what do young and old mean in simple words? How does memory trouble become <code>OutOfMemoryError</code> and <code>StackOverflowError</code>, and why is a list that only grows called a leak?</p>
 <p>Both programs finish. There is no infinite recursion. No list is filled until the process crashes. <code>System.gc</code> is a hint, not a command. We do not call it. First decide which line has a short life, then look at the output.</p>
 <p>In a backend this difference becomes clear when a server slowly eats memory. The request has ended, but the object is still sitting in a static list. The heap fills up. On the other side, a method that calls itself without stopping fills the stack. The two errors are different. The two cures are different. Remembering the name is not enough. You have to remember the place.</p>
-<p>Flipkart keeps order objects on the heap and method calls on the stack. The samples are that lesson. They are not Flipkart's private memory layout, GC settings, or a claim about a Flipkart bug.</p>
-<h2 id="en-1-stack-and-heap"><a href="#en-1-stack-and-heap">1. Stack and heap</a></h2>
-<h3 id="en-11-local-variables"><a href="#en-11-local-variables">1.1 Local variables</a></h3>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A method call's local variables live in a stack frame. The frame goes away when the method returns. Objects created with new live on the heap. Garbage collection reclaims a heap object when no live reference can reach it. A static list that only adds objects keeps those objects reachable for the life of the class. That is a leak in practice: the collector cannot take them.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force prints Runtime numbers and calls them the leak. The better picture is the stack frame versus the heap object. The optimal fix for a cache that only grows is a way out: remove, clear, or a bounded size. System.gc is a request, not a promise. The optimal habit is to drop the reference, not to beg the collector.</p>
+<h4 id="en-11-local-variables"><a href="#en-11-local-variables">1.1 Local variables</a></h4>
 <p>Each thread has its own stack. A method call pushes a frame. Parameters and local variables live inside the frame. When the method returns, the frame is popped. The next call brings a new frame. Picture a stack of plates. The plate on top is the method running now. When the work ends, take the plate away.</p>
 <p><code>depth</code> shows that stack with a small count. <code>depth(4)</code> builds a frame whose <code>left</code> is <code>4</code>. It calls <code>depth(3)</code>. Then <code>2</code>, then <code>1</code>, then <code>0</code>. When <code>left == 0</code>, the method returns <code>0</code>. Each caller adds <code>1</code> to that result. Four calls together make <code>4</code>. The base case is the stop. Without a stop the stack keeps growing.</p>
-<p>Each call has its own <code>left</code>. The frame for <code>depth(4)</code> holds <code>4</code> while the frame below holds <code>3</code>. They do not share one variable. After the return, the lower frame goes away, and the upper one adds its <code>1</code> and returns itself. While you study recursion, do not think &quot;one <code>left</code> is changing&quot;. Each frame has its own copy.</p>
 <p>Inside <code>main</code>, <code>String name</code> is also a local variable. The variable itself sits in the frame that belongs to <code>main</code>. <code>&quot;Abhishek&quot;</code> is a <code>String</code> object. The object lives on the heap. The variable points at that object. <code>println</code> writes <code>4</code> first, then the name. Both lines appear because the recursion stops and <code>main</code> moves forward.</p>
 <figure class="code"><figcaption><span>StackDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StackDemo {
     <span class="tok-k">static</span> <span class="tok-k">int</span> depth(<span class="tok-k">int</span> left) {
@@ -365,33 +244,16 @@ stack</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
 Abhishek</code></pre></figure>
-<p>The first line is the result of the recursion. The second line is the text of the local variable. The comment in the file says this is not an infinite recursion. <code>left</code> is one smaller on every call and stops at zero. If you remove the base case, this same method will fill the stack. That version will not run here. We do not show a crash. We show the stop.</p>
-<p>The stack is small compared with the heap. It is fine for frames. It is not the place to store a thousand objects. Objects go on the heap. A local variable keeps only their address, or a primitive value, inside the frame. The value of <code>int left</code> is in the frame. The address of <code>name</code> is in the frame. The characters are in the object.</p>
-<p>Flipkart keeps a method call's frame on the stack while an order object lives on the heap. <code>StackDemo</code> is that picture with a small recursion and a name. It is not Flipkart's private memory layout.</p>
-<h3 id="en-12-objects"><a href="#en-12-objects">1.2 Objects</a></h3>
-<p>The heap is the shared area where objects are created. <code>new</code> asks for memory there. An <code>ArrayList</code>, a <code>String</code>, and your order object all live on the heap. All threads see one heap. Each thread has its own stack. That is why one thread cannot read another thread's local variable directly, unless you store the reference in a shared place.</p>
-<p>A string literal is a little special. The JVM can reuse the same text from the string pool. The pool is still in the world of the heap. So <code>name</code> disappears when the method ends, but it is not always right to call the literal <code>&quot;Abhishek&quot;</code> garbage at once, because of the pool. For learning, a clear object is one you build with <code>new</code> and that no static place is holding.</p>
+<p>. <code>StackDemo</code> is that picture with a small recursion and a name..</p>
+<h4 id="en-12-objects"><a href="#en-12-objects">1.2 Objects</a></h4>
 <p>When <code>main</code> returns, its frame goes away. Local references go with it. If no other reference remains, the object becomes unreachable. The collector can remove it later. &quot;Later&quot; matters. Memory does not come back the instant the reference drops. The collector arrives on its own time. You do not control that time from business code.</p>
-<p>Two threads can see the same object on the heap. The counter in the concurrency chapter was careful for that reason. The object is shared. The stack is not. When you think &quot;this variable is private&quot;, ask: is the variable local, or is the object in a static field or in another thread's hand? Being local and the object being private are different facts.</p>
-<h2 id="en-2-garbage-collection"><a href="#en-2-garbage-collection">2. Garbage collection</a></h2>
-<h3 id="en-21-unreachable-objects"><a href="#en-21-unreachable-objects">2.1 Unreachable objects</a></h3>
-<p>The rule of garbage collection is direct. An object the collector can remove is one that cannot be reached from a live reference. A live start comes from some roots. Local variables of a method are roots, while the frame is alive. Static fields are roots too, while the class is loaded. Objects on a chain from those roots are reachable. The rest are unreachable.</p>
+<h4 id="en-21-unreachable-objects"><a href="#en-21-unreachable-objects">2.1 Unreachable objects</a></h4>
 <p>You do not free an object. You remove a reference. A local variable goes away by itself at the end of the method. <code>remove</code> or <code>clear</code> on a list removes the references inside. Assigning <code>null</code> also breaks a reference. When the last reference is gone, the object is unreachable. The collector can take that memory back for later objects.</p>
-<p><code>System.gc</code> is only a hint. You can ask the JVM to consider a collection. The JVM may accept that request or ignore it. It is not a button that brings memory back. Writing <code>System.gc</code> at the end of a business method is a bad habit. The timing can be slow, and a leak is still a leak if you are holding the reference yourself. No program in this chapter calls that hint.</p>
-<p>A small picture: three objects are created, the method keeps them in a local list, the method ends, and the list was local. The frame is gone, the list is gone, and the three objects can be unreachable. The collector takes them when it needs space, or when its policy says so. Your <code>println</code> should not wait for the collector. The program is correct when the references are correct, not when you have called out to the collector.</p>
-<p>Flipkart drops order objects that no live reference can reach, and a collector could reclaim them later. That is the rule. It is not Flipkart's private GC setting.</p>
-<h3 id="en-22-young-and-old-in-simple-words"><a href="#en-22-young-and-old-in-simple-words">2.2 Young and old in simple words</a></h3>
-<p>Most objects live a short life. A request arrives, a little calculation happens, the response leaves, and nobody needs the objects in between. The JVM respects that habit and thinks of the heap in generations. New objects arrive in the young area. A small cleanup there is fast, because most new objects are already dead. People call that small cleanup a minor collection.</p>
-<p>An object that is still reachable from some root after several small cleanups is promoted toward the old area. Promotion means this: the object looks long-lived, so take it out of the young room and keep it in the old room. The old area is cleaned less often. When it is cleaned, the pause can be longer, because the objects you have carefully kept live there.</p>
-<p>This picture is enough for learning. A real collector, such as today's default G1, works in regions, but the idea of young and old is still inside it. There is no rush to memorize names and flags. The rush is this: short-lived objects are cheap, and long-lived objects are your responsibility. Something you put in a static list forever does not stay in the young room. It moves toward old and sits on the heap.</p>
-<h2 id="en-3-leaks-and-errors"><a href="#en-3-leaks-and-errors">3. Leaks and errors</a></h2>
-<h3 id="en-31-a-static-list-that-only-grows"><a href="#en-31-a-static-list-that-only-grows">3.1 A static list that only grows</a></h3>
-<p>A leak in Java does not mean a forgotten <code>free</code> the way it does in C. Here a leak means: you are holding a reference you no longer need. The collector cannot touch the object, because your chain still reaches it. The simplest story is a <code>static</code> list that only calls <code>add</code>. A static field stays alive with the class. The class stays alive while the program runs. Every order goes into that list. There is no <code>remove</code>. The list keeps growing. The heap keeps filling.</p>
+<p>. That is the rule..</p>
+<h4 id="en-31-a-static-list-that-only-grows"><a href="#en-31-a-static-list-that-only-grows">3.1 A static list that only grows</a></h4>
 <figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>static List&lt;String&gt; orders = new ArrayList&lt;&gt;();
 orders.add(&quot;order-1&quot;);
 orders.add(&quot;order-2&quot;);</code></pre></figure>
-<p>This sketch is for reading. It is not a running file. It has no <code>clear</code>. If every request puts a new id into this list, and the list is static, the objects stay reachable after the request ends. That is the leak. The server crashes when the heap cannot grow any further. We do not take it to that limit here.</p>
-<p>The program below shows the opposite habit, and it finishes. The list is local, not static. Two strings are added. The size prints as <code>2</code>. <code>clear</code> removes the references inside. The size prints as <code>0</code>. The list object itself stays reachable from <code>main</code>'s frame while the method runs. After <code>clear</code>, <code>&quot;order-1&quot;</code> and <code>&quot;order-2&quot;</code> are no longer tied to the list. At the end of the method the list can also drop, because it is local.</p>
 <figure class="code"><figcaption><span>LeakSketch.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
 <span class="tok-k">import</span> java.util.List;
 
@@ -409,23 +271,20 @@ orders.add(&quot;order-2&quot;);</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
 0</code></pre></figure>
-<p>The first line says two things are inside. The second line says the count is zero after <code>clear</code>. This program does not fill memory and fall over. It shows that removing a reference is in your hands. The collector can help once you have broken the chain. A static list that only grows does not break the chain. A local list that is cleared does.</p>
-<p>When you write a cache, ask the same question. Is there a way to take an old entry out of this map? Will the key still sit there after the request? If the answer is &quot;always add, never remove&quot;, you are writing a leak, even if the class is named <code>Cache</code>. Memory is not released by a name. It is released by a reference.</p>
-<p>Flipkart leaks memory if a static list only adds order objects and never drops them. <code>LeakSketch</code> does the opposite with a local list. This is not a claim about a Flipkart bug. The strings <code>order-1</code> and <code>order-2</code> are lesson names.</p>
-<h3 id="en-32-outofmemoryerror-versus-stackoverflowerror"><a href="#en-32-outofmemoryerror-versus-stackoverflowerror">3.2 OutOfMemoryError versus StackOverflowError</a></h3>
-<p><code>OutOfMemoryError</code> arrives when the JVM cannot give out new memory. The common heap shape is this: so many objects are reachable, or one allocation is so large, that young and old together cannot make space. The message often mentions Java heap space. A static list that only grows is the story of this error, on a long run. On this page we do not fill a list to that limit. Learn the name of the error. Do not produce it on purpose.</p>
-<p><code>StackOverflowError</code> is not a heap story. It is the story of that one thread's stack. So many frames are piled up that a new frame cannot be created. The most common cause is recursion with no base case, or so many calls that the base case is too far away. <code>depth</code> is safe on this page because it returns when <code>left == 0</code>. After four frames the pile shrinks. If that <code>if</code> were missing, this same method would go on to a stack error.</p>
+<p>. <code>LeakSketch</code> does the opposite with a local list.. The strings <code>order-1</code> and <code>order-2</code> are lesson names.</p>
+<h4 id="en-32-outofmemoryerror-versus-stackoverflowerror"><a href="#en-32-outofmemoryerror-versus-stackoverflowerror">3.2 OutOfMemoryError versus StackOverflowError</a></h4>
 <table><thead><tr><th>Error</th><th>Place</th><th>Common cause</th></tr></thead><tbody><tr><td>OutOfMemoryError</td><td>heap</td><td>reachable objects that are never released, or a very large allocation</td></tr><tr><td>StackOverflowError</td><td>one thread's stack</td><td>recursion that does not stop</td></tr></tbody></table>
 <p>Both are <code>Error</code>s. Catching them and ignoring them is not a cure. After <code>OutOfMemoryError</code> the process is often still sick. <code>StackOverflowError</code> tells you about that thread's stack. It does not empty the heap. Read the stack trace in the log. On a heap error, ask which collection is growing. On a stack error, ask which method is calling itself.</p>
-<p>Printing a maximum heap number is not the way to learn this chapter. That number will differ on your machine, and it does not state the GC rule. The rule is this: keep a short life in a stack frame and a young object, keep a long life only when you truly need it, and give recursion a stop that is certain to arrive.</p>
 <blockquote class="note"><p>Remember: local variables live in a stack frame, and objects live on the heap. The collector can remove an unreachable object. System.gc is only a hint. OutOfMemoryError is heap trouble. StackOverflowError is stack trouble. The code on this page stops before either error.</p></blockquote>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>StackDemo prints 4. A recursive or nested call built frames, and 4 is the depth or the value left when the frames returned. The frames are gone after the method returns. The printed 4 is a value that was returned, not a frame you can still touch. LeakSketch prints 2. The local list held two items. clear, or the end of the method, drops them. A static list of those same items would still be reachable.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Calling a local variable a heap leak. The frame dies with the method.</li><li>A static collection that only adds.</li><li>System.gc() as a fix in application code.</li><li>Confusing an OutOfMemoryError with a slow collector. One means the heap could not satisfy a request. The other means the collector is working.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
 <ul><li><strong>1. Stack and heap.</strong> Parameters and local variables live inside the frame.</li><li><strong>2. Garbage collection.</strong> The rule of garbage collection is direct.</li><li><strong>3. Leaks and errors.</strong> A leak in Java does not mean a forgotten <code>free</code> the way it does in C.</li><li>local variables live in a stack frame, and objects live on the heap. The collector can remove an unreachable object. System.gc is only a hint. OutOfMemoryError is heap trouble. StackOverflowError is stack trouble. The code on this page stops before either error.</li><li>Read the trace again, including the empty input and the one-item case.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
 <ol><li>Why does <code>depth(4)</code> return four, and why is each call's <code>left</code> separate?</li></ol>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>depth(4)</code> returns 4 because each call returns 1 plus <code>depth(left - 1)</code>, and <code>depth(0)</code> returns 0. Four additions of 1 make 4. Each call's <code>left</code> is separate because each call has its own stack frame, and the parameter lives in that frame.</p>
-<p>A stack frame is the private slice of one call. It holds that call's parameters and locals. <code>left</code> is not one shared variable on the heap.</p>
-<p>Walk the prints. <code>depth(4)</code> sees 4, so it calls <code>depth(3)</code>. That frame's <code>left</code> is 3, then 2, then 1, then <code>depth(0)</code>, which returns 0 and stops. The frame with 1 returns <code>1 + 0</code>. The frame with 2 returns <code>1 + 1</code>. Then <code>1 + 2</code>, then <code>1 + 3</code>, which is 4. The first line is <code>4</code>. <code>depth(0)</code> prints <code>0</code>. <code>depth(1)</code> prints <code>1</code>.</p>
 <figure class="code"><figcaption><span>StackDepthAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StackDepthAnswer {
     <span class="tok-k">static</span> <span class="tok-k">int</span> depth(<span class="tok-k">int</span> left) {
         <span class="tok-k">if</span> (left == <span class="tok-n">0</span>) {
@@ -443,12 +302,9 @@ orders.add(&quot;order-2&quot;);</code></pre></figure>
 }</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
 0
-1</code></pre></figure>
-<p><strong>Edges:</strong> Zero is the stop: one frame returns 0 and makes no further call. One step, <code>depth(1)</code>, returns 1. <code>left</code> is an <code>int</code>, so a <code>null</code> argument is not possible. The limit is deleting <code>left == 0</code>. The frames never stop, and that thread's stack throws <code>StackOverflowError</code>. This program keeps the stop.</p></div></details>
+1</code></pre></figure></div></details>
 <ol start="2"><li>Where does the variable <code>String name</code> live, and where does the <code>String</code> object live?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The variable <code>String name</code> lives in <code>main</code>'s stack frame and holds a reference. The <code>String</code> object, the characters of <code>&quot;Abhishek&quot;</code>, lives on the heap.</p>
-<p>A reference is a small value that says where the object is. The frame goes away when <code>main</code> returns. The object stays while some reference can still reach it. A string literal may also be kept by the pool, which is still part of the heap's world.</p>
-<p>Walk the prints. <code>name</code> is set to <code>&quot;Abhishek&quot;</code>. The first line is that text. <code>length()</code> reads the heap object and prints <code>8</code>. The empty string <code>&quot;&quot;</code> is still an object, and its length prints <code>0</code>. Then <code>name</code> is assigned <code>null</code>: the variable remains in the frame and points at no object. The last line is <code>true</code>.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The variable <code>String name</code> lives in <code>main</code>'s stack frame and holds a reference. The <code>String</code> object, the characters of <code>&quot;Abhishek&quot;</code>, lives on the heap. A reference is a small value that says where the object is. The frame goes away when <code>main</code> returns.</p>
 <figure class="code"><figcaption><span>NameHeapAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> NameHeapAnswer {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         String name = <span class="tok-s">&quot;Abhishek&quot;</span>;
@@ -463,12 +319,9 @@ orders.add(&quot;order-2&quot;);</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Abhishek
 8
 0
-true</code></pre></figure>
-<p><strong>Edges:</strong> <code>null</code> means the variable is there and the object is not, so <code>length</code> must not be called on it. An empty string is one object of length 0, not null. One character would still be a heap object with a reference in the frame. The limit is thinking the characters sit inside the local variable. Only the reference does.</p></div></details>
+true</code></pre></figure></div></details>
 <ol start="3"><li>What does unreachable mean, and why does <code>System.gc</code> not turn it into a guarantee?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Unreachable means no root can follow references to the object. Roots include live stack locals and static fields. <code>System.gc</code> does not turn that into a guarantee. It is a hint, and the runtime may ignore it.</p>
-<p>The collector reclaims unreachable objects later, on its own schedule. Dropping the last reference does not mean the bytes came back on the next line.</p>
-<p>Walk the prints. <code>new String(&quot;order-1&quot;)</code> allocates an object, and the local <code>order</code> is a root pointing at it. The first line is <code>order-1</code>. <code>order = null</code> drops that root. If nothing else points at the object, it is unreachable. <code>System.gc()</code> asks for a collection and does not promise one. The last line is <code>true</code> because the variable is null, whether or not a collection ran.</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Unreachable means no root can follow references to the object. Roots include live stack locals and static fields. <code>System.gc</code> does not turn that into a guarantee. It is a hint, and the runtime may ignore it. The collector reclaims unreachable objects later, on its own schedule.</p>
 <figure class="code"><figcaption><span>UnreachableHintAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> UnreachableHintAnswer {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         String order = <span class="tok-k">new</span> String(<span class="tok-s">&quot;order-1&quot;</span>);
@@ -480,116 +333,16 @@ true</code></pre></figure>
     }
 }</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>order-1
-true</code></pre></figure>
-<p><strong>Edges:</strong> One extra reference, such as a list that still holds the string, keeps the object reachable. An empty local that was never assigned is just null, with no object to collect. <code>System.gc</code> on an object you still reference changes nothing about reachability. The limit is reading the call as &quot;memory returned on this line.&quot; It did not.</p></div></details>
-<ol start="4"><li>What is the difference between the young area and the old area, in simple words?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The young area is where new objects are allocated, and most of them die at the next minor collection. The old area holds objects that survived several collections, and it is collected less often.</p>
-<p>A minor collection looks through young objects. Promotion moves a survivor into the old area. This program cannot print a generation number. It shows a new local next to a static root that can keep an object for a long time.</p>
-<p>Walk the prints. <code>new String(&quot;ticket&quot;)</code> is a fresh allocation, the kind that starts in the young area. The first line is <code>ticket</code>. When <code>main</code> returns, that local stops being a root. <code>kept</code> is static, so it is a root for as long as the class stays loaded. <code>kept.add(&quot;kept&quot;)</code> stores one string on that chain. The second line is <code>1</code>.</p>
-<figure class="code"><figcaption><span>YoungOldAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.List;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> YoungOldAnswer {
-    <span class="tok-k">static</span> List&lt;String&gt; kept = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        String ticket = <span class="tok-k">new</span> String(<span class="tok-s">&quot;ticket&quot;</span>);
-        System.out.println(ticket);
-        <span class="tok-c">// A static list is a long-lived root. The local name dies with main.</span>
-        kept.add(<span class="tok-s">&quot;kept&quot;</span>);
-        System.out.println(kept.size());
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>ticket
-1</code></pre></figure>
-<p><strong>Edges:</strong> A brand-new object starts young. One static reference can keep it long enough for a later collection to promote it. An object with no root is not promoted; it can be reclaimed from young space. The limit of this printout is that <code>1</code> is a list size, not a report of which area the runtime chose. <code>System.gc</code> still does not promise a promotion.</p></div></details>
-<ol start="5"><li>Why does the collector not take the objects in a static list that only calls <code>add</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The collector does not take those objects because the static list is a root and <code>add</code> only lengthens the chain. An object a root can reach is reachable, so it is not garbage.</p>
-<p>A leak here is not a forgotten <code>free</code>. It is a reference you still hold after the request that needed the object is over.</p>
-<p>Walk the prints. <code>held</code> is static, so it lives as long as the class is loaded. <code>add(&quot;order-1&quot;)</code> stores one string. Nothing calls <code>remove</code> or <code>clear</code>. The lines are <code>1</code> and <code>order-1</code>. The collector can see the static field, then the list, then the string. It leaves the string in place.</p>
-<figure class="code"><figcaption><span>StaticHoldAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.List;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> StaticHoldAnswer {
-    <span class="tok-k">static</span> List&lt;String&gt; held = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        held.add(<span class="tok-s">&quot;order-1&quot;</span>);
-        <span class="tok-c">// The static list is a root, so the collector must leave the string alone</span>
-        System.out.println(held.size());
-        System.out.println(held.get(<span class="tok-n">0</span>));
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1
-order-1</code></pre></figure>
-<p><strong>Edges:</strong> An empty static list holds no elements, and the list object itself stays reachable. One added string is enough to remain if you never remove it. Assigning the static field to <code>null</code> would drop the whole chain. The limit is a cache that only calls <code>add</code>. The class name does not make the objects unreachable.</p></div></details>
-<ol start="6"><li>Why does <code>LeakSketch</code> print two numbers, <code>2</code> then <code>0</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>LeakSketch</code> prints <code>2</code> then <code>0</code> because two strings are added to a local list, the size is printed, <code>clear</code> drops the inner references, and the size is printed again.</p>
-<p><code>clear</code> empties the list. It does not destroy the list object. The list stays reachable from <code>main</code> until <code>main</code> returns. The strings become unreachable if no other root points at them.</p>
-<p>Walk the prints. <code>local</code> is a new <code>ArrayList</code> in <code>main</code>, not a static field. Two <code>add</code> calls store <code>&quot;order-1&quot;</code> and <code>&quot;order-2&quot;</code>. The first line is <code>2</code>. <code>clear</code> removes both slots. The second line is <code>0</code>. This run does not fill the heap. It shows the inner references leaving.</p>
-<figure class="code"><figcaption><span>LeakClearAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
-<span class="tok-k">import</span> java.util.List;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> LeakClearAnswer {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        List&lt;String&gt; local = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        local.add(<span class="tok-s">&quot;order-1&quot;</span>);
-        local.add(<span class="tok-s">&quot;order-2&quot;</span>);
-        System.out.println(local.size());
-        local.clear();
-        <span class="tok-c">// clear drops the inner references. The list object itself is still local.</span>
-        System.out.println(local.size());
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
-0</code></pre></figure>
-<p><strong>Edges:</strong> One <code>add</code> then <code>clear</code> would print <code>1</code> then <code>0</code>. An empty list prints <code>0</code> and <code>0</code>. A <code>null</code> list cannot be cleared. The limit is making that list static and only calling <code>add</code>: the second number would stay above 0, and the collector would not take the strings.</p></div></details>
-<ol start="7"><li>Why do <code>OutOfMemoryError</code> and <code>StackOverflowError</code> fill different places?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>OutOfMemoryError</code> and <code>StackOverflowError</code> fill different places. The first means the heap could not satisfy an allocation, often because too many objects are still reachable or one array is huge. The second means one thread could not push another stack frame, often because recursion has no stop.</p>
-<p>The heap is the shared object area. Each thread has its own stack. Filling one does not mean the other is full. Both types are <code>Error</code>. Catching them and carrying on is not a repair.</p>
-<p>Walk the prints. <code>depth(4)</code> still stops when <code>left</code> is 0, so it returns 4 and the first line is <code>4</code>. The program then prints the two place names, <code>heap</code> and <code>stack</code>, and returns. It does not allocate until the heap fails, and it does not recurse until the stack fails.</p>
-<figure class="code"><figcaption><span>TwoErrorsAnswer.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TwoErrorsAnswer {
-    <span class="tok-k">static</span> <span class="tok-k">int</span> depth(<span class="tok-k">int</span> left) {
-        <span class="tok-k">if</span> (left == <span class="tok-n">0</span>) {
-            <span class="tok-k">return</span> <span class="tok-n">0</span>;
-        }
-        <span class="tok-k">return</span> <span class="tok-n">1</span> + depth(left - <span class="tok-n">1</span>);
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Stop while the stack and the heap still have room</span>
-        System.out.println(depth(<span class="tok-n">4</span>));
-        System.out.println(<span class="tok-s">&quot;heap&quot;</span>);
-        System.out.println(<span class="tok-s">&quot;stack&quot;</span>);
-    }
-}</code></pre></figure>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
-heap
-stack</code></pre></figure>
-<p><strong>Edges:</strong> <code>depth(0)</code> uses one frame and returns 0. One more frame per call stays safe only while the stop can be reached. A <code>null</code> slot inside a giant list still occupies heap. The limit is producing either error on purpose. This page names the two places and returns before either one.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write <code>FrameNote.java</code>. Give it a method <code>steps</code> that takes <code>int left</code>. If <code>left</code> is zero, return <code>0</code>. Otherwise return <code>1 + steps(left - 1)</code>. In <code>main</code>, print <code>steps(3)</code>. After that, build a local <code>ArrayList</code>, put one string <code>&quot;note&quot;</code> in it, print the size, call <code>clear</code>, and print the size again.</p>
-<p>Example shape:</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
-1
-0</code></pre></figure>
-<p>Rules:</p>
-<ul><li>Do not remove the base case. The program should finish.</li><li>Do not make the list static. Keep it local, and empty it with <code>clear</code>.</li><li>Do not write a runtime call that asks for the heap size.</li><li>Do not write <code>System.gc</code>. It is only a hint, and it is not part of this assignment's arithmetic.</li><li>The public class name must match the file name.</li><li>The three lines of output should match the shape above.</li></ul>
-<p>Bonus: in a comment, write that the frame of <code>steps</code> is on the stack and the list object is on the heap. A comment does not run. It is a reminder for you.</p>
-<p>Flipkart places an order object on the heap and a method call on the stack. Your file prints <code>3</code>, then <code>1</code>, then <code>0</code>. It does not invent a Flipkart heap size.</p>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What is the difference between the stack and the heap?</summary><div class="qa__a prose"><p>Each thread has its own stack. A method call keeps a frame. Parameters and local variables live in that frame. When the method returns, the frame goes away. The value of an <code>int</code> sits here. The address of a reference variable sits here too.</p>
-<p>The heap is shared. An object built with <code>new</code> lives there. All threads can see that object if they hold a reference. The stack is small and grows and shrinks with calls. The heap fills with objects. Do not call them one memory. Flipkart keeps order objects on the heap and method calls on the stack. That is the lesson, not a private layout.</p></div></details>
-<details class="note qa" id="en-q2"><summary>When can the garbage collector remove an object?</summary><div class="qa__a prose"><p>When the object is outside the reach of any root. Roots include local variables of a live method and static fields. The chain built from those roots is the reachable objects. Objects whose chain has broken are unreachable. The collector can reuse their memory later.</p>
-<p>You do not write <code>free</code>. You drop the reference. <code>clear</code>, <code>remove</code>, or the end of a method can all remove a reference. There is no promise that memory comes back in the same millisecond. The collector arrives on its own policy.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why should you not treat System.gc as emptying memory?</summary><div class="qa__a prose"><p><code>System.gc</code> gives the JVM a hint. The JVM may run that hint or skip it. It is not a button that fixes a leak. If you are holding the object in a static list, the collector cannot drop it, no matter how many times you give the hint.</p>
-<p>No program in this chapter makes this call. Keep this habit: keep references correct, and give the collector its own time. Putting a hint at the end of a production method can be both slow and useless. The cure for a leak is a dropped reference, not a hint.</p></div></details>
-<details class="note qa" id="en-q4"><summary>What do young and old generations mean in simple words?</summary><div class="qa__a prose"><p>New objects arrive in the young area. Most of them live a short life, so the cleanup there is fast and frequent. An object that is still tied to some root after several cleanups is promoted toward the old area.</p>
-<p>The old area is cleaned less often. The data you hold for a long time lives there. A static collection that only grows sends those objects toward old and fills the heap. A short life is cheap. A long life is your responsibility.</p></div></details>
-<details class="note qa" id="en-q5"><summary>How can Java leak memory when there is a GC?</summary><div class="qa__a prose"><p>The collector can remove only an unreachable object. If you keep holding the reference, the object stays reachable. A <code>static</code> list that calls <code>add</code> on every request and never calls <code>remove</code> is a direct sample of a leak. The objects stay alive after the request ends, because of the list.</p>
-<p><code>LeakSketch</code> does not make that leak. The list is local. After two items, <code>clear</code> makes the size zero. The output is <code>2</code> then <code>0</code>. The program does not crash. The real danger is the list that grows for the whole life of the program. If you write a cache, also write the way out. Flipkart leaks in that pattern. This page does not claim that Flipkart has that bug.</p></div></details>
-<details class="note qa" id="en-q6"><summary>How are OutOfMemoryError and StackOverflowError different?</summary><div class="qa__a prose"><p><code>OutOfMemoryError</code> arrives when there is no heap space for an allocation. Many reachable objects, or one very large allocation, are the common causes. A static list that only grows moves toward this error on a long run. We do not run a program to that limit.</p>
-<p><code>StackOverflowError</code> arrives when one thread's stack fills up. Recursion without a base case piles frames on. <code>StackDemo</code> is safe because it stops at zero and prints <code>4</code>. Do not catch either error and ignore it. On a heap error, look for a growing collection. On a stack error, look for the method that calls itself without a stop.</p></div></details></div>
+true</code></pre></figure></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What is the difference between the stack and the heap?</summary><div class="qa__a prose"><p>Each thread has its own stack. A method call keeps a frame. Parameters and local variables live in that frame. When the method returns, the frame goes away. The value of an <code>int</code> sits here. The address of a reference variable sits here too. The heap is shared. An object built with <code>new</code> lives there.</p></div></details>
+<details class="note qa" id="en-q2"><summary>When can the garbage collector remove an object?</summary><div class="qa__a prose"><p>When the object is outside the reach of any root. Roots include local variables of a live method and static fields. The chain built from those roots is the reachable objects. Objects whose chain has broken are unreachable. The collector can reuse their memory later. You do not write <code>free</code>. You drop the reference.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why should you not treat System.gc as emptying memory?</summary><div class="qa__a prose"><p><code>System.gc</code> gives the JVM a hint. The JVM may run that hint or skip it. It is not a button that fixes a leak. If you are holding the object in a static list, the collector cannot drop it, no matter how many times you give the hint. No program in this chapter makes this call.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What do young and old generations mean in simple words?</summary><div class="qa__a prose"><p>New objects arrive in the young area. Most of them live a short life, so the cleanup there is fast and frequent. An object that is still tied to some root after several cleanups is promoted toward the old area. The old area is cleaned less often. The data you hold for a long time lives there.</p></div></details>
+<details class="note qa" id="en-q5"><summary>How can Java leak memory when there is a GC?</summary><div class="qa__a prose"><p>The collector can remove only an unreachable object. If you keep holding the reference, the object stays reachable. A <code>static</code> list that calls <code>add</code> on every request and never calls <code>remove</code> is a direct sample of a leak. The objects stay alive after the request ends, because of the list. <code>LeakSketch</code> does not make that leak.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Read these next. They are the official pages for this chapter.</p>
+<ol><li><a href="https://docs.oracle.com/en/java/javase/21/gctuning/introduction-garbage-collection-tuning.html" rel="noopener noreferrer" target="_blank">Garbage collection</a></li><li><a href="https://docs.oracle.com/javase/tutorial/getStarted/intro/definition.html" rel="noopener noreferrer" target="_blank">The JVM</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" rel="noopener noreferrer" target="_blank">Object</a></li><li><a href="https://docs.oracle.com/javase/tutorial/getStarted/index.html" rel="noopener noreferrer" target="_blank">Getting started</a></li><li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runtime.html" rel="noopener noreferrer" target="_blank">Runtime</a></li><li><a href="https://docs.oracle.com/javase/tutorial/java/javaOO/objects.html" rel="noopener noreferrer" target="_blank">Stack and heap in the language tour</a></li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../concurrency/"><span>Previous</span><strong>Concurrency</strong></a><a class="pager__next" href="../java-8-to-21/"><span>Next</span><strong>Java 8 to 21 Features</strong></a></nav>
     </div>
       

@@ -1,5 +1,6 @@
 lighthouse.json
 learn/tools/h2-*.jar
+learn/tools/slf4j-*.jar
 learn/assets/linkedin/*.gif
 learn/assets/linkedin/*.mp4
 node_modules/
