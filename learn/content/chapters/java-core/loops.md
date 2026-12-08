@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Jo scorer "Over 1", "Over 2", "Over 3" teen alag print lines mein likhega, over 20 pe thak jayega. Kaam wahi line hai, number alag hai. Copy-paste tab sadta hai jab wording badle aur aap do copies theek karo, teesri chhoot jaaye. Loop kaam ek baar kehta hai aur count alag. Conditionals se aap boolean test jaante ho. Loop us test se faisla karta hai ki phir se jaana hai ya nahi.
+Teen copy ki hui print lines us din bees galat lines ban jaati hain jab wording badle aur aap do copies theek karo. `while` jo apna counter update na kare kabhi return nahi karta, isliye request thread CPU pe baitha rehta hai jab tak koi process na maare. Unpaid invoices ki report wahi loop hai. Interviewer `for` ke teen hisse, `while` hamesha kyun chal sakta hai, aur `<` aur `<=` ka farak sunta hai. Chhooti aakhri row ek missing invoice hai, style ki baat nahi.
 
 ## Definition
 
@@ -34,6 +34,18 @@ Chhota example: `for (int over = 1; over <= 3; over++)` body ko teen baar chalat
 `break` loop jaldi chhodta hai. `continue` is pass ka baaki hissa chhod kar update pe jaata hai. Overs ke liye dono ki zaroorat nahi. Inme bug chhupna aasaan hai. Saaf condition behtar hai.
 
 Asli job mein yeh yahan dikhega: report har unpaid invoice pe loop se chalti hai. Request thread mein infinite loop CPU ko pakad leta hai jab tak koi process na maare.
+
+### for, while, do-while, aur enhanced for
+
+| | for | while | do-while | enhanced for |
+| --- | --- | --- | --- | --- |
+| Kya hai | Header mein count | Test jo aap khud update karo | Body ek baar, phir test | Har value, index nahi |
+| Syntax | `for (int i = 0; i < n; i++)` | `while (cups <= 3)` | `do { } while (cups <= 3);` | `for (int mark : marks)` |
+| Kab use karo | Ginti pata ho | Rukna event ho, count nahi | Body tab bhi chale jab test pehle se false ho | Har element chahiye, index nahi |
+| Speed ya memory | Counted while jaisa | Update bhoolna aasaan | Test shuru mein false ho to ek extra pass | Index variable nahi; slot ko index se nahi badal sakte |
+| Common pitfall | `<` aur `<=` row gira ya jod dete hain | Infinite loop | `while` ke baad semicolon zaroori | `i` nahi dikhta, `marks[i]` nahi likh sakte |
+
+Kaun sa chunoon? Jaani hui ginti `for` hai. "Quit type kiya" jaisa event `while` hai. `do-while` tab jab body ek baar pehle chale. Enhanced for, `for (int mark : marks)`, agle chapter ki array hai jab index na chahiye. Array pehle se honi chahiye. `do-while` jis ka test shuru mein false ho, phir bhi ek baar print karta hai, kyunki test neeche hai.
 
 ## Example
 
@@ -92,6 +104,29 @@ public class ChaiCount {
 :::answer
 Woh 1 hamesha print karta hai, ya jab tak aap use na maaro. Condition `cups <= 3` true rehti hai kyunki `cups` 1 pe rukta hai. Har `while` ko aisa badlaav chahiye jo condition ko false bana sake. `for` ka update header mein bhoolna mushkil hai. `while` ka update aapka kaam hai.
 :::
+
+`cups` 4 se shuru hota hai, aur test `<= 3` maangta hai. Line guess karo. Body test se pehle chalti hai.
+
+```java DoWhileDemo.java run
+public class DoWhileDemo {
+    public static void main(String[] args) {
+        // The body runs once before the test
+        int cups = 4;
+        do {
+            System.out.println(cups);
+            cups = cups + 1;
+        } while (cups <= 3);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+Wahi numbers pe `while` kuch print nahi karta. `do-while` 4 print karta hai, phir dekhta hai 5 `<= 3` nahi, aur rukta hai. Yeh ek extra pass hi ise chunne ki wajah hai.
 
 ## Common mistakes
 

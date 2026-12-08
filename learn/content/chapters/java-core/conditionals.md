@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Fest ke gate pe woh rule hai jo aap shabdon mein likh chuke ho: 18 se kam vote nahi, 18 aur usse upar vote kare. Jo program age print kare aur hamesha "You can vote" kahe, woh jhoot bolta hai. Age variable mein hai. Aapko ek block chalana hai aur doosra chhodna hai. Woh choice conditional hai. Bina uske har student, har order, aur har fee same lines pe chalti hai, aur desk aise nahi chalti.
+Age check `>` se likha ho `>=` ki jagah, to jo insaan exactly 18 ka hai use mana kar diya jaata hai, aur `break` ke bina `switch` agla status bhi print kar deta hai. Service ka order-status message yahi karta hai jab fall-through reh jaaye: paid customers ko cancelled ka text bhi dikhe. Interviewer `if` aur `switch`, `boolean` condition jo `int` na ho, aur fall-through ka saaf hisaab sunta hai. Ek nishaan faisla badal deta hai.
 
 ## Definition
 
@@ -32,6 +32,18 @@ Condition `boolean` honi chahiye. `age >= 18` boolean hai. `age = 18` assignment
 `switch (day)` `day` ko har `case` se compare karta hai. Match pe wahan se chalna shuru karta hai. `break` ke bina execution agle case mein girti hai aur extra lines print hoti hain. Woh fall-through sach hai aur menu mein aksar bug hai. Har case ke end pe `break` rakho jab tak switch expressions wala baad ka chapter na aaye, jo aise nahi girta. `default` tab chalta hai jab koi case na mile. Woh "board dekho" wali line hai, sajaawat nahi.
 
 `int` ya `String` pe `switch` yahan kaafi hai. "age 18 se 60" jaisi range ke liye `switch` mat use karo. Woh `if` hai. Asli job mein yeh yahan dikhega: order status code message chunta hai, aur `break` gayab ho to "paid" customers ko "cancelled" ka text bhi milta hai.
+
+### if, else if, aur switch
+
+| | if / else if | switch |
+| --- | --- | --- |
+| Kya hai | Boolean test, pehla false ho to agla | Ek value se milte case pe jump |
+| Syntax | `if (age >= 18) { } else if (age >= 13) { }` | `switch (day) { case 2: ... break; }` |
+| Kab use karo | Range, aur `&&` ya `||` | Day code, status, kuch exact values |
+| Speed ya memory | Order mein test; baad wale skip | Jump; thode cases pe sasta |
+| Common pitfall | Chauda test pehle, patla kabhi nahi chalta | `break` nahi, agla case bhi chalta hai |
+
+Kaun sa chunoon? Range ya combination ho to `if`. Ek value label chune to `switch`. Classic `switch` jump hai, band block nahi, isliye fall-through hai. Arrow form, baad ka chapter, aise nahi girta.
 
 ## Example
 

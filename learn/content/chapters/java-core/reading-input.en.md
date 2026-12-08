@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-The greeting in Hello World always says campus, because campus is written in the file. At the fest gate the name changes every person. You cannot recompile for Meera, then again for Arjun. You need the running program to wait, read what a person types, and store it in a variable. That read is input. `Scanner` is the small tool in the standard library that does it for a terminal.
+A greeting baked into the file cannot greet the next person, and `nextInt` followed by `nextLine` often returns an empty name because the newline was left in the stream. A command-line tool that reads an order id hits this. A web handler does not use `Scanner` at all. Interviewers expect `nextLine` versus `nextInt`, that leftover newline, and why closing a `Scanner` on `System.in` closes input for the whole process.
 
 ## Definition
 
@@ -32,6 +32,18 @@ Tiny example: `String name = scanner.nextLine();` waits for one line and stores 
 The program blocks. If nobody types, it sits there. In these examples the input is supplied as Meera or 84 so the output is fixed. On your machine you type the same text and press Enter.
 
 Do not close a `Scanner` wrapped around `System.in` in these small programs. Closing it closes the standard input for the rest of the process. Let the program end. The operating system reclaims it. Where you'll see this in a real job: a command-line admin tool reads an order id from the operator. A web service does not use `Scanner` on a keyboard. It reads the request another way. Learn `Scanner` for the terminal, and do not drag it into a server handler.
+
+### nextInt and nextLine
+
+| | nextInt | nextLine |
+| --- | --- | --- |
+| What it is | Reads one whole number | Reads the rest of the line, including spaces |
+| Syntax | `int marks = scanner.nextInt();` | `String name = scanner.nextLine();` |
+| When to use | A single age or mark, digits only | A name, or any text that may contain spaces |
+| Performance or memory | Stops at whitespace; leaves the newline | Consumes through the newline |
+| Common pitfall | Letters throw an input mismatch | After `nextInt`, the next `nextLine` is often empty |
+
+Which one should I pick? Read a name with `nextLine`. Read a lone number with `nextInt`. If you need both, call `nextLine` once after `nextInt` to drop the leftover newline, then `nextLine` again for the real text. The leftover exists because `nextInt` stops at the newline and does not eat it.
 
 ## Example
 

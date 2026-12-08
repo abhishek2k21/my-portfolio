@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Attendance wala volunteer margin mein likhta hai "Meera, roll 17, 86.5 marks" aur program se wahi wapas sunna chahta hai. Agar har fact sirf quotes ke andar hai, to aap do marks jod nahi sakte aur fee check nahi kar sakte. Har fact ka naam chahiye. Woh naam variable hai. Yahan galat type agle chapter mein galat bill ban jaata hai, isliye hisaab se pehle slot seekho.
+Population ko `int` mein daalo to line compile nahi hoti, ya `Integer.MAX_VALUE` se ek aage jodo to counter bina exception ke negative ho jaata hai. Order id jo lagbhag do arab se badi ho, ya fee jis type mein fraction ke bits na hon, service mein wahi bug hai. Interviewer har primitive ki bit width aur range sunta hai, range `-2^(n-1)` se `2^(n-1)-1` kyun hai, `L` aur `f` kyun hain, aur `Integer` 127 pe `==` true kyun hai jab 128 pe false hai.
 
 ## Definition
 
@@ -27,11 +27,50 @@ Chhota example: `int roll = 17;` slot banata hai jiska naam `roll` hai, type `in
 
 Naam letter, `_`, ya `$` se shuru hota hai. Uske baad letters, digits, `_`, aur `$` chalenge. `roll2` theek hai. `2roll` nahi. Java keywords naam nahi ban sakte. `r` se behtar `rollNumber` hai. Capitals matter karte hain: `Roll` aur `roll` do slots hain.
 
-### Pehle jo primitives use karoge
+### Range tedhi kyun dikhti hai
 
-`int` 32-bit poora number rakhta hai, jaise marks ya cups ki ginti. `long` bada poora number rakhta hai aur literal pe `L` chahiye, jaise `1400000000L`, kyunki nanga number `int` hota hai aur woh population `int` mein nahi aati. `double` point wala number rakhta hai, jaise `86.5`. `boolean` `true` ya `false` rakhta hai, yes aur no shabd nahi. `char` single quotes mein ek character rakhta hai, jaise `'B'`. Double quotes `char` nahi hain.
+Bit 0 ya 1 hota hai. Byte 8 bits hai, isliye `2^8 = 256` patterns. Signed integer two's complement use karta hai: upar wala bit negative mark karta hai. Yeh 256 patterns `-2^(n-1)` se `2^(n-1)-1` tak hain. 8 bits pe yeh -128 se 127 hai. Zero ek non-negative pattern leta hai, isliye negative side pe ek extra value hai aur +128 nahi hai. Yahi rule badhta hai. 32-bit `int` -2147483648 se 2147483647 tak hai. Top pe 1 jodo to bits neeche lapet jaate hain. Java exception nahi deta. Yahi chup wrap hai jis se production mein counter negative ho jaata hai.
 
-`byte` aur `short` chhote poore numbers ke liye hain. Jab tak library majboor na kare, inhe chhod do. `float` chhota fractional type hai jise `F` chahiye. Is course mein paise aur marks jaan boojh kar `int` ya `double` hain. `float` se shuru mat karo.
+| type | bits | range |
+| --- | --- | --- |
+| byte | 8 | -128 se 127 |
+| short | 16 | -32768 se 32767 |
+| int | 32 | -2147483648 se 2147483647 |
+| long | 64 | -2^63 se 2^63-1 |
+| char | 16 | 0 se 65535, unsigned |
+| float | 32 | lagbhag ±3.4×10^38, har integer nahi |
+| double | 64 | lagbhag ±1.8×10^308 |
+| boolean | language fix nahi karti | true ya false |
+
+`char` unsigned hai kyunki woh UTF-16 code unit rakhta hai, negative count nahi. `boolean` sirf true ya false hai. Language bit width ka promise nahi karti. "boolean ek bit hai" mat kaho jaise spec ne kaha ho.
+
+Nanga number jaise `1400000000` `int` hai. Jo value fit na ho, jaise `3000000000`, use `L` chahiye warna compiler use `int` maan kar reject karta hai. `1.5` `double` hai. `float` slot ko `1.5f` chahiye. Suffix isliye hai kyunki default literal zyada chaudi type hai, aur chupchap narrowing bits fenk degi.
+
+Widening, jaise `int` se `double`, is size ki value rakhti hai aur cast nahi maangti. `86.9` ko `int` mein narrowing fraction zero ki taraf giraati hai aur cast maangti hai, kyunki aap jaan boojh kar jaankari fenk rahe ho.
+
+### int, long, double, aur float
+
+| | int | long | double | float |
+| --- | --- | --- | --- | --- |
+| Kya hai | 32-bit poora number | 64-bit poora number | 64-bit fraction | 32-bit fraction |
+| Syntax | `int n = 17;` | `long n = 3000000000L;` | `double fee = 18.5;` | `float fee = 18.5f;` |
+| Kab use karo | Count, index, marks | Do arab se badi id | Asli fraction, jaise average | Is course mein lagbhag kabhi nahi |
+| Speed ya memory | Aam CPU width | Do words; integer exact rehta hai | 2^53 ke baad har integer exact nahi | Aur kam exact integers |
+| Common pitfall | Overflow bina error ke lapetta hai | Badi literal pe `L` bhoolna | Do paise pe `==` | `float fee = 18.5;` compile nahi hota |
+
+Kaun sa chunoon? Aam count ke liye `int`. Number do arab ke aage ja sake to `long`. Fraction sach ho to `double`. `float` tab tak chhodo jab tak library na maange. Paise ko poore paise mein `int` ya `long` rakho.
+
+### Primitive aur reference
+
+| | primitive | reference (String aur doosre objects) |
+| --- | --- | --- |
+| Kya hai | Value slot mein baithti hai | Slot object ka reference rakhta hai |
+| Syntax | `int roll = 17;` | `String name = "Meera";` |
+| Kab use karo | Number, `boolean`, ek `char` | Text, aur baad mein har object |
+| Speed ya memory | Object header nahi | Heap pe object; `null` ho sakta hai |
+| Common pitfall | `int` mein `null` ki ummeed | `==` se identity compare, text nahi |
+
+Kaun sa chunoon? Naam `String` hai. Count primitive hai. Do `Integer` objects pe `==` numeric equality nahi hai. `127` box karne pe cached object milta hai, isliye `==` true hai. `128` do naye objects banata hai, isliye `==` false hai. `equals` number compare karta hai. Wrapper chapter cache aur null unbox dono dikhayega. Tab tak objects ke liye `equals` use karo.
 
 ### String primitive nahi hai
 
@@ -108,6 +147,82 @@ Aapne `int marks = 86.5;` likha. Compiler kya karta hai, aur kaun sa type theek 
 :::answer
 Compiler line reject karta hai. `86.5` mein fraction hai, aur `int` sirf poore numbers rakhta hai. Fraction chahiye to `double marks = 86.5;` likho. Sach mein poora number chahiye to khud `int marks = 86;` likho. Java se ummeed mat rakho ki woh `.5` chupchap gira de.
 :::
+
+Wrap guess karo. Top `int` plus one, phir 128 ka `byte` cast.
+
+```java OverflowDemo.java run
+public class OverflowDemo {
+    public static void main(String[] args) {
+        // Two's complement wraps past the top bit
+        int top = Integer.MAX_VALUE;
+        System.out.println(top);
+        System.out.println(top + 1);
+        byte low = (byte) 128;
+        System.out.println(low);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2147483647
+-2147483648
+-128
+```
+
+`2147483647 + 1` error nahi hai. Bits minimum `int` pe lapet jaate hain. `(byte) 128` +128 nahi rakh sakta, isliye wahi wrap -128 deta hai.
+
+Widening ko cast nahi chahiye. Narrowing fraction girati hai aur cast maangti hai.
+
+```java CastDemo.java run
+public class CastDemo {
+    public static void main(String[] args) {
+        // Widening keeps the value; narrowing drops the fraction
+        int rupees = 100;
+        double widened = rupees;
+        int narrowed = (int) 86.9;
+        System.out.println(widened);
+        System.out.println(narrowed);
+    }
+}
+```
+
+**Expected output**
+
+```output
+100.0
+86
+```
+
+`100` `100.0` banta hai kyunki is range ka har `int` `double` mein fit hota hai. `86.9` `86` banta hai kyunki cast fraction zero ki taraf fenk deta hai. Yeh 87 pe round nahi karta.
+
+Do boxed 127 ek cached object share karte hain. Do boxed 128 nahi karte.
+
+```java IntegerCacheDemo.java run
+public class IntegerCacheDemo {
+    public static void main(String[] args) {
+        // Autoboxing reuses one Integer for -128..127
+        Integer lowA = 127;
+        Integer lowB = 127;
+        Integer highA = 128;
+        Integer highB = 128;
+        System.out.println(lowA == lowB);
+        System.out.println(highA == highB);
+        System.out.println(highA.equals(highB));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+true
+```
+
+`Integer a = 127` boxing hai. `Integer.valueOf` -128 se 127 tak ek shared object deta hai, isliye `==` ek object ko do baar dekhta hai. `128` cache ke bahar hai, isliye har side naya object hai aur `==` false hai. `equals` dono baar true hai kyunki number milta hai. Yeh cache library ki detail hai, `int` ka rule nahi. Wrapper chapter null unbox bhi dikhayega, jo throw karta hai. Tab tak objects ko `equals` se compare karo.
 
 ## Common mistakes
 

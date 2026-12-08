@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Canteen ek slip print karti hai: ek item, ek counter. Aap greeting chala chuke ho. Phir bhi nahi keh sakte ki file mein `class` kyun chahiye, `main` ka lamba header kyun hai, ya `println` agle line pe kyun jaata hai aur `print` kyun nahi. Lab test mein yahi words poora sawal hote hain. Baad mein har server handler ab bhi class ke andar ek method hai. Shape ek baar seekho, slip pe, file badhne se pehle.
+Sahi words galat order mein hon to file start nahi hoti, kyunki JVM ek exact `main` header dhoondhti hai aur `Main` naam ke method ko ignore karti hai. Service log mein `print` ki jagah `println` na ho to do events ek row pe chipak jaate hain, aur on-call ko pata nahi chalta request kahan khatam hui. Interviewer `public`, `static`, `void`, `main`, aur `String[] args` ko alag reasons se sunta hai, ek ratti hui line se nahi. `print` aur `println` bhi.
 
 ## Definition
 
@@ -34,6 +34,18 @@ JVM yeh header dhoondhti hai: `public static void main(String[] args)`.
 ### println aur print
 
 `System` standard library ki class hai. `out` woh stream hai jo terminal se judi hai. `println` text likhta hai aur phir newline. `print` text likhta hai aur cursor usi line pe chodta hai. Khaali `println()` sirf newline likhta hai. Jab tak ek line pe rukna na ho, `println` use karo. Asli job mein yeh yahan dikhega: service ka log lines ki line hai. Newline gayab ho to do events ek uljhi row mein chipak jaate hain.
+
+### print, println, aur printf
+
+| | print | println | printf |
+| --- | --- | --- | --- |
+| Kya hai | Text likhta hai, line pe rukta hai | Text likhta hai, line khatam karta hai | Format string ke slots bharta hai |
+| Syntax | `System.out.print("Gate ")` | `System.out.println("Walk in")` | `System.out.printf("Marks: %d%n", 86)` |
+| Kab use karo | Ek line ke tukde jodne | Log, slip, aam output | Number ki fixed shape |
+| Speed ya memory | Chhota | Wahi, plus newline | Format padhta hai; ek log line ke liye theek |
+| Common pitfall | Agla log isi line pe chipak jaata hai | Do baar bulao to khali line | `%d` ke saath `double`, ya `%n` bhoolna |
+
+Kaun sa chunoon? Jab tak line pe rukna na ho, `println` use karo. Words jodne ko `print`. Number ki shape chahiye to `printf`. `%n` newline hai. Yeh mat samjho ki `\n` har OS pe wahi hai.
 
 ## Example
 
@@ -88,6 +100,27 @@ Aap `Counter: 4` aur `Order: paneer roll` ek line pe chahte ho, beech mein space
 :::answer
 Counter ke liye `print`, space aur order ke liye `print`, phir line khatam karne ko `println`. Do `println` facts ko alag lines pe rakh denge. Sirf `print` line kabhi khatam nahi karta, isliye agla output isi pe chipak jayega.
 :::
+
+Do lines guess karo. `%d` int hai. `%.2f` point ke baad do digit rakhta hai. `%n` line khatam karta hai.
+
+```java PrintfDemo.java run
+public class PrintfDemo {
+    public static void main(String[] args) {
+        // %d is an int, %.2f is a double with two decimals, %n ends the line
+        System.out.printf("Marks: %d%n", 86);
+        System.out.printf("Fee: %.2f%n", 18.5);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Marks: 86
+Fee: 18.50
+```
+
+`86` `86.00` nahi banta, kyunki `%d` poora number hai. `18.5` `18.50` banta hai kyunki `%.2f` do jagah maangta hai. Specifiers ulta karo to program run time pe fail hota hai. Format aur value milni chahiye.
 
 ## Common mistakes
 

@@ -91,7 +91,9 @@
       "titleEn": "Strings",
       "summary": "String text rakhta hai aur badalta nahi. Methods naya String dete hain.",
       "summaryEn": "A String holds text and does not change. Methods hand back a new String.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "String pool, immutability ki wajah, equals vs ==, intern, length/charAt/substring. Table: String vs StringBuilder vs StringBuffer.",
+      "coverEn": "String pool, why immutability, equals vs ==, intern, length/charAt/substring. Table: String vs StringBuilder vs StringBuffer."
     },
     {
       "slug": "string-builder",
@@ -99,7 +101,9 @@
       "titleEn": "StringBuilder",
       "summary": "Loop mein text jodna ho to StringBuilder copy kam karta hai.",
       "summaryEn": "StringBuilder joins text in a loop without a new String on every step.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Mutable buffer, loop mein + kyun copy karta hai, capacity, toString. Table: String vs StringBuilder vs StringBuffer.",
+      "coverEn": "Mutable buffer, why + copies in a loop, capacity, toString. Table: String vs StringBuilder vs StringBuffer."
     },
     {
       "slug": "methods",
@@ -107,7 +111,9 @@
       "titleEn": "Methods",
       "summary": "Naam wala block, parameters, return, aur pass by value.",
       "summaryEn": "A named block, parameters, a return, and pass by value.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Signature, return vs void, pass by value of the reference. Table: overloading vs overriding.",
+      "coverEn": "Signature, return vs void, pass by value of the reference. Table: overloading vs overriding."
     },
     {
       "slug": "classes-and-objects",
@@ -115,7 +121,9 @@
       "titleEn": "Classes and Objects",
       "summary": "Class blueprint hai. Object us blueprint ka ek real piece hai.",
       "summaryEn": "A class is the blueprint. An object is one real piece made from it.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Class vs object, fields vs local, new, do objects fields share nahi karte.",
+      "coverEn": "Class vs object, fields vs locals, new, two objects do not share fields."
     },
     {
       "slug": "constructors",
@@ -123,7 +131,9 @@
       "titleEn": "Constructors",
       "summary": "new ke waqt constructor fields ko shuru ki value deta hai.",
       "summaryEn": "A constructor gives fields their starting values when you use new.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "No return type. Apna constructor likho to default constructor hatt jaata hai.",
+      "coverEn": "No return type. Writing your own constructor removes the default one."
     },
     {
       "slug": "this-keyword",
@@ -131,7 +141,9 @@
       "titleEn": "The this Keyword",
       "summary": "this us object ko pakadta hai jispe method chal rahi hai.",
       "summaryEn": "this is the object the method is running on.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Field aur parameter ka farak. this() pehli line honi chahiye.",
+      "coverEn": "Field vs parameter. this() must be the first line."
     },
     {
       "slug": "static-members",
@@ -139,7 +151,9 @@
       "titleEn": "Static Members",
       "summary": "static class ka hota hai, ek object ka nahi.",
       "summaryEn": "static belongs to the class, not to one object.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Ek copy class pe. static method instance field nahi padh sakta. User state pe static mat lagao.",
+      "coverEn": "One copy on the class. A static method cannot read an instance field. Do not put user state in static."
     },
     {
       "slug": "encapsulation",
@@ -147,7 +161,9 @@
       "titleEn": "Encapsulation",
       "summary": "Fields private, aur bahar sirf methods.",
       "summaryEn": "Fields stay private, and the outside uses methods.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "private fields, setter mein invariant. Sirf private likh dena encapsulation nahi.",
+      "coverEn": "private fields, invariants in setters. Marking a field private is not the whole idea."
     },
     {
       "slug": "inheritance",
@@ -155,7 +171,9 @@
       "titleEn": "Inheritance",
       "summary": "extends child ko parent ka behaviour deta hai.",
       "summaryEn": "extends gives the child the parent's behaviour.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "extends, super, constructors inherit nahi hote. Table: inheritance vs composition, chhota.",
+      "coverEn": "extends, super, constructors are not inherited. A short inheritance vs composition note."
     },
     {
       "slug": "polymorphism",
@@ -163,7 +181,9 @@
       "titleEn": "Polymorphism",
       "summary": "Parent type ka reference child object pe child ki method chalata hai.",
       "summaryEn": "A parent-type reference runs the child method on a child object.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Parent reference pe kaun si method chalti hai. Field hiding polymorphic nahi hoti.",
+      "coverEn": "Which method runs on a parent reference. Field hiding is not polymorphic."
     },
     {
       "slug": "abstract-classes",
@@ -171,7 +191,9 @@
       "titleEn": "Abstract Classes",
       "summary": "Abstract class aadha blueprint hai. new seedha nahi hota.",
       "summaryEn": "An abstract class is a half blueprint. You do not call new on it directly.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "new seedha nahi. Abstract method child ko majboor karta hai. Table: abstract class vs interface.",
+      "coverEn": "No direct new. An abstract method forces the child. Table: abstract class vs interface."
     },
     {
       "slug": "interfaces",
@@ -179,7 +201,9 @@
       "titleEn": "Interfaces",
       "summary": "Interface method ke naam ka contract hai. Class implements karti hai.",
       "summaryEn": "An interface is a contract of method names. A class implements it.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Contract, kai interfaces, default method sirf chhota. Table: abstract class vs interface.",
+      "coverEn": "A contract, many interfaces, a short note on default methods. Table: abstract class vs interface."
     },
     {
       "slug": "packages-and-access",
@@ -187,7 +211,9 @@
       "titleEn": "Packages and Access",
       "summary": "Package folder hai. public, protected, default, private boundary batate hain.",
       "summaryEn": "A package is a folder. public, protected, default, and private set the boundary.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Package folder se milta hai. public, protected, package, private ki table.",
+      "coverEn": "Package matches the folder. Table of public, protected, package, private."
     },
     {
       "slug": "exceptions",
@@ -195,7 +221,9 @@
       "titleEn": "Exceptions",
       "summary": "try, catch, throw, checked aur unchecked.",
       "summaryEn": "try, catch, throw, checked and unchecked.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "try, catch, finally, try-with-resources. Swallow mat karo. Table: checked vs unchecked.",
+      "coverEn": "try, catch, finally, try-with-resources. Do not swallow. Table: checked vs unchecked."
     },
     {
       "slug": "wrapper-classes",
@@ -203,7 +231,9 @@
       "titleEn": "Wrapper Classes",
       "summary": "Integer aur autoboxing, aur parse methods.",
       "summaryEn": "Integer, autoboxing, and the parse methods.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Integer cache -128..127, autoboxing, null unbox pe NPE, parseInt vs valueOf. equals, == nahi.",
+      "coverEn": "Integer cache -128..127, autoboxing pitfalls, NPE on unboxing null, parseInt vs valueOf. equals, not ==."
     },
     {
       "slug": "lists",
@@ -211,7 +241,9 @@
       "titleEn": "Lists",
       "summary": "ArrayList grow karti hai. LinkedList alag trade-off hai.",
       "summaryEn": "ArrayList grows. LinkedList is a different trade-off.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "ArrayList growth (about 1.5x), LinkedList trade-off, ConcurrentModificationException. Table: ArrayList vs LinkedList.",
+      "coverEn": "ArrayList growth (about 1.5x), LinkedList trade-offs, ConcurrentModificationException. Table: ArrayList vs LinkedList."
     },
     {
       "slug": "sets",
@@ -219,7 +251,9 @@
       "titleEn": "Sets",
       "summary": "HashSet duplicate nahi rakhta. equals aur hashCode saath chalte hain.",
       "summaryEn": "HashSet keeps no duplicate. equals and hashCode travel together.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "equals aur hashCode ka contract. Table: HashSet vs TreeSet.",
+      "coverEn": "equals and hashCode contract. Table: HashSet vs TreeSet."
     },
     {
       "slug": "maps",
@@ -227,7 +261,9 @@
       "titleEn": "Maps",
       "summary": "HashMap key se value. Bucket aur hash yahin samajh aate hain.",
       "summaryEn": "HashMap goes from key to value. Buckets and the hash belong here.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Hash, buckets, collisions, treeification, load factor 0.75, resize. Table: HashMap vs TreeMap vs LinkedHashMap vs Hashtable vs ConcurrentHashMap.",
+      "coverEn": "Hashing, buckets, collisions, treeification, load factor 0.75, resize. Table: HashMap vs TreeMap vs LinkedHashMap vs Hashtable vs ConcurrentHashMap."
     },
     {
       "slug": "comparable-comparator",
@@ -235,7 +271,9 @@
       "titleEn": "Comparable and Comparator",
       "summary": "Natural order aur ek alag sort rule.",
       "summaryEn": "A natural order, and a separate sort rule.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "compareTo contract, Comparator class ko nahi badalta. Table: Comparable vs Comparator.",
+      "coverEn": "compareTo contract, Comparator does not change the class. Table: Comparable vs Comparator."
     },
     {
       "slug": "generics",
@@ -243,7 +281,9 @@
       "titleEn": "Generics",
       "summary": "List of String compiler ko galat type pe rokta hai.",
       "summaryEn": "A List of String lets the compiler stop a wrong type.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Type erasure, raw types mat use karo, simple bounds.",
+      "coverEn": "Type erasure, do not use raw types, simple bounds."
     },
     {
       "slug": "file-io",
@@ -251,7 +291,9 @@
       "titleEn": "File I/O",
       "summary": "Path, Files, aur try-with-resources.",
       "summaryEn": "Path, Files, and try-with-resources.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Path vs File, Files read/write, try-with-resources, charset.",
+      "coverEn": "Path vs File, Files read/write, try-with-resources, charset."
     },
     {
       "slug": "lambdas",
@@ -259,7 +301,9 @@
       "titleEn": "Lambdas",
       "summary": "Ek method wala chhota behaviour, naam ke baghair.",
       "summaryEn": "A small behaviour with one method, written without a class name.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Functional interface, effectively final. Naam wale method ki jagah har jagah lambda nahi.",
+      "coverEn": "Functional interface, effectively final. A lambda is not a replacement for every named method."
     },
     {
       "slug": "functional-interfaces",
@@ -267,7 +311,9 @@
       "titleEn": "Functional Interfaces",
       "summary": "Predicate, Function, Consumer: ek abstract method.",
       "summaryEn": "Predicate, Function, and Consumer: one abstract method.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Predicate, Function, Consumer, Supplier. Ek abstract method.",
+      "coverEn": "Predicate, Function, Consumer, Supplier. One abstract method."
     },
     {
       "slug": "streams",
@@ -275,7 +321,9 @@
       "titleEn": "Streams",
       "summary": "filter, map, collect. Source change nahi hota jab tak aap naya collection na banao.",
       "summaryEn": "filter, map, collect. The source stays put unless you build a new collection.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Lazy, source mutate nahi hota, terminal operation, stream dobara use nahi.",
+      "coverEn": "Lazy, source is not mutated, a terminal operation, do not reuse a stream."
     },
     {
       "slug": "optional",
@@ -283,7 +331,9 @@
       "titleEn": "Optional",
       "summary": "Optional missing value ko null ki jagah naam deta hai.",
       "summaryEn": "Optional names a missing value instead of leaving a null.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Field type nahi. orElse vs orElseGet. get() andhe munh mat bulao.",
+      "coverEn": "Not a field type. orElse vs orElseGet. Do not call get() blindly."
     },
     {
       "slug": "multithreading",
@@ -291,7 +341,9 @@
       "titleEn": "Multithreading",
       "summary": "Thread, Runnable, aur shared data pe dhyan.",
       "summaryEn": "Thread, Runnable, and care around shared data.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Thread vs task, shared mutable state, start vs run. Table: Runnable vs Callable.",
+      "coverEn": "Thread vs task, shared mutable state, start vs run. Table: Runnable vs Callable."
     },
     {
       "slug": "concurrency",
@@ -299,7 +351,9 @@
       "titleEn": "Concurrency Basics",
       "summary": "ExecutorService, atomics, aur deadlock ka pehla idea.",
       "summaryEn": "ExecutorService, atomics, and a first look at deadlock.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "ExecutorService, atomic, deadlock lock order. Table: synchronized vs Lock.",
+      "coverEn": "ExecutorService, atomic, deadlock and lock order. Table: synchronized vs Lock."
     },
     {
       "slug": "jvm-memory",
@@ -307,7 +361,9 @@
       "titleEn": "JVM Memory and GC",
       "summary": "Stack, heap, aur garbage collection ka kaam.",
       "summaryEn": "Stack, heap, and what garbage collection does.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "GC roots, OutOfMemoryError vs StackOverflowError. finalize mat sikhao as a tool. Table: stack vs heap. final vs finally vs finalize.",
+      "coverEn": "GC roots, OutOfMemoryError vs StackOverflowError. Do not teach finalize as a tool. Table: stack vs heap, and final vs finally vs finalize."
     },
     {
       "slug": "var-keyword",
@@ -315,7 +371,9 @@
       "titleEn": "Local var",
       "summary": "var local variable ka type compiler se likhwaata hai.",
       "summaryEn": "var lets the compiler write the local variable's type.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Sirf local. Compiler type likhta hai. Dynamic type nahi. Fields pe var nahi.",
+      "coverEn": "Local only. The compiler writes the type. Not a dynamic type. No var on fields."
     },
     {
       "slug": "records",
@@ -323,7 +381,9 @@
       "titleEn": "Records",
       "summary": "Record data ka chhota immutable carrier hai.",
       "summaryEn": "A record is a small immutable carrier for data.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Implicit final fields, equals/hashCode/toString, JavaBean nahi.",
+      "coverEn": "Implicit final fields, equals/hashCode/toString, not a JavaBean."
     },
     {
       "slug": "switch-expressions",
@@ -331,7 +391,9 @@
       "titleEn": "Switch Expressions",
       "summary": "Switch ek value return kar sakta hai. Arrow form fall-through nahi karta.",
       "summaryEn": "A switch can return a value. The arrow form does not fall through.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Arrow fall-through nahi karta. yield. Enum pe exhaustive.",
+      "coverEn": "Arrow form does not fall through. yield. Exhaustive on an enum."
     },
     {
       "slug": "text-blocks",
@@ -339,7 +401,9 @@
       "titleEn": "Text Blocks",
       "summary": "Teen quotes se multi-line string, SQL ya JSON ke liye.",
       "summaryEn": "Three quotes hold a multi-line string, useful for SQL or JSON.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "Incidental indent hatt-ti hai. User input ka format nahi.",
+      "coverEn": "Incidental indent is stripped. Not a format for user input."
     },
     {
       "slug": "sealed-classes",
@@ -347,7 +411,9 @@
       "titleEn": "Sealed Classes",
       "summary": "sealed batata hai kaun si classes extend kar sakti hain.",
       "summaryEn": "sealed names the classes that are allowed to extend it.",
-      "status": "soon"
+      "status": "soon",
+      "cover": "permits, closed hierarchy kyun. Java 21 mein pattern matching ka standard hissa.",
+      "coverEn": "permits, why a closed hierarchy. The Java 21 pattern-matching piece that is standard."
     }
   ],
   "track": "sde",

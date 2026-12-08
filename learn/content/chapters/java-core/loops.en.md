@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-A cricket scorer who writes "Over 1", "Over 2", "Over 3" as three separate print lines will hate over 20. The work is the same line with a different number. Copy-paste rots the moment the wording changes and you fix two copies and miss the third. A loop says the work once and the count separately. You already know a boolean test from conditionals. A loop uses that test to decide whether to go again.
+Three copied print lines become twenty wrong lines the day the wording changes and you fix two copies. A `while` that never updates its counter never returns, so a request thread sits on a CPU until someone kills the process. A report over unpaid invoices is that loop. Interviewers expect the three parts of `for`, why a `while` can run forever, and the difference between `<` and `<=`. The missed last row is a missing invoice, not a style nit.
 
 ## Definition
 
@@ -34,6 +34,18 @@ Use `for` when you know you are walking a count. The counter can start at 0, whi
 A `break` leaves the loop early. A `continue` skips the rest of this pass and goes to the update. You do not need either for the overs. They are easy to hide bugs in. Prefer a clear condition.
 
 Where you'll see this in a real job: a report walks every unpaid invoice with a loop. An infinite loop in a request thread pins a CPU until someone kills the process.
+
+### for, while, do-while, and the enhanced for
+
+| | for | while | do-while | enhanced for |
+| --- | --- | --- | --- | --- |
+| What it is | Count in the header | Test you update yourself | Body once, then the test | Each value, no index |
+| Syntax | `for (int i = 0; i < n; i++)` | `while (cups <= 3)` | `do { } while (cups <= 3);` | `for (int mark : marks)` |
+| When to use | You know the count | Stop on an event, not a count | The body must run even if the test is already false | You need every element and not its index |
+| Performance or memory | Same as a counted while | Easy to forget the update | One extra pass when the test starts false | No index variable; cannot replace a slot by index |
+| Common pitfall | `<` versus `<=` drops or adds a row | Infinite loop | A semicolon after `while` is required | You cannot see `i` to write `marks[i]` |
+
+Which one should I pick? A known count is `for`. An event such as "typed quit" is `while`. `do-while` only when the body must happen once before you know. The enhanced for, `for (int mark : marks)`, is the next chapter's array once you do not need the index. It still needs the array to exist. A `do-while` whose test is false at the start still prints once, because the test is at the bottom.
 
 ## Example
 
@@ -92,6 +104,29 @@ The `while` body prints `cups` and never adds to it. What does the program do?
 :::answer
 It prints 1 forever, or until you kill it. The condition `cups <= 3` stays true because `cups` stays 1. Every `while` needs a change that can make the condition false. A `for` update in the header is harder to forget. A `while` update is your job.
 :::
+
+`cups` starts at 4, and the test asks for `<= 3`. Guess the line. The body runs before the test.
+
+```java DoWhileDemo.java run
+public class DoWhileDemo {
+    public static void main(String[] args) {
+        // The body runs once before the test
+        int cups = 4;
+        do {
+            System.out.println(cups);
+            cups = cups + 1;
+        } while (cups <= 3);
+    }
+}
+```
+
+**Expected output**
+
+```output
+4
+```
+
+A `while` with the same numbers would print nothing. `do-while` prints 4, then sees that 5 is not `<= 3`, and stops. That single extra pass is the whole reason to pick it.
 
 ## Common mistakes
 

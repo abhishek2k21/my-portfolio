@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Aapne dost ko bola ki Java seekh rahe ho. Usne kaha, dikhao. History ki date use nahi manayegi. Screen pe ek line manayegi. Lab mein yahi hota hai: PC naya hai, IDE pe buttons hain, aur kisi ne woh command nahi dikhaya jis ka matlab hai "kit sach mein yahan hai." Hello World wahi proof hai. Yeh khel nahi hai jo aap bhool jao. Is course ka har agla program isi shape ka hai, sirf lines zyada hain. Yeh ek chal gaya to machine variables, decisions, aur loops ke liye taiyaar hai.
+Agar `javac` nahi hai, to `HelloCampus.java` class file nahi banegi, aur aage ka har chapter is laptop pe atak jayega. CI job bhi aise fail hoti hai jab image mein runtime ho aur compiler na ho, ya source badla ho aur kisi ne compile na kiya ho. Interviewer JDK 21, public class ka file naam, aur `javac` aur `java` ka farak sunta hai. Printed line proof hai. Sirf version string proof nahi hai.
 
 ## Definition
 
@@ -45,6 +45,20 @@ Agar `javac` line number de, usi line pe jao. Semicolon bhoolna, `string` ko chh
 ### Run dabane pe IDE kya karti hai
 
 Hara teer file save karta hai, `javac` chalata hai, phir `java`, aur wahi text dikhata hai jo terminal dikhati. Teer fail ho to terminal panel padho. Typo ke liye JDK dobara mat utaro. Asli job mein yeh yahan dikhega: service start nahi hoti, aur pehla sawal yeh hota hai ki project compile hota hai ya nahi, yeh nahi ki kaun sa button hara hai.
+
+### javac aur java
+
+Aapne dono install kiye. Yeh ek kaam ke do tarike nahi hain.
+
+| | javac | java |
+| --- | --- | --- |
+| Kya hai | Compiler | Launcher jo JVM start karta hai |
+| Syntax | `javac HelloCampus.java` | `java HelloCampus` |
+| Kab use karo | Source ki har save ke baad | Jab class file ban chuki ho |
+| Speed ya memory | Chhoti class file likh kar rukta hai | File load karke `main` chalata hai |
+| Common pitfall | Typo, isliye nayi class file nahi | `.java` pass karna, ya kal ki class file |
+
+Kaun sa chunoon? Ek nahi chunte. Pehle compile, phir run. IDE ka button isi jodi ko bulata hai. Button fail ho to yeh do commands check hain.
 
 ## Example
 

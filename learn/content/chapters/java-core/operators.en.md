@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Two samosas and one chai should not be added in your head at the counter if the program is standing there. You already know how to store 20 and 15. You do not yet have a symbol that multiplies and adds them into a new number. That symbol is an operator. Get the order of the symbols wrong and the bill is quietly wrong, which is worse than a crash. The crash you notice. The extra ten rupees you might not.
+`int` division of 100 rupees by 3 pays 33 and drops the rest, so a bill is short and no exception is thrown. A discount line in an order service does the same when `*` runs before `+` and you did not ask for that. Interviewers expect integer division, `%`, the difference between `=` and `==`, and why `==` on `double` money or on boxed `Integer` values is the wrong question. The crash is easy. The quiet rupee is the bug.
 
 ## Definition
 
@@ -36,6 +36,54 @@ Tiny example: `int total = 20 * 2 + 15;` stores 55, because multiply happens bef
 ### What the operator does not do
 
 An operator does not change a variable unless you assign the result back. `cups + 1` computes a new number and leaves `cups` alone. `cups = cups + 1` stores the new number. Where you'll see this in a real job: a discount line that uses `int` division drops paise, and the invoice total is short by a rupee that nobody typed.
+
+### = and ==
+
+| | = | == |
+| --- | --- | --- |
+| What it is | Stores a value in a slot | Asks if two primitive values are the same |
+| Syntax | `roll = 18;` | `roll == 18` |
+| When to use | After you compute a new number | Inside a later `if`, or stored as a boolean |
+| Performance or memory | A write to the slot | A compare; no new object for an `int` |
+| Common pitfall | Using it where you meant to ask a question | Using it on `double` money or on `Integer` |
+
+Which one should I pick? Store with `=`. Compare numbers with `==` only while they are primitives. For objects, including boxed integers outside -128 to 127, use `equals`. That cache is in the variables chapter.
+
+### / and %
+
+| | / | % |
+| --- | --- | --- |
+| What it is | How many whole times the divisor fits | What is left after that |
+| Syntax | `100 / 3` is 33 | `100 % 3` is 1 |
+| When to use | A share, a page size, an average of ints | The spare rupee, or even versus odd |
+| Performance or memory | One integer instruction | One remainder; not a percent |
+| Common pitfall | Expecting 33.333 from two ints | Reading `%` as "percent" |
+
+Which one should I pick? Print both when you split a bill. `/` alone hides the leftover. The fraction is dropped because an `int` has no bits for it, not because Java rounds.
+
+### && and &
+
+| | && | & |
+| --- | --- | --- |
+| What it is | Logical and that can skip the right side | Logical and that always evaluates both sides |
+| Syntax | `paid && photo` | `paid & photo` |
+| When to use | Almost every boolean test | Bit masks, or a rare case where both sides must run |
+| Performance or memory | Skips work, and skips a null call | Always pays for the right side |
+| Common pitfall | Thinking both sides always run | A null on the right still throws |
+
+Which one should I pick? Write `&&` for conditions. `&` on booleans is the one that does not short-circuit. On integers, `&` is a bit operation, a different meaning again.
+
+### i++ and ++i
+
+| | i++ | ++i |
+| --- | --- | --- |
+| What it is | Increment, then hand back the old value | Increment, then hand back the new value |
+| Syntax | `int b = a++;` | `int d = ++c;` |
+| When to use | A count you will read after the statement | When the expression itself needs the new number |
+| Performance or memory | Same increment | Same increment |
+| Common pitfall | Using the result and expecting the new value | Hiding the increment inside a larger expression |
+
+Which one should I pick? Prefer `i = i + 1` or `i++` on its own line until the old-versus-new result is the point. In a `for` header, `i++` and `++i` behave the same because the value is discarded.
 
 ## Example
 
@@ -92,6 +140,61 @@ What is `2 + 3 * 4`, and what changes if you write `(2 + 3) * 4`?
 :::answer
 `2 + 3 * 4` is 14, because `3 * 4` happens first. `(2 + 3) * 4` is 20, because the parentheses add first. The numbers did not change. The order of the operators did.
 :::
+
+Guess four lines. `a++` hands back 5, then `a` is 6. `++c` hands back 6.
+
+```java IncrementDemo.java run
+public class IncrementDemo {
+    public static void main(String[] args) {
+        // a++ returns the old value; ++c returns the new one
+        int a = 5;
+        int b = a++;
+        int c = 5;
+        int d = ++c;
+        System.out.println(b);
+        System.out.println(a);
+        System.out.println(d);
+        System.out.println(c);
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+6
+6
+6
+```
+
+`&&` does not touch `hits` when the left side is false. `&` does.
+
+```java AndDemo.java run
+public class AndDemo {
+    public static void main(String[] args) {
+        // && skips the right side; & does not
+        int hits = 0;
+        boolean lazy = false && (++hits > 0);
+        System.out.println(lazy);
+        System.out.println(hits);
+        boolean eager = false & (++hits > 0);
+        System.out.println(eager);
+        System.out.println(hits);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+0
+false
+1
+```
+
+Both results are false. The difference is whether `hits` moved. That is why a null check belongs on the left of `&&`: the right side never runs when the left is false.
 
 ## Common mistakes
 

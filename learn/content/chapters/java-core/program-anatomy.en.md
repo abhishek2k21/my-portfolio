@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-The canteen prints a slip: one item, one counter. You already ran a greeting. You still could not say why the file needs the word `class`, why `main` has that long header, or why `println` moves to the next line and `print` does not. In a lab test those words are the whole question. Later, every server handler is still a method inside a class. Learn the shape once, on a slip, before the file grows.
+A file with the right words in the wrong order never starts, because the JVM looks up one exact `main` header and ignores a method named `Main`. A service log that uses `print` instead of `println` glues two events onto one row, and the on-call person cannot see where one request ended. Interviewers expect `public`, `static`, `void`, `main`, and `String[] args` as separate reasons, not one memorised line. They also expect `print` versus `println`.
 
 ## Definition
 
@@ -34,6 +34,18 @@ The JVM looks for this header: `public static void main(String[] args)`.
 ### println and print
 
 `System` is a class in the standard library. `out` is the stream connected to your terminal. `println` writes the text and then a newline. `print` writes the text and leaves the cursor on the same line. `println()` with empty parentheses writes only the newline. Use `println` until you mean to stay on one line. Where you'll see this in a real job: a service log is a sequence of lines. A missing newline glues two events into one unreadable row.
+
+### print, println, and printf
+
+| | print | println | printf |
+| --- | --- | --- | --- |
+| What it is | Writes text and stays on the line | Writes text and ends the line | Writes a format string with slots |
+| Syntax | `System.out.print("Gate ")` | `System.out.println("Walk in")` | `System.out.printf("Marks: %d%n", 86)` |
+| When to use | Building one line from pieces | Logs, slips, and normal output | A number that needs a fixed shape |
+| Performance or memory | Tiny; no extra object beyond the text | Same, plus a newline | Parses a format; fine for a log line |
+| Common pitfall | The next log sticks to this one | A blank line if you call it twice | `%d` with a `double`, or forgetting `%n` |
+
+Which one should I pick? Use `println` until you mean to stay on the line. Use `print` to glue words. Use `printf` when the shape of a number matters, such as two digits after the point. `%n` is the newline, not a guess that `\n` is the same on every OS.
 
 ## Example
 
@@ -88,6 +100,27 @@ You want `Counter: 4` and `Order: paneer roll` on one line with a space between 
 :::answer
 Use `print` for the counter, `print` for a space and the order, then `println` to finish the line. Two `println` calls would stack the facts. `print` alone never ends the line, so the next output would stick to this one.
 :::
+
+Guess the two lines. `%d` is the int. `%.2f` keeps two digits after the point. `%n` ends the line.
+
+```java PrintfDemo.java run
+public class PrintfDemo {
+    public static void main(String[] args) {
+        // %d is an int, %.2f is a double with two decimals, %n ends the line
+        System.out.printf("Marks: %d%n", 86);
+        System.out.printf("Fee: %.2f%n", 18.5);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Marks: 86
+Fee: 18.50
+```
+
+`86` is not printed as `86.00`, because `%d` is a whole number. `18.5` becomes `18.50` because `%.2f` asks for two places. Swap the specifiers and the program fails at run time. The format and the value have to agree.
 
 ## Common mistakes
 

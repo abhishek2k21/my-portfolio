@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Hello World ki greeting hamesha campus kehti hai, kyunki campus file mein likha hai. Fest ke gate pe naam har insaan ke saath badalta hai. Meera ke liye compile karo, phir Arjun ke liye, yeh nahi chalega. Chalte program ko rukna hai, jo insaan type kare use padhna hai, aur variable mein rakhna hai. Woh padhai input hai. `Scanner` standard library ka chhota tool hai jo terminal ke liye yeh karta hai.
+File mein likhi greeting agle insaan ko greet nahi kar sakti, aur `nextInt` ke baad `nextLine` aksar khali naam deta hai kyunki newline stream mein reh jaati hai. Jo command-line tool order id padhta hai, use yahi milta hai. Web handler `Scanner` use karta hi nahi. Interviewer `nextLine` aur `nextInt`, woh bachi newline, aur `System.in` wale `Scanner` ko close karne se poore process ka input kyun band hota hai, yeh sunta hai.
 
 ## Definition
 
@@ -32,6 +32,18 @@ Chhota example: `String name = scanner.nextLine();` ek line ka intezaar karta ha
 Program rukta hai. Koi type na kare to woh baitha rehta hai. In examples mein input Meera ya 84 diya gaya hai taaki output fixed rahe. Apni machine pe wahi text type karo aur Enter dabao. Galat umar type karke program ko dosh mat dena. Pehle wahi digits dubara type karke dekho jo example kehti hai.
 
 In chhote programs mein `System.in` wale `Scanner` ko close mat karo. Close karne se process ka standard input band ho jaata hai. Program ko khatam hone do. Operating system use wapas le lega. Asli job mein yeh yahan dikhega: command-line tool operator se order id padhta hai. Web service keyboard pe `Scanner` use nahi karti. Woh request doosre tarike se padhti hai. `Scanner` terminal ke liye seekho, aur use server handler mein mat kheencho.
+
+### nextInt aur nextLine
+
+| | nextInt | nextLine |
+| --- | --- | --- |
+| Kya hai | Ek poora number padhta hai | Line ka baaki hissa, spaces samet |
+| Syntax | `int marks = scanner.nextInt();` | `String name = scanner.nextLine();` |
+| Kab use karo | Akeli age ya marks, sirf digits | Naam, ya text jisme space ho |
+| Speed ya memory | Whitespace pe rukta hai; newline chhodta hai | Newline tak kha jaata hai |
+| Common pitfall | Letters pe input mismatch | `nextInt` ke baad agla `nextLine` aksar khali |
+
+Kaun sa chunoon? Naam `nextLine` se padho. Akela number `nextInt` se. Dono chahiye to `nextInt` ke baad ek `nextLine` se bachi newline phenko, phir asli text ke liye `nextLine` dubara. Leftover isliye hai kyunki `nextInt` newline pe rukta hai aur use nahi khaata.
 
 ## Example
 

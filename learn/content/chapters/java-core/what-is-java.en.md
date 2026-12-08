@@ -10,7 +10,7 @@ code: none
 
 ## Why it matters
 
-Your college attendance sheet is a mess of names. The office wants every student below 75 percent. You can scan it by hand tonight. Next week the list is longer, and a friend wants the same rule on a phone. A person can improvise. A computer cannot. It needs the rule written so tightly that two machines do the same thing. That strict writing is a programming language. Java is the one this course teaches, because so many backend jobs in India start there. This chapter does not open the compiler. It answers a smaller question: what are you learning?
+Without a language you cannot hand a rule to a machine and get the same result on your laptop and on a server. A backend order service is that kind of rule: if the fee is paid and the item is in stock, store the order. Interviewers expect you to separate the language, a program, and a run, and to give Java's real dates. They also expect "write once, run anywhere" to mean a runtime is installed, not that one file is already a phone app.
 
 ## Definition
 
@@ -53,6 +53,20 @@ Android apps began in Java. Google now recommends Kotlin for new Android app cod
 Do not pick Java to rename photos tonight. A short script is smaller. Do pick Java when placements and backend teams all recognise it, and when you will learn the strict rules before the shortcuts.
 
 Where you'll see this in a real job: a ticket says "the order service is Java 17," and you are expected to read the service, not to recite 1995.
+
+### Java, C++, and Python
+
+These three show up together in fresher interviews. The facts are small. Do not invent a winner for every job.
+
+| | Java | C++ | Python |
+| --- | --- | --- | --- |
+| What it is | Compiles to bytecode, then a JVM runs it | Compiles to native machine code for one OS | Usually compiled to its own bytecode and interpreted |
+| Syntax | Braces, a class, and a declared type on each slot | Braces, types, and memory you manage | Indentation, and types checked mostly at run time |
+| When to use | Backend services that stay up for months | Engines, games, and code next to the hardware | Scripts, data work, and a short prototype |
+| Performance or memory | The JVM costs startup; a long-running process is fast | No runtime you must install; you free memory | Fast to write; tight loops are slower |
+| Common pitfall | Hearing "run anywhere" and skipping the runtime | A leak, because nothing collects garbage for you | Shipping a prototype as if it were a service |
+
+Which one should I pick? For a backend SDE role, pick Java and finish this course. Pick C++ when the posting says systems. Pick Python for a one-evening script, not instead of learning how a service runs.
 
 ## Example
 

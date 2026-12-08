@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Hello World ne ek line print ki, aur laga jaise computer ne `.java` file padh li. Usne nahi padhi. Dost sirf `HelloCampus.java` lab PC pe le jaata hai jahan compiler nahi, aur sochta hai `java HelloCampus` kyun fail hua. Doosra dost sirf `.class` file le jaata hai aur woh chalti hai. Farak pipeline ka hai. Jab tak aap har step pe ungli rakh sakte ho, har agla error "Java toota hai" dikhega. Aksar ek step hua hi nahi.
+Sirf `HelloCampus.java` us machine pe le jao jo Java chala sake aur compile na kar sake, to `java HelloCampus` fail hota hai, kyunki JVM source nahi padhti. Deploy pipeline JDK se compile karti hai aur server class files runtime se chalata hai. Interviewer JDK, JRE, aur JVM ko teen alag cheezein maanta hai, aur yeh sunna chahta hai ki CPU `.java` text nahi chalata. Naam mix hue to baaki design jawab shor hai.
 
 ## Definition
 
@@ -48,6 +48,22 @@ Production ki service machine aksar bana hua artifact chalati hai, aapke laptop 
 ### Jo claim mat karna
 
 Mat kehna ki CPU `.java` files chalata hai. Mat kehna ki JVM "Java language" hai. Language rules hain. JVM woh program hai jo bytecode chalata hai. Mat kehna ki har company ek secret JVM layout bhejti hai. Yeh keh sakte ho ki class file un operating systems pe portable hai jinpe compatible JVM ho.
+
+### JDK, JRE, aur JVM
+
+| | JDK | JRE | JVM |
+| --- | --- | --- | --- |
+| Kya hai | Likhne aur chalane ki kit | Bani hui program chalane ka bundle | Bytecode execute karne wala program |
+| Syntax | `javac` aur `java` dono | `java` class file chala sake | `java` command ise start karti hai |
+| Kab use karo | Laptop, aur CI ka compile step | Sirf artifact chalaane wali machine | Jahan class file chalni ho |
+| Speed ya memory | Sabse badi install; compiler hai | Chhoti; compiler iska kaam nahi | Process jo heap aur CPU use karti hai |
+| Common pitfall | Teen JDK aur PATH ka guess | Runtime image se `javac` ki ummeed | JVM ko "language" kehna |
+
+Kaun sa chunoon? Seekhne ke liye JDK 21. Server jo sirf chalata hai, use runtime. Bytecode chalne ki baat ho to JVM ka naam lo.
+
+### Compiled aur interpreted
+
+C++ chalne se pehle native code mein compile hota hai. Aam Python program interpreter ke saath chalta hai. Java dono hai, ek order mein: `javac` source ko bytecode banata hai, phir JVM us bytecode ko interpret karti hai aur garam methods ko JIT se native code banati hai. "Java interpreted hai" class file ko chhod deta hai. "Java sirf compiled hai" JVM ko chhod deta hai. Interviewer yahi order chahta hai.
 
 ## Example
 

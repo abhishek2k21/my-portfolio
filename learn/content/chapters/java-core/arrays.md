@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Paanch subject marks ko `int m1, m2, m3, m4, m5` likhna us din toot jaata hai jab chhatha subject aaye. Aap "har mark" pe abhi wale loop se nahi chal sakte, kyunki koi ek counter nahi jo "agla mark" kahe. Array poori row ka ek naam hai. Index batata hai kaun si seat. Yeh opening stretch ka aakhri idea hai: kai values, ek type, fixed length, aur loop jo unhe jod sake.
+Paanch alag variables ko ek loop se total nahi kiya ja sakta, aur `marks[marks.length]` compile ho kar crash karta hai kyunki woh index slot nahi hai. Array ko `println` se print karo to `[I@` aur hex identity dikhti hai, marks nahi, isliye batch ka log khali lagta hai jab numbers andar hain. Interviewer index 0, field `length`, default values, array of arrays wali 2D array, aur `java.util.Arrays` sunta hai: `toString`, `sort`, sorted array pe hi `binarySearch`, `fill`, `copyOf`, `equals` versus `==`, aur `asList` ki fixed-size list.
 
 ## Definition
 
@@ -40,6 +40,36 @@ title: Paanch marks, index zero se
 caption: Pehla mark index 0 pe hai aur aakhri index 4 pe. length 5 hai aur khud woh slot nahi jise aap mark ki tarah padho.
 lane: "[0] 72" | "[1] 81" | "[2] 69" | "[3] 90" | "[4] 77"
 :::
+
+### Array aur ArrayList
+
+`ArrayList` agla collections chapter hai. Preview yahan hai taaki aap array ko badhta hua na samjho.
+
+| | array | ArrayList |
+| --- | --- | --- |
+| Kya hai | Ek type ki fixed row | List jo add pe badi row allocate karti hai |
+| Syntax | `int[] marks = new int[3];` | `ArrayList<String> names = new ArrayList<>();` |
+| Kab use karo | Ginti pata ho: paanch subjects, buffer | Ginti badle: naam jab tak user ruke |
+| Speed ya memory | Ek block, index multiply aur add | Add poori row copy kar sakta hai; `get` tez rehta hai |
+| Common pitfall | `marks[marks.length]` crash | Khali list pe `get`, ya iterate karte hue badalna |
+
+Kaun sa chunoon? Jaani hui ginti: array. Badhte naam: baad mein `ArrayList`. Business code mein haath se resize mat karo jab list mil chuki ho.
+
+### Arrays.equals aur ==
+
+| | == | Arrays.equals |
+| --- | --- | --- |
+| Kya hai | Memory mein wahi object | Same length aur order mein same values |
+| Syntax | `marks == again` | `Arrays.equals(marks, again)` |
+| Kab use karo | Matlab ek hi row hai, copy nahi | Matlab numbers milte hain |
+| Speed ya memory | Ek reference compare | Har slot pe chalta hai |
+| Common pitfall | Do same rows false | 2D pe `deepEquals` bhoolna |
+
+Kaun sa chunoon? Content ke liye `Arrays.equals`. `==` tab jab matlab "yahi row" ho. `println(marks)` list jaisa `toString` nahi bulata. `int[]` `[I@` aur identity hex print karta hai, jo har run badalta hai, isliye neeche wala example stable prefix print karta hai.
+
+### java.util.Arrays
+
+`length` field hai, method nahi. `Arrays` utility class hai. `toString` values dikhata hai. `sort` row ko usi jagah order karta hai, chhota pehle. `binarySearch` us sort ke baad hi valid hai; unsorted row pe index promise nahi. `fill` har slot mein ek value likhta hai. `copyOf` nayi row banata hai, lambi length pe default se bharta hai. `copyOfRange` slice copy karta hai. End index exclusive hai. `stream` bina haath ke loop ke sum kar sakta hai. `asList` array ko fixed-size list banata hai: `set` chalta hai, `add` throw karta hai. Nayi `int[]` 0 se shuru, `boolean[]` false, `String[]` null. 2D array arrays ki array hai. `deepToString` rows print karta hai. `marks[marks.length]` run time pe `ArrayIndexOutOfBoundsException` deta hai kyunki compiler hamesha index nahi dekh pata.
 
 ## Example
 
@@ -103,6 +133,179 @@ Paanch subject marks pe `marks[marks.length - 1]` kya print karta hai, aur `mark
 :::answer
 `marks.length - 1` 4 hai, aur `marks[4]` 77 hai, aakhri mark. `marks[marks.length]` `marks[5]` hai, jo end ke baad hai. Program run time pe index exception deta hai. Aakhri legal index hamesha length minus one hai.
 :::
+
+Lines guess karo. Raw print sirf `[I@` prefix rakhta hai, kyunki hex har run badalta hai. Phir utilities.
+
+```java ArrayTools.java run
+import java.util.Arrays;
+
+public class ArrayTools {
+    public static void main(String[] args) {
+        int[] marks = { 72, 81, 69 };
+        // Identity text changes every run, so keep only the [I@ prefix
+        String raw = String.valueOf(marks);
+        int at = raw.indexOf('@');
+        System.out.println(raw.substring(0, at + 1) + "...");
+        System.out.println(Arrays.toString(marks));
+        Arrays.sort(marks);
+        System.out.println(Arrays.toString(marks));
+        System.out.println(Arrays.binarySearch(marks, 72));
+        int[] blank = new int[3];
+        Arrays.fill(blank, 7);
+        System.out.println(Arrays.toString(blank));
+        System.out.println(Arrays.toString(Arrays.copyOf(marks, 5)));
+        System.out.println(Arrays.toString(Arrays.copyOfRange(marks, 0, 2)));
+        int[] again = { 69, 72, 81 };
+        System.out.println(marks == again);
+        System.out.println(Arrays.equals(marks, again));
+        System.out.println(Arrays.stream(marks).sum());
+    }
+}
+```
+
+**Expected output**
+
+```output
+[I@...
+[72, 81, 69]
+[69, 72, 81]
+1
+[7, 7, 7]
+[69, 72, 81, 0, 0]
+[69, 72]
+false
+true
+222
+```
+
+`toString` sort se pehle 72, 81, 69 dikhata hai. `sort` ke baad 72 index 1 pe hai, isliye `binarySearch` 1 deta hai. Length 5 wala `copyOf` 0 se bharta hai. `copyOfRange(marks, 0, 2)` index 2 se pehle rukta hai. `==` false hai kyunki `again` alag object hai. `equals` true hai kyunki values milti hain. Sum 69 + 72 + 81 hai.
+
+`asList` slot badalne deta hai aur `add` mana karta hai.
+
+```java FixedList.java run
+import java.util.Arrays;
+import java.util.List;
+
+public class FixedList {
+    public static void main(String[] args) {
+        // asList shares the array and refuses add
+        List<String> row = Arrays.asList("Meera", "Arjun");
+        row.set(1, "Neha");
+        System.out.println(row.get(1));
+        try {
+            row.add("Kabir");
+            System.out.println("added");
+        } catch (UnsupportedOperationException ex) {
+            System.out.println("fixed size");
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+Neha
+fixed size
+```
+
+Nayi row khali text nahi hai. Woh type ka default hai. End se ek aage bounds exception hai.
+
+```java DefaultSlots.java run
+public class DefaultSlots {
+    public static void main(String[] args) {
+        // new fills numeric slots with 0 and references with null
+        int[] nums = new int[2];
+        boolean[] flags = new boolean[1];
+        String[] names = new String[1];
+        System.out.println(nums[0]);
+        System.out.println(flags[0]);
+        System.out.println(names[0]);
+        try {
+            System.out.println(nums[2]);
+        } catch (ArrayIndexOutOfBoundsException ex) {
+            System.out.println("out of bounds");
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+0
+false
+null
+out of bounds
+```
+
+2D grid rows ki array hai. `grid[1][0]` doosri row ki pehli value hai.
+
+```java SeatGrid.java run
+import java.util.Arrays;
+
+public class SeatGrid {
+    public static void main(String[] args) {
+        // A 2D array is an array of arrays
+        int[][] grid = { { 1, 2 }, { 3, 4 } };
+        System.out.println(grid[1][0]);
+        System.out.println(Arrays.deepToString(grid));
+    }
+}
+```
+
+**Expected output**
+
+```output
+3
+[[1, 2], [3, 4]]
+```
+
+`deepToString` 2D wala `toString` hai. `println(grid)` numbers nahi, `[I@` style identity dikhata.
+
+Enhanced for values dekhta hai. List preview aisi row dikhati hai jo badh sakti hai.
+
+```java ForEachDemo.java run
+public class ForEachDemo {
+    public static void main(String[] args) {
+        // Enhanced for visits each value, not each index
+        int[] marks = { 72, 81, 69 };
+        int total = 0;
+        for (int mark : marks) {
+            total = total + mark;
+        }
+        System.out.println(total);
+    }
+}
+```
+
+**Expected output**
+
+```output
+222
+```
+
+```java ListPreview.java run
+import java.util.ArrayList;
+
+public class ListPreview {
+    public static void main(String[] args) {
+        // ArrayList can grow; an array cannot
+        ArrayList<String> names = new ArrayList<>();
+        names.add("Meera");
+        names.add("Arjun");
+        System.out.println(names.size());
+        System.out.println(names.get(0));
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+Meera
+```
 
 ## Common mistakes
 

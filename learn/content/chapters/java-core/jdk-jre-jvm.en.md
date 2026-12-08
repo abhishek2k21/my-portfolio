@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Hello World printed a line, and it felt like the computer read your `.java` file. It did not. A friend copies only `HelloCampus.java` to a lab PC that has no compiler and wonders why `java HelloCampus` fails. Another friend copies only the `.class` file and it runs. The difference is the pipeline. Until you can point at each step, every later error looks like "Java is broken." It is usually one step that did not happen.
+Copy only `HelloCampus.java` onto a machine that can run Java and cannot compile, and `java HelloCampus` fails because the JVM never reads source. A deploy pipeline compiles with a JDK and the server runs the class files with a runtime. Interviewers expect JDK, JRE, and JVM as three different things, and they expect you to say the CPU does not execute `.java` text. Mix those names and the rest of the design answer is noise.
 
 ## Definition
 
@@ -48,6 +48,22 @@ A service machine in production often needs to run a built artifact, not to comp
 ### What you should not claim
 
 Do not say the CPU runs `.java` files. Do not say the JVM is "Java the language." The language is the rules. The JVM is the program that executes bytecode. Do not say every company ships one secret JVM layout. You can say the class file is portable across operating systems that have a compatible JVM.
+
+### JDK, JRE, and JVM
+
+| | JDK | JRE | JVM |
+| --- | --- | --- | --- |
+| What it is | Kit for writing and running | Bundle for running a built program | The program that executes bytecode |
+| Syntax | `javac` and `java` both present | `java` can run a class file | Started by the `java` command |
+| When to use | Your laptop, and the CI compile step | A machine that only runs an artifact | Wherever a class file must execute |
+| Performance or memory | Largest install; includes a compiler | Smaller; no compiler as its job | The process that uses heap and CPU |
+| Common pitfall | Installing three JDKs and guessing PATH | Expecting `javac` from a runtime-only image | Calling the JVM "the language" |
+
+Which one should I pick? Install a JDK 21 to learn. Ship a runtime to a server that only runs. Name the JVM when you mean the thing that executes bytecode.
+
+### Compiled and interpreted
+
+C++ is compiled to native code before it runs. A typical Python program is executed by an interpreter as it goes. Java is both, in a precise order: `javac` compiles source to bytecode, then the JVM interprets that bytecode and JIT-compiles hot methods to native code. "Java is interpreted" skips the class file. "Java is only compiled" skips the JVM. Interviewers want that order.
 
 ## Example
 

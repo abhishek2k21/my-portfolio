@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Do samose aur ek chai ka hisaab counter pe dimaag se nahi hona chahiye jab program khada hai. Aap 20 aur 15 store karna jaante ho. Abhi woh nishaan nahi hai jo inhe guna aur jod kar naya number banaye. Woh nishaan operator hai. Nishaan ka order galat hua to bill chupchap galat hota hai, jo crash se bura hai. Crash dikhta hai. Extra dus rupaye shayad na dikhen.
+`int` division 100 rupaye ko 3 se baante to 33 deta hai aur baaki gira deta hai, bill kam padta hai aur exception nahi aata. Order service ki discount line wahi karti hai jab `*` , `+` se pehle chale aur aapne yeh order na manga ho. Interviewer integer division, `%`, `=` aur `==` ka farak, aur `double` paise ya boxed `Integer` pe `==` galat sawal kyun hai, yeh sunta hai. Crash aasaan hai. Chhupa rupaya bug hai.
 
 ## Definition
 
@@ -36,6 +36,54 @@ Chhota example: `int total = 20 * 2 + 15;` 55 store karta hai, kyunki guna plus 
 ### Operator kya nahi karta
 
 Operator variable nahi badalta jab tak aap result wapas assign na karo. `cups + 1` naya number banata hai aur `cups` ko chhod deta hai. `cups = cups + 1` naya number store karta hai. Asli job mein yeh yahan dikhega: discount line `int` division se paise gira deti hai, aur invoice ka total ek rupaya kam hota hai jo kisi ne type nahi kiya.
+
+### = aur ==
+
+| | = | == |
+| --- | --- | --- |
+| Kya hai | Slot mein value rakhta hai | Do primitive values same hain ya nahi |
+| Syntax | `roll = 18;` | `roll == 18` |
+| Kab use karo | Naya number aane ke baad | Baad ke `if` mein, ya boolean store karne |
+| Speed ya memory | Slot pe likhai | `int` pe compare; naya object nahi |
+| Common pitfall | Sawal ki jagah store kar dena | `double` paise ya `Integer` pe use karna |
+
+Kaun sa chunoon? Store ke liye `=`. Numbers ko `==` se tab compare karo jab woh primitive hon. Objects ke liye, aur -128 se 127 ke bahar boxed `Integer` ke liye, `equals` use karo. Cache variables wale chapter mein hai.
+
+### / aur %
+
+| | / | % |
+| --- | --- | --- |
+| Kya hai | Divisor kitni poori baar fit hota hai | Uske baad kya bachta hai |
+| Syntax | `100 / 3` 33 hai | `100 % 3` 1 hai |
+| Kab use karo | Hissa, page size, ints ka average | Bacha rupaya, ya even versus odd |
+| Speed ya memory | Ek integer instruction | Ek remainder; percent nahi |
+| Common pitfall | Do ints se 33.333 ki ummeed | `%` ko "percent" padhna |
+
+Kaun sa chunoon? Bill baantte waqt dono print karo. Sirf `/` bacha hua chhupa deta hai. Fraction isliye girta hai kyunki `int` ke paas uske bits nahi, isliye nahi ki Java round karta hai.
+
+### && aur &
+
+| | && | & |
+| --- | --- | --- |
+| Kya hai | Logical and jo right side chhod sakta hai | Logical and jo dono sides hamesha chalata hai |
+| Syntax | `paid && photo` | `paid & photo` |
+| Kab use karo | Lagbhag har boolean test | Bit mask, ya jab dono sides chalni hi hon |
+| Speed ya memory | Kaam chhod sakta hai, null call bhi | Right side ki keemat hamesha |
+| Common pitfall | Sochna ki dono sides hamesha chalti hain | Right pe null ho to throw ab bhi hota hai |
+
+Kaun sa chunoon? Conditions mein `&&` likho. Booleans pe `&` short-circuit nahi karta. Integers pe `&` bit operation hai, alag matlab.
+
+### i++ aur ++i
+
+| | i++ | ++i |
+| --- | --- | --- |
+| Kya hai | Badhao, purani value wapas do | Badhao, nayi value wapas do |
+| Syntax | `int b = a++;` | `int d = ++c;` |
+| Kab use karo | Count jo statement ke baad padhoge | Jab expression ko naya number chahiye |
+| Speed ya memory | Wahi increment | Wahi increment |
+| Common pitfall | Result use karke naya number expect karna | Bade expression mein increment chhupana |
+
+Kaun sa chunoon? Jab tak purani-versus-nayi value point na ho, `i = i + 1` ya akeli line pe `i++` rakho. `for` header mein `i++` aur `++i` same hain kyunki value fenk di jaati hai.
 
 ## Example
 
@@ -92,6 +140,61 @@ Har dost ko 33 milta hai kyunki `int` division fraction gira deta hai. Ek rupaya
 :::answer
 `2 + 3 * 4` 14 hai, kyunki `3 * 4` pehle hota hai. `(2 + 3) * 4` 20 hai, kyunki parentheses pehle jodte hain. Numbers nahi badle. Operators ka order badla.
 :::
+
+Char lines guess karo. `a++` 5 wapas deta hai, phir `a` 6 hai. `++c` 6 wapas deta hai.
+
+```java IncrementDemo.java run
+public class IncrementDemo {
+    public static void main(String[] args) {
+        // a++ returns the old value; ++c returns the new one
+        int a = 5;
+        int b = a++;
+        int c = 5;
+        int d = ++c;
+        System.out.println(b);
+        System.out.println(a);
+        System.out.println(d);
+        System.out.println(c);
+    }
+}
+```
+
+**Expected output**
+
+```output
+5
+6
+6
+6
+```
+
+`&&` left side false ho to `hits` ko nahi chhuta. `&` chhuta hai.
+
+```java AndDemo.java run
+public class AndDemo {
+    public static void main(String[] args) {
+        // && skips the right side; & does not
+        int hits = 0;
+        boolean lazy = false && (++hits > 0);
+        System.out.println(lazy);
+        System.out.println(hits);
+        boolean eager = false & (++hits > 0);
+        System.out.println(eager);
+        System.out.println(hits);
+    }
+}
+```
+
+**Expected output**
+
+```output
+false
+0
+false
+1
+```
+
+Dono results false hain. Farak yeh hai ki `hits` badla ya nahi. Isliye null check `&&` ke left pe hota hai: left false ho to right side chalti hi nahi.
 
 ## Common mistakes
 

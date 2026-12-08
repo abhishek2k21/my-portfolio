@@ -80,12 +80,12 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 6 of 43</p>
       <p class="lede">Operator woh nishaan hai jo aapke paas ki values se naya value banata hai, jaise cart ka total ya bacha hua hissa.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=operators">operators</a> <a class="tag" href="../../../search/?tag=arithmetic">arithmetic</a> <a class="tag" href="../../../search/?tag=remainder">remainder</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-arithmetic">Arithmetic</a></li><li><a href="#hi-comparison-aur-logic-abhi-bhi-sirf-values">Comparison aur logic, abhi bhi sirf values</a></li><li><a href="#hi-operator-kya-nahi-karta">Operator kya nahi karta</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-arithmetic">Arithmetic</a></li><li><a href="#hi-comparison-aur-logic-abhi-bhi-sirf-values">Comparison aur logic, abhi bhi sirf values</a></li><li><a href="#hi-operator-kya-nahi-karta">Operator kya nahi karta</a></li><li><a href="#hi-aur">= aur ==</a></li><li><a href="#hi-aur-2">/ aur %</a></li><li><a href="#hi-and-and-aur-and">&amp;&amp; aur &amp;</a></li><li><a href="#hi-i-aur-i">i++ aur ++i</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Do samose aur ek chai ka hisaab counter pe dimaag se nahi hona chahiye jab program khada hai. Aap 20 aur 15 store karna jaante ho. Abhi woh nishaan nahi hai jo inhe guna aur jod kar naya number banaye. Woh nishaan operator hai. Nishaan ka order galat hua to bill chupchap galat hota hai, jo crash se bura hai. Crash dikhta hai. Extra dus rupaye shayad na dikhen.</p>
+<p><code>int</code> division 100 rupaye ko 3 se baante to 33 deta hai aur baaki gira deta hai, bill kam padta hai aur exception nahi aata. Order service ki discount line wahi karti hai jab <code>*</code> , <code>+</code> se pehle chale aur aapne yeh order na manga ho. Interviewer integer division, <code>%</code>, <code>=</code> aur <code>==</code> ka farak, aur <code>double</code> paise ya boxed <code>Integer</code> pe <code>==</code> galat sawal kyun hai, yeh sunta hai. Crash aasaan hai. Chhupa rupaya bug hai.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
 <p>Operator woh nishaan hai jo aapke paas ki values se naya value banata hai. Values variables mein hoti hain ya number likhe hote hain. Operator un slots ka naam nahi badalta. Woh result banata hai jise aap store ya print kar sakte ho.</p>
 <p>Canteen counter ka calculator socho. Samosa ki keemat 20 hi rehti hai. Aap multiply aur add dabate ho. Display naya number dikhati hai. Deewar ka price card nahi badla. <code>*</code> aur <code>+</code> wahi keys hain.</p>
@@ -99,6 +99,18 @@
 <p><code>int</code> pe <code>==</code> numbers compare karta hai. Paise same hain ya nahi, yeh <code>double</code> pe <code>==</code> se mat poochho. Fractions dhokha dete hain. Paise ko poore paise mein <code>int</code> ya <code>long</code> rakho jab tak library ka decimal type na ho. <code>String</code> ki equality aaj ka topic nahi. Naam ko <code>==</code> se compare karna baad ka phanda hai.</p>
 <h3 id="hi-operator-kya-nahi-karta"><a href="#hi-operator-kya-nahi-karta">Operator kya nahi karta</a></h3>
 <p>Operator variable nahi badalta jab tak aap result wapas assign na karo. <code>cups + 1</code> naya number banata hai aur <code>cups</code> ko chhod deta hai. <code>cups = cups + 1</code> naya number store karta hai. Asli job mein yeh yahan dikhega: discount line <code>int</code> division se paise gira deti hai, aur invoice ka total ek rupaya kam hota hai jo kisi ne type nahi kiya.</p>
+<h3 id="hi-aur"><a href="#hi-aur">= aur ==</a></h3>
+<table><thead><tr><th></th><th>=</th><th>==</th></tr></thead><tbody><tr><td>Kya hai</td><td>Slot mein value rakhta hai</td><td>Do primitive values same hain ya nahi</td></tr><tr><td>Syntax</td><td><code>roll = 18;</code></td><td><code>roll == 18</code></td></tr><tr><td>Kab use karo</td><td>Naya number aane ke baad</td><td>Baad ke <code>if</code> mein, ya boolean store karne</td></tr><tr><td>Speed ya memory</td><td>Slot pe likhai</td><td><code>int</code> pe compare; naya object nahi</td></tr><tr><td>Common pitfall</td><td>Sawal ki jagah store kar dena</td><td><code>double</code> paise ya <code>Integer</code> pe use karna</td></tr></tbody></table>
+<p>Kaun sa chunoon? Store ke liye <code>=</code>. Numbers ko <code>==</code> se tab compare karo jab woh primitive hon. Objects ke liye, aur -128 se 127 ke bahar boxed <code>Integer</code> ke liye, <code>equals</code> use karo. Cache variables wale chapter mein hai.</p>
+<h3 id="hi-aur-2"><a href="#hi-aur-2">/ aur %</a></h3>
+<table><thead><tr><th></th><th>/</th><th>%</th></tr></thead><tbody><tr><td>Kya hai</td><td>Divisor kitni poori baar fit hota hai</td><td>Uske baad kya bachta hai</td></tr><tr><td>Syntax</td><td><code>100 / 3</code> 33 hai</td><td><code>100 % 3</code> 1 hai</td></tr><tr><td>Kab use karo</td><td>Hissa, page size, ints ka average</td><td>Bacha rupaya, ya even versus odd</td></tr><tr><td>Speed ya memory</td><td>Ek integer instruction</td><td>Ek remainder; percent nahi</td></tr><tr><td>Common pitfall</td><td>Do ints se 33.333 ki ummeed</td><td><code>%</code> ko &quot;percent&quot; padhna</td></tr></tbody></table>
+<p>Kaun sa chunoon? Bill baantte waqt dono print karo. Sirf <code>/</code> bacha hua chhupa deta hai. Fraction isliye girta hai kyunki <code>int</code> ke paas uske bits nahi, isliye nahi ki Java round karta hai.</p>
+<h3 id="hi-and-and-aur-and"><a href="#hi-and-and-aur-and">&amp;&amp; aur &amp;</a></h3>
+<table><thead><tr><th></th><th>&amp;&amp;</th><th>&amp;</th></tr></thead><tbody><tr><td>Kya hai</td><td>Logical and jo right side chhod sakta hai</td><td>Logical and jo dono sides hamesha chalata hai</td></tr><tr><td>Syntax</td><td><code>paid &amp;&amp; photo</code></td><td><code>paid &amp; photo</code></td></tr><tr><td>Kab use karo</td><td>Lagbhag har boolean test</td><td>Bit mask, ya jab dono sides chalni hi hon</td></tr><tr><td>Speed ya memory</td><td>Kaam chhod sakta hai, null call bhi</td><td>Right side ki keemat hamesha</td></tr><tr><td>Common pitfall</td><td>Sochna ki dono sides hamesha chalti hain</td><td>Right pe null ho to throw ab bhi hota hai</td></tr></tbody></table>
+<p>Kaun sa chunoon? Conditions mein <code>&amp;&amp;</code> likho. Booleans pe <code>&amp;</code> short-circuit nahi karta. Integers pe <code>&amp;</code> bit operation hai, alag matlab.</p>
+<h3 id="hi-i-aur-i"><a href="#hi-i-aur-i">i++ aur ++i</a></h3>
+<table><thead><tr><th></th><th>i++</th><th>++i</th></tr></thead><tbody><tr><td>Kya hai</td><td>Badhao, purani value wapas do</td><td>Badhao, nayi value wapas do</td></tr><tr><td>Syntax</td><td><code>int b = a++;</code></td><td><code>int d = ++c;</code></td></tr><tr><td>Kab use karo</td><td>Count jo statement ke baad padhoge</td><td>Jab expression ko naya number chahiye</td></tr><tr><td>Speed ya memory</td><td>Wahi increment</td><td>Wahi increment</td></tr><tr><td>Common pitfall</td><td>Result use karke naya number expect karna</td><td>Bade expression mein increment chhupana</td></tr></tbody></table>
+<p>Kaun sa chunoon? Jab tak purani-versus-nayi value point na ho, <code>i = i + 1</code> ya akeli line pe <code>i++</code> rakho. <code>for</code> header mein <code>i++</code> aur <code>++i</code> same hain kyunki value fenk di jaati hai.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
 <p>Cart mein 20 ke do samose aur 15 ki ek chai hai. Output se pehle total guess karo.</p>
 <figure class="code"><figcaption><span>CartTotal.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CartTotal {
@@ -131,6 +143,44 @@
 <h3 id="hi-khud-try-karo"><a href="#hi-khud-try-karo">Khud try karo</a></h3>
 <p><code>2 + 3 * 4</code> kya hai, aur <code>(2 + 3) * 4</code> se kya badalta hai?</p>
 <details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><code>2 + 3 * 4</code> 14 hai, kyunki <code>3 * 4</code> pehle hota hai. <code>(2 + 3) * 4</code> 20 hai, kyunki parentheses pehle jodte hain. Numbers nahi badle. Operators ka order badla.</p></div></details>
+<p>Char lines guess karo. <code>a++</code> 5 wapas deta hai, phir <code>a</code> 6 hai. <code>++c</code> 6 wapas deta hai.</p>
+<figure class="code"><figcaption><span>IncrementDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> IncrementDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a++ returns the old value; ++c returns the new one</span>
+        <span class="tok-k">int</span> a = <span class="tok-n">5</span>;
+        <span class="tok-k">int</span> b = a++;
+        <span class="tok-k">int</span> c = <span class="tok-n">5</span>;
+        <span class="tok-k">int</span> d = ++c;
+        System.out.println(b);
+        System.out.println(a);
+        System.out.println(d);
+        System.out.println(c);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5
+6
+6
+6</code></pre></figure>
+<p><code>&amp;&amp;</code> left side false ho to <code>hits</code> ko nahi chhuta. <code>&amp;</code> chhuta hai.</p>
+<figure class="code"><figcaption><span>AndDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AndDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// &amp;&amp; skips the right side; &amp; does not</span>
+        <span class="tok-k">int</span> hits = <span class="tok-n">0</span>;
+        <span class="tok-k">boolean</span> lazy = <span class="tok-l">false</span> &amp;&amp; (++hits &gt; <span class="tok-n">0</span>);
+        System.out.println(lazy);
+        System.out.println(hits);
+        <span class="tok-k">boolean</span> eager = <span class="tok-l">false</span> &amp; (++hits &gt; <span class="tok-n">0</span>);
+        System.out.println(eager);
+        System.out.println(hits);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+0
+false
+1</code></pre></figure>
+<p>Dono results false hain. Farak yeh hai ki <code>hits</code> badla ya nahi. Isliye null check <code>&amp;&amp;</code> ke left pe hota hai: left false ho to right side chalti hi nahi.</p>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
 <ul><li><code>100 / 3</code> se fraction ki ummeed. <code>int</code> pe result 33 hai.</li><li><code>cups + 1</code> likh kar sochna ki <code>cups</code> badh gaya. Slot badalna hai to result assign karo.</li><li>Compare karne ki jagah <code>=</code> lagana. <code>=</code> store karta hai. <code>==</code> compare karta hai.</li><li>Paise ko <code>double</code> aur <code>==</code> se compare karna. Currency ko poori chhoti unit mein integer rakho jab tak wajah na ho.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
@@ -153,12 +203,12 @@
       <p class="kicker"><a href="../">Java Core</a> · Chapter 6 of 43</p>
       <p class="lede">An operator is a symbol that computes a new value from values you already have, such as a cart total or a remainder.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=operators">operators</a> <a class="tag" href="../../../search/?tag=arithmetic">arithmetic</a> <a class="tag" href="../../../search/?tag=remainder">remainder</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-arithmetic">Arithmetic</a></li><li><a href="#en-comparison-and-logic-still-just-values">Comparison and logic, still just values</a></li><li><a href="#en-what-the-operator-does-not-do">What the operator does not do</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-arithmetic">Arithmetic</a></li><li><a href="#en-comparison-and-logic-still-just-values">Comparison and logic, still just values</a></li><li><a href="#en-what-the-operator-does-not-do">What the operator does not do</a></li><li><a href="#en-and">= and ==</a></li><li><a href="#en-and-2">/ and %</a></li><li><a href="#en-and-and-and-and">&amp;&amp; and &amp;</a></li><li><a href="#en-i-and-i">i++ and ++i</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Two samosas and one chai should not be added in your head at the counter if the program is standing there. You already know how to store 20 and 15. You do not yet have a symbol that multiplies and adds them into a new number. That symbol is an operator. Get the order of the symbols wrong and the bill is quietly wrong, which is worse than a crash. The crash you notice. The extra ten rupees you might not.</p>
+<p><code>int</code> division of 100 rupees by 3 pays 33 and drops the rest, so a bill is short and no exception is thrown. A discount line in an order service does the same when <code>*</code> runs before <code>+</code> and you did not ask for that. Interviewers expect integer division, <code>%</code>, the difference between <code>=</code> and <code>==</code>, and why <code>==</code> on <code>double</code> money or on boxed <code>Integer</code> values is the wrong question. The crash is easy. The quiet rupee is the bug.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
 <p>An operator is a symbol that computes a new value from values you already have. The values sit in variables or are written as numbers. The operator does not rename those slots. It produces a result you can store or print.</p>
 <p>Picture a calculator on the canteen counter. The samosa price stays 20. You press multiply and add. The display shows a new number. The price card on the wall did not change. <code>*</code> and <code>+</code> are those keys.</p>
@@ -172,6 +222,18 @@
 <p><code>==</code> on <code>int</code> compares the numbers. Do not use <code>==</code> on <code>double</code> to decide that two money amounts are identical. Fractions surprise you. Keep money in whole paise as <code>int</code> or <code>long</code> until you have a decimal type from a library. <code>String</code> equality is not today's topic. A name compared with <code>==</code> is a later trap.</p>
 <h3 id="en-what-the-operator-does-not-do"><a href="#en-what-the-operator-does-not-do">What the operator does not do</a></h3>
 <p>An operator does not change a variable unless you assign the result back. <code>cups + 1</code> computes a new number and leaves <code>cups</code> alone. <code>cups = cups + 1</code> stores the new number. Where you'll see this in a real job: a discount line that uses <code>int</code> division drops paise, and the invoice total is short by a rupee that nobody typed.</p>
+<h3 id="en-and"><a href="#en-and">= and ==</a></h3>
+<table><thead><tr><th></th><th>=</th><th>==</th></tr></thead><tbody><tr><td>What it is</td><td>Stores a value in a slot</td><td>Asks if two primitive values are the same</td></tr><tr><td>Syntax</td><td><code>roll = 18;</code></td><td><code>roll == 18</code></td></tr><tr><td>When to use</td><td>After you compute a new number</td><td>Inside a later <code>if</code>, or stored as a boolean</td></tr><tr><td>Performance or memory</td><td>A write to the slot</td><td>A compare; no new object for an <code>int</code></td></tr><tr><td>Common pitfall</td><td>Using it where you meant to ask a question</td><td>Using it on <code>double</code> money or on <code>Integer</code></td></tr></tbody></table>
+<p>Which one should I pick? Store with <code>=</code>. Compare numbers with <code>==</code> only while they are primitives. For objects, including boxed integers outside -128 to 127, use <code>equals</code>. That cache is in the variables chapter.</p>
+<h3 id="en-and-2"><a href="#en-and-2">/ and %</a></h3>
+<table><thead><tr><th></th><th>/</th><th>%</th></tr></thead><tbody><tr><td>What it is</td><td>How many whole times the divisor fits</td><td>What is left after that</td></tr><tr><td>Syntax</td><td><code>100 / 3</code> is 33</td><td><code>100 % 3</code> is 1</td></tr><tr><td>When to use</td><td>A share, a page size, an average of ints</td><td>The spare rupee, or even versus odd</td></tr><tr><td>Performance or memory</td><td>One integer instruction</td><td>One remainder; not a percent</td></tr><tr><td>Common pitfall</td><td>Expecting 33.333 from two ints</td><td>Reading <code>%</code> as &quot;percent&quot;</td></tr></tbody></table>
+<p>Which one should I pick? Print both when you split a bill. <code>/</code> alone hides the leftover. The fraction is dropped because an <code>int</code> has no bits for it, not because Java rounds.</p>
+<h3 id="en-and-and-and-and"><a href="#en-and-and-and-and">&amp;&amp; and &amp;</a></h3>
+<table><thead><tr><th></th><th>&amp;&amp;</th><th>&amp;</th></tr></thead><tbody><tr><td>What it is</td><td>Logical and that can skip the right side</td><td>Logical and that always evaluates both sides</td></tr><tr><td>Syntax</td><td><code>paid &amp;&amp; photo</code></td><td><code>paid &amp; photo</code></td></tr><tr><td>When to use</td><td>Almost every boolean test</td><td>Bit masks, or a rare case where both sides must run</td></tr><tr><td>Performance or memory</td><td>Skips work, and skips a null call</td><td>Always pays for the right side</td></tr><tr><td>Common pitfall</td><td>Thinking both sides always run</td><td>A null on the right still throws</td></tr></tbody></table>
+<p>Which one should I pick? Write <code>&amp;&amp;</code> for conditions. <code>&amp;</code> on booleans is the one that does not short-circuit. On integers, <code>&amp;</code> is a bit operation, a different meaning again.</p>
+<h3 id="en-i-and-i"><a href="#en-i-and-i">i++ and ++i</a></h3>
+<table><thead><tr><th></th><th>i++</th><th>++i</th></tr></thead><tbody><tr><td>What it is</td><td>Increment, then hand back the old value</td><td>Increment, then hand back the new value</td></tr><tr><td>Syntax</td><td><code>int b = a++;</code></td><td><code>int d = ++c;</code></td></tr><tr><td>When to use</td><td>A count you will read after the statement</td><td>When the expression itself needs the new number</td></tr><tr><td>Performance or memory</td><td>Same increment</td><td>Same increment</td></tr><tr><td>Common pitfall</td><td>Using the result and expecting the new value</td><td>Hiding the increment inside a larger expression</td></tr></tbody></table>
+<p>Which one should I pick? Prefer <code>i = i + 1</code> or <code>i++</code> on its own line until the old-versus-new result is the point. In a <code>for</code> header, <code>i++</code> and <code>++i</code> behave the same because the value is discarded.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
 <p>The cart is two samosas at 20 and one chai at 15. Guess the total before you read the output.</p>
 <figure class="code"><figcaption><span>CartTotal.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CartTotal {
@@ -204,6 +266,44 @@
 <h3 id="en-try-it-yourself"><a href="#en-try-it-yourself">Try it yourself</a></h3>
 <p>What is <code>2 + 3 * 4</code>, and what changes if you write <code>(2 + 3) * 4</code>?</p>
 <details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><code>2 + 3 * 4</code> is 14, because <code>3 * 4</code> happens first. <code>(2 + 3) * 4</code> is 20, because the parentheses add first. The numbers did not change. The order of the operators did.</p></div></details>
+<p>Guess four lines. <code>a++</code> hands back 5, then <code>a</code> is 6. <code>++c</code> hands back 6.</p>
+<figure class="code"><figcaption><span>IncrementDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> IncrementDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a++ returns the old value; ++c returns the new one</span>
+        <span class="tok-k">int</span> a = <span class="tok-n">5</span>;
+        <span class="tok-k">int</span> b = a++;
+        <span class="tok-k">int</span> c = <span class="tok-n">5</span>;
+        <span class="tok-k">int</span> d = ++c;
+        System.out.println(b);
+        System.out.println(a);
+        System.out.println(d);
+        System.out.println(c);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>5
+6
+6
+6</code></pre></figure>
+<p><code>&amp;&amp;</code> does not touch <code>hits</code> when the left side is false. <code>&amp;</code> does.</p>
+<figure class="code"><figcaption><span>AndDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> AndDemo {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// &amp;&amp; skips the right side; &amp; does not</span>
+        <span class="tok-k">int</span> hits = <span class="tok-n">0</span>;
+        <span class="tok-k">boolean</span> lazy = <span class="tok-l">false</span> &amp;&amp; (++hits &gt; <span class="tok-n">0</span>);
+        System.out.println(lazy);
+        System.out.println(hits);
+        <span class="tok-k">boolean</span> eager = <span class="tok-l">false</span> &amp; (++hits &gt; <span class="tok-n">0</span>);
+        System.out.println(eager);
+        System.out.println(hits);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+0
+false
+1</code></pre></figure>
+<p>Both results are false. The difference is whether <code>hits</code> moved. That is why a null check belongs on the left of <code>&amp;&amp;</code>: the right side never runs when the left is false.</p>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
 <ul><li>Expecting <code>100 / 3</code> to print a fraction. On <code>int</code>, the result is 33.</li><li>Writing <code>cups + 1</code> and thinking <code>cups</code> grew. You must assign the result if you want the slot to change.</li><li>Using <code>=</code> where you meant to compare. <code>=</code> stores. <code>==</code> compares.</li><li>Comparing money with <code>double</code> and <code>==</code>. Keep currency in whole minor units as integers until you have a reason not to.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>

@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-The attendance volunteer writes "Meera, roll 17, 86.5 marks" in the margin and then asks the program to say it back. If every fact lives only inside a quoted sentence, you cannot add two marks or check a fee later. You need a name for each fact. That name is a variable. A wrong type here becomes a wrong bill in the next chapter, so learn the slot before the arithmetic.
+Put a population in an `int` and the line does not compile, or add one past `Integer.MAX_VALUE` and a counter becomes negative with no exception. An order id past about two billion, or a fee stored in a type with no fractional bits, is that bug in a service. Interviewers expect the bit width and range of each primitive, why the range is `-2^(n-1)` to `2^(n-1)-1`, what `L` and `f` are for, and why `Integer` values of `127` compare with `==` while `128` does not.
 
 ## Definition
 
@@ -27,11 +27,50 @@ Tiny example: `int roll = 17;` creates a slot named `roll`, type `int`, holding 
 
 Names start with a letter, `_`, or `$`. After that, letters, digits, `_`, and `$` are allowed. `roll2` is fine. `2roll` is not. Java keywords cannot be names. Prefer `rollNumber` over `r`. Capitals matter: `Roll` and `roll` are two slots.
 
-### The primitives you will use first
+### Why the ranges look uneven
 
-`int` holds a 32-bit whole number, such as marks or a count of cups. `long` holds a bigger whole number and needs an `L` on the literal, as in `1400000000L`, because a bare number is an `int` and that population does not fit in an `int`. `double` holds a number with a fractional part, such as `86.5`. `boolean` holds `true` or `false`, not the words yes and no. `char` holds one character in single quotes, such as `'B'`. Double quotes are not a `char`.
+A bit is 0 or 1. A byte is 8 bits, so it has `2^8 = 256` patterns. Signed integers use two's complement: the high bit marks a negative value. Those 256 patterns cover `-2^(n-1)` through `2^(n-1)-1`. For 8 bits that is -128 to 127. Zero uses one non-negative pattern, so there is one extra negative value and no +128. The same rule scales. A 32-bit `int` runs from -2147483648 to 2147483647. Add 1 to the top and the bits wrap to the bottom. Java does not throw. That silent wrap is why a counter can become negative in production.
 
-`byte` and `short` exist for smaller whole numbers. You can ignore them until a library forces them. `float` is a smaller fractional type that needs an `F`. Money and marks in this course use `int` or `double` on purpose. Do not start with `float`.
+| type | bits | range |
+| --- | --- | --- |
+| byte | 8 | -128 to 127 |
+| short | 16 | -32768 to 32767 |
+| int | 32 | -2147483648 to 2147483647 |
+| long | 64 | -2^63 to 2^63-1 |
+| char | 16 | 0 to 65535, unsigned |
+| float | 32 | about ±3.4×10^38, not every integer |
+| double | 64 | about ±1.8×10^308 |
+| boolean | not fixed by the language | true or false |
+
+`char` is unsigned because it stores a UTF-16 code unit, not a negative count. `boolean` is only true or false. The language does not promise a bit width. Do not say "boolean is one bit" as if the spec said so.
+
+A bare number such as `1400000000` is an `int`. A value that does not fit, such as `3000000000`, needs the suffix `L` or the compiler rejects it as an `int`. `1.5` is a `double`. A `float` slot needs `1.5f`. The suffix exists because the default literal is the wider type, and a silent narrowing would throw away bits.
+
+Widening, such as `int` to `double`, keeps a value this small and needs no cast. Narrowing `86.9` to `int` drops the fraction toward zero and needs a cast, because you are discarding information on purpose.
+
+### int, long, double, and float
+
+| | int | long | double | float |
+| --- | --- | --- | --- | --- |
+| What it is | 32-bit whole number | 64-bit whole number | 64-bit fractional | 32-bit fractional |
+| Syntax | `int n = 17;` | `long n = 3000000000L;` | `double fee = 18.5;` | `float fee = 18.5f;` |
+| When to use | Counts, indexes, marks | Ids and totals past two billion | A real fraction, such as an average | Almost never in this course |
+| Performance or memory | The usual CPU width | Two words; still exact for integers | Not every integer is exact past 2^53 | Even fewer exact integers |
+| Common pitfall | Overflow wraps with no error | Forgetting `L` on a huge literal | `==` on two money amounts | `float fee = 18.5;` does not compile |
+
+Which one should I pick? `int` for ordinary counts. `long` when the number can pass about two billion. `double` when a fraction is real. Skip `float` unless a library demands it. Keep money in whole paise as `int` or `long`.
+
+### Primitive and reference
+
+| | primitive | reference (String and other objects) |
+| --- | --- | --- |
+| What it is | The value sits in the slot | The slot holds a reference to an object |
+| Syntax | `int roll = 17;` | `String name = "Meera";` |
+| When to use | Numbers, `boolean`, one `char` | Text, and later every object |
+| Performance or memory | No object header | An object on the heap; can be `null` |
+| Common pitfall | Expecting `null` in an `int` | Using `==` and comparing identity, not text |
+
+Which one should I pick? A name is a `String`. A count is a primitive. `==` on two `Integer` objects is not numeric equality. Boxing `127` reuses a cached object, so `==` is true. Boxing `128` allocates two objects, so `==` is false. `equals` compares the number. The wrapper chapter covers the cache and the null unbox. Use `equals` for objects from here on.
 
 ### String is not a primitive
 
@@ -108,6 +147,82 @@ You wrote `int marks = 86.5;`. What does the compiler do, and which type fixes i
 :::answer
 The compiler rejects the line. `86.5` has a fraction, and `int` only holds whole numbers. Declare `double marks = 86.5;` if the fraction matters. If you truly want a whole number, write `int marks = 86;` yourself. Do not expect Java to drop the `.5` in silence.
 :::
+
+Guess the wrap. The top `int` plus one, then a `byte` cast of 128.
+
+```java OverflowDemo.java run
+public class OverflowDemo {
+    public static void main(String[] args) {
+        // Two's complement wraps past the top bit
+        int top = Integer.MAX_VALUE;
+        System.out.println(top);
+        System.out.println(top + 1);
+        byte low = (byte) 128;
+        System.out.println(low);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2147483647
+-2147483648
+-128
+```
+
+`2147483647 + 1` is not an error. The bits wrap to the minimum `int`. `(byte) 128` cannot store +128, so the same wrap yields -128.
+
+Widening needs no cast. Narrowing drops the fraction and needs one.
+
+```java CastDemo.java run
+public class CastDemo {
+    public static void main(String[] args) {
+        // Widening keeps the value; narrowing drops the fraction
+        int rupees = 100;
+        double widened = rupees;
+        int narrowed = (int) 86.9;
+        System.out.println(widened);
+        System.out.println(narrowed);
+    }
+}
+```
+
+**Expected output**
+
+```output
+100.0
+86
+```
+
+`100` becomes `100.0` because every `int` in this range fits in a `double`. `86.9` becomes `86` because the cast throws away the fraction toward zero. It does not round to 87.
+
+Two boxed 127s share a cached object. Two boxed 128s do not.
+
+```java IntegerCacheDemo.java run
+public class IntegerCacheDemo {
+    public static void main(String[] args) {
+        // Autoboxing reuses one Integer for -128..127
+        Integer lowA = 127;
+        Integer lowB = 127;
+        Integer highA = 128;
+        Integer highB = 128;
+        System.out.println(lowA == lowB);
+        System.out.println(highA == highB);
+        System.out.println(highA.equals(highB));
+    }
+}
+```
+
+**Expected output**
+
+```output
+true
+false
+true
+```
+
+`Integer a = 127` is boxing. `Integer.valueOf` returns one shared object for -128 through 127, so `==` sees one object twice. `128` is outside that cache, so each side is a new object and `==` is false. `equals` is true both times because the number matches. That cache is a library detail, not a rule about `int`. The wrapper chapter will also show the null unbox, which throws. Until then, compare objects with `equals`.
 
 ## Common mistakes
 

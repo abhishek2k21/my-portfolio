@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-The fest gate has a rule you already wrote in words: under 18 does not vote, 18 and above does. A program that prints the age and then always says "You can vote" is lying. The age is in a variable. You need a way to run one block and skip the other. That choice is a conditional. Without it, every student, every order, and every fee follows the same lines, which is not how the desk works.
+An age check written with `>` instead of `>=` turns away someone who is exactly 18, and a `switch` without `break` prints the next status as well. An order-status message in a service does that when fall-through is left in: paid customers also see the cancelled text. Interviewers expect `if` versus `switch`, a condition that is a `boolean` rather than an `int`, and a precise account of fall-through. One symbol changes who gets in.
 
 ## Definition
 
@@ -32,6 +32,18 @@ The condition must be a `boolean`. `age >= 18` is a boolean. `age = 18` is an as
 `switch (day)` compares `day` to each `case`. On a match it starts running there. Without `break`, execution falls through into the next case and prints extra lines. That fall-through is real and usually a bug in a menu. Put `break` at the end of each case until the later chapter on switch expressions, which does not fall through. `default` runs when no case matched. It is the "check the board" line, not a decoration.
 
 `switch` on an `int` or a `String` is enough here. Do not use `switch` for ranges such as "age from 18 to 60." That is `if`. Where you'll see this in a real job: an order status code picks a message, and a missing `break` sends "paid" customers the "cancelled" text as well.
+
+### if, else if, and switch
+
+| | if / else if | switch |
+| --- | --- | --- |
+| What it is | Tests a boolean, then another if the first was false | Jumps to the case that matches one value |
+| Syntax | `if (age >= 18) { } else if (age >= 13) { }` | `switch (day) { case 2: ... break; }` |
+| When to use | Ranges, and `&&` or `||` | A day code, a status, one of a few exact values |
+| Performance or memory | Tests in order; later tests are skipped | A jump; cheap for a handful of cases |
+| Common pitfall | A wide test first, so the narrow one never runs | No `break`, so the next case also runs |
+
+Which one should I pick? Use `if` when the question is a range or a combination. Use `switch` when one value picks a label. Classic `switch` is a jump, not a closed block, which is why fall-through exists. The arrow form, a later chapter, does not fall through.
 
 ## Example
 

@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-You told a friend you are learning Java. They asked to see it run. A history date will not convince them. A line of text on your screen will. The same moment hits in a lab: the PC is new, the IDE is a row of buttons, and nobody has shown you the one command that means "the kit is really here." Hello World is that proof. It is not a toy you outgrow and forget. Every later program in this course is the same shape with more lines. If this one runs, the machine is ready for variables, decisions, and loops.
+If `javac` is missing, you cannot turn `HelloCampus.java` into a class file, so every later chapter is stuck on your laptop. A CI job fails the same way when the build image has a runtime and no compiler, or when the source changed and nobody compiled again. Interviewers expect a JDK 21, a public class whose file name matches, and a clear split between `javac` and `java`. The printed line is the proof. The version string alone is not.
 
 ## Definition
 
@@ -45,6 +45,20 @@ If `javac` prints a line number, read that line. A missing semicolon, a lowercas
 ### What the IDE is doing when you press Run
 
 The green arrow saves the file, runs `javac`, then runs `java`, and shows the same text the terminal would show. When the arrow fails, open the terminal panel and read the compiler line. Do not reinstall the JDK for a typo. Where you'll see this in a real job: a service will not start, and the first question is still "does this project compile," not "which button is green."
+
+### javac and java
+
+You installed both. They are not two ways to do one job.
+
+| | javac | java |
+| --- | --- | --- |
+| What it is | The compiler | The launcher that starts the JVM |
+| Syntax | `javac HelloCampus.java` | `java HelloCampus` |
+| When to use | After every saved edit of the source | After `javac` has written a class file |
+| Performance or memory | Writes a small class file and stops | Loads that file and runs `main` |
+| Common pitfall | A typo, so no new class file | Passing `.java`, or running yesterday's class file |
+
+Which one should I pick? You do not pick. Compile, then run. The IDE button calls this pair. If the button fails, these two commands are the check.
 
 ## Example
 

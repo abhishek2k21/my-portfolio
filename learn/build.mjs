@@ -1221,7 +1221,10 @@ function validateConceptTemplate(file, blocks, lang) {
 
   const proseBlocks = blocks.filter((block) => block.type !== "code");
   const words = wordCount(plainText(proseBlocks, { skipCompanyHi: lang === "en" }));
-  if (words < 1200 || words > 1800) errors.push(`concept chapter is ${words} words; keep it between 1200 and 1800`);
+  if (words < 1200 || words > 2600) errors.push(`concept chapter is ${words} words; keep it between 1200 and 2600`);
+  if (!blocks.some((block) => block.type === "table")) {
+    errors.push("concept chapter needs a comparison table");
+  }
 
   const definition = sectionBlocks(blocks, "definition");
   const defWords = definition ? wordCount(plainText(definition)) : 0;
@@ -2601,7 +2604,10 @@ function renderSection(section, depth = 2) {
         .map(({ chapter, index }) => {
           const num = String(index + 1).padStart(2, "0");
           const summary = `<span class="summary"><span class="lang-hi">${esc(chapter.summary)}</span><span class="lang-en">${esc(chapter.enDescription || chapter.summaryEn || chapter.summary)}</span></span>`;
-          const title = `<strong>${bi(chapter.title, chapter.enTitle || chapter.title)}</strong>${summary}`;
+          const cover = chapter.cover
+            ? `<span class="summary"><span class="lang-hi">${esc(chapter.cover)}</span><span class="lang-en">${esc(chapter.coverEn || chapter.cover)}</span></span>`
+            : "";
+          const title = `<strong>${bi(chapter.title, chapter.enTitle || chapter.title)}</strong>${summary}${cover}`;
           if (!chapter.written) {
             return `<li><div class="row"><span class="num">${num}</span><span>${title}</span><span class="badge">${bi("Abhi nahi", "Coming soon")}</span></div></li>`;
           }

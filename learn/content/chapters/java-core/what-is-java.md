@@ -10,7 +10,7 @@ code: none
 
 ## Why it matters
 
-College ki attendance sheet naam se bhari hai. Office ko har student chahiye jiski attendance 75 percent se kam hai. Aaj raat aap haath se nikaal loge. Agle hafte list lambi hogi, aur dost wahi rule phone pe maangega. Insaan andaaza laga leta hai. Computer nahi lagaata. Use rule itna tight chahiye ki do machines ek jaisa kaam karen. Woh tight likhai programming language hai. Java wahi language hai jo yeh course padhata hai, kyunki India ki bahut si backend jobs yahin se shuru hoti hain. Is chapter mein compiler nahi khulega. Sawal chhota hai: aap seekh kya rahe ho?
+Bina language ke aap ek rule machine ko nahi de sakte aur laptop aur server pe same result nahi paa sakte. Backend order service wahi rule hai: fee paid ho aur item stock mein ho, to order store karo. Interviewer language, program, aur run ko alag sunna chahta hai, aur Java ki asli dates. "Write once, run anywhere" ka matlab runtime installed hai, yeh nahi ki ek file pehle se phone app hai.
 
 ## Definition
 
@@ -53,6 +53,20 @@ Android apps Java se shuru hue. Google ab naye Android app code ke liye Kotlin r
 Aaj raat photos rename karni hain to Java mat chuno. Chhota script kaafi hai. Java tab chuno jab placements aur backend teams ise pehchante hon, aur aap shortcuts se pehle strict rules seekhna chahte ho.
 
 Asli job mein yeh yahan dikhega: ticket kehta hai "order service Java 17 hai," aur aapse service padhne ki ummeed hai, 1995 ka speech nahi.
+
+### Java, C++, aur Python
+
+Fresher interview mein yeh teen saath aate hain. Facts chhote hain. Har job ka ek jeetne wala mat banao.
+
+| | Java | C++ | Python |
+| --- | --- | --- | --- |
+| Kya hai | Bytecode banta hai, phir JVM chalati hai | Ek OS ke liye native machine code | Aksar apna bytecode, phir interpreter |
+| Syntax | Braces, class, aur har slot pe type | Braces, types, aur memory aap sambhalte ho | Indentation, type aksar run time pe |
+| Kab use karo | Backend service jo mahine chale | Engine, game, hardware ke paas ka code | Script, data, chhota prototype |
+| Speed ya memory | JVM ki shuruat mehangi hai; lamba process tez hai | Alag runtime zaroori nahi; memory aap chhodte ho | Likhna tez; tight loop slow |
+| Common pitfall | "Run anywhere" sun kar runtime bhoolna | Leak, kyunki garbage collector default nahi | Prototype ko service maan lena |
+
+Kaun sa chunoon? Backend SDE role ke liye Java chuno aur yeh course khatam karo. Posting systems kahe to C++. Ek shaam ke script ke liye Python, service ke bajaye nahi.
 
 ## Example
 
