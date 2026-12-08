@@ -1,293 +1,159 @@
 ---
-title: Caching
+title: "Caching"
 slug: caching
 section: spring
 description: "Learn caching where the second read skips the database while the key is fresh."
-tags: [cache, evict, ttl]
+tags: ["cache","evict","ttl"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Caching is a rule you should be able to say out loud in a backend interview. A cache means keeping an expensive answer nearby for a short time so the same question does not cost the full price again. A picture that helps: the counter prints the bill for order 12 once, and the second time it shows the same slip. By the end you should trace those two numbers without guessing.
+The food-order API is one Spring Boot project, and this chapter is the piece named MenuService.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
 
-The chapter walks four stops: Why cache, Hit and miss, Evict after update, and Keys and TTL. The edge case that should stay in your notes is this: if the old amount stays in the cache after an update, the client keeps seeing a stale 100. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. Why cache
+Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. MenuService.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
 
-Learn the rule by executing it once. A cache helps when the same data is asked often and does not change every moment. The execution is small on purpose: order 12, amount 100. If order 12 amount 100 is asked twice, the second time should not call the database. After that execution, Why cache is a thing you did, not a heading you memorised.
+## Example
 
-The failure mode is part of the feature. If every request is unique, the cache only spends memory and saves no time. If you describe only the green case, a reviewer will ask what Why cache does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
 
-### 1.1 A repeated read
+```java project:src/main/java/dev/learn/foodorder/menu/MenuService.java
+package dev.learn.foodorder.menu;
 
-A repeated read means this in plain words. A repeated read is one whose key is the same. The same order id is the same cache entry. Walk the numbers before you add tool names. The first read of order 12 loads amount 100, and the second read returns that same 100. If you cannot recompute that by hand, the definition is still foggy.
+import java.util.concurrent.atomic.AtomicInteger;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
 
-The boundary for A repeated read is the case people skip. If the id changes, it is not a repeat. Do not give order 13 the 100 that belongs to order 12. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
+@Service
+public class MenuService {
 
-### 1.2 Latency
+    private final AtomicInteger loads = new AtomicInteger();
 
-Start from the sample, then attach the name. Order 12 carries amount 100. When order 12 amount 100 comes from cache, the user does not wait for the database round trip. Call this part Latency. Latency is the time the answer takes to arrive. A local cache is shorter than a network hop. A fresher should be able to repeat those two sentences without a slide.
+    @Cacheable("menu")
+    public int priceOf(String dish) {
+        loads.incrementAndGet();
+        return "dosa".equals(dish) ? 120 : 80;
+    }
 
-Now break the sample on purpose. A cache hit can still be slow when the value is huge or a lock gets stuck. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Latency unfinished if you skip that line.
-
-## 2. Hit and miss
-
-Hold the helper story to one order. A miss means the key was not in the cache, so the real source ran. A hit means the key was found. Do the arithmetic or the status check out loud. Order 12 is a miss the first time and the load count is 1. The second time is a hit and amount 100 stays. That concrete line is the whole point of studying Hit and miss with amount 100.
-
-Before you close the page, say the break without looking. Do not expect a 100 percent hit rate. The first request is always a miss. Then say the success sample again: order 12, amount 100, under the name Hit and miss. If either sentence is missing, the revision is not done.
-
-### 2.1 The first load
-
-Read this as a bug you want to prevent. The first call is a miss. The amount comes from the source and is put into the cache. The first read of order 12 loads amount 100 and the load count becomes 1. That is The first load with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. If the load fails, do not put an empty value in the cache, or later callers will treat the error as success. Keep amount 100 as the good input for The first load, then show the input that must not follow the same branch. That pair is the answer.
-
-### 2.2 The second read
-
-Picture a whiteboard. The second read of order 12 also returns 100, and the load count stays at 1. On the right write the name The second read. The second read is a hit. The source does not run again. The stored value is returned. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. If two processes keep separate caches, a second read on one process can still be the first miss on the other. Write the bad input under the good one.
-
-This program shows The second read with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java CacheSecondRead.java run
-public class CacheSecondRead {
-    public static void main(String[] args) {
-        // concept-model loads order 12 once and serves the second read from the map
-        java.util.Map<Integer, Integer> cache = new java.util.HashMap<>();
-        int loads = 0;
-        if (!cache.containsKey(12)) {
-            loads += 1;
-            cache.put(12, 100);
-        }
-        int first = cache.get(12);
-        if (!cache.containsKey(12)) {
-            loads += 1;
-            cache.put(12, 100);
-        }
-        int second = cache.get(12);
-        System.out.println("loads " + loads + " values " + first + " " + second);
+    public int loads() {
+        return loads.get();
     }
 }
 ```
 
-**Expected output**
+```java project:src/main/java/dev/learn/foodorder/menu/MenuController.java
+package dev.learn.foodorder.menu;
 
-```output
-loads 1 values 100 100
-```
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-## 3. Evict after update
+@RestController
+@RequestMapping("/api/menu")
+public class MenuController {
 
-Start from the sample, then attach the name. Order 12 carries amount 100. After order 12 updates amount 100, the key is removed and the next read is a miss. Call this part Evict after update. Evict means removing the key from the cache so the next read loads the new value. A fresher should be able to repeat those two sentences without a slide.
+    private final MenuService menu;
 
-Now break the sample on purpose. If you forget to evict, the client keeps seeing the old amount until the TTL ends. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Evict after update unfinished if you skip that line.
+    public MenuController(MenuService menu) {
+        this.menu = menu;
+    }
 
-### 3.1 After an update
-
-A reviewer asks what After an update changes for a single request. The update and the evict should be one flow, not something you remember later. You answer with the sample, not with a diagram full of arrows. When the amount for order 12 changes from 100, remove 12 from the cache, or the next read returns the old 100.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of After an update. Then apply this break: If evict fails and the update succeeds, stale data remains. Log that case. Both checks belong in the spoken answer.
-
-### 3.2 A stale amount
-
-Learn the rule by executing it once. Stale means the cache holds a value that is no longer the database value. The execution is small on purpose: order 12, amount 100. If the database amount for order 12 has changed and the cache still shows 100, that 100 is stale. After that execution, A stale amount is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. Showing a stale amount on a money screen can cause a wrong decision. Keep the TTL short there, or make evict certain. If you describe only the green case, a reviewer will ask what A stale amount does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-This program shows A stale amount with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java CacheAfterRemove.java run
-public class CacheAfterRemove {
-    public static void main(String[] args) {
-        // concept-model drops key 12 after an update so the next read is a miss
-        java.util.Map<Integer, Integer> cache = new java.util.HashMap<>();
-        cache.put(12, 100);
-        cache.remove(12);
-        System.out.println(cache.containsKey(12) ? "hit 100" : "miss order 12");
+    @GetMapping("/{dish}")
+    public int price(@PathVariable String dish) {
+        return menu.priceOf(dish);
     }
 }
 ```
 
-**Expected output**
+Read MenuService.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
 
-```output
-miss order 12
-```
+The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
 
-## 4. Keys and TTL
+Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
 
-Picture a whiteboard. The key for order 12 must contain id 12, not only amount 100, or two orders will collide. On the right write the name Keys and TTL. The key is the string that finds the value. TTL is the time after which the value drops by itself. The two sides belong together, or the answer is only a slogan.
+Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. MenuService.java is on that path even when the method you are reading is not the one that throws.
 
-A service that only rehearses the success path will ship the bug. An infinite TTL means stale data never leaves. Write the bad input under the good one.
+## Dry run
 
-### 4.1 Key design
+Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
 
-Separate the word from the effect. The word is Key design. The effect on the sample is next. The key must contain the part that makes the value unique. The id is unique. The amount is not.
+## Common mistakes
 
-Put the boundary next to the result. Joining unlimited user input into the key can become a memory attack. Do not invent a private metric for a company while you explain it.
-
-### 4.2 Expiry
-
-Hold the helper story to one order. After expiry the key becomes a miss and the next read comes from the source. Do the arithmetic or the status check out loud. Order 12 amount 100 stays in the cache until the TTL ends. That concrete line is the whole point of studying Expiry with amount 100.
-
-Before you close the page, say the break without looking. A very long TTL increases stale data. A very short TTL makes the cache useless. Then say the success sample again: order 12, amount 100, under the name Expiry. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A repeated read is one whose key is the same. The same order id is the same cache entry.
-line: Latency is the time the answer takes to arrive. A local cache is shorter than a network hop.
-line: The first call is a miss. The amount comes from the source and is put into the cache.
-line: The second read is a hit. The source does not run again. The stored value is returned.
-line: The update and the evict should be one flow, not something you remember later.
-line: Stale means the cache holds a value that is no longer the database value.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Editing MenuService.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
+- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
+- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
+- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
 
 ## Summary
 
-- **1. Why cache.** A repeated read means this in plain words. A repeated read is one whose key is the same. The same order id is the same cache entry. Walk the numbers before you add tool names. The first read of order 12 loads amount 100, and the second read returns that same 100. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Hit and miss.** Read this as a bug you want to prevent. The first call is a miss. The amount comes from the source and is put into the cache. The first read of order 12 loads amount 100 and the load count becomes 1. That is The first load with the numbers still visible, not a definition floating alone.
-- **3. Evict after update.** A reviewer asks what After an update changes for a single request. The update and the evict should be one flow, not something you remember later. You answer with the sample, not with a diagram full of arrows. When the amount for order 12 changes from 100, remove 12 from the cache, or the next read returns the old 100.
-- **4. Keys and TTL.** Separate the word from the effect. The word is Key design. The effect on the sample is next. The key must contain the part that makes the value unique. The id is unique. The amount is not.
-- **5. Edge.** Boundary: If the id changes, it is not a repeat. Do not give order 13 the 100 that belongs to order 12. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- MenuService.java is source in the food-order Maven project, and the site build runs that project's tests.
+- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
+- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
+- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
+- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: A repeated read is one whose key is the same. The same order id is the same cache entry. Sample: The first read of order 12 loads amount 100, and the second read returns that same 100.
-
-1. Write the inputs: order id 12 and amount 100. The node First holds that sample.
-2. Apply the rule: A repeated read is one whose key is the same. The same order id is the same cache entry.
-3. Compute the sample result: The first read of order 12 loads amount 100, and the second read returns that same 100.
-4. After that, write the boundary: If the id changes, it is not a repeat. Do not give order 13 the 100 that belongs to order 12.
-
-**Edges:** Boundary: If the id changes, it is not a repeat. Do not give order 13 the 100 that belongs to order 12. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run Latency. Start from order 12 with amount 100. What do you write on the page?
+1. What does the food-order test prove about MenuService.java?
 
 :::answer
-**Answer:** Direct answer: Latency is the time the answer takes to arrive. A local cache is shorter than a network hop. Sample: When order 12 amount 100 comes from cache, the user does not wait for the database round trip.
-
-1. Write the inputs: order id 12 and amount 100. The node Db holds that sample.
-2. Apply the rule: Latency is the time the answer takes to arrive. A local cache is shorter than a network hop.
-3. Compute the sample result: When order 12 amount 100 comes from cache, the user does not wait for the database round trip.
-4. After that, write the boundary: A cache hit can still be slow when the value is huge or a lock gets stuck.
-
-**Edges:** Boundary: A cache hit can still be slow when the value is huge or a lock gets stuck. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The Maven test boots the Spring context and calls the API. MenuService.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
 :::
 
-3. Why does The first load change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What is the status when the token is missing, and when the dish is blank?
 
 :::answer
-**Answer:** Direct answer: The first call is a miss. The amount comes from the source and is put into the cache. Sample: The first read of order 12 loads amount 100 and the load count becomes 1.
-
-1. Write the inputs: order id 12 and amount 100. The node Miss holds that sample.
-2. Apply the rule: The first call is a miss. The amount comes from the source and is put into the cache.
-3. Compute the sample result: The first read of order 12 loads amount 100 and the load count becomes 1.
-4. After that, write the boundary: If the load fails, do not put an empty value in the cache, or later callers will treat the error as success.
-
-**Edges:** Boundary: If the load fails, do not put an empty value in the cache, or later callers will treat the error as success. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
 :::
 
-4. Walk The second read by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why does the page of orders include item names?
 
 :::answer
-**Answer:** Direct answer: The second read is a hit. The source does not run again. The stored value is returned. Sample: The second read of order 12 also returns 100, and the load count stays at 1.
-
-1. Write the inputs: order id 12 and amount 100. The node Hit holds that sample.
-2. Apply the rule: The second read is a hit. The source does not run again. The stored value is returned.
-3. Compute the sample result: The second read of order 12 also returns 100, and the load count stays at 1.
-4. After that, write the boundary: If two processes keep separate caches, a second read on one process can still be the first miss on the other.
-
-**Edges:** Boundary: If two processes keep separate caches, a second read on one process can still be the first miss on the other. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
 :::
 
-5. In a code reading of After an update, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: The update and the evict should be one flow, not something you remember later. Sample: When the amount for order 12 changes from 100, remove 12 from the cache, or the next read returns the old 100.
-
-1. Write the inputs: order id 12 and amount 100. The node Update holds that sample.
-2. Apply the rule: The update and the evict should be one flow, not something you remember later.
-3. Compute the sample result: When the amount for order 12 changes from 100, remove 12 from the cache, or the next read returns the old 100.
-4. After that, write the boundary: If evict fails and the update succeeds, stale data remains. Log that case.
-
-**Edges:** Boundary: If evict fails and the update succeeds, stale data remains. Log that case. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach A stale amount to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: Stale means the cache holds a value that is no longer the database value. Sample: If the database amount for order 12 has changed and the cache still shows 100, that 100 is stale.
-
-1. Write the inputs: order id 12 and amount 100. The node Old holds that sample.
-2. Apply the rule: Stale means the cache holds a value that is no longer the database value.
-3. Compute the sample result: If the database amount for order 12 has changed and the cache still shows 100, that 100 is stale.
-4. After that, write the boundary: Showing a stale amount on a money screen can cause a wrong decision. Keep the TTL short there, or make evict certain.
-
-**Edges:** Boundary: Showing a stale amount on a money screen can cause a wrong decision. Keep the TTL short there, or make evict certain. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Caching. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Uber.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is The first load, in one definition a fresher can repeat?
+Where does MenuService.java live?
 ---
-The first call is a miss. The amount comes from the source and is put into the cache. The sample for this answer is order 12 with amount 100. The first read of order 12 loads amount 100 and the load count becomes 1. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If the load fails, do not put an empty value in the cache, or later callers will treat the error as success. The success case and the break both belong in the answer.
+It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
 :::
 
 :::qa
-How do you dry-run The second read on order 12 with amount 100?
+Which annotations does this project actually use?
 ---
-The second read is a hit. The source does not run again. The stored value is returned. The sample for this answer is order 12 with amount 100. The second read of order 12 also returns 100, and the load count stays at 1. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If two processes keep separate caches, a second read on one process can still be the first miss on the other. The success case and the break both belong in the answer.
+OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of After an update?
+What does Flyway do here?
 ---
-The update and the evict should be one flow, not something you remember later. The sample for this answer is order 12 with amount 100. When the amount for order 12 changes from 100, remove 12 from the cache, or the next read returns the old 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If evict fails and the update succeeds, stale data remains. Log that case. The success case and the break both belong in the answer.
+V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for A stale amount?
+How does the JWT filter decide?
 ---
-Stale means the cache holds a value that is no longer the database value. The sample for this answer is order 12 with amount 100. If the database amount for order 12 has changed and the cache still shows 100, that 100 is stale. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Showing a stale amount on a money screen can cause a wrong decision. Keep the TTL short there, or make evict certain. The success case and the break both belong in the answer.
+It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining A repeated read?
+What fails on a stale version?
 ---
-A repeated read is one whose key is the same. The same order id is the same cache entry. The sample for this answer is order 12 with amount 100. The first read of order 12 loads amount 100, and the second read returns that same 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If the id changes, it is not a repeat. Do not give order 13 the 100 that belongs to order 12. The success case and the break both belong in the answer.
+KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
 :::
 
-:::qa
-Which small numbers do you write for Latency, and why those numbers?
----
-Latency is the time the answer takes to arrive. A local cache is shorter than a network hop. The sample for this answer is order 12 with amount 100. When order 12 amount 100 comes from cache, the user does not wait for the database round trip. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. A cache hit can still be slow when the value is huge or a lock gets stuck. The success case and the break both belong in the answer.
-:::
+Read these next. They are the official pages for the libraries this project uses.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

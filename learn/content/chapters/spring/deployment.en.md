@@ -3,283 +3,119 @@ title: "Deployment: jar and environment"
 slug: deployment
 section: spring
 description: "Learn jar and environment deployment with the port and tax coming from the environment."
-tags: [jar, environment, deploy]
+tags: ["jar","environment","deploy"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Deployment: jar and environment is a rule you should be able to say out loud in a backend interview. Deployment means running the built jar on a machine, and keeping config in the environment instead of inside the code. A picture that helps: one box contains the whole shop, and a board outside says what the rate is today. By the end you should trace those two numbers without guessing.
+The food-order API is one Spring Boot project, and this chapter is the piece named application.properties. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
 
-The chapter walks four stops: The runnable jar, Environment, Profiles in prod, and Health on the host. The edge case that should stay in your notes is this: a dev password that ships with the prod jar is the cheapest and largest incident. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. The runnable jar
+Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. application.properties is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
 
-Learn the rule by executing it once. A runnable jar is the file you start with java -jar. It contains classes and libraries. The execution is small on purpose: order 12, amount 100. The jar for the app that serves order 12 can be thought of as three parts: app.jar, classes, and lib. After that execution, The runnable jar is a thing you did, not a heading you memorised.
+## Example
 
-The failure mode is part of the feature. Copying only the classes folder and leaving the libraries behind makes the process fail at startup with class not found. If you describe only the green case, a reviewer will ask what The runnable jar does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
 
-### 1.1 One runnable jar
-
-One runnable jar means this in plain words. One jar means the deploy unit is one file. The machine does not need a separate server install. Walk the numbers before you add tool names. If you cannot recompute that by hand, the definition is still foggy.
-
-The boundary for One runnable jar is the case people skip. Starting two jars on the same port makes the second bind fail. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
-
-### 1.2 Inside the jar
-
-Start from the sample, then attach the name. Order 12 carries amount 100. The code for order 12 is in classes, and a library that helps compute amount 100 can sit in lib. Call this part Inside the jar. Inside a Boot jar, classes hold your code and lib holds dependencies. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. Pulling lib out and swapping a version means you are not running what you tested. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Inside the jar unfinished if you skip that line.
-
-This program shows Inside the jar with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java BootJarParts.java run
-public class BootJarParts {
-    public static void main(String[] args) {
-        // concept-model lists three pieces you expect inside a boot jar
-        String[] parts = {"app.jar", "BOOT-INF/classes", "BOOT-INF/lib"};
-        System.out.println(String.join(" ", parts));
-    }
-}
+```properties project:src/main/resources/application.properties
+spring.application.name=food-order
+spring.datasource.url=jdbc:h2:mem:food;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+spring.datasource.username=sa
+spring.datasource.password=
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.open-in-view=false
+spring.flyway.enabled=true
+app.jwt.secret=food-order-lesson-secret-key-32b
 ```
 
-**Expected output**
+Read application.properties as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
 
-```output
-app.jar BOOT-INF/classes BOOT-INF/lib
-```
+The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
 
-## 2. Environment
+Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
 
-Hold the helper story to one order. The environment is the set of values outside the process. The code stays the same on every machine, and the values change. Do the arithmetic or the status check out loud. PORT 8080 and TAX 5 make tax 5 on amount 100 for order 12. That concrete line is the whole point of studying Environment with amount 100.
+Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. application.properties is on that path even when the method you are reading is not the one that throws.
 
-Before you close the page, say the break without looking. Keeping config by editing a file by hand on the machine means the next deploy will wipe it or forget it. Then say the success sample again: order 12, amount 100, under the name Environment. If either sentence is missing, the revision is not done.
+## Dry run
 
-### 2.1 Port and tax
+Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
 
-Read this as a bug you want to prevent. The port says where the process listens. Tax says what percent applies to the amount. For order 12, TAX 5 on amount 100 makes tax 5, and the port is 8080. That is Port and tax with the numbers still visible, not a definition floating alone.
+## Common mistakes
 
-Interviews stall on the edge, not on the definition. If you write port 8080 in code, a second machine needs a new build to change it. Keep amount 100 as the good input for Port and tax, then show the input that must not follow the same branch. That pair is the answer.
-
-This program shows Port and tax with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java EnvPortTax.java run
-public class EnvPortTax {
-    public static void main(String[] args) {
-        // concept-model reads PORT and TAX from a map instead of hard-coding them in the method
-        java.util.Map<String, String> env = new java.util.HashMap<>();
-        env.put("PORT", "8080");
-        env.put("TAX", "5");
-        int port = Integer.parseInt(env.get("PORT"));
-        int tax = Integer.parseInt(env.get("TAX"));
-        int amount = 100;
-        System.out.println("port " + port + " tax " + (amount * tax / 100) + " order 12");
-    }
-}
-```
-
-**Expected output**
-
-```output
-port 8080 tax 5 order 12
-```
-
-### 2.2 Code and config apart
-
-Picture a whiteboard. On the right write the name Code and config apart. The same jar can run on many machines when config comes from the environment. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Baking config into the jar sends the secret into that same artifact. Write the bad input under the good one.
-
-## 3. Profiles in prod
-
-Start from the sample, then attach the name. Order 12 carries amount 100. In prod, order 12 sends amount 100 through the real gateway, not the dev gateway. Call this part Profiles in prod. The prod profile is the file or flag that selects production values. A dev password does not belong there. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. If you forget the profile flag, a prod host can start from the dev file. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Profiles in prod unfinished if you skip that line.
-
-### 3.1 Prod profile
-
-A reviewer asks what Prod profile changes for a single request. The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 uses the real rate when the prod flag is set.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Prod profile. Then apply this break: If the flag is wrong and the app still starts, health can look up while it writes to the wrong database. Both checks belong in the spoken answer.
-
-### 3.2 No dev password in prod
-
-Learn the rule by executing it once. A dev password is weak on purpose. Leaving it in prod is an open door. The execution is small on purpose: order 12, amount 100. After that execution, No dev password in prod is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. If you name the example file like a prod profile, people will commit it thinking it is real. If you describe only the green case, a reviewer will ask what No dev password in prod does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-## 4. Health on the host
-
-Picture a whiteboard. The process for order 12 can be listening on the port, but it is not ready if the database for amount 100 is not ready. On the right write the name Health on the host. Process up means the JVM is alive. Ready means it is fit to take traffic. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. If you send traffic only because the process is up, the first requests will fail. Write the bad input under the good one.
-
-### 4.1 Process up
-
-Separate the word from the effect. The word is Process up. The effect on the sample is next. Up means the process has not crashed. It does not tell you the dependency is fine. The jar for order 12 is running and port 8080 is bound. That is up.
-
-Put the boundary next to the result. A process can stay up during a deadlock or a full thread pool and still take no requests. Do not invent a private metric for a company while you explain it.
-
-### 4.2 Ready versus live
-
-Hold the helper story to one order. A live check is for restarting the process. A ready check is for sending traffic. Do the arithmetic or the status check out loud. Order 12 is ready when a tiny database query related to amount 100 passes. That concrete line is the whole point of studying Ready versus live with amount 100.
-
-Before you close the page, say the break without looking. If you make ready so heavy that it times out, the load balancer will restart a process that was only slow. Then say the success sample again: order 12, amount 100, under the name Ready versus live. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: One jar means the deploy unit is one file. The machine does not need a separate server install.
-line: Inside a Boot jar, classes hold your code and lib holds dependencies.
-line: The port says where the process listens. Tax says what percent applies to the amount.
-line: The same jar can run on many machines when config comes from the environment.
-line: The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code.
-line: A dev password is weak on purpose. Leaving it in prod is an open door.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Editing application.properties in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
+- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
+- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
+- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
 
 ## Summary
 
-- **1. The runnable jar.** One runnable jar means this in plain words. One jar means the deploy unit is one file. The machine does not need a separate server install. Walk the numbers before you add tool names. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Environment.** Read this as a bug you want to prevent. The port says where the process listens. Tax says what percent applies to the amount. For order 12, TAX 5 on amount 100 makes tax 5, and the port is 8080. That is Port and tax with the numbers still visible, not a definition floating alone.
-- **3. Profiles in prod.** A reviewer asks what Prod profile changes for a single request. The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 uses the real rate when the prod flag is set.
-- **4. Health on the host.** Separate the word from the effect. The word is Process up. The effect on the sample is next. Up means the process has not crashed. It does not tell you the dependency is fine. The jar for order 12 is running and port 8080 is bound. That is up.
-- **5. Edge.** Boundary: Starting two jars on the same port makes the second bind fail. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- application.properties is source in the food-order Maven project, and the site build runs that project's tests.
+- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
+- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
+- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
+- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: One jar means the deploy unit is one file. The machine does not need a separate server install.
-
-1. Write the inputs: order id 12 and amount 100. The node Build holds that sample.
-2. Apply the rule: One jar means the deploy unit is one file. The machine does not need a separate server install.
-3.
-4. After that, write the boundary: Starting two jars on the same port makes the second bind fail.
-
-**Edges:** Boundary: Starting two jars on the same port makes the second bind fail. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run Inside the jar. Start from order 12 with amount 100. What do you write on the page?
+1. What does the food-order test prove about application.properties?
 
 :::answer
-**Answer:** Direct answer: Inside a Boot jar, classes hold your code and lib holds dependencies. Sample: The code for order 12 is in classes, and a library that helps compute amount 100 can sit in lib.
-
-1. Write the inputs: order id 12 and amount 100. The node App holds that sample.
-2. Apply the rule: Inside a Boot jar, classes hold your code and lib holds dependencies.
-3. Compute the sample result: The code for order 12 is in classes, and a library that helps compute amount 100 can sit in lib.
-4. After that, write the boundary: Pulling lib out and swapping a version means you are not running what you tested.
-
-**Edges:** Boundary: Pulling lib out and swapping a version means you are not running what you tested. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The Maven test boots the Spring context and calls the API. application.properties is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
 :::
 
-3. Why does Port and tax change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What is the status when the token is missing, and when the dish is blank?
 
 :::answer
-**Answer:** Direct answer: The port says where the process listens. Tax says what percent applies to the amount. Sample: For order 12, TAX 5 on amount 100 makes tax 5, and the port is 8080.
-
-1. Write the inputs: order id 12 and amount 100. The node PORT holds that sample.
-2. Apply the rule: The port says where the process listens. Tax says what percent applies to the amount.
-3. Compute the sample result: For order 12, TAX 5 on amount 100 makes tax 5, and the port is 8080.
-4. After that, write the boundary: If you write port 8080 in code, a second machine needs a new build to change it.
-
-**Edges:** Boundary: If you write port 8080 in code, a second machine needs a new build to change it. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
 :::
 
-4. Walk Code and config apart by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why does the page of orders include item names?
 
 :::answer
-**Answer:** Direct answer: The same jar can run on many machines when config comes from the environment.
-
-1. Write the inputs: order id 12 and amount 100. The node Build holds that sample.
-2. Apply the rule: The same jar can run on many machines when config comes from the environment.
-3.
-4. After that, write the boundary: Baking config into the jar sends the secret into that same artifact.
-
-**Edges:** Boundary: Baking config into the jar sends the secret into that same artifact. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
 :::
 
-5. In a code reading of Prod profile, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code. Sample: Order 12 with amount 100 uses the real rate when the prod flag is set.
-
-1. Write the inputs: order id 12 and amount 100. The node Flag holds that sample.
-2. Apply the rule: The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code.
-3. Compute the sample result: Order 12 with amount 100 uses the real rate when the prod flag is set.
-4. After that, write the boundary: If the flag is wrong and the app still starts, health can look up while it writes to the wrong database.
-
-**Edges:** Boundary: If the flag is wrong and the app still starts, health can look up while it writes to the wrong database. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach No dev password in prod to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: A dev password is weak on purpose. Leaving it in prod is an open door.
-
-1. Write the inputs: order id 12 and amount 100. The node Dev holds that sample.
-2. Apply the rule: A dev password is weak on purpose. Leaving it in prod is an open door.
-3.
-4. After that, write the boundary: If you name the example file like a prod profile, people will commit it thinking it is real.
-
-**Edges:** Boundary: If you name the example file like a prod profile, people will commit it thinking it is real. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Deployment: jar and environment. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Amazon.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is Port and tax, in one definition a fresher can repeat?
+Where does application.properties live?
 ---
-The port says where the process listens. Tax says what percent applies to the amount. The sample for this answer is order 12 with amount 100. For order 12, TAX 5 on amount 100 makes tax 5, and the port is 8080. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If you write port 8080 in code, a second machine needs a new build to change it. The success case and the break both belong in the answer.
+It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
 :::
 
 :::qa
-How do you dry-run Code and config apart on order 12 with amount 100?
+Which annotations does this project actually use?
 ---
-The same jar can run on many machines when config comes from the environment. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Baking config into the jar sends the secret into that same artifact. The success case and the break both belong in the answer.
+OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Prod profile?
+What does Flyway do here?
 ---
-The prod flag is supplied when the process starts. Do not pick the profile with an if on the host name inside code. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 uses the real rate when the prod flag is set. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If the flag is wrong and the app still starts, health can look up while it writes to the wrong database. The success case and the break both belong in the answer.
+V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for No dev password in prod?
+How does the JWT filter decide?
 ---
-A dev password is weak on purpose. Leaving it in prod is an open door. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If you name the example file like a prod profile, people will commit it thinking it is real. The success case and the break both belong in the answer.
+It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining One runnable jar?
+What fails on a stale version?
 ---
-One jar means the deploy unit is one file. The machine does not need a separate server install. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Starting two jars on the same port makes the second bind fail. The success case and the break both belong in the answer.
+KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
 :::
 
-:::qa
-Which small numbers do you write for Inside the jar, and why those numbers?
----
-Inside a Boot jar, classes hold your code and lib holds dependencies. The sample for this answer is order 12 with amount 100. The code for order 12 is in classes, and a library that helps compute amount 100 can sit in lib. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. Pulling lib out and swapping a version means you are not running what you tested. The success case and the break both belong in the answer.
-:::
+Read these next. They are the official pages for the libraries this project uses.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

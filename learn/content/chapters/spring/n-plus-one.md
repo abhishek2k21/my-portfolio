@@ -1,283 +1,174 @@
 ---
-description: "N+1 ko ek chhota example se samjho, kyunki ek list query ke baad har row ki alag query hoti hai."
 title: "N+1 queries"
 slug: n-plus-one
 section: spring
-
-tags: [n-plus-one, join-fetch, lazy]
+description: "N+1 ko ek chhota example se samjho, kyunki ek list query ke baad har row ki alag query hoti hai."
+tags: ["n-plus-one","join-fetch","lazy"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-N+1 queries woh rule hai jo backend interview mein zor se bolna chahiye. N+1 ka matlab hai pehli query N parents laati hai, phir har parent ke child ke liye ek extra query chalti hai. Ek tasveer jo madad karti hai: teen parcels ki list ek baar maangi, phir har parcel ka bill alag se counter se pucha. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file OrderItem.java hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
 
-Is chapter mein char stops hain: Extra queries, Yeh dikhta kyun hai, Fix, Notice kaise karo. Jo edge notes mein rehni chahiye woh yeh hai: teen orders pe queries 4 hoti hain, ek list aur teen children, jab tak join na ho. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. Extra queries
+Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. OrderItem.java usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
 
-Rule ko ek baar chala kar seekho. Extra query woh hai jo loop ke andar chup kar database tak jaati hai. Execution chhoti hai: order 12, amount 100. Teen orders mein queries 1 plus 3, yaani 4, hoti hain, aur sample order 12 ki amount 100 hai. Uske baad Extra queries woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+## Example
 
-Failure mode feature ka hissa hai. Ek order pe problem chhoti dikhti hai. Sau orders pe wahi pattern sau extra queries ban jata hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Extra queries kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
 
-### 1.1 1 plus N
+```java project:src/main/java/dev/learn/foodorder/order/OrderItem.java
+package dev.learn.foodorder.order;
 
-1 plus N ka matlab yeh hai. 1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Teen orders ke liye queries 4 hoti hain, aur sample order 12 amount 100 dikhata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. N ko page size samjho. Page bada karoge to extra queries bhi badhengi. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se 1 plus N poora nahi hota.
+@Entity
+@Table(name = "order_item")
+public class OrderItem {
 
-Yeh program 1 plus N ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-```java CountNPlusOne.java run
-public class CountNPlusOne {
-    public static void main(String[] args) {
-        // concept-model counts 1 query for the list plus 1 query per order
-        int orders = 3;
-        int queries = 1 + orders;
-        System.out.println("queries " + queries + " sample order 12 amount 100");
+    private String name;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id", nullable = false)
+    private KitchenOrder order;
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public KitchenOrder getOrder() {
+        return order;
+    }
+
+    public void setOrder(KitchenOrder order) {
+        this.order = order;
     }
 }
 ```
 
-**Expected output**
+```java project:src/main/java/dev/learn/foodorder/order/OrderRepository.java
+package dev.learn.foodorder.order;
 
-```output
-queries 4 sample order 12 amount 100
-```
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-### 1.2 Teen orders char queries
+public interface OrderRepository extends JpaRepository<KitchenOrder, Long> {
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order ids mein 12 hai, amount 100 usi sample pe hai, lekin query count 4 tab bhi hai. Is walk ka naam Teen orders char queries hai. Chhota count whiteboard pe likho. Teen parents, char round trips. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Sirf ek order test karoge to 2 queries dikhengi aur bug chhota lagega. Teen se count karo. Teen orders char queries ko edge ke bina chhodna nahi chahiye.
-
-## 2. Yeh dikhta kyun hai
-
-Ek hi order ki kahani rakho. Lazy association ka matlab hai child tab load hota hai jab pehli baar use chhuo. Hisaab ya status check zor se bolo. Loop teen orders pe chale aur har ek ka item padhe, to order 12 amount 100 ke saath teen extra queries mein se ek ban jata hai. Amount 100 wala yeh concrete line hi Yeh dikhta kyun hai padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. JSON serializer bhi field padh kar lazy load chala sakta hai, aapke loop ke bina. Phir success sample dobara bolo: order 12, amount 100, naam Yeh dikhta kyun hai. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 Lazy list
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Lazy list shuru mein khali proxy hoti hai. Use padhte hi database call hoti hai. Order 12 amount 100 parent query mein aa chuka hota hai, lekin uske items alag query se aate hain. Yahi Lazy list hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Session band hone ke baad lazy touch karoge to error aayega, extra query bhi nahi. Amount 100 ko Lazy list ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-### 2.2 Har item ek call
-
-Teen items mein se ek order 12 ka hai amount 100 ke saath, aur uske liye bhi ek call jaati hai. Right side pe naam Har item ek call likho. Har item ka alag call isliye hota hai kyunki association ne pehle se data nahi maanga. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Cache laga doge to pehli request phir bhi N plus 1 rahegi. Cache doosri request ko bachata hai, pehli ko nahi. Good input ke neeche bad input likho.
-
-## 3. Fix
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Teen orders ab queries 1 hoti hain, sample id 12 ke saath. Is walk ka naam Fix hai. Join fetch parent aur child ko ek SQL mein laata hai. Entity graph bhi wahi irada likhta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Join ke saath paging karoge to rows duplicate ho sakti hain aur page size jhoot bol sakti hai. Fix ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 Join fetch
-
-Reviewer poochta hai ki Join fetch ek request pe kya badalta hai. Join fetch query mein hi child columns le aata hai, baad ke loop ko alag call ki zaroorat nahi rehti. Jawab sample se do, arrow wale diagram se nahi. Teen orders aur sample 12 ab ek query mein aate hain, amount 100 usi result mein hota hai.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Join fetch ka happy path hai. Phir yeh break lagao: Bahut bade collection pe ek hi join bahut si rows bana sakta hai. Kabhi do queries, parents phir children by ids, behtar hoti hain. Dono check boli hui answer mein hone chahiye.
-
-Yeh program Join fetch ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java CountJoinFetch.java run
-public class CountJoinFetch {
-    public static void main(String[] args) {
-        // concept-model of one join query for the same 3 orders
-        int orders = 3;
-        int queries = 1;
-        System.out.println("queries " + queries + " orders " + orders + " sample 12");
-    }
+    @EntityGraph(attributePaths = "items")
+    @Override
+    Page<KitchenOrder> findAll(Pageable pageable);
 }
 ```
 
-**Expected output**
+ OrderItem.java ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
 
-```output
-queries 1 orders 3 sample 12
-```
+List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
 
-### 3.2 Ek query
+Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
 
-Rule ko ek baar chala kar seekho. Ek query ka matlab hai round trip ek hai. Data wahi hai, sirf baar baar jaana band hua. Execution chhoti hai: order 12, amount 100. Queries 1, orders 3, sample 12. Amount 100 ab alag call ka wait nahi karta. Uske baad Ek query woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. OrderItem.java us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
 
-Failure mode feature ka hissa hai. Ek query tab jhoot hai jab uske baad phir bhi koi lazy field chhui jaaye. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Ek query kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+## Dry run
 
-## 4. Notice kaise karo
+Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
 
-Order 12 amount 100 wali list load karte waqt log mein char SQL dikhein to N plus 1 hai. Right side pe naam Notice kaise karo likho. Notice karne ka tarika SQL log ya test assertion hai jo query count pakde. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+## Common mistakes
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Production pe pehli baar notice karna mehnga hai. Test mein count assert karo. Good input ke neeche bad input likho.
-
-### 4.1 SQL log
-
-Shabd aur asar alag karo. Shabd SQL log hai. SQL log har statement dikhata hai. Aap unhe ginte ho, sirf time nahi dekhte. Order 12 amount 100 ke page pe char statements hon to list query ke baad teen child queries hain. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Log band karke sirf latency dekhoge to slow query aur N plus 1 ek jaise dikhenge. Company ka private number mat ghado.
-
-### 4.2 Test mein count
-
-Ek hi order ki kahani rakho. Test teen orders banata hai, list load karta hai, aur expect karta hai ki queries 1 hon. Hisaab ya status check zor se bolo. Sample order 12 amount 100 un teen mein hai, taaki assertion khali list pe na ho. Amount 100 wala yeh concrete line hi Test mein count padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Ek order wala test N plus 1 ko 2 queries tak chhupa deta hai aur assertion kamzor rehti hai. Phir success sample dobara bolo: order 12, amount 100, naam Test mein count. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: 1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query.
-line: Chhota count whiteboard pe likho. Teen parents, char round trips.
-line: Lazy list shuru mein khali proxy hoti hai. Use padhte hi database call hoti hai.
-line: Har item ka alag call isliye hota hai kyunki association ne pehle se data nahi maanga.
-line: Join fetch query mein hi child columns le aata hai, baad ke loop ko alag call ki zaroorat nahi rehti.
-line: Ek query ka matlab hai round trip ek hai. Data wahi hai, sirf baar baar jaana band hua.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- OrderItem.java ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
+- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
+- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
+- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
 
 ## Summary
 
-- **1. Extra queries.** 1 plus N ka matlab yeh hai. 1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Teen orders ke liye queries 4 hoti hain, aur sample order 12 amount 100 dikhata hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Yeh dikhta kyun hai.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Lazy list shuru mein khali proxy hoti hai. Use padhte hi database call hoti hai. Order 12 amount 100 parent query mein aa chuka hota hai, lekin uske items alag query se aate hain. Yahi Lazy list hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Fix.** Reviewer poochta hai ki Join fetch ek request pe kya badalta hai. Join fetch query mein hi child columns le aata hai, baad ke loop ko alag call ki zaroorat nahi rehti. Jawab sample se do, arrow wale diagram se nahi. Teen orders aur sample 12 ab ek query mein aate hain, amount 100 usi result mein hota hai.
-- **4. Notice kaise karo.** Shabd aur asar alag karo. Shabd SQL log hai. SQL log har statement dikhata hai. Aap unhe ginte ho, sirf time nahi dekhte. Order 12 amount 100 ke page pe char statements hon to list query ke baad teen child queries hain. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: N ko page size samjho. Page bada karoge to extra queries bhi badhengi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- OrderItem.java food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
+- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
+- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
+- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
+- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: 1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query. Sample: Teen orders ke liye queries 4 hoti hain, aur sample order 12 amount 100 dikhata hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node List yahi sample hai.
-2. Rule lagao: 1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query.
-3. Sample ka result nikaalo: Teen orders ke liye queries 4 hoti hain, aur sample order 12 amount 100 dikhata hai.
-4. Uske baad boundary likho: N ko page size samjho. Page bada karoge to extra queries bhi badhengi.
-
-**Edges:** Boundary: N ko page size samjho. Page bada karoge to extra queries bhi badhengi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Teen orders char queries ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. food-order test OrderItem.java ke baare mein kya sabit karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Chhota count whiteboard pe likho. Teen parents, char round trips. Sample: Order ids mein 12 hai, amount 100 usi sample pe hai, lekin query count 4 tab bhi hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node 3 yahi sample hai.
-2. Rule lagao: Chhota count whiteboard pe likho. Teen parents, char round trips.
-3. Sample ka result nikaalo: Order ids mein 12 hai, amount 100 usi sample pe hai, lekin query count 4 tab bhi hai.
-4. Uske baad boundary likho: Sirf ek order test karoge to 2 queries dikhengi aur bug chhota lagega. Teen se count karo.
-
-**Edges:** Boundary: Sirf ek order test karoge to 2 queries dikhengi aur bug chhota lagega. Teen se count karo. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Maven test Spring context boot karta hai aur API call karta hai. OrderItem.java us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
 :::
 
-3. Lazy list amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Token na ho to status kya hai, aur dish khaali ho to?
 
 :::answer
-**Jawab:** Seedha jawab: Lazy list shuru mein khali proxy hoti hai. Use padhte hi database call hoti hai. Sample: Order 12 amount 100 parent query mein aa chuka hota hai, lekin uske items alag query se aate hain.
-
-1. Inputs likho: order id 12 aur amount 100. Node Parent yahi sample hai.
-2. Rule lagao: Lazy list shuru mein khali proxy hoti hai. Use padhte hi database call hoti hai.
-3. Sample ka result nikaalo: Order 12 amount 100 parent query mein aa chuka hota hai, lekin uske items alag query se aate hain.
-4. Uske baad boundary likho: Session band hone ke baad lazy touch karoge to error aayega, extra query bhi nahi.
-
-**Edges:** Boundary: Session band hone ke baad lazy touch karoge to error aayega, extra query bhi nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
 :::
 
-4. Har item ek call ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Order ke page pe item names kyun aate hain?
 
 :::answer
-**Jawab:** Seedha jawab: Har item ka alag call isliye hota hai kyunki association ne pehle se data nahi maanga. Sample: Teen items mein se ek order 12 ka hai amount 100 ke saath, aur uske liye bhi ek call jaati hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Item yahi sample hai.
-2. Rule lagao: Har item ka alag call isliye hota hai kyunki association ne pehle se data nahi maanga.
-3. Sample ka result nikaalo: Teen items mein se ek order 12 ka hai amount 100 ke saath, aur uske liye bhi ek call jaati hai.
-4. Uske baad boundary likho: Cache laga doge to pehli request phir bhi N plus 1 rahegi. Cache doosri request ko bachata hai, pehli ko nahi.
-
-**Edges:** Boundary: Cache laga doge to pehli request phir bhi N plus 1 rahegi. Cache doosri request ko bachata hai, pehli ko nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
 :::
 
-5. Join fetch ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: Join fetch query mein hi child columns le aata hai, baad ke loop ko alag call ki zaroorat nahi rehti. Sample: Teen orders aur sample 12 ab ek query mein aate hain, amount 100 usi result mein hota hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Parent yahi sample hai.
-2. Rule lagao: Join fetch query mein hi child columns le aata hai, baad ke loop ko alag call ki zaroorat nahi rehti.
-3. Sample ka result nikaalo: Teen orders aur sample 12 ab ek query mein aate hain, amount 100 usi result mein hota hai.
-4. Uske baad boundary likho: Bahut bade collection pe ek hi join bahut si rows bana sakta hai. Kabhi do queries, parents phir children by ids, behtar hoti hain.
-
-**Edges:** Boundary: Bahut bade collection pe ek hi join bahut si rows bana sakta hai. Kabhi do queries, parents phir children by ids, behtar hoti hain. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Ek query sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Ek query ka matlab hai round trip ek hai. Data wahi hai, sirf baar baar jaana band hua. Sample: Queries 1, orders 3, sample 12. Amount 100 ab alag call ka wait nahi karta.
-
-1. Inputs likho: order id 12 aur amount 100. Node Before yahi sample hai.
-2. Rule lagao: Ek query ka matlab hai round trip ek hai. Data wahi hai, sirf baar baar jaana band hua.
-3. Sample ka result nikaalo: Queries 1, orders 3, sample 12. Amount 100 ab alag call ka wait nahi karta.
-4. Uske baad boundary likho: Ek query tab jhoot hai jab uske baad phir bhi koi lazy field chhui jaaye.
-
-**Edges:** Boundary: Ek query tab jhoot hai jab uske baad phir bhi koi lazy field chhui jaaye. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-N+1 queries pe ek chhota note likho. Kam se kam char line hon, aur Myntra ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Lazy list kya hai, ek aisi definition mein jo fresher dohra sake?
+OrderItem.java kahan rehta hai?
 ---
-Lazy list shuru mein khali proxy hoti hai. Use padhte hi database call hoti hai. Order 12 amount 100 parent query mein aa chuka hota hai, lekin uske items alag query se aate hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Session band hone ke baad lazy touch karoge to error aayega, extra query bhi nahi. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Har item ek call ko ek chhota example pe kaise dry-run karoge?
+Yeh project kaun se annotations sach mein use karta hai?
 ---
-Har item ka alag call isliye hota hai kyunki association ne pehle se data nahi maanga. Teen items mein se ek order 12 ka hai amount 100 ke saath, aur uske liye bhi ek call jaati hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Cache laga doge to pehli request phir bhi N plus 1 rahegi. Cache doosri request ko bachata hai, pehli ko nahi. Happy path aur break dono chahiye.
+OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
 :::
 
 :::qa
-Agar team Join fetch ki boundary ignore kare to kaun sa bug ship hota hai?
+Flyway yahan kya karta hai?
 ---
-Join fetch query mein hi child columns le aata hai, baad ke loop ko alag call ki zaroorat nahi rehti. Teen orders aur sample 12 ab ek query mein aate hain, amount 100 usi result mein hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Bahut bade collection pe ek hi join bahut si rows bana sakta hai. Kabhi do queries, parents phir children by ids, behtar hoti hain. Happy path aur break dono chahiye.
+V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
 :::
 
 :::qa
-Ek query ke liye sirf happy path interview mein kamzor jawab kyun hai?
+JWT filter faisla kaise karta hai?
 ---
-Ek query ka matlab hai round trip ek hai. Data wahi hai, sirf baar baar jaana band hua. Queries 1, orders 3, sample 12. Amount 100 ab alag call ka wait nahi karta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Ek query tab jhoot hai jab uske baad phir bhi koi lazy field chhui jaaye. Happy path aur break dono chahiye.
+Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
 :::
 
 :::qa
-1 plus N samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Stale version pe kya fail hota hai?
 ---
-1 plus N ka formula hai: parent list ki ek query, aur har parent ki child query. Teen orders ke liye queries 4 hoti hain, aur sample order 12 amount 100 dikhata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. N ko page size samjho. Page bada karoge to extra queries bhi badhengi. Happy path aur break dono chahiye.
+KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
 :::
 
-:::qa
-Teen orders char queries ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Chhota count whiteboard pe likho. Teen parents, char round trips. Order ids mein 12 hai, amount 100 usi sample pe hai, lekin query count 4 tab bhi hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Sirf ek order test karoge to 2 queries dikhengi aur bug chhota lagega. Teen se count karo. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

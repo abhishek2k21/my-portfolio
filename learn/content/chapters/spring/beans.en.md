@@ -3,290 +3,132 @@ title: "Bean scope and lifecycle"
 slug: beans
 section: spring
 description: "Learn bean scope and lifecycle including a shared object and a fresh one."
-tags: [bean, scope, lifecycle]
+tags: ["bean","scope","lifecycle"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Bean scope and lifecycle is a rule you should be able to say out loud in a backend interview. Bean scope says how many objects are created, and the lifecycle says when an object is used after construction and when it is closed. A picture that helps: one cashier stays at the counter all day, while a new packet is taken for every parcel. By the end you should trace those two numbers without guessing.
+The food-order API is one Spring Boot project, and this chapter is the piece named MenuService.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
 
-The chapter walks four stops: Singleton scope, Prototype and request scope, Lifecycle callbacks, and Creation order. The edge case that should stay in your notes is this: a mutable counter on a shared bean lets one request change the count seen by another request. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. Singleton scope
+Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. MenuService.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
 
-Learn the rule by executing it once. Singleton scope means the container builds one object of that type and hands the same object out on every request. The execution is small on purpose: order 12, amount 100. Order 12 moves the counter to 1 on the first call, and the next call after amount 100 shows 2, because the object is the same. After that execution, Singleton scope is a thing you did, not a heading you memorised.
+## Example
 
-The failure mode is part of the feature. If a list or a counter on the singleton is mutated, the next request sees the old data. If you describe only the green case, a reviewer will ask what Singleton scope does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
 
-### 1.1 One shared instance
+```java project:src/main/java/dev/learn/foodorder/menu/MenuService.java
+package dev.learn.foodorder.menu;
 
-One shared instance means this in plain words. A singleton means one instance for the whole app, unless you deliberately construct a separate object. Walk the numbers before you add tool names. The first call for order 12 records hit 1, and the second call with amount 100 records hit 2, both on the same object. If you cannot recompute that by hand, the definition is still foggy.
+import java.util.concurrent.atomic.AtomicInteger;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
 
-The boundary for One shared instance is the case people skip. If you construct a fresh object, the counter starts at 1 and does not continue the shared counter. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
+@Service
+public class MenuService {
 
-This program shows One shared instance with the JDK only. It is a concept-model because the framework jars are not on the classpath.
+    private final AtomicInteger loads = new AtomicInteger();
 
-```java ScopeShare.java run
-public class ScopeShare {
-    static class Hits {
-        int n;
-        int next() { n += 1; return n; }
+    @Cacheable("menu")
+    public int priceOf(String dish) {
+        loads.incrementAndGet();
+        return "dosa".equals(dish) ? 120 : 80;
     }
-    public static void main(String[] args) {
-        // concept-model singleton shares one object, a new object starts again at 1
-        Hits shared = new Hits();
-        int a = shared.next();
-        int b = shared.next();
-        Hits fresh = new Hits();
-        int c = fresh.next();
-        System.out.println("shared " + a + " " + b + " fresh " + c + " order 12");
+
+    public int loads() {
+        return loads.get();
     }
 }
 ```
 
-**Expected output**
+Read MenuService.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
 
-```output
-shared 1 2 fresh 1 order 12
-```
+The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
 
-### 1.2 A mutable singleton
+Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
 
-Start from the sample, then attach the name. Order 12 carries amount 100. If order 12 writes amount 100 onto a shared field, the next order can read 100 even when its own amount is different. Call this part A mutable singleton. A mutable singleton is a shared bean whose field changes during a request, so the next caller sees that change. A fresher should be able to repeat those two sentences without a slide.
+Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. MenuService.java is on that path even when the method you are reading is not the one that throws.
 
-Now break the sample on purpose. Keep request data in a local variable, not in a singleton field, unless that data is truly global. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave A mutable singleton unfinished if you skip that line.
+## Dry run
 
-## 2. Prototype and request scope
+Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
 
-Hold the helper story to one order. Prototype gives a new object on every lookup, and request scope keeps one object for the duration of one HTTP request. Do the arithmetic or the status check out loud. Two lookups for order 12 return two different objects, and each keeps its own tally of amount 100. That concrete line is the whole point of studying Prototype and request scope with amount 100.
+## Common mistakes
 
-Before you close the page, say the break without looking. Asking for request scope outside a web request fails because the container has no current request. Then say the success sample again: order 12, amount 100, under the name Prototype and request scope. If either sentence is missing, the revision is not done.
-
-### 2.1 Prototype on each lookup
-
-Read this as a bug you want to prevent. Prototype scope means each lookup, such as a getBean style call, returns a new object and does not share the previous one. The first lookup for order 12 stores amount 100 on its own object, and the second lookup stores 100 on a different object. That is Prototype on each lookup with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. If you inject a prototype into a singleton only through the constructor, it is created once and stays that one object. Keep amount 100 as the good input for Prototype on each lookup, then show the input that must not follow the same branch. That pair is the answer.
-
-### 2.2 Request scope
-
-Picture a whiteboard. The request for order 12 keeps amount 100 on that bean until the response is finished. On the right write the name Request scope. Request scope means every lookup inside one HTTP request returns the same object, and the next request builds a new one. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Asking for request scope on a background thread fails, because that thread has no current request bound to it. Write the bad input under the good one.
-
-## 3. Lifecycle callbacks
-
-Start from the sample, then attach the name. Order 12 carries amount 100. The bean for order 12 logs construct, then use 100, then close. Call this part Lifecycle callbacks. The lifecycle has three big stops: construct, use, and close. Close is where a resource must be released. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. If the close method is skipped when an exception fires, a connection pool leaks. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Lifecycle callbacks unfinished if you skip that line.
-
-### 3.1 Construct then use
-
-A reviewer asks what Construct then use changes for a single request. After construction an init callback runs to make the bean ready, and amount should not be used before that callback. You answer with the sample, not with a diagram full of arrows. The bean for order 12 is constructed, init loads the rate, and only then is tax computed on amount 100.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Construct then use. Then apply this break: If init fails and you still call the method, amount 100 is calculated with an unfinished rate. Both checks belong in the spoken answer.
-
-### 3.2 Close and release
-
-Learn the rule by executing it once. The close callback runs when the container is shutting down, and that is the place to close a file or a client. The execution is small on purpose: order 12, amount 100. After order 12 uses amount 100, the log says close, which means the resource has been given back. After that execution, Close and release is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. Setting the object to null is not close. A pool keeps the connection until close is actually called. If you describe only the green case, a reviewer will ask what Close and release does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-This program shows Close and release with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java LifeCycleLog.java run
-public class LifeCycleLog {
-    public static void main(String[] args) {
-        // concept-model of construct, then use amount 100, then close
-        StringBuilder log = new StringBuilder();
-        log.append("construct ");
-        int amount = 100;
-        log.append("use ").append(amount).append(" ");
-        log.append("close order 12");
-        System.out.println(log);
-    }
-}
-```
-
-**Expected output**
-
-```output
-construct use 100 close order 12
-```
-
-## 4. Creation order
-
-Picture a whiteboard. Billing for order 12 is created only after the tax bean exists, so amount 100 has a rate. On the right write the name Creation order. The container builds the beans that others depend on first, and only then builds the beans that need them. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. A lazy bean is not created until the first request, so startup looks fast and the first call can be slow. Write the bad input under the good one.
-
-### 4.1 Dependencies first
-
-Separate the word from the effect. The word is Dependencies first. The effect on the sample is next. Creation order follows dependencies: a bean nobody needs yet can wait, and a bean that is required is built first. Before order 12, the tax bean is built, then billing, and then the method runs with amount 100.
-
-Put the boundary next to the result. If two beans depend on each other with no clear order, startup reports a circular error. Do not invent a private metric for a company while you explain it.
-
-### 4.2 Lazy bean
-
-Hold the helper story to one order. A lazy bean is not created at startup. The container builds it the first time someone asks for it. Do the arithmetic or the status check out loud. The first request, order 12 with amount 100, creates the lazy tax bean, and later calls reuse that object when the scope is singleton. That concrete line is the whole point of studying Lazy bean with amount 100.
-
-Before you close the page, say the break without looking. Lazy hides a configuration error from startup, so a bad config explodes on the first production request. Then say the success sample again: order 12, amount 100, under the name Lazy bean. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A singleton means one instance for the whole app, unless you deliberately construct a separate object.
-line: A mutable singleton is a shared bean whose field changes during a request, so the next caller sees that change.
-line: Prototype scope means each lookup, such as a getBean style call, returns a new object and does not share the previous one.
-line: Request scope means every lookup inside one HTTP request returns the same object, and the next request builds a new one.
-line: After construction an init callback runs to make the bean ready, and amount should not be used before that callback.
-line: The close callback runs when the container is shutting down, and that is the place to close a file or a client.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Editing MenuService.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
+- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
+- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
+- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
 
 ## Summary
 
-- **1. Singleton scope.** One shared instance means this in plain words. A singleton means one instance for the whole app, unless you deliberately construct a separate object. Walk the numbers before you add tool names. The first call for order 12 records hit 1, and the second call with amount 100 records hit 2, both on the same object. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Prototype and request scope.** Read this as a bug you want to prevent. Prototype scope means each lookup, such as a getBean style call, returns a new object and does not share the previous one. The first lookup for order 12 stores amount 100 on its own object, and the second lookup stores 100 on a different object. That is Prototype on each lookup with the numbers still visible, not a definition floating alone.
-- **3. Lifecycle callbacks.** A reviewer asks what Construct then use changes for a single request. After construction an init callback runs to make the bean ready, and amount should not be used before that callback. You answer with the sample, not with a diagram full of arrows. The bean for order 12 is constructed, init loads the rate, and only then is tax computed on amount 100.
-- **4. Creation order.** Separate the word from the effect. The word is Dependencies first. The effect on the sample is next. Creation order follows dependencies: a bean nobody needs yet can wait, and a bean that is required is built first. Before order 12, the tax bean is built, then billing, and then the method runs with amount 100.
-- **5. Edge.** Boundary: If you construct a fresh object, the counter starts at 1 and does not continue the shared counter. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- MenuService.java is source in the food-order Maven project, and the site build runs that project's tests.
+- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
+- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
+- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
+- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: A singleton means one instance for the whole app, unless you deliberately construct a separate object. Sample: The first call for order 12 records hit 1, and the second call with amount 100 records hit 2, both on the same object.
-
-1. Write the inputs: order id 12 and amount 100. The node Ask holds that sample.
-2. Apply the rule: A singleton means one instance for the whole app, unless you deliberately construct a separate object.
-3. Compute the sample result: The first call for order 12 records hit 1, and the second call with amount 100 records hit 2, both on the same object.
-4. After that, write the boundary: If you construct a fresh object, the counter starts at 1 and does not continue the shared counter.
-
-**Edges:** Boundary: If you construct a fresh object, the counter starts at 1 and does not continue the shared counter. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run A mutable singleton. Start from order 12 with amount 100. What do you write on the page?
+1. What does the food-order test prove about MenuService.java?
 
 :::answer
-**Answer:** Direct answer: A mutable singleton is a shared bean whose field changes during a request, so the next caller sees that change. Sample: If order 12 writes amount 100 onto a shared field, the next order can read 100 even when its own amount is different.
-
-1. Write the inputs: order id 12 and amount 100. The node State holds that sample.
-2. Apply the rule: A mutable singleton is a shared bean whose field changes during a request, so the next caller sees that change.
-3. Compute the sample result: If order 12 writes amount 100 onto a shared field, the next order can read 100 even when its own amount is different.
-4. After that, write the boundary: Keep request data in a local variable, not in a singleton field, unless that data is truly global.
-
-**Edges:** Boundary: Keep request data in a local variable, not in a singleton field, unless that data is truly global. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The Maven test boots the Spring context and calls the API. MenuService.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
 :::
 
-3. Why does Prototype on each lookup change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What is the status when the token is missing, and when the dish is blank?
 
 :::answer
-**Answer:** Direct answer: Prototype scope means each lookup, such as a getBean style call, returns a new object and does not share the previous one. Sample: The first lookup for order 12 stores amount 100 on its own object, and the second lookup stores 100 on a different object.
-
-1. Write the inputs: order id 12 and amount 100. The node Lookup holds that sample.
-2. Apply the rule: Prototype scope means each lookup, such as a getBean style call, returns a new object and does not share the previous one.
-3. Compute the sample result: The first lookup for order 12 stores amount 100 on its own object, and the second lookup stores 100 on a different object.
-4. After that, write the boundary: If you inject a prototype into a singleton only through the constructor, it is created once and stays that one object.
-
-**Edges:** Boundary: If you inject a prototype into a singleton only through the constructor, it is created once and stays that one object. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
 :::
 
-4. Walk Request scope by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why does the page of orders include item names?
 
 :::answer
-**Answer:** Direct answer: Request scope means every lookup inside one HTTP request returns the same object, and the next request builds a new one. Sample: The request for order 12 keeps amount 100 on that bean until the response is finished.
-
-1. Write the inputs: order id 12 and amount 100. The node Request holds that sample.
-2. Apply the rule: Request scope means every lookup inside one HTTP request returns the same object, and the next request builds a new one.
-3. Compute the sample result: The request for order 12 keeps amount 100 on that bean until the response is finished.
-4. After that, write the boundary: Asking for request scope on a background thread fails, because that thread has no current request bound to it.
-
-**Edges:** Boundary: Asking for request scope on a background thread fails, because that thread has no current request bound to it. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
 :::
 
-5. In a code reading of Construct then use, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: After construction an init callback runs to make the bean ready, and amount should not be used before that callback. Sample: The bean for order 12 is constructed, init loads the rate, and only then is tax computed on amount 100.
-
-1. Write the inputs: order id 12 and amount 100. The node Construct holds that sample.
-2. Apply the rule: After construction an init callback runs to make the bean ready, and amount should not be used before that callback.
-3. Compute the sample result: The bean for order 12 is constructed, init loads the rate, and only then is tax computed on amount 100.
-4. After that, write the boundary: If init fails and you still call the method, amount 100 is calculated with an unfinished rate.
-
-**Edges:** Boundary: If init fails and you still call the method, amount 100 is calculated with an unfinished rate. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach Close and release to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: The close callback runs when the container is shutting down, and that is the place to close a file or a client. Sample: After order 12 uses amount 100, the log says close, which means the resource has been given back.
-
-1. Write the inputs: order id 12 and amount 100. The node Use holds that sample.
-2. Apply the rule: The close callback runs when the container is shutting down, and that is the place to close a file or a client.
-3. Compute the sample result: After order 12 uses amount 100, the log says close, which means the resource has been given back.
-4. After that, write the boundary: Setting the object to null is not close. A pool keeps the connection until close is actually called.
-
-**Edges:** Boundary: Setting the object to null is not close. A pool keeps the connection until close is actually called. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Bean scope and lifecycle. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Zomato.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is Prototype on each lookup, in one definition a fresher can repeat?
+Where does MenuService.java live?
 ---
-Prototype scope means each lookup, such as a getBean style call, returns a new object and does not share the previous one. The sample for this answer is order 12 with amount 100. The first lookup for order 12 stores amount 100 on its own object, and the second lookup stores 100 on a different object. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If you inject a prototype into a singleton only through the constructor, it is created once and stays that one object. The success case and the break both belong in the answer.
+It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
 :::
 
 :::qa
-How do you dry-run Request scope on order 12 with amount 100?
+Which annotations does this project actually use?
 ---
-Request scope means every lookup inside one HTTP request returns the same object, and the next request builds a new one. The sample for this answer is order 12 with amount 100. The request for order 12 keeps amount 100 on that bean until the response is finished. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Asking for request scope on a background thread fails, because that thread has no current request bound to it. The success case and the break both belong in the answer.
+OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Construct then use?
+What does Flyway do here?
 ---
-After construction an init callback runs to make the bean ready, and amount should not be used before that callback. The sample for this answer is order 12 with amount 100. The bean for order 12 is constructed, init loads the rate, and only then is tax computed on amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If init fails and you still call the method, amount 100 is calculated with an unfinished rate. The success case and the break both belong in the answer.
+V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for Close and release?
+How does the JWT filter decide?
 ---
-The close callback runs when the container is shutting down, and that is the place to close a file or a client. The sample for this answer is order 12 with amount 100. After order 12 uses amount 100, the log says close, which means the resource has been given back. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Setting the object to null is not close. A pool keeps the connection until close is actually called. The success case and the break both belong in the answer.
+It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining One shared instance?
+What fails on a stale version?
 ---
-A singleton means one instance for the whole app, unless you deliberately construct a separate object. The sample for this answer is order 12 with amount 100. The first call for order 12 records hit 1, and the second call with amount 100 records hit 2, both on the same object. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If you construct a fresh object, the counter starts at 1 and does not continue the shared counter. The success case and the break both belong in the answer.
+KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
 :::
 
-:::qa
-Which small numbers do you write for A mutable singleton, and why those numbers?
----
-A mutable singleton is a shared bean whose field changes during a request, so the next caller sees that change. The sample for this answer is order 12 with amount 100. If order 12 writes amount 100 onto a shared field, the next order can read 100 even when its own amount is different. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. Keep request data in a local variable, not in a singleton field, unless that data is truly global. The success case and the break both belong in the answer.
-:::
+Read these next. They are the official pages for the libraries this project uses.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

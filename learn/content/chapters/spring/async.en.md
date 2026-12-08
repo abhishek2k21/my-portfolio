@@ -3,281 +3,139 @@ title: "Async work"
 slug: async
 section: spring
 description: "Learn async work where the caller gets an answer now and slow work runs on a worker."
-tags: [async, executor, accepted]
+tags: ["async","executor","accepted"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Async work is a rule you should be able to say out loud in a backend interview. Async means the method runs on a worker that is not the caller thread, and the caller gets control back immediately. A picture that helps: the counter hands you a token, the receipt prints later, and the line does not wait there. By the end you should trace those two numbers without guessing.
+The food-order API is one Spring Boot project, and this chapter is the piece named TicketNotifier.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
 
-The chapter walks four stops: The async idea, The pool, The result, and What not to make async. The edge case that should stay in your notes is this: without a bounded pool, workers keep growing and the process either stalls or runs out of memory. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. The async idea
+Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. TicketNotifier.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
 
-Learn the rule by executing it once. The async annotation sends the method to a worker. The caller can return while the work is still running. The execution is small on purpose: order 12, amount 100. Mail for order 12 with amount 100 goes to a worker, and the caller can receive 202 immediately. After that execution, The async idea is a thing you did, not a heading you memorised.
+## Example
 
-The failure mode is part of the feature. An exception on the worker is invisible to the caller try catch unless a future carries it. If you describe only the green case, a reviewer will ask what The async idea does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
 
-### 1.1 Return to the caller
+```java project:src/main/java/dev/learn/foodorder/notify/TicketNotifier.java
+package dev.learn.foodorder.notify;
 
-Return to the caller means this in plain words. Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. Walk the numbers before you add tool names. If you cannot recompute that by hand, the definition is still foggy.
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
 
-The boundary for Return to the caller is the case people skip. If the caller still calls future get, the flow becomes sync again and the async benefit is gone. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
+@Service
+public class TicketNotifier {
 
-### 1.2 Work on another thread
+    private final AtomicReference<String> threadName = new AtomicReference<>();
+    private final CountDownLatch done = new CountDownLatch(1);
 
-Start from the sample, then attach the name. Order 12 carries amount 100. The mail for order 12 prints amount 100 inside the worker, and the main thread can return before that. Call this part Work on another thread. The work happens on another thread. Shared mutable data is not safe on that thread unless you protect it. A fresher should be able to repeat those two sentences without a slide.
+    @Async
+    public void printed(Long orderId) {
+        threadName.set(Thread.currentThread().getName());
+        done.countDown();
+    }
 
-Now break the sample on purpose. A request scoped bean will not be found on the worker, because that scope is tied to the caller thread. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Work on another thread unfinished if you skip that line.
+    public boolean await() throws InterruptedException {
+        return done.await(3, TimeUnit.SECONDS);
+    }
 
-## 2. The pool
-
-Hold the helper story to one order. A pool is a set of workers that already exist. An unbounded default can create a new thread for every task. Do the arithmetic or the status check out loud. The mail for order 12 runs on one worker with amount 100, and the program stops after shutdown. That concrete line is the whole point of studying The pool with amount 100.
-
-Before you close the page, say the break without looking. When the pool is full, a new task is rejected or queued. Do not quietly create infinite threads. Then say the success sample again: order 12, amount 100, under the name The pool. If either sentence is missing, the revision is not done.
-
-### 2.1 A bounded pool
-
-Read this as a bug you want to prevent. A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected. Order 12 with amount 100 runs on one worker, and a second task waits for that worker to be free. That is A bounded pool with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. An unlimited queue can still run out of memory. Cap the queue size too. Keep amount 100 as the good input for A bounded pool, then show the input that must not follow the same branch. That pair is the answer.
-
-### 2.2 A named pool
-
-Picture a whiteboard. Mail for order 12 goes to its own pool with amount 100, and the payment pool stays separate. On the right write the name A named pool. A named pool gives different work its own workers, so a crowd of mail does not block payment. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. If mail and payment share one common pool, slow mail will delay payment. Write the bad input under the good one.
-
-This program shows A named pool with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java AsyncMailWait.java run
-public class AsyncMailWait {
-    public static void main(String[] args) throws Exception {
-        // concept-model runs the mail task on one worker and waits so the program can finish
-        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newSingleThreadExecutor();
-        java.util.concurrent.Future<Integer> future = pool.submit(() -> 100);
-        int amount = future.get();
-        pool.shutdown();
-        System.out.println("order 12 mailed amount " + amount);
+    public String threadName() {
+        return threadName.get();
     }
 }
 ```
 
-**Expected output**
+Read TicketNotifier.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
 
-```output
-order 12 mailed amount 100
-```
+The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
 
-## 3. The result
+Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
 
-Start from the sample, then attach the name. Order 12 carries amount 100. Order 12 receives 202 as soon as it is accepted, and the mail of amount 100 happens later. Call this part The result. 202 means the work was accepted, not completed. A later failure must be reported separately. A fresher should be able to repeat those two sentences without a slide.
+Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. TicketNotifier.java is on that path even when the method you are reading is not the one that throws.
 
-Now break the sample on purpose. If a failure after 202 stays hidden, the user thinks the mail was sent. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave The result unfinished if you skip that line.
+## Dry run
 
-### 3.1 202 accepted
+Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
 
-A reviewer asks what 202 accepted changes for a single request. 202 tells the client the request is queued. It is not a 200 that means complete. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 returns 202 when the mail is sent later.
+## Common mistakes
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of 202 accepted. Then apply this break: Do not mix 201 and 202. 201 means the resource exists. 202 means the work happens later. Both checks belong in the spoken answer.
-
-This program shows 202 accepted with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java AsyncAccepted.java run
-public class AsyncAccepted {
-    public static void main(String[] args) {
-        // concept-model returns 202 for order 12 while the slow mail job is not on this line
-        boolean accepted = true;
-        System.out.println(accepted ? "202 order 12" : "500 order 12");
-    }
-}
-```
-
-**Expected output**
-
-```output
-202 order 12
-```
-
-### 3.2 Failure later
-
-Learn the rule by executing it once. A later failure does not enter the HTTP response, because the response has already left. The execution is small on purpose: order 12, amount 100. Write the status somewhere else. After that execution, Failure later is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. Writing a log and forgetting it leaves the user blind. Keep a status row or a retry queue. If you describe only the green case, a reviewer will ask what Failure later does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-## 4. What not to make async
-
-Picture a whiteboard. The mail can happen later. On the right write the name What not to make async. Do not make async the answer the user is watching on the screen right now. Make async the part that can happen later. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. An async payment shows the user success, and the money fails later. Write the bad input under the good one.
-
-### 4.1 The payment the user is watching
-
-Separate the word from the effect. The word is The payment the user is watching. The effect on the sample is next. The result the user is waiting for should stay synchronous, so the screen tells the truth. A 202 is not enough.
-
-Put the boundary next to the result. Still set a timeout. Synchronous does not mean waiting forever. Do not invent a private metric for a company while you explain it.
-
-### 4.2 Mail that can wait
-
-Hold the helper story to one order. Mail, a receipt copy, or analytics can happen later. The next click does not depend on them. Do the arithmetic or the status check out loud. After order 12 with amount 100 is confirmed, the mail can run async. That concrete line is the whole point of studying Mail that can wait with amount 100.
-
-Before you close the page, say the break without looking. Do not delay the mail so long that the user orders twice. Showing a status is still required. Then say the success sample again: order 12, amount 100, under the name Mail that can wait. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Giving control back to the caller is the point of async. The caller does not wait for the worker to finish.
-line: The work happens on another thread. Shared mutable data is not safe on that thread unless you protect it.
-line: A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected.
-line: A named pool gives different work its own workers, so a crowd of mail does not block payment.
-line: 202 tells the client the request is queued. It is not a 200 that means complete.
-line: A later failure does not enter the HTTP response, because the response has already left.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Editing TicketNotifier.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
+- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
+- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
+- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
 
 ## Summary
 
-- **1. The async idea.** Return to the caller means this in plain words. Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. Walk the numbers before you add tool names. If you cannot recompute that by hand, the definition is still foggy.
-- **2. The pool.** Read this as a bug you want to prevent. A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected. Order 12 with amount 100 runs on one worker, and a second task waits for that worker to be free. That is A bounded pool with the numbers still visible, not a definition floating alone.
-- **3. The result.** A reviewer asks what 202 accepted changes for a single request. 202 tells the client the request is queued. It is not a 200 that means complete. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 returns 202 when the mail is sent later.
-- **4. What not to make async.** Separate the word from the effect. The word is The payment the user is watching. The effect on the sample is next. The result the user is waiting for should stay synchronous, so the screen tells the truth. A 202 is not enough.
-- **5. Edge.** Boundary: If the caller still calls future get, the flow becomes sync again and the async benefit is gone. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- TicketNotifier.java is source in the food-order Maven project, and the site build runs that project's tests.
+- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
+- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
+- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
+- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: Giving control back to the caller is the point of async. The caller does not wait for the worker to finish.
-
-1. Write the inputs: order id 12 and amount 100. The node Call holds that sample.
-2. Apply the rule: Giving control back to the caller is the point of async. The caller does not wait for the worker to finish.
-3.
-4. After that, write the boundary: If the caller still calls future get, the flow becomes sync again and the async benefit is gone.
-
-**Edges:** Boundary: If the caller still calls future get, the flow becomes sync again and the async benefit is gone. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run Work on another thread. Start from order 12 with amount 100. What do you write on the page?
+1. What does the food-order test prove about TicketNotifier.java?
 
 :::answer
-**Answer:** Direct answer: The work happens on another thread. Shared mutable data is not safe on that thread unless you protect it. Sample: The mail for order 12 prints amount 100 inside the worker, and the main thread can return before that.
-
-1. Write the inputs: order id 12 and amount 100. The node Worker holds that sample.
-2. Apply the rule: The work happens on another thread. Shared mutable data is not safe on that thread unless you protect it.
-3. Compute the sample result: The mail for order 12 prints amount 100 inside the worker, and the main thread can return before that.
-4. After that, write the boundary: A request scoped bean will not be found on the worker, because that scope is tied to the caller thread.
-
-**Edges:** Boundary: A request scoped bean will not be found on the worker, because that scope is tied to the caller thread. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The Maven test boots the Spring context and calls the API. TicketNotifier.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
 :::
 
-3. Why does A bounded pool change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What is the status when the token is missing, and when the dish is blank?
 
 :::answer
-**Answer:** Direct answer: A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected. Sample: Order 12 with amount 100 runs on one worker, and a second task waits for that worker to be free.
-
-1. Write the inputs: order id 12 and amount 100. The node Size holds that sample.
-2. Apply the rule: A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected.
-3. Compute the sample result: Order 12 with amount 100 runs on one worker, and a second task waits for that worker to be free.
-4. After that, write the boundary: An unlimited queue can still run out of memory. Cap the queue size too.
-
-**Edges:** Boundary: An unlimited queue can still run out of memory. Cap the queue size too. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
 :::
 
-4. Walk A named pool by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why does the page of orders include item names?
 
 :::answer
-**Answer:** Direct answer: A named pool gives different work its own workers, so a crowd of mail does not block payment. Sample: Mail for order 12 goes to its own pool with amount 100, and the payment pool stays separate.
-
-1. Write the inputs: order id 12 and amount 100. The node Name holds that sample.
-2. Apply the rule: A named pool gives different work its own workers, so a crowd of mail does not block payment.
-3. Compute the sample result: Mail for order 12 goes to its own pool with amount 100, and the payment pool stays separate.
-4. After that, write the boundary: If mail and payment share one common pool, slow mail will delay payment.
-
-**Edges:** Boundary: If mail and payment share one common pool, slow mail will delay payment. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
 :::
 
-5. In a code reading of 202 accepted, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: 202 tells the client the request is queued. It is not a 200 that means complete. Sample: Order 12 with amount 100 returns 202 when the mail is sent later.
-
-1. Write the inputs: order id 12 and amount 100. The node Accept holds that sample.
-2. Apply the rule: 202 tells the client the request is queued. It is not a 200 that means complete.
-3. Compute the sample result: Order 12 with amount 100 returns 202 when the mail is sent later.
-4. After that, write the boundary: Do not mix 201 and 202. 201 means the resource exists. 202 means the work happens later.
-
-**Edges:** Boundary: Do not mix 201 and 202. 201 means the resource exists. 202 means the work happens later. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach Failure later to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: A later failure does not enter the HTTP response, because the response has already left. Write the status somewhere else.
-
-1. Write the inputs: order id 12 and amount 100. The node Worker holds that sample.
-2. Apply the rule: A later failure does not enter the HTTP response, because the response has already left.
-3. Write the status somewhere else.
-4. After that, write the boundary: Writing a log and forgetting it leaves the user blind. Keep a status row or a retry queue.
-
-**Edges:** Boundary: Writing a log and forgetting it leaves the user blind. Keep a status row or a retry queue. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Async work. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for WhatsApp.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is A bounded pool, in one definition a fresher can repeat?
+Where does TicketNotifier.java live?
 ---
-A bounded pool means the worker count is fixed. Extra work waits in a queue or is rejected. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 runs on one worker, and a second task waits for that worker to be free. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. An unlimited queue can still run out of memory. Cap the queue size too. The success case and the break both belong in the answer.
+It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
 :::
 
 :::qa
-How do you dry-run A named pool on order 12 with amount 100?
+Which annotations does this project actually use?
 ---
-A named pool gives different work its own workers, so a crowd of mail does not block payment. The sample for this answer is order 12 with amount 100. Mail for order 12 goes to its own pool with amount 100, and the payment pool stays separate. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If mail and payment share one common pool, slow mail will delay payment. The success case and the break both belong in the answer.
+OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of 202 accepted?
+What does Flyway do here?
 ---
-202 tells the client the request is queued. It is not a 200 that means complete. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 returns 202 when the mail is sent later. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Do not mix 201 and 202. 201 means the resource exists. 202 means the work happens later. The success case and the break both belong in the answer.
+V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for Failure later?
+How does the JWT filter decide?
 ---
-A later failure does not enter the HTTP response, because the response has already left. The sample for this answer is order 12 with amount 100. Write the status somewhere else. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Writing a log and forgetting it leaves the user blind. Keep a status row or a retry queue. The success case and the break both belong in the answer.
+It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining Return to the caller?
+What fails on a stale version?
 ---
-Giving control back to the caller is the point of async. The caller does not wait for the worker to finish. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If the caller still calls future get, the flow becomes sync again and the async benefit is gone. The success case and the break both belong in the answer.
+KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
 :::
 
-:::qa
-Which small numbers do you write for Work on another thread, and why those numbers?
----
-The work happens on another thread. Shared mutable data is not safe on that thread unless you protect it. The sample for this answer is order 12 with amount 100. The mail for order 12 prints amount 100 inside the worker, and the main thread can return before that. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. A request scoped bean will not be found on the worker, because that scope is tied to the caller thread. The success case and the break both belong in the answer.
-:::
+Read these next. They are the official pages for the libraries this project uses.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

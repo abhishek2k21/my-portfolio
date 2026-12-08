@@ -3,14 +3,17 @@ title: "REST controllers"
 slug: rest-apis
 section: spring
 description: "Learn REST controllers through verb, path, and status code."
-tags: [rest, controller, status-code]
+tags: ["rest","controller","status-code"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-REST controllers is a rule you should be able to say out loud in a backend interview. A REST controller is a class that binds an HTTP request to a method and returns a body with a status code. A picture that helps: the counter is handed token 12, and the cashier says whether 100 was received or the form was incomplete. By the end you should trace those two numbers without guessing.
+The food-order API is one Spring Boot project, and this chapter is the piece named OrderController.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
 
-The chapter walks four stops: Controller and path, Status codes, Request body, and Idempotency. The edge case that should stay in your notes is this: the same create request twice can make two orders unless an idempotency key is present. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
+
+Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. OrderController.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
 
 :::diagram
 title: The request goes in, the response comes back
@@ -18,274 +21,140 @@ caption: One request enters the dispatcher, then a controller method, then a ser
 lane: client | dispatcher | controller | service | repository
 :::
 
-## 1. Controller and path
+## Example
 
-Learn the rule by executing it once. The controller class is the door for a request. A path variable is part of the url, such as id 12. The execution is small on purpose: order 12, amount 100. GET /orders/12 gives the method id 12 and the body is amount 100. After that execution, Controller and path is a thing you did, not a heading you memorised.
+Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
 
-The failure mode is part of the feature. If the id is both in the path and in the query, decide which one wins instead of silently taking the first. If you describe only the green case, a reviewer will ask what Controller and path does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+```java project:src/main/java/dev/learn/foodorder/order/OrderController.java
+package dev.learn.foodorder.order;
 
-### 1.1 Request mapping
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
-Request mapping means this in plain words. A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. Walk the numbers before you add tool names. GET /orders/12 finds order 12 and returns amount 100. If you cannot recompute that by hand, the definition is still foggy.
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
 
-The boundary for Request mapping is the case people skip. Two GET methods on the same path should conflict at startup, not pick a random method on the first request. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
+    private final OrderService orders;
 
-This program shows Request mapping with the JDK only. It is a concept-model because the framework jars are not on the classpath.
+    public OrderController(OrderService orders) {
+        this.orders = orders;
+    }
 
-```java RestGetOrder.java run
-public class RestGetOrder {
-    public static void main(String[] args) {
-        // concept-model of GET /orders/12 returning amount 100
-        String method = "GET";
-        int id = 12;
-        int amount = 100;
-        System.out.println(method + " /orders/" + id + " -> " + amount);
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderResponse place(@Valid @RequestBody OrderRequest request) {
+        return orders.place(request);
+    }
+
+    @GetMapping
+    public Page<OrderResponse> list(Pageable pageable) {
+        return orders.list(pageable);
+    }
+
+    @PostMapping("/{id}/price")
+    public OrderResponse changePrice(@PathVariable Long id, @RequestParam int priceRupees) {
+        return orders.changePrice(id, priceRupees);
     }
 }
 ```
 
-**Expected output**
+Read OrderController.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
 
-```output
-GET /orders/12 -> 100
-```
+The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
 
-### 1.2 Path variable
+Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
 
-Start from the sample, then attach the name. Order 12 carries amount 100. The url /orders/12 yields id 12, and that row puts amount 100 in the body. Call this part Path variable. A path variable is the changing part of the url between fixed parts, such as 12 after orders. A fresher should be able to repeat those two sentences without a slide.
+Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. OrderController.java is on that path even when the method you are reading is not the one that throws.
 
-Now break the sample on purpose. If you leave the id as text, both 12 and 12abc can reach the method. A number type turns bad text into 400. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Path variable unfinished if you skip that line.
+## Dry run
 
-## 2. Status codes
+Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
 
-Hold the helper story to one order. A status code tells the category of the result: success, a client mistake, or a server mistake. Do the arithmetic or the status check out loud. Creating order 12 returns 201, and amount 0 returns 400. That concrete line is the whole point of studying Status codes with amount 100.
+## Common mistakes
 
-Before you close the page, say the break without looking. Using 200 for every case hides the truth from the client. Use 404 for missing and 400 for bad input. Then say the success sample again: order 12, amount 100, under the name Status codes. If either sentence is missing, the revision is not done.
-
-### 2.1 200, 201, and 204
-
-Read this as a bug you want to prevent. 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. That is 200, 201, and 204 with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. A 200 on create can make the client think no new id was born and only old data came back. Keep amount 100 as the good input for 200, 201, and 204, then show the input that must not follow the same branch. That pair is the answer.
-
-### 2.2 400 and 404
-
-Picture a whiteboard. Amount 0 while creating an order returns 400, and an unknown id returns 404. On the right write the name 400 and 404. 400 means the request shape is wrong. 404 means the id shape is fine but no row was found. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Do not turn both into 500. 500 means the server did not expect this case. Write the bad input under the good one.
-
-This program shows 400 and 404 with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java RestCreateStatus.java run
-public class RestCreateStatus {
-    public static void main(String[] args) {
-        // concept-model returns 201 when order 12 is created, 400 when amount is 0
-        int createdAmount = 100;
-        int badAmount = 0;
-        String created = createdAmount > 0 ? "201 id 12" : "400";
-        String bad = badAmount > 0 ? "201 id 12" : "400";
-        System.out.println(created + " " + bad);
-    }
-}
-```
-
-**Expected output**
-
-```output
-201 id 12 400
-```
-
-## 3. Request body
-
-Start from the sample, then attach the name. Order 12 carries amount 100. The body for order 12 fills the number field with amount 100. Call this part Request body. The request body is JSON that maps into an object. Field names must match. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. If you ignore an unknown field quietly, a client typo never becomes visible. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Request body unfinished if you skip that line.
-
-### 3.1 JSON into an object
-
-A reviewer asks what JSON into an object changes for a single request. JSON is text. A mapper puts it into object fields when both the name and the type match. You answer with the sample, not with a diagram full of arrows. A body with amount 100 fills amount 100 on the object for order 12.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of JSON into an object. Then apply this break: Sending amount as text can fail a number field, and the response should be 400. Both checks belong in the spoken answer.
-
-### 3.2 Unknown field
-
-Learn the rule by executing it once. An unknown field is a key the class does not have. A policy decides whether to fail or to ignore it. The execution is small on purpose: order 12, amount 100. If the body for order 12 sends amount 100 plus a misspelled ammount key, strict mode returns 400. After that execution, Unknown field is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. In ignore mode the misspelled amount is dropped and 0 can be saved. If you describe only the green case, a reviewer will ask what Unknown field does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-## 4. Idempotency
-
-Picture a whiteboard. Creating order 12 twice with the same key should leave one row with amount 100. On the right write the name Idempotency. Idempotent means sending the same request twice causes the effect only once. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. POST often creates a new row, so a retry can create two orders. Write the bad input under the good one.
-
-### 4.1 PUT and POST
-
-Separate the word from the effect. The word is PUT and POST. The effect on the sample is next. POST can create a new resource. PUT sets state at a given id, so doing it twice leaves the same result. Sending PUT /orders/12 with amount 100 twice leaves one row and amount 100.
-
-Put the boundary next to the result. POST /orders with amount 100 twice, and no key, can create two rows. Do not invent a private metric for a company while you explain it.
-
-### 4.2 Same key twice
-
-Hold the helper story to one order. An idempotency key is a unique token from the client. The server does the work once and returns the same answer the second time. Do the arithmetic or the status check out loud. That concrete line is the whole point of studying Same key twice with amount 100.
-
-Before you close the page, say the break without looking. If the key lives only in memory and the process restarts, the second call creates the order again. Then say the success sample again: order 12, amount 100, under the name Same key twice. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A mapping joins a verb and a path to one method. Two methods should not own the same verb and path.
-line: A path variable is the changing part of the url between fixed parts, such as 12 after orders.
-line: 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body.
-line: 400 means the request shape is wrong. 404 means the id shape is fine but no row was found.
-line: JSON is text. A mapper puts it into object fields when both the name and the type match.
-line: An unknown field is a key the class does not have. A policy decides whether to fail or to ignore it.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Editing OrderController.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
+- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
+- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
+- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
 
 ## Summary
 
-- **1. Controller and path.** Request mapping means this in plain words. A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. Walk the numbers before you add tool names. GET /orders/12 finds order 12 and returns amount 100. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Status codes.** Read this as a bug you want to prevent. 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. That is 200, 201, and 204 with the numbers still visible, not a definition floating alone.
-- **3. Request body.** A reviewer asks what JSON into an object changes for a single request. JSON is text. A mapper puts it into object fields when both the name and the type match. You answer with the sample, not with a diagram full of arrows. A body with amount 100 fills amount 100 on the object for order 12.
-- **4. Idempotency.** Separate the word from the effect. The word is PUT and POST. The effect on the sample is next. POST can create a new resource. PUT sets state at a given id, so doing it twice leaves the same result. Sending PUT /orders/12 with amount 100 twice leaves one row and amount 100.
-- **5. Edge.** Boundary: Two GET methods on the same path should conflict at startup, not pick a random method on the first request. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- OrderController.java is source in the food-order Maven project, and the site build runs that project's tests.
+- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
+- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
+- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
+- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. Sample: GET /orders/12 finds order 12 and returns amount 100.
-
-1. Write the inputs: order id 12 and amount 100. The node Verb holds that sample.
-2. Apply the rule: A mapping joins a verb and a path to one method. Two methods should not own the same verb and path.
-3. Compute the sample result: GET /orders/12 finds order 12 and returns amount 100.
-4. After that, write the boundary: Two GET methods on the same path should conflict at startup, not pick a random method on the first request.
-
-**Edges:** Boundary: Two GET methods on the same path should conflict at startup, not pick a random method on the first request. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run Path variable. Start from order 12 with amount 100. What do you write on the page?
+1. What does the food-order test prove about OrderController.java?
 
 :::answer
-**Answer:** Direct answer: A path variable is the changing part of the url between fixed parts, such as 12 after orders. Sample: The url /orders/12 yields id 12, and that row puts amount 100 in the body.
-
-1. Write the inputs: order id 12 and amount 100. The node Url holds that sample.
-2. Apply the rule: A path variable is the changing part of the url between fixed parts, such as 12 after orders.
-3. Compute the sample result: The url /orders/12 yields id 12, and that row puts amount 100 in the body.
-4. After that, write the boundary: If you leave the id as text, both 12 and 12abc can reach the method. A number type turns bad text into 400.
-
-**Edges:** Boundary: If you leave the id as text, both 12 and 12abc can reach the method. A number type turns bad text into 400. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The Maven test boots the Spring context and calls the API. OrderController.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
 :::
 
-3. Why does 200, 201, and 204 change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What is the status when the token is missing, and when the dish is blank?
 
 :::answer
-**Answer:** Direct answer: 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. Sample: Creating order 12 returns 201 with id 12, and amount 100 can sit in the body.
-
-1. Write the inputs: order id 12 and amount 100. The node Read holds that sample.
-2. Apply the rule: 200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body.
-3. Compute the sample result: Creating order 12 returns 201 with id 12, and amount 100 can sit in the body.
-4. After that, write the boundary: A 200 on create can make the client think no new id was born and only old data came back.
-
-**Edges:** Boundary: A 200 on create can make the client think no new id was born and only old data came back. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
 :::
 
-4. Walk 400 and 404 by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why does the page of orders include item names?
 
 :::answer
-**Answer:** Direct answer: 400 means the request shape is wrong. 404 means the id shape is fine but no row was found. Sample: Amount 0 while creating an order returns 400, and an unknown id returns 404.
-
-1. Write the inputs: order id 12 and amount 100. The node Input holds that sample.
-2. Apply the rule: 400 means the request shape is wrong. 404 means the id shape is fine but no row was found.
-3. Compute the sample result: Amount 0 while creating an order returns 400, and an unknown id returns 404.
-4. After that, write the boundary: Do not turn both into 500. 500 means the server did not expect this case.
-
-**Edges:** Boundary: Do not turn both into 500. 500 means the server did not expect this case. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
 :::
 
-5. In a code reading of JSON into an object, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: JSON is text. A mapper puts it into object fields when both the name and the type match. Sample: A body with amount 100 fills amount 100 on the object for order 12.
-
-1. Write the inputs: order id 12 and amount 100. The node Json holds that sample.
-2. Apply the rule: JSON is text. A mapper puts it into object fields when both the name and the type match.
-3. Compute the sample result: A body with amount 100 fills amount 100 on the object for order 12.
-4. After that, write the boundary: Sending amount as text can fail a number field, and the response should be 400.
-
-**Edges:** Boundary: Sending amount as text can fail a number field, and the response should be 400. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach Unknown field to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: An unknown field is a key the class does not have. A policy decides whether to fail or to ignore it. Sample: If the body for order 12 sends amount 100 plus a misspelled ammount key, strict mode returns 400.
-
-1. Write the inputs: order id 12 and amount 100. The node Extra holds that sample.
-2. Apply the rule: An unknown field is a key the class does not have. A policy decides whether to fail or to ignore it.
-3. Compute the sample result: If the body for order 12 sends amount 100 plus a misspelled ammount key, strict mode returns 400.
-4. After that, write the boundary: In ignore mode the misspelled amount is dropped and 0 can be saved.
-
-**Edges:** Boundary: In ignore mode the misspelled amount is dropped and 0 can be saved. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on REST controllers. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for PhonePe.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is 200, 201, and 204, in one definition a fresher can repeat?
+Where does OrderController.java live?
 ---
-200 is success for a read or an update, 201 means a new resource was created, and 204 is success with an empty body. The sample for this answer is order 12 with amount 100. Creating order 12 returns 201 with id 12, and amount 100 can sit in the body. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. A 200 on create can make the client think no new id was born and only old data came back. The success case and the break both belong in the answer.
+It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
 :::
 
 :::qa
-How do you dry-run 400 and 404 on order 12 with amount 100?
+Which annotations does this project actually use?
 ---
-400 means the request shape is wrong. 404 means the id shape is fine but no row was found. The sample for this answer is order 12 with amount 100. Amount 0 while creating an order returns 400, and an unknown id returns 404. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Do not turn both into 500. 500 means the server did not expect this case. The success case and the break both belong in the answer.
+OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of JSON into an object?
+What does Flyway do here?
 ---
-JSON is text. A mapper puts it into object fields when both the name and the type match. The sample for this answer is order 12 with amount 100. A body with amount 100 fills amount 100 on the object for order 12. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Sending amount as text can fail a number field, and the response should be 400. The success case and the break both belong in the answer.
+V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for Unknown field?
+How does the JWT filter decide?
 ---
-An unknown field is a key the class does not have. A policy decides whether to fail or to ignore it. The sample for this answer is order 12 with amount 100. If the body for order 12 sends amount 100 plus a misspelled ammount key, strict mode returns 400. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. In ignore mode the misspelled amount is dropped and 0 can be saved. The success case and the break both belong in the answer.
+It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining Request mapping?
+What fails on a stale version?
 ---
-A mapping joins a verb and a path to one method. Two methods should not own the same verb and path. The sample for this answer is order 12 with amount 100. GET /orders/12 finds order 12 and returns amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Two GET methods on the same path should conflict at startup, not pick a random method on the first request. The success case and the break both belong in the answer.
+KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
 :::
 
-:::qa
-Which small numbers do you write for Path variable, and why those numbers?
----
-A path variable is the changing part of the url between fixed parts, such as 12 after orders. The sample for this answer is order 12 with amount 100. The url /orders/12 yields id 12, and that row puts amount 100 in the body. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. If you leave the id as text, both 12 and 12abc can reach the method. A number type turns bad text into 400. The success case and the break both belong in the answer.
-:::
+Read these next. They are the official pages for the libraries this project uses.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

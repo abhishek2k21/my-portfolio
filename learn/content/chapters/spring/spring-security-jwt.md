@@ -1,17 +1,19 @@
 ---
-description: "Spring Security aur JWT ko ek chhota example se samjho, kyunki pehle token check hota hai, phir role."
 title: "Spring Security aur JWT"
 slug: spring-security-jwt
 section: spring
-
-tags: [security, jwt, authorization]
+description: "Spring Security aur JWT ko ek chhota example se samjho, kyunki pehle token check hota hai, phir role."
+tags: ["security","jwt","authorization"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Spring Security aur JWT woh rule hai jo backend interview mein zor se bolna chahiye. Security filter request ko method tak pahunchne se pehle rok sakta hai. JWT teen hisson ka token hai: header, payload, aur signature. Ek tasveer jo madad karti hai: gate pe pehle id card dekha jata hai, phir yeh dekha jata hai ki card wale ko room 12 ki permission hai ya nahi. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file SecurityConfig.java hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
 
-Is chapter mein char stops hain: Authentication aur authorization, Filter chain, JWT ka shape, 401 aur 403. Jo edge notes mein rehni chahiye woh yeh hai: token na ho to 401 hai, token ho lekin role galat ho to 403 hai. Dono ek nahi hain. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
+
+Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. SecurityConfig.java usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
 
 :::diagram
 title: Filter controller se pehle chalti hai
@@ -20,272 +22,170 @@ lane: request | auth filter | token ok | controller
 lane: request | auth filter | token bad | stop
 :::
 
-## 1. Authentication aur authorization
+## Example
 
-Rule ko ek baar chala kar seekho. Authentication identity hai. Authorization permission hai. Pehle kaun, phir kya allowed hai. Execution chhoti hai: order 12, amount 100. USER order 12 padh sakta hai. GUEST amount 100 wahi route pe nahi padh sakta. Uske baad Authentication aur authorization woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
 
-Failure mode feature ka hissa hai. Login page dikha kar 403 dena galat hai jab user pehle se logged in hai lekin role kam hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Authentication aur authorization kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+```java project:src/main/java/dev/learn/foodorder/config/SecurityConfig.java
+package dev.learn.foodorder.config;
 
-### 1.1 Aap kaun ho
+import dev.learn.foodorder.security.JwtAuthFilter;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-Aap kaun ho ka matlab yeh hai. Authentication ka matlab hai server ko yakeen ho gaya ki yeh request kis user ki hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 tabhi aage badhta hai jab token se user nikal aaye, amount 100 usse pehle nahi dikhta. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+@Configuration
+public class SecurityConfig {
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Sirf user id body mein bhej dena authentication nahi hai, kyunki koi bhi id 12 likh sakta hai. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Aap kaun ho poora nahi hota.
-
-### 1.2 Aap kya kar sakte ho
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Role USER order 12 amount 100 padh sakta hai. Role GUEST ko 403 milta hai. Is walk ka naam Aap kya kar sakte ho hai. Authorization ka matlab hai is identity ko is action ki permission hai ya nahi. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Admin hone ka matlab har order ka amount dekhna zaroori nahi. Rule ko action se jodo, sirf login se nahi. Aap kya kar sakte ho ko edge ke bina chhodna nahi chahiye.
-
-Yeh program Aap kya kar sakte ho ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java JwtRoleCheck.java run
-public class JwtRoleCheck {
-    public static void main(String[] args) {
-        // concept-model allows USER to read order 12 and rejects GUEST
-        String user = "USER";
-        String guest = "GUEST";
-        String allow = (user.equals("USER") || user.equals("ADMIN")) ? "200 order 12" : "403";
-        String deny = (guest.equals("USER") || guest.equals("ADMIN")) ? "200 order 12" : "403";
-        System.out.println(allow + " " + deny);
+    @Bean
+    SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwt) throws Exception {
+        return http
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/menu/**").permitAll()
+                        .anyRequest().authenticated())
+                .addFilterBefore(jwt, UsernamePasswordAuthenticationFilter.class)
+                .build();
     }
 }
 ```
 
-**Expected output**
+```java project:src/main/java/dev/learn/foodorder/security/JwtAuthFilter.java
+package dev.learn.foodorder.security;
 
-```output
-200 order 12 403
-```
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.List;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
 
-## 2. Filter chain
+@Component
+public class JwtAuthFilter extends OncePerRequestFilter {
 
-Ek hi order ki kahani rakho. Filter chain ordered list hai. Har filter request ko aage badha sakti hai ya rok sakti hai. Hisaab ya status check zor se bolo. Order 12 amount 100 tab method tak jata hai jab token filter aur role filter dono pass ho jayein. Amount 100 wala yeh concrete line hi Filter chain padhne ka matlab hai.
+    private final JwtService tokens;
 
-Page band karne se pehle break bina dekhe bolo. Filter ka order galat ho to role check token se pehle chal jata hai aur user null hota hai. Phir success sample dobara bolo: order 12, amount 100, naam Filter chain. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
+    public JwtAuthFilter(JwtService tokens) {
+        this.tokens = tokens;
+    }
 
-### 2.1 Request filters se guzarti hai
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Har request chain mein upar se neeche jaati hai. Method sabse aakhir mein hai. Order 12 ki request amount 100 tab controller dekhti hai jab pehle wale filters ne use rok na diya ho. Yahi Request filters se guzarti hai hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Health url ko chain ke bahar rakhna alag rule hai. Use order api ke rule se mix mat karo. Amount 100 ko Request filters se guzarti hai ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-### 2.2 Failure pe rukna
-
-Order 12 amount 100 wala method tab nahi chalta jab token khali ho. Right side pe naam Failure pe rukna likho. Failure pe filter response likh kar chain ko aage nahi badhati. Controller call nahi hota. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Filter ke baad bhi controller mein dubara security check bhoolna galat hai agar data row level pe alag ho. Good input ke neeche bad input likho.
-
-## 3. JWT ka shape
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 padhne se pehle signature check hota hai. Amount 100 payload ka secret nahi hai. Is walk ka naam JWT ka shape hai. JWT header, payload, aur signature ka hota hai. Signature yeh sabit karta hai ki payload badli nahi gayi. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Payload base64 hai, encrypted nahi. Jo bhi usme likhoge client padh sakta hai. JWT ka shape ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 Teen hisse
-
-Reviewer poochta hai ki Teen hisse ek request pe kya badalta hai. Teen parts dot se jude hote hain. Header algorithm batata hai, payload claims, signature secret se banti hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 ka access tabhi milta hai jab teen parts hon aur signature amount 100 wali request se pehle verify ho.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Teen hisse ka happy path hai. Phir yeh break lagao: Algorithm none allow karoge to signature khatam ho jati hai aur koi bhi payload bana leta hai. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 Secret token mein nahi
-
-Rule ko ek baar chala kar seekho. Secret sirf server pe rehta hai. Woh payload mein nahi jaata, warna jo token padhe woh secret padh lega. Execution chhoti hai: order 12, amount 100. Uske baad Secret token mein nahi woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Token ko log mein poora mat likho. Signature bhi leak ho to attacker use dubara bhej sakta hai jab tak expire na ho. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Secret token mein nahi kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. 401 aur 403
-
-Khali token order 12 pe 401 deta hai. GUEST role 403 deta hai. Amount 100 dono mein nahi milta. Right side pe naam 401 aur 403 likho. 401 ka matlab identity nahi mili. 403 ka matlab identity mili lekin action mana hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Dono ko 404 kar doge to client ko pata nahi chalega login karna hai ya permission maangni hai. Good input ke neeche bad input likho.
-
-### 4.1 Token missing 401
-
-Shabd aur asar alag karo. Shabd Token missing 401 hai. 401 tab bhejo jab token hai hi nahi, ya expire ho chuka hai, ya signature galat hai. Khali token pe order 12 amount 100 nahi padha jata, response 401 missing token hota hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. 401 ke body mein yeh mat likho ki user exist nahi karta, warna aap username ki list de doge. Company ka private number mat ghado.
-
-Yeh program Token missing 401 ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java JwtNoToken.java run
-public class JwtNoToken {
-    public static void main(String[] args) {
-        // concept-model rejects an empty token before amount 100 is read
-        String token = "";
-        System.out.println(token.isEmpty() ? "401 missing token order 12" : "200 amount 100");
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
+        String header = request.getHeader("Authorization");
+        if (header != null && header.startsWith("Bearer ")) {
+            String subject = tokens.subject(header.substring(7));
+            if (subject != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                var auth = new UsernamePasswordAuthenticationToken(
+                        subject, null, List.of(new SimpleGrantedAuthority("ROLE_COOK")));
+                SecurityContextHolder.getContext().setAuthentication(auth);
+            }
+        }
+        chain.doFilter(request, response);
     }
 }
 ```
 
-**Expected output**
+ SecurityConfig.java ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
 
-```output
-401 missing token order 12
-```
+List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
 
-### 4.2 Galat role 403
+Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
 
-Ek hi order ki kahani rakho. 403 tab hai jab server ko pata hai kaun ho, lekin yeh kaam allowed nahi. Hisaab ya status check zor se bolo. GUEST order 12 amount 100 nahi padh sakta, isliye 403 aata hai, 401 nahi. Amount 100 wala yeh concrete line hi Galat role 403 padhne ka matlab hai.
+Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. SecurityConfig.java us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
 
-Page band karne se pehle break bina dekhe bolo. 403 ko retry se theek nahi karte. Role badlo ya request mat bhejo. Phir success sample dobara bolo: order 12, amount 100, naam Galat role 403. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
+## Dry run
 
-## Speak it
+Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
 
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
+## Common mistakes
 
-:::speak
-voice: en-US
-line: Authentication ka matlab hai server ko yakeen ho gaya ki yeh request kis user ki hai.
-line: Authorization ka matlab hai is identity ko is action ki permission hai ya nahi.
-line: Har request chain mein upar se neeche jaati hai. Method sabse aakhir mein hai.
-line: Failure pe filter response likh kar chain ko aage nahi badhati. Controller call nahi hota.
-line: Teen parts dot se jude hote hain. Header algorithm batata hai, payload claims, signature secret se banti hai.
-line: Secret sirf server pe rehta hai. Woh payload mein nahi jaata, warna jo token padhe woh secret padh lega.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- SecurityConfig.java ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
+- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
+- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
+- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
 
 ## Summary
 
-- **1. Authentication aur authorization.** Aap kaun ho ka matlab yeh hai. Authentication ka matlab hai server ko yakeen ho gaya ki yeh request kis user ki hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 tabhi aage badhta hai jab token se user nikal aaye, amount 100 usse pehle nahi dikhta. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Filter chain.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Har request chain mein upar se neeche jaati hai. Method sabse aakhir mein hai. Order 12 ki request amount 100 tab controller dekhti hai jab pehle wale filters ne use rok na diya ho. Yahi Request filters se guzarti hai hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. JWT ka shape.** Reviewer poochta hai ki Teen hisse ek request pe kya badalta hai. Teen parts dot se jude hote hain. Header algorithm batata hai, payload claims, signature secret se banti hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 ka access tabhi milta hai jab teen parts hon aur signature amount 100 wali request se pehle verify ho.
-- **4. 401 aur 403.** Shabd aur asar alag karo. Shabd Token missing 401 hai. 401 tab bhejo jab token hai hi nahi, ya expire ho chuka hai, ya signature galat hai. Khali token pe order 12 amount 100 nahi padha jata, response 401 missing token hota hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Sirf user id body mein bhej dena authentication nahi hai, kyunki koi bhi id 12 likh sakta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- SecurityConfig.java food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
+- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
+- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
+- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
+- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Authentication ka matlab hai server ko yakeen ho gaya ki yeh request kis user ki hai. Sample: Order 12 tabhi aage badhta hai jab token se user nikal aaye, amount 100 usse pehle nahi dikhta.
-
-1. Inputs likho: order id 12 aur amount 100. Node Token yahi sample hai.
-2. Rule lagao: Authentication ka matlab hai server ko yakeen ho gaya ki yeh request kis user ki hai.
-3. Sample ka result nikaalo: Order 12 tabhi aage badhta hai jab token se user nikal aaye, amount 100 usse pehle nahi dikhta.
-4. Uske baad boundary likho: Sirf user id body mein bhej dena authentication nahi hai, kyunki koi bhi id 12 likh sakta hai.
-
-**Edges:** Boundary: Sirf user id body mein bhej dena authentication nahi hai, kyunki koi bhi id 12 likh sakta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Aap kya kar sakte ho ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. food-order test SecurityConfig.java ke baare mein kya sabit karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Authorization ka matlab hai is identity ko is action ki permission hai ya nahi. Sample: Role USER order 12 amount 100 padh sakta hai. Role GUEST ko 403 milta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Role yahi sample hai.
-2. Rule lagao: Authorization ka matlab hai is identity ko is action ki permission hai ya nahi.
-3. Sample ka result nikaalo: Role USER order 12 amount 100 padh sakta hai. Role GUEST ko 403 milta hai.
-4. Uske baad boundary likho: Admin hone ka matlab har order ka amount dekhna zaroori nahi. Rule ko action se jodo, sirf login se nahi.
-
-**Edges:** Boundary: Admin hone ka matlab har order ka amount dekhna zaroori nahi. Rule ko action se jodo, sirf login se nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Maven test Spring context boot karta hai aur API call karta hai. SecurityConfig.java us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
 :::
 
-3. Request filters se guzarti hai amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Token na ho to status kya hai, aur dish khaali ho to?
 
 :::answer
-**Jawab:** Seedha jawab: Har request chain mein upar se neeche jaati hai. Method sabse aakhir mein hai. Sample: Order 12 ki request amount 100 tab controller dekhti hai jab pehle wale filters ne use rok na diya ho.
-
-1. Inputs likho: order id 12 aur amount 100. Node Enter yahi sample hai.
-2. Rule lagao: Har request chain mein upar se neeche jaati hai. Method sabse aakhir mein hai.
-3. Sample ka result nikaalo: Order 12 ki request amount 100 tab controller dekhti hai jab pehle wale filters ne use rok na diya ho.
-4. Uske baad boundary likho: Health url ko chain ke bahar rakhna alag rule hai. Use order api ke rule se mix mat karo.
-
-**Edges:** Boundary: Health url ko chain ke bahar rakhna alag rule hai. Use order api ke rule se mix mat karo. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
 :::
 
-4. Failure pe rukna ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Order ke page pe item names kyun aate hain?
 
 :::answer
-**Jawab:** Seedha jawab: Failure pe filter response likh kar chain ko aage nahi badhati. Controller call nahi hota. Sample: Order 12 amount 100 wala method tab nahi chalta jab token khali ho.
-
-1. Inputs likho: order id 12 aur amount 100. Node Check yahi sample hai.
-2. Rule lagao: Failure pe filter response likh kar chain ko aage nahi badhati. Controller call nahi hota.
-3. Sample ka result nikaalo: Order 12 amount 100 wala method tab nahi chalta jab token khali ho.
-4. Uske baad boundary likho: Filter ke baad bhi controller mein dubara security check bhoolna galat hai agar data row level pe alag ho.
-
-**Edges:** Boundary: Filter ke baad bhi controller mein dubara security check bhoolna galat hai agar data row level pe alag ho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
 :::
 
-5. Teen hisse ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: Teen parts dot se jude hote hain. Header algorithm batata hai, payload claims, signature secret se banti hai. Sample: Order 12 ka access tabhi milta hai jab teen parts hon aur signature amount 100 wali request se pehle verify ho.
-
-1. Inputs likho: order id 12 aur amount 100. Node Header yahi sample hai.
-2. Rule lagao: Teen parts dot se jude hote hain. Header algorithm batata hai, payload claims, signature secret se banti hai.
-3. Sample ka result nikaalo: Order 12 ka access tabhi milta hai jab teen parts hon aur signature amount 100 wali request se pehle verify ho.
-4. Uske baad boundary likho: Algorithm none allow karoge to signature khatam ho jati hai aur koi bhi payload bana leta hai.
-
-**Edges:** Boundary: Algorithm none allow karoge to signature khatam ho jati hai aur koi bhi payload bana leta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Secret token mein nahi sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Secret sirf server pe rehta hai. Woh payload mein nahi jaata, warna jo token padhe woh secret padh lega.
-
-1. Inputs likho: order id 12 aur amount 100. Node Secret yahi sample hai.
-2. Rule lagao: Secret sirf server pe rehta hai. Woh payload mein nahi jaata, warna jo token padhe woh secret padh lega.
-3.
-4. Uske baad boundary likho: Token ko log mein poora mat likho. Signature bhi leak ho to attacker use dubara bhej sakta hai jab tak expire na ho.
-
-**Edges:** Boundary: Token ko log mein poora mat likho. Signature bhi leak ho to attacker use dubara bhej sakta hai jab tak expire na ho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Spring Security aur JWT pe ek chhota note likho. Kam se kam char line hon, aur Google ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Request filters se guzarti hai kya hai, ek aisi definition mein jo fresher dohra sake?
+SecurityConfig.java kahan rehta hai?
 ---
-Har request chain mein upar se neeche jaati hai. Method sabse aakhir mein hai. Order 12 ki request amount 100 tab controller dekhti hai jab pehle wale filters ne use rok na diya ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Health url ko chain ke bahar rakhna alag rule hai. Use order api ke rule se mix mat karo. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Failure pe rukna ko ek chhota example pe kaise dry-run karoge?
+Yeh project kaun se annotations sach mein use karta hai?
 ---
-Failure pe filter response likh kar chain ko aage nahi badhati. Controller call nahi hota. Order 12 amount 100 wala method tab nahi chalta jab token khali ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Filter ke baad bhi controller mein dubara security check bhoolna galat hai agar data row level pe alag ho. Happy path aur break dono chahiye.
+OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
 :::
 
 :::qa
-Agar team Teen hisse ki boundary ignore kare to kaun sa bug ship hota hai?
+Flyway yahan kya karta hai?
 ---
-Teen parts dot se jude hote hain. Header algorithm batata hai, payload claims, signature secret se banti hai. Order 12 ka access tabhi milta hai jab teen parts hon aur signature amount 100 wali request se pehle verify ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Algorithm none allow karoge to signature khatam ho jati hai aur koi bhi payload bana leta hai. Happy path aur break dono chahiye.
+V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
 :::
 
 :::qa
-Secret token mein nahi ke liye sirf happy path interview mein kamzor jawab kyun hai?
+JWT filter faisla kaise karta hai?
 ---
-Secret sirf server pe rehta hai. Woh payload mein nahi jaata, warna jo token padhe woh secret padh lega. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Token ko log mein poora mat likho. Signature bhi leak ho to attacker use dubara bhej sakta hai jab tak expire na ho. Happy path aur break dono chahiye.
+Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
 :::
 
 :::qa
-Aap kaun ho samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Stale version pe kya fail hota hai?
 ---
-Authentication ka matlab hai server ko yakeen ho gaya ki yeh request kis user ki hai. Order 12 tabhi aage badhta hai jab token se user nikal aaye, amount 100 usse pehle nahi dikhta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Sirf user id body mein bhej dena authentication nahi hai, kyunki koi bhi id 12 likh sakta hai. Happy path aur break dono chahiye.
+KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
 :::
 
-:::qa
-Aap kya kar sakte ho ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Authorization ka matlab hai is identity ko is action ki permission hai ya nahi. Role USER order 12 amount 100 padh sakta hai. Role GUEST ko 403 milta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Admin hone ka matlab har order ka amount dekhna zaroori nahi. Rule ko action se jodo, sirf login se nahi. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

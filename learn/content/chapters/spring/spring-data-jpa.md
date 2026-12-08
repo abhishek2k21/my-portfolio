@@ -1,288 +1,196 @@
 ---
-description: "Spring Data JPA ko ek chhota example se samjho, kyunki repository method row dhoondhti aur save karti hai."
 title: "Spring Data JPA"
 slug: spring-data-jpa
 section: spring
-
-tags: [jpa, repository, entity]
+description: "Spring Data JPA ko ek chhota example se samjho, kyunki repository method row dhoondhti aur save karti hai."
+tags: ["jpa","repository","entity"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Spring Data JPA woh rule hai jo backend interview mein zor se bolna chahiye. JPA ka matlab hai Java object aur database row ke beech map. Spring Data repository woh interface hai jiski method se query banti hai. Ek tasveer jo madad karti hai: ek slip id 12 likh kar file se nikalti hai, aur amount 100 usi slip pe likha milta hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file KitchenOrder.java hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
 
-Is chapter mein char stops hain: Entity aur repository, Find aur save, Derived queries, Paging. Jo edge notes mein rehni chahiye woh yeh hai: Optional empty ko null jaisa ignore karoge to missing order 12 success dikhega. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. Entity aur repository
+Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. KitchenOrder.java usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
 
-Rule ko ek baar chala kar seekho. Entity class table ka map hai. Repository interface find aur save ke methods rakhti hai. Execution chhoti hai: order 12, amount 100. Order 12 ki entity pe id 12 aur amount 100 dono fields hoti hain. Uske baad Entity aur repository woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+## Example
 
-Failure mode feature ka hissa hai. Entity ko controller tak bhejoge to table ka shape API ban jayega aur baad mein todna mushkil hoga. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Entity aur repository kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
 
-### 1.1 Entity row map
+```java project:src/main/java/dev/learn/foodorder/order/KitchenOrder.java
+package dev.learn.foodorder.order;
 
-Entity row map ka matlab yeh hai. Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ki row amount 100 ko entity field amount mein bhar deti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import java.util.ArrayList;
+import java.util.List;
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Field ka naam column se alag ho aur annotation na ho to galat column ya error aayega. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Entity row map poora nahi hota.
+@Entity
+@Table(name = "kitchen_order")
+public class KitchenOrder {
 
-### 1.2 Repository method
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. findById(12) order 12 ki amount 100 laata hai jab row maujood ho. Is walk ka naam Repository method hai. Method ka naam query ka irada batata hai. findById id se ek row maangta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+    @Version
+    private Long version;
 
-Ab sample ko jaan boojh kar todo. Naam galat ho, jaise findByAmount vs findByTotal, to startup pe query fail honi chahiye. Repository method ko edge ke bina chhodna nahi chahiye.
+    private String dish;
 
-## 2. Find aur save
+    private int priceRupees;
 
-Ek hi order ki kahani rakho. Find padhta hai, save likhta hai. Nayi entity ki id 0 ho to save use naya id de sakti hai. Hisaab ya status check zor se bolo. Ids 3, 12, aur 40 mein se 12 ki amount 100 milti hai. Amount 100 wala yeh concrete line hi Find aur save padhne ka matlab hai.
+    @OneToMany(mappedBy = "order", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OrderItem> items = new ArrayList<>();
 
-Page band karne se pehle break bina dekhe bolo. Save ko find samajh kar call karoge to bekaar write hoga aur updated time badal jayega. Phir success sample dobara bolo: order 12, amount 100, naam Find aur save. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
+    public void addItem(String name) {
+        OrderItem item = new OrderItem();
+        item.setName(name);
+        item.setOrder(this);
+        items.add(item);
+    }
 
-### 2.1 Id se find
+    public Long getId() {
+        return id;
+    }
 
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao. Ids 3, 12, 40 aur amounts 20, 100, 15 mein order 12 ki amount 100 hai. Yahi Id se find hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
+    public Long getVersion() {
+        return version;
+    }
 
-Interview definition pe nahi, edge pe atakta hai. Id na mile to -1 ya empty aana chahiye, pehli row ka amount nahi. Amount 100 ko Id se find ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
+    public String getDish() {
+        return dish;
+    }
 
-Yeh program Id se find ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
+    public void setDish(String dish) {
+        this.dish = dish;
+    }
 
-```java RepoFindOrder.java run
-public class RepoFindOrder {
-    public static void main(String[] args) {
-        // concept-model of a repository scan that finds amount 100 for id 12
-        int[] ids = {3, 12, 40};
-        int[] amounts = {20, 100, 15};
-        int found = -1;
-        for (int i = 0; i < ids.length; i++) {
-            if (ids[i] == 12) found = amounts[i];
-        }
-        System.out.println("order 12 amount " + found);
+    public int getPriceRupees() {
+        return priceRupees;
+    }
+
+    public void setPriceRupees(int priceRupees) {
+        this.priceRupees = priceRupees;
+    }
+
+    public List<OrderItem> getItems() {
+        return items;
     }
 }
 ```
 
-**Expected output**
+```text project:src/main/resources/db/migration/V1__kitchen_orders.sql
+create table kitchen_order (
+    id bigint generated by default as identity primary key,
+    version bigint not null,
+    dish varchar(80) not null,
+    price_rupees integer not null
+);
 
-```output
-order 12 amount 100
+create table order_item (
+    id bigint generated by default as identity primary key,
+    name varchar(80) not null,
+    order_id bigint not null,
+    constraint fk_item_order foreign key (order_id) references kitchen_order (id)
+);
 ```
 
-### 2.2 Save id deta hai
+ KitchenOrder.java ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
 
-Id 0 aur amount 100 save hone pe id 12 ban jati hai aur amount 100 rehta hai. Right side pe naam Save id deta hai likho. Nayi row ki id 0 ka matlab hai abhi database ne id nahi di. Save ke baad id set hoti hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Agar client khud id 12 bhej de jo pehle se hai, to save update ban sakta hai, naya insert nahi. Good input ke neeche bad input likho.
+Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
 
-Yeh program Save id deta hai ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
+Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. KitchenOrder.java us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
 
-```java RepoSaveId.java run
-public class RepoSaveId {
-    public static void main(String[] args) {
-        // concept-model of save assigning id 12 when the incoming id is 0
-        int id = 0;
-        int amount = 100;
-        if (id == 0) id = 12;
-        System.out.println("saved id " + id + " amount " + amount);
-    }
-}
-```
+## Dry run
 
-**Expected output**
+Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
 
-```output
-saved id 12 amount 100
-```
+## Common mistakes
 
-## 3. Derived queries
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Status PAID wali list mein order 12 tab aata hai jab uski amount 100 paid ho. Is walk ka naam Derived queries hai. Derived query method ke naam se condition banati hai, jaise findByStatus. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Optional khali ho to get call karna exception hai. Pehle empty check karo. Derived queries ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 findByStatus
-
-Reviewer poochta hai ki findByStatus ek request pe kya badalta hai. findByStatus woh method hai jiska naam status column pe filter bolta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 tab list mein aata hai jab status usi value se match kare jo aapne pass ki.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh findByStatus ka happy path hai. Phir yeh break lagao: Null status pass karoge to query ajeeb result de sakti hai, isliye null ko alag se roko. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 Optional empty
-
-Rule ko ek baar chala kar seekho. Optional ek box hai jo value ho bhi sakta hai aur khali bhi. Khali ka matlab row nahi mili. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 tabhi box ke andar hai jab row mili. Nahi mili to box khali hai. Uske baad Optional empty woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Empty pe get karoge to exception aayegi. 404 tab banao jab empty ho, crash se nahi. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Optional empty kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. Paging
-
-Size 2 ho to pehle page pe id 3 aur 12 aa sakte hain, aur 12 ki amount 100 usi page pe hai. Right side pe naam Paging likho. Paging poori table ek saath nahi laati. Page number aur size batate hain kitni rows is baar aayengi. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Bina sort ke page ka order badal sakta hai, isliye same row do page pe ya kisi page pe nahi dikh sakti. Good input ke neeche bad input likho.
-
-### 4.1 Page size
-
-Shabd aur asar alag karo. Shabd Page size hai. Page size ek baar mein kitni rows hain. Size 0 ya bahut bada dono galat hain. Size 2 ke pehle page mein order 12 aa sakta hai aur uski amount 100 usi slice mein hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Client size 1000000 maange to server ko cap lagani chahiye, warna memory khatam ho jayegi. Company ka private number mat ghado.
-
-### 4.2 Sort ke saath
-
-Ek hi order ki kahani rakho. Sort page ko stable banata hai. Bina sort ke database koi bhi order de sakta hai. Hisaab ya status check zor se bolo. Id se sort karo to order 12 amount 100 wali row hamesha usi relative jagah pe aati hai. Amount 100 wala yeh concrete line hi Sort ke saath padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Sort column unique na ho to same amount 100 wali kai rows page boundary pe dohrayengi ya gin nahi hongi. Phir success sample dobara bolo: order 12, amount 100, naam Sort ke saath. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai.
-line: Method ka naam query ka irada batata hai. findById id se ek row maangta hai.
-line: Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao.
-line: Nayi row ki id 0 ka matlab hai abhi database ne id nahi di. Save ke baad id set hoti hai.
-line: findByStatus woh method hai jiska naam status column pe filter bolta hai.
-line: Optional ek box hai jo value ho bhi sakta hai aur khali bhi. Khali ka matlab row nahi mili.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- KitchenOrder.java ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
+- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
+- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
+- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
 
 ## Summary
 
-- **1. Entity aur repository.** Entity row map ka matlab yeh hai. Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 ki row amount 100 ko entity field amount mein bhar deti hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Find aur save.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao. Ids 3, 12, 40 aur amounts 20, 100, 15 mein order 12 ki amount 100 hai. Yahi Id se find hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Derived queries.** Reviewer poochta hai ki findByStatus ek request pe kya badalta hai. findByStatus woh method hai jiska naam status column pe filter bolta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 tab list mein aata hai jab status usi value se match kare jo aapne pass ki.
-- **4. Paging.** Shabd aur asar alag karo. Shabd Page size hai. Page size ek baar mein kitni rows hain. Size 0 ya bahut bada dono galat hain. Size 2 ke pehle page mein order 12 aa sakta hai aur uski amount 100 usi slice mein hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Field ka naam column se alag ho aur annotation na ho to galat column ya error aayega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- KitchenOrder.java food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
+- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
+- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
+- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
+- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai. Sample: Order 12 ki row amount 100 ko entity field amount mein bhar deti hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Table yahi sample hai.
-2. Rule lagao: Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai.
-3. Sample ka result nikaalo: Order 12 ki row amount 100 ko entity field amount mein bhar deti hai.
-4. Uske baad boundary likho: Field ka naam column se alag ho aur annotation na ho to galat column ya error aayega.
-
-**Edges:** Boundary: Field ka naam column se alag ho aur annotation na ho to galat column ya error aayega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Repository method ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. food-order test KitchenOrder.java ke baare mein kya sabit karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Method ka naam query ka irada batata hai. findById id se ek row maangta hai. Sample: findById(12) order 12 ki amount 100 laata hai jab row maujood ho.
-
-1. Inputs likho: order id 12 aur amount 100. Node Name yahi sample hai.
-2. Rule lagao: Method ka naam query ka irada batata hai. findById id se ek row maangta hai.
-3. Sample ka result nikaalo: findById(12) order 12 ki amount 100 laata hai jab row maujood ho.
-4. Uske baad boundary likho: Naam galat ho, jaise findByAmount vs findByTotal, to startup pe query fail honi chahiye.
-
-**Edges:** Boundary: Naam galat ho, jaise findByAmount vs findByTotal, to startup pe query fail honi chahiye. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Maven test Spring context boot karta hai aur API call karta hai. KitchenOrder.java us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
 :::
 
-3. Id se find amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Token na ho to status kya hai, aur dish khaali ho to?
 
 :::answer
-**Jawab:** Seedha jawab: Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao. Sample: Ids 3, 12, 40 aur amounts 20, 100, 15 mein order 12 ki amount 100 hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Ids yahi sample hai.
-2. Rule lagao: Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao.
-3. Sample ka result nikaalo: Ids 3, 12, 40 aur amounts 20, 100, 15 mein order 12 ki amount 100 hai.
-4. Uske baad boundary likho: Id na mile to -1 ya empty aana chahiye, pehli row ka amount nahi.
-
-**Edges:** Boundary: Id na mile to -1 ya empty aana chahiye, pehli row ka amount nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
 :::
 
-4. Save id deta hai ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Order ke page pe item names kyun aate hain?
 
 :::answer
-**Jawab:** Seedha jawab: Nayi row ki id 0 ka matlab hai abhi database ne id nahi di. Save ke baad id set hoti hai. Sample: Id 0 aur amount 100 save hone pe id 12 ban jati hai aur amount 100 rehta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Zero yahi sample hai.
-2. Rule lagao: Nayi row ki id 0 ka matlab hai abhi database ne id nahi di. Save ke baad id set hoti hai.
-3. Sample ka result nikaalo: Id 0 aur amount 100 save hone pe id 12 ban jati hai aur amount 100 rehta hai.
-4. Uske baad boundary likho: Agar client khud id 12 bhej de jo pehle se hai, to save update ban sakta hai, naya insert nahi.
-
-**Edges:** Boundary: Agar client khud id 12 bhej de jo pehle se hai, to save update ban sakta hai, naya insert nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
 :::
 
-5. findByStatus ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: findByStatus woh method hai jiska naam status column pe filter bolta hai. Sample: Order 12 amount 100 tab list mein aata hai jab status usi value se match kare jo aapne pass ki.
-
-1. Inputs likho: order id 12 aur amount 100. Node Status yahi sample hai.
-2. Rule lagao: findByStatus woh method hai jiska naam status column pe filter bolta hai.
-3. Sample ka result nikaalo: Order 12 amount 100 tab list mein aata hai jab status usi value se match kare jo aapne pass ki.
-4. Uske baad boundary likho: Null status pass karoge to query ajeeb result de sakti hai, isliye null ko alag se roko.
-
-**Edges:** Boundary: Null status pass karoge to query ajeeb result de sakti hai, isliye null ko alag se roko. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Optional empty sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Optional ek box hai jo value ho bhi sakta hai aur khali bhi. Khali ka matlab row nahi mili. Sample: Order 12 amount 100 tabhi box ke andar hai jab row mili. Nahi mili to box khali hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Query yahi sample hai.
-2. Rule lagao: Optional ek box hai jo value ho bhi sakta hai aur khali bhi. Khali ka matlab row nahi mili.
-3. Sample ka result nikaalo: Order 12 amount 100 tabhi box ke andar hai jab row mili. Nahi mili to box khali hai.
-4. Uske baad boundary likho: Empty pe get karoge to exception aayegi. 404 tab banao jab empty ho, crash se nahi.
-
-**Edges:** Boundary: Empty pe get karoge to exception aayegi. 404 tab banao jab empty ho, crash se nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Spring Data JPA pe ek chhota note likho. Kam se kam char line hon, aur Zerodha ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Id se find kya hai, ek aisi definition mein jo fresher dohra sake?
+KitchenOrder.java kahan rehta hai?
 ---
-Find by id ek row dhoondhta hai. List scan se bhi wahi idea dikhta hai: jahan id 12 ho wahan ruk jao. Ids 3, 12, 40 aur amounts 20, 100, 15 mein order 12 ki amount 100 hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Id na mile to -1 ya empty aana chahiye, pehli row ka amount nahi. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Save id deta hai ko ek chhota example pe kaise dry-run karoge?
+Yeh project kaun se annotations sach mein use karta hai?
 ---
-Nayi row ki id 0 ka matlab hai abhi database ne id nahi di. Save ke baad id set hoti hai. Id 0 aur amount 100 save hone pe id 12 ban jati hai aur amount 100 rehta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Agar client khud id 12 bhej de jo pehle se hai, to save update ban sakta hai, naya insert nahi. Happy path aur break dono chahiye.
+OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
 :::
 
 :::qa
-Agar team findByStatus ki boundary ignore kare to kaun sa bug ship hota hai?
+Flyway yahan kya karta hai?
 ---
-findByStatus woh method hai jiska naam status column pe filter bolta hai. Order 12 amount 100 tab list mein aata hai jab status usi value se match kare jo aapne pass ki. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Null status pass karoge to query ajeeb result de sakti hai, isliye null ko alag se roko. Happy path aur break dono chahiye.
+V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
 :::
 
 :::qa
-Optional empty ke liye sirf happy path interview mein kamzor jawab kyun hai?
+JWT filter faisla kaise karta hai?
 ---
-Optional ek box hai jo value ho bhi sakta hai aur khali bhi. Khali ka matlab row nahi mili. Order 12 amount 100 tabhi box ke andar hai jab row mili. Nahi mili to box khali hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Empty pe get karoge to exception aayegi. 404 tab banao jab empty ho, crash se nahi. Happy path aur break dono chahiye.
+Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
 :::
 
 :::qa
-Entity row map samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Stale version pe kya fail hota hai?
 ---
-Entity ka matlab hai ek class jiska object ek row hai. Field column se match karti hai. Order 12 ki row amount 100 ko entity field amount mein bhar deti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Field ka naam column se alag ho aur annotation na ho to galat column ya error aayega. Happy path aur break dono chahiye.
+KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
 :::
 
-:::qa
-Repository method ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Method ka naam query ka irada batata hai. findById id se ek row maangta hai. findById(12) order 12 ki amount 100 laata hai jab row maujood ho. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Naam galat ho, jaise findByAmount vs findByTotal, to startup pe query fail honi chahiye. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

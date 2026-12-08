@@ -1,17 +1,19 @@
 ---
-description: "REST controller ko ek chhota example se samjho, kyunki verb, path, aur status code milkar API banate hain."
 title: "REST controllers"
 slug: rest-apis
 section: spring
-
-tags: [rest, controller, status-code]
+description: "REST controller ko ek chhota example se samjho, kyunki verb, path, aur status code milkar API banate hain."
+tags: ["rest","controller","status-code"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-REST controllers woh rule hai jo backend interview mein zor se bolna chahiye. REST controller woh class hai jo HTTP request ko method se jodti hai aur status code ke saath body lautati hai. Ek tasveer jo madad karti hai: counter pe token number 12 diya jata hai, aur cashier batata hai paisa 100 mila ya form adhoora hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file OrderController.java hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
 
-Is chapter mein char stops hain: Controller aur path, Status codes, Request body, Idempotency. Jo edge notes mein rehni chahiye woh yeh hai: same create request do baar aaye to do order ban sakte hain, jab tak idempotency key na ho. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
+
+Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. OrderController.java usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
 
 :::diagram
 title: Request andar, response wapas
@@ -19,274 +21,140 @@ caption: Ek request dispatcher mein aati hai, phir controller method, phir servi
 lane: client | dispatcher | controller | service | repository
 :::
 
-## 1. Controller aur path
+## Example
 
-Rule ko ek baar chala kar seekho. Controller class request ka darwaza hai. Path variable url ka hissa hai, jaise id 12. Execution chhoti hai: order 12, amount 100. GET /orders/12 method ko id 12 deta hai aur body amount 100 hoti hai. Uske baad Controller aur path woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
 
-Failure mode feature ka hissa hai. Path aur query dono mein id ho to kaun si jeetegi, yeh pehle se decide karo, chup chaap pehli mat lo. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Controller aur path kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+```java project:src/main/java/dev/learn/foodorder/order/OrderController.java
+package dev.learn.foodorder.order;
 
-### 1.1 Mapping
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
-Mapping ka matlab yeh hai. Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. GET /orders/12 order 12 dhundhta hai aur amount 100 return karta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Same path pe do GET ho to startup pe conflict aana chahiye, pehli request pe random method nahi. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Mapping poora nahi hota.
+    private final OrderService orders;
 
-Yeh program Mapping ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
+    public OrderController(OrderService orders) {
+        this.orders = orders;
+    }
 
-```java RestGetOrder.java run
-public class RestGetOrder {
-    public static void main(String[] args) {
-        // concept-model of GET /orders/12 returning amount 100
-        String method = "GET";
-        int id = 12;
-        int amount = 100;
-        System.out.println(method + " /orders/" + id + " -> " + amount);
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public OrderResponse place(@Valid @RequestBody OrderRequest request) {
+        return orders.place(request);
+    }
+
+    @GetMapping
+    public Page<OrderResponse> list(Pageable pageable) {
+        return orders.list(pageable);
+    }
+
+    @PostMapping("/{id}/price")
+    public OrderResponse changePrice(@PathVariable Long id, @RequestParam int priceRupees) {
+        return orders.changePrice(id, priceRupees);
     }
 }
 ```
 
-**Expected output**
+ OrderController.java ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
 
-```output
-GET /orders/12 -> 100
-```
+List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
 
-### 1.2 Path variable
+Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Url /orders/12 se id 12 nikalta hai aur us row ka amount 100 body mein jaata hai. Is walk ka naam Path variable hai. Path variable url ke fixed hisson ke beech ka badalta hissa hai, jaise orders ke baad ka 12. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. OrderController.java us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
 
-Ab sample ko jaan boojh kar todo. Id ko string chhod doge to 12 aur 12abc dono method tak aa sakte hain. Number type galat text ko 400 kar deta hai. Path variable ko edge ke bina chhodna nahi chahiye.
+## Dry run
 
-## 2. Status codes
+Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
 
-Ek hi order ki kahani rakho. Status code batata hai result ki category: success, client ki galti, ya server ki galti. Hisaab ya status check zor se bolo. Order 12 create hone pe 201 aata hai, aur amount 0 pe 400 aata hai. Amount 100 wala yeh concrete line hi Status codes padhne ka matlab hai.
+## Common mistakes
 
-Page band karne se pehle break bina dekhe bolo. 200 har cheez pe lagana client ko sach nahi batata. Missing ko 404 do, bad input ko 400. Phir success sample dobara bolo: order 12, amount 100, naam Status codes. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 200, 201, aur 204
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. 200 read ya update ke success ke liye hai, 201 naya resource bana hai, 204 success hai lekin body khaali hai. Order 12 create hone pe 201 id 12 deta hai, aur amount 100 body mein ho sakta hai. Yahi 200, 201, aur 204 hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Create pe 200 de doge to client soch sakta hai ki naya id nahi bana, sirf purana data aaya. Amount 100 ko 200, 201, aur 204 ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-### 2.2 400 aur 404
-
-Amount 0 order 12 create karte waqt 400 deta hai, aur unknown id 404 deti hai. Right side pe naam 400 aur 404 likho. 400 ka matlab request ki shape galat hai. 404 ka matlab id sahi shape ki hai lekin row nahi mili. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Dono ko 500 mat banao. 500 ka matlab server ko khud nahi pata tha ki yeh ho sakta hai. Good input ke neeche bad input likho.
-
-Yeh program 400 aur 404 ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java RestCreateStatus.java run
-public class RestCreateStatus {
-    public static void main(String[] args) {
-        // concept-model returns 201 when order 12 is created, 400 when amount is 0
-        int createdAmount = 100;
-        int badAmount = 0;
-        String created = createdAmount > 0 ? "201 id 12" : "400";
-        String bad = badAmount > 0 ? "201 id 12" : "400";
-        System.out.println(created + " " + bad);
-    }
-}
-```
-
-**Expected output**
-
-```output
-201 id 12 400
-```
-
-## 3. Request body
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 ki body amount 100 ko number field mein bharti hai. Is walk ka naam Request body hai. Request body JSON hoti hai jo ek object mein map hoti hai. Field ka naam match hona chahiye. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Unknown field ko chup chaap ignore karoge to client ki typo kabhi dikhegi nahi. Request body ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 JSON se object
-
-Reviewer poochta hai ki JSON se object ek request pe kya badalta hai. JSON text hai. Mapper use object ki field mein karta hai jab naam aur type dono milen. Jawab sample se do, arrow wale diagram se nahi. Body mein amount 100 likha ho to order 12 ke object ki amount field 100 ban jati hai.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh JSON se object ka happy path hai. Phir yeh break lagao: Amount ko string bhejoge to number field fail ho sakti hai aur 400 aana chahiye. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 Unknown field
-
-Rule ko ek baar chala kar seekho. Unknown field woh key hai jo class mein nahi hai. Policy yeh decide karti hai ki fail karna hai ya ignore. Execution chhoti hai: order 12, amount 100. Order 12 ki body mein amount 100 ke saath ammount likha ho to strict mode 400 de. Uske baad Unknown field woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Ignore mode mein typo wala amount drop ho jata hai aur 0 save ho sakta hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Unknown field kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. Idempotency
-
-Order 12 ko same key ke saath do baar create karo to amount 100 wala ek hi row rehna chahiye. Right side pe naam Idempotency likho. Idempotent ka matlab hai same request do baar bhejne pe effect ek hi baar ho. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. POST aksar naya row banata hai, isliye retry do order bana sakta hai. Good input ke neeche bad input likho.
-
-### 4.1 PUT aur POST
-
-Shabd aur asar alag karo. Shabd PUT aur POST hai. POST naya resource bana sakta hai. PUT diye hue id pe state set karta hai, isliye do baar same result rehta hai. PUT /orders/12 amount 100 do baar bhejo to row ek hi rehti hai aur amount 100 hi rehta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. POST /orders amount 100 do baar, bina key ke, do rows bana sakta hai. Company ka private number mat ghado.
-
-### 4.2 Same key do baar
-
-Ek hi order ki kahani rakho. Idempotency key client ki unique token hai. Server pehli baar kaam karta hai aur doosri baar wahi jawab deta hai. Hisaab ya status check zor se bolo. Key abc ke saath order 12 amount 100 pehli baar banta hai, doosri baar wahi id 12 milta hai. Amount 100 wala yeh concrete line hi Same key do baar padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Key ko sirf memory mein rakho aur process restart ho jaye, to doosri call dubara create kar degi. Phir success sample dobara bolo: order 12, amount 100, naam Same key do baar. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye.
-line: Path variable url ke fixed hisson ke beech ka badalta hissa hai, jaise orders ke baad ka 12.
-line: 200 read ya update ke success ke liye hai, 201 naya resource bana hai, 204 success hai lekin body khaali hai.
-line: 400 ka matlab request ki shape galat hai. 404 ka matlab id sahi shape ki hai lekin row nahi mili.
-line: JSON text hai. Mapper use object ki field mein karta hai jab naam aur type dono milen.
-line: Unknown field woh key hai jo class mein nahi hai. Policy yeh decide karti hai ki fail karna hai ya ignore.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- OrderController.java ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
+- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
+- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
+- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
 
 ## Summary
 
-- **1. Controller aur path.** Mapping ka matlab yeh hai. Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. GET /orders/12 order 12 dhundhta hai aur amount 100 return karta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Status codes.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. 200 read ya update ke success ke liye hai, 201 naya resource bana hai, 204 success hai lekin body khaali hai. Order 12 create hone pe 201 id 12 deta hai, aur amount 100 body mein ho sakta hai. Yahi 200, 201, aur 204 hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Request body.** Reviewer poochta hai ki JSON se object ek request pe kya badalta hai. JSON text hai. Mapper use object ki field mein karta hai jab naam aur type dono milen. Jawab sample se do, arrow wale diagram se nahi. Body mein amount 100 likha ho to order 12 ke object ki amount field 100 ban jati hai.
-- **4. Idempotency.** Shabd aur asar alag karo. Shabd PUT aur POST hai. POST naya resource bana sakta hai. PUT diye hue id pe state set karta hai, isliye do baar same result rehta hai. PUT /orders/12 amount 100 do baar bhejo to row ek hi rehti hai aur amount 100 hi rehta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Same path pe do GET ho to startup pe conflict aana chahiye, pehli request pe random method nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- OrderController.java food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
+- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
+- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
+- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
+- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye. Sample: GET /orders/12 order 12 dhundhta hai aur amount 100 return karta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Verb yahi sample hai.
-2. Rule lagao: Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye.
-3. Sample ka result nikaalo: GET /orders/12 order 12 dhundhta hai aur amount 100 return karta hai.
-4. Uske baad boundary likho: Same path pe do GET ho to startup pe conflict aana chahiye, pehli request pe random method nahi.
-
-**Edges:** Boundary: Same path pe do GET ho to startup pe conflict aana chahiye, pehli request pe random method nahi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Path variable ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. food-order test OrderController.java ke baare mein kya sabit karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Path variable url ke fixed hisson ke beech ka badalta hissa hai, jaise orders ke baad ka 12. Sample: Url /orders/12 se id 12 nikalta hai aur us row ka amount 100 body mein jaata hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Url yahi sample hai.
-2. Rule lagao: Path variable url ke fixed hisson ke beech ka badalta hissa hai, jaise orders ke baad ka 12.
-3. Sample ka result nikaalo: Url /orders/12 se id 12 nikalta hai aur us row ka amount 100 body mein jaata hai.
-4. Uske baad boundary likho: Id ko string chhod doge to 12 aur 12abc dono method tak aa sakte hain. Number type galat text ko 400 kar deta hai.
-
-**Edges:** Boundary: Id ko string chhod doge to 12 aur 12abc dono method tak aa sakte hain. Number type galat text ko 400 kar deta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Maven test Spring context boot karta hai aur API call karta hai. OrderController.java us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
 :::
 
-3. 200, 201, aur 204 amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Token na ho to status kya hai, aur dish khaali ho to?
 
 :::answer
-**Jawab:** Seedha jawab: 200 read ya update ke success ke liye hai, 201 naya resource bana hai, 204 success hai lekin body khaali hai. Sample: Order 12 create hone pe 201 id 12 deta hai, aur amount 100 body mein ho sakta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Read yahi sample hai.
-2. Rule lagao: 200 read ya update ke success ke liye hai, 201 naya resource bana hai, 204 success hai lekin body khaali hai.
-3. Sample ka result nikaalo: Order 12 create hone pe 201 id 12 deta hai, aur amount 100 body mein ho sakta hai.
-4. Uske baad boundary likho: Create pe 200 de doge to client soch sakta hai ki naya id nahi bana, sirf purana data aaya.
-
-**Edges:** Boundary: Create pe 200 de doge to client soch sakta hai ki naya id nahi bana, sirf purana data aaya. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
 :::
 
-4. 400 aur 404 ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Order ke page pe item names kyun aate hain?
 
 :::answer
-**Jawab:** Seedha jawab: 400 ka matlab request ki shape galat hai. 404 ka matlab id sahi shape ki hai lekin row nahi mili. Sample: Amount 0 order 12 create karte waqt 400 deta hai, aur unknown id 404 deti hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Input yahi sample hai.
-2. Rule lagao: 400 ka matlab request ki shape galat hai. 404 ka matlab id sahi shape ki hai lekin row nahi mili.
-3. Sample ka result nikaalo: Amount 0 order 12 create karte waqt 400 deta hai, aur unknown id 404 deti hai.
-4. Uske baad boundary likho: Dono ko 500 mat banao. 500 ka matlab server ko khud nahi pata tha ki yeh ho sakta hai.
-
-**Edges:** Boundary: Dono ko 500 mat banao. 500 ka matlab server ko khud nahi pata tha ki yeh ho sakta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
 :::
 
-5. JSON se object ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: JSON text hai. Mapper use object ki field mein karta hai jab naam aur type dono milen. Sample: Body mein amount 100 likha ho to order 12 ke object ki amount field 100 ban jati hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Json yahi sample hai.
-2. Rule lagao: JSON text hai. Mapper use object ki field mein karta hai jab naam aur type dono milen.
-3. Sample ka result nikaalo: Body mein amount 100 likha ho to order 12 ke object ki amount field 100 ban jati hai.
-4. Uske baad boundary likho: Amount ko string bhejoge to number field fail ho sakti hai aur 400 aana chahiye.
-
-**Edges:** Boundary: Amount ko string bhejoge to number field fail ho sakti hai aur 400 aana chahiye. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Unknown field sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Unknown field woh key hai jo class mein nahi hai. Policy yeh decide karti hai ki fail karna hai ya ignore. Sample: Order 12 ki body mein amount 100 ke saath ammount likha ho to strict mode 400 de.
-
-1. Inputs likho: order id 12 aur amount 100. Node Extra yahi sample hai.
-2. Rule lagao: Unknown field woh key hai jo class mein nahi hai. Policy yeh decide karti hai ki fail karna hai ya ignore.
-3. Sample ka result nikaalo: Order 12 ki body mein amount 100 ke saath ammount likha ho to strict mode 400 de.
-4. Uske baad boundary likho: Ignore mode mein typo wala amount drop ho jata hai aur 0 save ho sakta hai.
-
-**Edges:** Boundary: Ignore mode mein typo wala amount drop ho jata hai aur 0 save ho sakta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-REST controllers pe ek chhota note likho. Kam se kam char line hon, aur PhonePe ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-200, 201, aur 204 kya hai, ek aisi definition mein jo fresher dohra sake?
+OrderController.java kahan rehta hai?
 ---
-200 read ya update ke success ke liye hai, 201 naya resource bana hai, 204 success hai lekin body khaali hai. Order 12 create hone pe 201 id 12 deta hai, aur amount 100 body mein ho sakta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Create pe 200 de doge to client soch sakta hai ki naya id nahi bana, sirf purana data aaya. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-400 aur 404 ko ek chhota example pe kaise dry-run karoge?
+Yeh project kaun se annotations sach mein use karta hai?
 ---
-400 ka matlab request ki shape galat hai. 404 ka matlab id sahi shape ki hai lekin row nahi mili. Amount 0 order 12 create karte waqt 400 deta hai, aur unknown id 404 deti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Dono ko 500 mat banao. 500 ka matlab server ko khud nahi pata tha ki yeh ho sakta hai. Happy path aur break dono chahiye.
+OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
 :::
 
 :::qa
-Agar team JSON se object ki boundary ignore kare to kaun sa bug ship hota hai?
+Flyway yahan kya karta hai?
 ---
-JSON text hai. Mapper use object ki field mein karta hai jab naam aur type dono milen. Body mein amount 100 likha ho to order 12 ke object ki amount field 100 ban jati hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Amount ko string bhejoge to number field fail ho sakti hai aur 400 aana chahiye. Happy path aur break dono chahiye.
+V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
 :::
 
 :::qa
-Unknown field ke liye sirf happy path interview mein kamzor jawab kyun hai?
+JWT filter faisla kaise karta hai?
 ---
-Unknown field woh key hai jo class mein nahi hai. Policy yeh decide karti hai ki fail karna hai ya ignore. Order 12 ki body mein amount 100 ke saath ammount likha ho to strict mode 400 de. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Ignore mode mein typo wala amount drop ho jata hai aur 0 save ho sakta hai. Happy path aur break dono chahiye.
+Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
 :::
 
 :::qa
-Mapping samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Stale version pe kya fail hota hai?
 ---
-Mapping verb aur path ko ek method se jodti hai. Do methods same verb aur path pe nahi hone chahiye. GET /orders/12 order 12 dhundhta hai aur amount 100 return karta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Same path pe do GET ho to startup pe conflict aana chahiye, pehli request pe random method nahi. Happy path aur break dono chahiye.
+KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
 :::
 
-:::qa
-Path variable ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Path variable url ke fixed hisson ke beech ka badalta hissa hai, jaise orders ke baad ka 12. Url /orders/12 se id 12 nikalta hai aur us row ka amount 100 body mein jaata hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Id ko string chhod doge to 12 aur 12abc dono method tak aa sakte hain. Number type galat text ko 400 kar deta hai. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

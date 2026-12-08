@@ -3,285 +3,194 @@ title: "Spring Data JPA"
 slug: spring-data-jpa
 section: spring
 description: "Learn Spring Data JPA through a repository find and save."
-tags: [jpa, repository, entity]
+tags: ["jpa","repository","entity"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Spring Data JPA is a rule you should be able to say out loud in a backend interview. JPA means the map between a Java object and a database row. A Spring Data repository is the interface whose method names build queries. A picture that helps: a slip with id 12 is pulled from a file, and amount 100 is written on that same slip. By the end you should trace those two numbers without guessing.
+The food-order API is one Spring Boot project, and this chapter is the piece named KitchenOrder.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
 
-The chapter walks four stops: Entity and repository, Find and save, Derived queries, and Paging. The edge case that should stay in your notes is this: ignoring an empty Optional as if it were a row makes missing order 12 look like success. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. Entity and repository
+Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. KitchenOrder.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
 
-Learn the rule by executing it once. An entity class maps a table. A repository interface holds methods for find and save. The execution is small on purpose: order 12, amount 100. The entity for order 12 has both id 12 and amount 100 as fields. After that execution, Entity and repository is a thing you did, not a heading you memorised.
+## Example
 
-The failure mode is part of the feature. Sending the entity all the way to the controller makes the table shape the API, which is painful to change later. If you describe only the green case, a reviewer will ask what Entity and repository does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
 
-### 1.1 Entity maps a row
+```java project:src/main/java/dev/learn/foodorder/order/KitchenOrder.java
+package dev.learn.foodorder.order;
 
-Entity maps a row means this in plain words. An entity means a class whose object is one row. A field matches a column. Walk the numbers before you add tool names. The row for order 12 fills the entity field amount with 100. If you cannot recompute that by hand, the definition is still foggy.
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import java.util.ArrayList;
+import java.util.List;
 
-The boundary for Entity maps a row is the case people skip. If the field name differs from the column and there is no annotation, you get the wrong column or an error. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
+@Entity
+@Table(name = "kitchen_order")
+public class KitchenOrder {
 
-### 1.2 Repository method names
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-Start from the sample, then attach the name. Order 12 carries amount 100. findById of 12 returns amount 100 for order 12 when the row exists. Call this part Repository method names. The method name states the intent of the query. findById asks for one row by id. A fresher should be able to repeat those two sentences without a slide.
+    @Version
+    private Long version;
 
-Now break the sample on purpose. A wrong name, such as findByAmount versus findByTotal, should fail the query at startup. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Repository method names unfinished if you skip that line.
+    private String dish;
 
-## 2. Find and save
+    private int priceRupees;
 
-Hold the helper story to one order. Find reads, and save writes. When a new entity has id 0, save can assign a new id. Do the arithmetic or the status check out loud. Among ids 3, 12, and 40, id 12 has amount 100. That concrete line is the whole point of studying Find and save with amount 100.
+    @OneToMany(mappedBy = "order", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OrderItem> items = new ArrayList<>();
 
-Before you close the page, say the break without looking. Calling save when you only needed find causes a useless write and changes the updated time. Then say the success sample again: order 12, amount 100, under the name Find and save. If either sentence is missing, the revision is not done.
+    public void addItem(String name) {
+        OrderItem item = new OrderItem();
+        item.setName(name);
+        item.setOrder(this);
+        items.add(item);
+    }
 
-### 2.1 Find by id
+    public Long getId() {
+        return id;
+    }
 
-Read this as a bug you want to prevent. Find by id looks for one row. A list scan shows the same idea: stop where the id is 12. In ids 3, 12, 40 and amounts 20, 100, 15, order 12 has amount 100. That is Find by id with the numbers still visible, not a definition floating alone.
+    public Long getVersion() {
+        return version;
+    }
 
-Interviews stall on the edge, not on the definition. When the id is missing, the result should be empty or a clear miss, not the amount of the first row. Keep amount 100 as the good input for Find by id, then show the input that must not follow the same branch. That pair is the answer.
+    public String getDish() {
+        return dish;
+    }
 
-This program shows Find by id with the JDK only. It is a concept-model because the framework jars are not on the classpath.
+    public void setDish(String dish) {
+        this.dish = dish;
+    }
 
-```java RepoFindOrder.java run
-public class RepoFindOrder {
-    public static void main(String[] args) {
-        // concept-model of a repository scan that finds amount 100 for id 12
-        int[] ids = {3, 12, 40};
-        int[] amounts = {20, 100, 15};
-        int found = -1;
-        for (int i = 0; i < ids.length; i++) {
-            if (ids[i] == 12) found = amounts[i];
-        }
-        System.out.println("order 12 amount " + found);
+    public int getPriceRupees() {
+        return priceRupees;
+    }
+
+    public void setPriceRupees(int priceRupees) {
+        this.priceRupees = priceRupees;
+    }
+
+    public List<OrderItem> getItems() {
+        return items;
     }
 }
 ```
 
-**Expected output**
+```text project:src/main/resources/db/migration/V1__kitchen_orders.sql
+create table kitchen_order (
+    id bigint generated by default as identity primary key,
+    version bigint not null,
+    dish varchar(80) not null,
+    price_rupees integer not null
+);
 
-```output
-order 12 amount 100
+create table order_item (
+    id bigint generated by default as identity primary key,
+    name varchar(80) not null,
+    order_id bigint not null,
+    constraint fk_item_order foreign key (order_id) references kitchen_order (id)
+);
 ```
 
-### 2.2 Save assigns an id
+Read KitchenOrder.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
 
-Picture a whiteboard. Saving id 0 and amount 100 assigns id 12 and keeps amount 100. On the right write the name Save assigns an id. An id of 0 on a new row means the database has not assigned an id yet. After save, the id is set. The two sides belong together, or the answer is only a slogan.
+The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
 
-A service that only rehearses the success path will ship the bug. If the client sends id 12 and that id already exists, save can become an update, not a new insert. Write the bad input under the good one.
+Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
 
-This program shows Save assigns an id with the JDK only. It is a concept-model because the framework jars are not on the classpath.
+Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. KitchenOrder.java is on that path even when the method you are reading is not the one that throws.
 
-```java RepoSaveId.java run
-public class RepoSaveId {
-    public static void main(String[] args) {
-        // concept-model of save assigning id 12 when the incoming id is 0
-        int id = 0;
-        int amount = 100;
-        if (id == 0) id = 12;
-        System.out.println("saved id " + id + " amount " + amount);
-    }
-}
-```
+## Dry run
 
-**Expected output**
+Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
 
-```output
-saved id 12 amount 100
-```
+## Common mistakes
 
-## 3. Derived queries
-
-Start from the sample, then attach the name. Order 12 carries amount 100. Order 12 appears in the PAID list when its amount 100 is marked paid. Call this part Derived queries. A derived query builds a condition from the method name, such as findByStatus. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. Calling get on an empty Optional throws. Check empty first. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Derived queries unfinished if you skip that line.
-
-### 3.1 findByStatus
-
-A reviewer asks what findByStatus changes for a single request. findByStatus is a method whose name says to filter on the status column. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 enters the list when the status matches the value you passed.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of findByStatus. Then apply this break: Passing a null status can make the query return a surprising result, so reject null first. Both checks belong in the spoken answer.
-
-### 3.2 Optional empty
-
-Learn the rule by executing it once. Optional is a box that might hold a value or be empty. Empty means no row was found. The execution is small on purpose: order 12, amount 100. Order 12 with amount 100 is inside the box only when the row exists. Otherwise the box is empty. After that execution, Optional empty is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. Calling get on empty throws. Build a 404 when it is empty, not from a crash. If you describe only the green case, a reviewer will ask what Optional empty does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-## 4. Paging
-
-Picture a whiteboard. With size 2, the first page can hold ids 3 and 12, and amount 100 for 12 is on that page. On the right write the name Paging. Paging does not load the whole table at once. A page number and a size say how many rows arrive this time. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Without a sort, page order can change, so the same row can show on two pages or on none. Write the bad input under the good one.
-
-### 4.1 Page size
-
-Separate the word from the effect. The word is Page size. The effect on the sample is next. Page size is how many rows come at once. Size 0 and a huge size are both wrong. With size 2, order 12 can sit on the first page and its amount 100 is in that same slice.
-
-Put the boundary next to the result. If the client asks for size 1000000, the server should cap it, or memory runs out. Do not invent a private metric for a company while you explain it.
-
-### 4.2 Sort with the page
-
-Hold the helper story to one order. A sort makes the page stable. Without a sort, the database may return any order. Do the arithmetic or the status check out loud. Sorting by id puts the row for order 12 with amount 100 in a stable relative place. That concrete line is the whole point of studying Sort with the page with amount 100.
-
-Before you close the page, say the break without looking. If the sort column is not unique, several rows with amount 100 can repeat or disappear at the page boundary. Then say the success sample again: order 12, amount 100, under the name Sort with the page. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: An entity means a class whose object is one row. A field matches a column.
-line: The method name states the intent of the query. findById asks for one row by id.
-line: Find by id looks for one row. A list scan shows the same idea: stop where the id is 12.
-line: An id of 0 on a new row means the database has not assigned an id yet. After save, the id is set.
-line: findByStatus is a method whose name says to filter on the status column.
-line: Optional is a box that might hold a value or be empty. Empty means no row was found.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Editing KitchenOrder.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
+- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
+- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
+- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
 
 ## Summary
 
-- **1. Entity and repository.** Entity maps a row means this in plain words. An entity means a class whose object is one row. A field matches a column. Walk the numbers before you add tool names. The row for order 12 fills the entity field amount with 100. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Find and save.** Read this as a bug you want to prevent. Find by id looks for one row. A list scan shows the same idea: stop where the id is 12. In ids 3, 12, 40 and amounts 20, 100, 15, order 12 has amount 100. That is Find by id with the numbers still visible, not a definition floating alone.
-- **3. Derived queries.** A reviewer asks what findByStatus changes for a single request. findByStatus is a method whose name says to filter on the status column. You answer with the sample, not with a diagram full of arrows. Order 12 with amount 100 enters the list when the status matches the value you passed.
-- **4. Paging.** Separate the word from the effect. The word is Page size. The effect on the sample is next. Page size is how many rows come at once. Size 0 and a huge size are both wrong. With size 2, order 12 can sit on the first page and its amount 100 is in that same slice.
-- **5. Edge.** Boundary: If the field name differs from the column and there is no annotation, you get the wrong column or an error. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- KitchenOrder.java is source in the food-order Maven project, and the site build runs that project's tests.
+- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
+- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
+- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
+- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: An entity means a class whose object is one row. A field matches a column. Sample: The row for order 12 fills the entity field amount with 100.
-
-1. Write the inputs: order id 12 and amount 100. The node Table holds that sample.
-2. Apply the rule: An entity means a class whose object is one row. A field matches a column.
-3. Compute the sample result: The row for order 12 fills the entity field amount with 100.
-4. After that, write the boundary: If the field name differs from the column and there is no annotation, you get the wrong column or an error.
-
-**Edges:** Boundary: If the field name differs from the column and there is no annotation, you get the wrong column or an error. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run Repository method names. Start from order 12 with amount 100. What do you write on the page?
+1. What does the food-order test prove about KitchenOrder.java?
 
 :::answer
-**Answer:** Direct answer: The method name states the intent of the query. findById asks for one row by id. Sample: findById of 12 returns amount 100 for order 12 when the row exists.
-
-1. Write the inputs: order id 12 and amount 100. The node Name holds that sample.
-2. Apply the rule: The method name states the intent of the query. findById asks for one row by id.
-3. Compute the sample result: findById of 12 returns amount 100 for order 12 when the row exists.
-4. After that, write the boundary: A wrong name, such as findByAmount versus findByTotal, should fail the query at startup.
-
-**Edges:** Boundary: A wrong name, such as findByAmount versus findByTotal, should fail the query at startup. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The Maven test boots the Spring context and calls the API. KitchenOrder.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
 :::
 
-3. Why does Find by id change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What is the status when the token is missing, and when the dish is blank?
 
 :::answer
-**Answer:** Direct answer: Find by id looks for one row. A list scan shows the same idea: stop where the id is 12. Sample: In ids 3, 12, 40 and amounts 20, 100, 15, order 12 has amount 100.
-
-1. Write the inputs: order id 12 and amount 100. The node Ids holds that sample.
-2. Apply the rule: Find by id looks for one row. A list scan shows the same idea: stop where the id is 12.
-3. Compute the sample result: In ids 3, 12, 40 and amounts 20, 100, 15, order 12 has amount 100.
-4. After that, write the boundary: When the id is missing, the result should be empty or a clear miss, not the amount of the first row.
-
-**Edges:** Boundary: When the id is missing, the result should be empty or a clear miss, not the amount of the first row. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
 :::
 
-4. Walk Save assigns an id by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why does the page of orders include item names?
 
 :::answer
-**Answer:** Direct answer: An id of 0 on a new row means the database has not assigned an id yet. After save, the id is set. Sample: Saving id 0 and amount 100 assigns id 12 and keeps amount 100.
-
-1. Write the inputs: order id 12 and amount 100. The node Zero holds that sample.
-2. Apply the rule: An id of 0 on a new row means the database has not assigned an id yet. After save, the id is set.
-3. Compute the sample result: Saving id 0 and amount 100 assigns id 12 and keeps amount 100.
-4. After that, write the boundary: If the client sends id 12 and that id already exists, save can become an update, not a new insert.
-
-**Edges:** Boundary: If the client sends id 12 and that id already exists, save can become an update, not a new insert. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
 :::
 
-5. In a code reading of findByStatus, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: findByStatus is a method whose name says to filter on the status column. Sample: Order 12 with amount 100 enters the list when the status matches the value you passed.
-
-1. Write the inputs: order id 12 and amount 100. The node Status holds that sample.
-2. Apply the rule: findByStatus is a method whose name says to filter on the status column.
-3. Compute the sample result: Order 12 with amount 100 enters the list when the status matches the value you passed.
-4. After that, write the boundary: Passing a null status can make the query return a surprising result, so reject null first.
-
-**Edges:** Boundary: Passing a null status can make the query return a surprising result, so reject null first. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach Optional empty to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: Optional is a box that might hold a value or be empty. Empty means no row was found. Sample: Order 12 with amount 100 is inside the box only when the row exists. Otherwise the box is empty.
-
-1. Write the inputs: order id 12 and amount 100. The node Query holds that sample.
-2. Apply the rule: Optional is a box that might hold a value or be empty. Empty means no row was found.
-3. Compute the sample result: Order 12 with amount 100 is inside the box only when the row exists. Otherwise the box is empty.
-4. After that, write the boundary: Calling get on empty throws. Build a 404 when it is empty, not from a crash.
-
-**Edges:** Boundary: Calling get on empty throws. Build a 404 when it is empty, not from a crash. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Spring Data JPA. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Zerodha.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is Find by id, in one definition a fresher can repeat?
+Where does KitchenOrder.java live?
 ---
-Find by id looks for one row. A list scan shows the same idea: stop where the id is 12. The sample for this answer is order 12 with amount 100. In ids 3, 12, 40 and amounts 20, 100, 15, order 12 has amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. When the id is missing, the result should be empty or a clear miss, not the amount of the first row. The success case and the break both belong in the answer.
+It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
 :::
 
 :::qa
-How do you dry-run Save assigns an id on order 12 with amount 100?
+Which annotations does this project actually use?
 ---
-An id of 0 on a new row means the database has not assigned an id yet. After save, the id is set. The sample for this answer is order 12 with amount 100. Saving id 0 and amount 100 assigns id 12 and keeps amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If the client sends id 12 and that id already exists, save can become an update, not a new insert. The success case and the break both belong in the answer.
+OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of findByStatus?
+What does Flyway do here?
 ---
-findByStatus is a method whose name says to filter on the status column. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 enters the list when the status matches the value you passed. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Passing a null status can make the query return a surprising result, so reject null first. The success case and the break both belong in the answer.
+V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for Optional empty?
+How does the JWT filter decide?
 ---
-Optional is a box that might hold a value or be empty. Empty means no row was found. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 is inside the box only when the row exists. Otherwise the box is empty. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Calling get on empty throws. Build a 404 when it is empty, not from a crash. The success case and the break both belong in the answer.
+It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining Entity maps a row?
+What fails on a stale version?
 ---
-An entity means a class whose object is one row. A field matches a column. The sample for this answer is order 12 with amount 100. The row for order 12 fills the entity field amount with 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If the field name differs from the column and there is no annotation, you get the wrong column or an error. The success case and the break both belong in the answer.
+KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
 :::
 
-:::qa
-Which small numbers do you write for Repository method names, and why those numbers?
----
-The method name states the intent of the query. findById asks for one row by id. The sample for this answer is order 12 with amount 100. findById of 12 returns amount 100 for order 12 when the row exists. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. A wrong name, such as findByAmount versus findByTotal, should fail the query at startup. The success case and the break both belong in the answer.
-:::
+Read these next. They are the official pages for the libraries this project uses.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

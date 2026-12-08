@@ -1,16 +1,19 @@
 ---
-title: Transactions
+title: "Transactions"
 slug: transactions
 section: spring
 description: "Learn transactions so the order and the payment commit or roll back together."
-tags: [transaction, commit, rollback]
+tags: ["transaction","commit","rollback"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Transactions is a rule you should be able to say out loud in a backend interview. A transaction means several database writes are one group: either all of them commit, or all of them roll back. A picture that helps: the cash box and the receipt book update together. If one changes and the other does not, the books break. By the end you should trace those two numbers without guessing.
+The food-order API is one Spring Boot project, and this chapter is the piece named OrderService.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
 
-The chapter walks four stops: Commit and rollback, Transactional boundary, A money example, and Isolation in plain words. The edge case that should stay in your notes is this: calling a transactional method from inside the same class can skip the proxy, so no transaction starts. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
+
+Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. OrderService.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
 
 :::diagram
 title: Both writes are one transaction
@@ -19,271 +22,139 @@ lane: begin | update order | update stock | commit
 lane: begin | update order | update stock | rollback
 :::
 
-## 1. Commit and rollback
+## Example
 
-Learn the rule by executing it once. Commit means every change in the group is final. Rollback means every change in the group is removed. The execution is small on purpose: order 12, amount 100. When the order amount is 100 and the payment is 100, order 12 commits. After that execution, Commit and rollback is a thing you did, not a heading you memorised.
+Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
 
-The failure mode is part of the feature. If the process crashes before commit, a half-finished write should not remain. If you describe only the green case, a reviewer will ask what Commit and rollback does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+```java project:src/main/java/dev/learn/foodorder/order/OrderService.java
+package dev.learn.foodorder.order;
 
-### 1.1 Both rows commit
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-Both rows commit means this in plain words. Commit happens when both writes succeed inside one transaction. Walk the numbers before you add tool names. For order 12, amount 100 and payment 100 are equal, so the result is commit. If you cannot recompute that by hand, the definition is still foggy.
+@Service
+public class OrderService {
 
-The boundary for Both rows commit is the case people skip. If one write already committed on another connection, rollback cannot erase it. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
+    private final OrderRepository orders;
 
-This program shows Both rows commit with the JDK only. It is a concept-model because the framework jars are not on the classpath.
-
-```java TxBothRows.java run
-public class TxBothRows {
-    public static void main(String[] args) {
-        // concept-model commits when the payment matches amount 100
-        int orderAmount = 100;
-        int payment = 100;
-        System.out.println(orderAmount == payment ? "commit order 12" : "rollback order 12");
+    public OrderService(OrderRepository orders) {
+        this.orders = orders;
     }
+
+    @Transactional
+    public OrderResponse place(OrderRequest request) {
+        KitchenOrder order = new KitchenOrder();
+        order.setDish(request.dish());
+        order.setPriceRupees(request.priceRupees());
+        for (String item : request.items()) {
+            order.addItem(item);
+        }
+        return OrderResponse.from(orders.save(order));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<OrderResponse> list(Pageable pageable) {
+        return orders.findAll(pageable).map(OrderResponse::from);
+    }
+
+    @Transactional
+    public OrderResponse changePrice(Long id, int priceRupees) {
+        KitchenOrder order = orders.findById(id).orElseThrow();
+        order.setPriceRupees(priceRupees);
+        return OrderResponse.from(order);
+    }
+
 }
 ```
 
-**Expected output**
+Read OrderService.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
 
-```output
-commit order 12
-```
+The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
 
-### 1.2 Short payment rolls back
+Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
 
-Start from the sample, then attach the name. Order 12 carries amount 100. Order 12 has amount 100 and the payment is 90, so the result is rollback and the order row does not remain. Call this part Short payment rolls back. Rollback happens when a rule inside the group breaks, such as a payment that is less than the amount. A fresher should be able to repeat those two sentences without a slide.
+Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. OrderService.java is on that path even when the method you are reading is not the one that throws.
 
-Now break the sample on purpose. Deleting only the payment row is not a rollback if the order row was already committed. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Short payment rolls back unfinished if you skip that line.
+## Dry run
 
-This program shows Short payment rolls back with the JDK only. It is a concept-model because the framework jars are not on the classpath.
+Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
 
-```java TxShortPay.java run
-public class TxShortPay {
-    public static void main(String[] args) {
-        // concept-model rolls back when the payment is 90 and the order amount is 100
-        int orderAmount = 100;
-        int payment = 90;
-        System.out.println(payment == orderAmount ? "commit order 12" : "rollback order 12");
-    }
-}
-```
+## Common mistakes
 
-**Expected output**
-
-```output
-rollback order 12
-```
-
-## 2. Transactional boundary
-
-Hold the helper story to one order. The boundary is the method that opens a transaction when it starts and commits or rolls back when it ends. Do the arithmetic or the status check out loud. The service method for order 12 writes the order row and the payment row for amount 100 inside one boundary. That concrete line is the whole point of studying Transactional boundary with amount 100.
-
-Before you close the page, say the break without looking. If you call the inner method through this instead of from outside, the annotation does not run. Then say the success sample again: order 12, amount 100, under the name Transactional boundary. If either sentence is missing, the revision is not done.
-
-### 2.1 One method, two writes
-
-Read this as a bug you want to prevent. Both writes should live in the method that carries the transactional annotation, so there is one boundary. That is One method, two writes with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. Two separate methods without a shared transaction create two commits. Keep amount 100 as the good input for One method, two writes, then show the input that must not follow the same branch. That pair is the answer.
-
-### 2.2 Self invocation
-
-Picture a whiteboard. On the right write the name Self invocation. Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Catch this bug in a test: after an exception the row count should be 0, not 1. Write the bad input under the good one.
-
-## 3. A money example
-
-Start from the sample, then attach the name. Order 12 carries amount 100. Amount 100 with payment 100 is a commit. Payment 90 is a rollback. Call this part A money example. Keep money writes in one transaction. An order without a payment, or a payment without an order, is a wrong book. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. If you send the email before rollback finishes, the user sees success when the database has no row. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave A money example unfinished if you skip that line.
-
-### 3.1 Equal amounts
-
-A reviewer asks what Equal amounts changes for a single request. Equal amounts mean the payment gave what the order asked. Only then should both rows remain. You answer with the sample, not with a diagram full of arrows. Order 12 amount 100 and payment 100 match, so the outcome is commit order 12.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Equal amounts. Then apply this break: Do not compare money with a binary float. Keep money in integer minor units so 0.1 and 0.2 errors stay away. Both checks belong in the spoken answer.
-
-### 3.2 Short payment
-
-Learn the rule by executing it once. A short payment means the group failed. Do not leave the order row committed alone. The execution is small on purpose: order 12, amount 100. When payment 90 arrives against amount 100, the outcome is rollback for order 12. After that execution, Short payment is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. Showing a success screen and rolling back later is a lie. The database result comes first, then the screen. If you describe only the green case, a reviewer will ask what Short payment does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-## 4. Isolation in plain words
-
-Picture a whiteboard. If order 12 with amount 100 is not committed yet, another request should not read it. On the right write the name Isolation in plain words. Isolation says how much of another transaction's unfinished changes this transaction can see. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. A dirty read means you read data from another transaction that can still roll back. Write the bad input under the good one.
-
-### 4.1 Dirty read
-
-Separate the word from the effect. The word is Dirty read. The effect on the sample is next. A dirty read happens when another transaction reads your amount before you commit. Order 12 amount 100 is still in an open transaction. If another request reads 100 and you roll back, it read a lie.
-
-Put the boundary next to the result. Do not run a report on a dirty read, because the total can vanish later. Do not invent a private metric for a company while you explain it.
-
-### 4.2 Read committed
-
-Hold the helper story to one order. Read committed means a reader sees only data that has been committed, not a half-finished write. Do the arithmetic or the status check out loud. Amount 100 for order 12 becomes visible to another request only after commit, not before. That concrete line is the whole point of studying Read committed with amount 100.
-
-Before you close the page, say the break without looking. Read committed does not fully stop phantoms. Counting twice can include a new row that arrived in between. Then say the success sample again: order 12, amount 100, under the name Read committed. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Commit happens when both writes succeed inside one transaction.
-line: Rollback happens when a rule inside the group breaks, such as a payment that is less than the amount.
-line: Both writes should live in the method that carries the transactional annotation, so there is one boundary.
-line: Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped.
-line: Equal amounts mean the payment gave what the order asked. Only then should both rows remain.
-line: A short payment means the group failed. Do not leave the order row committed alone.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Editing OrderService.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
+- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
+- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
+- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
 
 ## Summary
 
-- **1. Commit and rollback.** Both rows commit means this in plain words. Commit happens when both writes succeed inside one transaction. Walk the numbers before you add tool names. For order 12, amount 100 and payment 100 are equal, so the result is commit. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Transactional boundary.** Read this as a bug you want to prevent. Both writes should live in the method that carries the transactional annotation, so there is one boundary. That is One method, two writes with the numbers still visible, not a definition floating alone.
-- **3. A money example.** A reviewer asks what Equal amounts changes for a single request. Equal amounts mean the payment gave what the order asked. Only then should both rows remain. You answer with the sample, not with a diagram full of arrows. Order 12 amount 100 and payment 100 match, so the outcome is commit order 12.
-- **4. Isolation in plain words.** Separate the word from the effect. The word is Dirty read. The effect on the sample is next. A dirty read happens when another transaction reads your amount before you commit. Order 12 amount 100 is still in an open transaction. If another request reads 100 and you roll back, it read a lie.
-- **5. Edge.** Boundary: If one write already committed on another connection, rollback cannot erase it. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- OrderService.java is source in the food-order Maven project, and the site build runs that project's tests.
+- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
+- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
+- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
+- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: Commit happens when both writes succeed inside one transaction. Sample: For order 12, amount 100 and payment 100 are equal, so the result is commit.
-
-1. Write the inputs: order id 12 and amount 100. The node Order holds that sample.
-2. Apply the rule: Commit happens when both writes succeed inside one transaction.
-3. Compute the sample result: For order 12, amount 100 and payment 100 are equal, so the result is commit.
-4. After that, write the boundary: If one write already committed on another connection, rollback cannot erase it.
-
-**Edges:** Boundary: If one write already committed on another connection, rollback cannot erase it. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run Short payment rolls back. Start from order 12 with amount 100. What do you write on the page?
+1. What does the food-order test prove about OrderService.java?
 
 :::answer
-**Answer:** Direct answer: Rollback happens when a rule inside the group breaks, such as a payment that is less than the amount. Sample: Order 12 has amount 100 and the payment is 90, so the result is rollback and the order row does not remain.
-
-1. Write the inputs: order id 12 and amount 100. The node Order holds that sample.
-2. Apply the rule: Rollback happens when a rule inside the group breaks, such as a payment that is less than the amount.
-3. Compute the sample result: Order 12 has amount 100 and the payment is 90, so the result is rollback and the order row does not remain.
-4. After that, write the boundary: Deleting only the payment row is not a rollback if the order row was already committed.
-
-**Edges:** Boundary: Deleting only the payment row is not a rollback if the order row was already committed. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The Maven test boots the Spring context and calls the API. OrderService.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
 :::
 
-3. Why does One method, two writes change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What is the status when the token is missing, and when the dish is blank?
 
 :::answer
-**Answer:** Direct answer: Both writes should live in the method that carries the transactional annotation, so there is one boundary.
-
-1. Write the inputs: order id 12 and amount 100. The node Start holds that sample.
-2. Apply the rule: Both writes should live in the method that carries the transactional annotation, so there is one boundary.
-3.
-4. After that, write the boundary: Two separate methods without a shared transaction create two commits.
-
-**Edges:** Boundary: Two separate methods without a shared transaction create two commits. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
 :::
 
-4. Walk Self invocation by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why does the page of orders include item names?
 
 :::answer
-**Answer:** Direct answer: Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped.
-
-1. Write the inputs: order id 12 and amount 100. The node Outside holds that sample.
-2. Apply the rule: Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped.
-3.
-4. After that, write the boundary: Catch this bug in a test: after an exception the row count should be 0, not 1.
-
-**Edges:** Boundary: Catch this bug in a test: after an exception the row count should be 0, not 1. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
 :::
 
-5. In a code reading of Equal amounts, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: Equal amounts mean the payment gave what the order asked. Only then should both rows remain. Sample: Order 12 amount 100 and payment 100 match, so the outcome is commit order 12.
-
-1. Write the inputs: order id 12 and amount 100. The node Need holds that sample.
-2. Apply the rule: Equal amounts mean the payment gave what the order asked. Only then should both rows remain.
-3. Compute the sample result: Order 12 amount 100 and payment 100 match, so the outcome is commit order 12.
-4. After that, write the boundary: Do not compare money with a binary float. Keep money in integer minor units so 0.1 and 0.2 errors stay away.
-
-**Edges:** Boundary: Do not compare money with a binary float. Keep money in integer minor units so 0.1 and 0.2 errors stay away. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach Short payment to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: A short payment means the group failed. Do not leave the order row committed alone. Sample: When payment 90 arrives against amount 100, the outcome is rollback for order 12.
-
-1. Write the inputs: order id 12 and amount 100. The node Need holds that sample.
-2. Apply the rule: A short payment means the group failed. Do not leave the order row committed alone.
-3. Compute the sample result: When payment 90 arrives against amount 100, the outcome is rollback for order 12.
-4. After that, write the boundary: Showing a success screen and rolling back later is a lie. The database result comes first, then the screen.
-
-**Edges:** Boundary: Showing a success screen and rolling back later is a lie. The database result comes first, then the screen. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Transactions. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Razorpay.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is One method, two writes, in one definition a fresher can repeat?
+Where does OrderService.java live?
 ---
-Both writes should live in the method that carries the transactional annotation, so there is one boundary. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Two separate methods without a shared transaction create two commits. The success case and the break both belong in the answer.
+It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
 :::
 
 :::qa
-How do you dry-run Self invocation on order 12 with amount 100?
+Which annotations does this project actually use?
 ---
-Self invocation means a class calls its own method through this. The proxy is not in the middle, so the annotation is skipped. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Catch this bug in a test: after an exception the row count should be 0, not 1. The success case and the break both belong in the answer.
+OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Equal amounts?
+What does Flyway do here?
 ---
-Equal amounts mean the payment gave what the order asked. Only then should both rows remain. The sample for this answer is order 12 with amount 100. Order 12 amount 100 and payment 100 match, so the outcome is commit order 12. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Do not compare money with a binary float. Keep money in integer minor units so 0.1 and 0.2 errors stay away. The success case and the break both belong in the answer.
+V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for Short payment?
+How does the JWT filter decide?
 ---
-A short payment means the group failed. Do not leave the order row committed alone. The sample for this answer is order 12 with amount 100. When payment 90 arrives against amount 100, the outcome is rollback for order 12. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Showing a success screen and rolling back later is a lie. The database result comes first, then the screen. The success case and the break both belong in the answer.
+It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining Both rows commit?
+What fails on a stale version?
 ---
-Commit happens when both writes succeed inside one transaction. The sample for this answer is order 12 with amount 100. For order 12, amount 100 and payment 100 are equal, so the result is commit. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If one write already committed on another connection, rollback cannot erase it. The success case and the break both belong in the answer.
+KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
 :::
 
-:::qa
-Which small numbers do you write for Short payment rolls back, and why those numbers?
----
-Rollback happens when a rule inside the group breaks, such as a payment that is less than the amount. The sample for this answer is order 12 with amount 100. Order 12 has amount 100 and the payment is 90, so the result is rollback and the order row does not remain. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. Deleting only the payment row is not a rollback if the order row was already committed. The success case and the break both belong in the answer.
-:::
+Read these next. They are the official pages for the libraries this project uses.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

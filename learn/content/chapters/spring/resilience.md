@@ -1,287 +1,135 @@
 ---
-description: "Timeout, retry, aur circuit breaker ko ek chhota example se samjho, kyunki dheemi dependency poori service ko nahi rokni chahiye."
 title: "Resilience: timeout, retry, circuit breaker"
 slug: resilience
 section: spring
-
-tags: [timeout, retry, circuit-breaker]
+description: "Timeout, retry, aur circuit breaker ko ek chhota example se samjho, kyunki dheemi dependency poori service ko nahi rokni chahiye."
+tags: ["timeout","retry","circuit-breaker"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Resilience: timeout, retry, circuit breaker woh rule hai jo backend interview mein zor se bolna chahiye. Resilience ka matlab hai dependency fail ho to aapki service poori tarah na ruke, aur user ko clear failure ya limited fallback mile. Ek tasveer jo madad karti hai: door ki ghanti do baar bajao, teesri baar koi na khole to ghar ke bahar khade mat raho. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file KitchenClientConfig.java hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
 
-Is chapter mein char stops hain: Timeout, Retry, Circuit breaker, Fallback. Jo edge notes mein rehni chahiye woh yeh hai: payment jaise unsafe call ko blind retry mat karo, warna amount 100 do baar kat sakta hai. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. Timeout
+Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. KitchenClientConfig.java usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
 
-Rule ko ek baar chala kar seekho. Timeout woh budget hai jitni der ek call ruk sakti hai. Uske baad aap fail maante ho. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 ki call 300 milliseconds ke baad ruk jati hai. Uske baad Timeout woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+## Example
 
-Failure mode feature ka hissa hai. Timeout ke baad server ne kaam kar liya ho sakta hai. Client ko pata nahi hota. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Timeout kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
 
-### 1.1 Hamesha wait mat karo
+```java project:src/main/java/dev/learn/foodorder/config/KitchenClientConfig.java
+package dev.learn.foodorder.config;
 
-Hamesha wait mat karo ka matlab yeh hai. Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ke liye wait ka budget 300 milliseconds hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+import java.time.Duration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Bahut chhota timeout healthy service ko bhi fail dikha deta hai. Number ko measurement se chuno. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Hamesha wait mat karo poora nahi hota.
+@Configuration
+public class KitchenClientConfig {
 
-### 1.2 Budget likho
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 ki call ka total budget likha hua hona chahiye, code mein magic number chhupa nahi. Is walk ka naam Budget likho hai. Connect timeout aur read timeout alag hote hain. Total budget unka hisaab hona chahiye. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Sirf connect timeout lagaoge to server se jud to jaoge lekin response ka wait infinite reh sakta hai. Budget likho ko edge ke bina chhodna nahi chahiye.
-
-## 2. Retry
-
-Ek hi order ki kahani rakho. Retry wahi call dubara karta hai. Yeh tabhi safe hai jab doosri baar ka effect pehli baar jaisa ho. Hisaab ya status check zor se bolo. Order 12 ki read do baar fail hoti hai aur teesri baar amount 100 ke saath ok hoti hai. Amount 100 wala yeh concrete line hi Retry padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Payment retry bina idempotency key ke do charge bana sakti hai. Phir success sample dobara bolo: order 12, amount 100, naam Retry. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 Safe GET retry
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. GET jo sirf padhe use retry kar sakte ho, kyunki doosri baar data dobara nahi banta. Order 12 ki read try 3 pe ok hoti hai aur amount 100 milta hai. Yahi Safe GET retry hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Retry ke beech thoda wait rakho, warna aap hi dependency ko aur bimaar kar doge. Amount 100 ko Safe GET retry ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-Yeh program Safe GET retry ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java RetryThenOk.java run
-public class RetryThenOk {
-    public static void main(String[] args) {
-        // concept-model fails twice and succeeds on try 3 for a safe read of order 12
-        int tries = 0;
-        boolean ok = false;
-        while (tries < 3 && !ok) {
-            tries += 1;
-            ok = tries == 3;
-        }
-        System.out.println("tries " + tries + " " + (ok ? "ok amount 100" : "fail"));
+    @Bean
+    RestClient kitchenClient() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofMillis(200));
+        factory.setReadTimeout(Duration.ofMillis(500));
+        return RestClient.builder()
+                .baseUrl("http://127.0.0.1:9")
+                .requestFactory(factory)
+                .build();
     }
 }
 ```
 
-**Expected output**
+ KitchenClientConfig.java ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
 
-```output
-tries 3 ok amount 100
-```
+List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
 
-### 2.2 Payment blind retry nahi
+Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
 
-Order 12 amount 100 ki pehli call timeout ho aur aap dubara bhejo, to 200 kat sakte hain. Right side pe naam Payment blind retry nahi likho. Payment retry tabhi karo jab server same key pe doosri charge na kaate. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. KitchenClientConfig.java us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Unknown result ko success maan kar retry chhod dena bhi galat hai. Status alag se poocho. Good input ke neeche bad input likho.
+## Dry run
 
-## 3. Circuit breaker
+Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Teen failures ke baad order 12 ki agli call skip hoti hai. Is walk ka naam Circuit breaker hai. Circuit breaker fail count dekhta hai. Limit ke baad woh thodi der call skip karta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+## Common mistakes
 
-Ab sample ko jaan boojh kar todo. Open circuit ko hamesha ke liye band mat chhodna. Ek trial call se dekho dependency wapas aayi ya nahi. Circuit breaker ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 Failures ke baad open
-
-Reviewer poochta hai ki Failures ke baad open ek request pe kya badalta hai. Open ka matlab hai ab hum call nahi bhejenge, kyunki pichhli calls fail ho chuki hain. Jawab sample se do, arrow wale diagram se nahi. Teen failures ke baad order 12 amount 100 ki call skip hoti hai.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Failures ke baad open ka happy path hai. Phir yeh break lagao: Count ko process restart pe bhool jana circuit ko band kar deta hai aur storm phir shuru ho jata hai. Dono check boli hui answer mein hone chahiye.
-
-Yeh program Failures ke baad open ko JDK se dikhata hai. Yeh concept-model hai, kyunki framework ka jar classpath pe nahi hai.
-
-```java CircuitSkip.java run
-public class CircuitSkip {
-    public static void main(String[] args) {
-        // concept-model opens after 3 failures and skips the call for order 12
-        int failures = 3;
-        boolean open = failures >= 3;
-        System.out.println(open ? "open skip order 12" : "closed call order 12");
-    }
-}
-```
-
-**Expected output**
-
-```output
-open skip order 12
-```
-
-### 3.2 Agli call skip
-
-Rule ko ek baar chala kar seekho. Skip ka fayda yeh hai ki aap dheeme timeout ka wait nahi karte. Failure jaldi milta hai. Execution chhoti hai: order 12, amount 100. Order 12 open hone pe amount 100 ke liye network call nahi jaati. Uske baad Agli call skip woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Skip ko success mat dikhana. User ko pata chalna chahiye ki dependency available nahi hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Agli call skip kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. Fallback
-
-Order 12 ki recommendation gir sakti hai, lekin amount 100 ki payment success fallback nahi ho sakti. Right side pe naam Fallback likho. Fallback woh jawab hai jo asli call ke bajaye dete ho. Woh clearly kam hona chahiye, jhoot nahi. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Fallback jo hamesha khali list de, use monitor karo, warna aap andhe ho jaoge ki asli service mari hui hai. Good input ke neeche bad input likho.
-
-### 4.1 Degraded answer
-
-Shabd aur asar alag karo. Shabd Degraded answer hai. Degraded ka matlab hai user ko kam data do, lekin yeh mat kaho ki sab theek hai. Order 12 ki suggestion list khali ho sakti hai jab service down ho, amount 100 wala paid flag nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Degraded page pe label lagao taaki support ko pata chale yeh asli empty nahi hai. Company ka private number mat ghado.
-
-### 4.2 Paisa error ko success mat chhupao
-
-Ek hi order ki kahani rakho. Paise ki failure ko success fallback se chhupana galat charge ya galat refund banata hai. Hisaab ya status check zor se bolo. Order 12 amount 100 fail ho to user ko error dikhao, paid dikhao mat. Amount 100 wala yeh concrete line hi Paisa error ko success mat chhupao padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Fallback sirf un cheezon pe rakho jinka galat hona nuksan kam kare, jyada nahi. Phir success sample dobara bolo: order 12, amount 100, naam Paisa error ko success mat chhupao. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain.
-line: Connect timeout aur read timeout alag hote hain. Total budget unka hisaab hona chahiye.
-line: GET jo sirf padhe use retry kar sakte ho, kyunki doosri baar data dobara nahi banta.
-line: Payment retry tabhi karo jab server same key pe doosri charge na kaate.
-line: Open ka matlab hai ab hum call nahi bhejenge, kyunki pichhli calls fail ho chuki hain.
-line: Skip ka fayda yeh hai ki aap dheeme timeout ka wait nahi karte. Failure jaldi milta hai.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- KitchenClientConfig.java ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
+- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
+- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
+- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
 
 ## Summary
 
-- **1. Timeout.** Hamesha wait mat karo ka matlab yeh hai. Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ke liye wait ka budget 300 milliseconds hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. Retry.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. GET jo sirf padhe use retry kar sakte ho, kyunki doosri baar data dobara nahi banta. Order 12 ki read try 3 pe ok hoti hai aur amount 100 milta hai. Yahi Safe GET retry hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. Circuit breaker.** Reviewer poochta hai ki Failures ke baad open ek request pe kya badalta hai. Open ka matlab hai ab hum call nahi bhejenge, kyunki pichhli calls fail ho chuki hain. Jawab sample se do, arrow wale diagram se nahi. Teen failures ke baad order 12 amount 100 ki call skip hoti hai.
-- **4. Fallback.** Shabd aur asar alag karo. Shabd Degraded answer hai. Degraded ka matlab hai user ko kam data do, lekin yeh mat kaho ki sab theek hai. Order 12 ki suggestion list khali ho sakti hai jab service down ho, amount 100 wala paid flag nahi. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Bahut chhota timeout healthy service ko bhi fail dikha deta hai. Number ko measurement se chuno. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- KitchenClientConfig.java food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
+- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
+- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
+- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
+- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain. Sample: Order 12 amount 100 ke liye wait ka budget 300 milliseconds hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Call yahi sample hai.
-2. Rule lagao: Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain.
-3. Sample ka result nikaalo: Order 12 amount 100 ke liye wait ka budget 300 milliseconds hai.
-4. Uske baad boundary likho: Bahut chhota timeout healthy service ko bhi fail dikha deta hai. Number ko measurement se chuno.
-
-**Edges:** Boundary: Bahut chhota timeout healthy service ko bhi fail dikha deta hai. Number ko measurement se chuno. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Budget likho ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. food-order test KitchenClientConfig.java ke baare mein kya sabit karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Connect timeout aur read timeout alag hote hain. Total budget unka hisaab hona chahiye. Sample: Order 12 amount 100 ki call ka total budget likha hua hona chahiye, code mein magic number chhupa nahi.
-
-1. Inputs likho: order id 12 aur amount 100. Node Connect yahi sample hai.
-2. Rule lagao: Connect timeout aur read timeout alag hote hain. Total budget unka hisaab hona chahiye.
-3. Sample ka result nikaalo: Order 12 amount 100 ki call ka total budget likha hua hona chahiye, code mein magic number chhupa nahi.
-4. Uske baad boundary likho: Sirf connect timeout lagaoge to server se jud to jaoge lekin response ka wait infinite reh sakta hai.
-
-**Edges:** Boundary: Sirf connect timeout lagaoge to server se jud to jaoge lekin response ka wait infinite reh sakta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Maven test Spring context boot karta hai aur API call karta hai. KitchenClientConfig.java us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
 :::
 
-3. Safe GET retry amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Token na ho to status kya hai, aur dish khaali ho to?
 
 :::answer
-**Jawab:** Seedha jawab: GET jo sirf padhe use retry kar sakte ho, kyunki doosri baar data dobara nahi banta. Sample: Order 12 ki read try 3 pe ok hoti hai aur amount 100 milta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Fail yahi sample hai.
-2. Rule lagao: GET jo sirf padhe use retry kar sakte ho, kyunki doosri baar data dobara nahi banta.
-3. Sample ka result nikaalo: Order 12 ki read try 3 pe ok hoti hai aur amount 100 milta hai.
-4. Uske baad boundary likho: Retry ke beech thoda wait rakho, warna aap hi dependency ko aur bimaar kar doge.
-
-**Edges:** Boundary: Retry ke beech thoda wait rakho, warna aap hi dependency ko aur bimaar kar doge. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
 :::
 
-4. Payment blind retry nahi ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Order ke page pe item names kyun aate hain?
 
 :::answer
-**Jawab:** Seedha jawab: Payment retry tabhi karo jab server same key pe doosri charge na kaate. Sample: Order 12 amount 100 ki pehli call timeout ho aur aap dubara bhejo, to 200 kat sakte hain.
-
-1. Inputs likho: order id 12 aur amount 100. Node Pay yahi sample hai.
-2. Rule lagao: Payment retry tabhi karo jab server same key pe doosri charge na kaate.
-3. Sample ka result nikaalo: Order 12 amount 100 ki pehli call timeout ho aur aap dubara bhejo, to 200 kat sakte hain.
-4. Uske baad boundary likho: Unknown result ko success maan kar retry chhod dena bhi galat hai. Status alag se poocho.
-
-**Edges:** Boundary: Unknown result ko success maan kar retry chhod dena bhi galat hai. Status alag se poocho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
 :::
 
-5. Failures ke baad open ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: Open ka matlab hai ab hum call nahi bhejenge, kyunki pichhli calls fail ho chuki hain. Sample: Teen failures ke baad order 12 amount 100 ki call skip hoti hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Fail yahi sample hai.
-2. Rule lagao: Open ka matlab hai ab hum call nahi bhejenge, kyunki pichhli calls fail ho chuki hain.
-3. Sample ka result nikaalo: Teen failures ke baad order 12 amount 100 ki call skip hoti hai.
-4. Uske baad boundary likho: Count ko process restart pe bhool jana circuit ko band kar deta hai aur storm phir shuru ho jata hai.
-
-**Edges:** Boundary: Count ko process restart pe bhool jana circuit ko band kar deta hai aur storm phir shuru ho jata hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Agli call skip sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Skip ka fayda yeh hai ki aap dheeme timeout ka wait nahi karte. Failure jaldi milta hai. Sample: Order 12 open hone pe amount 100 ke liye network call nahi jaati.
-
-1. Inputs likho: order id 12 aur amount 100. Node Open yahi sample hai.
-2. Rule lagao: Skip ka fayda yeh hai ki aap dheeme timeout ka wait nahi karte. Failure jaldi milta hai.
-3. Sample ka result nikaalo: Order 12 open hone pe amount 100 ke liye network call nahi jaati.
-4. Uske baad boundary likho: Skip ko success mat dikhana. User ko pata chalna chahiye ki dependency available nahi hai.
-
-**Edges:** Boundary: Skip ko success mat dikhana. User ko pata chalna chahiye ki dependency available nahi hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Resilience: timeout, retry, circuit breaker pe ek chhota note likho. Kam se kam char line hon, aur Swiggy ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Safe GET retry kya hai, ek aisi definition mein jo fresher dohra sake?
+KitchenClientConfig.java kahan rehta hai?
 ---
-GET jo sirf padhe use retry kar sakte ho, kyunki doosri baar data dobara nahi banta. Order 12 ki read try 3 pe ok hoti hai aur amount 100 milta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Retry ke beech thoda wait rakho, warna aap hi dependency ko aur bimaar kar doge. Happy path aur break dono chahiye.
+Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
 :::
 
 :::qa
-Payment blind retry nahi ko ek chhota example pe kaise dry-run karoge?
+Yeh project kaun se annotations sach mein use karta hai?
 ---
-Payment retry tabhi karo jab server same key pe doosri charge na kaate. Order 12 amount 100 ki pehli call timeout ho aur aap dubara bhejo, to 200 kat sakte hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Unknown result ko success maan kar retry chhod dena bhi galat hai. Status alag se poocho. Happy path aur break dono chahiye.
+OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
 :::
 
 :::qa
-Agar team Failures ke baad open ki boundary ignore kare to kaun sa bug ship hota hai?
+Flyway yahan kya karta hai?
 ---
-Open ka matlab hai ab hum call nahi bhejenge, kyunki pichhli calls fail ho chuki hain. Teen failures ke baad order 12 amount 100 ki call skip hoti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Count ko process restart pe bhool jana circuit ko band kar deta hai aur storm phir shuru ho jata hai. Happy path aur break dono chahiye.
+V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
 :::
 
 :::qa
-Agli call skip ke liye sirf happy path interview mein kamzor jawab kyun hai?
+JWT filter faisla kaise karta hai?
 ---
-Skip ka fayda yeh hai ki aap dheeme timeout ka wait nahi karte. Failure jaldi milta hai. Order 12 open hone pe amount 100 ke liye network call nahi jaati. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Skip ko success mat dikhana. User ko pata chalna chahiye ki dependency available nahi hai. Happy path aur break dono chahiye.
+Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
 :::
 
 :::qa
-Hamesha wait mat karo samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Stale version pe kya fail hota hai?
 ---
-Bina timeout ke ek atka hua thread pool ko kha jata hai aur nayi requests bhi ruk jati hain. Order 12 amount 100 ke liye wait ka budget 300 milliseconds hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Bahut chhota timeout healthy service ko bhi fail dikha deta hai. Number ko measurement se chuno. Happy path aur break dono chahiye.
+KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
 :::
 
-:::qa
-Budget likho ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Connect timeout aur read timeout alag hote hain. Total budget unka hisaab hona chahiye. Order 12 amount 100 ki call ka total budget likha hua hona chahiye, code mein magic number chhupa nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Sirf connect timeout lagaoge to server se jud to jaoge lekin response ka wait infinite reh sakta hai. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
 
+1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
+2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
+3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
+4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
+5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
+6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)
