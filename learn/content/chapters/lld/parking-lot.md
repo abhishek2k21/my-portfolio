@@ -2,43 +2,26 @@
 title: "Parking lot"
 slug: parking-lot
 section: lld
-description: "Car KA01AB1234 spot A1 pe park hoti hai, doosri car ko full milta hai, aur leave ke baad agla plate aa sakta hai."
-tags: [parking-lot, spot, lld]
+description: "Spot A1 ek plate leta hai aur agla mana karta hai. Sahi plate bay khali karti hai."
+tags: ["parking","spot","invariant"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Parking lot ka version one ek spot aur ek car hai. Spot ka code A1 hai. Pehli car KA01AB1234 park hoti hai aur line parked KA01AB1234 at A1 aati hai. Doosri car KA02CD5678 ko full A1 milta hai. Leave wale dry run mein galat plate missing hai, sahi plate left hai, aur agla plate park ho jata hai. Yeh Ola ka live parking yard nahi hai. Plates lesson ke hain. Bike, hourly fee, aur kai floors version two ke naam hain. Abhi ek floor, ek spot, ek string plate.
+Parking lot sabse chhota design hai jiska invariant aap ek saans mein bolo: spot khaali hai ya ek plate rakhta hai. Baaki sab, floors aur gates, us sentence pe latke hain. Agar do cars A1 pe hon, baaki diagram kahani hai.
 
-Classes chhoti rakho. Spot code aur car plate rakhta hai. park method khali spot pe plate likhta hai aur bhari spot pe full bolta hai. leave method plate match kare to spot khali karta hai, warna missing. Ticket class is version mein alag file nahi, kyunki spot khud plate yaad rakhta hai. Edge double park hai aur edge wrong plate hai. Agar aap leave ko bina check ke null kar doge to koi bhi doosri car nikal dega. Match zaroori hai.
+## Definition
 
-## 1. Version one
+ParkSpot code aur plate store karta hai. park plate tabhi likhta hai jab field null ho. Warna woh full aur code return karta hai. LeaveBay leave jodta hai. leave plate tabhi clear karta hai jab argument stored plate ke barabar ho. Galat plate missing return karti hai aur car rehta hai. Asli leave ke baad agla park safal hota hai. Lot, jab aap use badhao, code se spot ka map hai. Rule lot pe nahi chadhta. Spot ab bhi plate ka maalik hai.
 
-Requirement ek line mein: a car parks in a free spot, and the same car can leave. Isse class Spot banti hai, method park aur leave. Car ka plate string hai, alag Car class tab jab colour ya size aaye. Yeh Ola ke fleet object ka design nahi hai. Version one mein colour nahi hai. Isliye plate kaafi hai. Doosri requirement mat jodna jab tak pehli trace na chale.
+Low-level design ko classes ki tarah padho, servers ke drawing ki tarah nahi. Class ek noun hai jiske paas data hai jise woh badal sakti hai. Method ek verb hai jo ya to data badalta hai ya uske baare mein sawal ka jawab deta hai. Agar do verbs ek class pe hon aur alag wajah se badlein, unhe alag karo. Agar caller ko concrete class pata honi chahiye, interface pe depend karo aur concrete class bahar se do. Build har file ko Java 21 ke liye compile karti hai aur printed lines check karti hai. Wohi lines dry run hain. Doosra run wahi lines print karta hai, kyunki input main mein fixed hai. Class ka naam bolne se pehle invariant bolo. Ek spot ek plate rakhta hai ya kuch nahi. Ek seat free hai ya booked. Size 2 ka cache sabse kam recent key bhool jaata hai. Agar aap us field pe ungli na rakh sako jo yeh fact rakhta hai, design abhi ek sentence hai.
 
-### 1.1 Spot aur plate
+## Example
 
-Dry run shuru hone se pehle state likho. Spot A1, car null, matlab free. park KA01AB1234 ke baad car wahi string hai. Edge yeh hai ki free ko boolean alag se rakho aur plate bhi rakho, phir dono alag ho jayein: free false aur plate null. Ek hi field kaafi hai. null matlab free, string matlab busy. Do fields do sach banate hain. Ola jaisi app kai spots rakhti hai. Lesson ek spot se rule dikhata hai.
+Brute force ek class hai jo park kare, charge kare, print kare, aur har rule yaad rakhe. Better step nouns ka naam leta hai aur har noun ko ek kaam deta hai. Optimal step woh chhota program hai jo build chalati hai: class rule rakhti hai, aur printed lines us rule ko ek input pe lagati hain.
 
-Code A1 field hai kyunki leave ke message mein spot ka naam chahiye. Dry run full A1 us code ko bolta hai. Edge code ko print na karna. Caller ko pata nahi chalega kaun sa spot full hai jab kai spots hon. Version one mein ek hi spot hai, phir bhi code print karo, taaki format version two mein na toote. String compare exact hai. KA01AB1234 aur ka01ab1234 alag hain. Normalise version two hai.
-
-### 1.2 Jo nahi hai
-
-Interview mein yeh list bolo, class mat banao. Fee, floor, bike, payment. Dry run inke bina parked aur full dikhata hai. Edge yeh hai ki aap Fee class shuru kar do aur park trace adhoora chhod do. Ola jaisi app fee leti hai. Aap bolo version two, amount guess mat karo. Lesson ka koi rupee amount parking mein nahi hai. Plate aur spot code hi data hain.
-
-Ticket tab class banega jab spot ke alawa kuch yaad rakhna ho, jaise entry time. Dry run mein entry time nahi hai, isliye ticket spot ke andar plate hai. Edge alag Ticket object bina time ke, jo sirf plate copy kare. Do copies hain, ek spot pe aur ek ticket pe, aur leave ek ko update kare doosre ko nahi. Version one ek copy rakhta hai. Jab time aaye, tab ticket banao aur spot us ticket ko hold kare.
-
-## 2. Park
-
-ParkCar program pehli call pe parked KA01AB1234 at A1 print karta hai aur doosri call pe full A1. Spot ek hi hai. Doosri car KA02CD5678 andar nahi likhi jati. Yeh Ola ka slot API nahi hai, kyunki yeh lesson ka spot hai. Trace ka matlab hai state change dikhe: null se plate, phir plate same.
-
-### 2.1 Pehli car
-
-Dry run ki pehli line parked KA01AB1234 at A1 hai. Method ne null dekha, plate assign ki, string return ki. Doosri line full A1 hai. Method ne plate non-null dekhi aur assign nahi ki. Edge yeh hai ki full pe bhi plate overwrite ho jaye. Phir KA02CD5678 A1 pe aa jayegi aur pehli car gayab ho jayegi bina leave ke. Program overwrite nahi karta. Output full A1 is rule ka proof hai. Interview mein dono lines ek saath bolo.
-
-Return string state ka snapshot hai. Dry run print ke baad aap field ko directly nahi dekhte, line dekhte ho. Edge silent boolean hai: true ya false, bina plate ke. Caller ko pata nahi chalega kaun park hua. Isliye line mein plate aur code dono hain. Ola jaisi app UI pe spot number dikhati hai. Lesson wahi information string mein rakhta hai. Boolean sirf andar ka if hai, bahar ka message nahi.
-
-Yeh program KA01AB1234 ko A1 pe park karta hai aur doosri car ko full bolta hai.
+A1 KA01AB1234 park karta hai. A1 pe agla plate full hai.
 
 ```java ParkCar.java run
 class ParkSpot {
@@ -75,23 +58,7 @@ parked KA01AB1234 at A1
 full A1
 ```
 
-### 2.2 Same plate dobara
-
-Program doosri car alag plate hai. Paper pe same plate dubara bhejo: park(KA01AB1234) jab woh already A1 pe hai. Result phir bhi full A1 hona chahiye, kyunki spot khali nahi hai. Dry run yeh third line print nahi karta. Edge yeh hai ki same plate ko idempotent success bana do aur parked dubara print karo. Caller sochega do spots use ho gaye. Version one full bolta hai. Idempotent success version two ka alag shabd ho sakta hai, jaise already.
-
-Null plate bhi edge hai. park(null) is code mein null assign kar dega agar spot khali ho, aur spot phir se free dikhega. Dry run null plate nahi bhejta. Interview mein bolo reject a null plate before assign. Version one yeh guard nahi dikhata, isliye aap use bolo. Ola jaisi app khali string ko plate nahi maanegi. Lesson ke plates non-empty hain. Guard likhna version two hai, chhupana nahi.
-
-## 3. Leave
-
-LeaveSpot char lines print karta hai. parked MH12XY1001, phir missing kyunki MH99ZZ0000 match nahi karti, phir left MH12XY1001, phir parked MH12XY1002. Spot B2 hai. Yeh Ola ka exit gate nahi hai, yeh lesson ka spot hai. Match ke bina leave spot ko khali kar deta agar hum else hata dein. Program else rakhta hai taaki galat plate car na nikaale.
-
-### 3.1 Match
-
-Dry run order se padho. park MH12XY1001 success hai. leave MH99ZZ0000 missing hai aur spot ab bhi pehli plate hai. leave MH12XY1001 left print karta hai aur spot null ho jata hai. park MH12XY1002 tabhi success hai kyunki spot free hua. Edge missing ke baad bhi agla park kar dena hai. Woh galat hoga, kyunki pehli car ab bhi hai. Program missing pe clear nahi karta. Char lines yahi order prove karti hain.
-
-Khali spot pe leave bhi missing hona chahiye. Code null plate ko missing kehta hai, kyunki car == null. Dry run yeh call print nahi karta, char lines ke baad spot khali hai. Paper pe ek aur leave(MH12XY1002) chalao to missing aana chahiye. Edge double leave ko left dubara print karna hai. Woh jhoot hai, car do baar nahi nikli. Interview mein bolo leave is safe to repeat: the second one is missing, the spot stays empty.
-
-Yeh program galat plate pe missing deta hai, sahi plate leave karti hai, aur agla car park hota hai.
+Galat plate missing hai. Sahi plate leave karti hai. Agla car park hota hai.
 
 ```java LeaveSpot.java run
 class LeaveBay {
@@ -140,183 +107,90 @@ left MH12XY1001
 parked MH12XY1002
 ```
 
-### 3.2 Kaun nikal sakta hai
+Pehla car A1 pe park hota hai aur line parked KA01AB1234 at A1 hai. Doosra car full A1 paata hai. Bay pe MH12XY1001 park hota hai. Alag plate missing sunti hai. Matching plate left MH12XY1001 sunti hai. Phir MH12XY1002 park hota hai. Field null ho chuka tha, isliye spot phir se maan sakta tha.
 
-Authorization is lesson mein plate match hai, login nahi. Dry run MH99ZZ0000 ko missing deta hai. Edge yeh hai ki koi bhi leave() bina argument ke spot khali kar de. Phir ownership khatam. Ola jaisi app user id rakhegi. Lesson user id nahi rakhta, plate hi identity hai. Jab user id aaye, match plate aur user dono pe hoga. Abhi ek string kaafi hai. Doosri string add karke use check na karna wapas wahi bug hai.
+Interview design tab khatam hota hai jab koi aur aapki sentences se class bana sake. Us field ka naam lo jo fact rakhta hai. Us method ka naam lo jise use badalne ki ijaazat hai. Woh line bolo jo method tab return karta hai jab badlaav mana ho. Agar aap refusal chhod do, happy path demo hai, rule nahi. Is course ke programs main mein input fix karte hain taaki build us refusal ko check kar sake. Jis spot pe pehle se plate ho woh full print karta hai. Jo seat booked ho woh taken print karti hai. Shaft ke bahar ka floor reject print karta hai. Jo bill divide na ho woh remainder print karta hai. Jo cache get kuch na dhoondhe woh miss print karta hai aur key nahi banata. Jo roll aakhri square paar kare token wahin rehta hai. Doosra cancel kuch nahi lautata kyunki coins nikal chuke. Wohi lines design hain. Class ka naam woh label hai jo aap line dubara nikaalne ke baad jodte ho. Jab do classes dikhein, poocho field ka maalik kaun hai. Parking spot plate ka maalik hai. Hall seats ke map ka maalik hai. Checkout desk kisi payment vendor ka maalik nahi. Woh port ka maalik hai. Factory naam se meal ki mapping ka maalik hai. Trip kisi fare number ka maalik nahi. Plan hai. Agar dono classes sochen ki woh same field own karti hain, agla edit unmein se ek ko todega aur print khisak jaayegi. Box tab banao jab aap field, method, aur refusal bolo. Sirf naam wala box woh noun hai jise aapne sentence se abhi kaata nahi. Quickly jaise adverbs classes nahi hain. Price jaise numbers aksar fields hote hain, chahe woh chhote dikhein. Method itna chhota rakho ki printed line ek faisla ho. Jo method park, charge, aur email kare uske badalne ki teen wajah hain aur ek naam. Unhe tab tak alag karo jab tak har print ek class ki ho. Phir output fence upar se padho aur har line ko us faisle se milao. Jis line ka faisla na ho use hata do. Jis faisle ki line na ho, build us rule ko check nahi kar rahi jo aapko chahiye. Poore system ki jagah ek object trace karo. Spot, seat, lift, cache, ya coin box chuno. Uske fields ek line pe likho. Ek method lagao. Fields phir likho. Agar field badla aur print use na kahe, caller rule nahi dekh sakta. Agar print badlaav kahe aur koi field na hila, method jhoot bol raha hai. Class ke naam pe bharosa karne se pehle yeh kagaz pe karo. Doosra object tab aata hai jab pehla object nayi wajah se badle. Receipt amount gate mein nahi baithti. Banner publish ke andar nahi baithta. Sauce nayi burger class pe majboor nahi karta. Collaborator ko bahar se do, ya wrap karo, ya use notify karo. Phir build ki doosri line proof hai: full, taken, reject, remainder, miss, ya refund 0. Us shabd ko us field se milao jo aapne likha. Yahi is course ka low-level design hai.
 
-Case bhi identity ka hissa hai. Dry run plates upper case hain. leave ka01ab1234 match nahi karega KA01AB1234 se, agar hum use is spot pe rakhte. Program B2 pe upper case hi use karta hai. Edge lower case ko missing samajhna user ke liye bura ho sakta hai, phir bhi version one exact hai. Bolo: version one is case sensitive. Version two can trim and upper-case before compare. Chup chaap equalsIgnoreCase mat laga dena bina expected lines badle.
+## Dry run
 
-## 4. Kai spots
+A1 khaali, KA01AB1234 park, A1 full, doosra park mana. Bay MH12XY1001 park karta hai, galat leave missing hai, sahi leave use clear karta hai, agla park MH12XY1002 hai. Har printed line ko phir padho aur us field ka naam lo jo badla, ya jo ruk gaya, sample chhodne se pehle.
 
-Kai spots version two hain, lekin rule wahi rahega: pehla free spot, full jab koi free na ho, leave pe match. Dry run ek spot pe ho chuka hai. List mein A1 aur A2 socho. A1 busy ho to A2 pe park. Yeh Ola ka lot map nahi hai. Pehle ek spot ka trace perfect rakho, phir loop likho.
+## Common mistakes
 
-### 4.1 Pehla free
-
-Paper dry run do spots ka. A1 pe KA01AB1234 hai. Nayi car KA02CD5678 aati hai. Scan A1 busy, A2 null, park A2. Line parked KA02CD5678 at A2 honi chahiye. Program yeh list nahi chalata. Edge pehla busy spot return kar dena hai, jaise full A1, jab A2 khali ho. Loop ko poora chalna chahiye. Interview mein bolo first free, not first spot. Ola jaisi app nearest spot de sakti hai. Lesson nearest nahi, first free hai.
-
-Full tab hai jab scan khatam aur koi null na mile. Dry run ek spot pe full A1 wahi idea hai. Edge exception throw karna full ki jagah. Caller ko line chahiye, crash nahi. Version one string return karta hai. Kai spots pe bhi string rakho, jaise full lot. Exception tab jab programming bug ho, jaise null list. Business full exception nahi hai.
-
-### 4.2 Interview close
-
-Close script. parked KA01AB1234 at A1. full A1. missing for the wrong plate. left, then the next car parks. Dry run yahi hai. Edge overwrite aur null plate ka naam lo. Fee mat ginao. Ola ka private yard mat describe karo. Aapne ek spot ka state machine dikhaya: free, busy, free. Teen state kaafi hain version one ke liye.
-
-Agar interviewer do spots maange, paper pe A1 busy A2 free karke pehla free dikhao. Code tab likho jab ek spot ka output match kare. Dry run ke plates change mat karna beech interview mein. Expected lines hi contract hain. Naya plate lao to nayi lines likho. Purani lines ko roughly same mat bolo.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: KA01AB1234 parks at A1, and the next car gets full A1. | Pehli car A1, doosri full.
-line: A wrong plate gets missing, and the spot stays busy. | Galat plate missing, spot busy.
-line: After the right plate leaves, the next plate can park. | Sahi leave ke baad agla park.
-line: One field is enough. Null means free and a string means busy. | Ek field. Null free hai.
-line: A fee and extra floors are version two. I will not guess an amount. | Fee aur floors baad mein. Amount guess nahi.
-line: Many spots use the first free spot, not the first busy one. | Kai spots pe pehla free.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Lot ko us spot pe overwrite karne dena jiske paas pehle se plate ho.
+- Spot khali karna jab jaane wali plate match na kare.
+- Car sirf lot pe rakhna aur spot ko bekhabar chhodna.
+- Spot code ko plate banana.
 
 ## Summary
 
-- **1. Version one.** Dry run shuru hone se pehle state likho. Spot A1, car null, matlab free. park KA01AB1234 ke baad car wahi string hai. Edge yeh hai ki free ko boolean alag se rakho aur plate bhi rakho, phir dono alag ho jayein: free false aur plate null. Ek hi field kaafi hai. null matlab free, string matlab busy. Do fields do sach banate hain. Ola jaisi app kai spots rakhti hai. Lesson ek spot se rule dikhata hai.
-- **2. Park.** Dry run ki pehli line parked KA01AB1234 at A1 hai. Method ne null dekha, plate assign ki, string return ki. Doosri line full A1 hai. Method ne plate non-null dekhi aur assign nahi ki. Edge yeh hai ki full pe bhi plate overwrite ho jaye. Phir KA02CD5678 A1 pe aa jayegi aur pehli car gayab ho jayegi bina leave ke. Program overwrite nahi karta. Output full A1 is rule ka proof hai. Interview mein dono lines ek saath bolo.
-- **3. Leave.** Dry run order se padho. park MH12XY1001 success hai. leave MH99ZZ0000 missing hai aur spot ab bhi pehli plate hai. leave MH12XY1001 left print karta hai aur spot null ho jata hai. park MH12XY1002 tabhi success hai kyunki spot free hua. Edge missing ke baad bhi agla park kar dena hai. Woh galat hoga, kyunki pehli car ab bhi hai. Program missing pe clear nahi karta. Char lines yahi order prove karti hain.
-- **4. Kai spots.** Paper dry run do spots ka. A1 pe KA01AB1234 hai. Nayi car KA02CD5678 aati hai. Scan A1 busy, A2 null, park A2. Line parked KA02CD5678 at A2 honi chahiye. Program yeh list nahi chalata. Edge pehla busy spot return kar dena hai, jaise full A1, jab A2 khali ho. Loop ko poora chalna chahiye. Interview mein bolo first free, not first spot. Ola jaisi app nearest spot de sakti hai. Lesson nearest nahi, first free hai.
-- **5. Edge.** Overwrite se pehli car gayab ho jati hai.
+- Spot ek plate rakhta hai ya kuch nahi.
+- Pehla park parked KA01AB1234 at A1 print karta hai. Doosra full A1 print karta hai.
+- Galat plate missing print karti hai aur car rehta hai.
+- Matching plate left print karti hai, aur agla car park ho sakta hai.
+- Spot rule ka maalik hai. Lot spots ka map hai.
 
-## Practice Questions
+## Practice
 
-1. KA01AB1234 aur doosri car A1 pe kya deti hain?
-
-:::answer
-**Jawab:** Pehli parked KA01AB1234 at A1. Doosri full A1.
-
-1. Spot khali se shuru karo.
-2. Pehli plate likho.
-3. Doosri plate pe assign mat karo.
-4. full A1 likho.
-
-**Edges:** Overwrite se pehli car gayab ho jati hai.
-:::
-
-2. Galat plate leave pe kya hota hai?
+1. A1 pe doosra park kya print karta hai?
 
 :::answer
-**Jawab:** missing aata hai aur spot pe purani plate rehti hai.
-
-1. MH12XY1001 park karo.
-2. MH99ZZ0000 se leave karo.
-3. missing likho.
-4. Sahi plate se left likho.
-
-**Edges:** missing ke baad agla park karna galat hai jab tak leave na ho.
+full A1. Pehli plate ab bhi wahi hai.
 :::
 
-3. Leave ke baad agla plate kyun park ho jata hai?
+2. Galat leave kya print karta hai?
 
 :::answer
-**Jawab:** Sahi leave spot ko null karta hai. Null free hai.
-
-1. left MH12XY1001 ke baad state dekho.
-2. null ko free kaho.
-3. MH12XY1002 park karo.
-4. Boolean free alag mat rakho.
-
-**Edges:** Do fields, free aur plate, ek dusre se alag ho sakte hain.
+missing. Stored plate nahi badalti.
 :::
 
-4. Same plate dubara park pe kya hona chahiye?
+3. MH12XY1002 park hone se pehle kya sach hona chahiye?
 
 :::answer
-**Jawab:** full A1, kyunki spot khali nahi hai. Dubara parked mat chhapna.
-
-1. Pehli park success rakho.
-2. Wahi plate dubara bhejo.
-3. full likho.
-4. already ko version two ka shabd rakho.
-
-**Edges:** Idempotent success caller ko do spots ka bhram de sakta hai.
+Pichhli plate chali gayi, isliye field null hai.
 :::
 
-5. Do spots pe first free kya hai?
-
-:::answer
-**Jawab:** A1 busy ho to A2 pe park. Pehla busy spot return mat karo.
-
-1. A1 ko busy rakho.
-2. A2 ko null rakho.
-3. Scan poora chalao.
-4. parked at A2 likho.
-
-**Edges:** A2 khali ho aur full A1 dena galat scan hai.
-:::
-
-6. Fee is version mein kyun nahi hai?
-
-:::answer
-**Jawab:** Sentence mein fee nahi thi. Amount guess nahi karna.
-
-1. Plate aur code ko data rakho.
-2. Fee ka naam version two mein likho.
-3. Rupee mat jodo.
-4. Pehle trace match karo.
-
-**Edges:** Fee class shuru karoge to park trace adhoora reh jayega.
-:::
-
-## Assignment
-
-Spot A1 likho. KA01AB1234 park karke parked line print karo. Doosri car pe full A1 print karo, overwrite mat karo. Phir B2 pe MH12XY1001 park karo, galat plate pe missing, sahi plate pe left, aur agle plate ko park karo. Fee class mat banao. Keyboard se mat padho. Public class file jaisi ho. Yeh Ola ka yard nahi hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Park ka trace kya hai?
+Ek-car rule kahan rehta hai?
 ---
-Spot A1 khali hai. KA01AB1234 park hoti hai: parked KA01AB1234 at A1. KA02CD5678 aati hai: full A1. Plate overwrite nahi hoti.
-
-Same plate dubara bhi full honi chahiye. Yeh Ola ka live slot nahi hai. Plates lesson ke hain.
+Spot pe, null check mein. Jo lot method spot ko ignore kare woh ise tod sakta hai. Printed line ek input pe rule hai.
 :::
 
 :::qa
-Leave galat plate pe kya karta hai?
+Leave pe plate match kyun?
 ---
-missing return karta hai aur spot pe purani plate rehti hai. MH99ZZ0000 MH12XY1001 ko nahi hataati. Sahi plate left ke baad spot null hota hai aur agla plate park ho sakta hai.
-
-Bina match ke null karna kisi aur ki car nikal deta hai. Match hi authorization hai is lesson mein.
+Warna koi bhi A1 clear kar sakta hai. missing hi mana hai. Printed line ek input pe rule hai.
 :::
 
 :::qa
-Free ko alag boolean kyun nahi rakhte?
+Kai spots ke baad lot kya hai?
 ---
-Kyunki plate null hi free hai. Do fields alag ho sakti hain: free false aur plate null. Ek field ek sach rakhti hai.
-
-Message mein plate aur code dono chahiye. Sirf true ya false caller ko kaun park hua yeh nahi batata.
+Code se spot ka map. Spot dhoondo, phir uspe park ya leave call karo. Printed line ek input pe rule hai.
 :::
 
 :::qa
-Ticket class abhi kyun nahi?
+full A1 ne kya nahi kiya?
 ---
-Kyunki entry time nahi hai. Spot khud plate yaad rakhta hai. Alag ticket sirf copy hai aur leave ek copy ko update karke doosri ko chhod sakta hai.
-
-Jab time aaye, ticket banao aur spot us ticket ko hold kare. Tab ek hi source rahega.
+Usne KA01AB1234 replace nahi kiya. Assignment chhoot gaya. Printed line ek input pe rule hai.
 :::
 
 :::qa
-Kai spots ka rule kya hai?
+Ek spot ke baad agali class kya hai?
 ---
-Pehla free spot lo. A1 busy aur A2 free ho to A2 pe park. Koi free na ho to full lot, exception nahi.
-
-Nearest spot Ola jaisi app de sakti hai. Lesson first free hai. Pehle ek spot ka trace match karo.
+Floor ya lot jo khali spot dhoonde. Woh search ParkSpot ke andar mat rakho. Printed line ek input pe rule hai.
 :::
 
-:::qa
-Version two mein kya chhodoge?
----
-Fee, floors, bike size, user id, aur case normalise. Unka amount guess nahi karna. Version one ka proof char leave lines aur do park lines hain.
+## Problems
 
-Null plate ka guard bhi version two hai, lekin interview mein use bolo. Chhupana nahi.
-:::
+Ab yeh padho. Yeh Java tutorial aur API pages hain classes, interfaces, aur maps ke liye.
 
+1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
+2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
+3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
+4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
+5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
+6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
+7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
+8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

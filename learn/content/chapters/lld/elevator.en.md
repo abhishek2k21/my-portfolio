@@ -1,44 +1,27 @@
 ---
-title: "One lift, one shaft"
+title: "One lift"
 slug: elevator
 section: lld
-description: "The lift moves from floor 0 to 3, floor 9 is rejected, and up, down, and stay are separate lines."
-tags: [elevator, floor, lld]
+description: "Press 3 moves from 0 to 3. Press 9 is rejected. Direction is up, down, or stay."
+tags: ["elevator","shaft","direction"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Version one of a lift is one shaft whose floors run from 0 to 5. The start floor is 0. press(3) returns the line from 0 to 3 and the floor becomes 3. press(9) returns reject 9 and the floor does not change. The second program shows direction: up 0 4, down 4 1, stay 1 1. This is not a live controller from a lift in a Google office. The numbers belong to the lesson. Two lifts, a weight sensor, and a door timer are version two. Right now there is one car and one integer floor.
+An elevator interview grows into a scheduler too fast. One shaft has a floor, a legal range, and a direction. If press can set the floor to 9 when the building ends at 5, the later scheduler is scheduling a lie.
 
-Class ShaftLift keeps a floor and press checks the target. Inside 0 to 5 it prints from and to. Outside that range it rejects, and the field stays the same. CallLift uses the same range and adds up, down, or stay. One edge is pressing the current floor again, which is stay, not a move. A second edge is a number outside the range that must not touch the floor. If the floor became 9 even on reject, the shaft broke.
+## Definition
 
-## 1. The range
+ShaftLift.floor starts at 0. press rejects a target below 0 or above 5 and does not move. A legal target stores the old floor, assigns the new one, and prints from and to. CallLift adds a word: up when the target is higher, down when it is lower, stay when it is equal. The range check still happens first. Direction is derived, not stored as a second field that can disagree with the floors.
 
-The requirement: a person presses a floor and the lift moves if that floor exists. The class is lift and the method is press. The floors are 0, 1, 2, 3, 4, and 5. This is not a floor count from a Google building. 0 is the ground in this lesson. A negative floor is a reject, and 6 is a reject too. Write the range in the requirement. Do not leave a magic number in the code without saying it.
+Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
 
-### 1.1 0 through 5
+## Example
 
-Dry run the boundaries. press(0) when the floor is already 0 is a move that looks like stay, from 0 to 0. press(5) would be from 0 to 5 if you start at 0. press(9) is reject. The program's first call is 3. 0 and 5 live on paper. The edge is an off-by-one. If the check says target >= 5 instead of target > 5, floor 5 is rejected, and 5 is the top of the shaft. The top should be allowed. Do not guess the real top of a campus building like one at Google. The lesson top is 5.
+Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
 
-The negative dry run should be press(-1) returning reject -1, with the floor staying at 0. The program does not make that call. The edge is treating a negative as a basement. Version one has no basement. In an interview, say the range is closed at both ends, 0 and 5 included, and anything else is reject. An open range would be different. This one is closed.
-
-### 1.2 One car
-
-Two lifts are version two. The dry run is one floor field. The edge is building a List of cars now and forgetting the first car. An office like one at Google can have many lifts. The lesson keeps direction clear with one car. When there are two cars, each car will have its own floor. One shared floor would stand both cars in the same place, which is a lie.
-
-Door and weight are not in this trace. The dry run moves whenever the floor is allowed, with no talk of a door. The edge is adding a door-closed flag and not updating it. Then there are two truths. Version one does not know a door. Say door is version two. Get from and to right first.
-
-## 2. Press
-
-PressFloor prints two lines: from 0 to 3, then reject 9. The first call sets the floor to 3. The second call does not set the floor to 9. This is not an elevator log from Google. The point of the trace is that reject does not touch state. If the floor were 9 after the second line, the check was too late.
-
-### 2.1 3 then 9
-
-Read the dry run. from 0 to 3 means the old floor 0 was saved, then the field became 3, then the string was built. reject 9 means the check failed and the field was not assigned. The edge is assign first and check second. Then the floor becomes 9 despite the reject, and the next press starts from 9, which is outside the shaft. The program checks first. In an interview, say the order: validate, then assign. A button in a building like one at Google also ignores an invalid floor. Here that idea is one if.
-
-Both from and to are required. If the dry run were only to 3, you could forget the start. The edge is printing only the target in the message. The caller would not know where the lift was. That is why both numbers are there. 0 is the lesson start, not a survey of a ground floor. The next call runs from this updated floor. The program's second call is a reject, so the floor stays at 3. On paper, press(5) after that would be from 3 to 5.
-
-This program moves to floor 3 and rejects floor 9.
+The shaft serves 0 through 5. Floor 3 is accepted. Floor 9 is not.
 
 ```java PressFloor.java run
 class ShaftLift {
@@ -71,23 +54,7 @@ from 0 to 3
 reject 9
 ```
 
-### 2.2 The order of the check
-
-Order dry run: read 0, test 3, write 3, print. Then read 3, test 9, print reject, no write. The edge is hiding a write inside the test, a method that always changes the field and sometimes returns the string reject. The output says reject and the state is wrong. Assert the test apart from the state. The way to print the floor field is the next press. After reject, press(1) should be from 3 to 1, not from 9 to 1.
-
-The return string is the proof of state in this program. The dry run is two println calls. The edge is returning a boolean and reading the floor from the side. The caller needs from and to. The boolean is only inside the if. An app like Google would show a floor number on a screen. The lesson keeps that number in the string. A separate getter can be version two. The message is enough for now.
-
-## 3. Direction
-
-LiftCall prints three lines: up 0 4, down 4 1, stay 1 1. Direction comes from comparing target and current, not from a separate enum file. This is not a dispatch algorithm from Google. Stay is when the target equals the current floor. Reject is outside the range. Stay is the same floor inside the range. Do not give both the same word.
-
-### 3.1 Three words
-
-Dry run step by step. Start at 0. call(4): 4 > 0, direction up, floor 4, line up 0 4. call(1): 1 < 4, direction down, floor 1, line down 4 1. call(1): 1 == 1, direction stay, floor 1, line stay 1 1. The edge is calling stay a move. The floor did not change, and running an animation anyway is a lie. The program prints stay so the same button is visible. In a building like one at Google the same-floor button might light up. The lesson has no light. The word is stay.
-
-Reject is not the third line of this program. call(9) should be reject 9 and not up or down, because no move happened. The dry run skips 9 so the three directions stay clear. The edge is calling reject down because 9 is larger. 9 is not in range, so return before the compare. In an interview, say the order: range first, then compare. The reverse order would show an invalid floor as up.
-
-This program prints the three directions up, down, and stay.
+Up from 0 to 4, down from 4 to 1, stay when the call is the current floor.
 
 ```java LiftCall.java run
 class CallLift {
@@ -123,183 +90,90 @@ down 4 1
 stay 1 1
 ```
 
-### 3.2 The compare
+press(3) prints from 0 to 3. press(9) prints reject 9 and the floor stays 3, because the assignment is inside the legal branch. call(4) is up 0 4. call(1) is down 4 1. call(1) again is stay 1 1.
 
-Three branches are exhaustive for integers. The dry run touches all three: greater, less, and equal. The edge is a missing branch. If you fold equal into up, using target >= floor instead of target > floor, the stay line becomes up 1 1. Calling the same floor a move is wrong. Keep all three lines in the test. If one line is missing, that branch's bug hides. An app like Google might keep analytics apart. The lesson keeps three println calls.
+An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
 
-Direction is a string, not an enum, so the output is direct. The dry run is up, down, stay. The edge is a typo such as ups. The caller's switch will break. Keep constants in one place if an enum arrives in version two. For now the three literals match the test. If you rename them, the expected result changes. Do not quietly write UP.
+## Dry run
 
-## 4. Two lifts later
+Start 0. Accept 3. Reject 9. Then direction: 0 to 4 is up, 4 to 1 is down, 1 to 1 is stay. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
 
-When there are two lifts, the question is which car takes the button. Version one does not ask, because there is one car. The dry run changes that car's floor. The nearest car is version two. A building like one at Google may do that. The lesson does not guess a distance. First, from, to, and reject are correct for one car.
+## Common mistakes
 
-### 4.1 Not nearest
-
-On paper, picture two cars at floors 0 and 4, and a button for 3. The nearest is 4 because the absolute difference 4-3 is 1 and 0-3 is 3. The dry run does not make that choice. The edge is writing nearest now and deleting the single-car from 0 to 3. An interviewer will ask for the single trace first. Say you can name nearest later. The distance formula is version two. Absolute value is not in the test yet.
-
-A same-direction rule is version two as well. The dry run shows up and then down, with no queue. The edge is building a request list before one press is proved. One integer floor is enough. A queue belongs when several buttons wait on one car. A queue from a building like one at Google is not here. Say the queue is a list of integers inside the range, and reject still happens before enqueue.
-
-### 4.2 Close
-
-Close with this script. from 0 to 3. reject 9. up 0 4. down 4 1. stay 1 1. Those five lines are the dry run, in two programs. The edges are check after assign, and folding equal into up. Call door and nearest version two. Do not describe a controller from Google. You showed the state of one integer.
-
-The next chapter is a bill split, not a lift. Do not turn floor 3 into a rupee. The dry-run numbers are a range, not paise. Each problem keeps its own unit. Do not call the expected lines roughly the same. 9 is reject and 5 is allowed. Keep that difference.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Press 3 moves the lift from 0 to 3. Press 9 is rejected. | Validate, then assign.
-line: After reject the floor stays 3. It does not become 9. | The check is not too late.
-line: Up, down, and stay are three compares: greater, less, and equal. | Do not fold equal into up.
-line: Stay is inside the shaft. Reject is outside it. | Same floor is not an error.
-line: Floors 0 and 5 are both allowed. 6 is not. | The range is closed.
-line: Nearest and a second lift are version two. One car comes first. | Do not skip the single trace.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Moving to 9 and then noticing the building is shorter.
+- Storing direction as a field that you forget to update.
+- Treating stay as an error.
+- Designing two lifts before one shaft can reject 9.
 
 ## Summary
 
-- **1. The range.** Dry run the boundaries. press(0) when the floor is already 0 is a move that looks like stay, from 0 to 0. press(5) would be from 0 to 5 if you start at 0. press(9) is reject. The program's first call is 3. 0 and 5 live on paper. The edge is an off-by-one. If the check says target >= 5 instead of target > 5, floor 5 is rejected, and 5 is the top of the shaft. The top should be allowed. Do not guess the real top of a campus building like one at Google. The lesson top is 5.
-- **2. Press.** Read the dry run. from 0 to 3 means the old floor 0 was saved, then the field became 3, then the string was built. reject 9 means the check failed and the field was not assigned. The edge is assign first and check second. Then the floor becomes 9 despite the reject, and the next press starts from 9, which is outside the shaft. The program checks first. In an interview, say the order: validate, then assign. A button in a building like one at Google also ignores an invalid floor. Here that idea is one if.
-- **3. Direction.** Dry run step by step. Start at 0. call(4): 4 > 0, direction up, floor 4, line up 0 4. call(1): 1 < 4, direction down, floor 1, line down 4 1. call(1): 1 == 1, direction stay, floor 1, line stay 1 1. The edge is calling stay a move. The floor did not change, and running an animation anyway is a lie. The program prints stay so the same button is visible. In a building like one at Google the same-floor button might light up. The lesson has no light. The word is stay.
-- **4. Two lifts later.** On paper, picture two cars at floors 0 and 4, and a button for 3. The nearest is 4 because the absolute difference 4-3 is 1 and 0-3 is 3. The dry run does not make that choice. The edge is writing nearest now and deleting the single-car from 0 to 3. An interviewer will ask for the single trace first. Say you can name nearest later. The distance formula is version two. Absolute value is not in the test yet.
-- **5. Edge.** If assign comes first, the floor becomes 9.
+- One shaft, floors 0 through 5, start at 0.
+- press(3) prints from 0 to 3. press(9) prints reject 9.
+- A rejected press does not change the floor.
+- Direction is up, down, or stay from the two floors.
+- stay 1 1 is a legal call, not a failure.
 
-## Practice Questions
+## Practice
 
-1. What do press(3) and press(9) return?
-
-:::answer
-**Answer:** from 0 to 3, then reject 9. The floor does not become 9.
-
-1. Start at 0.
-2. 3 is allowed, so assign it.
-3. Do not assign on 9.
-4. Write reject 9.
-
-**Edges:** If assign comes first, the floor becomes 9.
-:::
-
-2. Which compare builds up, down, and stay?
+1. What does press(9) print, and where is the lift?
 
 :::answer
-**Answer:** A greater target is up, a smaller target is down, and equal is stay.
-
-1. 0 to 4 is up.
-2. 4 to 1 is down.
-3. 1 to 1 is stay.
-4. Do not fold equal into up.
-
-**Edges:** Using >= for up will break the stay line.
+reject 9. The floor is still wherever the last legal press left it. In the file, that is 3.
 :::
 
-3. Is floor 5 allowed?
+2. What are the three direction lines?
 
 :::answer
-**Answer:** Yes. The range is closed, and both 0 and 5 are inside.
-
-1. Write 0 as allowed.
-2. Write 5 as allowed.
-3. Write 6 as reject.
-4. Remove a check that uses >= 5 as the reject.
-
-**Edges:** An off-by-one throws the top floor out.
+up 0 4, down 4 1, and stay 1 1.
 :::
 
-4. What is the difference between stay and reject?
+3. Why is stay not reject?
 
 :::answer
-**Answer:** Stay is the same floor inside the range. Reject is outside the range.
-
-1. Press 1 again, stay.
-2. Press 9, reject.
-3. Do not attach a direction to reject.
-4. Keep the range check first.
-
-**Edges:** Calling 9 down is a compare that should not run.
+The target is inside 0 through 5. It happens to be the current floor.
 :::
 
-5. Why are there not two lifts yet?
-
-:::answer
-**Answer:** The one-car trace comes first. Nearest is version two.
-
-1. Keep one floor field.
-2. Match from 0 to 3.
-3. Only name nearest.
-4. Do not keep one shared floor for two cars.
-
-**Edges:** Writing nearest and deleting the single trace is weak in an interview.
-:::
-
-6. What should the floor be after reject?
-
-:::answer
-**Answer:** 3, because 9 was not assigned. The next move starts from 3.
-
-1. After press 3 the floor is 3.
-2. press 9 is reject.
-3. Do not write the field.
-4. On paper, think from 3 to 1.
-
-**Edges:** A late check turns the floor into 9.
-:::
-
-## Assignment
-
-Write one lift that starts at 0. Print from 0 to 3 for press(3) and reject 9 for press(9). Do not set the floor to 9. In a second class print up 0 4, down 4 1, and stay 1 1. Do not write door or nearest code. Do not read from the keyboard. Keep the public class name the same as the file name. This is not a Google controller.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the press trace?
+What is the invariant?
 ---
-The floor starts at 0. press(3) returns from 0 to 3 and the floor becomes 3. press(9) returns reject 9 and the floor stays 3.
-
-The check comes before the assign. A late check turns the floor into 9. This is not a log from Google.
+floor is always between 0 and 5 inclusive. press is the only writer, and it writes only after the check.
 :::
 
 :::qa
-What are the three direction lines?
+How is direction computed?
 ---
-up 0 4, down 4 1, and stay 1 1. Greater is up, less is down, and equal is stay.
-
-Do not fold equal into up. Stay is not a move. Do not give reject a direction. The range check comes first.
+Compare the target with the current floor before you assign. Higher is up, lower is down, equal is stay.
 :::
 
 :::qa
-Why is the range closed?
+What does reject not do?
 ---
-Both 0 and 5 are floors. Rejecting them is an off-by-one. 6 and -1 are rejects. There is no basement in version one.
-
-The top 5 belongs to the lesson, not to a survey of a building. Do not guess a floor count from Google.
+It does not assign floor. The return happens before the write. The printed line is the rule on one input.
 :::
 
 :::qa
-Why are stay and reject different?
+When do you add a second lift?
 ---
-Stay means the target equals the current floor and is inside the range. The floor does not change, and the call is still valid. Reject means the target is outside the shaft and there is no assign.
-
-Calling 9 down runs the compare before the range. Range first, then compare.
+After one shaft can reject, move, and name a direction. A scheduler of two shafts is a new class that calls this one.
 :::
 
 :::qa
-Why not code two lifts yet?
+What is not in this file?
 ---
-Because from and to for one car are the proof right now. Nearest distance is version two. A shared floor would stand two cars in one place.
-
-A queue comes later, when several buttons wait. Reject stays before enqueue.
+Doors, weight, and a queue of calls. Those are later methods on the same floor field. The printed line is the rule on one input.
 :::
 
-:::qa
-Why does the message have both from and to?
----
-A target alone lets the caller forget where the lift was. from 0 to 3 shows both the start and the end.
+## Problems
 
-A boolean return does not say that. The string is the proof in this program. A getter can be version two.
-:::
+Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
 
+1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
+2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
+3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
+4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
+5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
+6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
+7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
+8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

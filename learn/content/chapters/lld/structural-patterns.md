@@ -2,43 +2,26 @@
 title: "Adapter aur decorator"
 slug: structural-patterns
 section: lld
-description: "Adapter paise ko rupees banata hai, decorator wrap ka 40 shirt pe jodta hai, shirt class edit nahi hoti."
-tags: [adapter, decorator, structural]
+description: "250 paise 2 rupees bante hain aur 99, 0 bante hain. Wrap 800 ki shirt mein 40 jodta hai."
+tags: ["adapter","decorator","structural"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Structural patterns objects ko jodte hain bina unke andar ka kaam dobara likhe. Adapter ka matlab hai purana till rupees bolta hai aur naya checkout paise bolta hai, beech mein ek class translate karti hai. Decorator ka matlab hai shirt same rehti hai aur wrap fee bahar se 40 judti hai. Dry run: 250 paise se rupees 2, 99 paise se rupees 0, shirt 800, aur shirt+wrap 840. Yeh Myntra ka live checkout nahi hai. Paise aur rupees lesson ke hain. Facade ka naam baad mein aayega: ek method jo till aur wrap dono ko chhupaye.
+Aapke paas pehle se till hai jo paise ginta hai. Naya code rupees chahta hai. Till ko dubara likhna brute path hai. Adapter unke beech khada hota hai aur convert karta hai. Decorator alag hai: shirt shirt rehti hai, aur wrap shirt class ko edit kiye bina price jodta hai.
 
-Pehle mismatch samjho, phir RupeeAdapter chalao, phir GiftWrap chalao, phir subclass ke explosion ko dekho. Edge integer division ka hai: 99 paise 0 rupees ban jaate hain, ek rupaya nahi. Doosra edge double wrap hai: 800 + 40 + 40 = 880, agar koi do baar wrap laga de. Shirt class mein if wrap mat likho. Naya gift type aaye to naya decorator aaye. Purani shirt ke tests 800 pe rehne chahiye.
+## Definition
 
-## 1. Do languages
+RupeeAdapter.price paise ko 100 se divide karta hai. Integer division remainder gira deta hai, isliye 250 se 2 banta hai aur 99 se 0. Naya caller paise nahi dekhta. GiftWrap ek item rakhta hai aur is lesson mein 40 jodta hai. Shirt akeli shirt 800 print karti hai. Wrapped shirt shirt+wrap 840 print karti hai. Wrap Shirt ka subclass nahi hai. Woh ek item ko wrap karta hai jo price bata sake.
 
-Purana LegacyTill collectRupees(int) rakhta hai. Naya checkout PaisePay.pay(int paise) maangta hai. Dono ko ek signature pe force karoge to purana till kharab hoga. Adapter TillAdapter PaisePay implement karta hai aur andar till.collectRupees(paise / 100) call karta hai. Yeh Myntra ke payment gateway ka code nahi hai. Dry run se pehle division likho: 250 / 100 = 2, 99 / 100 = 0. Remainder 99 is lesson mein gayab hai, kyunki int divide fraction nahi rakhta.
+Low-level design ko classes ki tarah padho, servers ke drawing ki tarah nahi. Class ek noun hai jiske paas data hai jise woh badal sakti hai. Method ek verb hai jo ya to data badalta hai ya uske baare mein sawal ka jawab deta hai. Agar do verbs ek class pe hon aur alag wajah se badlein, unhe alag karo. Agar caller ko concrete class pata honi chahiye, interface pe depend karo aur concrete class bahar se do. Build har file ko Java 21 ke liye compile karti hai aur printed lines check karti hai. Wohi lines dry run hain. Doosra run wahi lines print karta hai, kyunki input main mein fixed hai. Class ka naam bolne se pehle invariant bolo. Ek spot ek plate rakhta hai ya kuch nahi. Ek seat free hai ya booked. Size 2 ka cache sabse kam recent key bhool jaata hai. Agar aap us field pe ungli na rakh sako jo yeh fact rakhta hai, design abhi ek sentence hai.
 
-### 1.1 Translate
+## Example
 
-Paper dry run: pay(250) andar 250 / 100 karta hai, result 2, line rupees 2. pay(99) andar 99 / 100 karta hai, result 0, line rupees 0. Caller ko LegacyTill dikhta hi nahi. Woh PaisePay rakhta hai. Edge rounding ka hai. 150 paise bhi 1 rupee banenge, 50 paise gayab. Agar business nearest rupee chahe to (paise + 50) / 100 alag rule hai. Is lesson mein rule floor hai, nearest nahi. Dono rules ek saath mat bolo.
+Brute force ek class hai jo park kare, charge kare, print kare, aur har rule yaad rakhe. Better step nouns ka naam leta hai aur har noun ko ek kaam deta hai. Optimal step woh chhota program hai jo build chalati hai: class rule rakhti hai, aur printed lines us rule ko ek input pe lagati hain.
 
-Adapter ko subclass mat samajhna. TillAdapter LegacyTill ko extend nahi karta. Woh use field mein rakhta hai. Dry run ka object graph: checkout -> adapter -> till. Edge inheritance se adapter banane ka hai. Agar aap LegacyTill extend karke pay() jodoge to purane callers collectRupees ke saath pay bhi dekh lenge, jo unka contract nahi tha. Has-a yahan sahi hai. Interview mein bolo: translate at the boundary, do not edit the old class, do not extend it just to add a new word.
-
-### 1.2 Boundary
-
-Boundary ka matlab hai conversion ek class mein. Agar checkout khud / 100 likhe aur doosri screen bhi / 100 likhe, to ek din koi 1000 se divide kar dega. Dry run ke numbers 2 aur 0 sirf adapter se aane chahiye. Edge duplicate division hai. Do jagah divide karoge to 250 paise 0 rupees ban jayenge: pehle 2, phir 2/100 = 0. Interview mein ek line kaafi hai: conversion lives in one class. Myntra jaisi retail app mein kai purane systems ho sakte hain. Yahan ek till hai.
-
-Test adapter ko till ke bina bhi soch sakta hai, lekin is lesson mein till asli chhota class hai. collectRupees wahi int lautata hai jo mila. Dry run mein koi network nahi. Edge till ka negative hai. pay(-100) is code mein rupees -1 dega, kyunki Java int division negative pe towards zero chalti hai? -100/100 = -1. Version one negative ko alag se reject nahi karta. Interview mein bolo negative paise version two ka guard hai. Pehle 250 aur 99 ke floor ko saaf rakho.
-
-## 2. Adapter program
-
-RupeeAdapter main do calls karta hai. Pehli pay(250) rupees 2 print karti hai. Doosri pay(99) rupees 0 print karti hai. TillAdapter ke paas LegacyTill ka field hai. Division yahin hoti hai. Yeh Myntra ka settlement file nahi hai. Output ki dono lines floor rule ko prove karti hain. Agar 99 pe rupees 1 aaye to koi nearest rule aa gaya, jo is file mein nahi hai.
-
-### 2.1 250 aur 99
-
-Program ka dry run seedha output hai. PaisePay reference TillAdapter ko pakadta hai. pay(250) collectRupees(2) tak pahunchta hai aur string rupees 2 banata hai. pay(99) collectRupees(0) tak pahunchta hai aur rupees 0 banata hai. Edge 0 ka matlab hai customer ne kuch daala aur till ne kuch nahi ginna. UI ko yeh line dikhani chahiye, chhupani nahi. Warna 99 paise silently loss ho jayenge. Lesson isliye 99 ko choose karta hai, 100 ko nahi. 100 / 100 = 1 hota, jo loss nahi dikhata.
-
-Interface PaisePay checkout ko till se alag rakhta hai. Dry run mein checkout ka code sirf pay hai. Edge yeh hai ki koi checkout mein LegacyTill ka field rakh de adapter ke bina. Phir har caller ko rupees ka conversion khud karna padega. Adapter us field ki jagah hai. Interview mein object graph bolo: one Pay reference, one adapter, one old till. Output do lines. Bas. Myntra jaisi app ka real FX rate yahan guess mat karo. 100 paise = 1 rupee lesson ka fixed rule hai.
-
-Yeh adapter 250 paise ko rupees 2 aur 99 paise ko rupees 0 banata hai.
+Purana till paise bolta hai. Naya till rupees chahta hai. 250 se 2 banta hai. 99 se 0 banta hai.
 
 ```java RupeeAdapter.java run
 class LegacyTill {
@@ -81,23 +64,7 @@ rupees 2
 rupees 0
 ```
 
-### 2.2 Remainder
-
-Remainder ko alag se bolo. 250 = 2 * 100 + 50, isliye 50 paise bhi is adapter mein gayab hain, output phir bhi rupees 2 hai. 99 = 0 * 100 + 99, output rupees 0. Dry run dono losses cover nahi karta, sirf 99 wala zero dikhata hai. Edge 50 ka hai jo 250 ke andar chhupa hai. Interview mein 250 ko sirf success mat bolo. Bolo floor ne 50 paise bhi chhode. Agar product un paise ko rakhna chahe to adapter ko do numbers dene chahiye: rupees aur leftover paise. Version one ek number deta hai.
-
-Unit test expected lines rupees 2 aur rupees 0 honi chahiye. Dry run wahi hai. Edge test jo sirf 250 check kare, 99 ko chhod de. Woh test floor bug ko miss karega agar koi / 100 ko hata kar amount hi bhej de: 250 galat hoga par aapne 99 dekha hi nahi. Dono inputs rakho. Myntra jaisi app ka real paise rounding alag ho sakta hai. Lesson ka expected in do lines pe lock hai.
-
-## 3. Decorator
-
-Decorator object ko wrap karta hai aur same interface rakhta hai. PlainShirt price 800 aur label shirt deta hai. WrapFee andar shirt rakhta hai, price mein 40 jodta hai, label mein +wrap jodta hai. Output shirt 800 aur shirt+wrap 840. Yeh Myntra ke gift option ka live price nahi hai. 40 lesson fee hai. Shirt class mein wrap ka if nahi hai, isliye shirt ke tests nahi badalte.
-
-### 3.1 800 aur 840
-
-GiftWrap ka dry run do objects hai. plain Shirt hai, gift WrapFee(plain) hai. plain.label() shirt hai aur plain.price() 800 hai. gift.label() shirt+wrap hai aur gift.price() 840 hai. Dono lines print hoti hain taaki aap dekho shirt nahi badli. Edge double wrap hai. WrapFee(WrapFee(plain)) 800 + 40 + 40 = 880 hoga aur label shirt+wrap+wrap. Program yeh doosra wrap nahi lagata. Paper pe 880 likh lo. Agar product double fee nahi chahta to decorator ko already wrapped check chahiye. Version one allow karta hai.
-
-Interface PricedItem dono ko same variable mein rakhne deta hai. Dry run mein hum alag variables rakhte hain taaki 800 aur 840 dono dikhein. Edge ek hi variable ko wrap se replace karna hai aur purana 800 kho dena. Debug mushkil ho jata hai. Interview mein bolo decorator adds behaviour by wrapping, the inner object stays. Shirt ka source wrap shabd nahi jaanta. Yahi open closed ka structural roop hai. Myntra jaisi catalog app mein gift, express, aur tax alag wrappers ho sakte hain. Yahan sirf wrap hai.
-
-Yeh decorator shirt 800 ko shirt+wrap 840 banata hai, shirt class edit kiye bina.
+Shirt 800 hai. Wrap 40 jodta hai. Print shirt 800 hai, phir shirt+wrap 840.
 
 ```java GiftWrap.java run
 interface PricedItem {
@@ -150,183 +117,90 @@ shirt 800
 shirt+wrap 840
 ```
 
-### 3.2 Subclass explosion
+250 ko 100 se divide 2 hai. 99 ko 100 se divide 0 hai. Yahi adapter ki lines hain. Shirt 800 batati hai. Decorator shirt se 800 maangta hai aur 40 jodta hai, isliye 840, aur label mein +wrap judta hai. Baad ke design mein aap phir wrap kar sakte ho. Yeh file ek baar wrap karti hai.
 
-Subclass wala galat dry run socho. Shirt, GiftShirt, ExpressShirt, GiftExpressShirt. Char classes, aur tax aate hi aath. Price rules copy hote hain. 800 ek jagah 800 rehta hai, doosri jagah 790 ho jata hai. Edge yahi drift hai. Decorator stack: shirt, phir express, phir wrap. Har layer apna extra jodti hai. 800 + 20 express + 40 wrap = 860 paper pe. Program sirf +40 dikhata hai. Interview mein grid ka size bolo, phir stack bolo. Structural pattern ka maksad combinations ko classes mein explode na karna hai.
+Interview design tab khatam hota hai jab koi aur aapki sentences se class bana sake. Us field ka naam lo jo fact rakhta hai. Us method ka naam lo jise use badalne ki ijaazat hai. Woh line bolo jo method tab return karta hai jab badlaav mana ho. Agar aap refusal chhod do, happy path demo hai, rule nahi. Is course ke programs main mein input fix karte hain taaki build us refusal ko check kar sake. Jis spot pe pehle se plate ho woh full print karta hai. Jo seat booked ho woh taken print karti hai. Shaft ke bahar ka floor reject print karta hai. Jo bill divide na ho woh remainder print karta hai. Jo cache get kuch na dhoondhe woh miss print karta hai aur key nahi banata. Jo roll aakhri square paar kare token wahin rehta hai. Doosra cancel kuch nahi lautata kyunki coins nikal chuke. Wohi lines design hain. Class ka naam woh label hai jo aap line dubara nikaalne ke baad jodte ho. Jab do classes dikhein, poocho field ka maalik kaun hai. Parking spot plate ka maalik hai. Hall seats ke map ka maalik hai. Checkout desk kisi payment vendor ka maalik nahi. Woh port ka maalik hai. Factory naam se meal ki mapping ka maalik hai. Trip kisi fare number ka maalik nahi. Plan hai. Agar dono classes sochen ki woh same field own karti hain, agla edit unmein se ek ko todega aur print khisak jaayegi. Box tab banao jab aap field, method, aur refusal bolo. Sirf naam wala box woh noun hai jise aapne sentence se abhi kaata nahi. Quickly jaise adverbs classes nahi hain. Price jaise numbers aksar fields hote hain, chahe woh chhote dikhein. Method itna chhota rakho ki printed line ek faisla ho. Jo method park, charge, aur email kare uske badalne ki teen wajah hain aur ek naam. Unhe tab tak alag karo jab tak har print ek class ki ho. Phir output fence upar se padho aur har line ko us faisle se milao. Jis line ka faisla na ho use hata do. Jis faisle ki line na ho, build us rule ko check nahi kar rahi jo aapko chahiye. Poore system ki jagah ek object trace karo. Spot, seat, lift, cache, ya coin box chuno. Uske fields ek line pe likho. Ek method lagao. Fields phir likho. Agar field badla aur print use na kahe, caller rule nahi dekh sakta. Agar print badlaav kahe aur koi field na hila, method jhoot bol raha hai. Class ke naam pe bharosa karne se pehle yeh kagaz pe karo. Doosra object tab aata hai jab pehla object nayi wajah se badle. Receipt amount gate mein nahi baithti. Banner publish ke andar nahi baithta. Sauce nayi burger class pe majboor nahi karta. Collaborator ko bahar se do, ya wrap karo, ya use notify karo. Phir build ki doosri line proof hai: full, taken, reject, remainder, miss, ya refund 0. Us shabd ko us field se milao jo aapne likha. Yahi is course ka low-level design hai.
 
-Order of wrap bhi matter kar sakta hai. Dry run mein sirf ek layer hai, isliye order chhupa hai. Edge percent fee hai. 10 percent wrap base pe 80 hai, 800 ka. Agar percent gift ke baad lage aur gift 40 ho, to base 840 aur fee 84. Program flat 40 hai, percent nahi, taaki order ka bug na ho. Bolo: flat fee order se free hai, percent fee order maangti hai. Myntra jaisa discount stack yahan simulate nahi ho raha. Lesson ek flat 40 hai.
+## Dry run
 
-## 4. Facade ek line
+Adapter: 250 se 2, 99 se 0. Decorator: 800, phir 800 plus 40 barabar 840. Shirt object ab bhi wrap ke andar wali cheez hai. Har printed line ko phir padho aur us field ka naam lo jo badla, ya jo ruk gaya, sample chhodne se pehle.
 
-Facade ek simple method hai jo andar kai objects ko call kare. Socho checkout(250) jo adapter se rupees 2 le aur phir receipt print kare. Caller ek call dekhta hai. Yeh Myntra ka facade class nahi hai, sirf idea hai. Is chapter ke programs facade nahi hain. Adapter translate karta hai. Decorator add karta hai. Facade hide karta hai. Teeno ko ek naam mat do.
+## Common mistakes
 
-### 4.1 Teen naam
-
-Naam ka dry run alag outputs se yaad hota hai. Adapter: rupees 2 aur rupees 0. Decorator: shirt 800 aur shirt+wrap 840. Facade ka koi third output is chapter mein nahi, kyunki hum use mix nahi kar rahe. Edge galat naam hai. Agar aap wrap ko adapter bolo to interviewer poochega purana interface kya tha. Wrap ka interface same hai, PricedItem. Adapter ka bahar wala interface naya hai, PaisePay, aur andar purana hai. Same interface decorator. Different interface adapter.
-
-Facade tab heavy hota hai jab andar ka error chhup jaye. Dry run socho checkout(99) jo rupees 0 ko success bolo. Edge yahi hai. Adapter ne 0 diya, facade ne use ok bana diya. Caller ko rupees 0 dikhna chahiye. Hide ka matlab kam methods, lost information nahi. Interview mein bolo facade may group calls, it should not swallow a zero. Myntra jaisi app ka real orchestration yahan nahi hai. Lesson ki do lines adapter ki aur do lines decorator ki kaafi hain.
-
-### 4.2 Kya na jodna
-
-TillAdapter ke andar wrap fee mat jodo. Dry run rupees 2 ko 2 + 40 mat banao. Woh do sawal ek method mein ho jayenge: conversion aur gift. Edge yahi S ka tootna hai structural code mein. Adapter sirf unit badle. Decorator sirf fee jode. Agar dono chahiye to pehle adapt karo, phir decorate, alag objects. Output alag assert karo. Ek string mein rupees 2 shirt+wrap 840 jod doge to fail ka reason gayab ho jayega.
-
-Interview close karo in char lines se. 250 paise becomes rupees 2. 99 paise becomes rupees 0. A plain shirt is 800. A wrapped shirt is 840. Phir ek edge: double wrap 880 paper pe, program mein nahi. Yeh Myntra ka price card nahi hai. Aapne do patterns chala kar dikhaye, teesra naam facade sirf isliye aaya taaki mix na ho. Bas. Agle chapter mein behaviour badlega, structure nahi.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: 250 paise become rupees 2, and 99 paise become rupees 0. | 250 se 2 rupees, 99 se 0.
-line: The old till stays unchanged. The adapter translates. | Purana till same hai. Adapter translate karta hai.
-line: A plain shirt is 800. A wrapped shirt is 840. | Shirt 800, wrap ke saath 840.
-line: A second wrap would be 880 on paper. | Doosra wrap paper pe 880.
-line: Same interface means decorator. A new outer interface means adapter. | Same interface decorator, naya outer adapter.
-line: A facade may group calls and should not swallow a zero. | Facade calls jod sakta hai, zero nahi chhupa sakta.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Purane till ko edit karna taaki woh rupees bole aur har purana caller toot jaaye.
+- Wrap jodne ke liye Shirt ka subclass banana. Doosre wrap ko aur subclass chahiye hoga.
+- 99 paise ko 1 rupee upar round karna jab code integer division use karta hai.
+- Andar ki price kho dena aur use replace karna. Wrap jodta hai. Woh 800 nahi bhoolta.
 
 ## Summary
 
-- **1. Do languages.** Paper dry run: pay(250) andar 250 / 100 karta hai, result 2, line rupees 2. pay(99) andar 99 / 100 karta hai, result 0, line rupees 0. Caller ko LegacyTill dikhta hi nahi. Woh PaisePay rakhta hai. Edge rounding ka hai. 150 paise bhi 1 rupee banenge, 50 paise gayab. Agar business nearest rupee chahe to (paise + 50) / 100 alag rule hai. Is lesson mein rule floor hai, nearest nahi. Dono rules ek saath mat bolo.
-- **2. Adapter program.** Program ka dry run seedha output hai. PaisePay reference TillAdapter ko pakadta hai. pay(250) collectRupees(2) tak pahunchta hai aur string rupees 2 banata hai. pay(99) collectRupees(0) tak pahunchta hai aur rupees 0 banata hai. Edge 0 ka matlab hai customer ne kuch daala aur till ne kuch nahi ginna. UI ko yeh line dikhani chahiye, chhupani nahi. Warna 99 paise silently loss ho jayenge. Lesson isliye 99 ko choose karta hai, 100 ko nahi. 100 / 100 = 1 hota, jo loss nahi dikhata.
-- **3. Decorator.** GiftWrap ka dry run do objects hai. plain Shirt hai, gift WrapFee(plain) hai. plain.label() shirt hai aur plain.price() 800 hai. gift.label() shirt+wrap hai aur gift.price() 840 hai. Dono lines print hoti hain taaki aap dekho shirt nahi badli. Edge double wrap hai. WrapFee(WrapFee(plain)) 800 + 40 + 40 = 880 hoga aur label shirt+wrap+wrap. Program yeh doosra wrap nahi lagata. Paper pe 880 likh lo. Agar product double fee nahi chahta to decorator ko already wrapped check chahiye. Version one allow karta hai.
-- **4. Facade ek line.** Naam ka dry run alag outputs se yaad hota hai. Adapter: rupees 2 aur rupees 0. Decorator: shirt 800 aur shirt+wrap 840. Facade ka koi third output is chapter mein nahi, kyunki hum use mix nahi kar rahe. Edge galat naam hai. Agar aap wrap ko adapter bolo to interviewer poochega purana interface kya tha. Wrap ka interface same hai, PricedItem. Adapter ka bahar wala interface naya hai, PaisePay, aur andar purana hai. Same interface decorator. Different interface adapter.
-- **5. Edge.** Do jagah divide karoge to 250 bhi 0 ban sakta hai.
+- Adapter paise ko rupees mein badalta hai. 250 se 2 banta hai. 99 se 0.
+- Integer division remainder gira deta hai. Yahan 99 paise 1 rupee nahi hai.
+- Decorator shirt ko wrap karta hai aur 40 jodta hai.
+- shirt 800 andar ki price rehti hai. shirt+wrap 840 bahar ki price hai.
+- Wrap shirt ka subclass nahi hai.
 
-## Practice Questions
+## Practice
 
-1. 250 aur 99 paise adapter se kya bante hain?
-
-:::answer
-**Jawab:** rupees 2 aur rupees 0. Division 100 se floor hai.
-
-1. 250 / 100 = 2 likho.
-2. 99 / 100 = 0 likho.
-3. Lines rupees 2 aur rupees 0 rakho.
-4. 99 ko 1 mat banana.
-
-**Edges:** Do jagah divide karoge to 250 bhi 0 ban sakta hai.
-:::
-
-2. Shirt aur wrap ka price kya hai?
+1. Is adapter mein 250 paise kya hain?
 
 :::answer
-**Jawab:** shirt 800 aur shirt+wrap 840. Fee 40 hai.
-
-1. Plain shirt 800 likho.
-2. 40 jodo.
-3. 840 aur label shirt+wrap likho.
-4. Shirt class mein if mat dalo.
-
-**Edges:** Do wrap 880 karte hain, program yeh nahi chalata.
+2 rupees. 250 ko 100 se divide, remainder gaya.
 :::
 
-3. Adapter inheritance se kyun nahi banta?
+2. 99 paise kya hain?
 
 :::answer
-**Jawab:** Till field hai. Extend karoge to purane callers naya pay dekh lenge.
-
-1. PaisePay implement karo.
-2. Till ko field rakho.
-3. collectRupees andar call karo.
-4. LegacyTill ko edit mat karo.
-
-**Edges:** Has-a boundary hai. Is-a purana contract badal deta hai.
+0 rupees. 99, 100 se kam hai, isliye integer division 0 hai.
 :::
 
-4. Decorator aur adapter ka interface test kya hai?
+3. 800 plus wrap kya hai?
 
 :::answer
-**Jawab:** Same interface decorator hai. Alag outer interface adapter hai.
-
-1. PricedItem shirt aur wrap dono pe hai.
-2. PaisePay bahar hai, till andar.
-3. Naam usi hisaab se bolo.
-4. Facade ko teesra rakho.
-
-**Edges:** Galat naam pe interviewer purana interface poochega.
+840. Label shirt+wrap hai.
 :::
 
-5. 250 ke andar 50 paise ka kya hota hai?
-
-:::answer
-**Jawab:** Floor unhe chhod deta hai. Output phir bhi rupees 2 hai.
-
-1. 250 = 2*100+50 likho.
-2. Output rupees 2 rakho.
-3. 99 = remainder 99 likho.
-4. rupees 0 alag line rakho.
-
-**Edges:** Leftover paise version two ka doosra number hai.
-:::
-
-6. Facade zero ko success kyun nahi bolta?
-
-:::answer
-**Jawab:** 99 paise rupees 0 hain. Hide ka matlab information mitana nahi.
-
-1. Adapter se 0 lo.
-2. Use ok mat banao.
-3. Caller ko rupees 0 dikhao.
-4. Wrap fee ko is method mein mat jodo.
-
-**Edges:** Ek string mein dono patterns jodoge to fail ka reason gayab hoga.
-:::
-
-## Assignment
-
-TillAdapter likho jo 250 paise ko rupees 2 aur 99 paise ko rupees 0 banaye. Division ek hi jagah ho. Alag WrapFee likho jo shirt 800 ko shirt+wrap 840 banaye. Shirt class mein wrap ka if mat dalna. Double wrap 880 paper pe likho, program mein zaroor nahi. Keyboard se mat padho. Public class file jaisi ho. Yeh Myntra ka price nahi hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Adapter kya translate karta hai?
+Adapter kaun si problem solve karta hai?
 ---
-Paise ko rupees mein. 250 / 100 = 2, isliye line rupees 2. 99 / 100 = 0, isliye line rupees 0. Purana till change nahi hota. Naya checkout PaisePay dekhta hai.
-
-99 ko 1 mat banana. Floor rule hai, nearest nahi. Yeh Myntra ka gateway nahi hai.
+Purana interface paise mein hai aur naya caller rupees chahta hai. Adapter akeli class hai jo 100 se divide karti hai.
 :::
 
 :::qa
-Decorator shirt class ko kyun nahi chhedta?
+99 zero kyun hai?
 ---
-Kyunki wrap ek bahar ka object hai. Plain shirt 800 rehti hai. WrapFee 40 jod kar 840 aur label shirt+wrap banata hai. Shirt ke tests same rehte hain.
-
-Agar shirt ke andar if wrap ho to har naya gift type us class ko edit karega. Double wrap paper pe 880 hai.
+Method integer division use karta hai. Is file mein rounding step nahi hai. Printed line ek input pe rule hai.
 :::
 
 :::qa
-Same interface aur alag interface se pattern kaise pehchaanoge?
+Decorator subclass se kaise alag hai?
 ---
-Wrap aur shirt dono PricedItem hain. Interface same hai, isliye decorator. Adapter bahar PaisePay hai aur andar collectRupees hai. Interface alag hai.
-
-Facade kisi ka translate ya fee nahi. Woh kai calls ko ek method mein chhupata hai. Teeno naam alag rakho.
+Wrap shirt ko pakadta hai. Aap wrapped shirt ko phir wrap kar sakte ho bina har combination ki nayi class ke.
 :::
 
 :::qa
-Integer division ka chhupa loss kya hai?
+Wrap kya jodta hai?
 ---
-250 = 2*100+50. Output rupees 2 hai, 50 paise gayab hain. 99 poora remainder hai aur output rupees 0 hai. Dono losses alag hain.
-
-Agar leftover rakhna ho to adapter do numbers de. Version one ek number deta hai. Test mein 250 aur 99 dono rakho.
+Is lesson mein 40, aur label pe suffix +wrap. Andar ki shirt phir bhi 800 batati hai. Printed line ek input pe rule hai.
 :::
 
 :::qa
-Subclass grid decorator se lambi kyun hai?
+Adapter galat tool kab hai?
 ---
-Gift aur express optional hon to char subclasses ban jati hain, tax se aath. Price copy hone se 800 kahin 790 ho jata hai.
-
-Stack mein shirt + express 20 + wrap 40 = 860 paper pe. Program sirf flat 40 dikhata hai. Percent fee order maangti hai, flat nahi.
+Jab aap dono sides ke maalik ho aur till badal sako. Woh class mat jodo jo us change se bachne ke liye ho jise aap kar sakte ho.
 :::
 
-:::qa
-Facade zero ko kya dikhaye?
----
-rupees 0. 99 paise ka floor yahi hai. Use ok bolna information mitana hai. Facade kam calls dikha sakta hai, result nahi chhupa sakta.
+## Problems
 
-Adapter ke andar wrap fee mat jodo. Do sawal alag assert maangte hain. Yeh orchestration Myntra se nahi hai.
-:::
+Ab yeh padho. Yeh Java tutorial aur API pages hain classes, interfaces, aur maps ke liye.
 
+1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
+2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
+3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
+4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
+5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
+6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
+7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
+8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

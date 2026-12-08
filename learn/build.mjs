@@ -1253,7 +1253,7 @@ function validateCourseTemplate(file, blocks) {
   const slug = chapterKeyFromFile(file).split("/")[1] || "";
   const qa = sectionBlocks(blocks, "interview q&a");
   const qaCount = qa ? qa.filter((block) => block.type === "qa").length : 0;
-  const capstone = slug === "interview-patterns" || slug === "junit-mockito" || slug === "service-calls" || slug === "redis" || slug === "virtual-threads-and-futures" || slug === "estimation" || slug === "file-storage";
+  const capstone = slug === "interview-patterns" || slug === "junit-mockito" || slug === "service-calls" || slug === "redis" || slug === "virtual-threads-and-futures" || slug === "estimation" || slug === "file-storage" || slug === "vending-machine";
   if (capstone) {
     if (qaCount < 15 || qaCount > 20) errors.push(`${slug} needs 15 to 20 :::qa model answers, found ${qaCount}`);
   } else if (qaCount < 5 || qaCount > 8) {
@@ -1332,7 +1332,7 @@ async function checkFoodOrder() {
 function validateChapter(file, blocks, codeKind, lang = "hi") {
   const errors = [];
   const courseKey = chapterKeyFromFile(file);
-  const usesCourseTemplate = courseKey.startsWith("dsa/") || courseKey.startsWith("java-core/") || courseKey.startsWith("spring/") || courseKey.startsWith("sql/") || courseKey.startsWith("java-concurrency/") || courseKey.startsWith("system-design/") || courseKey.startsWith("system-design-cases/");
+  const usesCourseTemplate = courseKey.startsWith("dsa/") || courseKey.startsWith("java-core/") || courseKey.startsWith("spring/") || courseKey.startsWith("sql/") || courseKey.startsWith("java-concurrency/") || courseKey.startsWith("system-design/") || courseKey.startsWith("system-design-cases/") || courseKey.startsWith("lld/");
   if (usesCourseTemplate) {
     errors.push(...validateCourseTemplate(file, blocks));
   } else {

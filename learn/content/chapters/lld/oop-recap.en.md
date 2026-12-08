@@ -2,43 +2,26 @@
 title: "Class, object, and three ideas"
 slug: oop-recap
 section: lld
-description: "A class is the plan, an object is one real thing, and a private field, inheritance, and polymorphism are walked with small lesson numbers."
-tags: [oop, encapsulation, polymorphism]
+description: "A private wallet pays 40 and blocks a second pay. A bike and a cab quote different fares through one method."
+tags: ["oop","encapsulation","polymorphism"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Object oriented design means keeping data and the work on that data together in one class. A class is the plan. An object is one real thing made from that plan. In this chapter a wallet starts at 100, a spend of 40 leaves 60, and a second spend of 80 is blocked. Two rides, a bike and a cab, quote a 4 kilometre trip as 30 and 88. Amazon is only the classroom picture of a large catalogue. These figures are lesson numbers. You should be able to point at a class, an object, a private field, inheritance, and polymorphism as separate ideas. There is no drawing to memorise. There is a trace to recompute.
+Low-level design starts here, not at a parking lot. If you cannot say what a class owns and what a caller is forbidden to touch, every later pattern is a sticker on a bag of public fields. The wallet hides its balance. The rides share a method name and disagree on the number.
 
-Keep this order. First separate the class from the object with two carts, cart-12 holding 2 items and cart-13 holding 5. Then look at the private balance rule, because outside code is not allowed to assign the field. Then inheritance: a child can take a parent method, and a mismatched name does not override. At the end, polymorphism: one reference, two real classes. Every stop has an edge. A static field glues two carts onto one count. A public field can let the balance go negative. A mismatched method signature leaves the parent start method in place. An answer that names only the happy path is unfinished.
+## Definition
 
-## 1. Class and object
+A class is the blueprint. An object is one wallet or one ride made from it. Encapsulation means the balance field is private and changes only through pay. The caller sees the printed result, not the field. Inheritance is the bike and the cab extending Ride so each can override fare. Polymorphism is the caller holding a Ride and getting 30 or 88 without asking which subclass it built. The method name is the contract. The body is the subclass.
 
-A class is something you read. An object is something you run. In this lesson the class is named Cart and the field is itemCount. When cart-12 is created it holds 2 items. When cart-13 is created it holds 5 items. Two uses of new make two objects even though the class is one. This is not a live size of an Amazon catalogue. The useful sentence ties the number 2 to cart-12. If you treat the class itself as the object, you are left with one count and the second cart disappears from the story.
+Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
 
-### 1.1 A blueprint and two carts
+## Example
 
-The dry run is direct. Write class Cart, keep a field named itemCount, then call new twice. The first cart is cart-12 and itemCount is 2. The second cart is cart-13 and itemCount is 5. Reading cart-12 returns 2. Reading cart-13 returns 5. That happens because each object keeps its own field. The edge is a static itemCount, which would show the same number on both carts. In that case cart-13 would also show 2, and a separate order would no longer have its own count.
+Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
 
-In an interview, say the object result first and the mistake second. The happy line is that cart-12 is 2 and cart-13 is 5. The edge line is that a static field would make both carts share one count. The class itself is not a cart sitting in memory. The class only says that a field named itemCount must exist and a method named addItem must exist. Until new runs, no customer can fill that cart. Say those two numbers before any diagram, because a blueprint without numbers turns into a slogan.
-
-### 1.2 Separate state
-
-Now add behaviour. addItem runs once on cart-12, so itemCount moves from 2 to 3. No call touches cart-13, so it stays at 5. This dry run shows state and behaviour together. The method reads the field of the object it was called on. The edge arrives when a developer marks the field static so that every cart's count appears in one place. Static can move cart-13 to 3 or 6 as well, which is wrong, because that order received no new item.
-
-Do not treat a local variable as state. Inside addItem a temporary number can exist and then vanish when the method ends. itemCount remains, because it belongs to the object. The dry run again: start at 2, add one, stay at 3 on cart-12, and cart-13 stays at 5. A second edge is that a method changes another object's field only when it holds a reference. Without that reference, cart-12's method cannot touch cart-13. A lasting link between objects is a later chapter. For now, remember that state lives inside the object.
-
-## 2. Encapsulation
-
-Encapsulation means keeping the field private and changing it through a method. The wallet starts at 100. spend(40) returns paid 60. spend(80) returns blocked 60, because 80 is greater than 60. The balance does not go negative. This is not a live rule from a wallet at Amazon. It is a lesson assumption. If the field were public, any line could write balance = -20. A private field stops that line from compiling, so the rule stays inside the method.
-
-### 2.1 A private balance
-
-The AccountBox program runs that dry run. Inside WalletBox the balance is private and starts at 100. The first call is spend(40). 40 is less than 100, so the balance becomes 60 and the line paid 60 prints. The second call is spend(80). 80 is greater than 60, so the balance is not reduced and the line blocked 60 prints. The edge is this: the failing call still shows the old balance. If the method set the balance to 0 on failure, the customer's money would vanish, and that is not the rule.
-
-Read the output for both the number and the word. paid 60 means the transaction happened and 60 remains. blocked 60 means the transaction did not happen and 60 is still there. Keep both lines of the dry run together. A second shape of the edge is a zero spend. spend(0) in this code still returns a paid line, because 0 is not greater than 60, and no money is removed either. In an interview, say that rejecting zero can be a version-two rule. Version one only stops an overspend.
-
-This program runs a private balance. After 40 the line is paid 60, and 80 returns blocked 60.
+The wallet starts at 100. pay(40) leaves 60. A second pay(40) is blocked because 60 is not enough.
 
 ```java AccountBox.java run
 class WalletBox {
@@ -74,39 +57,7 @@ paid 60
 blocked 60
 ```
 
-### 2.2 The rule stays in the method
-
-The caller should not keep a private copy of the comparison. It calls spend(40) and reads paid 60. Inside the method the comparison asks whether cost is greater than the balance. A smaller cost reduces the field. A larger cost leaves the field alone. The dry run is again 100, then 60, then blocked 60. The edge is that a caller with field access can skip the comparison. Encapsulation turns that skip into a compile error. The rule stays in one place and is not copied onto every screen.
-
-A getter is a separate question. balance() may read and must not write. In the dry run we print from the method return, not from the field itself. The edge arrives when someone writes a setter with no check, such as setBalance(n), which would store a negative value too. That has the name of encapsulation and not the effect. A real setter would run the same comparison spend already runs. In an interview say: private field, checked method, readable result. If one of the three is missing, the wallet rule leaks onto the screen.
-
-## 3. Inheritance
-
-Inheritance means a child class takes a parent method when the behaviour really is the same. Vehicle start() returns on. Bike extends Vehicle, so a Bike can also return on from start() until it overrides. The fare is different: base 30, helmet 20, total 50. This is not a live model of an Amazon delivery vehicle. The edge is that an override needs the same name and parameters as the parent. Start() with a capital S becomes a new method, and the old start() still says on.
-
-### 3.1 The parent method
-
-The dry run works without an override. The parent class is Vehicle and start() returns the string on. The child class is Bike and the code says extends Vehicle. Bike does not write start() again. The call is bike.start(). The result is on, because the method came from the parent. The helmet fee is not part of this call, because start only reports the on state. The edge is that a child does not receive the parent's private field directly. If odometer is private, Bike reads it through a method, not by touching the field. Otherwise encapsulation breaks inside the parent.
-
-Keep has-a apart from is-a. A bike is a vehicle, so inheritance fits when every bike can start. A helmet can be a separate object the bike has, and that is not inheritance. In the dry run, start still returns on. The edge is that writing Helmet extends Vehicle would make helmet.start() return on too, which is nonsense. A helmet is not a vehicle. Make it a field inside Bike. One interview line is enough: use extends for the same behaviour, and use a field for a part.
-
-### 3.2 The override signature
-
-Now the override dry run. The parent fare() returns 30. Bike overrides fare() with the same name and the same parameters and adds a helmet fee of 20. The call result is 50. If the reference type is Vehicle and the object is a Bike, the result should still be 50, because the call uses the object's method. The edge is the signature. If the child writes Fare() with a capital F, Java treats it as a new method. A call through a Vehicle reference still returns the parent's 30. 50 appears only when the name and the parameters match.
-
-An override annotation can stop a bad signature at compile time, and here we learn the same idea from the result. The happy result is 50. The broken result is 30, when the name does not match. Write the dry run in two columns: same signature, 50; different name, 30. Another shape of the edge is an extra parameter. fare(int zone) does not override the parent's fare(). It is an overload, a new method. When an interviewer says a child should pass the parent's tests, show the line that returns 50. The line that returns 30 is a preview of Liskov, which opens in the next chapter.
-
-## 4. Polymorphism
-
-Polymorphism means one method name, different classes, different results. A RideKind reference can hold a bike and can hold a cab. For 4 kilometres the bike fare is 10 + 5*4 = 30. The cab fare is 40 + 12*4 = 88. The caller does not need to write the BikeRide or CabRide name once the object already exists. This is not a live Amazon shipping table. The edge is that a class which skips an interface method does not compile. An unfinished class does not enter the store.
-
-### 4.1 Two fares, one name
-
-The RideFare program prints this dry run. BikeRide.fare returns 10 plus 5 times the kilometres, so 4 km yields 30. CabRide.fare returns 40 plus 12 times the kilometres, so 4 km yields 88. Both objects sit in a RideKind variable and are called through the same method name, fare. The first output line is bike 30 and the second is cab 88. The edge is a formula copied into the wrong class. If the cab also used 10 + 5*km, both lines would be 30, and polymorphism would not be visible.
-
-The caller does not write if (bike). It calls fare(4), and the object behind the reference returns the number. The dry-run numbers 30 and 88 stay fixed because the kilometres stay fixed at 4. The edge is a null reference. If the variable type is RideKind and no object was assigned, the fare call crashes. The lesson program does not make that call. In an interview, say that null must be checked, or the program falls over before polymorphism can do any work. Create the object first, then call through the reference.
-
-This program returns bike 30 and cab 88 through one reference, for 4 kilometres.
+Ride.fare() is one method. A bike returns 30. A cab returns 88.
 
 ```java RideFare.java run
 interface RideKind {
@@ -143,167 +94,90 @@ bike 30
 cab 88
 ```
 
-### 4.2 The interface promise
+AccountBox starts at 100. The first pay subtracts 40 and prints paid 60. The second pay sees 60, which is less than 40, so it prints blocked 60 and leaves the field alone. RideFare builds a bike and a cab. Both are asked for fare. The bike answers 30. The cab answers 88. One loop or one variable of type Ride can hold either object. The print changes because the object changed, not because the caller wrote an if.
 
-An interface is not a store of state. RideKind is only the promise that a method named fare(int km) will exist and return an int. BikeRide and CabRide keep that promise with different arithmetic. The dry run is the same: 4 km, bike 30, cab 88. The interface itself does not know 30 or 88. The edge is a class that says implements RideKind and then omits fare. That class will not compile. That is the useful part of abstraction: an unfinished object cannot enter the list, so the caller does not fear a missing method.
+An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
 
-An abstract class is a middle path, and this chapter's program uses an interface because there is no shared field. In the dry run both classes keep a full formula of their own. The edge arrives when a shared base fee of 10 is copied into every class and tomorrow the base becomes 12. One class gets the update, the other stays at 10, and the bike's 30 becomes wrong. If the base fee really is common, keep it in one place, in a parent method, and let the child add only the extra. Copy and paste is not polymorphism.
+## Dry run
 
-## Speak it
+Balance 100, pay 40, balance 60, print paid 60. Pay 40 again, 60 is too small, print blocked 60. Then a bike fare is 30. A cab fare is 88. The second line of the wallet did not become 20. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
 
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
+## Common mistakes
 
-:::speak
-voice: en-US
-line: A class is the plan, and an object is one cart built from it. | Class is the plan. Object is one cart.
-line: cart-12 holds 2 items and cart-13 holds 5. | Two carts, two counts.
-line: Spending 40 from 100 leaves 60, and spending 80 is blocked. | 40 leaves 60. 80 is blocked.
-line: The field stays private so a caller cannot skip the check. | Private keeps the check in one place.
-line: A real override of fare returns 50, and a wrong name still returns 30. | Match the name or the parent result stays.
-line: One RideKind reference can return 30 for a bike and 88 for a cab. | Same call, two results.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Making balance public so any caller can set it to zero.
+- Writing if (ride is bike) at every call site instead of overriding fare.
+- Treating the class and the object as the same thing. The class is the blueprint. The wallet in main is one object.
+- Expecting a blocked pay to still subtract. The field stays 60.
 
 ## Summary
 
-- **1. Class and object.** The dry run is direct. Write class Cart, keep a field named itemCount, then call new twice. The first cart is cart-12 and itemCount is 2. The second cart is cart-13 and itemCount is 5. Reading cart-12 returns 2. Reading cart-13 returns 5. That happens because each object keeps its own field. The edge is a static itemCount, which would show the same number on both carts. In that case cart-13 would also show 2, and a separate order would no longer have its own count.
-- **2. Encapsulation.** The AccountBox program runs that dry run. Inside WalletBox the balance is private and starts at 100. The first call is spend(40). 40 is less than 100, so the balance becomes 60 and the line paid 60 prints. The second call is spend(80). 80 is greater than 60, so the balance is not reduced and the line blocked 60 prints. The edge is this: the failing call still shows the old balance. If the method set the balance to 0 on failure, the customer's money would vanish, and that is not the rule.
-- **3. Inheritance.** The dry run works without an override. The parent class is Vehicle and start() returns the string on. The child class is Bike and the code says extends Vehicle. Bike does not write start() again. The call is bike.start(). The result is on, because the method came from the parent. The helmet fee is not part of this call, because start only reports the on state. The edge is that a child does not receive the parent's private field directly. If odometer is private, Bike reads it through a method, not by touching the field. Otherwise encapsulation breaks inside the parent.
-- **4. Polymorphism.** The RideFare program prints this dry run. BikeRide.fare returns 10 plus 5 times the kilometres, so 4 km yields 30. CabRide.fare returns 40 plus 12 times the kilometres, so 4 km yields 88. Both objects sit in a RideKind variable and are called through the same method name, fare. The first output line is bike 30 and the second is cab 88. The edge is a formula copied into the wrong class. If the cab also used 10 + 5*km, both lines would be 30, and polymorphism would not be visible.
-- **5. Edge.** A static field turns two carts into one count.
+- A class is the blueprint. An object is one wallet or one ride.
+- The balance is private. pay is the only way it moves.
+- The first pay prints paid 60. The second prints blocked 60.
+- Bike and cab override fare. The caller asks Ride and gets 30 or 88.
+- A blocked pay does not subtract.
 
-## Practice Questions
+## Practice
 
-1. Why do cart-12 and cart-13 keep different item counts?
-
-:::answer
-**Answer:** Because they are different objects. The class is one, and each object has its own field.
-
-1. Write class Cart and keep the field itemCount.
-2. Give cart-12 the value 2 and cart-13 the value 5.
-3. Read them separately.
-4. Say the edge: a static field would merge the two numbers.
-
-**Edges:** A static field turns two carts into one count.
-:::
-
-2. What do spend(40) and spend(80) return on a wallet of 100?
+1. What are the two lines from the wallet?
 
 :::answer
-**Answer:** The first call returns paid 60. The second call returns blocked 60.
-
-1. Start the balance at 100.
-2. Subtract 40 and write 60.
-3. Compare 80 with 60.
-4. Do not change the balance, and write blocked 60.
-
-**Edges:** Do not set the balance to 0 when the spend fails.
+paid 60, then blocked 60. The second pay does not take the balance to 20.
 :::
 
-3. How does a public setter break a private field?
+2. What are the two fares?
 
 :::answer
-**Answer:** A setter with no comparison can store a negative balance. The rule leaves the method.
-
-1. Keep the field private.
-2. Keep the comparison inside spend.
-3. Remove a setBalance that writes the field directly.
-4. Check the rule with paid 60 and blocked 60.
-
-**Edges:** The name encapsulation without the comparison lets the rule leak.
+bike 30 and cab 88. Same method name, two objects.
 :::
 
-4. How does a bike fare move from the parent's 30 to 50?
+3. Why is the balance private?
 
 :::answer
-**Answer:** An override with the same name adds a helmet fee of 20. The result is 50.
-
-1. Write the parent fare as 30.
-2. Write the child fare with the same signature.
-3. Add 20 and write 50.
-4. A name with a capital F leaves the result at 30.
-
-**Edges:** A different name is a new method, not an override.
+So a caller cannot assign it. The rule lives in pay.
 :::
 
-5. What are the bike and cab fares for 4 kilometres?
-
-:::answer
-**Answer:** The bike is 30 and the cab is 88. Both are called through RideKind.
-
-1. Apply the bike formula 10 + 5*km.
-2. Use 4 and write 30.
-3. Apply the cab formula 40 + 12*km.
-4. Write 88 and do not call through null.
-
-**Edges:** The same formula in both classes makes both lines 30.
-:::
-
-6. What happens when an interface method is missing?
-
-:::answer
-**Answer:** The class does not compile. An unfinished object never enters the list.
-
-1. Write fare(int) on RideKind.
-2. Give both the bike and the cab that method.
-3. Remove a class that skips the method.
-4. Check with the dry run of 30 and 88.
-
-**Edges:** Copying the base fee leaves one class on the old fee.
-:::
-
-## Assignment
-
-Write a class named Parcel. Keep weight private and start it at 10. After add(4), print 14. For add(0), print refused and leave the weight at 14. Make a second object that stays at 10, so the first parcel's add does not change it. Do not read from the keyboard. Keep the public class name the same as the file name. This is not a live parcel rule from Amazon.
-
-## Q&A
+## Interview Q&A
 
 :::qa
 What is the difference between a class and an object?
 ---
-A class is the plan and an object is one thing made from that plan. Cart is the class. cart-12 is an object with 2 items, and cart-13 is an object with 5 items. The two uses of new keep separate memory.
-
-If itemCount is static, both carts share one count. Say that edge, because beginners often treat the class as if it were already an object. This is not a live count from Amazon.
+The class describes the wallet. The object is the one wallet whose balance moved from 100 to 60.
 :::
 
 :::qa
-How would you show encapsulation in an interview?
+What does encapsulation protect?
 ---
-Take a private balance that starts at 100. spend(40) returns paid 60. spend(80) returns blocked 60 and does not reduce the balance. The rule is a comparison inside the method, and the field is not assigned from outside.
-
-If a public setter has no check, anyone can write a negative value. Say that case, not only the word private. The numbers belong to the lesson.
+The invariant. Here, pay refuses a charge the balance cannot cover, and no other class can poke the field.
 :::
 
 :::qa
-When would you use inheritance, and when would you avoid it?
+What is polymorphism in the fare program?
 ---
-Use it when the child really is the parent and the parent's method is honest for the child. A bike is a vehicle, so start() can return on. A helmet is not a vehicle, so make it a field and do not write extends.
-
-Override only when the result must change, such as a fare moving from 30 to 50. A wrong name creates a new method and leaves the old 30 in place. Separate is-a and has-a in one sentence.
+The caller uses the Ride type. The bike object returns 30. The cab object returns 88. The caller did not branch.
 :::
 
 :::qa
-What is the difference between polymorphism and an if-else chain?
+What would a public balance break?
 ---
-With polymorphism the caller calls fare(4). A bike object returns 30 and a cab object returns 88. When a new ride type arrives, the caller's if does not change. The new class implements the interface.
-
-An if-else chain asks for an edit on every new type. The edge is null: an empty reference crashes the call. Create the object first, then call. The numbers belong to the lesson.
+Any code could set 60 back to 100 or to a negative number and skip pay. The printed line is the rule on one input.
 :::
 
 :::qa
-When is a static field acceptable?
+When is inheritance the wrong tool?
 ---
-When the value really belongs to the class and not to one object. A counter of how many carts were created can be static. itemCount should not be static, because it is data for one cart.
-
-Remember the dry run: cart-12 stays at 2 and cart-13 stays at 5 only when the field is not static. A wrong static joins two orders into one.
+When the two types do not share a real contract. A fare method that both rides can answer is a real contract. A random shared helper is not.
 :::
 
-:::qa
-Why is this chapter's program not a concept model?
----
-AccountBox and RideFare are real Java classes. The private field, the interface, and the method bodies are in front of the compiler. The output paid 60, blocked 60, bike 30, and cab 88 comes from those methods.
+## Problems
 
-There is no fake print that hard-codes a number without a rule. spend compares. fare multiplies. You can see the same lines from javac.
-:::
+Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
 
+1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
+2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
+3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
+4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
+5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
+6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
+7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
+8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

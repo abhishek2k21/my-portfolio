@@ -1,44 +1,27 @@
 ---
-title: "300 among three people"
+title: "Split a bill"
 slug: splitwise
 section: lld
-description: "A paid 300, the share is 100, B and C each owe A 100, and 100 among three leaves a remainder of 1."
-tags: [split, balance, lld]
+description: "300 split by 3 is 100 each. 100 split by 3 is 33 with remainder 1."
+tags: ["split","bill","remainder"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Version one of a split is three people and one bill. The total is 300. The people are A, B, and C. A paid the whole 300. The share is 300 / 3 = 100. B owes A 100. C owes A 100. A's balance is plus 200 because A paid 300 and A's own share is 100. The second program shows the remainder: 0 on 300, and 1 on 100. This is not a live split product from PhonePe. 300 is a lesson bill. Unequal shares and tax are version two.
+A split that drops the remainder silently creates money or loses it. 100 divided by 3 is not 33 for everyone with nothing left over. The class has to say the share and the remainder, and the group has to say who paid.
 
-Class GroupBill settle returns a share or uneven from the total and the people count. 300 and 3 return share 100. 100 and 3 return uneven 100 because the remainder is 1. One edge is zero people, which is called no people, not a divide by zero. A second edge is a remainder in rupees that an equal split would hide. If you print 100 / 3 as 33 and forget the 1, one rupee is missing. Version one shows the remainder. It does not quietly drop that rupee on someone.
+## Definition
 
-## 1. Who paid
+GroupBill.settle returns share 100 when 300 divides by 3. The main method then names the story: A paid 300, B owes A 100, C owes A 100. A already paid, so A does not owe A. ShareMath returns the integer share and the remainder. 300 and 3 is share 100 remainder 0. 100 and 3 is share 33 remainder 1. The remainder is the rupee you have not assigned. Leaving it off the print hides an unbalanced book.
 
-The requirement: three friends share one bill equally, and one of them paid the shop. The data is total 300, payer A, and 3 people. The class is bill and the method is share. This is not a group API from PhonePe. The payer's name matters because the share alone does not say who handed over the money. Without a payer, 100 is only a number, not a debt.
+Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
 
-### 1.1 A share of 100
+## Example
 
-Dry run the arithmetic: 300 divided by 3 is 100, remainder 0. Each person's share is 100, no matter how much they handed the shop. A paid 300, so A's net is plus 200: 300 minus 100. B paid 0, so B's net is minus 100. C is the same. The edge is calling the share itself a debt. B owes A 100. A does not owe A 100. Your own share is not a debt. An app like PhonePe shows the net. The lesson writes the net in lines.
+Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
 
-Plus and minus are balances. The dry run is A plus 200, B minus 100, C minus 100. The sum is 200 - 100 - 100 = 0. The edge is a sum that is not zero. A rupee is missing or extra. In an interview, say the balances sum to zero. If they do not, the share is wrong. 300 belongs to the lesson, not to a private group bill.
-
-### 1.2 The debt line
-
-The dry run of the lines is direct. First share 100, then A paid 300, then two owes. In a list of three people the payer does not get an owes line. The edge is writing A owes A 100. That breaks the net, because A would be both minus and plus. The program does not print that line. In an interview, say only two debts. An app like PhonePe does not show a self transfer. The lesson does not either.
-
-Simplify comes later. The dry run is already simple: two equal debts to A. The edge is building a cycle such as B owes C and C owes B when there is one payer. There is no need. Version one does not search for minimum transfers. It pays the payer directly. When several people paid different amounts, simplify is version two. Right now there is one payer. Do not make it complex.
-
-## 2. The 300 program
-
-SplitBill prints four lines: share 100, A paid 300, B owes A 100, and C owes A 100. settle(300, 3) returns share because 300 % 3 == 0. This is not a receipt from PhonePe. The four lines are the whole equal split. The remainder is not in this file. It is in the next program.
-
-### 2.1 Four lines
-
-Read the dry-run output in order. share 100 says the divide worked. A paid 300 names the payer. B owes A 100 and C owes A 100 are the debts. The sum of the debts is 200, which matches A's extra 200. The edge is gluing everything into one line: A paid 300 B 100 C 100. The reason for a failure disappears. Keep separate lines. An app like PhonePe shows rows. The lesson rows are println calls.
-
-settle returns no people when people <= 0, and it does not divide. The dry run uses 3 people, so that line does not print. The edge is 0 people. 300 / 0 would crash without the guard. The program keeps the guard. In an interview, say check the count before you divide. Negative people are also no people in this code, because of <= 0. Version one's happy path is 3. Do not bring the crash into the trace.
-
-This program splits 300 among three people: the share is 100, and B and C each owe A 100.
+A paid 300. Three people share it. B and C each owe A 100.
 
 ```java SplitBill.java run
 class GroupBill {
@@ -74,23 +57,7 @@ B owes A 100
 C owes A 100
 ```
 
-### 2.2 A net of 200
-
-The net dry run is on paper. The program does not print plus 200. It shows up through the two owes. The edge is saying A's net is 300 without subtracting the share. Then the sum is 300 - 100 - 100 = 100, not zero. That is wrong. Always subtract your own share. An app like PhonePe shows a net balance. The lesson gets the net from the owes lines. Both ways should match.
-
-Two payers are version two. The dry run has one payer, A. The edge is B also paying 50 while you still write B owes A 100. That is wrong. B's net would be minus 50: paid 50 minus share 100. The program does not run that case. In an interview, say version one has one payer. Multiple payers need a paid map. There is no map yet. The lines stay fixed.
-
-## 3. The remainder
-
-ShareMath prints two lines: share 100 remainder 0, and share 33 remainder 1. 300 is clean because it divides by three with nothing left. 100 does not divide, and one rupee is left. This is not a rounding rule from PhonePe. Showing the remainder is better than hiding it. Use the name equal split only when the remainder is 0.
-
-### 3.1 0 and 1
-
-Dry run: 300 / 3 = 100 and 300 % 3 = 0, line share 100 remainder 0. 100 / 3 = 33 and 100 % 3 = 1, line share 33 remainder 1. 33 * 3 = 99, so one rupee is left. The edge is calling 33 the share and dropping the 1. If three people pay 33, the pot is 99 and the bill was 100. One rupee is short. The program prints the remainder so the short is visible. An app like PhonePe might assign that rupee with a rule. The lesson rule for now is show, not assign.
-
-SplitBill returns uneven 100, not share, when there is a remainder. The ShareMath dry run shows the numbers on their own. The edge is turning uneven into share 33. Then the owes lines become 33 and the sum will not match. Version one writes owes for an equal split only when the remainder is 0. On the bill of 100, show the remainder first, then stop. Assigning it is version two: the extra 1 to the payer, or to the first friend.
-
-This program prints remainder 0 for 300 and remainder 1 for 100.
+300 divides evenly. 100 divided by 3 leaves a remainder of 1.
 
 ```java ShareMath.java run
 public class ShareMath {
@@ -118,183 +85,90 @@ share 100 remainder 0
 share 33 remainder 1
 ```
 
-### 3.2 Who takes the 1
+300 / 3 is 100. Print share 100, then the three sentences about A, B, and C. Then 300 % 3 is 0, so remainder 0. 100 / 3 is 33 and 100 % 3 is 1. Someone must take that extra rupee, or the shares do not add back to 100. This file reports the remainder. It does not pick a person.
 
-Three possible rules live on paper. The extra 1 goes to payer A, so A effectively paid 34 against the share. Or the first friend B pays the extra 1. Or the last friend C does. The dry run picks no rule. The edge is quietly giving the 1 to A without saying so. The numbers will match and the interviewer will not see the rule. Say the remainder is visible and unassigned. An app like PhonePe will have a default. The lesson does not guess that default.
+An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
 
-Paise and rupees. The dry run is integers. The edge is a double such as 100.5. A floating share of 33.333 will hide in the print. Version one is int so the remainder is exact. In an interview, say money in this lesson is whole rupees. If paise arrive, show the remainder again. Do not drop it. PhonePe uses real paise. Here the 1 is one whole rupee.
+## Dry run
 
-## 4. A group later
+Even: share 100, A paid 300, B owes 100, C owes 100. Math: remainder 0 on 300, remainder 1 on 100. 33 plus 33 plus 33 is 99, not 100. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
 
-Many bills and many payers ask for a map: name to paid. Version one is four fixed lines. The dry run is complete with those. Do not write the map yet. An app like PhonePe keeps history. The lesson keeps one bill. A map belongs when a second bill of 200 arrives and you must not erase the old 300.
+## Common mistakes
 
-### 4.1 One bill
-
-A second bill can be 200 on paper, still three people, and the share would differ. The dry run does not add it. The edge is turning 300 + 200 = 500 into one share without saying there were two events. The history disappears. Version one is one event. In an interview, say one bill, one trace. An app like PhonePe shows a feed. The lesson is not a feed. Keep one event perfect.
-
-Tax is version two. The dry run of 300 has no tax. The edge is quietly adding 18 percent and making 354. There is no source. Say tax is a later line, not a silent multiply. 300 is the bill until the requirement says tax. GST from PhonePe is not a guess here.
-
-### 4.2 Close
-
-Close with this script. share 100. A paid 300. B owes A 100. C owes A 100. share 100 remainder 0. share 33 remainder 1. That is the dry run. The edges are a self debt, zero people, and a dropped rupee. Tax and a second bill are version two. Do not describe a private group from PhonePe. The balances sum to zero.
-
-The next chapter is a cache, not money. Do not turn 100 into a key, because here 100 is a share. The 100 in this dry run is a share, not a cache capacity. Each problem keeps its own number. The expected lines are not roughly the same. Do not call remainder 1 a cache miss. Write a new trace.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A paid 300. The share is 100. B and C each owe A 100. | Two debts, not three.
-line: A's net is plus 200, and the balances sum to zero. | Subtract your own share.
-line: 100 among three is share 33 with remainder 1. | 33 times 3 is 99.
-line: I will not call it equal unless the remainder is zero. | Show the leftover.
-line: Zero people returns no people. I do not divide by zero. | Check the count first.
-line: The extra one rupee stays visible and unassigned. | Version two can name a rule.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Using floating division and calling 33.33 a settled rupee.
+- Dropping the remainder and still saying the bill is fully split.
+- Charging A again after A paid the whole bill.
+- Picking who gets the extra rupee without saying you picked.
 
 ## Summary
 
-- **1. Who paid.** Dry run the arithmetic: 300 divided by 3 is 100, remainder 0. Each person's share is 100, no matter how much they handed the shop. A paid 300, so A's net is plus 200: 300 minus 100. B paid 0, so B's net is minus 100. C is the same. The edge is calling the share itself a debt. B owes A 100. A does not owe A 100. Your own share is not a debt. An app like PhonePe shows the net. The lesson writes the net in lines.
-- **2. The 300 program.** Read the dry-run output in order. share 100 says the divide worked. A paid 300 names the payer. B owes A 100 and C owes A 100 are the debts. The sum of the debts is 200, which matches A's extra 200. The edge is gluing everything into one line: A paid 300 B 100 C 100. The reason for a failure disappears. Keep separate lines. An app like PhonePe shows rows. The lesson rows are println calls.
-- **3. The remainder.** Dry run: 300 / 3 = 100 and 300 % 3 = 0, line share 100 remainder 0. 100 / 3 = 33 and 100 % 3 = 1, line share 33 remainder 1. 33 * 3 = 99, so one rupee is left. The edge is calling 33 the share and dropping the 1. If three people pay 33, the pot is 99 and the bill was 100. One rupee is short. The program prints the remainder so the short is visible. An app like PhonePe might assign that rupee with a rule. The lesson rule for now is show, not assign.
-- **4. A group later.** A second bill can be 200 on paper, still three people, and the share would differ. The dry run does not add it. The edge is turning 300 + 200 = 500 into one share without saying there were two events. The history disappears. Version one is one event. In an interview, say one bill, one trace. An app like PhonePe shows a feed. The lesson is not a feed. Keep one event perfect.
-- **5. Edge.** Calling the net 300 means the sum is not zero.
+- 300 divided by 3 is a share of 100. The remainder is 0.
+- A paid 300. B and C each owe A 100.
+- 100 divided by 3 is share 33 remainder 1.
+- 33 three times is 99. The missing rupee is the remainder.
+- The math reports the remainder. It does not assign it.
 
-## Practice Questions
+## Practice
 
-1. How does 300 split among three people?
-
-:::answer
-**Answer:** The share is 100. A paid. B and C each give A 100.
-
-1. Write 300 / 3 = 100.
-2. Write A paid 300.
-3. Write B owes A 100.
-4. Write C owes A 100.
-
-**Edges:** Do not write A owes A.
-:::
-
-2. What is A's net?
+1. What does settle(300, 3) print?
 
 :::answer
-**Answer:** Plus 200. A paid 300 and the share of 100 comes off.
-
-1. Keep paid 300.
-2. Subtract share 100.
-3. Write plus 200.
-4. Check that the sum is zero.
-
-**Edges:** Calling the net 300 means the sum is not zero.
+share 100.
 :::
 
-3. What is left when 100 is split among three?
+2. Who owes A?
 
 :::answer
-**Answer:** share 33 remainder 1. 33 times 3 is 99.
-
-1. Write 100 / 3 = 33.
-2. Write 100 % 3 = 1.
-3. Do not drop the 1.
-4. Write owes only when the remainder is 0.
-
-**Edges:** 33 times 3 is one rupee short of the bill.
+B and C, 100 each. A paid the 300.
 :::
 
-4. What happens with zero people?
+3. What is 100 split by 3?
 
 :::answer
-**Answer:** no people. There is no divide.
-
-1. Check the count.
-2. Stop on 0 or negative.
-3. Write no people.
-4. Do not compute 300 / 0.
-
-**Edges:** Without the guard there is a crash.
+share 33 remainder 1.
 :::
 
-5. Who receives the remainder of 1?
-
-:::answer
-**Answer:** Nobody yet. It is shown and not assigned.
-
-1. Print the remainder.
-2. Do not quietly give 1 to A.
-3. Keep the rule's name in version two.
-4. Say equal only when the remainder is 0.
-
-**Edges:** A hidden rule will not be visible to an interviewer.
-:::
-
-6. Why not turn two bills into one share?
-
-:::answer
-**Answer:** The history disappears. Version one is one bill of 300.
-
-1. Keep 300 separate.
-2. Call 200 version two.
-3. Do not build a sum of 500.
-4. Do not add tax either.
-
-**Edges:** Making 354 with 18 percent is a silent multiply.
-:::
-
-## Assignment
-
-Divide 300 by 3 and print share 100. Write A paid 300, B owes A 100, and C owes A 100 on separate lines. Then divide 100 by 3 and show share 33 remainder 1. Do not quietly drop the 1 on someone. Do not divide when there are zero people. Do not read from the keyboard. Keep the public class name the same as the file name. This is not a PhonePe bill.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the equal split of 300?
+Why integer division?
 ---
-300 / 3 = 100, remainder 0. A paid 300. B owes A 100. C owes A 100. A's net is plus 200.
-
-Do not write A owes A. The balances should sum to 0. This is not a receipt from PhonePe.
+A rupee in this lesson is a whole number. 33.33 cannot be handed over as a coin in the model.
 :::
 
 :::qa
-Why is 100 among three not equal?
+What is the remainder for?
 ---
-100 / 3 = 33 and the remainder is 1. 33 times 3 is 99, one rupee short. That is why the line is share 33 remainder 1.
-
-Show the remainder. Do not assign it. Use the name equal only when the remainder is 0. Do not quietly drop the 1.
+The part of the bill not yet given to anyone. Hide it and the shares sum to the wrong total.
 :::
 
 :::qa
-Why not divide when there are zero people?
+Why does A not owe A?
 ---
-300 / 0 is a crash. settle returns no people when people <= 0. A negative count uses the same guard.
-
-The happy path is 3. Do not bring the crash into the trace. Count first, then divide.
+A paid the merchant. The others repay A. A's own share was already in the 300. The printed line is the rule on one input.
 :::
 
 :::qa
-Where does the net of 200 come from?
+What does the file refuse to do?
 ---
-A paid 300 and A's own share of 100 comes off. 200 remains, which matches 100 plus 100 from B and C.
-
-If you call the net 300, the sum is not zero. Always subtract your own share.
+Choose which friend absorbs the extra rupee. That is a product rule you must state, not a silent modulo.
 :::
 
 :::qa
-What is the rule for assigning the remainder?
+What is a later class?
 ---
-Version one has no rule. The 1 is visible and goes to nobody. Giving it to the payer or the first friend is version two, and you must say so.
-
-A hidden assign will not be visible to an interviewer. Show, then stop.
+A ledger of who paid whom. The share method stays the arithmetic. The ledger is the record.
 :::
 
-:::qa
-Why are a second bill and tax absent from this trace?
----
-There is one event, 300. Adding 200 to make 500 erases history. Making 354 with 18 percent is a multiply with no source.
+## Problems
 
-GST from PhonePe is not a guess. Keep one bill perfect. A map belongs when a second event arrives and the old one must remain.
-:::
+Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
 
+1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
+2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
+3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
+4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
+5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
+6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
+7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
+8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

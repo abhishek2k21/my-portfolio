@@ -1,44 +1,27 @@
 ---
-title: "Ek lift, ek shaft"
+title: "Ek lift"
 slug: elevator
 section: lld
-description: "Lift floor 0 se 3 jaati hai, floor 9 reject hota hai, aur up, down, stay alag lines hain."
-tags: [elevator, floor, lld]
+description: "Press 3, 0 se 3 jaata hai. Press 9 mana hai. Direction up, down, ya stay hai."
+tags: ["elevator","shaft","direction"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Lift ka version one ek shaft hai jisme floors 0 se 5 hain. Shuru floor 0 hai. press(3) line from 0 to 3 deta hai aur floor 3 ho jata hai. press(9) reject 9 deta hai, floor nahi badalta. Doosra program direction dikhata hai: up 0 4, down 4 1, stay 1 1. Yeh Google ke office ki lift ka live controller nahi hai. Numbers lesson ke hain. Do lifts, weight sensor, aur door timer version two hain. Abhi ek car, ek integer floor.
+Elevator interview bahut jaldi scheduler ban jaata hai. Ek shaft ke paas floor, legal range, aur direction hai. Agar press floor ko 9 kar sake jab building 5 pe khatam ho, baad ka scheduler jhoot schedule karega.
 
-Class ShaftLift floor rakhti hai aur press target check karti hai. 0 se 5 ke andar hone pe from aur to print hote hain. Bahar hone pe reject, aur field same rehti hai. CallLift wahi range use karti hai aur up, down, ya stay jodti hai. Edge current floor dubara dabana stay hai, move nahi. Edge doosra range ke bahar ka number hai jo floor ko chhedta nahi. Agar reject pe bhi floor 9 ho jaye to shaft toot gaya.
+## Definition
 
-## 1. Range
+ShaftLift.floor 0 se shuru hota hai. press 0 se neeche ya 5 se upar target ko mana karta hai aur hilta nahi. Legal target purana floor rakhta hai, naya assign karta hai, aur from aur to print karta hai. CallLift ek shabd jodta hai: up jab target upar ho, down jab neeche ho, stay jab barabar ho. Range check pehle hota hai. Direction nikalta hai, doosre field ki tarah store nahi hota jo floors se alag ho sake.
 
-Requirement: a person presses a floor and the lift moves if that floor exists. Class lift, method press. Floors 0, 1, 2, 3, 4, 5. Yeh Google ke building floor count nahi hai. 0 ground hai is lesson mein. Negative floor reject hai, 6 bhi reject hai. Range requirement mein likho, code mein magic number akele mat chhodo bina bolen.
+Low-level design ko classes ki tarah padho, servers ke drawing ki tarah nahi. Class ek noun hai jiske paas data hai jise woh badal sakti hai. Method ek verb hai jo ya to data badalta hai ya uske baare mein sawal ka jawab deta hai. Agar do verbs ek class pe hon aur alag wajah se badlein, unhe alag karo. Agar caller ko concrete class pata honi chahiye, interface pe depend karo aur concrete class bahar se do. Build har file ko Java 21 ke liye compile karti hai aur printed lines check karti hai. Wohi lines dry run hain. Doosra run wahi lines print karta hai, kyunki input main mein fixed hai. Class ka naam bolne se pehle invariant bolo. Ek spot ek plate rakhta hai ya kuch nahi. Ek seat free hai ya booked. Size 2 ka cache sabse kam recent key bhool jaata hai. Agar aap us field pe ungli na rakh sako jo yeh fact rakhta hai, design abhi ek sentence hai.
 
-### 1.1 0 se 5
+## Example
 
-Dry run boundaries: press(0) jab floor 0 ho to stay jaisa move hai, from 0 to 0. press(5) from 0 to 5 hoga agar start 0 hai. press(9) reject. Program pehli call 3 hai, 0 aur 5 paper pe hain. Edge off-by-one hai. Agar check target > 5 ki jagah target >= 5 ho to floor 5 reject ho jayega, jo shaft ka top hai. Top allowed hona chahiye. Google jaisi campus building ka real top yahan guess mat karo. Lesson top 5 hai.
+Brute force ek class hai jo park kare, charge kare, print kare, aur har rule yaad rakhe. Better step nouns ka naam leta hai aur har noun ko ek kaam deta hai. Optimal step woh chhota program hai jo build chalati hai: class rule rakhti hai, aur printed lines us rule ko ek input pe lagati hain.
 
-Negative ka dry run press(-1) reject -1 hona chahiye, floor 0 pe rahe. Program yeh call nahi karta. Edge negative ko neeche ki building samajh lena hai. Version one mein basement nahi hai. Interview mein bolo the range is closed at both ends, 0 and 5 included, and anything else is reject. Open range alag hota. Yahan closed hai.
-
-### 1.2 Ek car
-
-Do lifts version two hain. Dry run ek floor field hai. Edge abhi se List of cars bana dena aur pehli car ko bhool jana. Google jaisi office mein kai lifts hoti hain. Lesson ek car se direction saaf rakhta hai. Jab do cars hon, har car ka apna floor hoga. Shared ek floor do cars ko ek hi jagah khada kar dega, jo jhoot hai.
-
-Door aur weight is trace mein nahi. Dry run move tabhi hota hai jab floor allowed ho, door ki baat nahi. Edge door closed ka flag jodna aur use update na karna. Phir do sach ho jayenge. Version one door nahi jaanta. Bolo door is version two. Pehle from aur to sahi karo.
-
-## 2. Press
-
-PressFloor do lines print karta hai: from 0 to 3, phir reject 9. Pehli call floor ko 3 karti hai. Doosri call floor ko 9 nahi karti. Yeh Google ka elevator log nahi hai. Trace ka point yeh hai ki reject state ko na chhede. Agar doosri line ke baad floor 9 hota to check late hai.
-
-### 2.1 3 phir 9
-
-Dry run padho. from 0 to 3 ka matlab purana floor 0 save hua, phir field 3 hui, phir string bani. reject 9 ka matlab check fail hua aur field assign nahi hui. Edge assign pehle aur check baad mein. Tab reject ke bawajood floor 9 ho jayega aur agla press from 9 se shuru hoga, jo shaft ke bahar hai. Program check pehle karta hai. Interview mein order bolo: validate, then assign. Google jaisi building ka button bhi invalid floor ignore karta hai. Yahan wahi idea ek if hai.
-
-from aur to dono chahiye. Dry run sirf to 3 hota to aap start bhool sakte. Edge message mein sirf target print karna. Caller ko pata nahi chalega lift kahan thi. Isliye dono numbers hain. 0 lesson ka start hai, koi ground floor survey nahi. Agli call isi updated floor se chalegi. Program doosri call reject hai, isliye floor 3 pe ruk jata hai. Paper pe press(5) uske baad from 3 to 5 hoga.
-
-Yeh program floor 3 tak jaata hai aur floor 9 ko reject karta hai.
+Shaft 0 se 5 serve karta hai. Floor 3 maan hai. Floor 9 nahi.
 
 ```java PressFloor.java run
 class ShaftLift {
@@ -71,23 +54,7 @@ from 0 to 3
 reject 9
 ```
 
-### 2.2 Check ka order
-
-Order dry run: read 0, test 3, write 3, print. Phir read 3, test 9, print reject, no write. Edge test ke andar hi write chhupa dena, jaise method jo hamesha field badal de aur kabhi kabhi string reject de. Output reject ho aur state galat ho. Test ko state se alag assert karo. Floor field ko print karne ka tarika agla press hai. Reject ke baad press(1) from 3 to 1 hona chahiye, from 9 to 1 nahi.
-
-Return string hi state ka proof hai is program mein. Dry run do println hain. Edge boolean return karna aur floor side se dekhna. Caller ko from aur to chahiye. Boolean sirf if ke andar hai. Google jaisi app screen pe floor number dikhati hai. Lesson wahi number string mein rakhta hai. Alag getter version two ho sakta hai. Abhi message kaafi hai.
-
-## 3. Direction
-
-LiftCall teen lines print karta hai: up 0 4, down 4 1, stay 1 1. Direction target aur current ke compare se banta hai, alag enum file se nahi. Yeh Google ka dispatch algorithm nahi hai. Stay tab hai jab target current ke barabar ho. Reject range ke bahar hai, stay range ke andar same floor hai. Dono ko ek shabd mat do.
-
-### 3.1 Teen shabd
-
-Dry run step by step. Start 0. call(4): 4 > 0, dir up, floor 4, line up 0 4. call(1): 1 < 4, dir down, floor 1, line down 4 1. call(1): 1 == 1, dir stay, floor 1, line stay 1 1. Edge stay ko move bolna. Floor nahi badla, phir bhi koi animation chala dena jhoot hai. Program stay print karta hai taaki same button dikhe. Google jaisi building mein same floor ka button light ho sakta hai. Lesson light nahi, shabd stay hai.
-
-Reject is program ki teesri line nahi hai. call(9) reject 9 hona chahiye aur direction up ya down nahi, kyunki move hua hi nahi. Dry run 9 ko chhodta hai taaki teen direction saaf dikhein. Edge reject ko down bol dena kyunki 9 bada hai. 9 range mein nahi, compare se pehle return. Interview mein order bolo: range first, then compare. Ulta order invalid floor ko up dikha dega.
-
-Yeh program up, down, aur stay teen direction print karta hai.
+0 se 4 up, 4 se 1 down, stay jab call current floor ho.
 
 ```java LiftCall.java run
 class CallLift {
@@ -123,183 +90,90 @@ down 4 1
 stay 1 1
 ```
 
-### 3.2 Compare
+press(3) from 0 to 3 print karta hai. press(9) reject 9 print karta hai aur floor 3 pe rehta hai, kyunki assignment legal branch ke andar hai. call(4) up 0 4 hai. call(1) down 4 1 hai. call(1) phir stay 1 1 hai.
 
-Teen branches exhaustive hain integers pe. Dry run teeno ko chhuta hai: greater, less, equal. Edge ek branch gayab. Agar equal ko up mein jod do, target > floor ki jagah target >= floor, to stay line up 1 1 ban jayegi. Same floor ko move kehna galat hai. Test mein teeno lines rakho. Ek line gayab ho to woh branch ka bug chhup jayega. Google jaisi app analytics alag rakhti hai. Lesson teen println rakhta hai.
+Interview design tab khatam hota hai jab koi aur aapki sentences se class bana sake. Us field ka naam lo jo fact rakhta hai. Us method ka naam lo jise use badalne ki ijaazat hai. Woh line bolo jo method tab return karta hai jab badlaav mana ho. Agar aap refusal chhod do, happy path demo hai, rule nahi. Is course ke programs main mein input fix karte hain taaki build us refusal ko check kar sake. Jis spot pe pehle se plate ho woh full print karta hai. Jo seat booked ho woh taken print karti hai. Shaft ke bahar ka floor reject print karta hai. Jo bill divide na ho woh remainder print karta hai. Jo cache get kuch na dhoondhe woh miss print karta hai aur key nahi banata. Jo roll aakhri square paar kare token wahin rehta hai. Doosra cancel kuch nahi lautata kyunki coins nikal chuke. Wohi lines design hain. Class ka naam woh label hai jo aap line dubara nikaalne ke baad jodte ho. Jab do classes dikhein, poocho field ka maalik kaun hai. Parking spot plate ka maalik hai. Hall seats ke map ka maalik hai. Checkout desk kisi payment vendor ka maalik nahi. Woh port ka maalik hai. Factory naam se meal ki mapping ka maalik hai. Trip kisi fare number ka maalik nahi. Plan hai. Agar dono classes sochen ki woh same field own karti hain, agla edit unmein se ek ko todega aur print khisak jaayegi. Box tab banao jab aap field, method, aur refusal bolo. Sirf naam wala box woh noun hai jise aapne sentence se abhi kaata nahi. Quickly jaise adverbs classes nahi hain. Price jaise numbers aksar fields hote hain, chahe woh chhote dikhein. Method itna chhota rakho ki printed line ek faisla ho. Jo method park, charge, aur email kare uske badalne ki teen wajah hain aur ek naam. Unhe tab tak alag karo jab tak har print ek class ki ho. Phir output fence upar se padho aur har line ko us faisle se milao. Jis line ka faisla na ho use hata do. Jis faisle ki line na ho, build us rule ko check nahi kar rahi jo aapko chahiye. Poore system ki jagah ek object trace karo. Spot, seat, lift, cache, ya coin box chuno. Uske fields ek line pe likho. Ek method lagao. Fields phir likho. Agar field badla aur print use na kahe, caller rule nahi dekh sakta. Agar print badlaav kahe aur koi field na hila, method jhoot bol raha hai. Class ke naam pe bharosa karne se pehle yeh kagaz pe karo. Doosra object tab aata hai jab pehla object nayi wajah se badle. Receipt amount gate mein nahi baithti. Banner publish ke andar nahi baithta. Sauce nayi burger class pe majboor nahi karta. Collaborator ko bahar se do, ya wrap karo, ya use notify karo. Phir build ki doosri line proof hai: full, taken, reject, remainder, miss, ya refund 0. Us shabd ko us field se milao jo aapne likha. Yahi is course ka low-level design hai.
 
-Direction string hai, enum nahi, taaki output seedha dikhe. Dry run up, down, stay. Edge typo ups. Caller switch toot jayega. Constants ek jagah rakho agar version two mein enum aaye. Abhi teen literals test se match karte hain. Unhe rename karoge to expected badlega. Chup chaap UP mat likh dena.
+## Dry run
 
-## 4. Do lifts baad mein
+Shuru 0. 3 maan lo. 9 mana. Phir direction: 0 se 4 up hai, 4 se 1 down hai, 1 se 1 stay hai. Har printed line ko phir padho aur us field ka naam lo jo badla, ya jo ruk gaya, sample chhodne se pehle.
 
-Do lifts hone pe sawal hai kaun si car button legi. Version one yeh sawal nahi poochta, kyunki car ek hai. Dry run usi car ka floor badalta hai. Nearest car version two hai. Google jaisi building yeh karti hogi. Lesson distance guess nahi karta. Pehle ek car ka from, to, aur reject sahi hai.
+## Common mistakes
 
-### 4.1 Nearest nahi
-
-Paper pe do cars socho, floors 0 aur 4, button 3. Nearest 4 hai kyunki farak 4 se 3 sirf 1 hai aur 0 se 3 ka farak 3 hai. Dry run yeh choose nahi karta. Edge abhi se nearest likh dena aur single car ke from 0 to 3 ko hata dena. Interviewer pehle single trace maangega. Bolo I can name nearest later. Distance formula version two ka hai. Absolute value abhi test mein nahi hai.
-
-Same direction wala rule bhi version two hai. Dry run up ke baad down dikhata hai, bina kisi queue ke. Edge request list bana dena jab ek press bhi proof nahi. Ek integer floor kaafi hai. Queue tab jab kai buttons ek car pe wait karein. Google jaisi building ki queue yahan nahi hai. Bolo the queue is a list of integers inside the range, and reject still happens before enqueue.
-
-### 4.2 Close
-
-Close script. from 0 to 3. reject 9. up 0 4. down 4 1. stay 1 1. Dry run yahi paanch lines hain, do programs mein. Edge check after assign, aur equal ko up mein milana. Door aur nearest ko version two kaho. Google ka controller mat describe karo. Aapne ek integer ka state dikhaya.
-
-Agla chapter bill split hai, lift nahi. Floor 3 ko rupee mat bana dena, kyunki unit alag hai. Dry run ke numbers range ke hain, paise nahi. Har problem apna unit rakhti hai. Expected lines ko roughly same mat bolo. 9 reject hai, 5 allowed hai. Yahi farq yaad rakho.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Press 3 moves the lift from 0 to 3. Press 9 is rejected. | 3 se 0 se 3. 9 reject.
-line: After reject the floor stays 3. It does not become 9. | Reject ke baad floor 3 rehta hai.
-line: Up, down, and stay are three compares: greater, less, and equal. | Up, down, stay teen compare hain.
-line: Stay is inside the shaft. Reject is outside it. | Stay andar hai, reject bahar.
-line: Floors 0 and 5 are both allowed. 6 is not. | 0 aur 5 allowed hain. 6 nahi.
-line: Nearest and a second lift are version two. One car comes first. | Nearest baad mein. Pehle ek car.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- 9 pe jaana aur phir dekhna ki building chhoti hai.
+- Direction ko field ki tarah store karna jise aap update karna bhool jao.
+- Stay ko error maan na.
+- Ek shaft ke 9 mana karne se pehle do lifts design karna.
 
 ## Summary
 
-- **1. Range.** Dry run boundaries: press(0) jab floor 0 ho to stay jaisa move hai, from 0 to 0. press(5) from 0 to 5 hoga agar start 0 hai. press(9) reject. Program pehli call 3 hai, 0 aur 5 paper pe hain. Edge off-by-one hai. Agar check target > 5 ki jagah target >= 5 ho to floor 5 reject ho jayega, jo shaft ka top hai. Top allowed hona chahiye. Google jaisi campus building ka real top yahan guess mat karo. Lesson top 5 hai.
-- **2. Press.** Dry run padho. from 0 to 3 ka matlab purana floor 0 save hua, phir field 3 hui, phir string bani. reject 9 ka matlab check fail hua aur field assign nahi hui. Edge assign pehle aur check baad mein. Tab reject ke bawajood floor 9 ho jayega aur agla press from 9 se shuru hoga, jo shaft ke bahar hai. Program check pehle karta hai. Interview mein order bolo: validate, then assign. Google jaisi building ka button bhi invalid floor ignore karta hai. Yahan wahi idea ek if hai.
-- **3. Direction.** Dry run step by step. Start 0. call(4): 4 > 0, dir up, floor 4, line up 0 4. call(1): 1 < 4, dir down, floor 1, line down 4 1. call(1): 1 == 1, dir stay, floor 1, line stay 1 1. Edge stay ko move bolna. Floor nahi badla, phir bhi koi animation chala dena jhoot hai. Program stay print karta hai taaki same button dikhe. Google jaisi building mein same floor ka button light ho sakta hai. Lesson light nahi, shabd stay hai.
-- **4. Do lifts baad mein.** Paper pe do cars socho, floors 0 aur 4, button 3. Nearest 4 hai kyunki farak 4 se 3 sirf 1 hai aur 0 se 3 ka farak 3 hai. Dry run yeh choose nahi karta. Edge abhi se nearest likh dena aur single car ke from 0 to 3 ko hata dena. Interviewer pehle single trace maangega. Bolo I can name nearest later. Distance formula version two ka hai. Absolute value abhi test mein nahi hai.
-- **5. Edge.** Assign pehle ho to floor 9 ho jayega.
+- Ek shaft, floors 0 se 5, shuru 0.
+- press(3) from 0 to 3 print karta hai. press(9) reject 9 print karta hai.
+- Rejected press floor nahi badalta.
+- Direction do floors se up, down, ya stay hai.
+- stay 1 1 legal call hai, failure nahi.
 
-## Practice Questions
+## Practice
 
-1. press(3) aur press(9) kya dete hain?
-
-:::answer
-**Jawab:** from 0 to 3, phir reject 9. Floor 9 nahi banta.
-
-1. Start 0 rakho.
-2. 3 allowed hai, assign karo.
-3. 9 pe assign mat karo.
-4. reject 9 likho.
-
-**Edges:** Assign pehle ho to floor 9 ho jayega.
-:::
-
-2. up, down, stay kis compare se bante hain?
+1. press(9) kya print karta hai, aur lift kahan hai?
 
 :::answer
-**Jawab:** Target bada up, chhota down, barabar stay.
-
-1. 0 se 4 up hai.
-2. 4 se 1 down hai.
-3. 1 se 1 stay hai.
-4. Equal ko up mein mat milao.
-
-**Edges:** >= up bana dega to stay line bigad jayegi.
+reject 9. Floor ab bhi wahi hai jahan aakhri legal press ne chhoda. File mein woh 3 hai.
 :::
 
-3. Floor 5 allowed hai ya nahi?
+2. Teen direction lines kya hain?
 
 :::answer
-**Jawab:** Haan. Range closed hai, 0 aur 5 dono andar hain.
-
-1. 0 ko allowed likho.
-2. 5 ko allowed likho.
-3. 6 ko reject likho.
-4. >= 5 wala check hatao.
-
-**Edges:** Off-by-one top floor ko bahar phenk deta hai.
+up 0 4, down 4 1, aur stay 1 1.
 :::
 
-4. Stay aur reject mein farq kya hai?
+3. stay reject kyun nahi hai?
 
 :::answer
-**Jawab:** Stay range ke andar same floor hai. Reject range ke bahar hai.
-
-1. 1 dubara press karo, stay.
-2. 9 press karo, reject.
-3. Direction reject pe mat lagao.
-4. Range check pehle rakho.
-
-**Edges:** 9 ko down bolna galat compare hai.
+Target 0 se 5 ke andar hai. Woh current floor hi hai.
 :::
 
-5. Do lifts abhi kyun nahi?
-
-:::answer
-**Jawab:** Ek car ka trace pehle. Nearest version two hai.
-
-1. Ek floor field rakho.
-2. from 0 to 3 match karo.
-3. Nearest ko sirf naam do.
-4. Shared floor do cars ke liye mat rakho.
-
-**Edges:** Nearest likh kar single trace hata dena interview mein kamzor hai.
-:::
-
-6. Reject ke baad floor kya hona chahiye?
-
-:::answer
-**Jawab:** 3, kyunki 9 assign nahi hua. Agla move from 3 se hoga.
-
-1. press 3 ke baad floor 3 hai.
-2. press 9 reject hai.
-3. Field mat likho.
-4. Paper pe from 3 to 1 socho.
-
-**Edges:** Late check floor ko 9 bana deta hai.
-:::
-
-## Assignment
-
-Ek lift likho jo 0 se start ho. press(3) se from 0 to 3 print karo aur press(9) se reject 9, floor 9 mat karna. Doosri class mein up 0 4, down 4 1, aur stay 1 1 print karo. Door aur nearest code mat likho. Keyboard se mat padho. Public class file jaisi ho. Yeh Google ka controller nahi hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Press ka trace kya hai?
+Invariant kya hai?
 ---
-Floor 0 se start. press(3) from 0 to 3 deta hai aur floor 3 hota hai. press(9) reject 9 deta hai aur floor 3 rehta hai.
-
-Check assign se pehle hai. Late check floor ko 9 bana deta hai. Yeh Google ka log nahi hai.
+floor hamesha 0 aur 5 ke beech hai, dono samet. press akela writer hai, aur woh check ke baad hi likhta hai.
 :::
 
 :::qa
-Direction ki teen lines kya hain?
+Direction kaise nikalta hai?
 ---
-up 0 4, down 4 1, stay 1 1. Greater up hai, less down hai, equal stay hai.
-
-Equal ko up mein mat milao. Stay move nahi hai. Reject ko direction mat do. Range check pehle hai.
+Assign karne se pehle target ko current floor se compare karo. Upar up hai, neeche down hai, barabar stay hai.
 :::
 
 :::qa
-Range closed kyun hai?
+reject kya nahi karta?
 ---
-0 aur 5 dono floors hain. Unhe reject karna off-by-one hai. 6 aur -1 reject hain. Basement version one mein nahi hai.
-
-Top 5 lesson ka hai, kisi building ka survey nahi. Google ke floor count ko guess mat karo.
+Woh floor assign nahi karta. Return write se pehle hota hai. Printed line ek input pe rule hai.
 :::
 
 :::qa
-Stay aur reject alag kyun hain?
+Doosri lift kab jodte ho?
 ---
-Stay target current ke barabar hai aur range ke andar hai. Floor nahi badalta, phir bhi call valid hai. Reject target shaft ke bahar hai aur assign nahi hota.
-
-9 ko down bolna compare ko range se pehle chala deta hai. Pehle range, phir compare.
+Jab ek shaft reject, move, aur direction ka naam le sake. Do shafts ka scheduler nayi class hai jo isko call karti hai.
 :::
 
 :::qa
-Do lifts ko abhi code kyun nahi karte?
+Is file mein kya nahi hai?
 ---
-Kyunki ek car ka from aur to abhi proof hai. Nearest distance version two hai. Shared floor do cars ko ek jagah khada kar dega.
-
-Queue bhi baad mein, jab kai buttons wait karein. Reject enqueue se pehle rahega.
+Doors, weight, aur calls ki queue. Woh baad ke methods hain usi floor field pe. Printed line ek input pe rule hai.
 :::
 
-:::qa
-Message mein from aur to dono kyun hain?
----
-Sirf target se caller bhool jayega lift kahan thi. from 0 to 3 start aur end dono dikhata hai.
+## Problems
 
-Boolean return yeh nahi batata. String hi proof hai is program mein. Getter version two ho sakta hai.
-:::
+Ab yeh padho. Yeh Java tutorial aur API pages hain classes, interfaces, aur maps ke liye.
 
+1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
+2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
+3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
+4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
+5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
+6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
+7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
+8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

@@ -2,43 +2,26 @@
 title: "Strategy and observer"
 slug: behavioral-patterns
 section: lld
-description: "Strategy returns bike 30 or auto 52 for 4 kilometres, and an observer tells both an inbox and a banner about one drop."
-tags: [strategy, observer, behavioral]
+description: "One trip, two fare plans. One drop notifies an inbox and a banner."
+tags: ["strategy","observer","behavioral"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Behavioral patterns decide how work flows between objects. Strategy means the algorithm lives outside and the trip stays the same. For 4 kilometres the bike plan returns 10 + 5*4 = 30 and the auto plan returns 20 + 8*4 = 52. Observer means one event tells many listeners. When Show-12 drops, both inbox and banner print. This is not a live recommendation engine from Netflix. Show-12 is a lesson name. The state pattern is different: the object changes its own behaviour. Here the caller swaps the plan. The object does not swap itself.
+A fare if-ladder inside the trip changes every time a new vehicle appears. A strategy object is the plan, swapped without editing the trip. An observer is the other shape: one drop, many listeners, and the drop does not know it is talking to a banner.
 
-First understand the null-plan edge, then run FareStrategy, then run ShowAlert, then choose which pattern you are looking at. Strategy keeps one plan. Observer keeps many fans. Zero fans produce no line, which is a quiet success, not a crash. Giving strategy a null plan is a crash. The two edges differ. If you pick a fare with an observer, both plans can charge. That is the wrong pattern.
+## Definition
 
-## 1. The plan lives outside
+FareStrategy holds a plan. The bike plan prints bike 30. The auto plan prints auto 52. The trip class calls the plan. ShowAlert keeps a list of listeners. publish sends one id. Each listener prints its own label and the same id, so you see inbox Show-12 and banner Show-12. Adding a third listener is a list add, not an edit of publish's body.
 
-TripQuote keeps the kilometres and calls a FarePlan. BikePlan and AutoPlan are separate classes. Do not write if bike inside the trip. A new plan is a new class, and the trip is not edited. This is not price-test code from Netflix. It is a small fare lesson. Write the formula before the dry run so 30 and 52 are calculated, not memorised. 4 stays fixed in this chapter.
+Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
 
-### 1.1 The formula
+## Example
 
-Paper dry run: the kilometres are 4. The bike base is 10 and the per-km part is 5, total 30. The auto base is 20 and the per-km part is 8, total 52. The trip can stay the same object, and setPlan swaps the plan. The edge is a copied formula. If the auto also uses 10 + 5*km, both lines are 30. The pattern is no longer visible. An app like Netflix can have many plans. Here there are two so the gap shows in one subtraction: 52 - 30 = 22.
+Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
 
-A null plan crashes. quote() calls plan.cost(km) directly. In the dry run the constructor always starts with a BikePlan, not with null. The edge is setPlan(null). In an interview, say a strategy object should always hold a plan. The default plan can be the bike. Do not build an empty trip. The difference from the state pattern is that here the caller calls setPlan. In state, the object chooses the next plan inside itself, such as from playing to paused. That is not in this program.
-
-### 1.2 Remove the if
-
-The wrong dry run is an if bike 30, an if auto 52, and an if van 70 inside quote. The third plan edits the trip. The right dry run is a van as its own class, with quote on the trip unchanged. The edge is a string plan. plan.equals(bike) breaks on spelling, and Bike and bike differ. A class lets the compiler catch it. That is why strategy is not a string switch. An A/B test in an app like Netflix can also be a plan swap. Here the swap is setPlan, not a network.
-
-One plan, one question. BikePlan knows only the bike formula. AutoPlan knows the auto formula. The trip knows only the current plan. The dry run of 30 then 52 is the result of that split. The edge is a god class that keeps all three formulas and still uses the strategy name. The name does not create the pattern. In an interview, open the method. If you see if types, it is not strategy yet. If cost() delegates, it is.
-
-## 2. The strategy program
-
-The FareStrategy main builds one TripQuote, starts with a BikePlan, and quote(4) prints bike 30. Then setPlan to AutoPlan, and quote(4) prints auto 52. The kilometres are 4 in both calls. This is not a billing file from Netflix. The output is two lines, each with the plan name, so the number does not stand alone.
-
-### 2.1 30 then 52
-
-Read the program dry run from the output. The first line is bike 30. The second is auto 52. setPlan ran in between. A new trip was not created. The edge is thinking the second quote forgot the first plan and that a new object was required. It was not. Same trip, new plan. If you construct a TripQuote again, the numbers can match too, and the point is still the swap. In an interview, say the object identity: one trip, two plans, two lines.
-
-The formula is in the code, not hard-coded in the print. BikePlan returns 10 + 5*km. AutoPlan returns 20 + 8*km. The dry run at 4 produces 30 and 52 from that math. The edge is km 0. The bike is 10 + 0 = 10 and the auto is 20. The program does not run 0. Write it on paper. A negative km can produce a negative fare in this code, for example a bike at -3 km is 10 - 15 = -5. A guard is version two. Version one stays locked at 4.
-
-This strategy prints bike 30 and then auto 52 for a 4 kilometre trip.
+The trip asks a plan. A bike plan returns 30. An auto plan returns 52.
 
 ```java FareStrategy.java run
 interface FarePlan {
@@ -91,23 +74,7 @@ bike 30
 auto 52
 ```
 
-### 2.2 One plan
-
-Strategy does not keep a list. In the dry run the auto arrives after the bike, and they do not charge together. 30 + 52 = 82 would be the wrong total for this trip. The edge is someone making a list of plans and adding every plan inside quote. That starts to look like an observer, and the customer pays twice. In an interview, say: strategy selects one behaviour. Observer notifies many. If the output shows bike 30 and auto 52 on separate lines, those are two quotes, not one combined bill.
-
-A test should keep two asserts, not one sum. The dry-run lines are separate. The edge is one assert that glues bike 30 and auto 52 into a single string. If the order flips, the whole assert fails and you may think the formula is wrong. Separate lines tell you which plan broke. An app like Netflix would treat those as separate metrics. Here they are two println calls. Do not join them.
-
-## 3. Observer
-
-In the observer pattern the subject keeps a list and calls every listener on an event. ShowCatalog drop(Show-12) tells the inbox and the banner. The order is the subscribe order. This is not a push system from Netflix. The fans are in memory, and there is no socket. With zero subscribers the loop does nothing. That is an empty success.
-
-### 3.1 Show-12
-
-The ShowAlert dry run is two lines. The catalog starts empty. subscribe inbox, then subscribe banner. drop(Show-12) runs the loop. InboxNote onDrop prints inbox Show-12 first. BannerNote prints banner Show-12 next. The edge is the reversed order. If the banner subscribes first, the lines flip. The program's order is fixed. In an interview, say notification order follows subscribe order unless you sort. There is no sort here. An app like Netflix might add priority. The lesson does not.
-
-Every fan receives the whole event, not half of it. In the dry run both receive Show-12, not Show for one and 12 for the other. The edge is a filter. If the inbox only wants drama and Show-12 is comedy, you may skip the inbox. The program does not filter. If you add a filter, the output can be one line, and that is a rule, not a bug. Write the rule. If you quietly remove a fan, a reader will think notify broke. Zero fans is a separate edge: no line, and no exception.
-
-This observer prints both inbox and banner for a Show-12 drop.
+One show id is published. The inbox and the banner both print Show-12.
 
 ```java ShowAlert.java run
 interface FanNote {
@@ -158,183 +125,90 @@ inbox Show-12
 banner Show-12
 ```
 
-### 3.2 Unsubscribe
+Same trip distance, two plans, two lines: bike 30 and auto 52. Then one publish of Show-12. The inbox listener runs, then the banner listener. Both saw the id. Neither listener called the other.
 
-This program has no unsubscribe method. The dry run adds two fans and performs one drop. The edge is being unable to remove the banner, so a second drop prints banner Show-12 again after the user turned alerts off. Version two would add remove(fan) and take it off the list. Version one only grows the list. Say this gap in an interview. Do not hide it. An app like Netflix needs unsubscribe. The lesson catalog is small and has one drop, so remove is not shown.
+An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
 
-Do not change the list inside the loop. In the dry run nobody subscribes during drop, so a failure like a concurrent modification does not appear. The edge is catalog.subscribe inside onDrop. A Java ArrayList can fail if you add during the loop. In version one the fans are added before the drop. In an interview, say mutate the list before the event, not inside the callback. This is not the threading chapter. The edge exists on a single thread too.
+## Dry run
 
-## 4. Which pattern
+Bike plan: 30. Auto plan: 52. Publish Show-12 to two listeners. First line inbox Show-12. Second line banner Show-12. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
 
-The question is: do you need one number, or do you need to tell many people? One number is strategy, such as 30 or 52. Many people are an observer, such as the inbox and the banner. State is when the object's mode changes by itself. This is not a pattern catalog from Netflix. The wrong choice gives a double charge or a missed alert. Choose the name from the dry-run output. Do not build the output from the name.
+## Common mistakes
 
-### 4.1 One or many
-
-Decision dry run. The customer wants one price for one trip. 4 km, one plan, one number: 30 or 52. That is strategy. A catalog drops one show and wants two screens to update. That is observer, with lines inbox Show-12 and banner Show-12. The edge is the mix. If you turn both plans into fans and drop an event, the bike charges and the auto charges. 30 + 52. That is wrong. Fans fit when the side effects differ and the bill stays one. For the bill, keep one plan.
-
-Separate state from strategy with this line. Strategy: the caller writes setPlan(auto). State: trip.arrive() changes the plan inside from walking to waiting, and the caller does not know the next class name. The dry run in this chapter shows setPlan, not arrive(). The edge is saying the name state when setPlan is visible in the code. An interviewer will ask for the method. Show it. Player state in an app like Netflix is a different problem. Here we have a fare and an alert.
-
-### 4.2 The name from the output
-
-Output first. bike 30 and auto 52 means strategy. inbox Show-12 and banner Show-12 means observer. That is the dry run. Do not push the null and zero edges into those outputs. They are separate cases. A null plan is an exception. Zero fans are an empty output, not an exception. In an interview, say the happy lines, then one edge. Do not merge them into one breath. Real fan-out from Netflix is not here. Two listeners belong to the lesson.
-
-The next chapter builds classes from requirements. Use a pattern when two algorithms or many listeners show up. The numbers there will stay small too. The edge is stamping the strategy name on every class. A class with one method does not need a pattern. Nouns first, and a pattern only when it is needed. Close this chapter with these lines: one trip and two quotes, one drop and two prints, null crashes, and zero fans stay quiet.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: For 4 kilometres the bike plan returns 30 and the auto plan returns 52. | Same trip, swapped plan.
-line: One trip charges one plan. Do not add 30 and 52. | 82 would be a double charge.
-line: A null plan crashes. A strategy object should always hold a plan. | Start with the bike plan.
-line: One drop of Show-12 prints inbox first and banner second. | Order follows subscribe.
-line: Zero fans are a quiet success, not an exception. | Empty list, empty output.
-line: Strategy selects one behaviour. Observer notifies many listeners. | Do not mix the two.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Switching on vehicle type inside the trip.
+- Having the show call inbox and banner by concrete class.
+- Expecting the listeners to run in a magic order you did not add them in.
+- Putting the fare numbers in the trip and the plan.
 
 ## Summary
 
-- **1. The plan lives outside.** Paper dry run: the kilometres are 4. The bike base is 10 and the per-km part is 5, total 30. The auto base is 20 and the per-km part is 8, total 52. The trip can stay the same object, and setPlan swaps the plan. The edge is a copied formula. If the auto also uses 10 + 5*km, both lines are 30. The pattern is no longer visible. An app like Netflix can have many plans. Here there are two so the gap shows in one subtraction: 52 - 30 = 22.
-- **2. The strategy program.** Read the program dry run from the output. The first line is bike 30. The second is auto 52. setPlan ran in between. A new trip was not created. The edge is thinking the second quote forgot the first plan and that a new object was required. It was not. Same trip, new plan. If you construct a TripQuote again, the numbers can match too, and the point is still the swap. In an interview, say the object identity: one trip, two plans, two lines.
-- **3. Observer.** The ShowAlert dry run is two lines. The catalog starts empty. subscribe inbox, then subscribe banner. drop(Show-12) runs the loop. InboxNote onDrop prints inbox Show-12 first. BannerNote prints banner Show-12 next. The edge is the reversed order. If the banner subscribes first, the lines flip. The program's order is fixed. In an interview, say notification order follows subscribe order unless you sort. There is no sort here. An app like Netflix might add priority. The lesson does not.
-- **4. Which pattern.** Decision dry run. The customer wants one price for one trip. 4 km, one plan, one number: 30 or 52. That is strategy. A catalog drops one show and wants two screens to update. That is observer, with lines inbox Show-12 and banner Show-12. The edge is the mix. If you turn both plans into fans and drop an event, the bike charges and the auto charges. 30 + 52. That is wrong. Fans fit when the side effects differ and the bill stays one. For the bill, keep one plan.
-- **5. Edge.** If the banner is first, the lines flip.
+- A strategy is a swappable plan. Bike is 30. Auto is 52.
+- The trip does not contain the fare numbers.
+- An observer list receives one publish.
+- inbox Show-12 and banner Show-12 are two listeners, one id.
+- A new listener is added to the list. publish stays the same.
 
-## Practice Questions
+## Practice
 
-1. What do the bike and the auto return for 4 kilometres?
-
-:::answer
-**Answer:** bike 30 and auto 52. The formulas are 10+5*km and 20+8*km.
-
-1. Put 4 in the bike formula.
-2. Write 30.
-3. Put 4 in the auto formula.
-4. Write 52.
-
-**Edges:** Do not add them into 82.
-:::
-
-2. Why is a new trip not created after setPlan?
+1. What are the two fare lines?
 
 :::answer
-**Answer:** The same TripQuote stays. Only the plan field changes.
-
-1. Start with the bike.
-2. Take 30 from quote(4).
-3. Call setPlan with the auto.
-4. Take 52 from quote(4).
-
-**Edges:** setPlan(null) crashes.
+bike 30 and auto 52.
 :::
 
-3. Which lines appear on a Show-12 drop?
+2. What do both listeners print?
 
 :::answer
-**Answer:** inbox Show-12 then banner Show-12, in subscribe order.
-
-1. Subscribe the inbox first.
-2. Subscribe the banner second.
-3. Run drop once.
-4. Write the two lines in that order.
-
-**Edges:** If the banner is first, the lines flip.
+The same id, Show-12, with their own label in front.
 :::
 
-4. What happens with zero fans?
+3. Where do you add a third listener?
 
 :::answer
-**Answer:** No line and no exception. It is an empty success.
-
-1. Keep the list empty.
-2. Run drop.
-3. Expect empty output.
-4. Do not call it a crash.
-
-**Edges:** Without unsubscribe, a turned-off alert still prints.
+To the list. You do not edit the publish method to name the new class.
 :::
 
-5. What is the one-line difference between strategy and observer?
-
-:::answer
-**Answer:** Strategy chooses one behaviour. Observer tells many listeners.
-
-1. Keep one plan for the fare.
-2. Keep a list for the alert.
-3. Do not turn plans into fans.
-4. Call 30+52 the wrong total.
-
-**Edges:** Both plans will charge if you turn them into fans.
-:::
-
-6. Where is the state pattern absent in this code?
-
-:::answer
-**Answer:** The caller writes setPlan. The object does not change the plan inside arrive().
-
-1. Find setPlan.
-2. Do not look for arrive(). It is not there.
-3. Do not use the name state.
-4. Keep player state as a separate problem.
-
-**Edges:** Saying the name while the method is visible is the wrong pattern.
-:::
-
-## Assignment
-
-Write a TripQuote that returns 30 for 4 km with a BikePlan and 52 after setPlan to an AutoPlan. Do not leave the plan null. Separately, write a ShowCatalog that prints inbox and banner for a Show-12 drop in that order. Do not turn fans into fares. Do not read from the keyboard. Keep the public class name the same as the file name. This is not Netflix billing.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is the strategy dry run?
+How is strategy different from a subclass of the trip?
 ---
-One TripQuote, bike first. quote(4) returns bike 30, because 10 + 5*4 = 30. After setPlan to auto, quote(4) returns auto 52, because 20 + 8*4 = 52.
-
-Do not add them into 82. One trip charges one plan. A null plan crashes. This is not a price test from Netflix.
+You swap the plan without a new trip class for every vehicle. The trip stays one class. The printed line is the rule on one input.
 :::
 
 :::qa
-What is the observer dry run?
+What does publish know?
 ---
-The inbox subscribes first and the banner second. drop(Show-12) prints inbox Show-12 and then banner Show-12. The order is the subscribe order.
-
-Zero fans produce no line and no exception. Unsubscribe is not in this program. A second drop will alert the banner again.
+That it has a list of listeners. It does not know the words inbox or banner. The printed line is the rule on one input.
 :::
 
 :::qa
-What is the difference between strategy and state?
+Why did both lines contain Show-12?
 ---
-In strategy the caller writes setPlan and knows the next class name. In state the object changes mode from the inside, such as from playing to paused, and the caller does not see the class name.
-
-This chapter has setPlan and does not have arrive(). So the name is strategy. Player state at Netflix is a separate question.
+One event, two listeners. The id is the event. The label is the listener. The printed line is the rule on one input.
 :::
 
 :::qa
-Why is it wrong to turn plans into listeners?
+What is the order of the lines?
 ---
-Because both will charge. Bike 30 and auto 52 become 82 on one trip. Strategy chooses one behaviour. Observer is for many side effects.
-
-Keep one plan for the bill. Keep a list for the screens. The mix is a double charge.
+The order the listeners were added. It is not a sorted order. The printed line is the rule on one input.
 :::
 
 :::qa
-Why not subscribe inside the loop?
+When is observer too much?
 ---
-An ArrayList can fail if you add during the loop. The dry run adds fans before the drop, so this edge does not show up in the program.
-
-The rule: change the list before the event, not inside the callback. That is true on a single thread as well.
+When there is exactly one listener forever. A direct call is clearer. The sample has two, so the list earns its place.
 :::
 
-:::qa
-How do you choose the pattern name from the output?
----
-If you see bike 30 and auto 52, say strategy. If you see inbox Show-12 and banner Show-12, say observer. Lines first, then the name.
+## Problems
 
-A null plan is an exception. Zero fans are an empty output. Do not merge them into the happy lines. Do not stamp a pattern on every class.
-:::
+Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
 
+1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
+2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
+3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
+4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
+5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
+6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
+7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
+8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

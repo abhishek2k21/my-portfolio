@@ -2,43 +2,26 @@
 title: "Factory and builder"
 slug: creational-patterns
 section: lld
-description: "A factory builds a plate from a kind, a builder adds parts in separate calls, and an unknown soup is refused."
-tags: [factory, builder, creational]
+description: "The desk returns a veg thali or an egg thali, and refuses soup. A burger without sauce prints none."
+tags: ["factory","builder","creational"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Creational patterns decide where new is written. A factory means the caller says a kind, such as veg or egg, and one class builds the right plate. A builder means the parts arrive in separate calls: bun, patty, sauce, then build. In this chapter's dry run a veg thali and an egg thali print, soup is refused, and a burger is sesame bean mint or sesame bean none. This is not private menu code from Swiggy. The names are lesson names. Singleton is not a program here, because one global maker hands tests a shared state.
+new scattered through every caller means a new meal type edits every caller. A factory is the one place that knows the names. A builder is for an object with many optional parts, so you do not pass a long list of nulls into one constructor.
 
-Keep this order. First see why new on every screen is a weak idea. Then run MealDesk: veg, egg, soup. Then run BurgerOrder: a full burger and one without sauce. At the end, the case where a factory is unnecessary, only one class and two fields. The edges are the refusal of soup and the none of a skipped sauce. If an unknown kind quietly became veg, the caller would not learn that soup is not on the menu. If the builder printed null for a missing part, the order slip would look broken. The words none and refused are clear on purpose.
+## Definition
 
-## 1. Where new lives
+MealDesk.make takes a name. veg returns veg thali. egg returns egg thali. anything else, including soup, returns refused plus the name. The caller does not construct the thali. BurgerOrder collects parts and builds once. sauce can be missing. The print uses none instead of throwing. Required parts stay required. Optional parts have a visible default.
 
-When every screen writes new VegPlate, a new plate type forces every screen to change. A factory keeps new in one place. The caller only passes the string veg or egg. This is not a live class list from a Swiggy kitchen. Before the dry run, ask one question: how many places write the class name? One place is sound. The same if on five screens is not. A builder arrives when parts are optional and a long constructor list makes the order easy to mix up.
+Read a low-level design as classes, not as a drawing of servers. A class is a noun with data it is allowed to change. A method is a verb that either changes that data or answers a question about it. If two verbs live on one class and they change for different reasons, split them. If a caller must know the concrete class, depend on an interface and pass the concrete class in. The build compiles each file for Java 21 and checks the printed lines. Those lines are the dry run. A second run prints the same lines, because the input is fixed in main. Say the invariant before you say the class name. A spot holds one plate or none. A seat is free or booked. A cache of size 2 forgets the least recent key. If you cannot point at the field that stores that fact, the design is still a sentence.
 
-### 1.1 new in one place
+## Example
 
-The dry run is in words for now, and the program is in the next section. The caller passes kind veg. The maker builds a VegPlate. plate() returns veg thali. A second call on egg returns egg thali. The screen does not write the name VegPlate. The edge is a copy-paste if. If three screens keep their own if on kind egg and one screen is not updated, egg becomes a veg thali there too. The factory stops that drift inside one method. An app like Swiggy can have many kitchens, and here there are only two kinds.
+Brute force is one class that parks, charges, prints, and remembers every rule. The better step names the nouns and gives each noun one job. The optimal step is the small program the build runs: the class holds the rule, and the printed lines are the rule applied to one input.
 
-A constructor is fine when there is one class and two parts, such as a name and a price. new PlateItem(idli, 40) does not need a factory. Start the factory dry run when a second class exists. The edge is over-design. A MealMaker for only one VegPlate is an extra class, not a decision. In an interview, say: use a factory when the caller should not know the subclass name. Use a builder when parts are optional and order matters. The two are not always required together.
-
-### 1.2 Optional parts
-
-The builder idea, before the program, is this. A burger has three parts. You set bun sesame, patty bean, and sauce mint in separate calls. build() returns one object whose describe is sesame bean mint. If the sauce call is skipped, sauce stays none, not null. The edge is a long constructor list: new Burger(sesame, bean, mint) can swap arguments, and the compiler will not stop a string from sitting where another string was expected. Named calls reduce that swap. This is not a copy of a combo builder from Swiggy.
-
-A default value is a design choice too. plain bun, missing patty, and none sauce are the lesson defaults. In the dry run we set the patty to bean so missing does not show. The edge is build() still returning an object when the patty is missing. A kitchen should not receive that as a confirmed burger. This program does not refuse inside build. It prints none or missing so you can see which part was skipped. A version two can refuse a missing patty inside build(). Version one shows the gap. It does not hide it.
-
-## 2. Factory
-
-The factory method here is MealMaker.make. The string veg returns a VegPlate, egg returns an EggPlate, and any other string returns null. The desk prints refused soup for that null. This is not a menu API from Swiggy. Adding a second class changes a branch inside make, not the screens. O shows up here, and not fully, because make itself is edited. A map is better when the kinds grow. With two kinds, the if is fine.
-
-### 2.1 Veg and egg
-
-The MealDesk dry run is three lines. MealMaker.make(veg).plate() prints veg thali. make(egg).plate() prints egg thali. make(soup) is null, so the desk does not call plate() and prints refused soup. Calling plate() on null would crash, and that is the edge the program avoids. If soup became a veg thali, the third line would be veg thali and the bug would hide. The refusal line shows the bug. The caller learns that the kind is wrong.
-
-The order inside equals is an edge too. kind.equals(egg) crashes when kind is null. The program uses the idea of egg.equals(kind): the constant comes first, so a null kind does not crash, and the method returns a null plate. In the dry run soup is not a null reference. soup is an unknown string. The two edges differ: an unknown string, and a null string. In an interview, say the factory will not crash on either a null kind or an unknown kind. Unknown is refused. Treating a null input as refused as well can be version two. Here soup is the unknown sample.
-
-This factory prints a veg thali, an egg thali, and refused soup.
+The caller asks for veg, egg, or soup. Soup is not on the desk.
 
 ```java MealDesk.java run
 interface MealPlate {
@@ -88,23 +71,7 @@ egg thali
 refused soup
 ```
 
-### 2.2 When a map fits
-
-The dry run for two kinds already works with an if: veg thali, egg thali, refused soup. At ten kinds that if becomes long and one branch will return the wrong plate. A map can hold kind to class. That growth is the edge. In an interview, do not say an if is always wrong. Say: an if for two, a map for more, and never new on the screens. A menu in an app like Swiggy can be long. The lesson has three inputs so you can see the refusal. The map's code is not in this file. The idea is.
-
-Do not turn the factory into a database. The dry run is three strings in memory. The edge is reading the kind from SQL, then returning a veg thali when the connection fails. That hides the failure. The lesson factory is pure: an input string, and a plate or null. There is no network. If you later read kinds from a file, unknown should still be refused, not defaulted to veg. The refusal is the expected result of the test. Do not turn soup into veg just to look green.
-
-## 3. Builder
-
-A builder makes one object in steps. BurgerMaker methods for bun, patty, and sauce return this, so the calls can chain. build() returns that same object. The full dry run is sesame bean mint. The partial dry run is sesame bean none. This is not code for a burger SKU at Swiggy. The chain helps because the argument's role is in the method name. none without sauce is clear. null would look strange on a slip.
-
-### 3.1 Chain and build
-
-BurgerOrder runs two builders. The first sets bun sesame, patty bean, sauce mint, then build. describe() prints sesame bean mint. The second sets bun sesame, patty bean, skips sauce, then build. describe() prints sesame bean none, because the default sauce is none. Read both dry-run lines together. The edge is calling build() twice on one builder and changing sauce in between. You get the same object both times, and the earlier line changes too. A new burger needs a new BurgerMaker.
-
-Returning this is the chain. bun() returns the maker, so .patty() can run on it. The mint line of the dry run is built from that chain. The edge is a void method when you still try to chain. That will not compile. In this program all three methods return the maker. In an interview, do not call the builder only pretty syntax. Say: optional part, named step, a default that is not null, and a new maker for each order. sesame bean none proves that default.
-
-This builder prints a full burger and a burger with no sauce.
+The burger is built from bun, patty, and sauce. A missing sauce is the word none, not a crash.
 
 ```java BurgerOrder.java run
 class BurgerStack {
@@ -158,183 +125,90 @@ sesame bean mint
 sesame bean none
 ```
 
-### 3.2 A missing patty
+Ask for veg, then egg, then soup. The lines are veg thali, egg thali, refused soup. Then build a burger with sesame, bean, and mint. The line is sesame bean mint. Build another with sesame and bean and no sauce. The line is sesame bean none. The factory refused an unknown meal. The builder accepted a missing optional part and named it.
 
-If someone sets only bun sesame and calls build, describe is not a finished burger. It is sesame missing none. The bun was set, the patty stayed at the default missing, and the sauce stayed at the default none. This dry run is not the program's second line, because the program does set the patty. You can still run it on paper. The kitchen edge is that a ticket with a missing patty should not reach a cook. Version one shows the string so the bug is visible. Version two can make build() return no object when the patty is missing. Say the difference.
+An interview design is finished when someone else can implement the class from your sentences. Name the field that stores the fact. Name the method that is allowed to change it. Name the line the method returns when the change is refused. If you skip the refusal, the happy path is a demo and not a rule. The programs in this course fix the input in main so the build can check that refusal. A spot that already holds a plate prints full. A seat that is already booked prints taken. A floor outside the shaft prints reject. A bill that does not divide prints a remainder. A cache get that finds nothing prints miss and does not invent a key. A roll that would pass the last square leaves the token where it was. A second cancel refunds nothing because the coins already left. Those lines are the design. The class name is the label you add after you can recompute the line. When two classes appear, ask which one owns the field. The parking spot owns the plate. The hall owns the map of seats. The checkout desk owns no payment vendor. It owns a port. The factory owns the mapping from a name to a meal. The trip owns no fare number. The plan does. If both classes think they own the same field, the next edit will break one of them and the print will drift. Draw the box only after you can say the field, the method, and the refusal. A box with only a name is a noun you have not cut out of the sentence yet. Adverbs such as quickly are not classes. Numbers such as a price often are fields, even though they look small. Keep the method small enough that the printed line is one decision. A method that parks, charges, and emails is three reasons to change wearing one name. Split them until each print belongs to one class. Then read the output fence from the top and match each line to that decision. If a line has no decision, delete it. If a decision has no line, the build is not checking the rule you care about. Trace one object, not the whole system. Pick the spot, the seat, the lift, the cache, or the coin box. Write its fields on one line. Apply one method. Write the fields again. If a field changed and the print does not mention it, the caller cannot see the rule. If the print mentions a change and no field moved, the method is lying. Do this on paper before you trust the class name. A second object appears only when the first object would have to change for a new reason. The receipt does not belong in the amount gate. The banner does not belong inside publish. The sauce does not force a new burger class. Pass the collaborator in, or wrap it, or notify it. Then the build's second line is the proof: full, taken, reject, remainder, miss, or refund 0. Match that word to the field you wrote down. That match is the whole of low-level design in this course.
 
-Keep validation in the builder or in the caller, in one place. The dry run sesame bean none shows the caller a missing sauce, not a missing patty. The edge is checking in two places. If the maker refuses and the desk also refuses, the error arrives twice and the messages can differ. Choose one rule. In this lesson the maker fills defaults and prints. The desk refuses soup on its own, not the burger. Do not mix one pattern's error with the other pattern's error.
+## Dry run
 
-## 4. When plain new is enough
+veg maps to veg thali. egg maps to egg thali. soup is not a key, so the line is refused soup. First burger has three parts. Second burger has two parts and the sauce slot prints none. Read each printed line again and name the field that changed, or the field that stayed, before you leave the sample.
 
-Not every object comes from a factory. A name and a price, as on a PlateItem, can come from a constructor directly. A factory is for choosing a subclass. A builder is for optional parts. This is not a request to put a pattern on every DTO in an app like Swiggy. A dry run of idli 40 can use a constructor, with no MealMaker. The edge is saying a pattern name without showing where new lives. An interviewer will ask for the place.
+## Common mistakes
 
-### 4.1 Two fields
-
-Dry run: new PlateItem(idli, 40). There are two fields and no subclass. A factory would not choose anything here. Picture the output order 12 idli 40, which is close to a later program, and the point here is creation. The edge is creating IdliItem and DosaItem as separate classes when the only difference is a string. That is a wrong use of a factory. One class, one name field. A separate class belongs when the behaviour differs, such as veg thali and egg thali returning different text from plate().
-
-Tests stay small with the same rule. A constructor test: name idli, price 40. A factory test: veg, egg, refused soup. A builder test: sesame bean mint and sesame bean none. Three tests, three questions. The edge is proving all three patterns in one test. On failure you will not know which new was wrong. Keep them apart. That split helps a review in a delivery app like Swiggy. The names here belong to the lesson.
-
-### 4.2 A caution about singleton
-
-A singleton means one object and global access. Picture a dry run: the first order builds a veg thali and the maker keeps last kind as veg. The second order reads last kind without passing a kind and gets a veg thali again, even though it asked for egg. That shared state is the edge. MealMaker in this chapter is a static method and does not store last kind, so it is not a singleton. Each call sees its own input. It becomes global when you keep the last result.
-
-A singleton is awkward in tests because order starts to matter. If the veg test runs first, the egg test might see veg. The three dry-run lines veg, egg, and refused soup stay stable only when there is no last kind. The edge is forgetting a reset. In an interview, mention a singleton sometimes for config, not for a meal. Factory and builder are the working patterns in this chapter. Keep their output ready: veg thali, egg thali, refused soup, sesame bean mint, and sesame bean none.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The caller says veg or egg, and the factory picks the class. | The screen does not write new VegPlate.
-line: An unknown soup is refused, not turned into a veg thali. | Show the bug.
-line: A builder sets bun, patty, and sauce in named steps. | The role is in the method name.
-line: A skipped sauce prints none, not null. | Default is a word you can read.
-line: A direct new is enough for one class with two fields. | Do not add a factory for idli and 40.
-line: A singleton meal maker can leak the last kind into the next order. | Tests then depend on order.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Letting every screen call new for a meal.
+- Using a builder for an object that has one required field and no options.
+- Throwing on a missing sauce when the design said the sauce is optional.
+- Returning null for soup. The sample says refused soup so the caller can print a reason.
 
 ## Summary
 
-- **1. Where new lives.** The dry run is in words for now, and the program is in the next section. The caller passes kind veg. The maker builds a VegPlate. plate() returns veg thali. A second call on egg returns egg thali. The screen does not write the name VegPlate. The edge is a copy-paste if. If three screens keep their own if on kind egg and one screen is not updated, egg becomes a veg thali there too. The factory stops that drift inside one method. An app like Swiggy can have many kitchens, and here there are only two kinds.
-- **2. Factory.** The MealDesk dry run is three lines. MealMaker.make(veg).plate() prints veg thali. make(egg).plate() prints egg thali. make(soup) is null, so the desk does not call plate() and prints refused soup. Calling plate() on null would crash, and that is the edge the program avoids. If soup became a veg thali, the third line would be veg thali and the bug would hide. The refusal line shows the bug. The caller learns that the kind is wrong.
-- **3. Builder.** BurgerOrder runs two builders. The first sets bun sesame, patty bean, sauce mint, then build. describe() prints sesame bean mint. The second sets bun sesame, patty bean, skips sauce, then build. describe() prints sesame bean none, because the default sauce is none. Read both dry-run lines together. The edge is calling build() twice on one builder and changing sauce in between. You get the same object both times, and the earlier line changes too. A new burger needs a new BurgerMaker.
-- **4. When plain new is enough.** Dry run: new PlateItem(idli, 40). There are two fields and no subclass. A factory would not choose anything here. Picture the output order 12 idli 40, which is close to a later program, and the point here is creation. The edge is creating IdliItem and DosaItem as separate classes when the only difference is a string. That is a wrong use of a factory. One class, one name field. A separate class belongs when the behaviour differs, such as veg thali and egg thali returning different text from plate().
-- **5. Edge.** Turning unknown into veg hides the bug.
+- The factory is the only place that maps a name to a meal.
+- veg thali, egg thali, and refused soup are the three lines.
+- A builder gathers parts, including an optional sauce.
+- sesame bean mint is complete. sesame bean none omitted the sauce.
+- Unknown meals are refused. Missing optional parts are named, not thrown.
 
-## Practice Questions
+## Practice
 
-1. What do make(veg), make(egg), and make(soup) return?
-
-:::answer
-**Answer:** veg thali, egg thali, and refused soup.
-
-1. Take a VegPlate from veg.
-2. Take an EggPlate from egg.
-3. Do not call plate() on soup.
-4. Write refused soup.
-
-**Edges:** Turning unknown into veg hides the bug.
-:::
-
-2. What does the burger print when sauce is skipped?
+1. What does the desk return for soup?
 
 :::answer
-**Answer:** sesame bean none. The default sauce is none, not null.
-
-1. Make a new maker.
-2. Set bun sesame and patty bean.
-3. Do not set sauce.
-4. Write sesame bean none.
-
-**Edges:** Two builds on one maker return the same object.
+refused soup. Soup is not veg and not egg.
 :::
 
-3. When does the difference between a factory and a constructor show up?
+2. What is the line when sauce is missing?
 
 :::answer
-**Answer:** When there are two subclasses. With one class and two fields, a direct new is enough.
-
-1. Give idli 40 to a constructor.
-2. Give veg and egg to the factory.
-3. Do not write the class name on the screen.
-4. Do not write a factory for a single class.
-
-**Edges:** IdliItem and DosaItem are a wrong split when only the string differs.
+sesame bean none.
 :::
 
-4. What is the difference between a null kind and an unknown string?
+3. Who calls new for the thali?
 
 :::answer
-**Answer:** Neither crashes in this factory. Unknown soup is refused. A null input is a separate edge.
-
-1. Keep the constant on the left of equals.
-2. Call soup an unknown string.
-3. Do not call plate() on a null plate.
-4. Write the refused line.
-
-**Edges:** kind.equals crashes when kind is null.
+The desk. The caller passes a name.
 :::
 
-5. Why does a builder chain fail with a void method?
-
-:::answer
-**Answer:** A chain needs the maker returned. The next call does not compile on void.
-
-1. Let bun return the maker.
-2. Call patty on it.
-3. Set sauce mint.
-4. Write sesame bean mint.
-
-**Edges:** A void chain is a compile error, not a runtime bug.
-:::
-
-6. How does a singleton meal maker break a test?
-
-:::answer
-**Answer:** Last kind stays. After a veg test, an egg test can see veg.
-
-1. Do not store last kind.
-2. Let each call see its own input.
-3. Keep veg, egg, and refused soup stable.
-4. Think about a singleton separately for config.
-
-**Edges:** Forgetting a reset lets test order change the result.
-:::
-
-## Assignment
-
-Write a MealMaker that returns a veg thali for veg, an egg thali for egg, and null for soup. The desk prints refused soup for null and does not call plate(). Separately, write a BurgerMaker that returns sesame bean mint for sesame, bean, and mint, and sesame bean none when sauce is skipped. Use a new maker for each burger. Do not read from the keyboard. Keep the public class name the same as the file name. This is not a Swiggy menu.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-When do you use a factory?
+When is a factory enough?
 ---
-When the caller should not write the subclass name. The caller says veg or egg. MealMaker builds a VegPlate or an EggPlate. soup is unknown, so refused soup prints, and plate() is not called on null.
-
-When there is only one class, a direct new is enough, such as idli 40. A factory there is an extra class.
+When the choice is a name and the product is one object. Veg and egg are that shape. Soup shows the refusal path.
 :::
 
 :::qa
-When is a builder better than a constructor?
+When is a builder the better fit?
 ---
-When parts are optional and string arguments can be swapped. bun sesame, patty bean, and sauce mint are named calls. With no sauce, sesame bean none appears, not null.
-
-Two builds on one maker return the same object. A new order needs a new maker. Do not write a builder for two fields.
+When the object has several slots and some may be absent. The burger has bun, patty, and an optional sauce.
 :::
 
 :::qa
-Why not default an unknown kind to veg?
+Why not a constructor with many nulls?
 ---
-Because the caller would not learn that soup is not on the menu. The third line of the dry run is refused soup. That line shows the bug.
-
-Returning a veg thali when a connection fails is hiding. The lesson factory is pure: string in, plate or null out. There is no network.
+The call site cannot tell which null was the sauce. The builder names the slot that stayed empty.
 :::
 
 :::qa
-Why does O not apply fully to this factory?
+What does the caller of the factory know?
 ---
-Because a new kind still asks for a branch inside MealMaker.make. The screens do not change, which is the useful part. make itself is edited, so O is not complete.
-
-A map brings that edit down to one entry when there are ten kinds. An if is easy to read for two kinds. Do not say an if is always wrong.
+The name it asked for and the string it got back. It does not know the class that was constructed.
 :::
 
 :::qa
-Why not make the meal maker a singleton?
+What should you not factory?
 ---
-Because last kind can survive between two orders. After veg, egg can still become a veg thali. Test order starts to change the result.
-
-The maker in this chapter does not store last kind. Each call sees its own input. Consider a singleton sometimes for config, not for a meal.
+An object you construct in one place with no choice. new is clearer there. The printed line is the rule on one input.
 :::
 
-:::qa
-What is the output of the two patterns in this chapter?
----
-Factory: veg thali, egg thali, refused soup. Builder: sesame bean mint and sesame bean none. Both mains run real classes, not a bare print.
+## Problems
 
-plate() does not run on soup. A skipped sauce is not null. Say those two edges in the interview. This is not a Swiggy menu.
-:::
+Read these next. They are the Java tutorial and API pages for classes, interfaces, and maps.
 
+1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
+2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
+3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
+4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
+5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
+6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
+7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
+8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

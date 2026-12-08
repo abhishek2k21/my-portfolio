@@ -1,44 +1,27 @@
 ---
-title: "300 ko teen logon mein"
+title: "Bill baantna"
 slug: splitwise
 section: lld
-description: "A ne 300 pay kiye, share 100 hai, B aur C A ko 100 dete hain, aur 100 teen pe remainder 1 chhodta hai."
-tags: [split, balance, lld]
+description: "300 ko 3 se baantna 100 hai. 100 ko 3 se baantna 33 hai, remainder 1."
+tags: ["split","bill","remainder"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Split ka version one teen log aur ek bill hai. Total 300 hai. Log A, B, aur C hain. A ne poora 300 pay kiya. Share 300 / 3 = 100 hai. B owes A 100. C owes A 100. A ka balance plus 200 hai kyunki usne 300 diye aur 100 uska hissa tha. Doosra program remainder dikhata hai: 300 pe remainder 0, 100 pe remainder 1. Yeh PhonePe ka live split product nahi hai. 300 lesson ka bill hai. Unequal shares aur tax version two hain.
+Jo split remainder chupke gira de woh paise banata hai ya khota hai. 100 ko 3 se divide sabke liye 33 nahi hai bina bache ke. Class ko share aur remainder bolna hai, aur group ko bolna hai kisne pay kiya.
 
-Class GroupBill settle total aur people se share ya uneven return karti hai. 300 aur 3 share 100 dete hain. 100 aur 3 uneven 100 dete hain kyunki remainder 1 hai. Edge zero people hai, jise no people kehte hain, divide by zero nahi. Edge doosra paise ka remainder hai jo equal split chhupa deta hai. Agar aap 100 / 3 ko 33 print karke 1 bhool jao to koi ek rupaya gayab hai. Version one remainder dikhata hai, use kisi ke upar chup chap nahi daalta.
+## Definition
 
-## 1. Kaun ne pay kiya
+GroupBill.settle share 100 return karta hai jab 300, 3 se divide ho. Main phir kahani ka naam leta hai: A ne 300 pay kiye, B A ko 100 dena hai, C A ko 100 dena hai. A pehle hi pay kar chuka, isliye A, A ko nahi dena. ShareMath integer share aur remainder return karta hai. 300 aur 3 hai share 100 remainder 0. 100 aur 3 hai share 33 remainder 1. Remainder woh rupaya hai jo aapne assign nahi kiya. Use print se hata dena kitab ko unbalanced chhupa deta hai.
 
-Requirement: three friends share one bill equally, and one of them paid the shop. Data total 300, payer A, people 3. Class bill, method share. Yeh PhonePe ka group API nahi hai. Payer ka naam isliye zaroori hai kyunki share akela yeh nahi batata kisne paisa diya. Bina payer ke 100 sirf ek number hai, debt nahi.
+Low-level design ko classes ki tarah padho, servers ke drawing ki tarah nahi. Class ek noun hai jiske paas data hai jise woh badal sakti hai. Method ek verb hai jo ya to data badalta hai ya uske baare mein sawal ka jawab deta hai. Agar do verbs ek class pe hon aur alag wajah se badlein, unhe alag karo. Agar caller ko concrete class pata honi chahiye, interface pe depend karo aur concrete class bahar se do. Build har file ko Java 21 ke liye compile karti hai aur printed lines check karti hai. Wohi lines dry run hain. Doosra run wahi lines print karta hai, kyunki input main mein fixed hai. Class ka naam bolne se pehle invariant bolo. Ek spot ek plate rakhta hai ya kuch nahi. Ek seat free hai ya booked. Size 2 ka cache sabse kam recent key bhool jaata hai. Agar aap us field pe ungli na rakh sako jo yeh fact rakhta hai, design abhi ek sentence hai.
 
-### 1.1 Share 100
+## Example
 
-Dry run arithmetic: 300 divided by 3 is 100, remainder 0. Har insaan ka hissa 100 hai, chahe usne shop ko kitna diya ho. A ne 300 diye, isliye uska net plus 200 hai: 300 minus 100. B ne 0 diye, net minus 100. C wahi. Edge yeh hai ki share ko hi debt bol do. B owes A 100, A does not owe A 100. Apna hissa debt nahi hota. PhonePe jaisi app net dikhati hai. Lesson net ko lines mein likhta hai.
+Brute force ek class hai jo park kare, charge kare, print kare, aur har rule yaad rakhe. Better step nouns ka naam leta hai aur har noun ko ek kaam deta hai. Optimal step woh chhota program hai jo build chalati hai: class rule rakhti hai, aur printed lines us rule ko ek input pe lagati hain.
 
-Plus aur minus balance hain. Dry run A plus 200, B minus 100, C minus 100. Sum 200 - 100 - 100 = 0. Edge sum jo zero na ho. Koi rupaya gayab hai ya extra hai. Interview mein bolo balances sum to zero. Agar nahi, to share galat hai. 300 lesson ka hai, kisi group ka private bill nahi.
-
-### 1.2 Debt ki line
-
-Lines ka dry run seedha hai. Pehle share 100, phir A paid 300, phir do owes. Teen logon ki list mein payer ko owes line nahi milti. Edge A owes A 100 likh dena. Woh net ko tod dega, kyunki A phir minus bhi hai aur plus bhi. Program woh line nahi deta. Interview mein sirf do debts bolo. PhonePe jaisi app self transfer nahi dikhati. Lesson bhi nahi.
-
-Simplify baad mein hai. Dry run already simple hai: do equal debts to A. Edge B owes C aur C owes B jaisa cycle banana jab ek payer ho. Zarurat nahi. Version one min transfers nahi dhundta, seedha payer ko pay karta hai. Jab kai logon ne alag amounts diye hon tab simplify version two hai. Abhi ek payer hai. Use complex mat banana.
-
-## 2. Program 300
-
-SplitBill char lines print karta hai: share 100, A paid 300, B owes A 100, C owes A 100. settle(300, 3) share return karta hai kyunki 300 % 3 == 0. Yeh PhonePe ka receipt nahi hai. Char lines poora equal split hain. Remainder is file mein nahi, agle program mein hai.
-
-### 2.1 Char lines
-
-Dry run output ko order mein padho. share 100 batata hai divide hua. A paid 300 batata hai payer. B owes A 100 aur C owes A 100 debts hain. Sum of debts 200, jo A ke extra 200 se match karta hai. Edge ek line mein sab chipka dena: A paid 300 B 100 C 100. Fail ka reason gayab ho jayega. Alag lines rakho. PhonePe jaisi app rows dikhati hai. Lesson println rows hain.
-
-settle people <= 0 pe no people return karta hai, divide nahi karta. Dry run people 3 hai, isliye yeh line print nahi hoti. Edge 0 log. 300 / 0 crash karega agar guard na ho. Program guard rakhta hai. Interview mein bolo check the count before you divide. Negative people bhi no people hai is code mein, kyunki <= 0. Version one happy path 3 hai. Crash ko trace mein mat laao.
-
-Yeh program 300 ko teen logon mein baantta hai: share 100, aur B aur C A ko 100 dete hain.
+A ne 300 diye. Teen log baantte hain. B aur C har ek A ko 100 denge.
 
 ```java SplitBill.java run
 class GroupBill {
@@ -74,23 +57,7 @@ B owes A 100
 C owes A 100
 ```
 
-### 2.2 Net 200
-
-Net ka dry run paper pe hai, program plus 200 print nahi karta. Woh do owes se dikhta hai. Edge A ka net 300 bol dena, share subtract kiye bina. Phir sum 300 - 100 - 100 = 100, zero nahi. Galat. Hamesha apna share ghatao. PhonePe jaisi app net balance dikhati hai. Lesson owes lines se net nikalta hai. Dono tarike same hone chahiye.
-
-Do payers version two hain. Dry run ek payer A hai. Edge B ne bhi 50 de diye hon aur aap phir bhi B owes A 100 likho. Galat, B ka net minus 50 hoga: paid 50 minus share 100. Program yeh case nahi chalata. Interview mein bolo version one has one payer. Multiple payers need a paid map. Abhi map nahi hai. Lines fixed hain.
-
-## 3. Remainder
-
-ShareMath do lines print karta hai: share 100 remainder 0, aur share 33 remainder 1. 300 clean hai kyunki teen se poora katta hai. 100 nahi katta, ek rupaya bachta hai. Yeh PhonePe ka rounding rule nahi hai. Remainder dikhana chhupane se better hai. Equal split ka naam tabhi use karo jab remainder 0 ho.
-
-### 3.1 0 aur 1
-
-Dry run: 300 / 3 = 100 aur 300 % 3 = 0, line share 100 remainder 0. 100 / 3 = 33 aur 100 % 3 = 1, line share 33 remainder 1. 33 * 3 = 99, ek rupaya bacha. Edge 33 ko hi share bolkar 1 drop kar dena. Teen log 33 dein to 99 jama honge, bill 100 tha. Ek rupaya short. Program remainder print karta hai taaki short dikhe. PhonePe jaisi app is paise ko kisi rule se baant sakti hai. Lesson rule abhi show hai, assign nahi.
-
-SplitBill uneven 100 return karta hai, share nahi, jab remainder ho. Dry run ShareMath alag se numbers dikhata hai. Edge uneven ko share 33 bana dena. Phir owes lines 33 hongi aur sum match nahi karega. Version one equal split tabhi owes likhta hai jab remainder 0 ho. 100 wale bill pe pehle remainder dikhao, phir ruk jao. Assign version two hai: extra 1 payer ko ya pehle friend ko.
-
-Yeh program 300 pe remainder 0 aur 100 pe remainder 1 print karta hai.
+300 poora divide hota hai. 100 ko 3 se divide karne pe remainder 1 bachta hai.
 
 ```java ShareMath.java run
 public class ShareMath {
@@ -118,183 +85,90 @@ share 100 remainder 0
 share 33 remainder 1
 ```
 
-### 3.2 Kaun lega 1
+300 / 3 hai 100. share 100 print karo, phir A, B, aur C ki teen sentences. Phir 300 % 3 hai 0, isliye remainder 0. 100 / 3 hai 33 aur 100 % 3 hai 1. Kisi ko woh extra rupaya lena hoga, warna shares 100 pe wapas nahi judte. Yeh file remainder report karti hai. Woh insaan nahi chunti.
 
-Teen possible rules paper pe hain. Extra 1 payer A ko mile, to A ne 34 effectively pay kiye share ke hisaab se. Ya pehla friend B extra 1 de. Ya last friend C. Dry run koi rule nahi chunta. Edge chup chap A ko 1 de dena bina bole. Phir numbers match karenge aur interviewer ko rule nahi dikhega. Bolo the remainder is visible and unassigned. PhonePe jaisi app ek default rakhti hogi. Lesson default guess nahi karta.
+Interview design tab khatam hota hai jab koi aur aapki sentences se class bana sake. Us field ka naam lo jo fact rakhta hai. Us method ka naam lo jise use badalne ki ijaazat hai. Woh line bolo jo method tab return karta hai jab badlaav mana ho. Agar aap refusal chhod do, happy path demo hai, rule nahi. Is course ke programs main mein input fix karte hain taaki build us refusal ko check kar sake. Jis spot pe pehle se plate ho woh full print karta hai. Jo seat booked ho woh taken print karti hai. Shaft ke bahar ka floor reject print karta hai. Jo bill divide na ho woh remainder print karta hai. Jo cache get kuch na dhoondhe woh miss print karta hai aur key nahi banata. Jo roll aakhri square paar kare token wahin rehta hai. Doosra cancel kuch nahi lautata kyunki coins nikal chuke. Wohi lines design hain. Class ka naam woh label hai jo aap line dubara nikaalne ke baad jodte ho. Jab do classes dikhein, poocho field ka maalik kaun hai. Parking spot plate ka maalik hai. Hall seats ke map ka maalik hai. Checkout desk kisi payment vendor ka maalik nahi. Woh port ka maalik hai. Factory naam se meal ki mapping ka maalik hai. Trip kisi fare number ka maalik nahi. Plan hai. Agar dono classes sochen ki woh same field own karti hain, agla edit unmein se ek ko todega aur print khisak jaayegi. Box tab banao jab aap field, method, aur refusal bolo. Sirf naam wala box woh noun hai jise aapne sentence se abhi kaata nahi. Quickly jaise adverbs classes nahi hain. Price jaise numbers aksar fields hote hain, chahe woh chhote dikhein. Method itna chhota rakho ki printed line ek faisla ho. Jo method park, charge, aur email kare uske badalne ki teen wajah hain aur ek naam. Unhe tab tak alag karo jab tak har print ek class ki ho. Phir output fence upar se padho aur har line ko us faisle se milao. Jis line ka faisla na ho use hata do. Jis faisle ki line na ho, build us rule ko check nahi kar rahi jo aapko chahiye. Poore system ki jagah ek object trace karo. Spot, seat, lift, cache, ya coin box chuno. Uske fields ek line pe likho. Ek method lagao. Fields phir likho. Agar field badla aur print use na kahe, caller rule nahi dekh sakta. Agar print badlaav kahe aur koi field na hila, method jhoot bol raha hai. Class ke naam pe bharosa karne se pehle yeh kagaz pe karo. Doosra object tab aata hai jab pehla object nayi wajah se badle. Receipt amount gate mein nahi baithti. Banner publish ke andar nahi baithta. Sauce nayi burger class pe majboor nahi karta. Collaborator ko bahar se do, ya wrap karo, ya use notify karo. Phir build ki doosri line proof hai: full, taken, reject, remainder, miss, ya refund 0. Us shabd ko us field se milao jo aapne likha. Yahi is course ka low-level design hai.
 
-Paise aur rupaya. Dry run integers hain. Edge 100.5 jaisa double. Floating share 33.333 chhup jayega print mein. Version one int hai taaki remainder exact ho. Interview mein bolo money in this lesson is whole rupees. Paise aayein to remainder phir se dikhana, drop nahi. PhonePe real paise use karti hai. Yahan 1 ek poora rupee hai.
+## Dry run
 
-## 4. Group baad mein
+Even: share 100, A ne 300 pay kiye, B 100 dena hai, C 100 dena hai. Math: 300 pe remainder 0, 100 pe remainder 1. 33 plus 33 plus 33 hai 99, 100 nahi. Har printed line ko phir padho aur us field ka naam lo jo badla, ya jo ruk gaya, sample chhodne se pehle.
 
-Kai bills aur kai payers ek map maangte hain: naam se paid. Version one char fixed lines hain. Dry run unhi se poora hai. Map abhi mat likho. PhonePe jaisi app history rakhti hai. Lesson ek bill rakhta hai. Map tab jab doosra bill 200 aaye aur purana 300 na mitao.
+## Common mistakes
 
-### 4.1 Ek bill
-
-Doosra bill paper pe 200 ho sakta hai, phir bhi teen log, share alag. Dry run use jodta nahi. Edge 300 + 200 = 500 ko ek share bana dena bina bole ki do events the. History gayab. Version one ek event hai. Interview mein bolo one bill, one trace. PhonePe jaisi app feed dikhati hai. Lesson feed nahi hai. Ek event perfect rakho.
-
-Tax version two hai. Dry run 300 tax ke bina hai. Edge 18 percent chup chap jodkar 354 kar dena hai. Source nahi hai. Bolo tax is a later line, not a silent multiply. 300 hi bill hai jab tak requirement tax na kahe. PhonePe ka GST yahan guess nahi hai.
-
-### 4.2 Close
-
-Close script. share 100. A paid 300. B owes A 100. C owes A 100. share 100 remainder 0. share 33 remainder 1. Dry run yahi hai. Edge self debt, zero people, aur dropped rupee. Tax aur second bill version two. PhonePe ka private group mat describe karo. Balances zero tak sum hote hain.
-
-Agla chapter cache hai, paisa nahi. 100 ko key mat bana dena, kyunki yahan 100 hissa hai. Dry run ka 100 share hai, cache capacity nahi. Har problem apna number rakhti hai. Expected lines roughly same nahi hoti. Remainder 1 ko cache miss mat kehna. Naya trace alag se likho.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A paid 300. The share is 100. B and C each owe A 100. | A ne 300 diye. Share 100. B aur C 100 dete hain.
-line: A's net is plus 200, and the balances sum to zero. | A ka net 200 hai, sum zero.
-line: 100 among three is share 33 with remainder 1. | 100 teen pe 33 aur remainder 1.
-line: I will not call it equal unless the remainder is zero. | Remainder 0 ho tabhi equal.
-line: Zero people returns no people. I do not divide by zero. | Zero log pe no people. Divide nahi.
-line: The extra one rupee stays visible and unassigned. | Ek rupaya dikhta hai, assign nahi.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Floating division use karke 33.33 ko settled rupaya kehna.
+- Remainder gira kar phir bhi kehna ki bill poori baant gayi.
+- A se phir charge karna jab A ne poora bill pay kar diya.
+- Extra rupaya kise mile yeh chunna bina yeh kahe ki aapne chuna.
 
 ## Summary
 
-- **1. Kaun ne pay kiya.** Dry run arithmetic: 300 divided by 3 is 100, remainder 0. Har insaan ka hissa 100 hai, chahe usne shop ko kitna diya ho. A ne 300 diye, isliye uska net plus 200 hai: 300 minus 100. B ne 0 diye, net minus 100. C wahi. Edge yeh hai ki share ko hi debt bol do. B owes A 100, A does not owe A 100. Apna hissa debt nahi hota. PhonePe jaisi app net dikhati hai. Lesson net ko lines mein likhta hai.
-- **2. Program 300.** Dry run output ko order mein padho. share 100 batata hai divide hua. A paid 300 batata hai payer. B owes A 100 aur C owes A 100 debts hain. Sum of debts 200, jo A ke extra 200 se match karta hai. Edge ek line mein sab chipka dena: A paid 300 B 100 C 100. Fail ka reason gayab ho jayega. Alag lines rakho. PhonePe jaisi app rows dikhati hai. Lesson println rows hain.
-- **3. Remainder.** Dry run: 300 / 3 = 100 aur 300 % 3 = 0, line share 100 remainder 0. 100 / 3 = 33 aur 100 % 3 = 1, line share 33 remainder 1. 33 * 3 = 99, ek rupaya bacha. Edge 33 ko hi share bolkar 1 drop kar dena. Teen log 33 dein to 99 jama honge, bill 100 tha. Ek rupaya short. Program remainder print karta hai taaki short dikhe. PhonePe jaisi app is paise ko kisi rule se baant sakti hai. Lesson rule abhi show hai, assign nahi.
-- **4. Group baad mein.** Doosra bill paper pe 200 ho sakta hai, phir bhi teen log, share alag. Dry run use jodta nahi. Edge 300 + 200 = 500 ko ek share bana dena bina bole ki do events the. History gayab. Version one ek event hai. Interview mein bolo one bill, one trace. PhonePe jaisi app feed dikhati hai. Lesson feed nahi hai. Ek event perfect rakho.
-- **5. Edge.** Net 300 bolne se sum zero nahi rehta.
+- 300 ko 3 se divide karne pe share 100 hai. Remainder 0 hai.
+- A ne 300 pay kiye. B aur C har ek A ko 100 denge.
+- 100 ko 3 se divide karne pe share 33 remainder 1 hai.
+- 33 teen baar 99 hai. Gayab rupaya remainder hai.
+- Math remainder report karta hai. Woh use assign nahi karta.
 
-## Practice Questions
+## Practice
 
-1. 300 teen logon mein kaise bat-ta hai?
-
-:::answer
-**Jawab:** Share 100. A ne pay kiya. B aur C A ko 100 dete hain.
-
-1. 300 / 3 = 100 likho.
-2. A paid 300 likho.
-3. B owes A 100 likho.
-4. C owes A 100 likho.
-
-**Edges:** A owes A mat likho.
-:::
-
-2. A ka net kitna hai?
+1. settle(300, 3) kya print karta hai?
 
 :::answer
-**Jawab:** Plus 200. 300 pay kiye, 100 hissa ghata.
-
-1. Paid 300 rakho.
-2. Share 100 ghatao.
-3. Plus 200 likho.
-4. Sum zero check karo.
-
-**Edges:** Net 300 bolne se sum zero nahi rehta.
+share 100.
 :::
 
-3. 100 teen pe kya bachta hai?
+2. A ko kaun dena hai?
 
 :::answer
-**Jawab:** share 33 remainder 1. 33*3 = 99.
-
-1. 100 / 3 = 33 likho.
-2. 100 % 3 = 1 likho.
-3. 1 ko drop mat karo.
-4. Owes tab likho jab remainder 0 ho.
-
-**Edges:** 33*3 bill se ek rupaya short hai.
+B aur C, 100 har ek. A ne 300 pay kiye.
 :::
 
-4. Zero people pe kya hota hai?
+3. 100 ko 3 se baantna kya hai?
 
 :::answer
-**Jawab:** no people. Divide nahi hota.
-
-1. Count check karo.
-2. 0 ya negative pe ruk jao.
-3. no people likho.
-4. 300 / 0 mat karo.
-
-**Edges:** Guard ke bina crash hoga.
+share 33 remainder 1.
 :::
 
-5. Remainder 1 kisko dete ho?
-
-:::answer
-**Jawab:** Abhi kisi ko nahi. Woh dikhta hai, assign nahi hota.
-
-1. Remainder print karo.
-2. A ko chup chap 1 mat do.
-3. Rule ka naam version two mein rakho.
-4. Equal sirf remainder 0 pe bolo.
-
-**Edges:** Chhupa hua rule interviewer ko nahi dikhega.
-:::
-
-6. Do bills ko ek share kyun nahi banate?
-
-:::answer
-**Jawab:** History gayab ho jati hai. Version one ek bill 300 hai.
-
-1. 300 ko alag rakho.
-2. 200 ko version two kaho.
-3. Sum 500 mat banao.
-4. Tax bhi mat jodo.
-
-**Edges:** 18 percent se 354 banana silent multiply hai.
-:::
-
-## Assignment
-
-300 ko 3 se divide karke share 100 print karo. A paid 300, B owes A 100, aur C owes A 100 alag lines mein likho. Phir 100 ko 3 se divide karke share 33 remainder 1 dikhao. 1 ko kisi ke upar chup chap mat daalna. Zero people pe divide mat karna. Keyboard se mat padho. Public class file jaisi ho. Yeh PhonePe ka bill nahi hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-300 ka equal split kya hai?
+Integer division kyun?
 ---
-300 / 3 = 100, remainder 0. A ne 300 pay kiye. B owes A 100. C owes A 100. A ka net plus 200 hai.
-
-A owes A nahi likhte. Balances ka sum 0 hona chahiye. Yeh PhonePe ka receipt nahi hai.
+Is lesson mein rupaya poora number hai. 33.33 is model mein coin ki tarah nahi diya ja sakta.
 :::
 
 :::qa
-100 teen pe equal kyun nahi hai?
+Remainder kis liye hai?
 ---
-100 / 3 = 33 aur remainder 1. 33 * 3 = 99, ek rupaya short. Isliye line share 33 remainder 1 hai.
-
-Remainder dikhao, assign mat karo. Equal ka naam tab jab remainder 0 ho. 1 ko chup chap drop mat karo.
+Bill ka woh hissa jo abhi kisi ko nahi diya. Use chhupao aur shares galat total judenge. Printed line ek input pe rule hai.
 :::
 
 :::qa
-Zero people pe divide kyun nahi karte?
+A, A ko kyun nahi dena?
 ---
-300 / 0 crash hai. settle people <= 0 pe no people return karta hai. Negative count bhi yahi guard hai.
-
-Happy path 3 hai. Crash ko trace mein mat laao. Pehle count, phir divide.
+A ne merchant ko pay kiya. Baaki A ko lautate hain. A ka apna share 300 mein pehle se tha.
 :::
 
 :::qa
-Net 200 kahan se aata hai?
+File kya karne se mana karti hai?
 ---
-A ne 300 diye aur apna share 100 ghata. 200 bacha, jo B aur C ke 100 plus 100 se match karta hai.
-
-Agar net 300 bolo to sum zero nahi rahega. Apna share hamesha ghatao.
+Chunna ki kaun sa dost extra rupaya lega. Woh product rule hai jo aapko bolna hai, chhupa modulo nahi.
 :::
 
 :::qa
-Remainder assign ka rule kya hai?
+Baad ki class kya hai?
 ---
-Version one mein koi rule nahi. 1 dikhta hai, kisi ko nahi milta. Payer ko ya pehle friend ko dena version two hai aur use bolna padega.
-
-Chhupa hua assign interviewer ko nahi dikhega. Show, then stop.
+Kisne kise pay kiya uska ledger. Share method hisaab rehta hai. Ledger record hai. Printed line ek input pe rule hai.
 :::
 
-:::qa
-Do bills aur tax is trace mein kyun nahi?
----
-Ek event 300 hai. 200 jodkar 500 banana history mitaata hai. 18 percent se 354 banana source ke bina multiply hai.
+## Problems
 
-PhonePe GST guess nahi hai. Ek bill perfect rakho. Map tab jab doosra event aaye aur purana bache.
-:::
+Ab yeh padho. Yeh Java tutorial aur API pages hain classes, interfaces, aur maps ke liye.
 
+1. [Java concepts](https://docs.oracle.com/javase/tutorial/java/concepts/index.html)
+2. [Interfaces](https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html)
+3. [Subclasses](https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html)
+4. [Polymorphism](https://docs.oracle.com/javase/tutorial/java/javaOO/polymorphism.html)
+5. [Access control](https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html)
+6. [LinkedHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html)
+7. [Map](https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html)
+8. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
