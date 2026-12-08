@@ -1,334 +1,126 @@
 ---
-title: "Rate Limiter"
+title: "Rate limiter"
 slug: rate-limiter-design
 section: system-design-cases
-description: "A rate limiter counts tokens per user and route, because one client can otherwise consume the whole API. An empty bucket rejects the call."
-tags: [rate-limiter-design, system-design, case-study]
+description: "One atomic check in a shared store. Ten million keys at 64 bytes are 640000000 bytes."
+tags: ["rate-limiter","redis","token"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-In this chapter you design a check that allows or rejects one API call, the way a short interview asks you to. A client is calling an API many times in one second. The three functional jobs are these. Check one user and one route and say whether the call is allowed. Return how many tokens remain after the allowed call. Reject the call when the bucket has no token left. Latency means the wait for one request. Throughput means how many jobs finish in one second. A shard means one slice of the data, a replica means a copy of that data, and idempotency means a repeated request does not do the work twice. You will use those words in this case only when they are part of the design. This is not an internal system from PhonePe.
+A limit that lives in one API process is a lie as soon as you run two processes. Each process counts only what it sees, so a client can send the full budget to every machine. The limiter has to be one decision for one key, shared by every server. The decision also has to be atomic. Two requests that both read 'one token left' will both spend it if the read and the write are separate.
 
-The numbers are a lesson assumption. multiply 200000 by 64 to get 12800000. The unit is bytes of limiter state. The first quantity means one active limiter key, built from a user and a route The second quantity means 64 bytes of token state stored for that key The deep dive has a separate number, 7 3. Start at 4 tokens, add 2 per second for 3 seconds, cap at 10, spend 7, and leave 3. Do not attach these to private PhonePe traffic. You can compute them on paper, and the program is the checkpoint. The seven sections stay in this order: requirements, estimation, API, data model, high-level design, deep dive, and trade-offs.
+Every number below is a lesson assumption. It is not measured traffic from a company. Write the unit beside the number. If a listener changes one input, multiply again before you defend the old total. A box in the diagram is a process or a store. An arrow is a request or a message. The deep dive names the component that fails first: the cache key, the shard key, the queue, the CDN, or the conditional write. The trade-off names what got worse. A design that only lists boxes is unfinished.
+
+## Requirements
+
+Allow a call when the user still has budget. Reject with 429 when they do not. Tell the client the limit, not a 500. Apply the same count no matter which API server received the call. Do not build a dashboard in this case. The job is the allow or reject on the request path.
+
+## Estimates
+
+Ten million users who might call, 64 bytes of state each: the key, the tokens left, and the last refill time. That is 640000000 bytes, about 640 MB, before overhead. The bucket in the lesson holds 10 tokens and refills 1 token each second. A user who sits at 0 for 3 seconds has 3 tokens again, and never more than 10. Memory is the estimate that decides whether this state fits on one shared store.
+
+| Assumption | Value |
+| --- | --- |
+| Keys | 10000000 |
+| Bytes per key | 64 |
+| State bytes | 640000000 |
+| Bucket size | 10 tokens |
+| Refill | 1 token each second |
+
+Do not multiply 10 million by the request rate and call it memory. Memory is keys times bytes. The request rate tells you how many atomic updates the store must finish, which is a separate line if the interviewer asks.
+
+## High-level design
+
+The API server is stateless. It sends the user id to a shared token store and waits for allow or reject. The store owns the counters. A rejected call becomes HTTP 429.
 
 :::diagram
-title: The counter sits in front of the handler
-caption: The counter sits in front of the handler. Under the limit, the handler runs. Over the limit, the handler does not run and the call returns 429.
-lane: api | counter | under limit | handler
-lane: api | counter | over limit | 429
+title: Every API server asks one limiter
+caption: The API servers do not keep their own counters. Each request asks the shared store to spend one token for that user. An empty bucket returns 429.
+lane: API server | user key | shared token store
+lane: empty bucket | 429 | client
 :::
 
-## 1. Requirements
+## Deep dive
 
-Requirements split in two, and the first part is functional, meaning which jobs a person can finish. For a check that allows or rejects one API call there are three jobs. Check one user and one route and say whether the call is allowed. Return how many tokens remain after the allowed call. Reject the call when the bucket has no token left. If the first job passes and the second returns the wrong result, the product is broken, even when the machines are up. The second part is non-functional: how long, how much load, and which mistake you refuse. The check itself must be a short wait, or the limit becomes the slow part. This is not a private requirements list from PhonePe. It is the scope of the lesson, so you do not add a microservice tour outside this scope yet.
+Keep the token count and the timestamp in one value for that user. The update must read them, add the refill for the elapsed time, cap at 10, and subtract one if a token remains. Do that as one operation in the store, not as a get from the API server followed by a set. Two servers doing get-then-set will both see the last token. A script or a single atomic command closes that race. If the store is down, decide in the requirements whether you fail open (allow the call) or fail closed (429). This lesson fails closed, because the point of the limiter is to protect the service. A local fallback counter is a different product and will drift across servers.
 
-### 1.1 Functional jobs
+## Trade-offs
 
-Write the functional list as verbs, not as boxes. Check one user and one route and say whether the call is allowed. Without that, you start choosing a database while the question is what the person receives. Return how many tokens remain after the allowed call. Reject the call when the bucket has no token left. Say the three in one breath, then stop. If the interviewer asks what else, say the third job, the failure or expiry case, is already in scope, not a new product. This is not a copy of a PhonePe feature announcement, because we are building a small lesson system.
+One shared store makes the count true and adds a network hop to every request. Fail closed protects the service and rejects everyone when the store is sick. Fail open stays up and lets a burst through. A coarser key, such as one bucket per IP, saves memory and punishes every user behind that address.
 
-A wrong functional answer is 'the system should scale.' That is a non-functional line, not a job. A job is something you can demo: send 7 checks after a refill and see 7 allowed and 3 tokens left in the deep-dive program. Without a demo, a requirement is a wish. So you also keep an example input and an example output in mind, even if you write them in the API section. If the demo shows the wrong output, you cannot repair it by adding servers. Correct result first, then load.
-
-### 1.2 Non-functional limits
-
-Non-functional lines need a number, or they are slogans. The check itself must be a short wait, or the limit becomes the slow part. Many app machines must see the same remaining tokens for one user. allowing a call after the bucket is already empty. Latency means the wait for one request. Throughput means how many jobs finish in one second. Do not melt both into the word fast. There is no private PhonePe SLA here. The number will come from the next section's lesson assumption, so here you name the unit and there you multiply.
-
-Another non-functional point is availability, but do not leave it half-said with a partition story before the CAP ideas are in place. In this case it is enough that Many app machines must see the same remaining tokens for one user. Do not invent a percent uptime and attribute it to PhonePe. Say lesson assumption, and say the condition where you accept a failure. The difference between failing open and failing closed belongs in the deep dive or the trade-off. Here, write which wrong result the person must not see.
-
-## 2. Estimation
-
-The first sentence of an estimation is the assumption, not a dashboard. The first quantity means one active limiter key, built from a user and a route The second quantity means 64 bytes of token state stored for that key The lesson assumption says: multiply 200000 by 64 to get 12800000. The result is 12800000 bytes of limiter state. The program prints 12800000. This is not PhonePe traffic. Do not turn 12800000 into a headcount without a unit. Throughput is a rate, not a census.
-
-### 2.1 Compute on paper
-
-On paper write three lines. multiply 200000 by 64 to get 12800000. 200000 active keys and 64 bytes of state on each key, so 12800000 bytes. If the result is off by a zero, you applied the wrong operator. Do not blame the program. This arithmetic is not a concept model. It is integer arithmetic. It was not copied from an internal monitoring file at PhonePe.
-
-If the first quantity doubles to 400000 and the second stays 64, the new result is 25600000. Remembering the old 12800000 is useless once the assumption changes. So remember the formula, not a recited output. A peak would be a separate assumption. The number in this lesson is the straight arithmetic you were given. Do not quietly hide a peak inside 12800000.
-
-### 2.2 Check with the program
-
-The program is worth trusting only after you have the same number on paper. 200000 active keys and 64 bytes of state on each key, so 12800000 bytes. The output 12800000 is a checkpoint, not a revelation. If you run the program first and memorize the number, you will freeze on the next assumption. Read the comment. It states the lesson assumption. The name PhonePe is not a claim inside that comment.
-
-The second program, BucketRefill.java, is not a substitute for the estimation. It computes the deep-dive number 7 3. Do not add the two outputs unless the units match. 12800000 and 7 3 answer different questions. So only the first program sits in the estimation section. The second comes later, after you have explained the mechanism.
-
-This program runs one estimation sum for a check that allows or rejects one API call. The lesson assumption is: 200000 active keys and 64 bytes of state on each key, so 12800000 bytes. The output is 12800000. This is not a private PhonePe QPS or storage figure, because the numbers are fixed in the source so you can match them on paper. There is no input prompt. You put the unit back in the sentence. The program prints only the integer result.
-
-```java LimitStateBytes.java run
-public class LimitStateBytes {
-    public static void main(String[] args) {
-        // lesson assumption: 200000 active keys and 64 bytes of counter state each
-        long bytes = 200000L * 64;
-        System.out.println(bytes);
-    }
-}
-```
-
-**Expected output**
-
-```output
-12800000
-```
-
-## 3. API
-
-An API is made of resource names, not of verbs stuffed into the path. The two calls in this case are these. POST /limits/check takes a user and a route and returns allowed plus remaining. The status code tells the client what to do next. 400 means the user or the route is missing. 429 means the bucket rejected the call. Do not put a secret in the path, because logs keep the URL. This is not a real public API document from PhonePe. It is a small lesson contract, so two calls are enough.
-
-### 3.1 Two resources
-
-Do not glue create and read onto one path where the method difference disappears. POST /limits/check takes a user and a route and returns allowed plus remaining. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
-
-The response should carry the fields the client needs for the next step, not the entire row. The client needs allowed and remaining, not the whole bucket history. Stuffing extra fields makes an internal column public, and you cannot remove it later. A page or a cursor is needed when a list is long. In this case, this lesson has no list of old checks, so a cursor is out of scope. All of this is a lesson contract. Do not guess the shape of PhonePe's production JSON.
-
-### 3.2 Bad input and a missing row
-
-Do not merge 400 and 404 into one word, error. 400 means the user or the route is missing. 429 means the bucket rejected the call. On a 400, a retry with the same input is useless. On a 404, a retry is useless until someone creates the resource. 500 means the server itself broke. Do not disguise it as 400, because the client cannot beat a 500 by fixing input. This lesson is not counting 500s. It is keeping the client's mistakes separate.
-
-Keep a short code and one sentence in the body that names the next action. The user id or the route name is missing. There is no limiter config for that route. Do not give the client a stack trace. A stack trace reveals an internal path and does not tell the person the next step. Idempotency, meaning a repeated request does not do the work twice, is a separate API rule. Mention it when a write can be retried. In this case the retry risk on the write is: a rejected call retried at once will be rejected again until tokens refill.
-
-## 4. Data model
-
-The data model is the rows the two API calls stand on. One row holds the key, the token count, and the last refill time. The primary key is the column that keeps one row distinct from another. The primary key is user plus route, because that is the bucket you must find. Without a key you will treat two rows as one, or one row as two. This is not a schema dump from PhonePe. It is the smallest table for the lesson, so add a column only when some call reads it.
-
-### 4.1 Which row
-
-Map the row to the API. The create call inserts the row. The read call finds that row by key. One row holds the key, the token count, and the last refill time. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. last refill time is what lets you add tokens for the seconds that passed. Keep names plain. A clever abbreviation will stall you next week.
-
-Do not stuff two facts into one row when their lives differ. The live token count and the audit log of rejects have different lives. Different lives means one fact updates and the other does not. Keep them in one row and you get locks and stale data together. This lesson stops at one primary table so the picture stays small. Name a second table when a list starts hiding inside the first row.
-
-### 4.2 Key and lookup
-
-When you choose the key, ask whether the read path has that value. The primary key is user plus route, because that is the bucket you must find. If the client has only a different identifier, you either add a second index or the API must return the first key. The difference between a random key and a sequential key belongs in the deep dive when order or guessability matters. Here, the key must be unique. A duplicate key should fail the insert, not silently create a second row.
-
-Do not make the lookup a full table scan. At 12800000 bytes of limiter state, a scan is expensive, because every read touches every row. An index on the key takes you straight to the row. That idea belongs to the SQL course. This is only a reminder. If you choose the wrong key, the index lands on the wrong column and the read path gets slow. So the key and the most common read should be the same.
-
-## 5. High-level design
-
-A high-level design should fit in three boxes, or you will get lost in detail. The three boxes are the API, a shared counter store, and the bucket rule inside the check. Write path: read the key, add tokens for elapsed seconds, cap them, and spend one if any remain. The read path reads that same data by key, and if there is a cache box it looks there first. Do not say 'then magic happens' on the line between boxes. 12800000 bytes of limiter state sit on the read path, and writes are 200000 per second. This is not an architecture diagram from PhonePe.
-
-### 5.1 Three boxes
-
-Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the API, a shared counter store, and the bucket rule inside the check. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 12800000 and writes are 200000, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
-
-Say failure with the box. If the store is down, writes stop. If the service is down, the client gets a 500, not a 400. If the cache is down, the read can fall through to the store, more slowly, if you wrote it that way. If the shared store is down, this lesson fails closed and rejects the call. Without that line you drew only the happy path. That is the interviewer's next question.
-
-### 5.2 Write path and read path
-
-Say the write path as numbered steps. read the key, add tokens for elapsed seconds, cap them, and spend one if any remain. Validation should stop at The user id or the route name is missing. and should not reach the store. The read path is the reverse: take the key, load the row, and if it is missing, There is no limiter config for that route. Show the two paths as separate arrows. One arrow will mix create and the later read.
-
-Do not make the read path as heavy as the write path. Reads are 64 times the writes in this assumption, so their path should be short. If every read asks another service for permission, you created 12800000 extra calls. Do not call the payment service just to decide a token. Keep a permission check or an extra lookup only when the wrong result would otherwise reach the person. Otherwise do it once on the write path and store the result in the row.
-
-## 6. Deep dive
-
-The deep dive stops at the one place the design can break. The hard part is refilling tokens for elapsed time without crossing the cap, then spending only what remains. The program computes this part's number, 7 3. Start at 4 tokens, add 2 per second for 3 seconds, cap at 10, spend 7, and leave 3. Do not draw the other boxes again here. The interviewer accepted the high-level picture. Now they want to see you run one mechanism in steps. This is not a claim about an internal PhonePe algorithm.
-
-### 6.1 The one mechanism
-
-The hard part is refilling tokens for elapsed time without crossing the cap, then spending only what remains. Do not spread it past three steps. Step one is the input. Step two is the rule. Step three is the output 7 3. tokens become min(10, 4 + 2 * 3), then allowed is min(tokens, 7) and left is tokens minus allowed. If you open a new database, a new queue, and a new cache here together, you are giving a second high-level design, not a deep dive. Pick one mechanism and run it to the end. A second mechanism waits until the first one is finished.
-
-Tie the risk to a number. A counter kept only inside one process lets the same user pass the limit on the other machines. If the risk is rare, say how rare, using the lesson assumption, not the phrase 'sometimes'. If you hide the risk and only show the happy number 7 3, the interviewer will ask for the edge and you will have no line ready. Write the edge now. It returns in the practice.
-
-### 6.2 Check the number
-
-Start at 4 tokens, add 2 per second for 3 seconds, cap at 10, spend 7, and leave 3. Write this walk before the program. The output 7 3 means something only if you can say which line produced it. If the code has a loop, write one iteration on paper, not all of them, until the pattern shows. Then match the full output. This is not a screenshot of a PhonePe production metric.
-
-If the output does not match, check the assumption, then the operator. An off-by-one usually appears when you ignore a remainder or treat a boundary as inclusive by mistake. If elapsed time is 0, the start stays 4, allowed is 4, and left is 0 when the spend is 7. Do not edit the program until the paper gives the same wrong number. Otherwise you are turning the code into an answer key.
-
-This second program computes the deep-dive number: Start at 4 tokens, add 2 per second for 3 seconds, cap at 10, spend 7, and leave 3. The output is 7 3. This is also a lesson assumption, not a measured production counter from PhonePe. Run the same steps on paper first, then match stdout. The file is one public class, with a comment, and it ends by itself.
-
-```java BucketRefill.java run
-public class BucketRefill {
-    public static void main(String[] args) {
-        // tokens refill, then each allowed check spends one, up to the cap
-        int capacity = 10;
-        int tokens = 4;
-        int refillPerSec = 2;
-        int elapsed = 3;
-        int spend = 7;
-        tokens = Math.min(capacity, tokens + refillPerSec * elapsed);
-        int allowed = Math.min(tokens, spend);
-        int left = tokens - allowed;
-        System.out.println(allowed + " " + left);
-    }
-}
-```
-
-**Expected output**
-
-```output
-7 3
-```
-
-## 7. Trade-offs
-
-A trade-off means you accept a loss along with a gain. A shared store keeps one bucket correct across machines. A local map is faster and wrong under load. Do not call either side best without a cost. The interviewer will ask for the cost. The lesson numbers, 200000 writes and 12800000 bytes of limiter state, show which side is expensive. This is not an internal policy of PhonePe. You state the choice with the assumption, so if the assumption changes tomorrow the choice can change too.
-
-### 7.1 What you gain
-
-every machine sees the same remaining tokens for that user and route The gain shows up when Return how many tokens remain after the allowed call. If the gain is only 'our system is modern,' it is a slogan, not a gain. Tie it to 12800000 or to 7 3. Do not write a gain you cannot justify with a number. Do not say that PhonePe made this choice. You do not have that fact.
-
-Say the gain in one sentence, then wait for the cost. A long list of benefits hides the cost. every machine sees the same remaining tokens for that user and route That is enough. The next subsection names the loss. Keep both in mind, or you become a lawyer for one side.
-
-### 7.2 What you give up
-
-every check pays a read and a write to the shared store, so the limiter can become the hot row Do not change 12800000 just to make this cost look small. If the cost shows the person a wrong result, it can be larger than latency. A counter kept only inside one process lets the same user pass the limit on the other machines. Say which person feels the cost: A client is calling an API many times in one second. If no person feels it, you may have chosen the wrong cost and you are turning an infrastructure inconvenience into a product loss.
-
-Write the switch rule in advance. the shared store's own latency is larger than the API you are protecting Without a rule you stay stuck on the first choice, even if 64 changes to 1. The last interview line is: assumption, choice, cost, and the number where you would switch. Then stop. Do not invent a roadmap for PhonePe.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: The three jobs are the functional scope for this rate limiter lesson. | The three jobs are the functional scope.
-line: The lesson assumption says multiply 200000 by 64 to get 12800000. | Say the lesson assumption as multiply 200000 by 64 to get 12800000.
-line: Latency is the wait for one request. Throughput is how many finish per second. | Latency is one request's wait. Throughput is how many finish per second.
-line: The deep-dive check prints 7 3.
-line: I will say the gain and the cost before I call either side best. | Say the gain and the cost before calling either side best.
-line: These figures are a lesson assumption, not a private PhonePe measurement.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+Walk the case out loud in the same order every time, because a listener who is lost cannot check your arithmetic. Start with the jobs a person can finish, including the failure they must not see, such as a double charge, a missing redirect, or a sold unit you do not have. Then write the assumptions in a column with units. Multiply once. Read the product back with the unit still attached. A rate per second is not a count of users, and a byte total is not a request rate. If the listener changes one factor, cross out the old product and compute the new one before you defend a machine count. The picture comes next. Name every box as a process or a store, and every arrow as a request or a message. If you cannot say what the arrow carries, delete it. The deep dive is one component, not a tour of every box. Pick the one that breaks first under the estimate you just did: the cache key, the shard key, the queue retry, the conditional row update, or the CDN in front of large bytes. Say how a retry behaves. A second delivery of the same id should not do the work twice. Say what is stale on purpose. A replica, a feed cache, and an edge copy can all be behind the source, and that is acceptable only when you named it. Close with the loss. Every design above makes something worse: a faster read that can be old, a shard that forces another query to ask every machine, a direct upload that means the API never saw the bytes, a shared limiter that adds a hop to every call. If you stop at the boxes, you have not finished. None of the rates in these lessons are a measurement of a live company. They exist so you can recompute. When you are unsure which box is the deep dive, follow the biggest number. If the number is redirects, talk about the cache key and the shard. If the number is bytes on the wire, talk about the CDN or object storage and keep the API off that path. If the number is a single hot row, talk about the conditional update and do not hide it inside an average. If the number is a retry, talk about the id that makes the second attempt boring. Draw that path and stop adding boxes. Say the failure the person must not see, then the component that prevents it, then the number that justified that component.
 
 ## Summary
 
-- **1. Requirements.** Write the functional list as verbs, not as boxes. Check one user and one route and say whether the call is allowed. Without that, you start choosing a database while the question is what the person receives. Return how many tokens remain after the allowed call. Reject the call when the bucket has no token left. Say the three in one breath, then stop. If the interviewer asks what else, say the third job, the failure or expiry case, is already in scope, not a new product. This is not a copy of a PhonePe feature announcement, because we are building a small lesson system.
-- **2. Estimation.** On paper write three lines. multiply 200000 by 64 to get 12800000. 200000 active keys and 64 bytes of state on each key, so 12800000 bytes. If the result is off by a zero, you applied the wrong operator. Do not blame the program. This arithmetic is not a concept model. It is integer arithmetic. It was not copied from an internal monitoring file at PhonePe.
-- **3. API.** Do not glue create and read onto one path where the method difference disappears. POST /limits/check takes a user and a route and returns allowed plus remaining. POST creates a resource. GET reads an existing resource and should not create a new one when repeated. If GET writes, a retry does the job twice. So keep the read path away from side effects. Add a third call only when the interviewer asks. Otherwise you are growing the scope.
-- **4. Data model.** Map the row to the API. The create call inserts the row. The read call finds that row by key. One row holds the key, the token count, and the last refill time. If a column appears in no call, drop it. In an interview, 'we might need it later' does not justify a column. Timestamps are useful when expiry or order matters. last refill time is what lets you add tokens for the seconds that passed. Keep names plain. A clever abbreviation will stall you next week.
-- **5. High-level design.** Write one job per box. The client sends the request. The service decides. The store keeps the row. The three boxes are the API, a shared counter store, and the bucket rule inside the check. If you draw five boxes and two of them do the same job, the interviewer will ask you to merge them. Make the cache a separate box from the store when the read rate is far above the write rate. Here the read rate is 12800000 and writes are 200000, so a cache is justified when the deep dive uses it. Do not write class names inside the box. That is low level.
+- A per-process counter is not a limit once two API servers run.
+- Ten million keys at 64 bytes are 640000000 bytes of lesson state.
+- The bucket holds 10 and refills 1 token each second, never past 10.
+- Spend the token in one atomic update so two callers cannot take the last one.
+- This lesson fails closed with 429 when the store cannot answer.
 
-## Practice Questions
+## Practice
 
-1. What is the lesson-assumption result? The first quantity is 200000 and the second is 64.
-
-:::answer
-**Answer:** On paper, multiply 200000 by 64 to get 12800000. The unit is bytes of limiter state.
-
-1. The first quantity is 200000.
-2. The second quantity is 64.
-3. Arithmetic: multiply 200000 by 64 to get 12800000.
-4. This is bytes of limiter state, not users.
-
-**Edges:** If the first quantity doubles to 400000 and the second stays 64, the new result is 25600000.
-:::
-
-2. What does the deep-dive program BucketRefill.java print, and which rule produces that number?
+1. How many bytes do 10000000 keys of 64 bytes use?
 
 :::answer
-**Answer:** The output is 7 3. Write the rule in one line on paper.
-
-1. Input: capacity 10, start 4, refill 2, elapsed 3, spend 7
-2. Rule: tokens become min(10, 4 + 2 * 3), then allowed is min(tokens, 7) and left is tokens minus allowed.
-3. The paper result should be 7 3.
-4. Match the program. Do not treat the program as the first answer.
-
-**Edges:** If elapsed time is 0, the start stays 4, allowed is 4, and left is 0 when the spend is 7.
+640000000 bytes, before store overhead.
 :::
 
-3. If the first quantity stays 200000 and the second quantity becomes 1, what is the new result?
+2. Why is get-then-set wrong?
 
 :::answer
-**Answer:** The second quantity changed, so apply the operator again.
-
-1. The first quantity is still 200000.
-2. The second quantity is now 1.
-3. A multiply gives 200000 times 1 = 200000. A divide gives 200000 / 1 = 200000.
-4. The old 12800000 stays right only when it already equals 200000.
-
-**Edges:** Do not add a peak into this new rate. A peak is a separate assumption.
+Two servers can both read one remaining token and both write zero. The user spent two calls for one token.
 :::
 
-4. The client sends bad input. Which status, and what does a retry mean?
+3. What does this lesson do when the store is down?
 
 :::answer
-**Answer:** Bad input is 400. A retry with the same input is useless.
-
-1. The user id or the route name is missing.
-2. The status is 400.
-3. A retry with the same body will not change the result.
-4. The client has to change the input.
-
-**Edges:** If the row is missing, that is not 400. It is 404. There is no limiter config for that route.
+Fail closed. The API returns 429 rather than skipping the limit.
 :::
 
-5. Which key does the read path use to find the row?
-
-:::answer
-**Answer:** The key the client has, and the key that is unique.
-
-1. The primary key is user plus route, because that is the bucket you must find.
-2. The create call writes this key or returns it.
-3. The read call looks up with it.
-4. A duplicate key should fail the insert.
-
-**Edges:** If the client does not have this key, you need an index on another column or the API must return the key.
-:::
-
-6. When would you drop the first choice?
-
-:::answer
-**Answer:** Tie the switch rule to a number in the assumption.
-
-1. Current choice: every machine sees the same remaining tokens for that user and route
-2. Cost: every check pays a read and a write to the shared store, so the limiter can become the hot row
-3. Switch when the shared store's own latency is larger than the API you are protecting
-4. Until then, keep the first choice on the assumption of 200000 and 12800000.
-
-**Edges:** If 64 changes to 1, read the switch rule again. The old decision does not stay automatically.
-:::
-
-## Assignment
-
-In your copy, change the first quantity to 400000 and keep the second quantity 64 the same. Compute the new result on paper, then change the estimation program's numbers and match the output. Leave the deep-dive program alone. Under that, write one line that the new result is still a lesson assumption, not PhonePe traffic, and that the switch rule (the shared store's own latency is larger than the API you are protecting) must be read again at this new result.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What are the functional requirements for Rate Limiter?
+Why not keep the counter in the API process?
 ---
-There are three jobs. Check one user and one route and say whether the call is allowed. Return how many tokens remain after the allowed call. Reject the call when the bucket has no token left. Check them by the person's result, not by the name of a box.
-
-If the first job works and the second returns the wrong result, the design has failed. Being scalable is not a functional requirement, because that is a statement about load. This is not a private feature list from PhonePe.
+A second process has its own memory. The client gets a fresh budget on each machine. Recompute it if the lesson assumption changes.
 :::
 
 :::qa
-How do you compute the lesson-assumption read rate?
+What has to be atomic?
 ---
-The arithmetic is: multiply 200000 by 64 to get 12800000. The unit is bytes of limiter state. The first quantity means one active limiter key, built from a user and a route The program prints 12800000 after you have the same figure on paper.
-
-This is not a PhonePe QPS. A peak is not hidden inside this number. If the assumption changes, apply the operator again. Do not keep saying the old 12800000 as if it were still true.
+Refill plus spend. If those are two calls, two requests can both pass the last token. Recompute it if the lesson assumption changes.
 :::
 
 :::qa
-What do you do when the client sends bad input?
+What is in the 64 bytes?
 ---
-Return 400. The user id or the route name is missing. A retry with the same input is useless. The client must change the input. Keep the lesson assumption next to this answer, and do not present it as a private company fact.
-
-404 is different. There is no limiter config for that route. Do not disguise a 500 as a 400. Do not send a stack trace to the client. This is a lesson contract, not a real error catalog from PhonePe.
+The key, the tokens left, and the time of the last refill. The lesson uses that size. A real encoding may differ. Say the size you assumed.
 :::
 
 :::qa
-What is the primary key, and why?
+Why cap the refill at 10?
 ---
-The primary key is user plus route, because that is the bucket you must find. The read path finds the row with it, so the key and the common read should be the same thing.
-
-An insert with a duplicate key should fail. A full table scan is expensive at 12800000 bytes of limiter state. This is not a PhonePe schema. Add a column only when some call reads it.
+Idle time must not bank an infinite burst. Three quiet seconds add 3 tokens. Thirty quiet seconds still stop at 10.
 :::
 
 :::qa
-What do you run in the deep dive?
+When would you fail open?
 ---
-The hard part is refilling tokens for elapsed time without crossing the cap, then spending only what remains. The program output is 7 3. tokens become min(10, 4 + 2 * 3), then allowed is min(tokens, 7) and left is tokens minus allowed.
-
-A counter kept only inside one process lets the same user pass the limit on the other machines. Do not open a new box here. Run one mechanism on paper, then match the program. This is not an internal algorithm from PhonePe.
+When refusing every user is worse than a short unlimited window. This lesson chooses the other side, and you should say so.
 :::
 
-:::qa
-What is the trade-off?
----
-A shared store keeps one bucket correct across machines. A local map is faster and wrong under load. Gain: every machine sees the same remaining tokens for that user and route Cost: every check pays a read and a write to the shared store, so the limiter can become the hot row
+## Problems
 
-Switch when the shared store's own latency is larger than the API you are protecting The assumption is 200000 writes and 12800000 bytes of limiter state. This is not a PhonePe policy. Do not change the number to make the cost look small.
-:::
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages for the components in these cases.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

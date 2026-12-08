@@ -1,328 +1,124 @@
 ---
-title: Autocomplete
+title: "Autocomplete"
 slug: autocomplete
 section: system-design-cases
-description: "Autocomplete typed prefix se catalog phrases dhundhta hai, kyunki poori query likhne se pehle suggestions chahiye. Is lesson mein shoe, shirt, shop, bag mein se sh teen phrases pakadta hai."
-tags: [autocomplete, system-design, case-study]
+description: "Ek second ki do hazaar queries guna paanch suggestions hai das hazaar slots. Garam prefixes memory mein rehte hain."
+tags: ["autocomplete","prefix","cache"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Is chapter mein aap woh system design karte ho jisme ek chhote catalog se prefix suggestions, us tarah jaise ek chhota interview hota hai. Ek insaan ne search mein letters sh type kiye hain. Teen functional kaam yeh hain. Ek prefix query accept karo. Woh phrases wapas do jo us prefix se shuru hon. List ko top scores pe cap karo, yahan paanch slots. Latency ka matlab ek request ka wait hai. Throughput ka matlab ek second mein finish hone wale kaam ka count hai. Shard ka matlab data ka ek tukda hai, replica ka matlab us data ki copy hai, aur idempotency ka matlab hai ki same request dobara aaye to kaam do baar na ho. In sab ko is case mein tab use karenge jab woh is design ka hissa hon. Yeh Flipkart ka andar ka system nahi hai.
+Keystroke us har title ki table scan ka wait nahi karega jo aapne kabhi dekha. Suggestion taiyaar hona chahiye. Kitni baar koi phrase type hua uski ginti ek minute purani ho sakti hai. Jo list user dekhe woh poori scan nahi ho sakti.
 
-Numbers lesson assumption hain. 2000 ko 5 se multiply karke 10000 milta hai. Unit suggestion slots per second hai. Pehli quantity ka matlab hai ek prefix query Doosri ka matlab hai us query ke liye paanch suggestion slots Deep dive ka alag number 3 hai. shoe, shirt, aur shop sh se shuru hote hain. bag nahi. Match count 3 hai. Inhe Flipkart ke private traffic se mat jodo. Aap inhe paper pe nikal sakte ho, aur program checkpoint hai. Saat sections ka order fix hai: requirements, estimation, API, data model, high-level design, deep dive, trade-offs.
+Neeche har number lesson assumption hai. Yeh kisi company ka naapa hua traffic nahi hai. Number ke saath unit likho. Agar sunne wala ek input badle, purana total bachane se pehle phir se guna karo. Diagram ka box ek process ya store hai. Arrow ek request ya message hai. Deep dive us component ka naam leta hai jo pehle fail hota hai: cache key, shard key, queue, CDN, ya conditional write. Trade-off batata hai kya kharab hua. Sirf boxes ki list adhoora design hai.
+
+## Requirements
+
+Ek prefix do, completions ki chhoti list return karo, sabse zyada frequency pehle. Frequency updates late ho sakte hain. Query log ke badhne pe tez rehni chahiye. Yahan spelling correction mat design karo.
+
+## Estimates
+
+Ek second ki 2000 prefix queries guna 5 suggestions hai 10000 suggestion slots ek second. Yahi serving structure ki read rate hai. Frequency log ek write stream hai jise aap batch karte ho. Keystroke pe log nahi dhoondhte.
+
+| Assumption | Value |
+| --- | --- |
+| Queries per second | 2000 |
+| Suggestions each | 5 |
+| Slots per second | 10000 |
+
+Paanch ek product choice hai. Das suggestions slots ko 20000 kar dete hain aur yeh baat nahi badalte ki structure memory se jawab de.
+
+## High-level design
+
+Keystrokes garam prefixes ke cache ya in-memory prefix structure pe jaate hain. Alag job frequency log ko us structure mein jodti hai. User path log ko nahi chhuta.
 
 :::diagram
-title: Query prefix hai, poora word nahi
-caption: Query prefix ca hai, poora word nahi. Structure un words ko lautata hai jo in letters se shuru hote hain, jaise cat aur car.
-lane: prefix ca | index | cat | car
+title: Keystroke hits memory, not the log
+caption: A prefix query reads an in-memory structure or a hot cache. The frequency log is the source that rebuilds that structure. The keystroke does not scan the log.
+lane: keystroke | prefix cache or memory | top suggestions
+lane: frequency log | rebuild | memory
 :::
 
-## 1. Requirements
+## Deep dive
 
-Requirements do hisse mein bat'te hain, aur pehla hissa functional hai, matlab user kaun sa kaam khatam kar sake. Is ek chhote catalog se prefix suggestions mein teen kaam hain. Ek prefix query accept karo. Woh phrases wapas do jo us prefix se shuru hon. List ko top scores pe cap karo, yahan paanch slots. Agar pehla kaam pass ho jaaye aur doosra galat result de, to product toota hua hai, chahe machines up hon. Doosra hissa non-functional hai: kitni der, kitna load, aur kaun si galti bardasht nahi. Suggestions tab dikhne chahiye jab insaan abhi type kar raha ho. Yeh Flipkart ki private requirement list nahi hai. Yeh lesson ka scope hai, isliye aap isi scope ke bahar microservices ka naam abhi nahi jodte.
+Trie, ya sorted prefix index, har prefix ke neeche completions rakhta hai taaki lookup walk ho, scan nahi. Har node pehle se ranked top completions rakh sakta hai, jisse 5-slot ka jawab ek node ka read ban jaata hai. Frequency log se woh ranking har minute rebuild karna is lesson ke liye kaafi hai. Har keystroke pe karna poore tree ko lock karta hai. Sabse garam prefixes cache karo, jo ek ya do characters hain, kyunki woh zyada traffic hain aur dheere badalte hain. Naya rare phrase agle rebuild ka wait kar sakta hai. Memory ko pehle character se shard karo agar ek machine tree na sambhale, aur maan lo ki prefix query ek shard pe jaati hai.
 
-### 1.1 Functional kaam
+## Trade-offs
 
-Functional list ko verb se likho, box se nahi. Ek prefix query accept karo. Iske bina aap database choose karne lagte ho jabki sawal yeh hai ki user ko kya milta hai. Woh phrases wapas do jo us prefix se shuru hon. List ko top scores pe cap karo, yahan paanch slots. Teeno ko ek sentence mein bolo, phir ruko. Agar interviewer poochhe aur kya, to bolo expiry ya failure wala teesra kaam already scope mein hai, naya product nahi. Yeh Flipkart ke feature announcement ka copy nahi hai, kyunki hum ek chhota lesson system bana rahe hain.
+Tazi ranking ka matlab zyada rebuilds aur bhaari write path hai. Purani ranking ka matlab hai naya meme ek minute tak gayab hai. Chhote prefixes cache karna tree ko bachata hai aur thodi purani list deta hai. Har keystroke pe log scan karna saral hai aur 2000 queries ek second pe mar jaata hai.
 
-Ek galat functional jawab yeh hai ki 'system scalable ho'. Woh non-functional line hai, kaam nahi. Kaam woh hai jo aap demo kar sako: phrases shoe, shirt, shop, aur bag prefix sh pe 3 matches deti hain. Demo ke bina requirement ek wish hai. Isliye aap example input aur example output bhi soch ke rakhte ho, chahe API section mein likho. Agar demo galat output dikhaye, aap aur servers add karke use theek nahi kar sakte. Pehle sahi result, phir load.
-
-### 1.2 Non-functional seema
-
-Non-functional lines ko number chahiye, warna woh slogan hain. Suggestions tab dikhne chahiye jab insaan abhi type kar raha ho. Yeh lesson har second 2000 queries mein se har ek ke 5 slots deta hai. aisi phrase wapas karna jo typed prefix se shuru na hoti ho. Latency ka matlab ek request ka wait hai. Throughput ka matlab ek second mein kitne kaam finish hote hain. In dono ko ek word 'fast' mein mat ghulao. Flipkart ka private SLA yahan nahi hai. Jo number hai woh agle section ki lesson assumption se aayega, isliye yahan aap unit ka naam lete ho aur wahan aap multiply karte ho.
-
-Ek aur non-functional point availability ka hai, lekin use CAP chapter ke bina adhoora mat chhodo agar aap partition ki baat karte ho. Is case mein itna kaafi hai ki Yeh lesson har second 2000 queries mein se har ek ke 5 slots deta hai. Aap percent uptime invent karke Flipkart ka mat banao. Bolo 'lesson assumption' aur woh condition jisme aap fail karna accept karte ho. Fail-open aur fail-closed ka farak deep dive ya trade-off mein aayega. Yahan sirf yeh likho ki kaun sa galat result user ko nahi dikhana.
-
-## 2. Estimation
-
-Estimation ka pehla sentence assumption hai, dashboard nahi. Pehli quantity ka matlab hai ek prefix query Doosri quantity ka matlab hai us query ke liye paanch suggestion slots Lesson assumption: 2000 ko 5 se multiply karke 10000 milta hai. Result 10000 suggestion slots per second hai. Program yahi 10000 print karta hai. Yeh Flipkart ka traffic nahi hai. Aap unit likhe bina 10000 ko logo ki sankhya mat bana dena. Throughput ek rate hai, headcount nahi.
-
-### 2.1 Paper pe hisaab
-
-Paper pe teen lines likho. 2000 ko 5 se multiply karke 10000 milta hai. har second 2000 prefix queries aur har ek ke 5 slots, isliye 10000 slots har second. Agar result ek zero se alag hai, aapne operator galat lagaya, program ko blame mat karo. Yeh hisaab concept-model nahi hai. Yeh integer arithmetic hai. Flipkart ke andar ki monitoring file se copy nahi hui.
-
-Agar pehli quantity 4000 ho jaaye aur doosri 5 rahe, to naya result 20000 hai. Purana 10000 yaad rakhna bekaar hai jab assumption badle. Isliye aap formula yaad rakho, output ko ratta mat banao. Peak alag assumption hogi. Is lesson mein diya hua number average jaisa seedha hisaab hai, peak ko chupke se 10000 ke andar mat gino.
-
-### 2.2 Program se check
-
-Program tabhi trust ke layak hai jab aapne pehle paper pe wahi number nikal liya ho. har second 2000 prefix queries aur har ek ke 5 slots, isliye 10000 slots har second. Output 10000 ek checkpoint hai, naya revelation nahi. Agar aap program ko pehle chala kar number yaad karte ho, aap agle assumption pe atak jaoge. Comment padho. Wahan lesson assumption likha hai. Flipkart ka naam comment mein claim ki tarah nahi hai.
-
-Doosra program, PrefixMatches.java, estimation ka substitute nahi hai. Woh deep dive ka number 3 nikalta hai. Dono outputs ko ek dusre se add mat karna jab tak units same na hon. 10000 aur 3 alag sawal hain. Isliye estimation section mein sirf pehla program baithta hai. Doosra baad mein aayega, jab aap mechanism samjha chuke ho.
-
-Yeh program ek chhote catalog se prefix suggestions ke estimation ka ek hisaab chalata hai. Lesson assumption yeh hai: har second 2000 prefix queries aur har ek ke 5 slots, isliye 10000 slots har second. Output 10000 hai. Yeh Flipkart ka private QPS ya storage number nahi hai, kyunki numbers source mein fixed hain taaki aap paper se match kar sako. Scanner nahi hai. Unit ko aap sentence mein wapas lagate ho, program sirf integer ya integers print karta hai.
-
-```java SuggestSlots.java run
-public class SuggestSlots {
-    public static void main(String[] args) {
-        // lesson assumption: 2000 prefix queries per second, 5 suggestions each
-        System.out.println(2000 * 5);
-    }
-}
-```
-
-**Expected output**
-
-```output
-10000
-```
-
-## 3. API
-
-API resources ke naam se banti hai, verbs ke path se nahi. Is case ki do calls yeh hain. GET /suggest?q=sh zyada se zyada paanch phrases deta hai. Status code batata hai client agla kya kare. 400 ka matlab query khaali hai. 404 yahan use nahi hota kyunki khaali match list bhi 200 hai. Path mein secret mat daalo, kyunki logs URL ko rakh lete hain. Yeh Flipkart ka asli public API document nahi hai. Yeh lesson ka chhota contract hai, isliye do calls kaafi hain.
-
-### 3.1 Do resources
-
-Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. GET /suggest?q=sh zyada se zyada paanch phrases deta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
-
-Response mein wahi fields hon jo client ko agle step ke liye chahiye, poori row nahi. Client ko phrase strings chahiye, internal score table nahi. Extra fields chipkaane se aap internal column ko public bana dete ho, aur baad mein use hata nahi paate. Pagination ya cursor tab chahiye jab list lambi ho. Is case mein response paanch pe cap hai, isliye yeh chhoti list hai, paged catalog nahi. Yeh sab lesson contract hai. Flipkart ke production JSON ka shape guess mat karo.
-
-### 3.2 Galat input aur missing row
-
-400 aur 404 ko ek 'error' mein mat milaao. 400 ka matlab query khaali hai. 404 yahan use nahi hota kyunki khaali match list bhi 200 hai. 400 pe retry bina badle hue input ke bekaar hai. 404 pe retry tab tak bekaar hai jab tak koi create na ho. 500 tab hai jab server khud toot jaaye. Use 400 mat banao, kyunki client apna input theek karke 500 ko nahi hara payega. Is lesson mein hum 500 ko count nahi kar rahe. Hum client ki galtiyon ko alag rakh rahe hain.
-
-Body mein ek short code aur ek sentence rakho jo next action bole. Prefix query khaali hai. Yeh lesson zero matches pe 404 use nahi karta. Khaali list ek successful read hai. Stack trace client ko mat do. Stack trace aapka internal path bataati hai aur user ko agla step nahi batati. Idempotency, matlab same request dobara karne se kaam do baar na ho, API ka alag rule hai. Yahan use tab mention karo jab write retry ho sakti hai. Is case mein write retry ka risk yeh hai: dobara suggest call ek read hai aur nayi phrase nahi likhni chahiye.
-
-## 4. Data model
-
-Data model woh rows hain jinpe API ke dono calls tikte hain. Phrase row mein phrase aur score hai, aur prefix se milti hai. Primary key woh column hai jo ek row ko doosri se alag karti hai. Phrase khud unique hai. Read path prefix se dhoondhti hai, isliye prefix index matter karta hai. Bina key ke aap do rows ko ek maan loge ya ek row ko do. Yeh Flipkart ka schema dump nahi hai. Yeh lesson ki kam se kam table hai, isliye extra columns tabhi jodna jab koi call unhe padhti ho.
-
-### 4.1 Kaun si row
-
-Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Phrase row mein phrase aur score hai, aur prefix se milti hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Score schedule pe refresh ho sakta hai. Typed prefix ko timestamp ki zarurat nahi. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
-
-Ek row mein do alag facts mat ghusaao agar unki life alag hai. Catalog phrase kam badalti hai. Query log, agar rakho, alag row hai. Alag life ka matlab hai ek fact update hota hai aur doosra nahi. Unhe ek row mein rakhoge to lock aur stale data ek saath aayenge. Is lesson mein hum ek primary table pe rukte hain taaki picture chhoti rahe. Doosri table ka naam tab lo jab pehli row ke andar list ghusne lage.
-
-### 4.2 Key aur lookup
-
-Key choose karte waqt yeh poochho ki read path ke paas woh value hai ya nahi. Phrase khud unique hai. Read path prefix se dhoondhti hai, isliye prefix index matter karta hai. Agar client ke paas sirf doosra identifier hai, to ya to aap doosra index banate ho ya API ko pehli key wapas deni padti hai. Random key aur sequential key ka farak deep dive mein hai jab order ya guessability matter kare. Yahan itna hai ki key unique honi chahiye. Duplicate key pe insert fail hona chahiye, chup chaap doosri row nahi.
-
-Lookup ko poori table scan mat banana. 10000 suggestion slots per second pe scan mahanga hai, kyunki har read saari rows ko chhuta hai. Key pe index se aap seedha row pe pahunchte ho. Yeh SQL course wala idea hai, yahan sirf itna yaad dilana hai. Agar aap key galat choose karte ho, index bhi galat column pe lag jaayega aur read path slow ho jayega. Isliye key aur sabse common read ek hi hone chahiye.
-
-## 5. High-level design
-
-High-level design teen boxes mein fit hona chahiye, warna aap detail mein kho jaoge. Teen boxes hain: suggest API, phrases ki in-memory list, aur catalog jo us list ko rebuild karta hai. Write path: prefix padho, jo phrases usse shuru hon unpe chalo, aur top scores mein se paanch tak wapas do. Read path usi data ko key se padhta hai, aur agar cache box hai to pehle cache. Boxes ke beech ek hi line se yeh mat kaho ki 'phir magic hota hai'. 10000 suggestion slots per second read path pe hain, writes 2000 per second. Yeh Flipkart ka architecture diagram nahi hai.
-
-### 5.1 Teen boxes
-
-Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: suggest API, phrases ki in-memory list, aur catalog jo us list ko rebuild karta hai. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 10000 hai aur writes 2000 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-
-Failure bhi box ke saath bolo. Store down ho to writes rukte hain. Service down ho to client ko 500 milta hai, 400 nahi. Cache down ho to read store pe ja sakta hai, slow hoke, agar aapne aisa likha ho. Agar memory list khaali ho, API har keystroke pe fail karne ki jagah catalog se ek baar rebuild kar sakti hai. Is line ke bina aapne sirf happy path draw kiya hai. Interviewer agla sawal wahi poochhta hai.
-
-### 5.2 Write aur read ka rasta
-
-Write path ko numbered steps mein bolo. prefix padho, jo phrases usse shuru hon unpe chalo, aur top scores mein se paanch tak wapas do. Beech mein validation Prefix query khaali hai. pe rukni chahiye, store tak mat jaane do. Read path ulta hai: key lo, row nikaalo, na mile to Yeh lesson zero matches pe 404 use nahi karta. Khaali list ek successful read hai. Dono paths ko ek diagram mein alag arrows se dikhao. Ek hi arrow se aap create aur redirect ko mix kar doge.
-
-Read path ko write path jitna bhaari mat banao. Reads 5 guna zyada hain is assumption mein, isliye unka rasta chhota hona chahiye. Agar har read pe aap doosri service se permission poochhte ho, aapne 10000 extra calls bana di. Agar prefix structure narrow kar sake, har keystroke pe poora catalog scan mat chalao. Permission ya extra lookup tabhi rakho jab bina uske galat result user tak pahunchta ho. Warna use write path pe ek baar karo aur row mein result rakh do.
-
-## 6. Deep dive
-
-Deep dive us ek jagah pe rukta hai jahan design toot sakta hai. Mushkil hissa sirf un phrases ko ginna hai jo prefix se shuru hon, jo beech mein woh letters rakhte hon unhe nahi. Program is hisse ka number 3 nikalta hai. shoe, shirt, aur shop sh se shuru hote hain. bag nahi. Match count 3 hai. Baaki boxes ko yahan dobara mat draw karo. Interviewer ne high-level maan liya. Ab woh yeh dekhna chahta hai ki aap ek mechanism ko steps mein chala sakte ho. Yeh Flipkart ka internal algorithm claim nahi hai.
-
-### 6.1 Woh ek mechanism
-
-Mushkil hissa sirf un phrases ko ginna hai jo prefix se shuru hon, jo beech mein woh letters rakhte hon unhe nahi. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 3. Har phrase pe dekho ki woh sh se shuru hoti hai ya nahi. shoe, shirt, aur shop rehti hain. bag nahi. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-
-Risk ko number se jodo. Contains check prefix sh pe cashmere jaisi phrase rakh sakti hai agar test dhyaan se na ho. Is catalog mein woh trap nahi hai, lekin rule starts-with hai. Agar yeh risk rare hai, bolo kitni rare, lesson assumption ke hisaab se, na ki 'kabhi kabhi'. Agar aap risk ko chhupa kar sirf happy number 3 dikhate ho, interviewer edge poochhega aur aapke paas line nahi hogi. Edge ko abhi likh lo, practice mein bhi yahi aayega.
-
-### 6.2 Number check
-
-shoe, shirt, aur shop sh se shuru hote hain. bag nahi. Match count 3 hai. Is walk ko program se pehle likho. Output 3 tabhi meaningful hai jab aap bata sako kaun si line ne use banaya. Agar code mein loop hai, loop ki ek iteration paper pe likho, saari nahi, jab tak pattern na dikhe. Phir poora output milao. Yeh Flipkart ke production metric ka screenshot nahi hai.
-
-Agar output match na ho, assumption check karo, phir operator. Off-by-one aksar tab aata hai jab aap remainder ko ignore karte ho ya boundary ko inclusive galat maan lete ho. Agar prefix khaali ho, yeh lesson har phrase ki jagah 400 deta hai. Program ko tab tak edit mat karo jab tak paper wahi galat number na de. Warna aap code ko answer key bana rahe ho.
-
-Yeh doosra program deep dive ka number nikalta hai: shoe, shirt, aur shop sh se shuru hote hain. bag nahi. Match count 3 hai. Output 3 hai. Yeh bhi lesson assumption hai, Flipkart ka measured production counter nahi. Pehle paper pe wahi steps chalao, phir stdout se milao. Code ek hi public class hai, comment ke saath, aur khud khatam ho jaata hai.
-
-```java PrefixMatches.java run
-public class PrefixMatches {
-    public static void main(String[] args) {
-        // count catalog phrases that start with the typed prefix
-        String[] phrases = {"shoe", "shirt", "shop", "bag"};
-        String prefix = "sh";
-        int matches = 0;
-        for (String phrase : phrases) if (phrase.startsWith(prefix)) matches++;
-        System.out.println(matches);
-    }
-}
-```
-
-**Expected output**
-
-```output
-3
-```
-
-## 7. Trade-offs
-
-Trade-off ka matlab hai aap ek achhai ke saath ek nuksan maan ke chalte ho. Chhote catalog pe in-memory walk tez hai aur RAM leti hai. Database lookup RAM mein chhota hai aur har keystroke pe slow. Dono taraf ko bina cost ke 'best' mat kaho. Interviewer cost poochhega. Is lesson ke numbers, 2000 writes aur 10000 suggestion slots per second, batate hain kaun si taraf mehengi hai. Yeh Flipkart ki internal policy nahi hai. Aap assumption ke saath choice bolte ho, isliye kal assumption badle to choice bhi badal sakti hai.
-
-### 7.1 Jo milta hai
-
-sh ke teen matches seedhe starts-with test se aate hain Yeh gain tab dikhta hai jab Woh phrases wapas do jo us prefix se shuru hon. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 10000 ya 3 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. Flipkart ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
-
-Gain ko ek sentence mein bolo, phir cost ka intezaar karo. Lambi list of benefits se aap cost chhupaate ho. sh ke teen matches seedhe starts-with test se aate hain Itna kaafi hai. Agla subsection nuksan batata hai. Dono ko ek saath yaad rakho, warna aap ek taraf ke lawyer ban jaate ho.
-
-### 7.2 Jo dena padta hai
-
-phrase list suggest machine ki memory mein baithi hai Is cost ko chhota dikhane ke liye 10000 ko mat badlo. Agar cost user ko galat result dikhati hai, to woh latency se bhi badi ho sakti hai. Contains check prefix sh pe cashmere jaisi phrase rakh sakti hai agar test dhyaan se na ho. Is catalog mein woh trap nahi hai, lekin rule starts-with hai. Bolo kaun sa user is cost ko mehsoos karta hai: Ek insaan ne search mein letters sh type kiye hain. Agar koi user mehsoos nahi karta, shayad cost galat choose hui hai aur aap infrastructure ki inconvenience ko product ka nuksan bana rahe ho.
-
-Switch ka rule pehle se likho. catalog memory mein na aaye aur aap slow lookup seh sako Bina rule ke aap hamesha pehli choice pe atke rahoge, chahe 5 badal kar 1 ho jaaye. Interview ka aakhri line yeh ho: assumption, choice, cost, aur woh number jispe aap switch karoge. Phir ruko. Flipkart ka roadmap invent mat karo.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: The three jobs are the functional scope for this autocomplete lesson. | Teen kaam is Autocomplete lesson ka functional scope hain.
-line: The lesson assumption says multiply 2000 by 5 to get 10000. | Lesson assumption yeh hai ki 2000 ko 5 se multiply karke 10000 milta hai.
-line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: Deep dive ka check 3 print karta hai.
-line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: Yeh figures lesson assumption hain, Flipkart ka private measurement nahi.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+Case ko har baar usi order mein awaaz se chalo, kyunki jo sunne wala kho jaaye woh aapka hisaab check nahi kar sakta. Un jobs se shuru karo jo ek insaan khatam kar sake, us failure ke saath jo use nahi dekhna chahiye, jaise do baar charge, gayab redirect, ya woh unit bechna jo aapke paas nahi. Phir assumptions ko unit ke saath ek column mein likho. Ek baar guna karo. Product ko unit ke saath wapas padho. Ek second ki rate users ki ginti nahi hai, aur bytes ka total request rate nahi hai. Agar sunne wala ek factor badle, purana product kaat do aur naya nikaalo, usse pehle ki aap machine count ki hifazat karo. Picture uske baad aati hai. Har box ko process ya store ka naam do, aur har arrow ko request ya message ka. Agar aap na bata sako ki arrow kya le jaata hai, use hata do. Deep dive ek component hai, har box ki sair nahi. Woh chuno jo aapke abhi ke estimate pe pehle toote: cache key, shard key, queue retry, conditional row update, ya bade bytes ke aage CDN. Bolo retry kya karti hai. Same id ki doosri delivery kaam do baar nahi kare. Bolo kya jaan kar purana hai. Replica, feed cache, aur edge copy sab source se peeche ho sakte hain, aur yeh tabhi theek hai jab aapne naam liya ho. Nuksan pe khatam karo. Upar har design kuch kharab karta hai: tez read jo purani ho sake, shard jo doosri query ko har machine se puchwaye, seedha upload jisme API ne bytes dekhe hi nahi, shared limiter jo har call pe ek hop jode. Agar aap boxes pe ruk jao, aap khatam nahi hue. In lessons ki koi bhi rate kisi zinda company ka measurement nahi hai. Woh isliye hain taaki aap dubara nikaal sako. Jab pata na ho kaun sa box deep dive hai, sabse bade number ke peeche chalo. Agar number redirects hai, cache key aur shard ki baat karo. Agar number wire pe bytes hai, CDN ya object storage ki baat karo aur API ko us path se hatao. Agar number ek garam row hai, conditional update ki baat karo aur use average ke andar mat chhupao. Agar number retry hai, us id ki baat karo jo doosri koshish ko boring banaye. Woh path khicho aur boxes jodna band karo. Woh failure bolo jo insaan ko nahi dekhna chahiye, phir woh component jo use rokta hai, phir woh number jisne us component ko justified kiya. Unit ke bina number adhoora hai, isliye bytes, seconds, aur requests ko alag rakho aur unhe ek saath mat jodo. Jo design sirf tez hai aur nuksan nahi batata, use adhoora chhodo aur trade-off ek sentence mein likho.
 
 ## Summary
 
-- **1. Requirements.** Functional list ko verb se likho, box se nahi. Ek prefix query accept karo. Iske bina aap database choose karne lagte ho jabki sawal yeh hai ki user ko kya milta hai. Woh phrases wapas do jo us prefix se shuru hon. List ko top scores pe cap karo, yahan paanch slots. Teeno ko ek sentence mein bolo, phir ruko. Agar interviewer poochhe aur kya, to bolo expiry ya failure wala teesra kaam already scope mein hai, naya product nahi. Yeh Flipkart ke feature announcement ka copy nahi hai, kyunki hum ek chhota lesson system bana rahe hain.
-- **2. Estimation.** Paper pe teen lines likho. 2000 ko 5 se multiply karke 10000 milta hai. har second 2000 prefix queries aur har ek ke 5 slots, isliye 10000 slots har second. Agar result ek zero se alag hai, aapne operator galat lagaya, program ko blame mat karo. Yeh hisaab concept-model nahi hai. Yeh integer arithmetic hai. Flipkart ke andar ki monitoring file se copy nahi hui.
-- **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. GET /suggest?q=sh zyada se zyada paanch phrases deta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
-- **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Phrase row mein phrase aur score hai, aur prefix se milti hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Score schedule pe refresh ho sakta hai. Typed prefix ko timestamp ki zarurat nahi. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
-- **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: suggest API, phrases ki in-memory list, aur catalog jo us list ko rebuild karta hai. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 10000 hai aur writes 2000 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
+- 2000 queries guna 5 suggestions hai 10000 slots ek second.
+- Memory se serve karo. Keystroke pe frequency log scan mat karo.
+- Ranking pehle se karo. Schedule pe rebuild karo, har keystroke ke lock pe nahi.
+- Sabse chhote prefixes cache karo. Woh zyada traffic hain.
+- Naya rare phrase agle rebuild ka wait kar sakta hai.
 
-## Practice Questions
+## Practice
 
-1. Lesson assumption ka result kya hai? Pehli quantity 2000 hai, doosri 5.
-
-:::answer
-**Jawab:** Paper pe 2000 ko 5 se multiply karke 10000 milta hai. Unit suggestion slots per second hai.
-
-1. Pehli quantity 2000 hai.
-2. Doosri quantity 5 hai.
-3. Hisaab: 2000 ko 5 se multiply karke 10000 milta hai.
-4. Yeh suggestion slots per second hai, users nahi.
-
-**Edges:** Agar pehli quantity 4000 ho jaaye aur doosri 5 rahe, to naya result 20000 hai.
-:::
-
-2. Deep dive program PrefixMatches.java kya print karta hai, aur woh number kis rule se aata hai?
+1. 2000 guna 5 kya hai?
 
 :::answer
-**Jawab:** Output 3 hai. Rule ko paper pe ek line mein likho.
-
-1. Input: phrases shoe, shirt, shop, bag aur prefix sh
-2. Rule: Har phrase pe dekho ki woh sh se shuru hoti hai ya nahi. shoe, shirt, aur shop rehti hain. bag nahi.
-3. Paper ka result 3 hona chahiye.
-4. Program se milao, program ko pehle answer mat banao.
-
-**Edges:** Agar prefix khaali ho, yeh lesson har phrase ki jagah 400 deta hai.
+10000 suggestion slots per second, serving path ki read rate.
 :::
 
-3. Agar pehli quantity 2000 rahe aur doosri quantity 1 ho jaaye, naya result kya hai?
+2. Keystroke kya padhta hai?
 
 :::answer
-**Jawab:** Doosri quantity badli, isliye operator dubara lagao.
-
-1. Pehli quantity ab bhi 2000 hai.
-2. Doosri quantity ab 1 hai.
-3. Multiply ho to 2000 times 1 = 2000. Divide ho to 2000 / 1 = 2000.
-4. Purana 10000 tabhi sahi rehta hai jab woh 2000 ke barabar ho.
-
-**Edges:** Peak ko is naye rate mein mat jodna. Peak alag assumption hai.
+Memory structure ya garam prefix cache, raw frequency log nahi.
 :::
 
-4. Client galat input bhejta hai. Kaun sa status, aur retry ka kya matlab hai?
+3. Naya phrase kitna taza hai?
 
 :::answer
-**Jawab:** Galat input 400 hai. Same input ka retry bekaar hai.
-
-1. Prefix query khaali hai.
-2. Status 400 hai.
-3. Same body se retry result nahi badlega.
-4. Client ko input badalna hai.
-
-**Edges:** Agar row missing ho to 400 nahi, 404. Yeh lesson zero matches pe 404 use nahi karta. Khaali list ek successful read hai.
+Woh agle rebuild pe dikhta hai. Yeh lesson usi second ka promise nahi karta.
 :::
 
-5. Read path kis key se row dhoondhta hai?
-
-:::answer
-**Jawab:** Woh key jo client ke paas hoti hai aur unique hoti hai.
-
-1. Phrase khud unique hai. Read path prefix se dhoondhti hai, isliye prefix index matter karta hai.
-2. Create call yeh key likhti ya wapas karti hai.
-3. Read call isi se lookup karti hai.
-4. Duplicate key insert fail hona chahiye.
-
-**Edges:** Agar client ke paas yeh key nahi hai, to ya index doosre column pe chahiye ya API key wapas kare.
-:::
-
-6. Aap pehli choice kab chhodoge?
-
-:::answer
-**Jawab:** Switch rule ko assumption ke number se jodo.
-
-1. Abhi choice: sh ke teen matches seedhe starts-with test se aate hain
-2. Cost: phrase list suggest machine ki memory mein baithi hai
-3. Switch jab catalog memory mein na aaye aur aap slow lookup seh sako
-4. Tab tak 2000 aur 10000 wali assumption pe pehli choice rakho.
-
-**Edges:** Agar 5 badal kar 1 ho jaaye, switch rule dobara padho. Purana decision automatic nahi rehta.
-:::
-
-## Assignment
-
-Apni copy mein pehli quantity ko 4000 kar do aur doosri quantity 5 same rakho. Naya result paper pe nikalo, phir estimation program ke numbers badal kar output milao. Deep dive program ko mat chhedo. Neeche ek line likho ki naya result bhi lesson assumption hai, Flipkart ka traffic nahi, aur switch rule (catalog memory mein na aaye aur aap slow lookup seh sako) is naye result pe phir se padhna hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Autocomplete ke functional requirements kya hain?
+Memory kyun?
 ---
-Teen kaam hain. Ek prefix query accept karo. Woh phrases wapas do jo us prefix se shuru hon. List ko top scores pe cap karo, yahan paanch slots. Inhe user ke result se check karo, box ke naam se nahi.
-
-Agar pehla kaam chal jaaye aur doosra galat result de, design fail hai. Scalable hona functional requirement nahi hai, kyunki woh load ki baat hai. Yeh Flipkart ki private feature list nahi hai.
+2000 lookups ek second har ek badhte log ko scan nahi kar sakte. Prefix structure ki walk bounded hai.
 :::
 
 :::qa
-Lesson assumption ka read rate kaise nikalte ho?
+Top 5 pehle se kyun?
 ---
-Hisaab yeh hai: 2000 ko 5 se multiply karke 10000 milta hai. Unit suggestion slots per second hai. Pehli quantity ka matlab ek prefix query Program 10000 print karta hai, paper ke baad.
-
-Yeh Flipkart ka QPS nahi hai. Peak is number ke andar chhupa hua nahi hai. Assumption badlo to operator dubara lagao, purana 10000 mat bolna jaise woh ab bhi sach ho. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
+Read time pe ranking us prefix ke neeche har completion pe chalti hai. Winners store karna read ko ek node bana deta hai.
 :::
 
 :::qa
-Client galat input bheje to kya karte ho?
+Jaankar purana kya hai?
 ---
-400 do. Prefix query khaali hai. Same input se retry bekaar hai, client ko input badalna hai. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
-
-404 alag hai. Yeh lesson zero matches pe 404 use nahi karta. Khaali list ek successful read hai. 500 ko 400 mat banao. Stack trace client ko mat do. Yeh lesson contract hai, Flipkart ka asli error catalog nahi.
+Frequencies. Ek minute purani ginti theek hai. Ek minute purana keystroke jawab jo disk scan kare woh trade nahi hai jo aap chahte ho.
 :::
 
 :::qa
-Primary key kya hai aur kyun?
+Shard kaise?
 ---
-Phrase khud unique hai. Read path prefix se dhoondhti hai, isliye prefix index matter karta hai. Read path isi se row dhoondhta hai, isliye key aur common read ek hi hone chahiye.
-
-Duplicate key pe insert fail hona chahiye. Full table scan 10000 suggestion slots per second pe mahanga hai. Yeh Flipkart ka schema nahi hai. Extra column tabhi jodo jab koi call use padhe.
+Pehle character ya pehle kuch se, taaki ek prefix ek machine pe jaaye. Query fan out nahi hoti.
 :::
 
 :::qa
-Deep dive mein aap kya chalate ho?
+Scope se bahar kya hai?
 ---
-Mushkil hissa sirf un phrases ko ginna hai jo prefix se shuru hon, jo beech mein woh letters rakhte hon unhe nahi. Program ka output 3 hai. Har phrase pe dekho ki woh sh se shuru hoti hai ya nahi. shoe, shirt, aur shop rehti hain. bag nahi.
-
-Contains check prefix sh pe cashmere jaisi phrase rakh sakti hai agar test dhyaan se na ho. Is catalog mein woh trap nahi hai, lekin rule starts-with hai. Yahan naya box mat kholo. Ek mechanism ko paper pe chalao, phir program se milao. Yeh Flipkart ka internal algorithm nahi hai.
+Spelling correction. Woh doosra index aur doosra product hai. Lesson assumption badle to ise dubara nikaalo.
 :::
 
-:::qa
-Trade-off kya hai?
----
-Chhote catalog pe in-memory walk tez hai aur RAM leti hai. Database lookup RAM mein chhota hai aur har keystroke pe slow. Gain: sh ke teen matches seedhe starts-with test se aate hain Cost: phrase list suggest machine ki memory mein baithi hai
+## Problems
 
-Switch jab catalog memory mein na aaye aur aap slow lookup seh sako Assumption 2000 writes aur 10000 suggestion slots per second hai. Yeh Flipkart ki policy nahi hai. Cost ko chhota dikhane ke liye number mat badlo.
-:::
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain, in cases ke components ke liye.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

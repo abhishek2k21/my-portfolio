@@ -1,329 +1,125 @@
 ---
-title: "News Feed"
+title: "News feed"
 slug: news-feed
 section: system-design-cases
-description: "News feed mein ek post followers ke inbox mein jaata hai, kyunki home screen ko har baar saare follows scan nahi karna. Bahut bade account pe fanout band hota hai."
-tags: [news-feed, system-design, case-study]
+description: "Normal post ko fan out karo. Cutoff se zyada followers wale celebrity ko pull karo."
+tags: ["news-feed","fanout","cache"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Is chapter mein aap woh system design karte ho jisme ek home list jisme un logon ke posts hain jinhe aap follow karte ho, us tarah jaise ek chhota interview hota hai. Ek insaan home khol kar naye posts dekh raha hai. Teen functional kaam yeh hain. Ek post publish karo. Home feed cursor ke saath padho. Follow ya unfollow karo taaki agla fanout audience jaane. Latency ka matlab ek request ka wait hai. Throughput ka matlab ek second mein finish hone wale kaam ka count hai. Shard ka matlab data ka ek tukda hai, replica ka matlab us data ki copy hai, aur idempotency ka matlab hai ki same request dobara aaye to kaam do baar na ho. In sab ko is case mein tab use karenge jab woh is design ka hissa hon. Yeh LinkedIn ka andar ka system nahi hai.
+Ek post ko har follower ki list mein daalna sasta hai jab kisi ke 400 followers hon aur vinashkari hai jab kisi ke 1 crore hon. Design ko un do writes ko alag karna hai. Sabke liye ek hi fanout ya to write path pighla dega ya celebrity ka post un logon ke liye late karega jo app kholte hain.
 
-Numbers lesson assumption hain. 500 ko 200 se multiply karke 100000 milta hai. Unit inbox writes per second hai. Pehli quantity ka matlab hai ek naya post Doosri ka matlab hai ek follower ke liye ek inbox copy, aur is lesson mein 200 followers hain Deep dive ka alag number 0 1 hai. Ten lakh followers cutoff 5000 se upar hain, isliye fanout writes 0 hain aur pull mode 1 hai. Inhe LinkedIn ke private traffic se mat jodo. Aap inhe paper pe nikal sakte ho, aur program checkpoint hai. Saat sections ka order fix hai: requirements, estimation, API, data model, high-level design, deep dive, trade-offs.
+Neeche har number lesson assumption hai. Yeh kisi company ka naapa hua traffic nahi hai. Number ke saath unit likho. Agar sunne wala ek input badle, purana total bachane se pehle phir se guna karo. Diagram ka box ek process ya store hai. Arrow ek request ya message hai. Deep dive us component ka naam leta hai jo pehle fail hota hai: cache key, shard key, queue, CDN, ya conditional write. Trade-off batata hai kya kharab hua. Sirf boxes ki list adhoora design hai.
+
+## Requirements
+
+Post publish karo. Follower ko un logon ke recent posts ka feed dikhao jinhe woh follow karta hai, naya pehle. Celebrity ka post phir bhi dikhe. Use publish time pe ek crore lists mein copy nahi hona. Is lesson mein ads ya ranking mat banao. Time se order kaafi hai.
+
+## Estimates
+
+Ek second ke 100 posts guna 400 average followers hai 40000 feed writes ek second, agar har post fan out ho. Woh average celebrity ko chhupata hai. Lesson ka cutoff 10000 followers hai. Uske barabar ya upar aap fan out nahi karte. Aap post celebrity pe record karte ho aur follower ke read pe merge karte ho. 40000 ka figure sirf normal-user path hai.
+
+| Assumption | Value |
+| --- | --- |
+| Posts per second | 100 |
+| Average followers | 400 |
+| Fanout writes per second | 40000 |
+| Celebrity cutoff | 10000 followers |
+
+Agar 1 crore followers wala ek celebrity ek baar post kare, poora fanout ek post ke liye 1 crore writes hoga, jo 40000-per-second budget ke 250 seconds hain. Isliye cutoff hai. 40000 kehte waqt cutoff bolo.
+
+## High-level design
+
+Post API pe aata hai, phir normal authors ke liye fanout worker pe, jo har follower ke feed cache mein chhoti entries likhta hai. Reads us cache pe jaati hain. Celebrity posts worker ko chhodte hain aur read time pe merge hote hain.
 
 :::diagram
-title: Read pe poora poster scan nahi
-caption: Is fanout picture mein post follower ke inbox mein copy hoti hai. Feed padhna ek inbox ki lookup hai, read time pe har poster ki query nahi.
-lane: post | fanout to inboxes | feed read
+title: Fanout for most, pull for a celebrity
+caption: A normal post is written into each follower's feed cache. A celebrity above the cutoff is not fanned out. The read merges that celebrity in at request time.
+lane: post | fanout worker | follower feed cache
+lane: read | feed cache | celebrity pull | merge
 :::
 
-## 1. Requirements
+## Deep dive
 
-Requirements do hisse mein bat'te hain, aur pehla hissa functional hai, matlab user kaun sa kaam khatam kar sake. Is ek home list jisme un logon ke posts hain jinhe aap follow karte ho mein teen kaam hain. Ek post publish karo. Home feed cursor ke saath padho. Follow ya unfollow karo taaki agla fanout audience jaane. Agar pehla kaam pass ho jaaye aur doosra galat result de, to product toota hua hai, chahe machines up hon. Doosra hissa non-functional hai: kitni der, kitna load, aur kaun si galti bardasht nahi. Home kholne ka wait chhota hona chahiye, kyunki insaan yeh din mein kai baar karta hai. Yeh LinkedIn ki private requirement list nahi hai. Yeh lesson ka scope hai, isliye aap isi scope ke bahar microservices ka naam abhi nahi jodte.
+Feed cache har user ki list hai, capped, jaise aakhri kuch sau post ids. Worker ek id append karta hai. Woh poori post body ko laakhon jagah copy nahi karta. Body ek baar rehti hai, post id se keyed. Celebrity woh author hai jiske followers 10000 ya usse zyada hon. Unka post unki apni timeline pe store hota hai. Jab follower padhta hai, aap unki fanout list aur un celebrities ke recent posts lete ho jinhe woh follow karte hain, time se merge karte ho, aur ek page return karte ho. Us merged page ko thodi der cache karo agar wahi user refresh kare, aur itni der nahi ki naya post gayab rahe. Follower graph ka read worker ke liye kaafi tez hona chahiye. Agar graph bahut bada ho, worker follower ids ko pages mein padhta hai. Failed fanout queue se retry hota hai. Same post id do baar append karna ek entry chhode.
 
-### 1.1 Functional kaam
+## Trade-offs
 
-Functional list ko verb se likho, box se nahi. Ek post publish karo. Iske bina aap database choose karne lagte ho jabki sawal yeh hai ki user ko kya milta hai. Home feed cursor ke saath padho. Follow ya unfollow karo taaki agla fanout audience jaane. Teeno ko ek sentence mein bolo, phir ruko. Agar interviewer poochhe aur kya, to bolo expiry ya failure wala teesra kaam already scope mein hai, naya product nahi. Yeh LinkedIn ke feature announcement ka copy nahi hai, kyunki hum ek chhota lesson system bana rahe hain.
+Fanout read ko ek list banata hai aur celebrity ke liye write ko bahut bada banata hai. Pull write ko ek row banata hai aur har read ko feed jodne pe lagata hai. Cutoff samjhauta hai, aur woh us insaan ke liye galat hai jo 10000 se thoda neeche baithe aur achanak viral ho jaaye. Aap unhe line ke paar der se le jaoge. Yeh bolo.
 
-Ek galat functional jawab yeh hai ki 'system scalable ho'. Woh non-functional line hai, kaam nahi. Kaam woh hai jo aap demo kar sako: 200 followers wala ek post publish karo aur 200 inbox writes gino. Ten lakh followers pe fanout 0 aur pull 1 aata hai. Demo ke bina requirement ek wish hai. Isliye aap example input aur example output bhi soch ke rakhte ho, chahe API section mein likho. Agar demo galat output dikhaye, aap aur servers add karke use theek nahi kar sakte. Pehle sahi result, phir load.
-
-### 1.2 Non-functional seema
-
-Non-functional lines ko number chahiye, warna woh slogan hain. Home kholne ka wait chhota hona chahiye, kyunki insaan yeh din mein kai baar karta hai. Yeh lesson ek post ko 200 followers tak copy karta hai, aur ten lakh followers wale account pe copy mana karta hai. ek celebrity post ke liye ten lakh inbox rows likh dena. Latency ka matlab ek request ka wait hai. Throughput ka matlab ek second mein kitne kaam finish hote hain. In dono ko ek word 'fast' mein mat ghulao. LinkedIn ka private SLA yahan nahi hai. Jo number hai woh agle section ki lesson assumption se aayega, isliye yahan aap unit ka naam lete ho aur wahan aap multiply karte ho.
-
-Ek aur non-functional point availability ka hai, lekin use CAP chapter ke bina adhoora mat chhodo agar aap partition ki baat karte ho. Is case mein itna kaafi hai ki Yeh lesson ek post ko 200 followers tak copy karta hai, aur ten lakh followers wale account pe copy mana karta hai. Aap percent uptime invent karke LinkedIn ka mat banao. Bolo 'lesson assumption' aur woh condition jisme aap fail karna accept karte ho. Fail-open aur fail-closed ka farak deep dive ya trade-off mein aayega. Yahan sirf yeh likho ki kaun sa galat result user ko nahi dikhana.
-
-## 2. Estimation
-
-Estimation ka pehla sentence assumption hai, dashboard nahi. Pehli quantity ka matlab hai ek naya post Doosri quantity ka matlab hai ek follower ke liye ek inbox copy, aur is lesson mein 200 followers hain Lesson assumption: 500 ko 200 se multiply karke 100000 milta hai. Result 100000 inbox writes per second hai. Program yahi 100000 print karta hai. Yeh LinkedIn ka traffic nahi hai. Aap unit likhe bina 100000 ko logo ki sankhya mat bana dena. Throughput ek rate hai, headcount nahi.
-
-### 2.1 Paper pe hisaab
-
-Paper pe teen lines likho. 500 ko 200 se multiply karke 100000 milta hai. har second 500 posts, har ek 200 followers ko copy, isliye 100000 inbox writes har second. Agar result ek zero se alag hai, aapne operator galat lagaya, program ko blame mat karo. Yeh hisaab concept-model nahi hai. Yeh integer arithmetic hai. LinkedIn ke andar ki monitoring file se copy nahi hui.
-
-Agar pehli quantity 1000 ho jaaye aur doosri 200 rahe, to naya result 200000 hai. Purana 100000 yaad rakhna bekaar hai jab assumption badle. Isliye aap formula yaad rakho, output ko ratta mat banao. Peak alag assumption hogi. Is lesson mein diya hua number average jaisa seedha hisaab hai, peak ko chupke se 100000 ke andar mat gino.
-
-### 2.2 Program se check
-
-Program tabhi trust ke layak hai jab aapne pehle paper pe wahi number nikal liya ho. har second 500 posts, har ek 200 followers ko copy, isliye 100000 inbox writes har second. Output 100000 ek checkpoint hai, naya revelation nahi. Agar aap program ko pehle chala kar number yaad karte ho, aap agle assumption pe atak jaoge. Comment padho. Wahan lesson assumption likha hai. LinkedIn ka naam comment mein claim ki tarah nahi hai.
-
-Doosra program, CelebPull.java, estimation ka substitute nahi hai. Woh deep dive ka number 0 1 nikalta hai. Dono outputs ko ek dusre se add mat karna jab tak units same na hon. 100000 aur 0 1 alag sawal hain. Isliye estimation section mein sirf pehla program baithta hai. Doosra baad mein aayega, jab aap mechanism samjha chuke ho.
-
-Yeh program ek home list jisme un logon ke posts hain jinhe aap follow karte ho ke estimation ka ek hisaab chalata hai. Lesson assumption yeh hai: har second 500 posts, har ek 200 followers ko copy, isliye 100000 inbox writes har second. Output 100000 hai. Yeh LinkedIn ka private QPS ya storage number nahi hai, kyunki numbers source mein fixed hain taaki aap paper se match kar sako. Scanner nahi hai. Unit ko aap sentence mein wapas lagate ho, program sirf integer ya integers print karta hai.
-
-```java FeedFanout.java run
-public class FeedFanout {
-    public static void main(String[] args) {
-        // lesson assumption: 500 posts per second copied to 200 follower inboxes
-        long fanoutWrites = 500L * 200;
-        System.out.println(fanoutWrites);
-    }
-}
-```
-
-**Expected output**
-
-```output
-100000
-```
-
-## 3. API
-
-API resources ke naam se banti hai, verbs ke path se nahi. Is case ki do calls yeh hain. POST /posts text banata hai. GET /feed?cursor= inbox padhta hai. Status code batata hai client agla kya kare. 400 ka matlab post ka text khaali hai. 404 ka matlab cursor deleted post pe hai. Path mein secret mat daalo, kyunki logs URL ko rakh lete hain. Yeh LinkedIn ka asli public API document nahi hai. Yeh lesson ka chhota contract hai, isliye do calls kaafi hain.
-
-### 3.1 Do resources
-
-Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /posts text banata hai. GET /feed?cursor= inbox padhta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
-
-Response mein wahi fields hon jo client ko agle step ke liye chahiye, poori row nahi. Home ko agle posts aur agla cursor chahiye, poori follower list nahi. Extra fields chipkaane se aap internal column ko public bana dete ho, aur baad mein use hata nahi paate. Pagination ya cursor tab chahiye jab list lambi ho. Is case mein feed ek cursor list hai, isliye cursor zaroori hai. Yeh sab lesson contract hai. LinkedIn ke production JSON ka shape guess mat karo.
-
-### 3.2 Galat input aur missing row
-
-400 aur 404 ko ek 'error' mein mat milaao. 400 ka matlab post ka text khaali hai. 404 ka matlab cursor deleted post pe hai. 400 pe retry bina badle hue input ke bekaar hai. 404 pe retry tab tak bekaar hai jab tak koi create na ho. 500 tab hai jab server khud toot jaaye. Use 400 mat banao, kyunki client apna input theek karke 500 ko nahi hara payega. Is lesson mein hum 500 ko count nahi kar rahe. Hum client ki galtiyon ko alag rakh rahe hain.
-
-Body mein ek short code aur ek sentence rakho jo next action bole. Post ka text khaali hai. Cursor us post ka naam leta hai jo ab nahi hai. Stack trace client ko mat do. Stack trace aapka internal path bataati hai aur user ko agla step nahi batati. Idempotency, matlab same request dobara karne se kaam do baar na ho, API ka alag rule hai. Yahan use tab mention karo jab write retry ho sakti hai. Is case mein write retry ka risk yeh hai: bina key ke publish retry wahi text ke do posts bana sakta hai.
-
-## 4. Data model
-
-Data model woh rows hain jinpe API ke dono calls tikte hain. Post row mein id, author, text, aur time hai. Inbox row mein user, post id, aur time hai. Primary key woh column hai jo ek row ko doosri se alag karti hai. Post id post ki primary key hai, aur inbox user se dhoondha jaata hai. Bina key ke aap do rows ko ek maan loge ya ek row ko do. Yeh LinkedIn ka schema dump nahi hai. Yeh lesson ki kam se kam table hai, isliye extra columns tabhi jodna jab koi call unhe padhti ho.
-
-### 4.1 Kaun si row
-
-Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Post row mein id, author, text, aur time hai. Inbox row mein user, post id, aur time hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Time home list ko order deta hai jab kai posts ek hi second mein aayein. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
-
-Ek row mein do alag facts mat ghusaao agar unki life alag hai. Post ka text kam badalta hai, inbox har publish pe badhta hai, isliye yeh alag rows hain. Alag life ka matlab hai ek fact update hota hai aur doosra nahi. Unhe ek row mein rakhoge to lock aur stale data ek saath aayenge. Is lesson mein hum ek primary table pe rukte hain taaki picture chhoti rahe. Doosri table ka naam tab lo jab pehli row ke andar list ghusne lage.
-
-### 4.2 Key aur lookup
-
-Key choose karte waqt yeh poochho ki read path ke paas woh value hai ya nahi. Post id post ki primary key hai, aur inbox user se dhoondha jaata hai. Agar client ke paas sirf doosra identifier hai, to ya to aap doosra index banate ho ya API ko pehli key wapas deni padti hai. Random key aur sequential key ka farak deep dive mein hai jab order ya guessability matter kare. Yahan itna hai ki key unique honi chahiye. Duplicate key pe insert fail hona chahiye, chup chaap doosri row nahi.
-
-Lookup ko poori table scan mat banana. 100000 inbox writes per second pe scan mahanga hai, kyunki har read saari rows ko chhuta hai. Key pe index se aap seedha row pe pahunchte ho. Yeh SQL course wala idea hai, yahan sirf itna yaad dilana hai. Agar aap key galat choose karte ho, index bhi galat column pe lag jaayega aur read path slow ho jayega. Isliye key aur sabse common read ek hi hone chahiye.
-
-## 5. High-level design
-
-High-level design teen boxes mein fit hona chahiye, warna aap detail mein kho jaoge. Teen boxes hain: post service, follow list, aur per-user inbox. Write path: post store karo, follower ids padho, aur har ek ki inbox row likho, jab tak author cutoff se upar na ho. Read path usi data ko key se padhta hai, aur agar cache box hai to pehle cache. Boxes ke beech ek hi line se yeh mat kaho ki 'phir magic hota hai'. 100000 inbox writes per second read path pe hain, writes 500 per second. Yeh LinkedIn ka architecture diagram nahi hai.
-
-### 5.1 Teen boxes
-
-Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: post service, follow list, aur per-user inbox. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 100000 hai aur writes 500 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-
-Failure bhi box ke saath bolo. Store down ho to writes rukte hain. Service down ho to client ko 500 milta hai, 400 nahi. Cache down ho to read store pe ja sakta hai, slow hoke, agar aapne aisa likha ho. Agar inbox writes beech mein fail hon, post phir bhi maujood hai aur repair job copies poori karti hai. Is line ke bina aapne sirf happy path draw kiya hai. Interviewer agla sawal wahi poochhta hai.
-
-### 5.2 Write aur read ka rasta
-
-Write path ko numbered steps mein bolo. post store karo, follower ids padho, aur har ek ki inbox row likho, jab tak author cutoff se upar na ho. Beech mein validation Post ka text khaali hai. pe rukni chahiye, store tak mat jaane do. Read path ulta hai: key lo, row nikaalo, na mile to Cursor us post ka naam leta hai jo ab nahi hai. Dono paths ko ek diagram mein alag arrows se dikhao. Ek hi arrow se aap create aur redirect ko mix kar doge.
-
-Read path ko write path jitna bhaari mat banao. Reads 200 guna zyada hain is assumption mein, isliye unka rasta chhota hona chahiye. Agar har read pe aap doosri service se permission poochhte ho, aapne 100000 extra calls bana di. Jab inbox mein copies hon, home ko har open pe saare follows join nahi karne chahiye. Permission ya extra lookup tabhi rakho jab bina uske galat result user tak pahunchta ho. Warna use write path pe ek baar karo aur row mein result rakh do.
-
-## 6. Deep dive
-
-Deep dive us ek jagah pe rukta hai jahan design toot sakta hai. Mushkil hissa yeh hai ki followers cutoff ke baad fanout band ho, aur home list read time pe bane. Program is hisse ka number 0 1 nikalta hai. Ten lakh followers cutoff 5000 se upar hain, isliye fanout writes 0 hain aur pull mode 1 hai. Baaki boxes ko yahan dobara mat draw karo. Interviewer ne high-level maan liya. Ab woh yeh dekhna chahta hai ki aap ek mechanism ko steps mein chala sakte ho. Yeh LinkedIn ka internal algorithm claim nahi hai.
-
-### 6.1 Woh ek mechanism
-
-Mushkil hissa yeh hai ki followers cutoff ke baad fanout band ho, aur home list read time pe bane. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 0 1. Agar followers 5000 se upar hon, fanout writes 0 hain aur pull flag 1 hai. Warna fanout follower count ke barabar hai. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-
-Risk ko number se jodo. Ten lakh followers ka fanout ek post ke liye ten lakh rows likhta hai aur publish khatam hi nahi hota. Agar yeh risk rare hai, bolo kitni rare, lesson assumption ke hisaab se, na ki 'kabhi kabhi'. Agar aap risk ko chhupa kar sirf happy number 0 1 dikhate ho, interviewer edge poochhega aur aapke paas line nahi hogi. Edge ko abhi likh lo, practice mein bhi yahi aayega.
-
-### 6.2 Number check
-
-Ten lakh followers cutoff 5000 se upar hain, isliye fanout writes 0 hain aur pull mode 1 hai. Is walk ko program se pehle likho. Output 0 1 tabhi meaningful hai jab aap bata sako kaun si line ne use banaya. Agar code mein loop hai, loop ki ek iteration paper pe likho, saari nahi, jab tak pattern na dikhe. Phir poora output milao. Yeh LinkedIn ke production metric ka screenshot nahi hai.
-
-Agar output match na ho, assumption check karo, phir operator. Off-by-one aksar tab aata hai jab aap remainder ko ignore karte ho ya boundary ko inclusive galat maan lete ho. Agar followers 5000 hon, cutoff se upar nahi, isliye fanout 5000 rehta hai aur pull 0 rehta hai. Program ko tab tak edit mat karo jab tak paper wahi galat number na de. Warna aap code ko answer key bana rahe ho.
-
-Yeh doosra program deep dive ka number nikalta hai: Ten lakh followers cutoff 5000 se upar hain, isliye fanout writes 0 hain aur pull mode 1 hai. Output 0 1 hai. Yeh bhi lesson assumption hai, LinkedIn ka measured production counter nahi. Pehle paper pe wahi steps chalao, phir stdout se milao. Code ek hi public class hai, comment ke saath, aur khud khatam ho jaata hai.
-
-```java CelebPull.java run
-public class CelebPull {
-    public static void main(String[] args) {
-        // above the cutoff the feed is built on read, so fanout writes stay zero
-        int followers = 1000000;
-        int cutoff = 5000;
-        int fanout = followers <= cutoff ? followers : 0;
-        int pull = followers > cutoff ? 1 : 0;
-        System.out.println(fanout + " " + pull);
-    }
-}
-```
-
-**Expected output**
-
-```output
-0 1
-```
-
-## 7. Trade-offs
-
-Trade-off ka matlab hai aap ek achhai ke saath ek nuksan maan ke chalte ho. Write pe fanout home ko tez aur publish ko bhaari banata hai. Read pe fanout publish ko halka aur home ko bhaari banata hai. Dono taraf ko bina cost ke 'best' mat kaho. Interviewer cost poochhega. Is lesson ke numbers, 500 writes aur 100000 inbox writes per second, batate hain kaun si taraf mehengi hai. Yeh LinkedIn ki internal policy nahi hai. Aap assumption ke saath choice bolte ho, isliye kal assumption badle to choice bhi badal sakti hai.
-
-### 7.1 Jo milta hai
-
-normal account ka home read chhota inbox lookup hai, har follow ka join nahi Yeh gain tab dikhta hai jab Home feed cursor ke saath padho. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 100000 ya 0 1 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. LinkedIn ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
-
-Gain ko ek sentence mein bolo, phir cost ka intezaar karo. Lambi list of benefits se aap cost chhupaate ho. normal account ka home read chhota inbox lookup hai, har follow ka join nahi Itna kaafi hai. Agla subsection nuksan batata hai. Dono ko ek saath yaad rakho, warna aap ek taraf ke lawyer ban jaate ho.
-
-### 7.2 Jo dena padta hai
-
-is lesson mein publish 200 extra writes karta hai, aur celebrity ko slow read path lena padta hai Is cost ko chhota dikhane ke liye 100000 ko mat badlo. Agar cost user ko galat result dikhati hai, to woh latency se bhi badi ho sakti hai. Ten lakh followers ka fanout ek post ke liye ten lakh rows likhta hai aur publish khatam hi nahi hota. Bolo kaun sa user is cost ko mehsoos karta hai: Ek insaan home khol kar naye posts dekh raha hai. Agar koi user mehsoos nahi karta, shayad cost galat choose hui hai aur aap infrastructure ki inconvenience ko product ka nuksan bana rahe ho.
-
-Switch ka rule pehle se likho. follower count cutoff paar kare, yahan 5000 Bina rule ke aap hamesha pehli choice pe atke rahoge, chahe 200 badal kar 1 ho jaaye. Interview ka aakhri line yeh ho: assumption, choice, cost, aur woh number jispe aap switch karoge. Phir ruko. LinkedIn ka roadmap invent mat karo.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: The three jobs are the functional scope for this news feed lesson. | Teen kaam is News Feed lesson ka functional scope hain.
-line: The lesson assumption says multiply 500 by 200 to get 100000. | Lesson assumption yeh hai ki 500 ko 200 se multiply karke 100000 milta hai.
-line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: Deep dive ka check 0 1 print karta hai.
-line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: Yeh figures lesson assumption hain, LinkedIn ka private measurement nahi.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+Case ko har baar usi order mein awaaz se chalo, kyunki jo sunne wala kho jaaye woh aapka hisaab check nahi kar sakta. Un jobs se shuru karo jo ek insaan khatam kar sake, us failure ke saath jo use nahi dekhna chahiye, jaise do baar charge, gayab redirect, ya woh unit bechna jo aapke paas nahi. Phir assumptions ko unit ke saath ek column mein likho. Ek baar guna karo. Product ko unit ke saath wapas padho. Ek second ki rate users ki ginti nahi hai, aur bytes ka total request rate nahi hai. Agar sunne wala ek factor badle, purana product kaat do aur naya nikaalo, usse pehle ki aap machine count ki hifazat karo. Picture uske baad aati hai. Har box ko process ya store ka naam do, aur har arrow ko request ya message ka. Agar aap na bata sako ki arrow kya le jaata hai, use hata do. Deep dive ek component hai, har box ki sair nahi. Woh chuno jo aapke abhi ke estimate pe pehle toote: cache key, shard key, queue retry, conditional row update, ya bade bytes ke aage CDN. Bolo retry kya karti hai. Same id ki doosri delivery kaam do baar nahi kare. Bolo kya jaan kar purana hai. Replica, feed cache, aur edge copy sab source se peeche ho sakte hain, aur yeh tabhi theek hai jab aapne naam liya ho. Nuksan pe khatam karo. Upar har design kuch kharab karta hai: tez read jo purani ho sake, shard jo doosri query ko har machine se puchwaye, seedha upload jisme API ne bytes dekhe hi nahi, shared limiter jo har call pe ek hop jode. Agar aap boxes pe ruk jao, aap khatam nahi hue. In lessons ki koi bhi rate kisi zinda company ka measurement nahi hai. Woh isliye hain taaki aap dubara nikaal sako. Jab pata na ho kaun sa box deep dive hai, sabse bade number ke peeche chalo. Agar number redirects hai, cache key aur shard ki baat karo. Agar number wire pe bytes hai, CDN ya object storage ki baat karo aur API ko us path se hatao. Agar number ek garam row hai, conditional update ki baat karo aur use average ke andar mat chhupao. Agar number retry hai, us id ki baat karo jo doosri koshish ko boring banaye. Woh path khicho aur boxes jodna band karo. Woh failure bolo jo insaan ko nahi dekhna chahiye, phir woh component jo use rokta hai, phir woh number jisne us component ko justified kiya. Unit ke bina number adhoora hai, isliye bytes, seconds, aur requests ko alag rakho aur unhe ek saath mat jodo. Jo design sirf tez hai aur nuksan nahi batata, use adhoora chhodo aur trade-off ek sentence mein likho.
 
 ## Summary
 
-- **1. Requirements.** Functional list ko verb se likho, box se nahi. Ek post publish karo. Iske bina aap database choose karne lagte ho jabki sawal yeh hai ki user ko kya milta hai. Home feed cursor ke saath padho. Follow ya unfollow karo taaki agla fanout audience jaane. Teeno ko ek sentence mein bolo, phir ruko. Agar interviewer poochhe aur kya, to bolo expiry ya failure wala teesra kaam already scope mein hai, naya product nahi. Yeh LinkedIn ke feature announcement ka copy nahi hai, kyunki hum ek chhota lesson system bana rahe hain.
-- **2. Estimation.** Paper pe teen lines likho. 500 ko 200 se multiply karke 100000 milta hai. har second 500 posts, har ek 200 followers ko copy, isliye 100000 inbox writes har second. Agar result ek zero se alag hai, aapne operator galat lagaya, program ko blame mat karo. Yeh hisaab concept-model nahi hai. Yeh integer arithmetic hai. LinkedIn ke andar ki monitoring file se copy nahi hui.
-- **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /posts text banata hai. GET /feed?cursor= inbox padhta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
-- **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Post row mein id, author, text, aur time hai. Inbox row mein user, post id, aur time hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. Time home list ko order deta hai jab kai posts ek hi second mein aayein. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
-- **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: post service, follow list, aur per-user inbox. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 100000 hai aur writes 500 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
+- Normal posts fan out hote hain. Celebrity posts read time pe pull hote hain.
+- Ek second ke 100 posts guna 400 followers hai 40000 fanout writes ek second.
+- Lesson cutoff 10000 followers hai. Usse upar post ko har feed mein copy mat karo.
+- Post bodies ek baar rakho. Feed lists ids rakhti hain.
+- Retry same post id do baar insert na kare.
 
-## Practice Questions
+## Practice
 
-1. Lesson assumption ka result kya hai? Pehli quantity 500 hai, doosri 200.
-
-:::answer
-**Jawab:** Paper pe 500 ko 200 se multiply karke 100000 milta hai. Unit inbox writes per second hai.
-
-1. Pehli quantity 500 hai.
-2. Doosri quantity 200 hai.
-3. Hisaab: 500 ko 200 se multiply karke 100000 milta hai.
-4. Yeh inbox writes per second hai, users nahi.
-
-**Edges:** Agar pehli quantity 1000 ho jaaye aur doosri 200 rahe, to naya result 200000 hai.
-:::
-
-2. Deep dive program CelebPull.java kya print karta hai, aur woh number kis rule se aata hai?
+1. 100 guna 400 kya hai?
 
 :::answer
-**Jawab:** Output 0 1 hai. Rule ko paper pe ek line mein likho.
-
-1. Input: followers 1000000 aur cutoff 5000
-2. Rule: Agar followers 5000 se upar hon, fanout writes 0 hain aur pull flag 1 hai. Warna fanout follower count ke barabar hai.
-3. Paper ka result 0 1 hona chahiye.
-4. Program se milao, program ko pehle answer mat banao.
-
-**Edges:** Agar followers 5000 hon, cutoff se upar nahi, isliye fanout 5000 rehta hai aur pull 0 rehta hai.
+40000 fanout writes per second, average follower count ke liye, celebrity ke liye nahi.
 :::
 
-3. Agar pehli quantity 500 rahe aur doosri quantity 1 ho jaaye, naya result kya hai?
+2. 10000 followers pe kya hota hai?
 
 :::answer
-**Jawab:** Doosri quantity badli, isliye operator dubara lagao.
-
-1. Pehli quantity ab bhi 500 hai.
-2. Doosri quantity ab 1 hai.
-3. Multiply ho to 500 times 1 = 500. Divide ho to 500 / 1 = 500.
-4. Purana 100000 tabhi sahi rehta hai jab woh 500 ke barabar ho.
-
-**Edges:** Peak ko is naye rate mein mat jodna. Peak alag assumption hai.
+Author cutoff paar karta hai. Naye posts unki timeline pe store hote hain aur follower ke read pe merge hote hain.
 :::
 
-4. Client galat input bhejta hai. Kaun sa status, aur retry ka kya matlab hai?
+3. Feed cache kya store karta hai?
 
 :::answer
-**Jawab:** Galat input 400 hai. Same input ka retry bekaar hai.
-
-1. Post ka text khaali hai.
-2. Status 400 hai.
-3. Same body se retry result nahi badlega.
-4. Client ko input badalna hai.
-
-**Edges:** Agar row missing ho to 400 nahi, 404. Cursor us post ka naam leta hai jo ab nahi hai.
+Us user ke post ids, har body ki poori copy nahi.
 :::
 
-5. Read path kis key se row dhoondhta hai?
-
-:::answer
-**Jawab:** Woh key jo client ke paas hoti hai aur unique hoti hai.
-
-1. Post id post ki primary key hai, aur inbox user se dhoondha jaata hai.
-2. Create call yeh key likhti ya wapas karti hai.
-3. Read call isi se lookup karti hai.
-4. Duplicate key insert fail hona chahiye.
-
-**Edges:** Agar client ke paas yeh key nahi hai, to ya index doosre column pe chahiye ya API key wapas kare.
-:::
-
-6. Aap pehli choice kab chhodoge?
-
-:::answer
-**Jawab:** Switch rule ko assumption ke number se jodo.
-
-1. Abhi choice: normal account ka home read chhota inbox lookup hai, har follow ka join nahi
-2. Cost: is lesson mein publish 200 extra writes karta hai, aur celebrity ko slow read path lena padta hai
-3. Switch jab follower count cutoff paar kare, yahan 5000
-4. Tab tak 500 aur 100000 wali assumption pe pehli choice rakho.
-
-**Edges:** Agar 200 badal kar 1 ho jaaye, switch rule dobara padho. Purana decision automatic nahi rehta.
-:::
-
-## Assignment
-
-Apni copy mein pehli quantity ko 1000 kar do aur doosri quantity 200 same rakho. Naya result paper pe nikalo, phir estimation program ke numbers badal kar output milao. Deep dive program ko mat chhedo. Neeche ek line likho ki naya result bhi lesson assumption hai, LinkedIn ka traffic nahi, aur switch rule (follower count cutoff paar kare, yahan 5000) is naye result pe phir se padhna hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-News Feed ke functional requirements kya hain?
+Sabko fan out kyun nahi?
 ---
-Teen kaam hain. Ek post publish karo. Home feed cursor ke saath padho. Follow ya unfollow karo taaki agla fanout audience jaane. Inhe user ke result se check karo, box ke naam se nahi.
-
-Agar pehla kaam chal jaaye aur doosra galat result de, design fail hai. Scalable hona functional requirement nahi hai, kyunki woh load ki baat hai. Yeh LinkedIn ki private feature list nahi hai.
+Ek celebrity post laakhon writes hoga. 40000-per-second budget 400 ke average ke liye hai, us spike ke liye nahi.
 :::
 
 :::qa
-Lesson assumption ka read rate kaise nikalte ho?
+Sabko pull kyun nahi?
 ---
-Hisaab yeh hai: 500 ko 200 se multiply karke 100000 milta hai. Unit inbox writes per second hai. Pehli quantity ka matlab ek naya post Program 100000 print karta hai, paper ke baad.
-
-Yeh LinkedIn ka QPS nahi hai. Peak is number ke andar chhupa hua nahi hai. Assumption badlo to operator dubara lagao, purana 100000 mat bolna jaise woh ab bhi sach ho. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
+Har feed read har follow ko query karegi. Woh read hai jise users din bhar maarte hain. Fanout write time pe kharch karta hai taaki aam read ek list ho.
 :::
 
 :::qa
-Client galat input bheje to kya karte ho?
+Post body kahan rehti hai?
 ---
-400 do. Post ka text khaali hai. Same input se retry bekaar hai, client ko input badalna hai. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
-
-404 alag hai. Cursor us post ka naam leta hai jo ab nahi hai. 500 ko 400 mat banao. Stack trace client ko mat do. Yeh lesson contract hai, LinkedIn ka asli error catalog nahi.
+Ek baar, post id ke neeche. Lists uski taraf point karti hain. Body ko har feed mein copy karna storage ko follower count se guna kar deta hai.
 :::
 
 :::qa
-Primary key kya hai aur kyun?
+Read page kaise banati hai?
 ---
-Post id post ki primary key hai, aur inbox user se dhoondha jaata hai. Read path isi se row dhoondhta hai, isliye key aur common read ek hi hone chahiye. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
-
-Duplicate key pe insert fail hona chahiye. Full table scan 100000 inbox writes per second pe mahanga hai. Yeh LinkedIn ka schema nahi hai. Extra column tabhi jodo jab koi call use padhe.
+User ki fanout list plus un celebrities ke recent posts jinhe woh follow karta hai, time se merge.
 :::
 
 :::qa
-Deep dive mein aap kya chalate ho?
+Agar fanout beech mein crash ho?
 ---
-Mushkil hissa yeh hai ki followers cutoff ke baad fanout band ho, aur home list read time pe bane. Program ka output 0 1 hai. Agar followers 5000 se upar hon, fanout writes 0 hain aur pull flag 1 hai. Warna fanout follower count ke barabar hai.
-
-Ten lakh followers ka fanout ek post ke liye ten lakh rows likhta hai aur publish khatam hi nahi hota. Yahan naya box mat kholo. Ek mechanism ko paper pe chalao, phir program se milao. Yeh LinkedIn ka internal algorithm nahi hai.
+Queue retry karti hai. Post id ka append idempotent hai, isliye follower do copies nahi dekhta.
 :::
 
-:::qa
-Trade-off kya hai?
----
-Write pe fanout home ko tez aur publish ko bhaari banata hai. Read pe fanout publish ko halka aur home ko bhaari banata hai. Gain: normal account ka home read chhota inbox lookup hai, har follow ka join nahi Cost: is lesson mein publish 200 extra writes karta hai, aur celebrity ko slow read path lena padta hai
+## Problems
 
-Switch jab follower count cutoff paar kare, yahan 5000 Assumption 500 writes aur 100000 inbox writes per second hai. Yeh LinkedIn ki policy nahi hai. Cost ko chhota dikhane ke liye number mat badlo.
-:::
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain, in cases ke components ke liye.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

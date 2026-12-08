@@ -1,334 +1,126 @@
 ---
-title: "Rate Limiter"
+title: "Rate limiter"
 slug: rate-limiter-design
 section: system-design-cases
-description: "Rate limiter har user aur route pe tokens ginta hai, kyunki bina limit ke ek client poori API kha jaata hai. Bucket khaali ho to call reject hoti hai."
-tags: [rate-limiter-design, system-design, case-study]
+description: "Shared store mein ek atomic check. 64 bytes ki ek crore keys 640000000 bytes hain."
+tags: ["rate-limiter","redis","token"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Is chapter mein aap woh system design karte ho jisme ek check jo ek API call ko allow ya reject karta hai, us tarah jaise ek chhota interview hota hai. Ek client ek second mein API ko baar baar call kar raha hai. Teen functional kaam yeh hain. Ek user aur ek route check karo aur bolo call allowed hai ya nahi. Allowed call ke baad kitne tokens bache, woh wapas do. Jab bucket mein token na bache, call reject karo. Latency ka matlab ek request ka wait hai. Throughput ka matlab ek second mein finish hone wale kaam ka count hai. Shard ka matlab data ka ek tukda hai, replica ka matlab us data ki copy hai, aur idempotency ka matlab hai ki same request dobara aaye to kaam do baar na ho. In sab ko is case mein tab use karenge jab woh is design ka hissa hon. Yeh PhonePe ka andar ka system nahi hai.
+Jo limit ek API process mein rehti hai woh jhoot hai jaise hi aap do processes chalao. Har process sirf woh ginta hai jo woh dekhta hai, isliye client poora budget har machine ko bhej sakta hai. Limiter ko ek key ka ek faisla hona chahiye, har server ke saath shared. Faisla atomic bhi hona chahiye. Do requests jo dono 'ek token bacha' padhein, dono use kharch karengi agar read aur write alag hon.
 
-Numbers lesson assumption hain. 200000 ko 64 se multiply karke 12800000 milta hai. Unit limiter state ke bytes hai. Pehli quantity ka matlab hai ek active limiter key, jo user aur route se banti hai Doosri ka matlab hai us key ke liye 64 bytes ka token state Deep dive ka alag number 7 3 hai. 4 tokens se shuru karo, 3 second tak 2 per second jodo, cap 10 hai, 7 kharch karo, 3 bachenge. Inhe PhonePe ke private traffic se mat jodo. Aap inhe paper pe nikal sakte ho, aur program checkpoint hai. Saat sections ka order fix hai: requirements, estimation, API, data model, high-level design, deep dive, trade-offs.
+Neeche har number lesson assumption hai. Yeh kisi company ka naapa hua traffic nahi hai. Number ke saath unit likho. Agar sunne wala ek input badle, purana total bachane se pehle phir se guna karo. Diagram ka box ek process ya store hai. Arrow ek request ya message hai. Deep dive us component ka naam leta hai jo pehle fail hota hai: cache key, shard key, queue, CDN, ya conditional write. Trade-off batata hai kya kharab hua. Sirf boxes ki list adhoora design hai.
+
+## Requirements
+
+Call allow karo jab user ke paas budget bacha ho. 429 se mana karo jab na ho. Client ko limit batao, 500 nahi. Wahi count lagao chahe call kisi bhi API server pe aaye. Is case mein dashboard mat banao. Kaam request path pe allow ya reject hai.
+
+## Estimates
+
+Ek crore users jo call kar sakte hain, har ek ka 64 bytes state: key, bache tokens, aur last refill time. Yeh 640000000 bytes hai, lagbhag 640 MB, overhead se pehle. Lesson ka bucket 10 tokens rakhta hai aur har second 1 token bharta hai. Jo user 0 pe 3 seconds baithe, uske paas phir 3 tokens hain, aur kabhi 10 se zyada nahi. Memory woh estimate hai jo batati hai yeh state ek shared store pe fit hoti hai ya nahi.
+
+| Assumption | Value |
+| --- | --- |
+| Keys | 10000000 |
+| Bytes per key | 64 |
+| State bytes | 640000000 |
+| Bucket size | 10 tokens |
+| Refill | 1 token each second |
+
+Ek crore ko request rate se guna karke memory mat kaho. Memory keys guna bytes hai. Request rate batati hai store ko kitne atomic updates khatam karne hain, jo alag line hai agar interviewer pooche.
+
+## High-level design
+
+API server stateless hai. Woh user id shared token store ko bhejta hai aur allow ya reject ka wait karta hai. Store counters ka maalik hai. Rejected call HTTP 429 banti hai.
 
 :::diagram
-title: Counter handler se pehle
-caption: Counter handler ke saamne baitha hai. Limit ke andar handler chalta hai. Limit ke bahar handler chalta hi nahi, 429 lautata hai.
-lane: api | counter | under limit | handler
-lane: api | counter | over limit | 429
+title: Every API server asks one limiter
+caption: The API servers do not keep their own counters. Each request asks the shared store to spend one token for that user. An empty bucket returns 429.
+lane: API server | user key | shared token store
+lane: empty bucket | 429 | client
 :::
 
-## 1. Requirements
+## Deep dive
 
-Requirements do hisse mein bat'te hain, aur pehla hissa functional hai, matlab user kaun sa kaam khatam kar sake. Is ek check jo ek API call ko allow ya reject karta hai mein teen kaam hain. Ek user aur ek route check karo aur bolo call allowed hai ya nahi. Allowed call ke baad kitne tokens bache, woh wapas do. Jab bucket mein token na bache, call reject karo. Agar pehla kaam pass ho jaaye aur doosra galat result de, to product toota hua hai, chahe machines up hon. Doosra hissa non-functional hai: kitni der, kitna load, aur kaun si galti bardasht nahi. Check ka wait chhota hona chahiye, warna limit khud slow hissa ban jaati hai. Yeh PhonePe ki private requirement list nahi hai. Yeh lesson ka scope hai, isliye aap isi scope ke bahar microservices ka naam abhi nahi jodte.
+Us user ke liye token count aur timestamp ek value mein rakho. Update unhe padhe, beete time ka refill jode, 10 pe cap kare, aur ek ghataaye agar token bacha ho. Yeh store mein ek operation ho, API server ke get ke baad set nahi. Do servers jo get-then-set karein dono last token dekhenge. Ek script ya ek atomic command woh race band karti hai. Agar store down ho, requirements mein decide karo ki fail open (call allow) karoge ya fail closed (429). Yeh lesson fail closed karta hai, kyunki limiter ka point service ko bachana hai. Local fallback counter alag product hai aur servers pe alag ho jaayega.
 
-### 1.1 Functional kaam
+## Trade-offs
 
-Functional list ko verb se likho, box se nahi. Ek user aur ek route check karo aur bolo call allowed hai ya nahi. Iske bina aap database choose karne lagte ho jabki sawal yeh hai ki user ko kya milta hai. Allowed call ke baad kitne tokens bache, woh wapas do. Jab bucket mein token na bache, call reject karo. Teeno ko ek sentence mein bolo, phir ruko. Agar interviewer poochhe aur kya, to bolo expiry ya failure wala teesra kaam already scope mein hai, naya product nahi. Yeh PhonePe ke feature announcement ka copy nahi hai, kyunki hum ek chhota lesson system bana rahe hain.
+Ek shared store count ko sach banata hai aur har request pe ek network hop jodta hai. Fail closed service ko bachata hai aur store bimaar hone pe sabko mana karta hai. Fail open upar rehta hai aur burst ko jaane deta hai. Moti key, jaise har IP pe ek bucket, memory bachati hai aur us address ke peeche har user ko saza deti hai.
 
-Ek galat functional jawab yeh hai ki 'system scalable ho'. Woh non-functional line hai, kaam nahi. Kaam woh hai jo aap demo kar sako: refill ke baad 7 checks bhejo aur deep-dive program mein 7 allowed aur 3 tokens bache dekho. Demo ke bina requirement ek wish hai. Isliye aap example input aur example output bhi soch ke rakhte ho, chahe API section mein likho. Agar demo galat output dikhaye, aap aur servers add karke use theek nahi kar sakte. Pehle sahi result, phir load.
-
-### 1.2 Non-functional seema
-
-Non-functional lines ko number chahiye, warna woh slogan hain. Check ka wait chhota hona chahiye, warna limit khud slow hissa ban jaati hai. Kai app machines ko ek user ke bache tokens same dikhne chahiye. bucket khaali hone ke baad bhi call allow kar dena. Latency ka matlab ek request ka wait hai. Throughput ka matlab ek second mein kitne kaam finish hote hain. In dono ko ek word 'fast' mein mat ghulao. PhonePe ka private SLA yahan nahi hai. Jo number hai woh agle section ki lesson assumption se aayega, isliye yahan aap unit ka naam lete ho aur wahan aap multiply karte ho.
-
-Ek aur non-functional point availability ka hai, lekin use CAP chapter ke bina adhoora mat chhodo agar aap partition ki baat karte ho. Is case mein itna kaafi hai ki Kai app machines ko ek user ke bache tokens same dikhne chahiye. Aap percent uptime invent karke PhonePe ka mat banao. Bolo 'lesson assumption' aur woh condition jisme aap fail karna accept karte ho. Fail-open aur fail-closed ka farak deep dive ya trade-off mein aayega. Yahan sirf yeh likho ki kaun sa galat result user ko nahi dikhana.
-
-## 2. Estimation
-
-Estimation ka pehla sentence assumption hai, dashboard nahi. Pehli quantity ka matlab hai ek active limiter key, jo user aur route se banti hai Doosri quantity ka matlab hai us key ke liye 64 bytes ka token state Lesson assumption: 200000 ko 64 se multiply karke 12800000 milta hai. Result 12800000 limiter state ke bytes hai. Program yahi 12800000 print karta hai. Yeh PhonePe ka traffic nahi hai. Aap unit likhe bina 12800000 ko logo ki sankhya mat bana dena. Throughput ek rate hai, headcount nahi.
-
-### 2.1 Paper pe hisaab
-
-Paper pe teen lines likho. 200000 ko 64 se multiply karke 12800000 milta hai. 200000 active keys aur har key pe 64 bytes state, isliye 12800000 bytes. Agar result ek zero se alag hai, aapne operator galat lagaya, program ko blame mat karo. Yeh hisaab concept-model nahi hai. Yeh integer arithmetic hai. PhonePe ke andar ki monitoring file se copy nahi hui.
-
-Agar pehli quantity 400000 ho jaaye aur doosri 64 rahe, to naya result 25600000 hai. Purana 12800000 yaad rakhna bekaar hai jab assumption badle. Isliye aap formula yaad rakho, output ko ratta mat banao. Peak alag assumption hogi. Is lesson mein diya hua number average jaisa seedha hisaab hai, peak ko chupke se 12800000 ke andar mat gino.
-
-### 2.2 Program se check
-
-Program tabhi trust ke layak hai jab aapne pehle paper pe wahi number nikal liya ho. 200000 active keys aur har key pe 64 bytes state, isliye 12800000 bytes. Output 12800000 ek checkpoint hai, naya revelation nahi. Agar aap program ko pehle chala kar number yaad karte ho, aap agle assumption pe atak jaoge. Comment padho. Wahan lesson assumption likha hai. PhonePe ka naam comment mein claim ki tarah nahi hai.
-
-Doosra program, BucketRefill.java, estimation ka substitute nahi hai. Woh deep dive ka number 7 3 nikalta hai. Dono outputs ko ek dusre se add mat karna jab tak units same na hon. 12800000 aur 7 3 alag sawal hain. Isliye estimation section mein sirf pehla program baithta hai. Doosra baad mein aayega, jab aap mechanism samjha chuke ho.
-
-Yeh program ek check jo ek API call ko allow ya reject karta hai ke estimation ka ek hisaab chalata hai. Lesson assumption yeh hai: 200000 active keys aur har key pe 64 bytes state, isliye 12800000 bytes. Output 12800000 hai. Yeh PhonePe ka private QPS ya storage number nahi hai, kyunki numbers source mein fixed hain taaki aap paper se match kar sako. Scanner nahi hai. Unit ko aap sentence mein wapas lagate ho, program sirf integer ya integers print karta hai.
-
-```java LimitStateBytes.java run
-public class LimitStateBytes {
-    public static void main(String[] args) {
-        // lesson assumption: 200000 active keys and 64 bytes of counter state each
-        long bytes = 200000L * 64;
-        System.out.println(bytes);
-    }
-}
-```
-
-**Expected output**
-
-```output
-12800000
-```
-
-## 3. API
-
-API resources ke naam se banti hai, verbs ke path se nahi. Is case ki do calls yeh hain. POST /limits/check user aur route leta hai aur allowed plus remaining wapas karta hai. Status code batata hai client agla kya kare. 400 ka matlab user ya route missing hai. 429 ka matlab bucket ne call reject kar di. Path mein secret mat daalo, kyunki logs URL ko rakh lete hain. Yeh PhonePe ka asli public API document nahi hai. Yeh lesson ka chhota contract hai, isliye do calls kaafi hain.
-
-### 3.1 Do resources
-
-Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /limits/check user aur route leta hai aur allowed plus remaining wapas karta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
-
-Response mein wahi fields hon jo client ko agle step ke liye chahiye, poori row nahi. Client ko allowed aur remaining chahiye, poori bucket history nahi. Extra fields chipkaane se aap internal column ko public bana dete ho, aur baad mein use hata nahi paate. Pagination ya cursor tab chahiye jab list lambi ho. Is case mein is lesson mein purane checks ki list nahi hai, isliye cursor scope se bahar hai. Yeh sab lesson contract hai. PhonePe ke production JSON ka shape guess mat karo.
-
-### 3.2 Galat input aur missing row
-
-400 aur 404 ko ek 'error' mein mat milaao. 400 ka matlab user ya route missing hai. 429 ka matlab bucket ne call reject kar di. 400 pe retry bina badle hue input ke bekaar hai. 404 pe retry tab tak bekaar hai jab tak koi create na ho. 500 tab hai jab server khud toot jaaye. Use 400 mat banao, kyunki client apna input theek karke 500 ko nahi hara payega. Is lesson mein hum 500 ko count nahi kar rahe. Hum client ki galtiyon ko alag rakh rahe hain.
-
-Body mein ek short code aur ek sentence rakho jo next action bole. User id ya route ka naam missing hai. Us route ki limiter config nahi hai. Stack trace client ko mat do. Stack trace aapka internal path bataati hai aur user ko agla step nahi batati. Idempotency, matlab same request dobara karne se kaam do baar na ho, API ka alag rule hai. Yahan use tab mention karo jab write retry ho sakti hai. Is case mein write retry ka risk yeh hai: rejected call turant retry karoge to tokens refill hone tak phir reject hogi.
-
-## 4. Data model
-
-Data model woh rows hain jinpe API ke dono calls tikte hain. Ek row mein key, token count, aur last refill time hai. Primary key woh column hai jo ek row ko doosri se alag karti hai. Primary key user plus route hai, kyunki wahi bucket dhoondhna hai. Bina key ke aap do rows ko ek maan loge ya ek row ko do. Yeh PhonePe ka schema dump nahi hai. Yeh lesson ki kam se kam table hai, isliye extra columns tabhi jodna jab koi call unhe padhti ho.
-
-### 4.1 Kaun si row
-
-Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Ek row mein key, token count, aur last refill time hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. last refill time se pata chalta hai kitne seconds ke tokens jodne hain. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
-
-Ek row mein do alag facts mat ghusaao agar unki life alag hai. Live token count aur reject ka audit log alag life rakhte hain. Alag life ka matlab hai ek fact update hota hai aur doosra nahi. Unhe ek row mein rakhoge to lock aur stale data ek saath aayenge. Is lesson mein hum ek primary table pe rukte hain taaki picture chhoti rahe. Doosri table ka naam tab lo jab pehli row ke andar list ghusne lage.
-
-### 4.2 Key aur lookup
-
-Key choose karte waqt yeh poochho ki read path ke paas woh value hai ya nahi. Primary key user plus route hai, kyunki wahi bucket dhoondhna hai. Agar client ke paas sirf doosra identifier hai, to ya to aap doosra index banate ho ya API ko pehli key wapas deni padti hai. Random key aur sequential key ka farak deep dive mein hai jab order ya guessability matter kare. Yahan itna hai ki key unique honi chahiye. Duplicate key pe insert fail hona chahiye, chup chaap doosri row nahi.
-
-Lookup ko poori table scan mat banana. 12800000 limiter state ke bytes pe scan mahanga hai, kyunki har read saari rows ko chhuta hai. Key pe index se aap seedha row pe pahunchte ho. Yeh SQL course wala idea hai, yahan sirf itna yaad dilana hai. Agar aap key galat choose karte ho, index bhi galat column pe lag jaayega aur read path slow ho jayega. Isliye key aur sabse common read ek hi hone chahiye.
-
-## 5. High-level design
-
-High-level design teen boxes mein fit hona chahiye, warna aap detail mein kho jaoge. Teen boxes hain: API, shared counter store, aur check ke andar bucket rule. Write path: key padho, beete seconds ke tokens jodo, cap lagao, aur ek bache to ek kharch karo. Read path usi data ko key se padhta hai, aur agar cache box hai to pehle cache. Boxes ke beech ek hi line se yeh mat kaho ki 'phir magic hota hai'. 12800000 limiter state ke bytes read path pe hain, writes 200000 per second. Yeh PhonePe ka architecture diagram nahi hai.
-
-### 5.1 Teen boxes
-
-Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: API, shared counter store, aur check ke andar bucket rule. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 12800000 hai aur writes 200000 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-
-Failure bhi box ke saath bolo. Store down ho to writes rukte hain. Service down ho to client ko 500 milta hai, 400 nahi. Cache down ho to read store pe ja sakta hai, slow hoke, agar aapne aisa likha ho. Agar shared store down ho, yeh lesson fail closed karta hai aur call reject karta hai. Is line ke bina aapne sirf happy path draw kiya hai. Interviewer agla sawal wahi poochhta hai.
-
-### 5.2 Write aur read ka rasta
-
-Write path ko numbered steps mein bolo. key padho, beete seconds ke tokens jodo, cap lagao, aur ek bache to ek kharch karo. Beech mein validation User id ya route ka naam missing hai. pe rukni chahiye, store tak mat jaane do. Read path ulta hai: key lo, row nikaalo, na mile to Us route ki limiter config nahi hai. Dono paths ko ek diagram mein alag arrows se dikhao. Ek hi arrow se aap create aur redirect ko mix kar doge.
-
-Read path ko write path jitna bhaari mat banao. Reads 64 guna zyada hain is assumption mein, isliye unka rasta chhota hona chahiye. Agar har read pe aap doosri service se permission poochhte ho, aapne 12800000 extra calls bana di. Token decide karne ke liye payment service ko mat bulana. Permission ya extra lookup tabhi rakho jab bina uske galat result user tak pahunchta ho. Warna use write path pe ek baar karo aur row mein result rakh do.
-
-## 6. Deep dive
-
-Deep dive us ek jagah pe rukta hai jahan design toot sakta hai. Mushkil hissa beete time ke tokens ko cap ke bina paar kiye jodna hai, phir sirf bache hue kharch karna. Program is hisse ka number 7 3 nikalta hai. 4 tokens se shuru karo, 3 second tak 2 per second jodo, cap 10 hai, 7 kharch karo, 3 bachenge. Baaki boxes ko yahan dobara mat draw karo. Interviewer ne high-level maan liya. Ab woh yeh dekhna chahta hai ki aap ek mechanism ko steps mein chala sakte ho. Yeh PhonePe ka internal algorithm claim nahi hai.
-
-### 6.1 Woh ek mechanism
-
-Mushkil hissa beete time ke tokens ko cap ke bina paar kiye jodna hai, phir sirf bache hue kharch karna. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 7 3. tokens min(10, 4 + 2 * 3) ban te hain, phir allowed min(tokens, 7) hai aur left tokens minus allowed hai. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-
-Risk ko number se jodo. Agar counter sirf ek process mein ho, wahi user doosri machines pe limit paar kar jaata hai. Agar yeh risk rare hai, bolo kitni rare, lesson assumption ke hisaab se, na ki 'kabhi kabhi'. Agar aap risk ko chhupa kar sirf happy number 7 3 dikhate ho, interviewer edge poochhega aur aapke paas line nahi hogi. Edge ko abhi likh lo, practice mein bhi yahi aayega.
-
-### 6.2 Number check
-
-4 tokens se shuru karo, 3 second tak 2 per second jodo, cap 10 hai, 7 kharch karo, 3 bachenge. Is walk ko program se pehle likho. Output 7 3 tabhi meaningful hai jab aap bata sako kaun si line ne use banaya. Agar code mein loop hai, loop ki ek iteration paper pe likho, saari nahi, jab tak pattern na dikhe. Phir poora output milao. Yeh PhonePe ke production metric ka screenshot nahi hai.
-
-Agar output match na ho, assumption check karo, phir operator. Off-by-one aksar tab aata hai jab aap remainder ko ignore karte ho ya boundary ko inclusive galat maan lete ho. Agar elapsed time 0 ho, start 4 rehta hai, allowed 4 hai, aur spend 7 pe left 0 hai. Program ko tab tak edit mat karo jab tak paper wahi galat number na de. Warna aap code ko answer key bana rahe ho.
-
-Yeh doosra program deep dive ka number nikalta hai: 4 tokens se shuru karo, 3 second tak 2 per second jodo, cap 10 hai, 7 kharch karo, 3 bachenge. Output 7 3 hai. Yeh bhi lesson assumption hai, PhonePe ka measured production counter nahi. Pehle paper pe wahi steps chalao, phir stdout se milao. Code ek hi public class hai, comment ke saath, aur khud khatam ho jaata hai.
-
-```java BucketRefill.java run
-public class BucketRefill {
-    public static void main(String[] args) {
-        // tokens refill, then each allowed check spends one, up to the cap
-        int capacity = 10;
-        int tokens = 4;
-        int refillPerSec = 2;
-        int elapsed = 3;
-        int spend = 7;
-        tokens = Math.min(capacity, tokens + refillPerSec * elapsed);
-        int allowed = Math.min(tokens, spend);
-        int left = tokens - allowed;
-        System.out.println(allowed + " " + left);
-    }
-}
-```
-
-**Expected output**
-
-```output
-7 3
-```
-
-## 7. Trade-offs
-
-Trade-off ka matlab hai aap ek achhai ke saath ek nuksan maan ke chalte ho. Shared store machines ke beech ek bucket sahi rakhta hai. Local map tez hai aur load pe galat. Dono taraf ko bina cost ke 'best' mat kaho. Interviewer cost poochhega. Is lesson ke numbers, 200000 writes aur 12800000 limiter state ke bytes, batate hain kaun si taraf mehengi hai. Yeh PhonePe ki internal policy nahi hai. Aap assumption ke saath choice bolte ho, isliye kal assumption badle to choice bhi badal sakti hai.
-
-### 7.1 Jo milta hai
-
-har machine us user aur route ke same bache tokens dekhti hai Yeh gain tab dikhta hai jab Allowed call ke baad kitne tokens bache, woh wapas do. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 12800000 ya 7 3 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. PhonePe ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
-
-Gain ko ek sentence mein bolo, phir cost ka intezaar karo. Lambi list of benefits se aap cost chhupaate ho. har machine us user aur route ke same bache tokens dekhti hai Itna kaafi hai. Agla subsection nuksan batata hai. Dono ko ek saath yaad rakho, warna aap ek taraf ke lawyer ban jaate ho.
-
-### 7.2 Jo dena padta hai
-
-har check shared store pe read aur write karta hai, isliye limiter khud hot row ban sakta hai Is cost ko chhota dikhane ke liye 12800000 ko mat badlo. Agar cost user ko galat result dikhati hai, to woh latency se bhi badi ho sakti hai. Agar counter sirf ek process mein ho, wahi user doosri machines pe limit paar kar jaata hai. Bolo kaun sa user is cost ko mehsoos karta hai: Ek client ek second mein API ko baar baar call kar raha hai. Agar koi user mehsoos nahi karta, shayad cost galat choose hui hai aur aap infrastructure ki inconvenience ko product ka nuksan bana rahe ho.
-
-Switch ka rule pehle se likho. shared store ki latency us API se badi ho jaaye jise aap bacha rahe ho Bina rule ke aap hamesha pehli choice pe atke rahoge, chahe 64 badal kar 1 ho jaaye. Interview ka aakhri line yeh ho: assumption, choice, cost, aur woh number jispe aap switch karoge. Phir ruko. PhonePe ka roadmap invent mat karo.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: The three jobs are the functional scope for this rate limiter lesson. | Teen kaam is Rate Limiter lesson ka functional scope hain.
-line: The lesson assumption says multiply 200000 by 64 to get 12800000. | Lesson assumption yeh hai ki 200000 ko 64 se multiply karke 12800000 milta hai.
-line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: Deep dive ka check 7 3 print karta hai.
-line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: Yeh figures lesson assumption hain, PhonePe ka private measurement nahi.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+Case ko har baar usi order mein awaaz se chalo, kyunki jo sunne wala kho jaaye woh aapka hisaab check nahi kar sakta. Un jobs se shuru karo jo ek insaan khatam kar sake, us failure ke saath jo use nahi dekhna chahiye, jaise do baar charge, gayab redirect, ya woh unit bechna jo aapke paas nahi. Phir assumptions ko unit ke saath ek column mein likho. Ek baar guna karo. Product ko unit ke saath wapas padho. Ek second ki rate users ki ginti nahi hai, aur bytes ka total request rate nahi hai. Agar sunne wala ek factor badle, purana product kaat do aur naya nikaalo, usse pehle ki aap machine count ki hifazat karo. Picture uske baad aati hai. Har box ko process ya store ka naam do, aur har arrow ko request ya message ka. Agar aap na bata sako ki arrow kya le jaata hai, use hata do. Deep dive ek component hai, har box ki sair nahi. Woh chuno jo aapke abhi ke estimate pe pehle toote: cache key, shard key, queue retry, conditional row update, ya bade bytes ke aage CDN. Bolo retry kya karti hai. Same id ki doosri delivery kaam do baar nahi kare. Bolo kya jaan kar purana hai. Replica, feed cache, aur edge copy sab source se peeche ho sakte hain, aur yeh tabhi theek hai jab aapne naam liya ho. Nuksan pe khatam karo. Upar har design kuch kharab karta hai: tez read jo purani ho sake, shard jo doosri query ko har machine se puchwaye, seedha upload jisme API ne bytes dekhe hi nahi, shared limiter jo har call pe ek hop jode. Agar aap boxes pe ruk jao, aap khatam nahi hue. In lessons ki koi bhi rate kisi zinda company ka measurement nahi hai. Woh isliye hain taaki aap dubara nikaal sako. Jab pata na ho kaun sa box deep dive hai, sabse bade number ke peeche chalo. Agar number redirects hai, cache key aur shard ki baat karo. Agar number wire pe bytes hai, CDN ya object storage ki baat karo aur API ko us path se hatao. Agar number ek garam row hai, conditional update ki baat karo aur use average ke andar mat chhupao. Agar number retry hai, us id ki baat karo jo doosri koshish ko boring banaye. Woh path khicho aur boxes jodna band karo. Woh failure bolo jo insaan ko nahi dekhna chahiye, phir woh component jo use rokta hai, phir woh number jisne us component ko justified kiya. Unit ke bina number adhoora hai, isliye bytes, seconds, aur requests ko alag rakho aur unhe ek saath mat jodo. Jo design sirf tez hai aur nuksan nahi batata, use adhoora chhodo aur trade-off ek sentence mein likho.
 
 ## Summary
 
-- **1. Requirements.** Functional list ko verb se likho, box se nahi. Ek user aur ek route check karo aur bolo call allowed hai ya nahi. Iske bina aap database choose karne lagte ho jabki sawal yeh hai ki user ko kya milta hai. Allowed call ke baad kitne tokens bache, woh wapas do. Jab bucket mein token na bache, call reject karo. Teeno ko ek sentence mein bolo, phir ruko. Agar interviewer poochhe aur kya, to bolo expiry ya failure wala teesra kaam already scope mein hai, naya product nahi. Yeh PhonePe ke feature announcement ka copy nahi hai, kyunki hum ek chhota lesson system bana rahe hain.
-- **2. Estimation.** Paper pe teen lines likho. 200000 ko 64 se multiply karke 12800000 milta hai. 200000 active keys aur har key pe 64 bytes state, isliye 12800000 bytes. Agar result ek zero se alag hai, aapne operator galat lagaya, program ko blame mat karo. Yeh hisaab concept-model nahi hai. Yeh integer arithmetic hai. PhonePe ke andar ki monitoring file se copy nahi hui.
-- **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /limits/check user aur route leta hai aur allowed plus remaining wapas karta hai. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
-- **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Ek row mein key, token count, aur last refill time hai. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. last refill time se pata chalta hai kitne seconds ke tokens jodne hain. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
-- **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: API, shared counter store, aur check ke andar bucket rule. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 12800000 hai aur writes 200000 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
+- Do API servers ke baad per-process counter limit nahi rehta.
+- 64 bytes ki ek crore keys lesson state ke 640000000 bytes hain.
+- Bucket 10 rakhta hai aur har second 1 token bharta hai, 10 se aage nahi.
+- Token ek atomic update mein kharch karo taaki do callers last token na le sakein.
+- Yeh lesson 429 ke saath fail closed karta hai jab store jawab na de.
 
-## Practice Questions
+## Practice
 
-1. Lesson assumption ka result kya hai? Pehli quantity 200000 hai, doosri 64.
-
-:::answer
-**Jawab:** Paper pe 200000 ko 64 se multiply karke 12800000 milta hai. Unit limiter state ke bytes hai.
-
-1. Pehli quantity 200000 hai.
-2. Doosri quantity 64 hai.
-3. Hisaab: 200000 ko 64 se multiply karke 12800000 milta hai.
-4. Yeh limiter state ke bytes hai, users nahi.
-
-**Edges:** Agar pehli quantity 400000 ho jaaye aur doosri 64 rahe, to naya result 25600000 hai.
-:::
-
-2. Deep dive program BucketRefill.java kya print karta hai, aur woh number kis rule se aata hai?
+1. 64 bytes ki 10000000 keys kitne bytes use karti hain?
 
 :::answer
-**Jawab:** Output 7 3 hai. Rule ko paper pe ek line mein likho.
-
-1. Input: capacity 10, start 4, refill 2, elapsed 3, spend 7
-2. Rule: tokens min(10, 4 + 2 * 3) ban te hain, phir allowed min(tokens, 7) hai aur left tokens minus allowed hai.
-3. Paper ka result 7 3 hona chahiye.
-4. Program se milao, program ko pehle answer mat banao.
-
-**Edges:** Agar elapsed time 0 ho, start 4 rehta hai, allowed 4 hai, aur spend 7 pe left 0 hai.
+640000000 bytes, store overhead se pehle.
 :::
 
-3. Agar pehli quantity 200000 rahe aur doosri quantity 1 ho jaaye, naya result kya hai?
+2. Get-then-set galat kyun hai?
 
 :::answer
-**Jawab:** Doosri quantity badli, isliye operator dubara lagao.
-
-1. Pehli quantity ab bhi 200000 hai.
-2. Doosri quantity ab 1 hai.
-3. Multiply ho to 200000 times 1 = 200000. Divide ho to 200000 / 1 = 200000.
-4. Purana 12800000 tabhi sahi rehta hai jab woh 200000 ke barabar ho.
-
-**Edges:** Peak ko is naye rate mein mat jodna. Peak alag assumption hai.
+Do servers dono ek bacha token padh sakte hain aur dono zero likh sakte hain. User ne ek token ke liye do calls kharch kar di.
 :::
 
-4. Client galat input bhejta hai. Kaun sa status, aur retry ka kya matlab hai?
+3. Store down ho to yeh lesson kya karta hai?
 
 :::answer
-**Jawab:** Galat input 400 hai. Same input ka retry bekaar hai.
-
-1. User id ya route ka naam missing hai.
-2. Status 400 hai.
-3. Same body se retry result nahi badlega.
-4. Client ko input badalna hai.
-
-**Edges:** Agar row missing ho to 400 nahi, 404. Us route ki limiter config nahi hai.
+Fail closed. API limit chhodne ki jagah 429 deta hai.
 :::
 
-5. Read path kis key se row dhoondhta hai?
-
-:::answer
-**Jawab:** Woh key jo client ke paas hoti hai aur unique hoti hai.
-
-1. Primary key user plus route hai, kyunki wahi bucket dhoondhna hai.
-2. Create call yeh key likhti ya wapas karti hai.
-3. Read call isi se lookup karti hai.
-4. Duplicate key insert fail hona chahiye.
-
-**Edges:** Agar client ke paas yeh key nahi hai, to ya index doosre column pe chahiye ya API key wapas kare.
-:::
-
-6. Aap pehli choice kab chhodoge?
-
-:::answer
-**Jawab:** Switch rule ko assumption ke number se jodo.
-
-1. Abhi choice: har machine us user aur route ke same bache tokens dekhti hai
-2. Cost: har check shared store pe read aur write karta hai, isliye limiter khud hot row ban sakta hai
-3. Switch jab shared store ki latency us API se badi ho jaaye jise aap bacha rahe ho
-4. Tab tak 200000 aur 12800000 wali assumption pe pehli choice rakho.
-
-**Edges:** Agar 64 badal kar 1 ho jaaye, switch rule dobara padho. Purana decision automatic nahi rehta.
-:::
-
-## Assignment
-
-Apni copy mein pehli quantity ko 400000 kar do aur doosri quantity 64 same rakho. Naya result paper pe nikalo, phir estimation program ke numbers badal kar output milao. Deep dive program ko mat chhedo. Neeche ek line likho ki naya result bhi lesson assumption hai, PhonePe ka traffic nahi, aur switch rule (shared store ki latency us API se badi ho jaaye jise aap bacha rahe ho) is naye result pe phir se padhna hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Rate Limiter ke functional requirements kya hain?
+Counter API process mein kyun nahi?
 ---
-Teen kaam hain. Ek user aur ek route check karo aur bolo call allowed hai ya nahi. Allowed call ke baad kitne tokens bache, woh wapas do. Jab bucket mein token na bache, call reject karo. Inhe user ke result se check karo, box ke naam se nahi.
-
-Agar pehla kaam chal jaaye aur doosra galat result de, design fail hai. Scalable hona functional requirement nahi hai, kyunki woh load ki baat hai. Yeh PhonePe ki private feature list nahi hai.
+Doosre process ki apni memory hai. Client ko har machine pe naya budget milta hai. Lesson assumption badle to ise dubara nikaalo.
 :::
 
 :::qa
-Lesson assumption ka read rate kaise nikalte ho?
+Atomic kya hona chahiye?
 ---
-Hisaab yeh hai: 200000 ko 64 se multiply karke 12800000 milta hai. Unit limiter state ke bytes hai. Pehli quantity ka matlab ek active limiter key, jo user aur route se banti hai Program 12800000 print karta hai, paper ke baad.
-
-Yeh PhonePe ka QPS nahi hai. Peak is number ke andar chhupa hua nahi hai. Assumption badlo to operator dubara lagao, purana 12800000 mat bolna jaise woh ab bhi sach ho. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
+Refill plus spend. Agar woh do calls hon, do requests last token dono paar kar sakti hain.
 :::
 
 :::qa
-Client galat input bheje to kya karte ho?
+64 bytes mein kya hai?
 ---
-400 do. User id ya route ka naam missing hai. Same input se retry bekaar hai, client ko input badalna hai. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
-
-404 alag hai. Us route ki limiter config nahi hai. 500 ko 400 mat banao. Stack trace client ko mat do. Yeh lesson contract hai, PhonePe ka asli error catalog nahi. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
+Key, bache tokens, aur last refill ka time. Lesson yeh size use karta hai. Asli encoding alag ho sakti hai. Jo size maano use bolo.
 :::
 
 :::qa
-Primary key kya hai aur kyun?
+Refill ko 10 pe cap kyun?
 ---
-Primary key user plus route hai, kyunki wahi bucket dhoondhna hai. Read path isi se row dhoondhta hai, isliye key aur common read ek hi hone chahiye. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
-
-Duplicate key pe insert fail hona chahiye. Full table scan 12800000 limiter state ke bytes pe mahanga hai. Yeh PhonePe ka schema nahi hai. Extra column tabhi jodo jab koi call use padhe.
+Khali samay infinite burst jama nahi kare. Teen shaant seconds 3 tokens jodte hain. Tees shaant seconds phir bhi 10 pe rukte hain.
 :::
 
 :::qa
-Deep dive mein aap kya chalate ho?
+Fail open kab karoge?
 ---
-Mushkil hissa beete time ke tokens ko cap ke bina paar kiye jodna hai, phir sirf bache hue kharch karna. Program ka output 7 3 hai. tokens min(10, 4 + 2 * 3) ban te hain, phir allowed min(tokens, 7) hai aur left tokens minus allowed hai.
-
-Agar counter sirf ek process mein ho, wahi user doosri machines pe limit paar kar jaata hai. Yahan naya box mat kholo. Ek mechanism ko paper pe chalao, phir program se milao. Yeh PhonePe ka internal algorithm nahi hai.
+Jab har user ko mana karna ek chhoti unlimited khidki se bura ho. Yeh lesson doosri taraf chunta hai, aur aapko yeh bolna chahiye.
 :::
 
-:::qa
-Trade-off kya hai?
----
-Shared store machines ke beech ek bucket sahi rakhta hai. Local map tez hai aur load pe galat. Gain: har machine us user aur route ke same bache tokens dekhti hai Cost: har check shared store pe read aur write karta hai, isliye limiter khud hot row ban sakta hai
+## Problems
 
-Switch jab shared store ki latency us API se badi ho jaaye jise aap bacha rahe ho Assumption 200000 writes aur 12800000 limiter state ke bytes hai. Yeh PhonePe ki policy nahi hai. Cost ko chhota dikhane ke liye number mat badlo.
-:::
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain, in cases ke components ke liye.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

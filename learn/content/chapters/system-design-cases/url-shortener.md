@@ -1,334 +1,127 @@
 ---
-title: "URL Shortener"
+title: "URL shortener"
 slug: url-shortener
 section: system-design-cases
-description: "URL shortener ek lamba link leta hai aur chhota code deta hai, kyunki share karte waqt lamba URL atakta hai. Redirect us code se wapas lambe link pe le jaata hai."
-tags: [url-shortener, system-design, case-study]
+description: "Short code banao, 302 se redirect karo, aur mapping cache aur sharded store mein rakho."
+tags: ["url-shortener","redirect","cache"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-Is chapter mein aap woh system design karte ho jisme ek chhota code jo ek lambe URL pe redirect kare, us tarah jaise ek chhota interview hota hai. Ek insaan lamba link chat box mein paste kar raha hai. Teen functional kaam yeh hain. Ek lambe URL ke liye chhota code banao. Us code se visitor ko lambe URL pe bhejo. Jo code missing hai ya expiry ke baad hai, use mana karo. Latency ka matlab ek request ka wait hai. Throughput ka matlab ek second mein finish hone wale kaam ka count hai. Shard ka matlab data ka ek tukda hai, replica ka matlab us data ki copy hai, aur idempotency ka matlab hai ki same request dobara aaye to kaam do baar na ho. In sab ko is case mein tab use karenge jab woh is design ka hissa hon. Yeh Google ka andar ka system nahi hai.
+Lamba link chat box mein aukha hai. Product chhota hai: ek lambe URL ko short code banao, aur baad mein visitor ko usi lambe URL pe bhejo. Mushkil hissa string nahi hai. Is lesson mein read path write path se sau guna zyada vyast hai, isliye jo redirect hamesha database pe jaaye woh gir jaayega jab creates theek dikhein. Framework ka naam lene se pehle lookup, cache, aur shard key design karo.
 
-Numbers lesson assumption hain. 100 ko 100 se multiply karke 10000 milta hai. Unit redirects per second hai. Pehli quantity ka matlab hai ek naya chhota code jo ek lambe URL ke liye store hota hai Doosri ka matlab hai ek redirect jo code ko dhoondhta hai Deep dive ka alag number 5 hai. 62 ki chaarvi power wale id ko 62 se baar baar divide karoge to 5 digits chahiye. Inhe Google ke private traffic se mat jodo. Aap inhe paper pe nikal sakte ho, aur program checkpoint hai. Saat sections ka order fix hai: requirements, estimation, API, data model, high-level design, deep dive, trade-offs.
+Neeche har number lesson assumption hai. Yeh kisi company ka naapa hua traffic nahi hai. Number ke saath unit likho. Agar sunne wala ek input badle, purana total bachane se pehle phir se guna karo. Diagram ka box ek process ya store hai. Arrow ek request ya message hai. Deep dive us component ka naam leta hai jo pehle fail hota hai: cache key, shard key, queue, CDN, ya conditional write. Trade-off batata hai kya kharab hua. Sirf boxes ki list adhoora design hai.
+
+## Requirements
+
+Functional jobs woh hain jinhe aap demo kar sako. POST ek lamba URL aur code pao. GET us code pe 302 jiska Location wahi lamba URL ho. Missing code 404 hai. Expired code 410 hai. Khaali lamba URL 400 hai. Non-functional: redirect garam path hai, creates thandi path hain, aur dohraya GET doosra code nahi banaye. Accounts, analytics, ya custom domains tab tak mat jodo jab tak interviewer na pooche. Woh naye products hain.
+
+## Estimates
+
+Maan lo har second 100 naye codes aur har naye code pe 100 redirects. Product 10000 redirects har second hai. Is lesson mein har stored pair 500 bytes hai, isliye ek din ke creates 100 guna 500 guna 86400 hain, yaani 4320000000 bytes, indexes se pehle lagbhag 4.3 GB. Ek saal us figure guna 365 hai, lagbhag 1.6 TB. Base 62 mein length 6 mein 56800235584 codes hain. 100 creates ek second pe ek saal lagbhag 3.15 billion creates hai, isliye length 6 is lesson ke kai saal cover karta hai. Length 5 sirf 916132832 codes rakhta hai, jise yeh write rate paar kar jaayega.
+
+| Assumption | Value |
+| --- | --- |
+| New codes per second | 100 |
+| Redirects per new code | 100 |
+| Redirects per second | 10000 |
+| Bytes per stored pair | 500 |
+| Bytes stored per day | 4320000000 |
+| Base62 codes of length 6 | 56800235584 |
+
+10000 ko 86400 se divide karke daily users mat kaho. 10000 redirects per second hai. Storage bytes hai, requests nahi. Agar creates 200 ek second ho jaayein aur read ratio 100 rahe, redirects 20000 ho jaate hain aur daily bytes double ho jaate hain. Factors yaad rakho.
+
+## High-level design
+
+Do paths. Create path lamba URL leta hai, id banata hai, encode karta hai, aur pair store karta hai. Open path code dhoondhta hai aur redirect karta hai. Cache open path pe baithta hai kyunki wahi path 10000 hai. Database dono paths ke liye source of truth hai.
 
 :::diagram
-title: Likho alag, padho alag
-caption: Link banate waqt pair likha jaata hai. Short code kholte waqt pair padha jaata hai aur redirect hota hai. Read path naya code nahi banati.
-lane: long URL | id | short code | store
-lane: GET short code | lookup | redirect
+title: Create stores the pair, open redirects
+caption: POST writes the long URL and the short code into the database. GET reads the code from the cache or the database and answers 302. The read path does not mint a new code.
+lane: client | POST long URL | API | database
+lane: client | GET code | cache or database | 302
 :::
 
-## 1. Requirements
+## Deep dive
 
-Requirements do hisse mein bat'te hain, aur pehla hissa functional hai, matlab user kaun sa kaam khatam kar sake. Is ek chhota code jo ek lambe URL pe redirect kare mein teen kaam hain. Ek lambe URL ke liye chhota code banao. Us code se visitor ko lambe URL pe bhejo. Jo code missing hai ya expiry ke baad hai, use mana karo. Agar pehla kaam pass ho jaaye aur doosra galat result de, to product toota hua hai, chahe machines up hon. Doosra hissa non-functional hai: kitni der, kitna load, aur kaun si galti bardasht nahi. Redirect ka wait chhota hona chahiye, kyunki insaan sirf guzar raha hai. Yeh Google ki private requirement list nahi hai. Yeh lesson ka scope hai, isliye aap isi scope ke bahar microservices ka naam abhi nahi jodte.
+Ek numeric id banao jo sirf badhe, phir use base 62 mein encode karo taaki code chhota ho aur lookup uljhan wala na ho. Lambe URL ko code mein hash mat karo agar do log same URL chhota kar sakein aur aapko phir bhi do codes chahiye. Table ko short code se shard karo. Redirect tab ek shard se poochta hai, har shard se nahi. Cache key code hai aur value lamba URL plus expiry hai. Hit bina database ke 302 deta hai. Miss shard padhta hai, cache bharta hai, aur 302 deta hai. 404 ko lambi der cache mat karo, warna naya code dikhai nahi dega. Expiry row pe timestamp hai. Jab woh guzar jaaye, read 410 deti hai aur cache entry delete ho jaati hai. Mapping ke liye CDN kharab ghar hai: object chhota hai, aur purani edge copy expiry ke baad logon ko galat URL pe bhej degi. CDN tab lagao jab baad mein preview page serve karo, 302 lookup ke liye nahi.
 
-### 1.1 Functional kaam
+## Trade-offs
 
-Functional list ko verb se likho, box se nahi. Ek lambe URL ke liye chhota code banao. Iske bina aap database choose karne lagte ho jabki sawal yeh hai ki user ko kya milta hai. Us code se visitor ko lambe URL pe bhejo. Jo code missing hai ya expiry ke baad hai, use mana karo. Teeno ko ek sentence mein bolo, phir ruko. Agar interviewer poochhe aur kya, to bolo expiry ya failure wala teesra kaam already scope mein hai, naya product nahi. Yeh Google ke feature announcement ka copy nahi hai, kyunki hum ek chhota lesson system bana rahe hain.
+Cache 10000 ko sasta banata hai aur woh code de sakta hai jise aapne abhi expire kiya, jab tak aap key delete na karo. Counter ko encode karna codes chhote aur guessable banata hai. Random codes guess karna mushkil hai aur key space barbaad karte hain, isliye lambi string ya collision check chahiye. Code se sharding ek redirect ko ek query banata hai aur 'is user ke saare links' ko shards pe scatter kar deta hai. Woh list tab tak chhodo jab tak woh requirement na ho.
 
-Ek galat functional jawab yeh hai ki 'system scalable ho'. Woh non-functional line hai, kaam nahi. Kaam woh hai jo aap demo kar sako: ek lamba URL POST karo, phir code GET karo, aur Location header wahi URL ho. Demo ke bina requirement ek wish hai. Isliye aap example input aur example output bhi soch ke rakhte ho, chahe API section mein likho. Agar demo galat output dikhaye, aap aur servers add karke use theek nahi kar sakte. Pehle sahi result, phir load.
-
-### 1.2 Non-functional seema
-
-Non-functional lines ko number chahiye, warna woh slogan hain. Redirect ka wait chhota hona chahiye, kyunki insaan sirf guzar raha hai. Is lesson mein reads writes se bahut zyada hain, isliye read path chhota rehna chahiye. visitor ko galat lambe URL pe bhej dena. Latency ka matlab ek request ka wait hai. Throughput ka matlab ek second mein kitne kaam finish hote hain. In dono ko ek word 'fast' mein mat ghulao. Google ka private SLA yahan nahi hai. Jo number hai woh agle section ki lesson assumption se aayega, isliye yahan aap unit ka naam lete ho aur wahan aap multiply karte ho.
-
-Ek aur non-functional point availability ka hai, lekin use CAP chapter ke bina adhoora mat chhodo agar aap partition ki baat karte ho. Is case mein itna kaafi hai ki Is lesson mein reads writes se bahut zyada hain, isliye read path chhota rehna chahiye. Aap percent uptime invent karke Google ka mat banao. Bolo 'lesson assumption' aur woh condition jisme aap fail karna accept karte ho. Fail-open aur fail-closed ka farak deep dive ya trade-off mein aayega. Yahan sirf yeh likho ki kaun sa galat result user ko nahi dikhana.
-
-## 2. Estimation
-
-Estimation ka pehla sentence assumption hai, dashboard nahi. Pehli quantity ka matlab hai ek naya chhota code jo ek lambe URL ke liye store hota hai Doosri quantity ka matlab hai ek redirect jo code ko dhoondhta hai Lesson assumption: 100 ko 100 se multiply karke 10000 milta hai. Result 10000 redirects per second hai. Program yahi 10000 print karta hai. Yeh Google ka traffic nahi hai. Aap unit likhe bina 10000 ko logo ki sankhya mat bana dena. Throughput ek rate hai, headcount nahi.
-
-### 2.1 Paper pe hisaab
-
-Paper pe teen lines likho. 100 ko 100 se multiply karke 10000 milta hai. har second 100 naye codes aur har naye code pe 100 redirects, isliye 10000 redirects har second. Agar result ek zero se alag hai, aapne operator galat lagaya, program ko blame mat karo. Yeh hisaab concept-model nahi hai. Yeh integer arithmetic hai. Google ke andar ki monitoring file se copy nahi hui.
-
-Agar pehli quantity 200 ho jaaye aur doosri 100 rahe, to naya result 20000 hai. Purana 10000 yaad rakhna bekaar hai jab assumption badle. Isliye aap formula yaad rakho, output ko ratta mat banao. Peak alag assumption hogi. Is lesson mein diya hua number average jaisa seedha hisaab hai, peak ko chupke se 10000 ke andar mat gino.
-
-### 2.2 Program se check
-
-Program tabhi trust ke layak hai jab aapne pehle paper pe wahi number nikal liya ho. har second 100 naye codes aur har naye code pe 100 redirects, isliye 10000 redirects har second. Output 10000 ek checkpoint hai, naya revelation nahi. Agar aap program ko pehle chala kar number yaad karte ho, aap agle assumption pe atak jaoge. Comment padho. Wahan lesson assumption likha hai. Google ka naam comment mein claim ki tarah nahi hai.
-
-Doosra program, Base62Len.java, estimation ka substitute nahi hai. Woh deep dive ka number 5 nikalta hai. Dono outputs ko ek dusre se add mat karna jab tak units same na hon. 10000 aur 5 alag sawal hain. Isliye estimation section mein sirf pehla program baithta hai. Doosra baad mein aayega, jab aap mechanism samjha chuke ho.
-
-Yeh program ek chhota code jo ek lambe URL pe redirect kare ke estimation ka ek hisaab chalata hai. Lesson assumption yeh hai: har second 100 naye codes aur har naye code pe 100 redirects, isliye 10000 redirects har second. Output 10000 hai. Yeh Google ka private QPS ya storage number nahi hai, kyunki numbers source mein fixed hain taaki aap paper se match kar sako. Scanner nahi hai. Unit ko aap sentence mein wapas lagate ho, program sirf integer ya integers print karta hai.
-
-```java ShortReads.java run
-public class ShortReads {
-    public static void main(String[] args) {
-        // lesson assumption: 100 new links per second and 100 reads per write
-        int writes = 100;
-        int readsPerWrite = 100;
-        System.out.println(writes * readsPerWrite);
-    }
-}
-```
-
-**Expected output**
-
-```output
-10000
-```
-
-## 3. API
-
-API resources ke naam se banti hai, verbs ke path se nahi. Is case ki do calls yeh hain. POST /links lamba URL leta hai aur code wapas karta hai. GET /{code} 302 deta hai Location header ke saath. Status code batata hai client agla kya kare. 400 ka matlab lamba URL khaali hai. 404 ka matlab code table mein nahi hai. 410 ka matlab code expire ho gaya. Path mein secret mat daalo, kyunki logs URL ko rakh lete hain. Yeh Google ka asli public API document nahi hai. Yeh lesson ka chhota contract hai, isliye do calls kaafi hain.
-
-### 3.1 Do resources
-
-Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /links lamba URL leta hai aur code wapas karta hai. GET /{code} 302 deta hai Location header ke saath. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
-
-Response mein wahi fields hon jo client ko agle step ke liye chahiye, poori row nahi. Create response ko code chahiye, woh extra columns nahi jo client dikhayega hi nahi. Extra fields chipkaane se aap internal column ko public bana dete ho, aur baad mein use hata nahi paate. Pagination ya cursor tab chahiye jab list lambi ho. Is case mein koi list call nahi hai, isliye cursor scope se bahar hai. Yeh sab lesson contract hai. Google ke production JSON ka shape guess mat karo.
-
-### 3.2 Galat input aur missing row
-
-400 aur 404 ko ek 'error' mein mat milaao. 400 ka matlab lamba URL khaali hai. 404 ka matlab code table mein nahi hai. 410 ka matlab code expire ho gaya. 400 pe retry bina badle hue input ke bekaar hai. 404 pe retry tab tak bekaar hai jab tak koi create na ho. 500 tab hai jab server khud toot jaaye. Use 400 mat banao, kyunki client apna input theek karke 500 ko nahi hara payega. Is lesson mein hum 500 ko count nahi kar rahe. Hum client ki galtiyon ko alag rakh rahe hain.
-
-Body mein ek short code aur ek sentence rakho jo next action bole. Lamba URL khaali hai ya usme scheme nahi hai. Us code ki koi row nahi hai. Stack trace client ko mat do. Stack trace aapka internal path bataati hai aur user ko agla step nahi batati. Idempotency, matlab same request dobara karne se kaam do baar na ho, API ka alag rule hai. Yahan use tab mention karo jab write retry ho sakti hai. Is case mein write retry ka risk yeh hai: bina stored key ke doosra POST usi URL ke liye doosra code bana sakta hai.
-
-## 4. Data model
-
-Data model woh rows hain jinpe API ke dono calls tikte hain. Ek links row mein code, long_url, created_at, aur expires_at hain. Primary key woh column hai jo ek row ko doosri se alag karti hai. Primary key chhota code hai, kyunki redirect code se dhoondhta hai. Bina key ke aap do rows ko ek maan loge ya ek row ko do. Yeh Google ka schema dump nahi hai. Yeh lesson ki kam se kam table hai, isliye extra columns tabhi jodna jab koi call unhe padhti ho.
-
-### 4.1 Kaun si row
-
-Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Ek links row mein code, long_url, created_at, aur expires_at hain. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. expires_at woh column hai jo baad ki read ko 410 bana deta hai. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
-
-Ek row mein do alag facts mat ghusaao agar unki life alag hai. Lambe URL aur click log ki life alag hai, isliye clicks is row pe nahi aate. Alag life ka matlab hai ek fact update hota hai aur doosra nahi. Unhe ek row mein rakhoge to lock aur stale data ek saath aayenge. Is lesson mein hum ek primary table pe rukte hain taaki picture chhoti rahe. Doosri table ka naam tab lo jab pehli row ke andar list ghusne lage.
-
-### 4.2 Key aur lookup
-
-Key choose karte waqt yeh poochho ki read path ke paas woh value hai ya nahi. Primary key chhota code hai, kyunki redirect code se dhoondhta hai. Agar client ke paas sirf doosra identifier hai, to ya to aap doosra index banate ho ya API ko pehli key wapas deni padti hai. Random key aur sequential key ka farak deep dive mein hai jab order ya guessability matter kare. Yahan itna hai ki key unique honi chahiye. Duplicate key pe insert fail hona chahiye, chup chaap doosri row nahi.
-
-Lookup ko poori table scan mat banana. 10000 redirects per second pe scan mahanga hai, kyunki har read saari rows ko chhuta hai. Key pe index se aap seedha row pe pahunchte ho. Yeh SQL course wala idea hai, yahan sirf itna yaad dilana hai. Agar aap key galat choose karte ho, index bhi galat column pe lag jaayega aur read path slow ho jayega. Isliye key aur sabse common read ek hi hone chahiye.
-
-## 5. High-level design
-
-High-level design teen boxes mein fit hona chahiye, warna aap detail mein kho jaoge. Teen boxes hain: API service, link table, aur garam codes ka cache. Write path: URL check karo, agla id lo, encode karo, row insert karo, aur code wapas do. Read path usi data ko key se padhta hai, aur agar cache box hai to pehle cache. Boxes ke beech ek hi line se yeh mat kaho ki 'phir magic hota hai'. 10000 redirects per second read path pe hain, writes 100 per second. Yeh Google ka architecture diagram nahi hai.
-
-### 5.1 Teen boxes
-
-Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: API service, link table, aur garam codes ka cache. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 10000 hai aur writes 100 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
-
-Failure bhi box ke saath bolo. Store down ho to writes rukte hain. Service down ho to client ko 500 milta hai, 400 nahi. Cache down ho to read store pe ja sakta hai, slow hoke, agar aapne aisa likha ho. Agar cache down ho, redirect table se padh leta hai, sirf slow hoke. Is line ke bina aapne sirf happy path draw kiya hai. Interviewer agla sawal wahi poochhta hai.
-
-### 5.2 Write aur read ka rasta
-
-Write path ko numbered steps mein bolo. URL check karo, agla id lo, encode karo, row insert karo, aur code wapas do. Beech mein validation Lamba URL khaali hai ya usme scheme nahi hai. pe rukni chahiye, store tak mat jaane do. Read path ulta hai: key lo, row nikaalo, na mile to Us code ki koi row nahi hai. Dono paths ko ek diagram mein alag arrows se dikhao. Ek hi arrow se aap create aur redirect ko mix kar doge.
-
-Read path ko write path jitna bhaari mat banao. Reads 100 guna zyada hain is assumption mein, isliye unka rasta chhota hona chahiye. Agar har read pe aap doosri service se permission poochhte ho, aapne 10000 extra calls bana di. Redirect ko URL dobara check karne ke liye doosri service nahi bulani chahiye. Permission ya extra lookup tabhi rakho jab bina uske galat result user tak pahunchta ho. Warna use write path pe ek baar karo aur row mein result rakh do.
-
-## 6. Deep dive
-
-Deep dive us ek jagah pe rukta hai jahan design toot sakta hai. Mushkil hissa numeric id ko chhote base62 code mein badalna hai, aur yeh jaanna hai ki kitne characters lagenge. Program is hisse ka number 5 nikalta hai. 62 ki chaarvi power wale id ko 62 se baar baar divide karoge to 5 digits chahiye. Baaki boxes ko yahan dobara mat draw karo. Interviewer ne high-level maan liya. Ab woh yeh dekhna chahta hai ki aap ek mechanism ko steps mein chala sakte ho. Yeh Google ka internal algorithm claim nahi hai.
-
-### 6.1 Woh ek mechanism
-
-Mushkil hissa numeric id ko chhote base62 code mein badalna hai, aur yeh jaanna hai ki kitne characters lagenge. Ise teen steps se zyada mein mat phelao. Step ek input. Step do rule. Step teen output 5. 62 ki chaarvi power se shuru karo aur gino ki 62 se kitni baar divide karte hi value 0 hoti hai. Agar aap yahan naya database, naya queue, aur naya cache ek saath kholte ho, aap deep dive nahi, doosra high-level de rahe ho. Ek mechanism choose karke use poora chalao. Doosra mechanism tab jab pehla khatam ho.
-
-Risk ko number se jodo. Counter wala code chhota aur guess karna aasaan hai, isliye koi padosi codes try kar sakta hai. Agar yeh risk rare hai, bolo kitni rare, lesson assumption ke hisaab se, na ki 'kabhi kabhi'. Agar aap risk ko chhupa kar sirf happy number 5 dikhate ho, interviewer edge poochhega aur aapke paas line nahi hogi. Edge ko abhi likh lo, practice mein bhi yahi aayega.
-
-### 6.2 Number check
-
-62 ki chaarvi power wale id ko 62 se baar baar divide karoge to 5 digits chahiye. Is walk ko program se pehle likho. Output 5 tabhi meaningful hai jab aap bata sako kaun si line ne use banaya. Agar code mein loop hai, loop ki ek iteration paper pe likho, saari nahi, jab tak pattern na dikhe. Phir poora output milao. Yeh Google ke production metric ka screenshot nahi hai.
-
-Agar output match na ho, assumption check karo, phir operator. Off-by-one aksar tab aata hai jab aap remainder ko ignore karte ho ya boundary ko inclusive galat maan lete ho. Agar id 62 ki teesri power hota, loop 4 print karta, 5 nahi. Program ko tab tak edit mat karo jab tak paper wahi galat number na de. Warna aap code ko answer key bana rahe ho.
-
-Yeh doosra program deep dive ka number nikalta hai: 62 ki chaarvi power wale id ko 62 se baar baar divide karoge to 5 digits chahiye. Output 5 hai. Yeh bhi lesson assumption hai, Google ka measured production counter nahi. Pehle paper pe wahi steps chalao, phir stdout se milao. Code ek hi public class hai, comment ke saath, aur khud khatam ho jaata hai.
-
-```java Base62Len.java run
-public class Base62Len {
-    public static void main(String[] args) {
-        // how many base62 digits an id of 62^4 needs
-        long id = 62L * 62 * 62 * 62;
-        int len = 0;
-        long n = id;
-        while (n > 0) {
-            n /= 62;
-            len++;
-        }
-        System.out.println(len);
-    }
-}
-```
-
-**Expected output**
-
-```output
-5
-```
-
-## 7. Trade-offs
-
-Trade-off ka matlab hai aap ek achhai ke saath ek nuksan maan ke chalte ho. Counter chhote codes aur simple insert deta hai. Random codes guess karna mushkil hai aur zyada characters lete hain. Dono taraf ko bina cost ke 'best' mat kaho. Interviewer cost poochhega. Is lesson ke numbers, 100 writes aur 10000 redirects per second, batate hain kaun si taraf mehengi hai. Yeh Google ki internal policy nahi hai. Aap assumption ke saath choice bolte ho, isliye kal assumption badle to choice bhi badal sakti hai.
-
-### 7.1 Jo milta hai
-
-counter se 5 character ka code milta hai aur redirect cache ho sakta hai Yeh gain tab dikhta hai jab Us code se visitor ko lambe URL pe bhejo. Agar gain sirf 'hamara system modern hai' hai, to woh gain nahi, slogan hai. Use 10000 ya 5 se jodo. Jin numbers se aap justify nahi kar sakte, unhe gain mein mat likho. Google ne yeh choice li, yeh sentence mat bolo. Aapke paas woh fact nahi hai.
-
-Gain ko ek sentence mein bolo, phir cost ka intezaar karo. Lambi list of benefits se aap cost chhupaate ho. counter se 5 character ka code milta hai aur redirect cache ho sakta hai Itna kaafi hai. Agla subsection nuksan batata hai. Dono ko ek saath yaad rakho, warna aap ek taraf ke lawyer ban jaate ho.
-
-### 7.2 Jo dena padta hai
-
-padosi agla code guess kar sakte hain, aur purana cache expire hone tak purane URL pe bhej sakta hai Is cost ko chhota dikhane ke liye 10000 ko mat badlo. Agar cost user ko galat result dikhati hai, to woh latency se bhi badi ho sakti hai. Counter wala code chhota aur guess karna aasaan hai, isliye koi padosi codes try kar sakta hai. Bolo kaun sa user is cost ko mehsoos karta hai: Ek insaan lamba link chat box mein paste kar raha hai. Agar koi user mehsoos nahi karta, shayad cost galat choose hui hai aur aap infrastructure ki inconvenience ko product ka nuksan bana rahe ho.
-
-Switch ka rule pehle se likho. product ko codes strangers se chhupane hon, ya read rate write rate ke paas aa jaaye Bina rule ke aap hamesha pehli choice pe atke rahoge, chahe 100 badal kar 1 ho jaaye. Interview ka aakhri line yeh ho: assumption, choice, cost, aur woh number jispe aap switch karoge. Phir ruko. Google ka roadmap invent mat karo.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: The three jobs are the functional scope for this url shortener lesson. | Teen kaam is URL Shortener lesson ka functional scope hain.
-line: The lesson assumption says multiply 100 by 100 to get 10000. | Lesson assumption yeh hai ki 100 ko 100 se multiply karke 10000 milta hai.
-line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitne finish hote hain.
-line: Deep dive ka check 5 print karta hai.
-line: I will say the gain and the cost before I call either side best. | Main kisi side ko best kehne se pehle gain aur cost dono bolunga, kyunki bina cost ke choice adhuri hai.
-line: Yeh figures lesson assumption hain, Google ka private measurement nahi.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+Case ko har baar usi order mein awaaz se chalo, kyunki jo sunne wala kho jaaye woh aapka hisaab check nahi kar sakta. Un jobs se shuru karo jo ek insaan khatam kar sake, us failure ke saath jo use nahi dekhna chahiye, jaise do baar charge, gayab redirect, ya woh unit bechna jo aapke paas nahi. Phir assumptions ko unit ke saath ek column mein likho. Ek baar guna karo. Product ko unit ke saath wapas padho. Ek second ki rate users ki ginti nahi hai, aur bytes ka total request rate nahi hai. Agar sunne wala ek factor badle, purana product kaat do aur naya nikaalo, usse pehle ki aap machine count ki hifazat karo. Picture uske baad aati hai. Har box ko process ya store ka naam do, aur har arrow ko request ya message ka. Agar aap na bata sako ki arrow kya le jaata hai, use hata do. Deep dive ek component hai, har box ki sair nahi. Woh chuno jo aapke abhi ke estimate pe pehle toote: cache key, shard key, queue retry, conditional row update, ya bade bytes ke aage CDN. Bolo retry kya karti hai. Same id ki doosri delivery kaam do baar nahi kare. Bolo kya jaan kar purana hai. Replica, feed cache, aur edge copy sab source se peeche ho sakte hain, aur yeh tabhi theek hai jab aapne naam liya ho. Nuksan pe khatam karo. Upar har design kuch kharab karta hai: tez read jo purani ho sake, shard jo doosri query ko har machine se puchwaye, seedha upload jisme API ne bytes dekhe hi nahi, shared limiter jo har call pe ek hop jode. Agar aap boxes pe ruk jao, aap khatam nahi hue. In lessons ki koi bhi rate kisi zinda company ka measurement nahi hai. Woh isliye hain taaki aap dubara nikaal sako. Jab pata na ho kaun sa box deep dive hai, sabse bade number ke peeche chalo. Agar number redirects hai, cache key aur shard ki baat karo. Agar number wire pe bytes hai, CDN ya object storage ki baat karo aur API ko us path se hatao. Agar number ek garam row hai, conditional update ki baat karo aur use average ke andar mat chhupao. Agar number retry hai, us id ki baat karo jo doosri koshish ko boring banaye. Woh path khicho aur boxes jodna band karo. Woh failure bolo jo insaan ko nahi dekhna chahiye, phir woh component jo use rokta hai, phir woh number jisne us component ko justified kiya. Unit ke bina number adhoora hai, isliye bytes, seconds, aur requests ko alag rakho aur unhe ek saath mat jodo. Jo design sirf tez hai aur nuksan nahi batata, use adhoora chhodo aur trade-off ek sentence mein likho.
 
 ## Summary
 
-- **1. Requirements.** Functional list ko verb se likho, box se nahi. Ek lambe URL ke liye chhota code banao. Iske bina aap database choose karne lagte ho jabki sawal yeh hai ki user ko kya milta hai. Us code se visitor ko lambe URL pe bhejo. Jo code missing hai ya expiry ke baad hai, use mana karo. Teeno ko ek sentence mein bolo, phir ruko. Agar interviewer poochhe aur kya, to bolo expiry ya failure wala teesra kaam already scope mein hai, naya product nahi. Yeh Google ke feature announcement ka copy nahi hai, kyunki hum ek chhota lesson system bana rahe hain.
-- **2. Estimation.** Paper pe teen lines likho. 100 ko 100 se multiply karke 10000 milta hai. har second 100 naye codes aur har naye code pe 100 redirects, isliye 10000 redirects har second. Agar result ek zero se alag hai, aapne operator galat lagaya, program ko blame mat karo. Yeh hisaab concept-model nahi hai. Yeh integer arithmetic hai. Google ke andar ki monitoring file se copy nahi hui.
-- **3. API.** Create aur read ko ek hi path pe mat chipkao jahan method ka farak kho jaaye. POST /links lamba URL leta hai aur code wapas karta hai. GET /{code} 302 deta hai Location header ke saath. POST naya resource banata hai. GET maujood resource padhta hai aur use bar-bar karne se naya resource nahi banna chahiye. Agar GET likhai kare, to retry duplicate kaam karega. Isliye read path ko side-effect se door rakho. Lesson ke do calls ke baad teesra call tabhi jodo jab interviewer poochhe. Warna aap scope badha rahe ho.
-- **4. Data model.** Row ko API se map karo. Create call row insert karti hai. Read call usi row ko key se dhoondhti hai. Ek links row mein code, long_url, created_at, aur expires_at hain. Agar koi column kisi call mein nahi aata, use hata do. Interview mein 'we might need it later' ek column ko justify nahi karta. Timestamps tab useful hain jab expiry ya order matter kare. expires_at woh column hai jo baad ki read ko 410 bana deta hai. Naam simple rakho. Clever abbreviation se aap khud agle hafte atak jaoge.
-- **5. High-level design.** Har box ka ek kaam likho. Client request bhejta hai. Service decide karti hai. Store row rakhta hai. Teen boxes hain: API service, link table, aur garam codes ka cache. Agar aap paanch boxes bana dete ho jinme se do ka kaam same hai, interviewer unhe merge karwa dega. Cache ko store se alag box tab banao jab read rate write rate se bahut badi ho. Yahan read rate 10000 hai aur writes 100 hain, isliye cache ki baat justified hai jab deep dive use kare. Box ke andar class ke naam mat likho. Woh low-level hai.
+- Create pair store karta hai. Open usi lambe URL pe 302 deta hai.
+- Ek second mein 100 creates aur har ek pe 100 reads se 10000 redirects har second bante hain.
+- 500-byte pairs ka ek din 4320000000 bytes hai. Base 62 ki length 6 mein 56800235584 codes hain.
+- Code cache karo, code se shard karo, aur database ko source maano.
+- Mapping sirf CDN pe mat rakho. Expiry jhoot bol degi.
 
-## Practice Questions
+## Practice
 
-1. Lesson assumption ka result kya hai? Pehli quantity 100 hai, doosri 100.
-
-:::answer
-**Jawab:** Paper pe 100 ko 100 se multiply karke 10000 milta hai. Unit redirects per second hai.
-
-1. Pehli quantity 100 hai.
-2. Doosri quantity 100 hai.
-3. Hisaab: 100 ko 100 se multiply karke 10000 milta hai.
-4. Yeh redirects per second hai, users nahi.
-
-**Edges:** Agar pehli quantity 200 ho jaaye aur doosri 100 rahe, to naya result 20000 hai.
-:::
-
-2. Deep dive program Base62Len.java kya print karta hai, aur woh number kis rule se aata hai?
+1. Is lesson mein 100 guna 100 kya hai, aur unit kya hai?
 
 :::answer
-**Jawab:** Output 5 hai. Rule ko paper pe ek line mein likho.
-
-1. Input: id 62*62*62*62 hai
-2. Rule: 62 ki chaarvi power se shuru karo aur gino ki 62 se kitni baar divide karte hi value 0 hoti hai.
-3. Paper ka result 5 hona chahiye.
-4. Program se milao, program ko pehle answer mat banao.
-
-**Edges:** Agar id 62 ki teesri power hota, loop 4 print karta, 5 nahi.
+10000 redirects per second. Factors naye codes per second aur har naye code pe redirects hain.
 :::
 
-3. Agar pehli quantity 100 rahe aur doosri quantity 1 ho jaaye, naya result kya hai?
+2. Cache key short code kyun hai?
 
 :::answer
-**Jawab:** Doosri quantity badli, isliye operator dubara lagao.
-
-1. Pehli quantity ab bhi 100 hai.
-2. Doosri quantity ab 1 hai.
-3. Multiply ho to 100 times 1 = 100. Divide ho to 100 / 1 = 100.
-4. Purana 10000 tabhi sahi rehta hai jab woh 100 ke barabar ho.
-
-**Edges:** Peak ko is naye rate mein mat jodna. Peak alag assumption hai.
+Garam path code se GET hai. Hit ko lamba URL dena hai bina har shard se pooche.
 :::
 
-4. Client galat input bhejta hai. Kaun sa status, aur retry ka kya matlab hai?
+3. Yahan length 5 chhoti kyun hai?
 
 :::answer
-**Jawab:** Galat input 400 hai. Same input ka retry bekaar hai.
-
-1. Lamba URL khaali hai ya usme scheme nahi hai.
-2. Status 400 hai.
-3. Same body se retry result nahi badlega.
-4. Client ko input badalna hai.
-
-**Edges:** Agar row missing ho to 400 nahi, 404. Us code ki koi row nahi hai.
+62 ki paanchvi power 916132832 codes hai. Yeh lesson ek saal mein lagbhag 3.15 billion codes banata hai, isliye length 5 khatam ho jaayegi.
 :::
 
-5. Read path kis key se row dhoondhta hai?
-
-:::answer
-**Jawab:** Woh key jo client ke paas hoti hai aur unique hoti hai.
-
-1. Primary key chhota code hai, kyunki redirect code se dhoondhta hai.
-2. Create call yeh key likhti ya wapas karti hai.
-3. Read call isi se lookup karti hai.
-4. Duplicate key insert fail hona chahiye.
-
-**Edges:** Agar client ke paas yeh key nahi hai, to ya index doosre column pe chahiye ya API key wapas kare.
-:::
-
-6. Aap pehli choice kab chhodoge?
-
-:::answer
-**Jawab:** Switch rule ko assumption ke number se jodo.
-
-1. Abhi choice: counter se 5 character ka code milta hai aur redirect cache ho sakta hai
-2. Cost: padosi agla code guess kar sakte hain, aur purana cache expire hone tak purane URL pe bhej sakta hai
-3. Switch jab product ko codes strangers se chhupane hon, ya read rate write rate ke paas aa jaaye
-4. Tab tak 100 aur 10000 wali assumption pe pehli choice rakho.
-
-**Edges:** Agar 100 badal kar 1 ho jaaye, switch rule dobara padho. Purana decision automatic nahi rehta.
-:::
-
-## Assignment
-
-Apni copy mein pehli quantity ko 200 kar do aur doosri quantity 100 same rakho. Naya result paper pe nikalo, phir estimation program ke numbers badal kar output milao. Deep dive program ko mat chhedo. Neeche ek line likho ki naya result bhi lesson assumption hai, Google ka traffic nahi, aur switch rule (product ko codes strangers se chhupane hon, ya read rate write rate ke paas aa jaaye) is naye result pe phir se padhna hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-URL Shortener ke functional requirements kya hain?
+Do paths kya hain?
 ---
-Teen kaam hain. Ek lambe URL ke liye chhota code banao. Us code se visitor ko lambe URL pe bhejo. Jo code missing hai ya expiry ke baad hai, use mana karo. Inhe user ke result se check karo, box ke naam se nahi.
-
-Agar pehla kaam chal jaaye aur doosra galat result de, design fail hai. Scalable hona functional requirement nahi hai, kyunki woh load ki baat hai. Yeh Google ki private feature list nahi hai.
+Create lamba URL aur code likhta hai. Open code padhta hai aur 302 deta hai. Open code nahi banata.
 :::
 
 :::qa
-Lesson assumption ka read rate kaise nikalte ho?
+Redirect pehle kahan dekhta hai?
 ---
-Hisaab yeh hai: 100 ko 100 se multiply karke 10000 milta hai. Unit redirects per second hai. Pehli quantity ka matlab ek naya chhota code jo ek lambe URL ke liye store hota hai Program 10000 print karta hai, paper ke baad.
-
-Yeh Google ka QPS nahi hai. Peak is number ke andar chhupa hua nahi hai. Assumption badlo to operator dubara lagao, purana 10000 mat bolna jaise woh ab bhi sach ho. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
+Cache mein, short code ki key se. Miss us shard ko padhta hai jiske paas woh code hai, phir cache bharta hai.
 :::
 
 :::qa
-Client galat input bheje to kya karte ho?
+Code se shard kyun, user se kyun nahi?
 ---
-400 do. Lamba URL khaali hai ya usme scheme nahi hai. Same input se retry bekaar hai, client ko input badalna hai. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
-
-404 alag hai. Us code ki koi row nahi hai. 500 ko 400 mat banao. Stack trace client ko mat do. Yeh lesson contract hai, Google ka asli error catalog nahi. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
+Garam query ek code hai. User se sharding redirect ko user ke bina shard nahi chunne deti.
 :::
 
 :::qa
-Primary key kya hai aur kyun?
+410 kis liye hai?
 ---
-Primary key chhota code hai, kyunki redirect code se dhoondhta hai. Read path isi se row dhoondhta hai, isliye key aur common read ek hi hone chahiye. Is jawab ke saath lesson assumption rakho, kyunki yeh kisi company ka private fact nahi hai.
-
-Duplicate key pe insert fail hona chahiye. Full table scan 10000 redirects per second pe mahanga hai. Yeh Google ka schema nahi hai. Extra column tabhi jodo jab koi call use padhe.
+Code maujood tha aur expire ho gaya. 404 ka matlab hai woh store hi nahi hua. Client inhe alag pahchan sakta hai.
 :::
 
 :::qa
-Deep dive mein aap kya chalate ho?
+Lambe URL ko code ki tarah hash kyun nahi?
 ---
-Mushkil hissa numeric id ko chhote base62 code mein badalna hai, aur yeh jaanna hai ki kitne characters lagenge. Program ka output 5 hai. 62 ki chaarvi power se shuru karo aur gino ki 62 se kitni baar divide karte hi value 0 hoti hai.
-
-Counter wala code chhota aur guess karna aasaan hai, isliye koi padosi codes try kar sakta hai. Yahan naya box mat kholo. Ek mechanism ko paper pe chalao, phir program se milao. Yeh Google ka internal algorithm nahi hai.
+Same URL ke do creates takraayenge ya ek code share karenge. Counter plus base 62 har baar naya code deta hai.
 :::
 
-:::qa
-Trade-off kya hai?
----
-Counter chhote codes aur simple insert deta hai. Random codes guess karna mushkil hai aur zyada characters lete hain. Gain: counter se 5 character ka code milta hai aur redirect cache ho sakta hai Cost: padosi agla code guess kar sakte hain, aur purana cache expire hone tak purane URL pe bhej sakta hai
+## Problems
 
-Switch jab product ko codes strangers se chhupane hon, ya read rate write rate ke paas aa jaaye Assumption 100 writes aur 10000 redirects per second hai. Yeh Google ki policy nahi hai. Cost ko chhota dikhane ke liye number mat badlo.
-:::
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain, in cases ke components ke liye.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)
