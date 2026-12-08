@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Classes aur objects — Java Core" data-title-en="Classes and Objects — Java Core" data-desc-hi="Class blueprint hai. Object us blueprint ka ek asli card hai, apne fields ke saath." data-desc-en="A class is the blueprint. An object is one real card made from it, with its own fields." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Classes aur objects — Java Core</title>
+  <meta name="description" content="Class blueprint hai. Object us blueprint ka ek asli card hai, apne fields ke saath.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a><ol class="chapter-nav"><li><a href="../../../course/java-core/what-is-java/" data-chapter-link="java-core/what-is-java"><span class="num">01</span><span class="lang-hi">Java kya hai</span><span class="lang-en">What Java Is</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/setup-hello-world/" data-chapter-link="java-core/setup-hello-world"><span class="num">02</span><span class="lang-hi">Setup aur Hello World</span><span class="lang-en">Setup and Hello World</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/jdk-jre-jvm/" data-chapter-link="java-core/jdk-jre-jvm"><span class="num">03</span><span class="lang-hi">JDK, JRE, aur JVM</span><span class="lang-en">JDK, JRE, and the JVM</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/program-anatomy/" data-chapter-link="java-core/program-anatomy"><span class="num">04</span><span class="lang-hi">Program ka shape</span><span class="lang-en">The Shape of a Program</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/variables/" data-chapter-link="java-core/variables"><span class="num">05</span><span class="lang-hi">Variables aur types</span><span class="lang-en">Variables and Types</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/operators/" data-chapter-link="java-core/operators"><span class="num">06</span><span class="lang-hi">Operators</span><span class="lang-en">Operators</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/reading-input/" data-chapter-link="java-core/reading-input"><span class="num">07</span><span class="lang-hi">Input padhna</span><span class="lang-en">Reading Input</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/conditionals/" data-chapter-link="java-core/conditionals"><span class="num">08</span><span class="lang-hi">Conditionals</span><span class="lang-en">Conditionals</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/loops/" data-chapter-link="java-core/loops"><span class="num">09</span><span class="lang-hi">Loops</span><span class="lang-en">Loops</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/arrays/" data-chapter-link="java-core/arrays"><span class="num">10</span><span class="lang-hi">Arrays</span><span class="lang-en">Arrays</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/marks-report/" data-chapter-link="java-core/marks-report"><span class="num">11</span><span class="lang-hi">Project Marks Report</span><span class="lang-en">Project Marks Report</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/strings/" data-chapter-link="java-core/strings"><span class="num">12</span><span class="lang-hi">Strings</span><span class="lang-en">Strings</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/string-builder/" data-chapter-link="java-core/string-builder"><span class="num">13</span><span class="lang-hi">StringBuilder</span><span class="lang-en">StringBuilder</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/methods/" data-chapter-link="java-core/methods"><span class="num">14</span><span class="lang-hi">Methods</span><span class="lang-en">Methods</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/classes-and-objects/" aria-current="page" data-chapter-link="java-core/classes-and-objects"><span class="num">15</span><span class="lang-hi">Classes aur objects</span><span class="lang-en">Classes and Objects</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/constructors/" data-chapter-link="java-core/constructors"><span class="num">16</span><span class="lang-hi">Constructors</span><span class="lang-en">Constructors</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/this-keyword/" data-chapter-link="java-core/this-keyword"><span class="num">17</span><span class="lang-hi">this</span><span class="lang-en">The this Keyword</span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">18</span><span class="lang-hi">static</span><span class="lang-en">Static Members</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">19</span><span class="lang-hi">Encapsulation</span><span class="lang-en">Encapsulation</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">20</span><span class="lang-hi">Inheritance</span><span class="lang-en">Inheritance</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">21</span><span class="lang-hi">Polymorphism</span><span class="lang-en">Polymorphism</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">22</span><span class="lang-hi">Project: Library card</span><span class="lang-en">Project: Library Card</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="lang-hi">Abstract classes</span><span class="lang-en">Abstract Classes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="lang-hi">Interfaces</span><span class="lang-en">Interfaces</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">25</span><span class="lang-hi">Packages aur access</span><span class="lang-en">Packages and Access</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">26</span><span class="lang-hi">Exceptions</span><span class="lang-en">Exceptions</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">27</span><span class="lang-hi">Wrapper classes</span><span class="lang-en">Wrapper Classes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">28</span><span class="lang-hi">Lists</span><span class="lang-en">Lists</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">29</span><span class="lang-hi">Sets</span><span class="lang-en">Sets</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">30</span><span class="lang-hi">Maps</span><span class="lang-en">Maps</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">31</span><span class="lang-hi">Comparable aur Comparator</span><span class="lang-en">Comparable and Comparator</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">32</span><span class="lang-hi">Generics</span><span class="lang-en">Generics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">33</span><span class="lang-hi">Project: Order book</span><span class="lang-en">Project: Order Book</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">34</span><span class="lang-hi">File I/O</span><span class="lang-en">File I/O</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">35</span><span class="lang-hi">Lambdas</span><span class="lang-en">Lambdas</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">36</span><span class="lang-hi">Functional interfaces</span><span class="lang-en">Functional Interfaces</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">37</span><span class="lang-hi">Streams</span><span class="lang-en">Streams</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">38</span><span class="lang-hi">Optional</span><span class="lang-en">Optional</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">39</span><span class="lang-hi">Multithreading</span><span class="lang-en">Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">40</span><span class="lang-hi">Concurrency basics</span><span class="lang-en">Concurrency Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">41</span><span class="lang-hi">JVM memory aur GC</span><span class="lang-en">JVM Memory and GC</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">42</span><span class="lang-hi">var</span><span class="lang-en">Local var</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">43</span><span class="lang-hi">Records</span><span class="lang-en">Records</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">44</span><span class="lang-hi">Project: Service notes</span><span class="lang-en">Project: Service Notes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">45</span><span class="lang-hi">Switch expressions</span><span class="lang-en">Switch Expressions</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">46</span><span class="lang-hi">Text blocks</span><span class="lang-en">Text Blocks</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">47</span><span class="lang-hi">Sealed classes</span><span class="lang-en">Sealed Classes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><span class="soon">Spring Boot <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Basics <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Case Studies <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Low Level Design &amp; Design Patterns <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Java Concurrency &amp; Multithreading <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">NoSQL, Redis &amp; Kafka <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">CS Fundamentals for Interviews <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-done-toggle data-chapter="java-core/classes-and-objects" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Classes aur objects</span><span class="lang-en">Classes and Objects</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 15 of 47</p>
+      <p class="lede">Class blueprint hai. Object us blueprint ka ek asli card hai, apne fields ke saath.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=class">class</a> <a class="tag" href="../../../search/?tag=object">object</a> <a class="tag" href="../../../search/?tag=fields">fields</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-new-kya-karta-hai">new kya karta hai</a></li><li><a href="#hi-fields-aur-locals">Fields aur locals</a></li><li><a href="#hi-yeh-chapter-kya-chhodta-hai">Yeh chapter kya chhodta hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Do students ek hi pair of variables pe nahi reh sakte. Doosri assignment pehli ki jagah le leti hai, aur attendance list pehle wale ko bhool jati hai. Blueprint se do card bante hain. Har card apna naam aur marks rakhta hai. Interviewer class aur object ka farak chahta hai, aur yeh ki do objects fields share kyun nahi karte. Asli job mein ek order type hoti hai, aur desk pe har order id ka alag object.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Class blueprint hai. Object us blueprint se <code>new</code> karke bana ek asli cheez hai. Class fields aur methods batati hai. Object values rakhta hai.</p>
+<p>Library ka khali card form socho. Form class hai. Meera ka bhara hua card aur Rahul ka bhara hua card do objects hain. Meera ke card pe likhne se Rahul ka card nahi badalta.</p>
+<p>Chhota example: <code>Student meera = new Student();</code> phir <code>meera.name = &quot;Meera&quot;;</code> ek card bharta hai. Doosra <code>new Student()</code> alag card hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-new-kya-karta-hai"><a href="#hi-new-kya-karta-hai">new kya karta hai</a></h3>
+<p><code>new Student()</code> object maangta hai aur woh khali constructor chalata hai jo compiler likhta hai jab aap khud nahi likhte. Constructor likhna agle chapter mein seekhoge. Yeh chapter wahi khali wala rakhta hai, isliye <code>new Student()</code> legal hai aur fields apne defaults se shuru hote hain. Number field <code>0</code> se shuru hota hai. <code>boolean</code> <code>false</code> se. <code>String</code> jaisa reference <code>null</code> se, wahi default jo array slot use karta hai.</p>
+<p>Variable <code>meera</code> reference rakhta hai, poora card nahi. <code>Student rahul = meera;</code> dono naam ek object pe point kara deta. Is chapter ke programs do <code>new</code> calls use karte hain taaki cards alag hon. <code>meera.marks = 90</code> ek object ka field likhta hai. <code>rahul.marks</code> <code>71</code> rehta hai.</p>
+<h3 id="hi-fields-aur-locals"><a href="#hi-fields-aur-locals">Fields aur locals</a></h3>
+<p>Field class pe declare hota hai aur tab tak rehta hai jab tak object rehe. Local variable method ke andar declare hota hai aur us call tak rehta hai. <code>rename</code> mein <code>String incoming</code> local hai. <code>Student</code> pe <code>name</code> field hai. Parameter <code>incoming</code> bhi local slot hai jo argument ki copy se shuru hota hai, methods wale chapter ka rule. Method ki body use field mein copy karti hai: <code>name = incoming</code>. Parameter ka naam jaan boojh kar <code>name</code> nahi hai, isliye is chapter ko <code>this</code> nahi chahiye. <code>this</code> yahan se do chapter baad seekhoge.</p>
+<p>Instance method, <code>line</code> ya <code>rename</code>, ek object pe chalti hai. Call <code>meera.line()</code> Meera ke fields padhti hai. <code>rahul.line()</code> Rahul ke. Method ka code har object ke paas copy nahi hota. Code class pe hai. Jo fields woh dekhti hai, woh object ke hain. <code>main</code> ab bhi <code>static</code> hai aur uska apna card nahi, isliye woh object banati hai aur phir us object pe method call karti hai. <code>main</code> se bina object <code>line()</code> call karna compile nahi hota. Fix programs mein jo <code>new</code> dikhta hai wahi hai.</p>
+<table><thead><tr><th></th><th>Field</th><th>Local variable</th></tr></thead><tbody><tr><td>Kya hai</td><td>Har object pe ek slot</td><td>Ek method call ke andar slot</td></tr><tr><td>Syntax</td><td>Class pe <code>String name;</code></td><td>Method pe <code>String incoming</code></td></tr><tr><td>Kab use karo</td><td>Data jo card ko call ke baad bhi rakhna hai</td><td>Sirf is call ki scratch value</td></tr><tr><td>Speed ya memory</td><td>Object ke saath rehti hai</td><td>Call return pe chhoot jati hai</td></tr><tr><td>Common pitfall</td><td>Do objects se ek naam share karne ki ummeed</td><td>Ummeed ki <code>incoming</code> <code>main</code> mein ab bhi hai</td></tr></tbody></table>
+<p>Kaun sa chunoon? Naam jo card ko yaad rakhna hai, field hai. <code>rename</code> ke dauran ka temporary shabd local hai. Do students ko do objects chahiye, <code>main</code> ke ek pair of locals mein do writes nahi.</p>
+<h3 id="hi-yeh-chapter-kya-chhodta-hai"><a href="#hi-yeh-chapter-kya-chhodta-hai">Yeh chapter kya chhodta hai</a></h3>
+<p>Fields yahan <code>main</code> ko dikhte hain, isliye pehle programs unhe set karte hain. Unhe methods ke peeche chhupana encapsulation wala chapter hai. <code>private</code> wahan seekhoge. Yeh chapter field ko <code>private</code> nahi karta, aur constructor nahi likhta. Method <code>rename</code> setter ki pehli shakal hai: object apna field tab badalta hai jab aap use call karte ho.</p>
+<p><code>null</code> naam print karne se apne aap throw nahi hota. <code>System.out.println(card.name)</code> shabd <code>null</code> print karta hai. Concatenation bhi wahi karti hai, isliye khali card pe <code>name + &quot; &quot; + marks</code> text <code>null 0</code> hai. Us <code>null</code> pe method call, jaise <code>card.name.length()</code>, throw karti. Woh call programs mein nahi hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Do cards. Rahul ke baad Meera ke marks badalte hain. Dono lines guess karo.</p>
+<figure class="code"><figcaption><span>SeatCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SeatCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// two objects keep their own fields</span>
+        Student meera = <span class="tok-k">new</span> Student();
+        meera.name = <span class="tok-s">&quot;Meera&quot;</span>;
+        meera.marks = <span class="tok-n">86</span>;
+        Student rahul = <span class="tok-k">new</span> Student();
+        rahul.name = <span class="tok-s">&quot;Rahul&quot;</span>;
+        rahul.marks = <span class="tok-n">71</span>;
+        meera.marks = <span class="tok-n">90</span>;
+        System.out.println(meera.line());
+        System.out.println(rahul.line());
+    }
+}
+
+<span class="tok-k">class</span> Student {
+    String name;
+    <span class="tok-k">int</span> marks;
+
+    String line() {
+        <span class="tok-k">return</span> name + <span class="tok-s">&quot; &quot;</span> + marks;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera 90
+Rahul 71</code></pre></figure>
+<p><code>meera</code> aur <code>rahul</code> do objects hain kyunki do <code>new</code> calls hain. <code>line</code> dot se pehle wale object ke fields padhti hai. <code>meera.marks</code> ko <code>90</code> karne se <code>rahul</code> nahi chhuta. Agar dono variables ek hi <code>new</code> se aate, dono lines Meera kehti. Shared card ka fix doosra <code>new</code> hai.</p>
+<p>Ek card jise kisi ne bhara nahi. Teen lines guess karo, us shabd samet jo khali naam ban jata hai.</p>
+<figure class="code"><figcaption><span>BlankCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BlankCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a new object starts from the field defaults</span>
+        Student card = <span class="tok-k">new</span> Student();
+        System.out.println(card.marks);
+        System.out.println(card.name);
+        System.out.println(card.line());
+    }
+}
+
+<span class="tok-k">class</span> Student {
+    String name;
+    <span class="tok-k">int</span> marks;
+
+    String line() {
+        <span class="tok-k">return</span> name + <span class="tok-s">&quot; &quot;</span> + marks;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+null
+null 0</code></pre></figure>
+<p><code>marks</code> <code>int</code> hai, isliye default <code>0</code> hai, error nahi. <code>name</code> reference hai, isliye default <code>null</code> hai. Teesri line concatenation hai: Java <code>null</code> reference ko letters n-u-l-l bana deti hai aur space aur <code>0</code> jodti hai. Card maujood hai. Name field khali hai. Us <code>null</code> pe <code>length</code> call karna woh crash hai jo yeh program nahi karta.</p>
+<p>Object apna field method se badalta hai. Parameter ka naam <code>name</code> nahi hai.</p>
+<figure class="code"><figcaption><span>RenameCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RenameCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the method runs on the object, so it can write the field</span>
+        Student card = <span class="tok-k">new</span> Student();
+        card.rename(<span class="tok-s">&quot;Aman&quot;</span>);
+        System.out.println(card.line());
+    }
+}
+
+<span class="tok-k">class</span> Student {
+    String name;
+    <span class="tok-k">int</span> marks;
+
+    <span class="tok-k">void</span> rename(String incoming) {
+        name = incoming;
+    }
+
+    String line() {
+        <span class="tok-k">return</span> name + <span class="tok-s">&quot; &quot;</span> + marks;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Aman 0</code></pre></figure>
+<p><code>rename</code> <code>card</code> pe chalti hai, isliye <code>name = incoming</code> us object ka field likhti hai. <code>incoming</code> <code>&quot;Aman&quot;</code> ki copy hai aur call return pe chhoot jati hai. <code>marks</code> kabhi set nahi hua, isliye <code>0</code> rehta hai. Khali marks slot ka fix assignment hai, <code>card.marks = 86</code>, ya method jo use set kare. Agla chapter dono ko <code>new</code> pe set karega.</p>
+<p>Khud try karo. Aap <code>Student a = new Student(); a.name = &quot;Meera&quot;; Student b = a; b.name = &quot;Rahul&quot;;</code> karte ho aur <code>a.name</code> print karte ho. Line kya hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Line Rahul hai. b = a reference copy karta hai, isliye dono variables ek object pe point karte hain. b.name = &quot;Rahul&quot; usi ek field ko likhta hai, aur a.name use padhta hai. Doosra new Student() Meera ko rakhta. Do variables do objects nahi hain.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>main</code> mein har student ke liye ek hi pair of variables, isliye doosra naam pehle ki jagah le leta hai.</li><li><code>Student b = a</code> likh kar samajhna ki doosra card ban gaya.</li><li>Naye object ke <code>String</code> field se <code>&quot;&quot;</code> ki ummeed. Jab tak assign na karo, woh <code>null</code> hai.</li><li><code>main</code> se instance method bina object ke, dot ke aage kuch na ho.</li><li>Parameter ko <code>name</code> kehna aur <code>name = name</code> likhna, jo field set nahi karta. Yeh chapter jaan boojh kar <code>incoming</code> use karta hai.</li><li>Class ko aise treat karna jaise usme Meera ke marks pade hon. Object rakhta hai. Class slots batati hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Blueprint aur card.</strong> Class fields aur methods batati hai. <code>new</code> ek object banata hai jo values rakhta hai.</li><li><strong>Do objects.</strong> Do <code>new</code> calls ka matlab do sets of fields. Ek ko likhne se doosra nahi likhta.</li><li><strong>Defaults.</strong> Number field <code>0</code> se shuru hota hai. Reference field <code>null</code> se.</li><li><strong>Field aur local.</strong> Field object ke saath rehta hai. Parameter call ke liye rehta hai, aur card ko rakhna ho to use field mein copy karo.</li><li><strong>Object pe call.</strong> <code>meera.line()</code> Meera ke fields padhti hai. <code>main</code> ke apne fields nahi.</li></ul>
+<p>Aage aap card ko <code>new</code> ke waqt bharoge, baad mein fields assign karne ki jagah. Woh constructor hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>Student a = new Student(); a.marks = 70; Student b = new Student();</code> <code>b.marks</code> kya print karta hai, aur kya print hota agar doosri line <code>Student b = a</code> hoti?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Doosre new ke saath b.marks 0 print karta hai, default, kyunki b alag object hai aur kisi ne uske marks assign nahi kiye. Agar line Student b = a ho, dono naam ek object pe point karte hain, isliye b.marks 70 print karta hai. Assignment reference copy karti hai. Woh fields ko naye card mein copy nahi karti.</p></div></details>
+<ol start="2"><li>Khali <code>Student</code> pe <code>name == null</code> hai. <code>card.line()</code> kya print karta hai jab <code>line</code> <code>name + &quot; &quot; + marks</code> return kare, aur kaun si call throw karti?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Yeh null 0 print karta hai. Concatenation null reference ko shabd null banati hai aur default marks jodti hai, jo 0 hai. Card khud null nahi hai. card.name.length() throw karti, kyunki method call null reference pe hai. Programs field print karte hain aur uspe method nahi call karte.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Class aur object mein farak kya hai?</summary><div class="qa__a prose"><p>Class blueprint hai: field ke naam, unke types, aur methods. Object new se bana ek asli card hai, aur woh values rakhta hai. Class Meera ke marks store nahi karti. Meera ka object karta hai. Doosra new fields ka doosra set banata hai. Ek variable ko doosre mein assign karna reference copy karta hai aur woh doosra set nahi banata.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Do Student objects naam share kyun nahi karte?</summary><div class="qa__a prose"><p>Har new apne fields banata hai. meera.name aur rahul.name alag slots hain jin ki declaration class pe same hai. meera.marks ko 90 karne se rahul.marks 71 rehta hai. Woh naam tab share karte jab dono variables ek object pe point karein, jo Student b = a karta hai. Method ka code share hota hai. Field ki values nahi.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Assign karne se pehle field mein kya hota hai?</summary><div class="qa__a prose"><p>Number field 0 hota hai, boolean false, aur reference null. new Student() in defaults ke liye kaafi hai kyunki yeh chapter compiler wala khali constructor use karta hai. null khali string nahi hai. Use print karne pe shabd null dikhta hai, aur uspe method call throw karti. Woh call yahan nahi chalti.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Field aur parameter mein farak kya hai?</summary><div class="qa__a prose"><p>Field class pe declare hota hai aur object ke saath rehta hai. Parameter local copy hai jo call ke dauran rehti hai. rename incoming ko field mein copy karti hai taaki call ke baad bhi card ke paas naam ho. Yeh chapter parameter ko incoming kehta hai taaki assignment saaf field ho. Keyword this, jab naam mil jaayein, aage ka chapter hai.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>main bina object line kyun nahi call kar sakti?</summary><div class="qa__a prose"><p>line instance method hai. Woh fields padhti hai, aur main static hai, isliye uske fields nahi. Call ko dot ke aage object chahiye: meera.line(). Bina object ki call compile nahi hoti. Fix new hai, phir call. main pe static ab bhi methods wale chapter ka shabd hai. Static fields wala chapter baad mein hai, aur yeh chapter koi static field nahi jodta.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../methods/"><span>Pichla</span><strong>Methods</strong></a><a class="pager__next" href="../constructors/"><span>Agla</span><strong>Constructors</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 15 of 47</p>
+      <p class="lede">A class is the blueprint. An object is one real card made from it, with its own fields.</p>
+      <ul class="meta">
+        <li>9 min read</li>
+        <li><a class="tag" href="../../../search/?tag=class">class</a> <a class="tag" href="../../../search/?tag=object">object</a> <a class="tag" href="../../../search/?tag=fields">fields</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-what-new-does">What new does</a></li><li><a href="#en-fields-and-locals">Fields and locals</a></li><li><a href="#en-what-this-chapter-leaves-alone">What this chapter leaves alone</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>Two students on one pair of variables cannot both keep a name. The second assignment replaces the first, and the attendance list forgets whoever came first. A blueprint lets you make two cards. Each card holds its own name and marks. Interviewers want the difference between the class and the object, and why two objects do not share fields. Where you'll see this in a real job: one order type, and a separate object for every order id on the desk.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A class is the blueprint. An object is one real thing made from that blueprint with <code>new</code>. The class describes the fields and the methods. The object holds the values.</p>
+<p>Think of a blank library card form. The form is the class. Meera's filled card and Rahul's filled card are two objects. Writing on Meera's card does not change Rahul's.</p>
+<p>Tiny example: <code>Student meera = new Student();</code> then <code>meera.name = &quot;Meera&quot;;</code> fills one card. A second <code>new Student()</code> is a different card.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-what-new-does"><a href="#en-what-new-does">What new does</a></h3>
+<p><code>new Student()</code> asks for an object and runs the empty constructor the compiler writes when you do not write one. You will learn how to write a constructor in the next chapter. This chapter keeps that empty one, so <code>new Student()</code> is legal and the fields start at their defaults. A number field starts at <code>0</code>. A <code>boolean</code> starts at <code>false</code>. A reference such as <code>String</code> starts at <code>null</code>, the same default an array slot uses.</p>
+<p>The variable <code>meera</code> holds a reference, not the whole card. <code>Student rahul = meera;</code> would make both names point at one object. This chapter's programs use two <code>new</code> calls so the cards are separate. Assigning <code>meera.marks = 90</code> writes one object's field. <code>rahul.marks</code> stays <code>71</code>.</p>
+<h3 id="en-fields-and-locals"><a href="#en-fields-and-locals">Fields and locals</a></h3>
+<p>A field is declared on the class and lives as long as the object lives. A local variable is declared inside a method and lives for that call. <code>String incoming</code> in <code>rename</code> is a local. <code>name</code> on <code>Student</code> is a field. The parameter <code>incoming</code> is also a local slot that starts as a copy of the argument, which is the rule from the methods chapter. The method body copies it into the field: <code>name = incoming</code>. The parameter name is deliberately not <code>name</code>, so this chapter does not need <code>this</code>. You will learn <code>this</code> two chapters from here.</p>
+<p>An instance method, <code>line</code> or <code>rename</code>, runs on one object. The call <code>meera.line()</code> reads Meera's fields. <code>rahul.line()</code> reads Rahul's. There is no copy of the method's code per object. The code is on the class. The fields it sees are the object's. <code>main</code> is still <code>static</code> and has no card of its own, so it makes an object and then calls the method on that object. Calling <code>line()</code> from <code>main</code> with no object does not compile. The fix is the <code>new</code> you see in the programs.</p>
+<table><thead><tr><th></th><th>Field</th><th>Local variable</th></tr></thead><tbody><tr><td>What it is</td><td>A slot on each object</td><td>A slot inside one method call</td></tr><tr><td>Syntax</td><td><code>String name;</code> on the class</td><td><code>String incoming</code> on the method</td></tr><tr><td>When to use</td><td>Data the card must still hold after the call</td><td>A scratch value for this call only</td></tr><tr><td>Performance or memory</td><td>Kept with the object</td><td>Dropped when the call returns</td></tr><tr><td>Common pitfall</td><td>Expecting two objects to share one name</td><td>Expecting <code>incoming</code> to still exist in <code>main</code></td></tr></tbody></table>
+<p>Which one should you pick? A name that the card must remember is a field. A temporary word used only while <code>rename</code> runs is a local. Two students need two objects, not two writes into one pair of locals in <code>main</code>.</p>
+<h3 id="en-what-this-chapter-leaves-alone"><a href="#en-what-this-chapter-leaves-alone">What this chapter leaves alone</a></h3>
+<p>Fields here are visible to <code>main</code>, which is how the first programs set them. Hiding them behind methods is the encapsulation chapter. You will learn <code>private</code> there. This chapter does not mark a field <code>private</code>, and it does not write a constructor. The method <code>rename</code> is the early shape of a setter: the object changes its own field when you call it.</p>
+<p>Printing a <code>null</code> name does not throw by itself. <code>System.out.println(card.name)</code> prints the word <code>null</code>. Concatenation does the same, so <code>name + &quot; &quot; + marks</code> on a blank card is the text <code>null 0</code>. A method call on that <code>null</code>, such as <code>card.name.length()</code>, would throw. That call is not in the programs.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Two cards. Meera's marks change after Rahul exists. Guess both lines.</p>
+<figure class="code"><figcaption><span>SeatCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SeatCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// two objects keep their own fields</span>
+        Student meera = <span class="tok-k">new</span> Student();
+        meera.name = <span class="tok-s">&quot;Meera&quot;</span>;
+        meera.marks = <span class="tok-n">86</span>;
+        Student rahul = <span class="tok-k">new</span> Student();
+        rahul.name = <span class="tok-s">&quot;Rahul&quot;</span>;
+        rahul.marks = <span class="tok-n">71</span>;
+        meera.marks = <span class="tok-n">90</span>;
+        System.out.println(meera.line());
+        System.out.println(rahul.line());
+    }
+}
+
+<span class="tok-k">class</span> Student {
+    String name;
+    <span class="tok-k">int</span> marks;
+
+    String line() {
+        <span class="tok-k">return</span> name + <span class="tok-s">&quot; &quot;</span> + marks;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera 90
+Rahul 71</code></pre></figure>
+<p><code>meera</code> and <code>rahul</code> are two objects because there are two <code>new</code> calls. <code>line</code> reads the fields of the object before the dot. Changing <code>meera.marks</code> to <code>90</code> does not touch <code>rahul</code>. If both variables had been assigned from one <code>new</code>, both lines would say Meera. The fix for a shared card is another <code>new</code>.</p>
+<p>A card nobody has filled in. Guess the three lines, including the word the blank name becomes.</p>
+<figure class="code"><figcaption><span>BlankCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BlankCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a new object starts from the field defaults</span>
+        Student card = <span class="tok-k">new</span> Student();
+        System.out.println(card.marks);
+        System.out.println(card.name);
+        System.out.println(card.line());
+    }
+}
+
+<span class="tok-k">class</span> Student {
+    String name;
+    <span class="tok-k">int</span> marks;
+
+    String line() {
+        <span class="tok-k">return</span> name + <span class="tok-s">&quot; &quot;</span> + marks;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
+null
+null 0</code></pre></figure>
+<p><code>marks</code> is an <code>int</code>, so the default is <code>0</code>, not an error. <code>name</code> is a reference, so the default is <code>null</code>. The third line is concatenation: Java turns a <code>null</code> reference into the letters n-u-l-l and joins a space and <code>0</code>. The card exists. The name field is empty. Calling <code>length</code> on that <code>null</code> is the crash this program avoids.</p>
+<p>The object changes its own field through a method. The parameter is not named <code>name</code>.</p>
+<figure class="code"><figcaption><span>RenameCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> RenameCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the method runs on the object, so it can write the field</span>
+        Student card = <span class="tok-k">new</span> Student();
+        card.rename(<span class="tok-s">&quot;Aman&quot;</span>);
+        System.out.println(card.line());
+    }
+}
+
+<span class="tok-k">class</span> Student {
+    String name;
+    <span class="tok-k">int</span> marks;
+
+    <span class="tok-k">void</span> rename(String incoming) {
+        name = incoming;
+    }
+
+    String line() {
+        <span class="tok-k">return</span> name + <span class="tok-s">&quot; &quot;</span> + marks;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Aman 0</code></pre></figure>
+<p><code>rename</code> runs on <code>card</code>, so <code>name = incoming</code> writes that object's field. <code>incoming</code> is the copy of <code>&quot;Aman&quot;</code> and disappears when the call returns. <code>marks</code> was never set, so it stays <code>0</code>. The fix for a blank marks slot is an assignment, <code>card.marks = 86</code>, or a method that sets it. The next chapter will set both at <code>new</code>.</p>
+<p>Try it yourself. You do <code>Student a = new Student(); a.name = &quot;Meera&quot;; Student b = a; b.name = &quot;Rahul&quot;;</code> and print <code>a.name</code>. What is the line?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The line is Rahul. <code>b = a</code> copies the reference, so both variables point at one object. <code>b.name = &quot;Rahul&quot;</code> writes that one field, and <code>a.name</code> reads it. A second <code>new Student()</code> is what would have kept Meera. Two variables are not two objects.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Using one pair of variables in <code>main</code> for every student, so the second name replaces the first.</li><li>Writing <code>Student b = a</code> and believing you made a second card.</li><li>Expecting a new object's <code>String</code> field to be <code>&quot;&quot;</code>. It is <code>null</code> until you assign it.</li><li>Calling an instance method from <code>main</code> with no object in front of the dot.</li><li>Naming the parameter <code>name</code> and assigning <code>name = name</code>, which does not set the field. This chapter uses <code>incoming</code> on purpose.</li><li>Treating the class as if it stored Meera's marks. The object stores them. The class describes the slots.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Blueprint and card.</strong> The class describes fields and methods. <code>new</code> makes one object that holds the values.</li><li><strong>Two objects.</strong> Two <code>new</code> calls mean two sets of fields. Writing one does not write the other.</li><li><strong>Defaults.</strong> A number field starts at <code>0</code>. A reference field starts at <code>null</code>.</li><li><strong>Field versus local.</strong> A field lives with the object. A parameter lives for the call, and you copy it into the field if the card should keep it.</li><li><strong>Call on the object.</strong> <code>meera.line()</code> reads Meera's fields. <code>main</code> has no fields of its own.</li></ul>
+<p>Next you will fill the card at the moment of <code>new</code>, instead of assigning fields afterward. That is a constructor.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li><code>Student a = new Student(); a.marks = 70; Student b = new Student();</code> What does <code>b.marks</code> print, and what would it print if the second line had been <code>Student b = a</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>With a second new, b.marks prints 0, the default, because b is a different object and nobody assigned its marks. If the line is Student b = a, both names point at one object, so b.marks prints 70. The assignment copies the reference. It does not copy the fields into a new card.</p></div></details>
+<ol start="2"><li>A blank <code>Student</code> has <code>name == null</code>. What does <code>card.line()</code> print when <code>line</code> returns <code>name + &quot; &quot; + marks</code>, and what call would throw?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It prints null 0. Concatenation turns the null reference into the word null and joins the default marks, which is 0. The card itself is not null. card.name.length() would throw, because the method call is on the null reference. The programs print the field and do not call a method on it.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What is the difference between a class and an object?</summary><div class="qa__a prose"><p>A class is the blueprint: the field names, their types, and the methods. An object is one real card made with new, and it holds the values. The class does not store Meera's marks. Meera's object does. A second new makes a second set of fields. Assigning one variable to another copies the reference and does not create that second set.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why do two Student objects not share a name?</summary><div class="qa__a prose"><p>Each new allocates its own fields. meera.name and rahul.name are different slots that happen to have the same declaration on the class. Setting meera.marks to 90 leaves rahul.marks at 71. They would share a name only if both variables pointed at one object, which is what Student b = a does. The method code is shared. The field values are not.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What is in a field before you assign it?</summary><div class="qa__a prose"><p>A numeric field is 0, a boolean is false, and a reference is null. new Student() is enough to get those defaults because this chapter uses the empty constructor the compiler provides. null is not the empty string. Printing it shows the word null, and calling a method on it would throw. That call is not run here.</p></div></details>
+<details class="note qa" id="en-q4"><summary>How is a field different from a parameter?</summary><div class="qa__a prose"><p>A field is declared on the class and stays with the object. A parameter is a local copy that exists during the call. rename copies incoming into the field so the card still has the name after the call returns. This chapter names the parameter incoming so the assignment is obviously the field. The keyword this, for the case where the names match, is a later chapter.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Why can main not call line without an object?</summary><div class="qa__a prose"><p>line is an instance method. It reads fields, and main is static, so it has no fields. The call needs an object in front of the dot: meera.line(). A call with no object does not compile. The fix is new, then the call. static on main is still the word from the methods chapter. The chapter that explains static fields is later, and this chapter does not add one.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../methods/"><span>Previous</span><strong>Methods</strong></a><a class="pager__next" href="../constructors/"><span>Next</span><strong>Constructors</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

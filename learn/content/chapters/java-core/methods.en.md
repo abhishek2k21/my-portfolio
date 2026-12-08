@@ -2,45 +2,92 @@
 title: Methods
 slug: methods
 section: java-core
-description: Methods, return values, overloading, and pass by value.
-tags: [methods, parameters, overloading]
+description: A method is a named block with parameters and a return. Java passes a copy of the value.
+tags: [methods, overloading, pass-by-value]
+template: concept
 ---
 
 ## Why it matters
 
-When `main` grows long, a bill, a tip, an area, and a score all have to be read in one place. A method gives that work a name. Calling the name runs the same work again. Write it in one place and call it from many places, instead of copying and pasting.
-
-This chapter answers three questions. Why does a method return a value, and what does `void` mean when no value comes back? How can one name, `area`, live with two parameter lists, and which difference fails to make an overload? Why does Java pass a copy of the argument, so an `int` changed inside the method stays the same outside?
-
-There are three programs. The first splits a bill across people and adds a tip. The second calls both a square and a rectangle `area`. The third sends `score` into a method and shows that the number outside stayed the same. The third idea, a copy of a reference, lives in the prose. It has no separate runnable file, because `PassByValue` shows only the `int`.
+A mess bill copied into three places drifts. One copy adds the bus fee and the other two forget it, and the receipt does not match the counter. A named block is the single place that does the arithmetic, so a fix lands once. Interviewers ask what `void` returns, how overloading picks a method, and why changing an `int` parameter does not change the caller. Where you'll see this in a real job: a fee rule that several screens call, instead of three pasted formulas.
 
 ## Definition
 
-A method is a named block with parameters and a return type. void means there is no returned value. Overloading is the same name with a different parameter list. Java passes the value: an int parameter is a copy, so changing it inside the method does not change the caller's variable. A varargs parameter, written int..., packs the extra arguments into an array. An empty call packs a zero-length array.
+A method is a named block of code with a parameter list and a return type. You call the name, the block runs, and a non-void method hands a value back to the caller.
+
+Think of the mess window. You say "share this bill" and pass the rupees and the number of people. The window does the division and slides one number back. You do not climb over the counter and edit their scratch paper.
+
+Tiny example: `share(200, 3)` returns `66`. The call site prints it. The method itself does not have to print.
+
+## How it works
+
+### The signature
+
+The signature is the name plus the parameter types, in order. `share(int, int)` is a different signature from `share(int)`. The return type is not part of the signature. Two methods that differ only in the return type do not compile. The compiler would not know which one a call meant.
+
+`static` sits on every method in this chapter, the same word `main` already uses. There is no object yet. You will learn what `static` means in the static members chapter. Until then the word only means you call the method from `main` by its name, with no `new`.
+
+A parameter is a new slot that starts as a copy of the argument. `share(200, 3)` copies `200` into `rupees` and `3` into `people`. Those names exist only while the method runs. `return` sends a value back and ends the method. Code after `return` in that path does not run.
+
+`void` means there is nothing to send back. The method may print, which is a side effect, and the caller cannot write `int x = announce(66)` because `announce` has no value. Use `void` when the job is an action. Use a return when the caller needs the number for a later decision.
+
+### Overloading
+
+Overloading is two or more methods with one name and different parameter lists. `fee(int)` and `fee(int, int)` are both `fee`. The call `fee(40000)` can only match the first. The call `fee(40000, 2000)` can only match the second. The choice is made when the code compiles, from the arguments you wrote, not from a value inside the method.
+
+A boolean flag, `fee(tuition, true)`, hides two jobs in one method. Two honest signatures are easier to read. Changing only the return type is not overloading. A method on a child class that replaces the parent's method of the same signature is overriding, not overloading. You will learn overriding in the polymorphism chapter. This chapter does not use `extends`.
+
+| | Overloading | Overriding |
+| --- | --- | --- |
+| What it is | One name, different parameter lists | A child method that replaces the parent's same signature |
+| Syntax | `fee(int)` and `fee(int, int)` | You will learn this in the polymorphism chapter |
+| When to use | Two real ways to compute one idea | A child that must change the parent's behaviour |
+| Performance or memory | Chosen at compile time from the arguments | Chosen at run time from the object |
+| Common pitfall | A different return type alone does not compile | A different parameter list is an overload, not a replacement |
+
+Which one should you pick? In this chapter you can only overload, because there is no parent and child yet. Pick two signatures when the arguments really differ. Do not add a boolean to switch the body.
+
+### Pass by value
+
+Java always passes a copy. For an `int`, the copy is the number. `bump` does `marks = marks + 5` on its own slot. The caller's `marks` stays `40`. That is why a method cannot "fix" the caller's `int` by assigning the parameter.
+
+For an array or a `StringBuilder`, the copy is the reference, not the whole object. `scores[0] = scores[0] + 5` writes into the one array both references share, so the caller sees `45`. `name.append("ra")` edits the one builder. `name = new StringBuilder("Rahul")` points only the method's copy at a new builder. The caller still has `Meera`. Reassignment of the parameter never updates the caller's variable. Editing the object behind the reference does.
+
+A `String` is the same reference copy, and the last chapter said a `String` cannot be edited. `text = text.trim()` inside a method updates the method's variable only. The caller keeps the old `String` unless you `return` the new one and the caller stores it.
+
+| | int parameter | array or StringBuilder parameter |
+| --- | --- | --- |
+| What it is | A copy of the number | A copy of the reference |
+| Syntax | `bump(marks)` | `bumpSlot(scores)` or `grow(name)` |
+| When to use | The caller slot must stay as it was | You mean to edit the shared object |
+| Performance or memory | The bits of one int | The reference, not a copy of every slot |
+| Common pitfall | Expecting the caller to become 45 | `name = new StringBuilder(...)` does not retitle the caller |
+
+Which one should you pick? Return a new `int` or `String` when the caller should keep a result. Edit an array or a builder only when sharing that object is the point. Do not expect assignment to a parameter to leak backward.
 
 ## Example
 
-Brute force pastes the same arithmetic into every main. The better step gives that arithmetic a name and a return type, as share does. The optimal call site prints the returned value and does not expect the method to edit the caller's int. Varargs is the optimal parameter when the count of ints is not fixed. Overloading is the optimal name when two calls differ by the parameter list, not by a boolean flag.
+Two hundred rupees, three people. Guess the share and the leftover. The method returns. `announce` only prints.
 
-#### 1.2 Return and void
-
-`return` is the method's answer, and the method ends right there. A line after `return` does not run on that path. `share` answers with an `int`. That `int` sits in the place of the call. `int each = share(900, 3);` means: run the method, take `300`, and store it in `each`.
-
-```java BillSplit.java run
-public class BillSplit {
-    // total split across people, integer division
-    static int share(int total, int people) {
-        return total / people;
-    }
-
-    static int addTip(int amount, int tip) {
-        return amount + tip;
-    }
-
+```java ShareBill.java run
+public class ShareBill {
     public static void main(String[] args) {
-        int each = share(900, 3);
-        System.out.println(each);
-        System.out.println(addTip(each, 20));
+        // share returns the int; announce only prints
+        int each = share(200, 3);
+        announce(each);
+        announce(leftOver(200, 3));
+    }
+
+    static int share(int rupees, int people) {
+        return rupees / people;
+    }
+
+    static int leftOver(int rupees, int people) {
+        return rupees % people;
+    }
+
+    static void announce(int value) {
+        System.out.println(value);
     }
 }
 ```
@@ -48,40 +95,28 @@ public class BillSplit {
 **Expected output**
 
 ```output
-300
-320
+66
+2
 ```
 
-`900 / 3` gives `300`. Adding a tip of `20` to that `300` gives `320`. The first line is the share. The second line is the amount after the tip. `each` stays `300`, because `addTip` returns a new number. It leaves `each` alone.
+`share` copies `200` and `3`, divides with integer division, and returns `66`. `main` stores that in `each`. `leftOver` returns `200 % 3`, which is `2`. `announce` is `void`, so it prints and `main` cannot assign the call. The fix for a duplicated formula is this one `share`, called from wherever the bill is needed.
 
-PhonePe puts a bill split in a method named `share` and a tip in a method named `addTip`. The caller prints. The methods return numbers. Call the name again and the same contract runs again.
+The counter has a tuition-only fee and a tuition-plus-bus fee. Guess which overload runs.
 
-### 2. Overloading
-
-Sometimes one English name sits on two related jobs. A square's area is built from one side. A rectangle's area is built from length and width. Both deserve the name `area`. Java allows that when the parameter lists differ.
-
-#### 2.1 Same name, different parameters
-
-`4 * 4` gives `16`. `4 * 5` gives `20`. Both are `int`. The method does not print. `main` prints. The comment in the file says: one argument is the square, two arguments are the rectangle. The comment is for you. The compiler decides from the list.
-
-#### 2.2 What fails to overload
-
-Changing only a parameter's name also fails to make an overload. `area(int side)` and `area(int x)` are one list: one `int`. The name is a local label inside the method. From the outside, the call `area(4)` would look the same in both. The compiler treats the second method as a repeat.
-
-```java OverloadDemo.java run
-public class OverloadDemo {
-    static int area(int side) {
-        return side * side;
-    }
-
-    static int area(int length, int width) {
-        return length * width;
-    }
-
+```java FeeDesk.java run
+public class FeeDesk {
     public static void main(String[] args) {
-        // one argument is the square, two arguments is the rectangle
-        System.out.println(area(4));
-        System.out.println(area(4, 5));
+        // the argument count picks the method
+        System.out.println(fee(40000));
+        System.out.println(fee(40000, 2000));
+    }
+
+    static int fee(int tuition) {
+        return tuition;
+    }
+
+    static int fee(int tuition, int bus) {
+        return tuition + bus;
     }
 }
 ```
@@ -89,29 +124,45 @@ public class OverloadDemo {
 **Expected output**
 
 ```output
-16
-20
+40000
+42000
 ```
 
-`16` is the square. `20` is the rectangle. Both lines come from the same name. The difference is the count inside the parentheses.
+One argument matches `fee(int)`. Two arguments match `fee(int, int)`. The names are the same and the lists differ, so this is overloading. The compiler picks. A flag boolean is not required. If you deleted the one-argument method, `fee(40000)` would not compile. That failure is not run here.
 
-PhonePe offers one name for a one-number cost and a two-number cost, and the compiler would pick from the argument list. The picture is the same idea as `area`. One argument, one body. Two arguments, the other body.
+An `int`, an array, and a builder go into methods. Guess the four lines. The last call looks like a rename and is not.
 
-#### 3.1 An int stays the same outside
-
-`score` is `10` in `main`. `bump(score)` puts a copy of that `10` into `n`. Inside `bump`, `n = n + 1` makes that copy `11`. The box for `score` stays in `main`. Nobody assigned to it. When the method ends, `n` ends. The `11` leaves with it. The print is `10`.
-
-```java PassByValue.java run
-public class PassByValue {
-    static void bump(int n) {
-        n = n + 1;
+```java PassCopy.java run
+public class PassCopy {
+    public static void main(String[] args) {
+        // int is a copy; the array slot and the builder are shared objects
+        int marks = 40;
+        bump(marks);
+        System.out.println(marks);
+        int[] scores = {40, 50};
+        bumpSlot(scores);
+        System.out.println(scores[0]);
+        StringBuilder name = new StringBuilder("Mee");
+        grow(name);
+        System.out.println(name.toString());
+        retitle(name);
+        System.out.println(name.toString());
     }
 
-    public static void main(String[] args) {
-        // bump changes its own copy, not score
-        int score = 10;
-        bump(score);
-        System.out.println(score);
+    static void bump(int marks) {
+        marks = marks + 5;
+    }
+
+    static void bumpSlot(int[] scores) {
+        scores[0] = scores[0] + 5;
+    }
+
+    static void grow(StringBuilder name) {
+        name.append("ra");
+    }
+
+    static void retitle(StringBuilder name) {
+        name = new StringBuilder("Rahul");
     }
 }
 ```
@@ -119,193 +170,81 @@ public class PassByValue {
 **Expected output**
 
 ```output
-10
+40
+45
+Meera
+Meera
 ```
 
-Drop the hope that the output will be `11`. The `11` lived inside the method. The `score` outside is `10`. That line is the whole lesson of this program.
+`bump` adds 5 to its copy. The caller prints `40`. `bumpSlot` writes slot 0 of the same array, so the caller prints `45`. `grow` appends on the same builder, so `Mee` becomes `Meera`. `retitle` points only the parameter at a new builder. The caller still prints `Meera`. The fix, when the caller should see a new name, is to `return` the builder or the `String` and assign it in `main`.
 
-> Remember this: the method receives a copy of the `int`. Inside, `n = n + 1` leaves the outside `score` unchanged.
+Try it yourself. `share(100, 4)` and `leftOver(100, 4)`. What do they return?
 
-#### 3.2 A copy of a reference still sees the object
-
-The sketch is below. It is a fragment, and `PassByValue.java` does not run it. That file shows only the `int`.
-
-```text
-static void deposit(BankAccount account, int amount) {
-    account.balance = account.balance + amount;
-}
-
-static void replace(BankAccount account) {
-    account = new BankAccount("Temp", 0);
-}
-```
-
-### Varargs
-
-A varargs parameter packs the extra arguments into an array. An empty call is a zero-length array, so the loop adds nothing.
-
-```java VarargsDemo.java run
-public class VarargsDemo {
-    // the last parameter packs every extra int
-    static int sum(int... nums) {
-        int total = 0;
-        for (int n : nums) total += n;
-        return total;
-    }
-
-    public static void main(String[] args) {
-        System.out.println(sum(1, 2, 3));
-        System.out.println(sum());
-    }
-}
-```
-
-**Expected output**
-
-```output
-6
-0
-```
-
-
-## Dry run
-
-BillSplit prints 300, then 320. share(900, 3) is 900 / 3, which is 300. addTip adds 20 and returns 320. The caller's each stays 300. OverloadDemo prints 16, which is 4 * 4 from the one-argument area. PassByValue prints 10: the method changed its copy, and the caller's score stayed 10. VarargsDemo prints 6 for 1 + 2 + 3, then 0 for the empty call.
+:::answer
+`share` returns `25`, because `100 / 4` is 25 with no remainder. `leftOver` returns `0`. Integer division drops a fraction, and here the fraction is already zero. The methods do not print. The caller prints if it wants to.
+:::
 
 ## Common mistakes
 
-- Expecting a method to change the caller's int. The parameter is a copy.
-- Overloading by return type only. The parameter list must differ.
-- Putting a parameter after the varargs parameter. Varargs must be last.
-- Calling an empty varargs method and expecting null. The array exists and its length is 0.
+- Writing two methods that differ only by the return type, which does not compile.
+- Using `void` and trying to store the call in an `int`.
+- Expecting `marks = marks + 5` inside the method to change the caller's `int`.
+- Expecting `name = new StringBuilder("Rahul")` to change the caller's variable.
+- Stuffing two jobs into one method with a boolean flag when two signatures would say what you mean.
+- Forgetting that `text = text.trim()` inside a method updates only that method's copy of the reference.
 
 ## Summary
 
-- **1. Why methods.** A method is a named block inside a class.
-- **2. Overloading.** Sometimes one English name sits on two related jobs.
-- **3. Pass by value.** When Java passes an argument, it gives a copy of the value.
-- Read the trace again, including the empty input and the one-item case.
-- **5. Edge.** If `people` is `0`, `900 / 0` throws `ArithmeticException`. If `people` is `1`, the result is the whole `900`, because there is one person. If `total` is `0`, the result is `0`. `1000 / 3` returns `333`, and `int` division drops the leftover rupee. `null` does not apply, because both parameters are `int`.
+- **A named block.** A method has a name, parameters, and a return type. `return` sends a value back.
+- **void.** A void method can print or edit a shared object. It does not give you a value to store.
+- **Overloading.** The same name with different parameter lists. The arguments pick the method at compile time.
+- **Copy of an int.** Assigning the parameter does not change the caller's slot.
+- **Copy of a reference.** Editing an array or a builder is visible to the caller. Reassigning the parameter is not.
+
+Next you will make a blueprint and a real card from it. That is a class and an object. Overriding waits until a child class exists.
 
 ## Practice
 
-1. What is the benefit of a small method such as `share`, when the body is only one division?
+1. `fee(40000)` and `fee(40000, 2000)` both exist, as in the program. What does each call return, and which line of the call chooses the method?
 
 :::answer
-**Answer:** A small method such as `share` is useful because the name says that `900` is being split across three people. A bare `900 / 3` shows the maths and hides the intent. 1. A parameter is the method's input.
-
-```java MetShareAnswer.java run
-public class MetShareAnswer {
-    static int share(int total, int people) {
-        return total / people;
-    }
-
-    public static void main(String[] args) {
-        // the name share tells you the line splits a bill; the body is still one division
-        System.out.println(share(900, 3));
-    }
-}
-```
-
-**Expected output**
-
-```output
-300
-```
+`fee(40000)` returns 40000 because one int matches fee(int). `fee(40000, 2000)` returns 42000 because two ints match fee(int, int). The choice is the argument list at the call, decided when the code compiles. The body does not inspect a flag. A version that differed only in the return type would not compile, so it could not be the thing that chooses.
 :::
 
-2. Why does further code in the same method stay off the path after `return`?
+2. `int marks = 40;` and `bump(marks)` sets its parameter to `marks + 5`. What does the caller print for `marks`? What changes if you return the new number and the caller assigns it?
 
 :::answer
-**Answer:** `return` hands back the method's answer and ends that method on the same line. Later code on that path does not run. 1. Inside `share(900, 3)` the line is `return total / people`. The arithmetic `900 / 3` is `300`. 2.
-
-```java MetReturnAnswer.java run
-public class MetReturnAnswer {
-    static int share(int total, int people) {
-        return total / people;
-    }
-
-    public static void main(String[] args) {
-        // return hands 300 back and share ends on that line
-        int each = share(900, 3);
-        System.out.println(each);
-    }
-}
-```
-
-**Expected output**
-
-```output
-300
-```
-:::
-
-3. Why can you not assign a `void` method with `int x = bump(score)`?
-
-:::answer
-**Answer:** `int x = bump(score)` does not compile, because `bump` is `void`. `void` means the method returns no value, and an `int` box needs a value. 1. `score` is `10`. `bump(score)` receives a copy of that `10` and adds `1` to the copy. 2.
-
-```java MetVoidAnswer.java run
-public class MetVoidAnswer {
-    static void bump(int n) {
-        n = n + 1;
-    }
-
-    public static void main(String[] args) {
-        // bump is void, so the call is a statement and not a value to store
-        int score = 10;
-        bump(score);
-        System.out.println(score);
-    }
-}
-```
-
-**Expected output**
-
-```output
-10
-```
+The caller prints 40. The parameter is a copy of the int, so the assignment stays inside bump. If bump returns marks + 5 and the caller writes marks = bump(marks), the caller prints 45. The return is the fix. Editing a parameter is not a way to write the caller's slot.
 :::
 
 ## Interview Q&A
 
 :::qa
-What is the benefit of a method when the work is one line?
+What belongs in a method signature, and why is the return type left out of overloading?
 ---
-The name shows the purpose. Read `share` and you can tell that a total is being split across people. `total / people` is only the maths. The next place that needs the same rule calls the method again. When the rule changes, one body changes. Five copy-pasted places would drift apart. A parameter is a contract.
+The signature is the name and the parameter types in order. Overloading needs a different list so the compiler can see which method a call means. The return type is not part of that match. Two methods that differ only by what they return do not compile, because the call site has the same arguments either way. void is a return type that means there is no value to store.
 :::
 
 :::qa
-What is the difference between return and void?
+Why does bump leave the caller's int at 40?
 ---
-`return` gives an answer and ends the method right there. That value sits in the place of the call, as `300` sits in the place of `share(900, 3)`. You can store that value in a variable, print it, or hand it to the next method. `addTip` does the same thing. It leaves `each` alone.
+Java passes a copy of the value. bump receives its own int slot that starts at 40, then assigns 45 to that slot. The caller's slot is a different variable and stays 40. There is no exception. If the caller should keep 45, bump must return the new int and the caller must assign that return. Assignment to a parameter does not travel backward.
 :::
 
 :::qa
-Which rule does overloading follow?
+Why does append on a StringBuilder parameter show up in the caller, if passing is still a copy?
 ---
-Two methods can share a name when the parameter lists differ. The count, the order, or the types have to differ. `area(int)` and `area(int, int)` work for that reason. The compiler looks at the call's arguments and chooses the body. `area(4)` is the square. `area(4, 5)` is the rectangle. That choice happens at compile time.
+The copy is the reference, not the characters. append writes into the one builder both references point at, so the caller sees Meera. A new assignment, name = new StringBuilder("Rahul"), points only the method's copy at a different object, and the caller still has Meera. The same split applies to an array slot versus reassigning the array variable itself.
 :::
 
 :::qa
-Why does changing only the return type fail to make an overload?
+How is overloading different from overriding?
 ---
-The compiler chooses an overload from the arguments, and it ignores the place where you meant to store the result. In `area(4)` it sees one `int`. Both `int area(int)` and `double area(int)` fit that call. Then no rule remains for the choice. Java refuses to keep both. Changing a parameter's name is also too little.
+Overloading is one name with different parameter lists, and the compiler picks from the arguments. Overriding is a child method with the same signature as a parent method, and the object decides at run time. A different parameter list on a child is still an overload, not a replacement. This chapter overloads fee and does not use extends. You will learn overriding in the polymorphism chapter.
 :::
 
 :::qa
-What does pass by value do on an int?
+When should a method return a value instead of printing it?
 ---
-The call `bump(score)` puts a copy of the number `10` into the parameter `n`. `n = n + 1` makes that copy `11`. `score` is a second box. The method never assigned to it, so it stays `10`. When the method ends, `n` goes away. The `11` goes with it.
+Return the value when the caller still has a decision to make, such as storing a share or adding a bus fee later. Print inside the method only when the job is the print itself, and mark that method void. A method that both prints and returns is harder to reuse, because every caller is stuck with the side effect. share returns the int, and announce is the separate void that prints.
 :::
-
-## Problems
-
-Read these next. They are the official pages for this chapter.
-
-1. [Defining methods](https://docs.oracle.com/javase/tutorial/java/javaOO/methods.html)
-2. [Passing information](https://docs.oracle.com/javase/tutorial/java/javaOO/arguments.html)
-3. [Classes](https://docs.oracle.com/javase/tutorial/java/javaOO/classes.html)
-4. [Return a value](https://docs.oracle.com/javase/tutorial/java/javaOO/returnvalue.html)
-5. [Language basics](https://docs.oracle.com/javase/tutorial/java/nutsandbolts/index.html)
-6. [Objects](https://docs.oracle.com/javase/tutorial/java/javaOO/index.html)

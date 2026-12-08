@@ -113,41 +113,33 @@
       "slug": "methods",
       "title": "Methods",
       "titleEn": "Methods",
-      "summary": "Naam wala block, parameters, return, aur pass by value.",
-      "summaryEn": "A named block, parameters, a return, and pass by value.",
-      "status": "soon",
-      "cover": "Signature, return vs void, pass by value of the reference. Table: overloading vs overriding.",
-      "coverEn": "Signature, return vs void, pass by value of the reference. Table: overloading vs overriding."
+      "summary": "Naam wala block, parameters, return, aur value ki copy.",
+      "summaryEn": "A named block, parameters, a return, and a copy of the value.",
+      "status": "ready"
     },
     {
       "slug": "classes-and-objects",
       "title": "Classes aur objects",
       "titleEn": "Classes and Objects",
-      "summary": "Class blueprint hai. Object us blueprint ka ek real piece hai.",
-      "summaryEn": "A class is the blueprint. An object is one real piece made from it.",
-      "status": "soon",
-      "cover": "Class vs object, fields vs local, new, do objects fields share nahi karte.",
-      "coverEn": "Class vs object, fields vs locals, new, two objects do not share fields."
+      "summary": "Class blueprint hai. Object us blueprint ka ek card hai, apne fields ke saath.",
+      "summaryEn": "A class is the blueprint. An object is one card made from it, with its own fields.",
+      "status": "ready"
     },
     {
       "slug": "constructors",
       "title": "Constructors",
       "titleEn": "Constructors",
-      "summary": "new ke waqt constructor fields ko shuru ki value deta hai.",
-      "summaryEn": "A constructor gives fields their starting values when you use new.",
-      "status": "soon",
-      "cover": "No return type. Apna constructor likho to default constructor hatt jaata hai.",
-      "coverEn": "No return type. Writing your own constructor removes the default one."
+      "summary": "Constructor new pe chalta hai aur fields set karta hai. Return type nahi hota.",
+      "summaryEn": "A constructor runs on new and sets the fields. It has no return type.",
+      "status": "ready"
     },
     {
       "slug": "this-keyword",
       "title": "this",
       "titleEn": "The this Keyword",
-      "summary": "this us object ko pakadta hai jispe method chal rahi hai.",
-      "summaryEn": "this is the object the method is running on.",
-      "status": "soon",
-      "cover": "Field aur parameter ka farak. this() pehli line honi chahiye.",
-      "coverEn": "Field vs parameter. this() must be the first line."
+      "summary": "this us object ko kehta hai jispe method chal rahi hai. this() pehli line hoti hai.",
+      "summaryEn": "this is the object the method is running on. this() is the first line.",
+      "status": "ready"
     },
     {
       "slug": "static-members",
