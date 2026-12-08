@@ -1,57 +1,34 @@
 ---
-title: "Rate Limiting"
+title: "Rate limiting"
 slug: rate-limiting
 section: system-design
-description: "Rate limit token bucket aur leaky bucket se calls ginta hai, kyunki ek client poori service kha sakta hai. Token khatam ho to reject, leaky bucket capacity ke bahar spill karta hai."
-tags: [rate-limit, token-bucket, leaky-bucket]
+description: "Paanch tokens aur saat calls 5 allowed aur 2 rejected print karte hain. Leaky bucket 3 giraata hai aur 4 rakhta hai."
+tags: ["rate-limit","token-bucket","leaky-bucket"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Rate limit service ko bachata hai. Token bucket mein tokens hote hain, har allowed request ek kharch karti hai, aur tokens time ke saath refill hote hain. Is lesson ka pehla program refill nahi karta: paanch tokens pe saat calls, paanch allow aur do reject. Leaky bucket har tick fixed maatra nikalta hai, phir jitni jagah bachi utna hi leta hai. Capacity ke bahar spill hai, jise aap HTTP 429 se jod sakte ho. Limit per user ya global ho sakti hai. Yeh lesson numbers hain, kisi provider ka live quota nahi. Ek system jaise Razorpay token bucket khaali hote hi API calls ka burst reject kar sakta hai. Is chapter ke do programs 5 2 aur 3 4 print karte hain. Dono lesson assumption hain.
+Ek client itni calls bhej sakta hai ki baaki sab bahar ho jaayein. Rate limit ginta hai aur overflow ko mana karta hai. Token bucket har allowed call pe ek token kharch karta hai aur bucket khaali hone pe call reject karta hai. Leaky bucket steady rate pe paani nikalta hai aur jo fit na ho use giraata hai. HTTP bahut saari requests ke liye 429 use karta hai. Lesson numbers jaan kar chhote hain taaki aap unhe dubara nikaal sako: 5 aur 7, phir capacity 4.
 
-5 tokens aur 7 requests se shuru karo. Har allowed request ek token kharch karti hai. Paanch allow hote hain aur do reject. Print 5 2 hai. Capacity 4 hai, har tick leak 1 hai, arrivals 3, 3, aur 3 hain. Spill kul 3 hai aur bacha paani 4 hai. Inhe ek dusre mein mat jodna jab units alag hon. us program mein tokens refill karna jo fixed bucket pe likha hai aur refill nahi karta.
+## Definition
+
+TokenBucket 5 tokens se shuru hota hai. Saat calls paanch kharch karti hain aur do reject karti hain. Print 5 2 hai. Program refill nahi karta. Asli token bucket samay ke saath tokens jodta hai, burst tak. Yeh file sirf khaali bucket ka pal hai. LeakyBucket khaali shuru hota hai, capacity 4, har tick leak 1, arrivals 3, 3, 3. Pehla tick 3 leta hai, water 3 hai. Doosra tick 2 tak leak karta hai aur 3 mein se 2 leta hai, isliye 1 girta hai aur water 4 hai. Teesra tick 3 tak leak karta hai aur 3 mein se 1 leta hai, isliye 2 aur girte hain. Spilled 3 hai aur water 4 hai. Print 3 4 hai. 429 se mana karna client ko dheema hone ko kehta hai. Chhup kar drop limit chhupa deta hai.
+
+Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+
+## Example
+
+Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
 
 :::diagram
-title: 101 vi request reject
-caption: Is lesson ki limit window mein 100 requests hai. Request 101 reject hoti hai. Window khatam hone pe counter reset hota hai. Yeh lesson number hai.
-lane: request 1 | allowed
-lane: request 101 | rejected | 429
+title: Two calls find an empty bucket
+caption: This lesson bucket starts with 5 tokens and sees 7 calls. Five calls are allowed and two are rejected. A rejected call is the one that finds no token.
+lane: calls 1 to 5 | token spent | allowed
+lane: calls 6 and 7 | no token | rejected
 :::
 
-## 1. Limit kyun hai
-
-Rate limit service ko bachata hai. Token bucket mein tokens hote hain, har allowed request ek kharch karti hai, aur tokens time ke saath refill hote hain. Is lesson ka pehla program refill nahi karta: paanch tokens pe saat calls, paanch allow aur do reject. Leaky bucket har tick fixed maatra nikalta hai, phir jitni jagah bachi utna hi leta hai. Capacity ke bahar spill hai, jise aap HTTP 429 se jod sakte ho. Limit per user ya global ho sakti hai. Yeh lesson numbers hain, kisi provider ka live quota nahi. Ek system jaise Razorpay token bucket khaali hote hi API calls ka burst reject kar sakta hai. Galat line yeh hai: us program mein tokens refill karna jo fixed bucket pe likha hai aur refill nahi karta.
-
-### 1.1 Shabd ka matlab
-
-Rate limit service ko bachata hai. Token bucket mein tokens hote hain, har allowed request ek kharch karti hai, aur tokens time ke saath refill hote hain. Is lesson ka pehla program refill nahi karta: paanch tokens pe saat calls, paanch allow aur do reject. Leaky bucket har tick fixed maatra nikalta hai, phir jitni jagah bachi utna hi leta hai. Capacity ke bahar spill hai, jise aap HTTP 429 se jod sakte ho. Limit per user ya global ho sakti hai. Yeh lesson numbers hain, kisi provider ka live quota nahi. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Razorpay ka dashboard dekh liya. Ek system jaise Razorpay token bucket khaali hote hi API calls ka burst reject kar sakta hai.
-
-Boundary yeh hai: us program mein tokens refill karna jo fixed bucket pe likha hai aur refill nahi karta. Agar aap yeh line bol doge, aap agla number galat system pe laga doge. Isliye definition aur galat line dono ek saath yaad rakho. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 1.2 Ek request ka rasta
-
-Call aati hai, bucket token kharch karta hai ya unit leak karta hai, aur bacha hua allow ya spill decide karta hai. Is raste ko teen se zyada boxes mein mat todna jab tak pehla rasta saaf na ho. Ek system jaise Razorpay token bucket khaali hote hi API calls ka burst reject kar sakta hai.
-
-Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin user ka result galat hoga. us program mein tokens refill karna jo fixed bucket pe likha hai aur refill nahi karta. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## 2. Token bucket
-
-Pehla program TokenBucket.java output 5 2 deta hai. 5 tokens aur 7 requests se shuru karo. Har allowed request ek token kharch karti hai. Paanch allow hote hain aur do reject. Print 5 2 hai. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 2.1 Paper pe trace
-
-5 tokens aur 7 requests se shuru karo. Har allowed request ek token kharch karti hai. Paanch allow hote hain aur do reject. Print 5 2 hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh trace ek token bucket aur ek leaky bucket ka checkpoint hai. 5 2 ko ratta mat banao. Input badlega to result badlega, method nahi. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 2.2 Program
-
-5 tokens aur 7 requests se shuru karo. Har allowed request ek token kharch karti hai. Paanch allow hote hain aur do reject. Print 5 2 hai. Comment padho. Wahan lesson numbers ka matlab likha hai. Razorpay ka naam wahan claim ki tarah nahi hai. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Agar aap program ko pehle chala kar 5 2 yaad karte ho, agla input aate hi atak jaoge. Isliye paper jeetta hai, program check hai. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program ek token bucket aur ek leaky bucket samjhane ke liye hai. 5 tokens aur 7 requests se shuru karo. Har allowed request ek token kharch karti hai. Paanch allow hote hain aur do reject. Print 5 2 hai. Output 5 2 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 5 2 se milao.
+Bucket 5 tokens se shuru hota hai aur 7 calls dekhta hai. Har allowed call ek kharch karti hai.
 
 ```java TokenBucket.java run
 public class TokenBucket {
@@ -80,23 +57,7 @@ public class TokenBucket {
 5 2
 ```
 
-## 3. Leaky bucket
-
-Doosra program LeakyBucket.java output 3 4 deta hai. Capacity 4 hai, har tick leak 1 hai, arrivals 3, 3, aur 3 hain. Spill kul 3 hai aur bacha paani 4 hai. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.1 Doosra trace
-
-Capacity 4 hai, har tick leak 1 hai, arrivals 3, 3, aur 3 hain. Spill kul 3 hai aur bacha paani 4 hai. Is trace ko pehle program ke output 5 2 se mat jodo jab tak units same na hon. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Edge: Agar sirf paanch requests aayein, token bucket 5 0 print karta hai, kuch reject nahi. Edge ko chhupaoge to interviewer wahi poochhega, isliye use trace ke saath likh kar rakho. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.2 Doosra program
-
-Capacity 4 hai, har tick leak 1 hai, arrivals 3, 3, aur 3 hain. Spill kul 3 hai aur bacha paani 4 hai. Har tick ek leak karo, phir room aur arrival ka min lo. Spill arrival minus take hai. Yahi rule code mein hai. Agar aapka paper alag number de, rule dobara padho, code ko answer key mat banao.
-
-Dono outputs, 5 2 aur 3 4, alag sentences hain. Ek sentence mein unhe plus karke naya metric mat banao. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program ek token bucket aur ek leaky bucket samjhane ke liye hai. Capacity 4 hai, har tick leak 1 hai, arrivals 3, 3, aur 3 hain. Spill kul 3 hai aur bacha paani 4 hai. Output 3 4 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 3 4 se milao.
+Capacity 4 hai. Har tick 1 leak karta hai, phir 3, 3, aur 3 ke arrivals use bharne ki koshish karte hain.
 
 ```java LeakyBucket.java run
 public class LeakyBucket {
@@ -125,177 +86,90 @@ public class LeakyBucket {
 3 4
 ```
 
-## 4. Interview mein kaise bolo
+Requirements: ek client poori service na kha jaaye, aur mana dikhai de. Estimate: 5 tokens, 7 calls, capacity 4, leak 1, arrivals 3, 3, 3. High-level design: allowed calls token kharch karti hain, khaali calls reject hoti hain. Deep dive: 5 2, phir 3 4. Trade-off: sakht reject baaki sab ko bachata hai aur client ko 429 deta hai. Reject ki jagah queue overload ko tab tak chhupati hai jab tak line bahut badi na ho.
 
-Bolo: Is lesson mein token bucket 7 mein se 5 calls allow karta hai aur 2 reject. Leaky bucket 3 spill karta hai aur 4 pe khatam hota hai. Phir 5 2 aur 3 4 ko unke units ke saath bolo. Phir ruko. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
 
-### 4.1 Order
+## Dry run
 
-Is lesson mein token bucket 7 mein se 5 calls allow karta hai aur 2 reject. Leaky bucket 3 spill karta hai aur 4 pe khatam hota hai. Is line mein definition aur number dono hain. Rate limit service ko bachata hai. Token bucket mein tokens hote hain, har allowed request ek kharch karti hai, aur tokens time ke saath refill hote hain. Is lesson ka pehla program refill nahi karta: paanch tokens pe saat calls, paanch allow aur do reject. Leaky bucket har tick fixed maatra nikalta hai, phir jitni jagah bachi utna hi leta hai. Capacity ke bahar spill hai, jise aap HTTP 429 se jod sakte ho. Limit per user ya global ho sakti hai. Yeh lesson numbers hain, kisi provider ka live quota nahi.
+Tokens 5, 4, 3, 2, 1, phir 0, phir 0. Allowed 5 hai. Rejected 2 hai. 5 2 print karo. Leaky: water 3, phir 4 aur 1 gira, phir 4 aur 2 aur gire. 3 4 print karo. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
 
-Rukna hissa hai. Cache, shard, queue, aur microservice ek saans mein mat kholo agar sawal ek token bucket aur ek leaky bucket ka hai. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+## Common mistakes
 
-### 4.2 Assumption
-
-us program mein tokens refill karna jo fixed bucket pe likha hai aur refill nahi karta. Us galat line ko assumption se replace karo. paanch tokens pe nau requests 5 4 print karengi. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Assignment mein aap ek input badloge aur TokenBucket.java ya LeakyBucket.java ka naya output paper se milao ge. Purana 5 2 tab galat ho jayega. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A token bucket allows 5 of 7 calls in this lesson and rejects 2. A leaky bucket spills 3 and ends with 4. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: Pehla checkpoint 5 2 print karta hai.
-line: Doosra checkpoint 3 4 print karta hai.
-line: Token bucket har allowed call pe ek token kharch karta hai. Leaky bucket fixed rate se paani nikalta hai aur baaki spill karta hai.
-line: Yeh figures lesson assumption hain, private measurement nahi.
-line: I will not invent an internal number for Razorpay. | Main Razorpay ka andar ka number invent nahi karunga.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Is token program ko aisa bucket maan lena jo refill kare. Woh sirf kharch karta hai.
+- Extra call ko bina status ke drop karna. 429 client ko batata hai kya hua.
+- Itna dhila limit ki ek client phir bhi baaki ko bheed de.
+- Aise refill ka varnan karna jo program karta hi nahi. Yeh file sirf 5 tokens kharch karti hai.
 
 ## Summary
 
-- **1. Limit kyun hai.** Rate limit service ko bachata hai. Token bucket mein tokens hote hain, har allowed request ek kharch karti hai, aur tokens time ke saath refill hote hain. Is lesson ka pehla program refill nahi karta: paanch tokens pe saat calls, paanch allow aur do reject. Leaky bucket har tick fixed maatra nikalta hai, phir jitni jagah bachi utna hi leta hai. Capacity ke bahar spill hai, jise aap HTTP 429 se jod sakte ho. Limit per user ya global ho sakti hai. Yeh lesson numbers hain, kisi provider ka live quota nahi. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Razorpay ka dashboard dekh liya. Ek system jaise Razorpay token bucket khaali hote hi API calls ka burst reject kar sakta hai.
-- **2. Token bucket.** 5 tokens aur 7 requests se shuru karo. Har allowed request ek token kharch karti hai. Paanch allow hote hain aur do reject. Print 5 2 hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Leaky bucket.** Capacity 4 hai, har tick leak 1 hai, arrivals 3, 3, aur 3 hain. Spill kul 3 hai aur bacha paani 4 hai. Is trace ko pehle program ke output 5 2 se mat jodo jab tak units same na hon.
-- **4. Interview mein kaise bolo.** Is lesson mein token bucket 7 mein se 5 calls allow karta hai aur 2 reject. Leaky bucket 3 spill karta hai aur 4 pe khatam hota hai. Is line mein definition aur number dono hain. Rate limit service ko bachata hai. Limit per user ya global ho sakti hai.
-- **5. Edge.** Agar sirf paanch requests aayein, token bucket 5 0 print karta hai, kuch reject nahi.
+- Token bucket har allowed call pe ek token kharch karta hai aur khaali hone pe reject karta hai.
+- Paanch tokens aur saat calls 5 allowed aur 2 rejected print karte hain.
+- Leaky bucket tick pe leak karta hai aur jo fit na ho use giraata hai. Print 3 4 hai.
+- 429 woh status hai jo client ko batata hai ki limit lagi.
+- Yeh token program refill nahi karta. Production bucket samay ke saath tokens jodta hai.
 
-## Practice Questions
+## Practice
 
-1. Pehla program kya print karta hai aur rule kya hai?
-
-:::answer
-**Jawab:** Output 5 2 hai. Rule paper pe likho.
-
-1. Input: 5 tokens aur 7 requests, refill nahi
-2. Rule: Agar tokens zero se bade hon, ek kharch karo aur allowed gino. Warna rejected gino.
-3. Result 5 2 hona chahiye.
-4. Program se milao, program ko pehli answer key mat banao.
-
-**Edges:** Agar sirf paanch requests aayein, token bucket 5 0 print karta hai, kuch reject nahi.
-:::
-
-2. Doosra program LeakyBucket.java kya print karta hai?
+1. TokenBucket kya print karta hai?
 
 :::answer
-**Jawab:** Output 3 4 hai.
-
-1. Input: capacity 4, leak 1, arrivals 3 3 3
-2. Rule: Har tick ek leak karo, phir room aur arrival ka min lo. Spill arrival minus take hai.
-3. Paper 3 4 de.
-4. Stdout ki line se milao.
-
-**Edges:** Agar input badle to paanch tokens pe nau requests 5 4 print karengi.
+5 2. Paanch calls token kharch karti hain aur do bucket ko khaali paati hain.
 :::
 
-3. Kya dono outputs ko jodna theek hai?
+2. LeakyBucket kya print karta hai?
 
 :::answer
-**Jawab:** Tabhi jodo jab units same hon. Warna nahi.
-
-1. Pehla output 5 2 hai.
-2. Doosra output 3 4 hai.
-3. Units: 5 2 pehle allowed phir rejected hai. 3 4 pehle spilled phir bacha paani hai. Pairs ko mat jodo.
-4. Alag units ka sum bekaar metric hai.
-
-**Edges:** Agar dono outputs same unit ke counts hon, tab sum ka matlab bolo, tab bhi naya naam do.
+3 4. Ticks ke dauran teen units girte hain, aur bucket 4 pe bhara khatam hota hai.
 :::
 
-4. Kya yeh numbers Razorpay ke dashboard se hain?
+3. Rejected HTTP call kaun sa status use kare?
 
 :::answer
-**Jawab:** Nahi. Yeh lesson assumption hai.
-
-1. Pehla number 5 2 source mein fixed hai.
-2. Doosra number 3 4 bhi fixed hai.
-3. Razorpay sirf example hai.
-4. Aap method bolo, secret QPS nahi.
-
-**Edges:** Agar interviewer asal traffic pooche, bolo ki woh aapke paas nahi hai aur aap assumption likh kar aage badhte ho.
+429, taaki client limit ko crash se alag pahchane. Giri hui connection yeh nahi kehti.
 :::
 
-5. Galat line kya hai jo aap nahi bolenge?
-
-:::answer
-**Jawab:** us program mein tokens refill karna jo fixed bucket pe likha hai aur refill nahi karta.
-
-1. Galat: us program mein tokens refill karna jo fixed bucket pe likha hai aur refill nahi karta.
-2. Sahi definition: Token bucket har allowed call pe ek token kharch karta hai. Leaky bucket fixed rate se paani nikalta hai aur baaki spill karta hai.
-3. Number 5 2 us definition ke andar aata hai.
-4. Dono ko alag sentences mein rakho.
-
-**Edges:** paanch tokens pe nau requests 5 4 print karengi.
-:::
-
-6. Input badalne pe aap kya karte ho?
-
-:::answer
-**Jawab:** Purana output chhodo aur rule dubara chalao.
-
-1. Purana pehla output 5 2 tha.
-2. Naya case: paanch tokens pe nau requests 5 4 print karengi.
-3. Rule wahi hai, numbers naye hain.
-4. Naya paper, phir program ke numbers badal kar milao.
-
-**Edges:** Agar naya input exact divide ho jaaye to extra round up mat jodna, jab rule round up na kehta ho.
-:::
-
-## Assignment
-
-TokenBucket ki requests 7 se 9 karo aur 5 4 paper pe likho. LeakyBucket ka pehla arrival 3 hi rehne do aur dusra 3, teesra 0 karke spill dubara gino. Neeche likho ki yeh Razorpay ka quota nahi, lesson assumption hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Rate Limiting ka matlab kya hai?
+Do buckets mein kya farak hai?
 ---
-Rate limit service ko bachata hai. Token bucket mein tokens hote hain, har allowed request ek kharch karti hai, aur tokens time ke saath refill hote hain. Is lesson ka pehla program refill nahi karta: paanch tokens pe saat calls, paanch allow aur do reject. Leaky bucket har tick fixed maatra nikalta hai, phir jitni jagah bachi utna hi leta hai. Capacity ke bahar spill hai, jise aap HTTP 429 se jod sakte ho. Limit per user ya global ho sakti hai. Yeh lesson numbers hain, kisi provider ka live quota nahi.
-
-Ek system jaise Razorpay token bucket khaali hote hi API calls ka burst reject kar sakta hai. Galat line yeh hai: us program mein tokens refill karna jo fixed bucket pe likha hai aur refill nahi karta.
+Token bucket bhejne ki ijaazat ginta hai. Leaky bucket yeh smooth karta hai ki paani kitni tez nikle aur baaki giraata hai. Prints 5 2 aur 3 4 hain.
 :::
 
 :::qa
-Pehla program 5 2 kyun print karta hai?
+Token program refill kyun nahi karta?
 ---
-5 tokens aur 7 requests se shuru karo. Har allowed request ek token kharch karti hai. Paanch allow hote hain aur do reject. Print 5 2 hai. Agar tokens zero se bade hon, ek kharch karo aur allowed gino. Warna rejected gino.
-
-Yeh Razorpay ka dashboard nahi hai. Paper pe input 5 tokens aur 7 requests, refill nahi se yahi number aata hai. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Taaki khaali pal saaf dikhe. Asli bucket samay ke saath tokens jodta hai, burst size tak. Production limiter batate waqt yeh bolo.
 :::
 
 :::qa
-Doosra program 3 4 kyun print karta hai?
+429 kyun?
 ---
-Capacity 4 hai, har tick leak 1 hai, arrivals 3, 3, aur 3 hain. Spill kul 3 hai aur bacha paani 4 hai. Har tick ek leak karo, phir room aur arrival ka min lo. Spill arrival minus take hai.
-
-Edge yeh hai: Agar sirf paanch requests aayein, token bucket 5 0 print karta hai, kuch reject nahi. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Yeh HTTP status hai bahut saari requests ke liye. Client peeche hat sakta hai. 500 aapki bug jaisi dikhegi.
 :::
 
 :::qa
-Dono numbers ko ek metric kyun nahi banate?
+Agar limit per IP ho aur kai users ek address share karein to kya hota hai?
 ---
-Units yeh hain: 5 2 pehle allowed phir rejected hai. 3 4 pehle spilled phir bacha paani hai. Pairs ko mat jodo. Alag unit ka sum kisi cheez ka naam nahi hai.
-
-5 2 aur 3 4 alag sentences hain. Interview mein dono bolo, plus karke naya number mat banao. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Woh ek bucket share karte hain aur ek doosre ko bheed dete hain. Limit ko us cheez ki key chahiye jise aap bacha rahe ho, jaise user id.
 :::
 
 :::qa
-Interview mein pehli line kya hai?
+Reject ki jagah queue kab lagayenge?
 ---
-Is lesson mein token bucket 7 mein se 5 calls allow karta hai aur 2 reject. Leaky bucket 3 spill karta hai aur 4 pe khatam hota hai. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Uske baad 5 2 aur 3 4 unke units ke saath. Phir ruko. Razorpay ka private number invent mat karo. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Jab chhoti der theek ho aur mana theek na ho. Queue ka phir depth hota hai, aur rate-limit chapter ka reject queue chapter ka wait ban jata hai.
 :::
 
-:::qa
-Input badle to kya karte ho?
----
-paanch tokens pe nau requests 5 4 print karengi. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+## Problems
 
-Purana 5 2 ya 3 4 tab automatic sahi nahi rehta. Rule dubara chalao. Yeh lesson assumption ka method hai. Yeh Razorpay ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-:::
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

@@ -1,16 +1,25 @@
 ---
-title: "Consistency Models"
+title: "Consistency models"
 slug: consistency
 section: system-design
-description: "A strong read sees the latest write. Eventual copies catch up later, so a read in between can be old. A quorum is a majority, three out of five."
-tags: [consistency, quorum, eventual, strong]
+description: "A majority of 5 nodes is 3. Two of four copies are behind the primary."
+tags: ["consistency","quorum","stale"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel.  The two programs in this chapter print 3 and 2. Both are lesson assumptions.
+Strong consistency means a read sees the latest write. Eventual consistency means copies catch up later, and a read in the gap is old. A quorum is how many copies must agree before you call the operation done. For five nodes, a majority is three. Two stale copies in a set of four are the gap you can still observe. Say which read you promise. 'Usually latest' is not a model.
 
-Five nodes. A quorum is nodes divided by two, plus one. Five divided by two is 2 in integer math, plus one is 3. The primary is version 10. Copies are 10, 10, 9, and 8. Two copies are behind 10. Do not add them together when the units differ. calling every read strong, including a photo that can be a minute old.
+## Definition
+
+QuorumSize prints nodes / 2 + 1 for 5, which is 3. That is a majority. It is not the full overlap rule. If readers need R copies and writers wait for W, and R + W is greater than N, a read quorum overlaps a write quorum. With N = 5, R = 3 and W = 3 overlap because 6 is greater than 5. The program prints only the majority, 3. StaleCopies compares each copy with primary version 10. Versions 9 and 8 are behind, so the print is 2. A stale read is not a failed read. It returned an older value on purpose if you allowed it.
+
+Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+
+## Example
+
+Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
 
 :::diagram
 title: The replica can still show v1
@@ -18,39 +27,7 @@ caption: The write v2 is on the primary. The replica can still return v1 until r
 lane: write v2 | primary | replica still v1 | replica v2
 :::
 
-## 1. Strong and eventual
-
-Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel.  The wrong line is: calling every read strong, including a photo that can be a minute old.
-
-### 1.1 What the word means
-
-Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel. Say this definition before the number, or the listener thinks you saw a Amazon dashboard. 
-
-The boundary is: calling every read strong, including a photo that can be a minute old. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 1.2 The path of one request
-
-A write reaches a quorum, a later read asks a quorum, and a copy behind the primary is counted stale. Do not break this path into more than three boxes until the first path is clear. 
-
-If the middle piece fails, a later number can still print, but the person's result is wrong. calling every read strong, including a photo that can be a minute old. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## 2. How big a quorum is
-
-The first program QuorumSize.java prints 3. Five nodes. A quorum is nodes divided by two, plus one. Five divided by two is 2 in integer math, plus one is 3. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.1 Trace on paper
-
-Five nodes. A quorum is nodes divided by two, plus one. Five divided by two is 2 in integer math, plus one is 3. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This trace is the checkpoint for how fresh a read is. Do not memorize 3. When the input changes, the result changes, and the method does not. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.2 The program
-
-Five nodes. A quorum is nodes divided by two, plus one. Five divided by two is 2 in integer math, plus one is 3. Read the comment. It states what the lesson numbers mean. The name Amazon is not a claim in that comment. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-If you run the program first and memorize 3, you freeze when the next input arrives. Paper wins. The program is the check. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches how fresh a read is. Five nodes. A quorum is nodes divided by two, plus one. Five divided by two is 2 in integer math, plus one is 3. The output is 3. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 3.
+Five nodes. A majority quorum is floor of n over 2, plus 1.
 
 ```java QuorumSize.java run
 public class QuorumSize {
@@ -69,23 +46,7 @@ public class QuorumSize {
 3
 ```
 
-## 3. How many copies are stale
-
-The second program StaleCopies.java prints 2. The primary is version 10. Copies are 10, 10, 9, and 8. Two copies are behind 10. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.1 The second trace
-
-The primary is version 10. Copies are 10, 10, 9, and 8. Two copies are behind 10. Do not add this trace to the first output 3 unless the units match. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-Edge: Four nodes give quorum 4/2+1 = 3, not 2. Integer division matters. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.2 The second program
-
-The primary is version 10. Copies are 10, 10, 9, and 8. Two copies are behind 10. Count a copy as stale when its version is strictly less than the primary. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
-
-The two outputs, 3 and 2, are different sentences. Do not add them into a new metric. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches how fresh a read is. The primary is version 10. Copies are 10, 10, 9, and 8. Two copies are behind 10. The output is 2. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 2.
+The primary is version 10. Copies are 10, 10, 9, and 8. Count the ones behind.
 
 ```java StaleCopies.java run
 public class StaleCopies {
@@ -106,177 +67,90 @@ public class StaleCopies {
 2
 ```
 
-## 4. How to say it
+Requirements: say whether a read may return an older version. Estimate: 5 nodes, versions 10, 10, 9, 8 against primary 10. High-level design: write v2 on the primary, replica still on v1, then replica on v2. Deep dive: quorum 3, stale copies 2. Trade-off: waiting for a quorum of 3 is slower and overlaps. Returning the first copy is faster and can be the version 8.
 
-Say: Strong means the latest write. Eventual means a copy can be old for a while. A quorum of five is three. Then say 3 and 2 with their units. Then stop. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
 
-### 4.1 The order
+## Dry run
 
-Strong means the latest write. Eventual means a copy can be old for a while. A quorum of five is three. That line has both the definition and the room for the number. Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel.
+5 / 2 is 2 in integer division, plus 1 is 3. Print 3. Compare 10, 10, 9, 8 with 10. Two are smaller. Print 2. Read the print again and check each digit against that walk before you trust the diagram.
 
-Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about how fresh a read is. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Common mistakes
 
-### 4.2 The assumption
-
-calling every read strong, including a photo that can be a minute old. Replace that wrong line with the assumption. seven nodes need a quorum of 4, because 7/2+1 = 4. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-In the assignment you will change one input and match a new output of QuorumSize.java or StaleCopies.java on paper. The old 3 becomes wrong then. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Strong means the latest write. Eventual means a copy can be old for a while. A quorum of five is three. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 3.
-line: The second checkpoint prints 2.
-line: Strong means you read the latest write. Eventual means copies catch up, and a read can be old for a while.
-line: These figures are a lesson assumption, not a private measurement.
-line: I will not invent an internal number for Amazon. | Do not invent an internal number for Amazon.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Calling majority the same thing as R + W greater than N. The program prints only the majority.
+- Treating a stale read as an error. It is an older value you allowed.
+- Promising the latest write while reading a single replica that can lag.
+- Using version 10 as a live metric. It is the lesson's primary.
 
 ## Summary
 
-- **1. Strong and eventual.** Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel. Say this definition before the number, or the listener thinks you saw a Amazon dashboard.
-- **2. How big a quorum is.** Five nodes. A quorum is nodes divided by two, plus one. Five divided by two is 2 in integer math, plus one is 3. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. How many copies are stale.** The primary is version 10. Copies are 10, 10, 9, and 8. Two copies are behind 10. Do not add this trace to the first output 3 unless the units match.
-- **4. How to say it.** Strong means the latest write. Eventual means a copy can be old for a while. A quorum of five is three. That line has both the definition and the room for the number. Read-your-writes means you see your own update.
-- **5. Edge.** Four nodes give quorum 4/2+1 = 3, not 2. Integer division matters.
+- A strong read sees the latest write. An eventual read can see an older copy.
+- A majority of 5 is 3. The program prints 3.
+- R + W greater than N is the overlap rule. 3 + 3 is greater than 5.
+- Two of the four copies are behind version 10. The print is 2.
+- A stale read returned an older value. It did not have to throw.
 
-## Practice Questions
+## Practice
 
-1. What does the first program print, and what is the rule?
-
-:::answer
-**Answer:** The output is 3. Write the rule on paper.
-
-1. Input: 5 nodes
-2. Rule: quorum = nodes / 2 + 1 using integer division.
-3. The result should be 3.
-4. Match the program. Do not make the program the first answer key.
-
-**Edges:** Four nodes give quorum 4/2+1 = 3, not 2. Integer division matters.
-:::
-
-2. What does the second program StaleCopies.java print?
+1. What does QuorumSize print?
 
 :::answer
-**Answer:** The output is 2.
-
-1. Input: primary 10 and copies 10, 10, 9, 8
-2. Rule: Count a copy as stale when its version is strictly less than the primary.
-3. Paper should give 2.
-4. Match the stdout line.
-
-**Edges:** If the input changes, seven nodes need a quorum of 4, because 7/2+1 = 4.
+3. Five nodes need a majority of floor(5/2)+1.
 :::
 
-3. Is it correct to add the two outputs?
+2. What does StaleCopies print?
 
 :::answer
-**Answer:** Add them only when the units match. Otherwise no.
-
-1. The first output is 3.
-2. The second output is 2.
-3. Units: 3 is a count of copies that must agree. 2 is a count of stale copies. They answer different questions.
-4. A sum of different units is a useless metric.
-
-**Edges:** If both outputs are counts in the same unit, you may add them, and you still give the sum a name.
+2. Versions 9 and 8 are behind the primary at 10.
 :::
 
-4. Do these numbers come from a Amazon dashboard?
+3. What extra rule makes a read overlap a write?
 
 :::answer
-**Answer:** No. They are a lesson assumption.
-
-1. The first number 3 is fixed in the source.
-2. The second number 2 is fixed too.
-3. Amazon is only the example.
-4. Say the method, not a secret QPS.
-
-**Edges:** If the interviewer asks for real traffic, say you do not have it and you move forward by writing an assumption.
+R + W greater than N. With 3, 3, and 5, the quorums overlap. The program itself prints only the majority.
 :::
 
-5. What is the wrong line you will not say?
-
-:::answer
-**Answer:** calling every read strong, including a photo that can be a minute old.
-
-1. Wrong: calling every read strong, including a photo that can be a minute old.
-2. Right definition: Strong means you read the latest write. Eventual means copies catch up, and a read can be old for a while.
-3. The number 3 belongs inside that definition.
-4. Keep them in separate sentences.
-
-**Edges:** seven nodes need a quorum of 4, because 7/2+1 = 4.
-:::
-
-6. What do you do when the input changes?
-
-:::answer
-**Answer:** Drop the old output and run the rule again.
-
-1. The old first output was 3.
-2. New case: seven nodes need a quorum of 4, because 7/2+1 = 4.
-3. The rule stays. The numbers are new.
-4. New paper, then change the program numbers and match.
-
-**Edges:** If the new input divides exactly, do not add an extra for rounding unless the rule says to round up.
-:::
-
-## Assignment
-
-Set nodes to 7 in QuorumSize and write 4 on paper. In StaleCopies change one 10 to 7 and write the new stale count. Under that, write that this is not an Amazon replication factor, it is a lesson assumption.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What does Consistency Models mean?
+What is a quorum?
 ---
-Strong consistency means a read sees the latest write. Eventual consistency means replicas, copies of the data, become equal later, so a read might be old. Read-your-writes means you see your own update. Causal consistency means you see the writes that caused what you are looking at, in order. A quorum is a majority: for five copies it is floor of five over two, plus one, which is three. You pick the model from how wrong a stale read would feel.
-
- The wrong line is: calling every read strong, including a photo that can be a minute old.
+The number of copies that must take part before you accept the operation. A majority of 5 is 3.
 :::
 
 :::qa
-Why does the first program print 3?
+What is the overlap rule?
 ---
-Five nodes. A quorum is nodes divided by two, plus one. Five divided by two is 2 in integer math, plus one is 3. quorum = nodes / 2 + 1 using integer division.
-
-This is not a Amazon dashboard. On paper, the input 5 nodes produces this number. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Choose R and W so R + W is greater than N. Then a read set and a write set share a copy. 3 + 3 is greater than 5.
 :::
 
 :::qa
-Why does the second program print 2?
+Why can version 8 still be returned?
 ---
-The primary is version 10. Copies are 10, 10, 9, and 8. Two copies are behind 10. Count a copy as stale when its version is strictly less than the primary. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-The edge is: Four nodes give quorum 4/2+1 = 3, not 2. Integer division matters. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+That copy has not caught up. If your read does not require a quorum, the first answer can be the old one.
 :::
 
 :::qa
-Why not turn both numbers into one metric?
+Is eventual consistency a bug?
 ---
-The units are: 3 is a count of copies that must agree. 2 is a count of stale copies. They answer different questions. A sum across different units is not the name of anything.
-
-3 and 2 are different sentences. Say both in the interview. Do not add them into a new number. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+It is a choice. You gain speed by not waiting for every copy. You lose the promise that every read sees the latest write.
 :::
 
 :::qa
-What is the first line in the interview?
+What should you say in an interview when you mean latest?
 ---
-Strong means the latest write. Eventual means a copy can be old for a while. A quorum of five is three. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-After that, 3 and 2 with their units. Then stop. Do not invent a private Amazon number. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Say strong, or linearizable, or read-your-writes, and say which copies you wait for. Do not say usually.
 :::
 
-:::qa
-What do you do if the input changes?
----
-seven nodes need a quorum of 4, because 7/2+1 = 4. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Problems
 
-The old 3 or 2 is not automatically still right. Run the rule again. That is the method of a lesson assumption. This is not a private Amazon number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-:::
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

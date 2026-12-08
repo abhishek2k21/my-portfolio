@@ -1,43 +1,34 @@
 ---
-title: Scalability
+title: "Scalability"
 slug: scalability
 section: system-design
-description: "Scalability ka matlab hai load badhne pe system kaam karta rahe. Vertical ek machine badi karti hai, horizontal aur machines jodti hai, kyunki ek box ki ceiling hoti hai."
-tags: [scalability, vertical-scaling, horizontal-scaling, capacity]
+description: "Ek machine 1700 se chhoti padti hai. 400 wali saat machines lesson load 2500 cover karti hain."
+tags: ["scalability","vertical","horizontal"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Scalability ka matlab hai ki users badhen to system unka kaam karta rahe, page blank na ho. Is chapter mein do raaste hain. Vertical scaling ek hi machine ko bada karti hai, zyada CPU ya RAM ke saath. Horizontal scaling aur machines jodti hai taaki kaam bat jaaye. Dono ke beech farak samajhna interview ka pehla sawal hai, kyunki galat raasta choose karoge to baad ka design hil jayega.
+Ek kitchen tez cook rakh sakti hai ya doosri kitchen khol sakti hai. Tez cook vertical scaling hai: badi machine, wahi program, sakht ceiling. Doosri kitchen horizontal scaling hai: zyada machines, aur aage kuch ek ko chunega. Interviewer poochta hai aap kaun sa matlab rakhte ho, kyunki bada box ek saath fail hota hai, aur zyada boxes ek ek karke fail hote hain. Yeh lesson maan ke chalta hai ki ek machine 800 orders ek second mein karti hai aur load 2500 hai. Pehla program gap print karta hai. Doosra print karta hai kitni 400 wali machines us load ko cover karti hain.
 
-Numbers is chapter mein lesson assumption hain, kisi company ka private traffic nahi. Maan lo sale mein 2500 orders per second chahiye, aur ek badi machine 800 tak hi jaati hai. Shortfall 1700 hai. Agar har nayi machine 400 orders per second karti hai, to 2500 ko 400 se divide karke upar round karna padta hai. Woh hisaab aage program chalata hai, taaki aap paper pe bhi wahi number laa sako.
+## Definition
 
-Ek aur baat shuru mein clear rakho. Machines jodna tab kaam karta hai jab request ke beech shared state kam ho. Agar har order ek hi disk pe lock maange, to dusri machine idle baithegi. Isliye scaling sirf 'aur server kharid lo' nahi hai. Pehle dekhna hota hai kaam bat sakta hai ya nahi. Aage ke sections wahi split karte hain: ceiling, count, state, aur jo line aap interview mein bol sakte ho.
+Vertical scaling ek machine mein CPU, memory, ya disk jodta hai. Request path nahi badalta. Aap us size pe pahunchte ho jo vendor bechta nahi, aur crash poori service le jata hai. Horizontal scaling wahi program chalaane wali machines jodta hai. Application stateless honi chahiye, ya state us store mein honi chahiye jahan har machine pahunch sake. Warna doosri machine woh order nahi dekhegi jo pehli ne accept kiya. Load balancer aam darwaza hai. Machines ki ginti ehsaas nahi hai. Agar har machine P units karti hai aur aapko N chahiye, to ceil(N / P) chahiye. Jo integer division neeche round kare woh kam padta hai, isliye program divide se pehle P - 1 jodta hai.
+
+Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+
+## Example
+
+Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
 
 :::diagram
-title: Ek machine, phir doosri
-caption: Horizontal scaling app A ke bagal mein app B jodti hai. Load balancer machine choose karta hai. Vertical scaling app B nahi jodti, ek hi machine ko bada karti hai.
+title: A second machine beside the first
+caption: Horizontal scaling adds app B beside app A. The load balancer chooses a machine. Vertical scaling makes one machine bigger instead of adding app B.
 lane: clients | load balancer | app A
 lane: load balancer | app B
 :::
 
-## 1. Ek machine ki ceiling
-
-Vertical scaling ka seedha matlab hai wahi server rakho, uske andar zyada CPU, zyada RAM, ya tez disk daal do. Chhota team yeh pasand karti hai kyunki address wahi rehta hai, code mein doosra host nahi likhna padta. Limit yeh hai ki ek box ki sabse badi size bhi ek number pe rukti hai. Is lesson assumption mein woh number 800 orders per second hai. Uske baad CPU queue banati hai aur naya order intezaar karta hai.
-
-### 1.1 Box ko bada karna
-
-Resize ke time jo restart hota hai, woh interview mein bolna chahiye. Machine band hoti hai, naya process uthta hai, aur un seconds mein order fail ho sakta hai ya retry mein do baar lag sakta hai. Vertical plan isliye tab theek hai jab load ceiling ke andar ho aur aap thodi downtime le sako. Jaise hi sale ka number ceiling ke bahar nikal jaaye, bada box akela jawab nahi hai. Aap shortfall nikaalte ho, taaki pata chale kitna kaam bacha hai.
-
-Cost bhi seedhi line mein nahi badhti. Pehli upgrade sasti lag sakti hai, agli upgrade usi kaam ke liye zyada paisa maangti hai, kyunki badi machine kam banti hain. Isliye 'jab tak chal jaaye, box badhaate raho' ek plan nahi hai. Aap ceiling likhte ho, needed likhte ho, aur dono ka farak nikaalte ho. Agle subsection ka program yahi karta hai: 2500 minus 800. Result 1700 hai, aur yeh Flipkart ka andar ka number nahi hai.
-
-### 1.2 Shortfall ka hisaab
-
-Shortfall woh orders hain jo is ek machine pe fit nahi ho rahe. Agar aap shortfall ko ignore karke sirf 'hum scale kar lenge' bolte ho, to interviewer poochega kitna. 1700 ek clear jawab hai. Iska matlab yeh nahi ki 1700 alag customers hain. Matlab itni extra rate chahiye har second. Units same rakhni hai: orders per second minus orders per second. Alag unit jod doge to number khoobsurat lagega aur galat hoga.
-
-Program chhota hai taaki aap use paper se match kar sako. Woh scanner se input nahi leta, fixed lesson numbers use karta hai, aur ek integer print karta hai. Aap khud 2500 ke neeche 800 likho, subtract karo, aur 1700 dekho. Agar aapka dimagh 17000 bole, to aapne ek zero badha diya. Wahi galti estimation mein hoti hai jab log zeros ko jaldi mein count karte hain. Isliye program ka output aapka checkpoint hai.
-
-Yeh program vertical ceiling ka shortfall nikalta hai. Lesson assumption yeh hai ki ek machine 800 orders per second karti hai aur sale ko 2500 chahiye, isliye bacha hua load 1700 hai. Yeh Flipkart ka private traffic nahi hai. Aap wahi subtraction paper pe karo, phir output se milao. Scanner nahi hai, numbers source mein fixed hain, taaki har run pe wahi integer aaye.
+Ek machine 800 pe rukti hai. Is lesson ki zarurat 2500 hai. Print shortfall hai.
 
 ```java VerticalLimit.java run
 public class VerticalLimit {
@@ -57,23 +48,7 @@ public class VerticalLimit {
 1700
 ```
 
-## 2. Aur machines jodna
-
-Horizontal scaling ka matlab hai ek box ko aur bada karne ki jagah aur boxes jodna. Har machine apna hissa leti hai. Is lesson assumption mein har nayi machine 400 orders per second finish karti hai, jo vertical wali badi machine se chhota number hai, kyunki yeh ordinary servers hain. Fayda yeh hai ki aap ek-ek karke jod sakte ho, aur ek machine ke restart pe saara sale nahi rukta. Shart yeh hai ki koi aage khada ho jo request baante.
-
-### 2.1 Kaam ka hissa
-
-Split tabhi sach hai jab do machines same order ko do baar na likhen. Agar request mein user ka poora cart hai aur woh kisi bhi machine pe chal sakta hai, to horizontal asaan hai. Agar request ek local file pe depend karti hai jo sirf ek disk pe hai, to doosri machine kaam nahi kar paati. Isliye pehle sawal yeh hai: kya yeh request kahin bhi chal sakti hai? Haan, to machines jodna meaningful hai. Nahi, to pehle state ko bahar nikalna hoga.
-
-400 ka number jaan boojh kar 800 se alag hai. Badi machine aur chhoti machine ki capacity same nahi maanni chahiye. Interview mein bolo: 'I am using ordinary machines at 400, and the single large box was 800, and both are lesson assumptions.' Isse sunne wala yeh nahi samjhega ki aapne Flipkart ke andar ka size dekh liya. Aapne assumption likhi, phir uspe divide kiya. Agle program mein wahi divide upar ki taraf round hota hai.
-
-### 2.2 Kitni machines
-
-2500 divided by 400 is 6.25. Aadhi machine nahi kharid sakte, isliye upar round karke 7 aata hai. 6 machines sirf 2400 karti hain, aur 100 orders har second bahar reh jaate. Woh 100 hi wajah hai saatvi machine ki. Integer math mein ceil (needed + per - 1) / per se aata hai. 2500 + 400 - 1 = 2899, aur 2899 / 400 integer division mein 7 hai. Program yahi formula chalata hai.
-
-Edge yaad rakho. Agar needed exactly 2400 hota, to 2400 / 400 = 6, aur round up ki zarurat nahi. Formula phir bhi 6 deta hai, kyunki 2400 + 400 - 1 = 2799, aur 2799 / 400 = 6. Galat formula needed / per without round up 6 dega 2500 pe bhi, jo short hai. Isliye aap output 7 ko tab hi trust karo jab remainder ho. Practice section mein exact multiple alag se poocha gaya hai.
-
-Yeh program batata hai kitni ordinary machines chahiye. Lesson assumption: 2500 orders per second, har machine 400. Integer ceil formula (needed + per - 1) / per chalti hai, isliye output 7 hai. 6 machines 2400 hi karti hain, 100 bach jaate hain. Yeh kisi company ka kharida hua server count nahi hai. Paper pe 6.25 ko upar round karke milao.
+Har jodi hui machine 400 karti hai. Print batata hai 2500 ke liye kitni machines chahiye, upar round karke.
 
 ```java HorizontalCount.java run
 public class HorizontalCount {
@@ -93,193 +68,90 @@ public class HorizontalCount {
 7
 ```
 
-## 3. State alag sawal hai
+Requirements: service ko lesson load khatam karna hai, aur ek machine tabhi fail ho sakti hai jab doosri uska hissa le. Estimate: 2500 chahiye, ek box pe 800, har jodi hui box pe 400. Yeh teen numbers assumptions hain. High-level design: clients, balancer, app A, aur app B. Deep dive: 2500 - 800 = 1700, isliye akeli box kaafi nahi. 2500 + 400 - 1 ko 400 se divide karo, woh 6.25 upar round hota hai, yaani 7. Trade-off: saat machines chalane mein mehengi hain aur balancer maangti hain, aur unmein se ek mar sakti hai bina baaki chhe ko le jaaye.
 
-Log machines gin kar ruk jaate hain. Asli atkaav state pe hota hai, matlab woh data jo request ke baad bhi yaad rehna chahiye. App process jo sirf request padhe aur jawab likhe, use aap copy kar sakte ho. Database jo order row rakhta hai, use copy karna alag kaam hai, kyunki do copies ko agree karna padta hai. Isliye '7 machines' tabhi poora jawab hai jab aap batao kaun sa hissa stateless hai aur kaun sa nahi.
+Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
 
-### 3.1 Jo request kahin bhi chale
+## Dry run
 
-Stateless ka matlab yeh nahi ki system kuch yaad nahi rakhta. Matlab app machine khud order ko apni local disk pe nahi rakhti. Cart id, user id, aur item list request ya shared store se aati hai. Isliye machine number 3 aur machine number 6 same code chala sakti hain. Agar aap session file local disk pe likhte ho, to agli request usi machine pe jaani chahiye, warna user ka session gayab hai. Woh sticky rule horizontal ko kamzor karta hai.
+Vertical: 2500 se shuru karo, 800 ghatao, 1700 print karo. Horizontal: 2500 plus 399 hai 2899, 400 se divide 7 hai. 7 print karo. Chhe machines 2400 cover karti hain aur lesson load ke 100 chhoot jaate hain, isliye upar round karna hi point hai. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
 
-Interview mein ek line kaafi hai: app tier ko copy karna sasta hai, data tier ko copy karna agreement maangta hai. Aap abhi replication ka poora chapter nahi padha rahe. Aap sirf yeh maan rahe ho ki 7 app machines ke peeche ek shared jagah honi chahiye. Warna har machine apna alag order number shuru kar degi aur do customers ko same id mil sakti hai. Isliye scaling diagram mein app box alag hai aur store box alag hai.
+## Common mistakes
 
-### 3.2 Database free mein nahi badhta
-
-Socho 7 app machines har second 2500 orders likhna chahti hain, aur store ek hi row counter badha raha hai. Woh counter ek bottleneck ban jaata hai. Machines toh hain, lekin unka CPU khali hai kyunki woh lock ka wait kar rahi hain. Isliye horizontal count tab successful dikhta hai jab aap likhai ko bhi baant sako. Baantne ka ek tarika aage sharding chapter mein hai. Abhi itna jaan lo ki app ko scale karna aur data ko scale karna alag sentences hain.
-
-Failure bhi alag dikhti hai. Ek app machine gir jaaye to baaki chhe 2400 orders per second kar sakti hain, is lesson ke 400 ke hisaab se. Ek store gir jaaye to saari likhai rukti hai, chahe app machines kitni bhi hon. Isliye aap interview mein spare ka naam tab lete ho jab poochha jaaye, aur aap maan lete ho ki yeh 7 mein spare shamil nahi hai. Spare alag assumption hai. Use chupke se 7 ke andar mat gino.
-
-## 4. Interview mein kaise bolo
-
-Interviewer ko kahani nahi, order chahiye. Pehle bolo vertical kya hai, phir horizontal kya hai, phir assumption, phir number. Is chapter ki line yeh ho sakti hai: ek machine 800 pe rukti hai, zarurat 2500 hai, ordinary machine 400 karti hai, isliye 7 machines. Phir ek sentence state ka: app copy ho sakta hai, store ko alag se sochna hai. Itna bol ke ruko. Aur detail tab do jab woh poochhe ki 7 mein database shamil hai ya nahi.
-
-### 4.1 Pehli line
-
-Pehli line chhoti rakho. 'Vertical scaling increases one machine. Horizontal scaling adds machines.' Uske baad hi number. Bahut se log seedha microservices bol dete hain, jabki sawal capacity ka tha. Microservices ek alag topic hai. Yahan aap capacity ka jawab de rahe ho. Agar aap 7 se pehle definition nahi bolte, to 7 ek yaad kiya hua number lagta hai. Definition ke baad 7 usi assumption se nikalta hai, isliye sunne wala follow kar paata hai.
-
-Rukna bhi hissa hai. Jab aap 7 bol chuke aur state wala sentence bol chuke, to agla sawal unka hai. Aap khud se sharding, cache, aur queue mat khol do ek hi saans mein. Woh topics is course mein aage hain, aur wahan unka number alag hai. Yahan scope itna hai: ceiling, count, aur yeh maan lena ki store free mein 7 guna nahi ho jaata. Itna tight jawab strong lagta hai, kyunki aapne assume kiya, compute kiya, aur limit bata di.
-
-### 4.2 Jo number mat banao
-
-Company box isliye hai taaki idea yaad rahe, na ki taaki aap andar ki kahani banao. Aap keh sakte ho ki ek badi sale mein ek machine ki ceiling aa sakti hai. Aap yeh nahi keh sakte ki unka asal peak itna hai ya unhone itne server kharide. Woh fact aapke paas nahi hai. Interviewer bhi aapse company ka raaz nahi maang raha. Woh yeh dekh raha hai ki aap assumption likhte ho ya number hawa se laate ho. Lesson assumption wali line aapko safe rakhti hai.
-
-Jab aap practice karo, output ko cheat sheet mat banao. 1700 aur 7 isliye yaad rehte hain kyunki subtraction aur ceil aapne khud kiye. Kal assumption badal kar 5000 aur 500 de den, to naya shortfall 4200 hai aur machines ceil(5000/500) = 10 hain. Method wahi hai. Agar aap sirf 7 yaad rakhoge, naya number aate hi atak jaoge. Isliye assignment mein assumption badal kar dobara ginna hai, program ko copy karke numbers change karke.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Vertical scaling makes one machine bigger. Horizontal scaling adds machines. | Vertical ek machine badhati hai, horizontal aur machines jodti hai.
-line: These are lesson assumptions, not a private traffic number. | Yeh lesson assumption hai, kisi company ka private number nahi hai.
-line: One machine stops at 800, and the need is 2500, so the shortfall is 1700. | Ek machine 800 pe rukti hai aur zarurat 2500 hai, isliye shortfall 1700 hai.
-line: I divide 2500 by 400 and round up, which gives 7 machines. | Main 2500 ko 400 se divide karke upar round karta hoon, matlab 7 machines.
-line: Copying the app is not the same as copying the database. | App ko copy karna database ko copy karna nahi hai, kyunki store ko agreement chahiye.
-line: I will not invent an internal server count for the company. | Main company ka andar ka server count invent nahi karunga.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Badi machine ko horizontal scaling kehna. Horizontal ka matlab zyada machines hai.
+- 2500 ko 400 se divide karke 6 rakhna. Remainder ko bhi ek machine chahiye.
+- Machines jodna jab session state sirf pehli machine ki memory mein ho.
+- 2500 ko naapa hua traffic kehna. Woh lesson assumption hai.
 
 ## Summary
 
-- **1. Ek machine ki ceiling.** Resize ke time jo restart hota hai, woh interview mein bolna chahiye. Machine band hoti hai, naya process uthta hai, aur un seconds mein order fail ho sakta hai ya retry mein do baar lag sakta hai. Vertical plan isliye tab theek hai jab load ceiling ke andar ho aur aap thodi downtime le sako. Jaise hi sale ka number ceiling ke bahar nikal jaaye, bada box akela jawab nahi hai. Aap shortfall nikaalte ho, taaki pata chale kitna kaam bacha hai.
-- **2. Aur machines jodna.** Split tabhi sach hai jab do machines same order ko do baar na likhen. Agar request mein user ka poora cart hai aur woh kisi bhi machine pe chal sakta hai, to horizontal asaan hai. Agar request ek local file pe depend karti hai jo sirf ek disk pe hai, to doosri machine kaam nahi kar paati. Isliye pehle sawal yeh hai: kya yeh request kahin bhi chal sakti hai? Haan, to machines jodna meaningful hai. Nahi, to pehle state ko bahar nikalna hoga.
-- **3. State alag sawal hai.** Stateless ka matlab yeh nahi ki system kuch yaad nahi rakhta. Matlab app machine khud order ko apni local disk pe nahi rakhti. Cart id, user id, aur item list request ya shared store se aati hai. Isliye machine number 3 aur machine number 6 same code chala sakti hain. Agar aap session file local disk pe likhte ho, to agli request usi machine pe jaani chahiye, warna user ka session gayab hai. Woh sticky rule horizontal ko kamzor karta hai.
-- **4. Interview mein kaise bolo.** Pehli line chhoti rakho. 'Vertical scaling increases one machine. Horizontal scaling adds machines.' Uske baad hi number. Bahut se log seedha microservices bol dete hain, jabki sawal capacity ka tha. Microservices ek alag topic hai. Yahan aap capacity ka jawab de rahe ho. Agar aap 7 se pehle definition nahi bolte, to 7 ek yaad kiya hua number lagta hai. Definition ke baad 7 usi assumption se nikalta hai, isliye sunne wala follow kar paata hai.
-- **5. Edge.** Agar needed 800 hi ho to shortfall 0 hai. Negative mat likhna. Unit alag ho to pehle convert karo.
+- Vertical scaling ek machine ko bada karta hai. Failure domain ek hi rehta hai.
+- Horizontal scaling machines jodta hai aur unmein se chunne ka tarika maangta hai.
+- Lesson shortfall 2500 minus 800 hai, jo 1700 print hota hai.
+- 400 wali saat machines 2500 cover karti hain. Chhe 2400 cover karti hain aur gap chhodti hain.
+- Inputs lesson assumptions hain. Unhe badlo aur division phir chalao.
 
-## Practice Questions
+## Practice
 
-1. Ek machine 800 orders per second karti hai aur zarurat 2500 hai. Shortfall kitna hai?
-
-:::answer
-**Jawab:** Dono rates same unit mein hain, isliye seedha subtract karo.
-
-1. Needed line pe 2500 likho, neeche ceiling 800.
-2. 2500 minus 800 karo.
-3. Farq 1700 orders per second hai.
-4. Yeh extra customers nahi, extra rate hai.
-
-**Edges:** Agar needed 800 hi ho to shortfall 0 hai. Negative mat likhna. Unit alag ho to pehle convert karo.
-:::
-
-2. Har machine 400 karti hai aur zarurat 2500 hai. Kitni machines, upar round karke?
+1. VerticalLimit kya print karta hai?
 
 :::answer
-**Jawab:** Divide karo, phir fraction ko upar round karo kyunki aadhi machine nahi milti.
-
-1. 2500 / 400 = 6.25.
-2. 6 machines sirf 2400 karti hain.
-3. 100 bachta hai, isliye saatvi chahiye.
-4. Jawab 7 hai. Formula (2500 + 400 - 1) / 400 = 7.
-
-**Edges:** Agar zarurat 2400 ho to jawab 6 hai, 7 nahi. Spare machine is 7 mein shamil nahi hai.
+1700. Lesson load 2500 hai aur ek machine 800 karti hai, isliye gap 1700 hai.
 :::
 
-3. Agar zarurat exactly 2400 ho aur har machine 400 kare, to count kya hai?
+2. HorizontalCount 7 kyun hai, 6 kyun nahi?
 
 :::answer
-**Jawab:** Exact multiple pe remainder nahi bachta, isliye round up kuch nahi badalta.
-
-1. 2400 / 400 = 6 exactly.
-2. 6 * 400 = 2400, koi leftover nahi.
-3. Ceil formula: (2400 + 400 - 1) / 400 = 6.
-4. Jawab 6 machines hai.
-
-**Edges:** Agar 2401 ho jaye to phir 7, kyunki ek order bhi bahar nahi rehna chahiye is sawal mein.
+2500 ko 400 se divide karo to 6.25 aata hai. Program upar round karta hai. Chhe machines 2400 karti hain aur baaki chhoot jata hai.
 :::
 
-4. 7 machines plan hain, ek gir gayi. Bachi hui capacity kitni hai, 400 ke hisaab se?
+3. Doosri machine madad karne se pehle kya sach hona chahiye?
 
 :::answer
-**Jawab:** Ek machine hatao, bachi hui ko 400 se multiply karo.
-
-1. 7 minus 1 = 6 machines zinda hain.
-2. 6 * 400 = 2400 orders per second.
-3. Target 2500 tha, isliye 100 ka gap hai.
-4. Yeh tab hai jab har machine sach mein 400 kar rahi ho.
-
-**Edges:** Agar giri hui machine store ho, app nahi, to capacity 0 maan ke chalna, kyunki likhai rukti hai.
+Doosri machine request ko bina us private memory ke serve kar sake jo sirf pehli pe rehti hai. Warna balancer aisa kaam bhejta hai jo doosri machine dekh hi nahi sakti.
 :::
 
-5. Sirf vertical plan hai aur ceiling 800 hai. Kya 2500 ho sakta hai?
-
-:::answer
-**Jawab:** Ceiling se upar vertical plan nahi jaata, chahe aap kitni baar restart karo.
-
-1. Maximum rate 800 orders per second hai.
-2. 2500 minus 800 = 1700 jo fit nahi hota.
-3. Restart se ceiling nahi badhti, sirf rukawati aati hai.
-4. Isliye jawab nahi hai, jab tak horizontal ya koi aur split na ho.
-
-**Edges:** Agar needed 700 ho, jo 800 se kam hai, to vertical plan numbers ke hisaab se kaafi hai.
-:::
-
-6. Agar har machine sirf 200 kare aur zarurat 2500 ho, naya count kya hai?
-
-:::answer
-**Jawab:** Divisor badla, isliye pura divide dobara karo. Purana 7 mat rakho.
-
-1. 2500 / 200 = 12.5.
-2. 12 machines 2400 karti hain.
-3. 100 bachta hai, isliye 13 chahiye.
-4. (2500 + 200 - 1) / 200 = 13.
-
-**Edges:** Agar 2500 exactly 200 se divide ho, jaise 2400 / 200 = 12, to round up mat badhana.
-:::
-
-## Assignment
-
-Apni copy mein VerticalLimit aur HorizontalCount ke numbers badlo: ceiling 1000, needed 4500, per machine 500. Shortfall aur machine count paper pe nikalo, phir program chala kar milao. Neeche ek line likho ki yeh lesson assumption hai, kisi company ka traffic nahi, aur yeh bhi likho ki  store is count mein shamil nahi hai kyunki state alag sawal hai.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Vertical scaling aur horizontal scaling mein farak kya hai?
+Vertical scaling ki ceiling kya hai?
 ---
-Vertical scaling ek hi machine ko bada karti hai, zyada CPU ya RAM ke saath. Address wahi rehta hai, isliye shuruaat mein simple lagta hai. Horizontal scaling aur machines jodti hai aur kaam unke beech baantti hai. Dono ka maqsad load sehna hai, lekin tarika alag hai.
-
-Vertical ki ceiling hoti hai, kyunki ek box ki sabse badi size bhi ek rate pe rukti hai. Horizontal tab kaam karta hai jab request kahin bhi chal sake. Agar state ek local disk pe atki hai, to doosri machine madad nahi karti. Interview mein pehle yeh farak bolo, phir number.
+Sabse badi machine jo aap kharid sako, aur yeh baat ki ek crash service rok deta hai. Zyada CPU doosra failure domain nahi jodta.
 :::
 
 :::qa
-Hamesha vertical kyun nahi karte?
+Horizontal count upar kyun round hota hai?
 ---
-Ek machine ki ceiling hoti hai. Is lesson assumption mein woh 800 orders per second hai, aur zarurat 2500 hai, isliye 1700 ka shortfall rehta hai. Usse bada box ho hi nahi, ya itna mehnga ho ki agli upgrade pehle wali se kai guna bhaari pade. Restart ke dauran naya order rukta hai.
-
-Jab load ceiling ke andar ho aur team chhoti ho, vertical theek hai. Jab sale us ceiling ko cross kare, aapko aur machines chahiye. Hamesha vertical bolna uss shortfall ko chhupana hai. Number dikha do, phir decision lo.
+Kaam ka tukda phir bhi kahin chalna hai. Floor division remainder gira deta hai aur load fit nahi hota.
 :::
 
 :::qa
-Machines jodte hi kya toot sakta hai?
+Yahan stateless ka matlab kya hai?
 ---
-Agar session local disk pe hai, to agli request doosri machine pe jaakar user ko gayab session dikhayegi. Agar do machines ek hi order id khud se banati hain, to duplicate id mil sakti hai. Aur agar saari likhai ek hi database row lock karti hai, to nayi machines CPU khali rakh kar wait karti hain.
-
-Isliye 7 ka count sirf app machines ka hai is lesson mein. Store us count mein shamil nahi hai. Aap yeh maan ke chalte ho ki shared state ko alag se design karna hoga. Warna horizontal diagram sirf boxes ka group hai, system nahi.
+Machine mar sakti hai aur doosri machine agali request shared store se jawab de sakti hai. Request us memory pe depend nahi karti jo sirf mari hui machine pe thi.
 :::
 
 :::qa
-Kya 2500 Flipkart ka asal traffic hai?
+2500 kahan se aaya?
 ---
-Nahi. 800, 2500, aur 400 lesson assumption hain, taaki aap subtraction aur ceil practice kar sako. Ek system jaise Flipkart sale ke din ek machine ki ceiling chhoo sakta hai, yeh idea hai. Unka private QPS, server count, ya budget is chapter mein nahi hai aur aap use invent nahi karte.
-
-Interview mein bhi yahi bolo. Assumption likho, uska unit bolo, phir compute karo. Sunne wala yeh check kar raha hai ki aap number ko source dete ho ya nahi. Lesson assumption ek saaf source hai. Company ka naam sirf example ke liye hai.
+Woh lesson assumption hai jo program ke saath likhi hai. Woh live service ka measurement nahi hai.
 :::
 
 :::qa
-Load balancer is picture mein kahan aata hai?
+Machines ke aage kya jodte ho?
 ---
-Woh arrival aur app machines ke beech baithta hai, taaki har request kisi ek machine ko mile. Bina uske saare orders ek hi box pe girenge aur baaki boxes khali rahenge. Is chapter mein uske algorithms ka detail nahi hai. Agle chapters mein round robin aur least connections aate hain.
-
-Abhi itna kaafi hai ki horizontal count tabhi sach hai jab koi splitter ho. 7 machines ka matlab 7 alag addresses ko user ke hawale kar dena nahi hai. Ek saamne wala hissa baantta hai. Uske bina ceil wala number paper pe theek hai aur production mein ek machine par hi load hai.
+Load balancer, ya koi aur chunne wala, taaki client ko pata na ho kaun si machine zinda hai. Agla chapter us choice ke baare mein hai.
 :::
 
-:::qa
-Aap kaise decide karte ho ki scale karna hai?
----
-Pehle ceiling likho aur needed likho, dono same unit mein. Agar needed ceiling se chhota hai, vertical plan numbers pe kaafi ho sakta hai. Agar needed bada hai, shortfall dikhao, phir horizontal count nikalo. Is lesson mein 2500 > 800, isliye vertical akela kaafi nahi, aur 400 wali machines ka count 7 hai.
+## Problems
 
-Decision ke saath limit bhi bolo. App copy ho sakta hai, store lock ho sakta hai, aur spare is 7 mein nahi hai. Scale karna ek feeling nahi hai. Yeh comparison hai do rates ka. Jab tak woh comparison paper pe nahi, tab tak 'we should scale' ek adhoori line hai.
-:::
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

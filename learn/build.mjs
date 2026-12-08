@@ -1235,7 +1235,7 @@ function validateCourseTemplate(file, blocks) {
   const slug = chapterKeyFromFile(file).split("/")[1] || "";
   const qa = sectionBlocks(blocks, "interview q&a");
   const qaCount = qa ? qa.filter((block) => block.type === "qa").length : 0;
-  const capstone = slug === "interview-patterns" || slug === "junit-mockito" || slug === "service-calls" || slug === "redis" || slug === "virtual-threads-and-futures";
+  const capstone = slug === "interview-patterns" || slug === "junit-mockito" || slug === "service-calls" || slug === "redis" || slug === "virtual-threads-and-futures" || slug === "estimation";
   if (capstone) {
     if (qaCount < 15 || qaCount > 20) errors.push(`${slug} needs 15 to 20 :::qa model answers, found ${qaCount}`);
   } else if (qaCount < 5 || qaCount > 8) {
@@ -1263,6 +1263,9 @@ function validateCourseTemplate(file, blocks) {
     if (!/\bMySQL\b/.test(problemText + plainText(blocks)) || !/\bPostgres\b/.test(plainText(blocks))) {
       errors.push("a SQL chapter must name MySQL and Postgres where their behavior differs");
     }
+  } else if (course === "system-design") {
+    const links = problemText.match(/https:\/\/docs\.aws\.amazon\.com\/\S+|https:\/\/www\.postgresql\.org\/docs\/\S+|https:\/\/www\.rfc-editor\.org\/\S+|https:\/\/developer\.mozilla\.org\/\S+|https:\/\/redis\.io\/docs\/\S+/gi) || [];
+    if (links.length < 5 || links.length > 8) errors.push(`Problems needs 5 to 8 AWS, Postgres, RFC, MDN, or Redis doc links, found ${links.length}`);
   } else if (course === "spring") {
     const links = problemText.match(/https:\/\/docs\.spring\.io\/\S+|https:\/\/spring\.io\/\S+|https:\/\/jakarta\.ee\/\S+|https:\/\/flywaydb\.org\/\S+/gi) || [];
     if (links.length < 5 || links.length > 8) errors.push(`Problems needs 5 to 8 Spring, Jakarta, or Flyway doc links, found ${links.length}`);
@@ -1311,7 +1314,7 @@ async function checkFoodOrder() {
 function validateChapter(file, blocks, codeKind, lang = "hi") {
   const errors = [];
   const courseKey = chapterKeyFromFile(file);
-  const usesCourseTemplate = courseKey.startsWith("dsa/") || courseKey.startsWith("java-core/") || courseKey.startsWith("spring/") || courseKey.startsWith("sql/") || courseKey.startsWith("java-concurrency/");
+  const usesCourseTemplate = courseKey.startsWith("dsa/") || courseKey.startsWith("java-core/") || courseKey.startsWith("spring/") || courseKey.startsWith("sql/") || courseKey.startsWith("java-concurrency/") || courseKey.startsWith("system-design/");
   if (usesCourseTemplate) {
     errors.push(...validateCourseTemplate(file, blocks));
   } else {

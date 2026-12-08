@@ -1,16 +1,25 @@
 ---
-title: "Database Replication"
+title: "Database replication"
 slug: databases-replication
 section: system-design
-description: "A replica is a copy of the primary database. Lag is how many versions the copy is behind, because an async copy does not agree at once. A read is safe when lag is zero."
-tags: [replication, replica, lag, primary]
+description: "A replica at version 34 is 6 behind a primary at 40. Seven of ten reads see lag zero."
+tags: ["replication","replica","lag"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up.  The two programs in this chapter print 6 and 7. Both are lesson assumptions.
+One database is a single place to lose. A replica is another copy of the same writes. The copy is not magic: if it applies changes after the primary commits, a read on the replica can miss the write you just made. That gap is lag, counted here in versions. Reads that must see their own write stay on the primary. Reads that can tolerate a moment behind can use the replica and spare the primary.
 
-The primary version is 40 and the replica version is 34. Lag is 40 minus 34, which is 6 versions. Ten reads have lags 0, 0, 2, 0, 5, 0, 0, 1, 0, 0. Seven of those lags are zero, so seven reads are safe on a replica. Do not add them together when the units differ. assuming a replica always shows the write you just made.
+## Definition
+
+ReplicaLag prints 40 minus 34, which is 6. Six versions have committed on the primary and have not applied on the replica. ReplicaReads walks ten lag samples and counts the zeros. Seven reads are safe to serve from a replica under this lesson's rule that lag must be zero. The other three are behind. Asynchronous replication lets the primary answer the writer before the replica has the row. Synchronous replication waits for the replica and raises the latency of the write. A failover promotes a replica. If you promote one that is 6 behind, those 6 versions are the writes you may lose. The program does not perform a failover. It prints the lag you would be promoting.
+
+Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+
+## Example
+
+Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
 
 :::diagram
 title: The write lands on the primary first
@@ -18,39 +27,7 @@ caption: The write lands on the primary first. The replica applies the same chan
 lane: write | primary | replica
 :::
 
-## 1. What a replica is
-
-The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up.  The wrong line is: assuming a replica always shows the write you just made.
-
-### 1.1 What the word means
-
-The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up. Say this definition before the number, or the listener thinks you saw a Paytm dashboard. 
-
-The boundary is: assuming a replica always shows the write you just made. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 1.2 The path of one request
-
-A write lands on the primary, the replica applies it later, and a read might still see the old version. Do not break this path into more than three boxes until the first path is clear.  This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-If the middle piece fails, a later number can still print, but the person's result is wrong. assuming a replica always shows the write you just made. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## 2. How large the lag is
-
-The first program ReplicaLag.java prints 6. The primary version is 40 and the replica version is 34. Lag is 40 minus 34, which is 6 versions. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.1 Trace on paper
-
-The primary version is 40 and the replica version is 34. Lag is 40 minus 34, which is 6 versions. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This trace is the checkpoint for a primary and a replica. Do not memorize 6. When the input changes, the result changes, and the method does not. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.2 The program
-
-The primary version is 40 and the replica version is 34. Lag is 40 minus 34, which is 6 versions. Read the comment. It states what the lesson numbers mean. The name Paytm is not a claim in that comment. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-If you run the program first and memorize 6, you freeze when the next input arrives. Paper wins. The program is the check. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches a primary and a replica. The primary version is 40 and the replica version is 34. Lag is 40 minus 34, which is 6 versions. The output is 6. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 6.
+The primary version is 40. The replica version is 34. The print is the lag.
 
 ```java ReplicaLag.java run
 public class ReplicaLag {
@@ -69,23 +46,7 @@ public class ReplicaLag {
 6
 ```
 
-## 3. Which read is safe
-
-The second program ReplicaReads.java prints 7. Ten reads have lags 0, 0, 2, 0, 5, 0, 0, 1, 0, 0. Seven of those lags are zero, so seven reads are safe on a replica. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.1 The second trace
-
-Ten reads have lags 0, 0, 2, 0, 5, 0, 0, 1, 0, 0. Seven of those lags are zero, so seven reads are safe on a replica. Do not add this trace to the first output 6 unless the units match. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-Edge: If the replica version equals 40, lag is 0 and every such read is safe. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.2 The second program
-
-Ten reads have lags 0, 0, 2, 0, 5, 0, 0, 1, 0, 0. Seven of those lags are zero, so seven reads are safe on a replica. Count a read as safe only when its lag is exactly zero. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
-
-The two outputs, 6 and 7, are different sentences. Do not add them into a new metric. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches a primary and a replica. Ten reads have lags 0, 0, 2, 0, 5, 0, 0, 1, 0, 0. Seven of those lags are zero, so seven reads are safe on a replica. The output is 7. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 7.
+Ten reads carry a lag. A read is counted when that lag is zero.
 
 ```java ReplicaReads.java run
 public class ReplicaReads {
@@ -105,177 +66,90 @@ public class ReplicaReads {
 7
 ```
 
-## 4. How to say it
+Requirements: the service keeps a second copy, and a read of a brand-new write must not land on a stale copy. Estimate: primary 40, replica 34, ten sample lags. High-level design: write, primary, replica. Deep dive: lag is 6. Safe reads are 7. Trade-off: async copies add read capacity and can lag. Sync copies lag less and slow the writer.
 
-Say: A replica is a copy of the primary. Lag of 6 means the copy is six versions behind. A read is safe only at lag zero. Then say 6 and 7 with their units. Then stop. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
 
-### 4.1 The order
+## Dry run
 
-A replica is a copy of the primary. Lag of 6 means the copy is six versions behind. A read is safe only at lag zero. That line has both the definition and the room for the number. The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up.
+40 minus 34 is 6. Print 6. Lags 0, 0, 2, 0, 5, 0, 0, 1, 0, 0. The zeros are seven. Print 7. A read with lag 2 is not in that seven. Read the print again and check each digit against that walk before you trust the diagram.
 
-Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about a primary and a replica. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Common mistakes
 
-### 4.2 The assumption
-
-assuming a replica always shows the write you just made. Replace that wrong line with the assumption. a primary at 50 and a replica at 34 makes the lag 16, not 6. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-In the assignment you will change one input and match a new output of ReplicaLag.java or ReplicaReads.java on paper. The old 6 becomes wrong then. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A replica is a copy of the primary. Lag of 6 means the copy is six versions behind. A read is safe only at lag zero. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 6.
-line: The second checkpoint prints 7.
-line: A replica is a copy of the primary. Lag is how far that copy is behind.
-line: These figures are a lesson assumption, not a private measurement.
-line: I will not invent an internal number for Paytm. | Do not invent an internal number for Paytm.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Reading your own new write from a replica that is still behind.
+- Promoting the replica and forgetting the versions it has not applied.
+- Calling async and sync the same. Sync waits. Async does not.
+- Treating 40 and 34 as live metrics. They are the lesson's versions.
 
 ## Summary
 
-- **1. What a replica is.** The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up. Say this definition before the number, or the listener thinks you saw a Paytm dashboard.
-- **2. How large the lag is.** The primary version is 40 and the replica version is 34. Lag is 40 minus 34, which is 6 versions. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. Which read is safe.** Ten reads have lags 0, 0, 2, 0, 5, 0, 0, 1, 0, 0. Seven of those lags are zero, so seven reads are safe on a replica. Do not add this trace to the first output 6 unless the units match.
-- **4. How to say it.** A replica is a copy of the primary. Lag of 6 means the copy is six versions behind. A read is safe only at lag zero. That line has both the definition and the room for the number. The primary is the database that accepts writes. A replica is a copy that receives those changes.
-- **5. Edge.** If the replica version equals 40, lag is 0 and every such read is safe.
+- A replica is a copy of the primary. Lag is how far behind that copy is.
+- Version 40 against version 34 prints a lag of 6.
+- Seven of the ten lesson reads have lag zero. Those are the safe replica reads.
+- Async replication answers the writer before the replica applies the change.
+- Promoting a lagging replica can drop the versions it never applied.
 
-## Practice Questions
+## Practice
 
-1. What does the first program print, and what is the rule?
-
-:::answer
-**Answer:** The output is 6. Write the rule on paper.
-
-1. Input: primary 40, replica 34
-2. Rule: Subtract the replica version from the primary version.
-3. The result should be 6.
-4. Match the program. Do not make the program the first answer key.
-
-**Edges:** If the replica version equals 40, lag is 0 and every such read is safe.
-:::
-
-2. What does the second program ReplicaReads.java print?
+1. What does ReplicaLag print?
 
 :::answer
-**Answer:** The output is 7.
-
-1. Input: lags 0 0 2 0 5 0 0 1 0 0
-2. Rule: Count a read as safe only when its lag is exactly zero.
-3. Paper should give 7.
-4. Match the stdout line.
-
-**Edges:** If the input changes, a primary at 50 and a replica at 34 makes the lag 16, not 6.
+6. The primary is at 40 and the replica is at 34.
 :::
 
-3. Is it correct to add the two outputs?
+2. What does ReplicaReads print?
 
 :::answer
-**Answer:** Add them only when the units match. Otherwise no.
-
-1. The first output is 6.
-2. The second output is 7.
-3. Units: 6 is versions of lag. 7 is a count of safe reads. Do not add them.
-4. A sum of different units is a useless metric.
-
-**Edges:** If both outputs are counts in the same unit, you may add them, and you still give the sum a name.
+7. Seven of the ten lag samples are zero.
 :::
 
-4. Do these numbers come from a Paytm dashboard?
+3. Where should a read of a write you just committed go?
 
 :::answer
-**Answer:** No. They are a lesson assumption.
-
-1. The first number 6 is fixed in the source.
-2. The second number 7 is fixed too.
-3. Paytm is only the example.
-4. Say the method, not a secret QPS.
-
-**Edges:** If the interviewer asks for real traffic, say you do not have it and you move forward by writing an assumption.
+To the primary, until you know the replica has applied it. A replica with lag can miss that write.
 :::
 
-5. What is the wrong line you will not say?
-
-:::answer
-**Answer:** assuming a replica always shows the write you just made.
-
-1. Wrong: assuming a replica always shows the write you just made.
-2. Right definition: A replica is a copy of the primary. Lag is how far that copy is behind.
-3. The number 6 belongs inside that definition.
-4. Keep them in separate sentences.
-
-**Edges:** a primary at 50 and a replica at 34 makes the lag 16, not 6.
-:::
-
-6. What do you do when the input changes?
-
-:::answer
-**Answer:** Drop the old output and run the rule again.
-
-1. The old first output was 6.
-2. New case: a primary at 50 and a replica at 34 makes the lag 16, not 6.
-3. The rule stays. The numbers are new.
-4. New paper, then change the program numbers and match.
-
-**Edges:** If the new input divides exactly, do not add an extra for rounding unless the rule says to round up.
-:::
-
-## Assignment
-
-In ReplicaLag set the replica version to 30, write the new lag on paper, and match the program. In ReplicaReads replace one zero with 3 and compute the new safe count. Under that, write that this is not a real Paytm lag, it is a lesson assumption, and only a read at lag zero counts as safe.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What does Database Replication mean?
+What is replica lag?
 ---
-The primary is the database that accepts writes. A replica is a copy that receives those changes. Synchronous copy waits until the replica has the write, which adds latency, the wait for one request. Asynchronous copy returns sooner and can lose the last writes if the primary dies. Reading your own write fails when you read a replica that has not caught up.
-
- The wrong line is: assuming a replica always shows the write you just made. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+How many versions the copy is behind the primary. Here that is 40 minus 34, so 6.
 :::
 
 :::qa
-Why does the first program print 6?
+Why can a user miss their own write?
 ---
-The primary version is 40 and the replica version is 34. Lag is 40 minus 34, which is 6 versions. Subtract the replica version from the primary version. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This is not a Paytm dashboard. On paper, the input primary 40, replica 34 produces this number. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+The write committed on the primary. The read went to a replica that had not applied it yet. The row is not missing. It is late.
 :::
 
 :::qa
-Why does the second program print 7?
+What does synchronous replication change?
 ---
-Ten reads have lags 0, 0, 2, 0, 5, 0, 0, 1, 0, 0. Seven of those lags are zero, so seven reads are safe on a replica. Count a read as safe only when its lag is exactly zero.
-
-The edge is: If the replica version equals 40, lag is 0 and every such read is safe. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+The primary waits until the replica has the change. The writer pays latency. The lag on that replica stays smaller.
 :::
 
 :::qa
-Why not turn both numbers into one metric?
+What do you risk in a failover?
 ---
-The units are: 6 is versions of lag. 7 is a count of safe reads. Do not add them. A sum across different units is not the name of anything. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-6 and 7 are different sentences. Say both in the interview. Do not add them into a new number. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Any version the chosen replica has not applied. Promoting the copy that is 6 behind can lose those 6.
 :::
 
 :::qa
-What is the first line in the interview?
+When is a replica read acceptable?
 ---
-A replica is a copy of the primary. Lag of 6 means the copy is six versions behind. A read is safe only at lag zero. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-After that, 6 and 7 with their units. Then stop. Do not invent a private Paytm number. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+When the product can show data from a moment ago. The lesson counts that as lag zero only. A product might allow a small lag. Say which you mean.
 :::
 
-:::qa
-What do you do if the input changes?
----
-a primary at 50 and a replica at 34 makes the lag 16, not 6. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Problems
 
-The old 6 or 7 is not automatically still right. Run the rule again. That is the method of a lesson assumption. This is not a private Paytm number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-:::
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

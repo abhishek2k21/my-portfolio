@@ -1,40 +1,33 @@
 ---
-title: "Latency and Throughput"
+title: "Latency aur throughput"
 slug: latency-throughput
 section: system-design
-description: "Latency ek request ka wait hai, throughput ek second mein khatam hone wale kaam ka count hai. Dono alag hain, isliye queue latency badha sakti hai jab throughput wahi rahe."
-tags: [latency, throughput, queueing, performance]
+description: "Teen sequential hops ka yog 75 ms hai. Arrivals capacity se har second 220 aage hain."
+tags: ["latency","throughput","capacity"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Latency ka matlab hai ek request kitni der wait karti hai, bhejne se lekar jawab aane tak. Throughput ka matlab hai ek second mein kitni requests khatam hoti hain. Yeh do alag numbers hain. Ek page tez lag sakta hai aur phir bhi site peeche reh sakti hai agar arrival, throughput se bada ho. Is chapter mein lesson assumption hai: app 20 ms, database 40 ms, network 15 ms, capacity 500 per second, arrival 720 per second. Yeh IRCTC ka private measurement nahi hai.
+User ek request mehsoos karta hai. Operator ginta hai kitni requests khatam hoti hain. Yeh alag sawal hain, aur jo design ek ko behtar kare woh doosre ko nuksan de sakta hai. Latency ek request ka intezar hai. Throughput ek second mein completions hain. Queue extra arrivals rok sakti hai taaki service gir na jaaye, aur line ke aakhir ki requests zyada wait karti hain. Latency badh gayi. Throughput workers ki speed pe ruk gaya. Yeh chapter pehle sequential path jodta hai, phir arrivals se capacity ghataata hai.
 
-Interview mein log inhe ek hi word 'performance' mein mila dete hain. Phir unke paas ek hi number hota hai aur sawal do hota hai. Aap pehle latency bolo, hops jod kar. Phir throughput bolo, capacity aur arrival ka farak. Queue ka rule chhota hai: jab log line mein khade hon, har naya insaan zyada wait karta hai, lekin counter ki speed tab tak nahi badhti jab tak aap counter na badhao. Wahi computers mein hota hai.
+## Definition
+
+Sequential path pe waits judte hain. Program 20 + 40 + 15 print karta hai, jo 75 ms hai. Woh yog un hops ke liye galat hai jo ek saath chalte hain. Parallel hops mein dheema wala lagta hai, total nahi. Jodne se pehle diagram padho: yeh teen boxes ek ke baad ek hain, isliye yog sahi model hai. Throughput us 75 ms ka ulta nahi hai jab tak ek worker aur kuch na kare. Jo worker 75 ms leta hai aur ek time pe ek request karta hai, woh lagbhag 13 ek second mein khatam karta hai. Kai workers throughput badalte hain. Doosra program milliseconds convert nahi karta. Woh 500 ki capacity aur 720 arrivals leta hai aur 220 print karta hai. Yeh lesson assumptions hain. Gap yeh hai ki queue kitni tez badhegi agar aur kuch na badle.
+
+Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+
+## Example
+
+Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
 
 :::diagram
-title: Teen hops ka sum
-caption: Is path ki latency 20 + 30 + 40 = 90 ms hai. Throughput yeh hai ki aisi kitni paths ek second mein khatam hoti hain. Woh doosra number hai.
-lane: client 20 ms | app 30 ms | database 40 ms
+title: The sum of three hops
+caption: Latency of this path is 20 + 40 + 15 = 75 ms. Throughput is how many of these paths finish in one second. That is a different number.
+lane: app 20 ms | database 40 ms | network 15 ms
 :::
 
-## 1. Latency: ek request ka wait
-
-Latency ko seconds mein mat chhod dena jab hops milliseconds mein hain. Is lesson mein teen hops hain. App 20 milliseconds leta hai request padhne aur jawab banane mein. Database 40 milliseconds leta hai row dhundhne mein. Network 15 milliseconds leta hai beech ke raaste mein. Inka sum 75 milliseconds hai. User ko 75 feel hota hai, chahe aap slides pe sirf database ka 40 dikhao. Jo hop aap chhodte ho, woh wait gayab nahi hota.
-
-### 1.1 Hops alag dikhte hain
-
-Har hop ka apna reason hai. App slow ho to code ya lock dekho. Database slow ho to query ya index dekho, jo SQL course ka topic hai. Network slow ho to distance ya extra round trip dekho. Teeno ko ek 'server slow hai' mein mat ghulao. Interviewer poochhega kaun sa hop. Aapke paas teen numbers hone chahiye aur unka sum. 20 plus 40 plus 15 aap calculator ke bina bhi kar sakte ho, kyunki yeh chhote integers hain.
-
-Percentiles ka naam yahan sirf itna hai ki average jhooth bol sakta hai. Agar 99 requests 75 ms mein aati hain aur ek request 2 second rukti hai, to average thoda badhta hai aur woh ek user phir bhi dukhi hai. Is chapter ka program average nahi nikalta. Woh in teen lesson numbers ko jodta hai. Jab aap baad mein p95 bolo, uska matlab yeh hai ki 95 percent requests is wait ke andar hain. Abhi 75 ko total latency bolo, p95 nahi, kyunki humne distribution measure nahi ki.
-
-### 1.2 Sum check karo
-
-Paper pe teen rows banao: app, database, network. Neeche line kheench kar jodo. 60 ke baad 15, 75. Galati aksar unit ki hoti hai: koi 20 seconds likh deta hai. 20 seconds ek ticket page ke liye tabahi hai, 20 milliseconds normal lesson number hai. Program milliseconds assume karta hai aur unit print nahi karta, sirf 75. Aap sentence mein unit wapas lagaate ho: 75 milliseconds. Bina unit ke 75 kuch bhi ho sakta hai.
-
-Yeh sum tab badlega jab aap ek hop aur jodoge, jaise cache. Agar cache 5 ms lage aur database skip ho jaaye, naya sum 20 plus 5 plus 15 = 40 hai. Purana 75 tab hai jab har request database tak jaati hai. Dono scenes ko ek number mat banao. Program sirf database wala scene chalata hai. Cache wala scene aap practice mein khud jodoge. Isliye output 75 ko 'hamesha' mat kehna. Use is path ka total kehna.
-
-Yeh program ek request ki latency jodta hai. Lesson assumption: app 20 ms, database 40 ms, network 15 ms. Sum 75 hai. Yeh IRCTC ka naapa hua number nahi hai. Program unit print nahi karta, isliye aap jawab ko milliseconds bolo. Agar aap hop chhodoge to aapka paper 75 se match nahi karega. Teenon numbers source mein fixed hain.
+Path sequential hai: app mein 20 ms, database mein 40 ms, network pe 15 ms.
 
 ```java LatencyBudget.java run
 public class LatencyBudget {
@@ -54,23 +47,7 @@ public class LatencyBudget {
 75
 ```
 
-## 2. Throughput: ek second ka kaam
-
-Throughput woh rate hai jispe kaam khatam hota hai, na ki jispe log aate hain. Is lesson assumption mein system 500 requests per second finish kar sakta hai. Arrival 720 hai. Gap 220 hai. Woh 220 har second queue mein judte hain, jab tak aap capacity na badhao ya arrival na ghatayein. Latency 75 ms hone se yeh gap band nahi hota. Tez request aur chhoti capacity ek saath reh sakti hain.
-
-### 2.1 Arrival aur capacity
-
-Capacity ko peak CPU mat samajh lena jab tak aapne measure na kiya ho. Yahan 500 ek di hui assumption hai, taaki subtraction seedhi rahe. Agar asli system 500 tab karta hai jab database healthy hai, aur database slow ho jaaye, to capacity girti hai. Tab gap aur badhta hai. Interview mein bolo: 'Given capacity 500 and arrival 720, the uncovered rate is 220 per second.' Given wala word assumption ko visible rakhta hai.
-
-220 ko 220 users mat bana dena. Ho sakta hai 100 users bahut tez click kar rahe hon. Throughput users ka count nahi hai. Yeh completed requests per second hai. Isliye 'hamare paas 720 users hain' is calculation ko toda karta hai. Sahi line hai '720 requests arrive per second.' User count alag assumption hogi, jaise estimation chapter mein, jahan users ko actions se multiply karke requests banti hain.
-
-### 2.2 Gap ka program
-
-Program sirf arrival minus capacity karta hai. Woh queue ko simulate nahi karta aur concept-model nahi hai, kyunki yahan koi distributed system ka natak nahi hai. Yeh integer subtraction hai. Output 220 hai. Agar aap 720 minus 500 karke 2200 likho, aapne zero jod diya. Wahi estimation wali galti hai. Chhote number pe bhi zero check karo. 720 minus 500 aapke haath se 220 hona chahiye, program se pehle.
-
-Agar arrival 500 ho, gap 0 hai, queue is second nahi badhti. Agar arrival 400 ho, gap negative hai, matlab spare capacity 100 hai. Program negative ko bhi print kar dega agar numbers aise hon, lekin is file mein arrival bada hai, isliye 220 positive hai. Negative gap ko 'problem' mat kehna. Woh headroom hai. Positive gap problem hai, kyunki kaam ruk kar line banata hai. Sign ka matlab bolo, sirf absolute value nahi.
-
-Yeh program throughput gap nikalta hai. Lesson assumption: capacity 500 requests per second, arrival 720. Output 220 hai, matlab har second itni requests finish nahi hoti. Yeh IRCTC ka traffic nahi hai. Latency wale 75 se is 220 ko mat jodo, units alag hain. Pehle paper pe subtract karo, phir output milao.
+Capacity ek second mein 500 khatam requests hai. Arrivals 720 hain. Print gap hai.
 
 ```java ThroughputGap.java run
 public class ThroughputGap {
@@ -89,193 +66,90 @@ public class ThroughputGap {
 220
 ```
 
-## 3. Queue latency badhati hai
+Requirements: ek request ka budget hona chahiye jise aap jod sako, aur service bole jab arrivals usse aage nikal jaayein jo woh khatam karti hai. Estimate: 20, 40, aur 15 ms ek line mein, aur 720 against 500. High-level design: app, phir database, phir network, teen boxes. Deep dive: yog 75 hai. Gap 220 ek second hai. Trade-off: queue process ko sabko refuse karne se bachati hai, aur woh bachat un requests ki extra latency ban kar kharch hoti hai jo wait karti hain.
 
-Jab gap 220 hai, har second 220 extra requests line mein khadi hoti hain. Ek request ka service time 75 ms ho sakta hai, lekin usse pehle use line mein wait karna padta hai. Woh extra wait bhi latency mein judta hai, kyunki user send se lekar response tak ka time maanta hai. Service time wahi rehta hai jab tak aap kaam tez na karo. Line ka wait alag se badhta hai. Isliye 'hum 75 ms hain' tab jhoot ho jaata hai jab queue maujood ho.
+Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
 
-### 3.1 Service time aur queue time
+## Dry run
 
-Ek chhota dry run karo. Second 1 pe 220 requests line mein hain aur koi purani line nahi hai. Capacity 500 hai, lekin arrival 720 thi, isliye 220 bachi. Agar agli second bhi wahi gap rahe, line 440 ho jaati hai. Latency tab '75 ms' nahi reh sakti, kyunki 440 requests ka wait service time se bada ho jayega. Yahan main exact queue delay ka formula nahi chahata. Main yeh chahta hoon ki aap direction sahi bolo: line lambi, wait zyada, throughput tab bhi 500.
+20 jodo, phir 40, phir 15. Line 75 hai. In teen ke saath chalne wala chaotha hop mat jodo. 720 mein se 500 ghatao. Line 220 hai. Woh 220 ek second ka adhoora kaam hai, latency nahi. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
 
-Fix bhi do alag hain. Latency ka service time kam karna ho to hop ghatayo, jaise bekaar database round trip hatao. Throughput badhana ho to zyada kaam parallel karo, jaise scalability chapter ki extra machines, ya mehnga kaam queue ke peeche slow path pe le jao. Dono fixes ek button nahi hain. Agar aap sirf CPU upgrade karke service time 75 se 60 karte ho, aur arrival 720 hi rahe, capacity shayad thodi badhe, lekin aapne gap ko measure kiye bina jeet nahi maanni chahiye.
+## Common mistakes
 
-### 3.2 Kya mat milao
-
-75 aur 220 ko plus karke 295 mat banao. Woh number kisi cheez ka nahi hai. 75 milliseconds ek request ka service budget hai. 220 requests per second ek rate gap hai. Inhe jodna wahi galti hai jaise aap 5 kilometer aur 5 hours ko jod do. Interviewer ko turant pata chalega. Alag lines pe likho. Left side latency. Right side throughput. Beech mein queue ka arrow jo dikhaye ki gap latency ko badha sakta hai.
-
-Bolne ki line practice karo: 'One request waits 75 milliseconds on this path. The system finishes 500 per second, and 720 arrive, so 220 per second are not covered. Those wait in a queue, which adds latency beyond 75.' Isme teen facts hain aur koi private IRCTC number nahi. Agar aap sirf 'the site is slow' bolte ho, aapne na hop bataya na gap. Slow ek complaint hai. 75 aur 220 ek diagnosis hai.
-
-## 4. Dono numbers ek saath
-
-Jawab ka order fix rakho. Pehle latency define karo, phir is path ka 75 ms. Phir throughput define karo, phir 500 aur 720 aur gap 220. Phir ek line: queue latency ko 75 se aage le jaati hai jab gap positive ho. Phir ruko. Agar woh poochhe kaun sa hop sabse bada hai, bolo database 40 ms. Agar woh poochhe fix kya hai, bolo pehle gap band karo ya hops kaato, aur batao dono alag hain.
-
-### 4.1 Definition pehle
-
-Beginner aksar number pehle bolta hai kyunki number yaad hai. 75 tab tak kamzor hai jab tak aap yeh na kaho ki yeh teen hops ka sum hai. 220 tab tak kamzor hai jab tak aap yeh na kaho ki yeh arrival minus capacity hai. Definition number ko source deti hai. Source ke bina interviewer sochega ki aapne company ka andar ka dashboard dekh liya. Aapne lesson assumption jodi hai. Yeh farak credibility ka hai.
-
-Ek hi saans mein cache, shard, aur microservice mat kholo. Is sawal ka scope do numbers aur queue ka direction hai. Aage ke chapters cache aur shard ko unke apne numbers denge. Yahan unka naam lena sirf itna hai ki ek hop kam karna latency ka kaam hai aur machines jodna throughput ka, aur woh tab jab request split ho sake. Itna link kaafi hai. Poora design yahan redraw mat karo.
-
-### 4.2 Assumption zor se bolo
-
-Company ka naam isliye hai kyunki ticket jaise flow mein latency aur throughput dono dikhna asaan hai. Ek request ka wait alag hai, aur tatkal jaise busy minute mein kitni requests finish hoti hain woh alag hai. Aap yeh nahi jaante ki unka asal p95 kya hai, aur aap use guess karke confident mat bano. Guess ko assumption bolo aur chhota rakho taaki math haath se ho sake. Bada round number bhi theek hai jab aap use assumption kahte ho.
-
-Assignment mein aap teesra hop badloge aur gap bhi. Naye numbers pe purana 75 aur 220 galat ho jayenge. Method yahi rehna chahiye: hops likho, jodo, arrival likho, capacity likho, subtract karo, units alag rakho. Jab method rehe, naya scene darata nahi. Jab sirf 75 yaad ho, naya scene aapko khali kar deta hai. Isliye program ko yaad mat karo. Program ko check ki tarah chalao.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Latency is the wait for one request. Throughput is how many finish per second. | Latency ek request ka wait hai. Throughput ek second mein kitni finish hoti hain.
-line: On this path the hops add up to 75 milliseconds. | Is path pe hops ka sum 75 milliseconds hai.
-line: Capacity is 500 per second and 720 arrive, so the gap is 220. | Capacity 500 per second hai aur 720 aati hain, isliye gap 220 hai.
-line: I will not add milliseconds to requests per second. | Main milliseconds ko requests per second mein nahi jodunga.
-line: Queue 75 millisecond service time ke upar wait jodti hai.
-line: Yeh figures lesson assumption hain, koi private measurement nahi.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Ek saath chalne wale hops ko jodna. Parallel kaam max leta hai, yog nahi.
+- 1000 ko 75 ms se divide karke service throughput kehna jab kai workers chal rahe hon.
+- 220 ko latency kehna. Woh arrivals minus capacity hai.
+- 720 ko naapa hua peak kehna. Woh lesson assumption hai.
 
 ## Summary
 
-- **1. Latency: ek request ka wait.** Har hop ka apna reason hai. App slow ho to code ya lock dekho. Database slow ho to query ya index dekho, jo SQL course ka topic hai. Network slow ho to distance ya extra round trip dekho. Teeno ko ek 'server slow hai' mein mat ghulao. Interviewer poochhega kaun sa hop. Aapke paas teen numbers hone chahiye aur unka sum. 20 plus 40 plus 15 aap calculator ke bina bhi kar sakte ho, kyunki yeh chhote integers hain.
-- **2. Throughput: ek second ka kaam.** Capacity ko peak CPU mat samajh lena jab tak aapne measure na kiya ho. Yahan 500 ek di hui assumption hai, taaki subtraction seedhi rahe. Agar asli system 500 tab karta hai jab database healthy hai, aur database slow ho jaaye, to capacity girti hai. Tab gap aur badhta hai. Interview mein bolo: 'Given capacity 500 and arrival 720, the uncovered rate is 220 per second.' Given wala word assumption ko visible rakhta hai.
-- **3. Queue latency badhati hai.** Ek chhota dry run karo. Second 1 pe 220 requests line mein hain aur koi purani line nahi hai. Capacity 500 hai, lekin arrival 720 thi, isliye 220 bachi. Agar agli second bhi wahi gap rahe, line 440 ho jaati hai. Latency tab '75 ms' nahi reh sakti, kyunki 440 requests ka wait service time se bada ho jayega. Yahan main exact queue delay ka formula nahi chahata. Main yeh chahta hoon ki aap direction sahi bolo: line lambi, wait zyada, throughput tab bhi 500.
-- **4. Dono numbers ek saath.** Beginner aksar number pehle bolta hai kyunki number yaad hai. 75 tab tak kamzor hai jab tak aap yeh na kaho ki yeh teen hops ka sum hai. 220 tab tak kamzor hai jab tak aap yeh na kaho ki yeh arrival minus capacity hai. Definition number ko source deti hai. Source ke bina interviewer sochega ki aapne company ka andar ka dashboard dekh liya. Aapne lesson assumption jodi hai. Yeh farak credibility ka hai.
-- **5. Edge.** Agar network hop na ho to 60 ms, lekin phir aap woh scene alag se bolo.
+- Latency ek request ka intezar hai. Throughput hai kitni ek second mein khatam hoti hain.
+- Sequential hops judte hain. Lesson path 75 ms print karta hai.
+- Parallel hops dheeme hop ko lete hain, yog ko nahi.
+- 720 arrivals aur 500 capacity har second 220 ka gap print karte hain.
+- Queue us gap ko rok sakti hai aur wait kar rahi requests ko dheema karti hai.
 
-## Practice Questions
+## Practice
 
-1. App 20 ms, database 40 ms, network 15 ms. Total latency kitni hai?
-
-:::answer
-**Jawab:** Teen hops same unit mein hain, isliye jod do.
-
-1. 20 plus 40 = 60.
-2. 60 plus 15 = 75.
-3. Unit milliseconds hai, seconds nahi.
-4. Jawab 75 ms hai is path ka service time.
-
-**Edges:** Agar network hop na ho to 60 ms, lekin phir aap woh scene alag se bolo.
-:::
-
-2. Capacity 500 per second hai aur arrival 720. Gap kitna hai?
+1. LatencyBudget kya print karta hai?
 
 :::answer
-**Jawab:** Arrival mein se capacity ghatao. Users mat ginna.
-
-1. 720 minus 500 likho.
-2. Farq 220 hai.
-3. Unit requests per second hai.
-4. Yeh 220 har second queue mein jud sakte hain.
-
-**Edges:** Agar arrival 500 ho to gap 0 hai. Agar arrival 400 ho to 100 spare hai, problem nahi.
+75. Hops 20, 40, aur 15 ms hain, ek ke baad ek.
 :::
 
-3. Cache 5 ms lage aur database skip ho. Naya sum kya hai agar app 20 aur network 15 rahe?
+2. ThroughputGap kya print karta hai, aur unit kya hai?
 
 :::answer
-**Jawab:** Database ki jagah cache ka hop lagao, phir jodo.
-
-1. Hops ab 20, 5, aur 15 hain.
-2. 20 plus 5 = 25.
-3. 25 plus 15 = 40.
-4. Naya service time 40 ms hai, purana 75 nahi.
-
-**Edges:** Agar cache miss pe database phir se aata hai to 5 plus 40 extra ho sakta hai. Miss wala path alag hai.
+220. Yeh woh requests per second hain jo khatam nahi hoti, kyunki 720 aati hain aur 500 khatam hoti hain.
 :::
 
-4. Do second tak gap 220 raha aur shuru ki line khaali thi. Doosri second ke end pe line kitni lambi hai?
+3. Hops kab nahi jodoge?
 
 :::answer
-**Jawab:** Har second gap ko line mein jodo. Throughput ko line se mat ghatao dobara, gap pehle se leftover hai.
-
-1. Second 1 ke baad line 220 hai.
-2. Second 2 mein phir 220 judte hain.
-3. 220 plus 220 = 440.
-4. Service time ab bhi alag se 75 ms hai, line ka wait extra hai.
-
-**Edges:** Agar beech mein capacity badh jaaye to gap badlega. Yeh dry run constant gap maanta hai.
+Jab woh ek saath chalein. Request tab dheeme hop ka wait karti hai, total ka nahi.
 :::
 
-5. Kya 75 aur 220 ko jod kar 295 banana theek hai?
-
-:::answer
-**Jawab:** Units alag hain, isliye sum bekaar hai.
-
-1. 75 milliseconds hai.
-2. 220 requests per second hai.
-3. Inhe plus karna kilometers aur hours ko plus karne jaisa hai.
-4. Jawab: nahi, 295 kisi metric ka naam nahi hai.
-
-**Edges:** Dono ko ek sentence mein rakh sakte ho, lekin alag units ke saath, ek number bana kar nahi.
-:::
-
-6. Arrival 400 ho jaye aur capacity 500 rahe. Gap ka sign kya kehta hai?
-
-:::answer
-**Jawab:** Chhota arrival matlab spare capacity, queue nahi badhti.
-
-1. 400 minus 500 = -100, ya 500 minus 400 = 100 spare.
-2. Positive uncovered gap nahi hai.
-3. Line is second nahi badhti is assumption pe.
-4. Latency phir bhi hops ka sum hai, spare us sum ko automatic zero nahi karta.
-
-**Edges:** Agar arrival phir se 720 ho jaye to spare khatam aur gap wapas 220.
-:::
-
-## Assignment
-
-LatencyBudget mein network ko 30 kar do aur naya sum paper pe likho. ThroughputGap mein arrival 900 aur capacity 600 kar do aur naya gap likho. Dono results ke saath ek line likho ki units alag hain isliye aapne unhe joda nahi, aur yeh lesson assumption hai, IRCTC ka private number nahi.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Latency aur throughput mein farak kya hai?
+Latency kaise badh sakti hai jab throughput flat rahe?
 ---
-Latency ek request ka wait hai, send se response tak. Is lesson mein woh teen hops ka sum hai: 20 plus 40 plus 15, matlab 75 milliseconds. Throughput ek second mein kitni requests finish hoti hain. Is lesson mein capacity 500 per second hai.
-
-Dono ek dusre ko replace nahi karte. Request tez ho sakti hai aur phir bhi arrival capacity se badi ho sakti hai. Tab gap 220 per second hai. Interview mein pehle definition, phir number, phir unit. Ek hi word performance se kaam mat chalao.
+Workers ek second mein constant number khatam karte hain. Extra arrivals wait karti hain. Wait latency hai. Completion rate nahi badli.
 :::
 
 :::qa
-Queue latency ko kaise badalti hai?
+75 ms path ke baare mein kya maanta hai?
 ---
-Service time woh hissa hai jab request counter pe process ho rahi hai, is lesson mein 75 ms. Usse pehle agar line hai, to woh wait bhi user ke latency mein judta hai. Gap 220 per second ho to line har second lambi hoti hai, isliye wait badhta hai jabki finish rate 500 pe atka rahe.
-
-Isliye aap 'hum 75 ms hain' tab hi bol sakte ho jab queue khaali ho ya bahut chhoti ho. Positive gap ke saath woh line jhoot hai. Fix ya to capacity badhao, ya arrival kam karo, ya hops kaat ke service time kam karo. Teeno alag actions hain.
+Ki app, database, aur network ek ke baad ek hote hain. Parallel call isme judi nahi hoti.
 :::
 
 :::qa
-Kaun sa hop sabse bada hai is example mein?
+Kya 500 vendor ka benchmark hai?
 ---
-Database 40 milliseconds hai, app 20 hai, network 15 hai. Sabse bada hop database hai. Iska matlab yeh nahi ki har system mein database hi sabse bada hota hai. Iska matlab hai is lesson path mein pehle database dekho agar aap service time katna chahte ho.
-
-Aap index ya extra round trip ka naam le sakte ho bina yeh kahe ki IRCTC ka query slow hai. Aapke paas unka query plan nahi hai. Aapke paas teen assumption numbers hain. Unme se max bolo, phir kaho ki real system mein aap measure karke confirm karoge.
+Nahi. Woh lesson assumption hai, 720 ki tarah. Useful hissa subtraction hai. Yeh lesson number assumption hai jise aap inputs se dubara nikaal sakte ho.
 :::
 
 :::qa
-Kya yeh numbers IRCTC ke dashboard se hain?
+Capacity gap kya hai?
 ---
-Nahi. 20, 40, 15, 500, aur 720 lesson assumptions hain. Ek system jaise IRCTC mein ek ticket request ka wait aur busy minute ka finish rate alag-alag dikhte hain, yeh idea hai. Unka asal latency, QPS, ya SLA is chapter ka number nahi hai.
-
-Aap interview mein yahi disclaimer do. Assumptions chhoti isliye rakhi gayi hain taaki aap jod aur subtract haath se kar sako. Bada secret number banana credibility nahi badhata. Jo number aap explain kar sako, wahi rakho.
+Arrivals minus jo service usi second mein khatam karti hai. Yahan woh 220 hai. Backlog us rate se badhta hai jab tak arrivals na girein ya capacity na badhe.
 :::
 
 :::qa
-Machines jodne se latency automatic kyun nahi girti?
+Latency budget kaise kharch karte ho?
 ---
-Extra machines throughput badha sakti hain jab kaam split ho sake, jaise scalability chapter mein. Ek request ke hops tabhi kam honge jab aap us request ke path se kaam hatao. Do machines ek slow query ko automatic tez nahi karti agar dono wahi query chalaati hain.
-
-Isliye pehle sawal yeh hai ki problem service time hai ya queue. Queue hai to capacity ya arrival dekho. Service time hai to sabse bada hop dekho. Galat fix se aap boxes jodoge aur 40 ms wala database hop wahi ka wahi reh jayega.
+Har sequential hop ko 75 ms ka hissa do aur hops jodna band karo jab yog budget paar kar jaaye. Parallel kaam max kharch karta hai, ek aur addition nahi.
 :::
 
-:::qa
-Aap jawab kis order mein dete ho?
----
-Pehle latency ki definition, phir 75 ms aur teen hops. Phir throughput ki definition, phir 500, 720, aur gap 220. Phir ek line ki positive gap queue wait jodta hai. Phir ruko, kyunki agla sawal unka hona chahiye.
+## Problems
 
-Agar agla sawal hop ka ho to database 40 ms bolo. Agar agla sawal fix ka ho to gap aur hops ko alag actions batao. Company ka private number invent mat karo. Yeh order sunne wale ko yeh dikhata hai ki aap do metrics ko milaa nahi rahe.
-:::
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

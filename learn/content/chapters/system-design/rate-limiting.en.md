@@ -1,57 +1,34 @@
 ---
-title: "Rate Limiting"
+title: "Rate limiting"
 slug: rate-limiting
 section: system-design
-description: "Rate limiting counts calls with a token bucket and a leaky bucket, because one client can consume the whole service. An empty token bucket rejects. A leaky bucket spills past capacity."
-tags: [rate-limit, token-bucket, leaky-bucket]
+description: "Five tokens and seven calls print 5 allowed and 2 rejected. A leaky bucket spills 3 and holds 4."
+tags: ["rate-limit","token-bucket","leaky-bucket"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota.  The two programs in this chapter print 5 2 and 3 4. Both are lesson assumptions.
+One client can send enough calls to crowd everyone else out. A rate limit counts and refuses the overflow. A token bucket spends a token per allowed call and rejects a call when the bucket is empty. A leaky bucket lets water out at a steady rate and spills what does not fit. HTTP uses 429 for too many requests. The lesson numbers are small on purpose so you can recompute them: 5 and 7, then a capacity of 4.
 
-Start with 5 tokens and 7 requests. Each allowed request spends one token. Five are allowed and two are rejected. The print is 5 2. Capacity is 4, leak is 1 each tick, arrivals are 3, 3, and 3. Spill totals 3 and the water left is 4. Do not add them together when the units differ. refilling tokens inside a program that was written with a fixed bucket and no refill.
+## Definition
+
+TokenBucket starts at 5 tokens. Seven calls spend five and reject two. The print is 5 2. The program does not refill. A real token bucket adds tokens as time passes, up to a burst. This file is the empty-bucket moment only. LeakyBucket starts empty, capacity 4, leak 1 each tick, arrivals 3, 3, 3. First tick takes 3, water is 3. Second tick leaks to 2 and takes 2 of 3, so 1 spills and water is 4. Third tick leaks to 3 and takes 1 of 3, so 2 more spill. Spilled is 3 and water is 4. The print is 3 4. Refusing with 429 tells the client to slow down. A silent drop hides the limit.
+
+Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+
+## Example
+
+Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
 
 :::diagram
-title: Request 101 is rejected
-caption: The limit in this lesson is 100 requests in the window. Request 101 is rejected. The counter resets when the window ends. These are lesson numbers.
-lane: request 1 | allowed
-lane: request 101 | rejected | 429
+title: Two calls find an empty bucket
+caption: This lesson bucket starts with 5 tokens and sees 7 calls. Five calls are allowed and two are rejected. A rejected call is the one that finds no token.
+lane: calls 1 to 5 | token spent | allowed
+lane: calls 6 and 7 | no token | rejected
 :::
 
-## 1. Why a limit exists
-
-A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota.  The wrong line is: refilling tokens inside a program that was written with a fixed bucket and no refill.
-
-### 1.1 What the word means
-
-A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota. Say this definition before the number, or the listener thinks you saw a Razorpay dashboard. 
-
-The boundary is: refilling tokens inside a program that was written with a fixed bucket and no refill. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 1.2 The path of one request
-
-A call arrives, the bucket spends a token or leaks a unit, and the leftover decides allow or spill. Do not break this path into more than three boxes until the first path is clear.  This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-If the middle piece fails, a later number can still print, but the person's result is wrong. refilling tokens inside a program that was written with a fixed bucket and no refill. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## 2. Token bucket
-
-The first program TokenBucket.java prints 5 2. Start with 5 tokens and 7 requests. Each allowed request spends one token. Five are allowed and two are rejected. The print is 5 2. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.1 Trace on paper
-
-Start with 5 tokens and 7 requests. Each allowed request spends one token. Five are allowed and two are rejected. The print is 5 2. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This trace is the checkpoint for a token bucket and a leaky bucket. Do not memorize 5 2. When the input changes, the result changes, and the method does not. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.2 The program
-
-Start with 5 tokens and 7 requests. Each allowed request spends one token. Five are allowed and two are rejected. The print is 5 2. Read the comment. It states what the lesson numbers mean. The name Razorpay is not a claim in that comment. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-If you run the program first and memorize 5 2, you freeze when the next input arrives. Paper wins. The program is the check. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches a token bucket and a leaky bucket. Start with 5 tokens and 7 requests. Each allowed request spends one token. Five are allowed and two are rejected. The print is 5 2. The output is 5 2. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 5 2.
+The bucket starts with 5 tokens and sees 7 calls. Each allowed call spends one.
 
 ```java TokenBucket.java run
 public class TokenBucket {
@@ -80,23 +57,7 @@ public class TokenBucket {
 5 2
 ```
 
-## 3. Leaky bucket
-
-The second program LeakyBucket.java prints 3 4. Capacity is 4, leak is 1 each tick, arrivals are 3, 3, and 3. Spill totals 3 and the water left is 4. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.1 The second trace
-
-Capacity is 4, leak is 1 each tick, arrivals are 3, 3, and 3. Spill totals 3 and the water left is 4. Do not add this trace to the first output 5 2 unless the units match. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-Edge: If only five requests arrive, the token bucket prints 5 0, with nothing rejected. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.2 The second program
-
-Capacity is 4, leak is 1 each tick, arrivals are 3, 3, and 3. Spill totals 3 and the water left is 4. Each tick, leak one, then take min of room and arrival. Spill is arrival minus take. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key.
-
-The two outputs, 5 2 and 3 4, are different sentences. Do not add them into a new metric. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches a token bucket and a leaky bucket. Capacity is 4, leak is 1 each tick, arrivals are 3, 3, and 3. Spill totals 3 and the water left is 4. The output is 3 4. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 3 4.
+Capacity is 4. Each tick leaks 1, then arrivals of 3, 3, and 3 try to fill it.
 
 ```java LeakyBucket.java run
 public class LeakyBucket {
@@ -125,177 +86,90 @@ public class LeakyBucket {
 3 4
 ```
 
-## 4. How to say it
+Requirements: one client cannot consume the whole service, and a refusal should be visible. Estimate: 5 tokens, 7 calls, capacity 4, leak 1, arrivals 3, 3, 3. High-level design: allowed calls spend a token, the empty calls are rejected. Deep dive: 5 2, then 3 4. Trade-off: a hard reject protects everyone else and gives the client a 429. A queue instead of a reject hides the overload until the line is huge.
 
-Say: A token bucket allows 5 of 7 calls in this lesson and rejects 2. A leaky bucket spills 3 and ends with 4. Then say 5 2 and 3 4 with their units. Then stop. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
 
-### 4.1 The order
+## Dry run
 
-A token bucket allows 5 of 7 calls in this lesson and rejects 2. A leaky bucket spills 3 and ends with 4. That line has both the definition and the room for the number. A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota.
+Tokens 5, 4, 3, 2, 1, then 0, then 0. Allowed is 5. Rejected is 2. Print 5 2. Leaky: water 3, then 4 with 1 spilled, then 4 with 2 more spilled. Print 3 4. Read the print again and check each digit against that walk before you trust the diagram.
 
-Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about a token bucket and a leaky bucket. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Common mistakes
 
-### 4.2 The assumption
-
-refilling tokens inside a program that was written with a fixed bucket and no refill. Replace that wrong line with the assumption. nine requests against five tokens would print 5 4. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-In the assignment you will change one input and match a new output of TokenBucket.java or LeakyBucket.java on paper. The old 5 2 becomes wrong then. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A token bucket allows 5 of 7 calls in this lesson and rejects 2. A leaky bucket spills 3 and ends with 4. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 5 2.
-line: The second checkpoint prints 3 4.
-line: A token bucket spends one token per allowed call. A leaky bucket lets water out at a fixed rate and spills the rest.
-line: These figures are a lesson assumption, not a private measurement.
-line: I will not invent an internal number for Razorpay. | Do not invent an internal number for Razorpay.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Treating this token program as a bucket that refills. It only spends.
+- Dropping the extra call with no status. 429 tells the client what happened.
+- Limiting so loosely that one client still crowds the others.
+- Describing a refill the program never does. This file only spends 5 tokens.
 
 ## Summary
 
-- **1. Why a limit exists.** A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota. Say this definition before the number, or the listener thinks you saw a Razorpay dashboard.
-- **2. Token bucket.** Start with 5 tokens and 7 requests. Each allowed request spends one token. Five are allowed and two are rejected. The print is 5 2. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. Leaky bucket.** Capacity is 4, leak is 1 each tick, arrivals are 3, 3, and 3. Spill totals 3 and the water left is 4. Do not add this trace to the first output 5 2 unless the units match.
-- **4. How to say it.** A token bucket allows 5 of 7 calls in this lesson and rejects 2. A leaky bucket spills 3 and ends with 4. That line has both the definition and the room for the number. A rate limit protects a service. The limit can be per user or global.
-- **5. Edge.** If only five requests arrive, the token bucket prints 5 0, with nothing rejected.
+- A token bucket spends one token per allowed call and rejects when empty.
+- Five tokens and seven calls print 5 allowed and 2 rejected.
+- A leaky bucket leaks on a tick and spills what does not fit. The print is 3 4.
+- 429 is the status that tells the client the limit was hit.
+- This token program does not refill. A production bucket adds tokens over time.
 
-## Practice Questions
+## Practice
 
-1. What does the first program print, and what is the rule?
-
-:::answer
-**Answer:** The output is 5 2. Write the rule on paper.
-
-1. Input: 5 tokens and 7 requests, no refill
-2. Rule: If tokens are greater than zero, spend one and count allowed. Otherwise count rejected.
-3. The result should be 5 2.
-4. Match the program. Do not make the program the first answer key.
-
-**Edges:** If only five requests arrive, the token bucket prints 5 0, with nothing rejected.
-:::
-
-2. What does the second program LeakyBucket.java print?
+1. What does TokenBucket print?
 
 :::answer
-**Answer:** The output is 3 4.
-
-1. Input: capacity 4, leak 1, arrivals 3 3 3
-2. Rule: Each tick, leak one, then take min of room and arrival. Spill is arrival minus take.
-3. Paper should give 3 4.
-4. Match the stdout line.
-
-**Edges:** If the input changes, nine requests against five tokens would print 5 4.
+5 2. Five calls spend a token and two find the bucket empty.
 :::
 
-3. Is it correct to add the two outputs?
+2. What does LeakyBucket print?
 
 :::answer
-**Answer:** Add them only when the units match. Otherwise no.
-
-1. The first output is 5 2.
-2. The second output is 3 4.
-3. Units: 5 2 is allowed then rejected. 3 4 is spilled then water left. Do not add the pairs together.
-4. A sum of different units is a useless metric.
-
-**Edges:** If both outputs are counts in the same unit, you may add them, and you still give the sum a name.
+3 4. Three units spill across the ticks, and the bucket ends full at 4.
 :::
 
-4. Do these numbers come from a Razorpay dashboard?
+3. What status should a rejected HTTP call use?
 
 :::answer
-**Answer:** No. They are a lesson assumption.
-
-1. The first number 5 2 is fixed in the source.
-2. The second number 3 4 is fixed too.
-3. Razorpay is only the example.
-4. Say the method, not a secret QPS.
-
-**Edges:** If the interviewer asks for real traffic, say you do not have it and you move forward by writing an assumption.
+429, so the client can tell a limit from a crash. A dropped connection does not say that.
 :::
 
-5. What is the wrong line you will not say?
-
-:::answer
-**Answer:** refilling tokens inside a program that was written with a fixed bucket and no refill.
-
-1. Wrong: refilling tokens inside a program that was written with a fixed bucket and no refill.
-2. Right definition: A token bucket spends one token per allowed call. A leaky bucket lets water out at a fixed rate and spills the rest.
-3. The number 5 2 belongs inside that definition.
-4. Keep them in separate sentences.
-
-**Edges:** nine requests against five tokens would print 5 4.
-:::
-
-6. What do you do when the input changes?
-
-:::answer
-**Answer:** Drop the old output and run the rule again.
-
-1. The old first output was 5 2.
-2. New case: nine requests against five tokens would print 5 4.
-3. The rule stays. The numbers are new.
-4. New paper, then change the program numbers and match.
-
-**Edges:** If the new input divides exactly, do not add an extra for rounding unless the rule says to round up.
-:::
-
-## Assignment
-
-Change TokenBucket requests from 7 to 9 and write 5 4 on paper. Keep LeakyBucket arrivals but set the third to 0 and recount the spill. Under that, write that this is not a Razorpay quota, it is a lesson assumption.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What does Rate Limiting mean?
+What is the difference between the two buckets?
 ---
-A rate limit protects a service. In a token bucket you hold tokens, each allowed request spends one, and tokens refill over time. This lesson's first program does not refill: seven calls against five tokens allow five and reject two. A leaky bucket leaks a fixed amount each tick, then accepts only what room remains. Past capacity is spilled, which you can map to HTTP 429. The limit can be per user or global. These are lesson numbers, not a provider's live quota.
-
- The wrong line is: refilling tokens inside a program that was written with a fixed bucket and no refill.
+The token bucket counts permission to send. The leaky bucket smooths how fast water leaves and spills the rest. The prints are 5 2 and 3 4.
 :::
 
 :::qa
-Why does the first program print 5 2?
+Why does the token program not refill?
 ---
-Start with 5 tokens and 7 requests. Each allowed request spends one token. Five are allowed and two are rejected. The print is 5 2. If tokens are greater than zero, spend one and count allowed. Otherwise count rejected.
-
-This is not a Razorpay dashboard. On paper, the input 5 tokens and 7 requests, no refill produces this number. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+So the empty moment is obvious. A real bucket adds tokens as time passes, up to a burst size. Say that if you describe a production limiter.
 :::
 
 :::qa
-Why does the second program print 3 4?
+Why 429?
 ---
-Capacity is 4, leak is 1 each tick, arrivals are 3, 3, and 3. Spill totals 3 and the water left is 4. Each tick, leak one, then take min of room and arrival. Spill is arrival minus take.
-
-The edge is: If only five requests arrive, the token bucket prints 5 0, with nothing rejected. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+It is the HTTP status for too many requests. The client can back off. A 500 would look like your bug.
 :::
 
 :::qa
-Why not turn both numbers into one metric?
+What happens if the limit is per IP and many users share one address?
 ---
-The units are: 5 2 is allowed then rejected. 3 4 is spilled then water left. Do not add the pairs together. A sum across different units is not the name of anything.
-
-5 2 and 3 4 are different sentences. Say both in the interview. Do not add them into a new number. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+They share one bucket and crowd each other. A limit needs a key that matches the thing you are protecting, such as a user id.
 :::
 
 :::qa
-What is the first line in the interview?
+When would you queue instead of reject?
 ---
-A token bucket allows 5 of 7 calls in this lesson and rejects 2. A leaky bucket spills 3 and ends with 4. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-After that, 5 2 and 3 4 with their units. Then stop. Do not invent a private Razorpay number. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+When a short delay is acceptable and a refusal is not. The queue then has a depth, and the rate-limit chapter's reject becomes the queue chapter's wait.
 :::
 
-:::qa
-What do you do if the input changes?
----
-nine requests against five tokens would print 5 4. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Problems
 
-The old 5 2 or 3 4 is not automatically still right. Run the rule again. That is the method of a lesson assumption. This is not a private Razorpay number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-:::
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

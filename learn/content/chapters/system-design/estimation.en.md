@@ -1,16 +1,25 @@
 ---
-title: "Back-of-the-envelope Estimation"
+title: "Back-of-the-envelope estimation"
 slug: estimation
 section: system-design
-description: "Estimation writes an assumption and multiplies. Users times actions become requests. Rows times bytes times copies become storage, because these are lesson numbers, not a company's traffic."
-tags: [estimation, back-of-the-envelope, qps, storage]
+description: "1000 users taking 20 actions print 20000 requests. 20000 rows, 500 bytes, and 2 copies print 20000000 bytes."
+tags: ["estimation","assumption","storage"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS.  The two programs in this chapter print 20000 and 20000000. Both are lesson assumptions.
+A design without a number cannot choose a database, a cache, or a machine count. Estimation is the multiply you show, with every input labeled as an assumption. 1000 users times 20 actions is 20000 requests in this lesson. It is not a measurement. 20000 rows times 500 bytes times 2 copies is 20000000 bytes. Change an assumption and the product changes. That is the skill. A round number you cannot derive is a guess wearing a unit.
 
-The lesson assumption is 1000 users and 20 actions each, for one day. 1000 times 20 is 20000 requests. 20000 rows, 500 bytes each, and 2 copies, primary plus one replica. 20000 times 500 times 2 is 20000000 bytes. Do not add them together when the units differ. quoting a huge QPS with no assumption behind it.
+## Definition
+
+DailyRequests multiplies 1000 by 20 and prints 20000. Say the unit: requests in the period you assumed, here a day only if you said the 20 actions are daily. The file does not say per second. Do not divide by 86400 unless you add that step out loud. StorageBytes multiplies 20000 rows by 500 bytes by 2 copies and prints 20000000. The 2 is a primary plus one replica. A third copy would change the product. Powers of ten keep the arithmetic checkable. Round after the multiply, not before, or you hide the assumption inside the rounding. Every earlier chapter's 2500, 75 ms, and 5 tokens was this same habit: label the input, run the operation, read the print.
+
+Use the same four moves on every design in this course. Requirements come first: who calls, what must succeed, and what is allowed to wait. The estimate comes second, and every input that is not a definition is a lesson assumption. It is not a company's traffic. Write the assumption beside the multiply so a reader can change it and run the arithmetic again. The high-level design is the diagram. One box is one machine or one store. One arrow is one hop. There is no circle of anonymous steps. The deep dive is the program the build runs. If it prints 7, the lesson is the division that produced 7. The trade-off is the sentence after the number: name what got faster and what got worse. A cache is faster and staler. A replica serves more reads and can lag. A shard shrinks the hot set and makes a join harder. If you cannot name the loss, the drawing is unfinished.
+
+## Example
+
+Brute force is one bigger box and a hope that it keeps up. The better step splits the work and still leaves one hot spot, one stale copy, or one retry that does the work twice. The optimal step is the diagram plus the program: boxes and arrows for the shape, and a number you can recompute from the lesson assumptions.
 
 :::diagram
 title: Lesson numbers, not a company's traffic
@@ -18,39 +27,7 @@ caption: These are lesson assumptions. If 10 percent of 1 million accounts are a
 lane: 1 million users | 10 percent active | 100 thousand a day
 :::
 
-## 1. The assumption first
-
-Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS.  The wrong line is: quoting a huge QPS with no assumption behind it.
-
-### 1.1 What the word means
-
-Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS. Say this definition before the number, or the listener thinks you saw a LinkedIn dashboard. 
-
-The boundary is: quoting a huge QPS with no assumption behind it. If you say that line, you will attach the next number to the wrong system. Keep the definition and the wrong line together. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 1.2 The path of one request
-
-Write the users, multiply by actions, then multiply rows by bytes and by copies. Do not break this path into more than three boxes until the first path is clear.  This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-If the middle piece fails, a later number can still print, but the person's result is wrong. quoting a huge QPS with no assumption behind it. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## 2. Requests
-
-The first program DailyRequests.java prints 20000. The lesson assumption is 1000 users and 20 actions each, for one day. 1000 times 20 is 20000 requests. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.1 Trace on paper
-
-The lesson assumption is 1000 users and 20 actions each, for one day. 1000 times 20 is 20000 requests. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This trace is the checkpoint for a back-of-the-envelope estimate. Do not memorize 20000. When the input changes, the result changes, and the method does not. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 2.2 The program
-
-The lesson assumption is 1000 users and 20 actions each, for one day. 1000 times 20 is 20000 requests. Read the comment. It states what the lesson numbers mean. The name LinkedIn is not a claim in that comment. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-If you run the program first and memorize 20000, you freeze when the next input arrives. Paper wins. The program is the check. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches a back-of-the-envelope estimate. The lesson assumption is 1000 users and 20 actions each, for one day. 1000 times 20 is 20000 requests. The output is 20000. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 20000.
+Lesson assumption: 1000 users, 20 actions each. The print is the product.
 
 ```java DailyRequests.java run
 public class DailyRequests {
@@ -70,23 +47,7 @@ public class DailyRequests {
 20000
 ```
 
-## 3. Storage
-
-The second program StorageBytes.java prints 20000000. 20000 rows, 500 bytes each, and 2 copies, primary plus one replica. 20000 times 500 times 2 is 20000000 bytes. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.1 The second trace
-
-20000 rows, 500 bytes each, and 2 copies, primary plus one replica. 20000 times 500 times 2 is 20000000 bytes. Do not add this trace to the first output 20000 unless the units match. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-Edge: If you forget the replica and use 1 copy, storage is 10000000 bytes, half of 20000000. Hide the edge and that is what the interviewer will ask, so write it next to the trace. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-### 3.2 The second program
-
-20000 rows, 500 bytes each, and 2 copies, primary plus one replica. 20000 times 500 times 2 is 20000000 bytes. bytes = rows times bytesEach times copies. That is the rule in the code. If your paper gives a different number, read the rule again. Do not turn the code into an answer key. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-The two outputs, 20000 and 20000000, are different sentences. Do not add them into a new metric. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-This program teaches a back-of-the-envelope estimate. 20000 rows, 500 bytes each, and 2 copies, primary plus one replica. 20000 times 500 times 2 is 20000000 bytes. The output is 20000000. The numbers are fixed in the source, so every run matches, and there is no input prompt. This is real arithmetic on the JDK, not a play about a distributed system. Walk the steps on paper, then match 20000000.
+Lesson assumption: 20000 rows, 500 bytes each, a primary and one replica.
 
 ```java StorageBytes.java run
 public class StorageBytes {
@@ -106,177 +67,156 @@ public class StorageBytes {
 20000000
 ```
 
-## 4. How to say it
+Requirements: you can defend a machine count or a disk size from inputs a listener can change. Estimate: 1000, 20, 20000 rows, 500 bytes, 2 copies. High-level design: users become requests, rows become bytes, copies multiply the bytes. Deep dive: 20000 requests, 20000000 bytes. Trade-off: a rough multiply is fast to argue and wrong when an assumption is wrong. Measuring later replaces the assumption. It does not replace the habit of writing it down.
 
-Say: I write the lesson assumption first. One thousand users times twenty actions is twenty thousand requests. Storage keeps two copies, so the bytes are twenty million. Then say 20000 and 20000000 with their units. Then stop. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Speak the design in an order a listener can check. Start with the requirement in one sentence: what must succeed, and what may wait. Then read the assumption out loud, including the unit. A rate per second is not the same claim as a count per day. The program's print is the next sentence, and a pencil should reach it. If the print is a count of machines, say the division and the round-up. If it is a lag, say the subtraction. If it is a remainder, say the modulus. If it is a product, say each factor. The diagram comes after the number so the boxes explain a result. Point at one box and say what it stores. Point at one arrow and say what it carries. Then say the trade-off as a loss: name what got worse because something else got better. A cache is faster and can be stale. A replica adds reads and can lag. A shard shrinks a machine and forces some queries to ask every slice. Stop there. A vendor name does not make the number more real. If the listener changes one input, recompute before you defend the old print. The person who can recompute understood the chapter. The person who memorized 7, or 75, or 140, without the inputs, will miss as soon as the assumption moves. Keep the concept-model label when the file is a stand-in. A loop that refuses five writes is not a partitioned cluster. Calling it one is a worse mistake than the refusal. Write the unit beside the print before you move to the next box. Say whether that number is a count of machines, a duration in seconds, or a size in bytes, so two different units never get added.
 
-### 4.1 The order
+## Dry run
 
-I write the lesson assumption first. One thousand users times twenty actions is twenty thousand requests. Storage keeps two copies, so the bytes are twenty million. That line has both the definition and the room for the number. Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS.
+1000 times 20 is 20000. Print 20000. 20000 times 500 is 10000000. Times 2 is 20000000. Print 20000000. If the replica disappears, drop the 2 and the bytes halve. Read the print again and check each digit against that walk before you trust the diagram.
 
-Stopping is part of the answer. Do not open a cache, a shard, a queue, and a microservice in one breath when the question is about a back-of-the-envelope estimate. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+## Common mistakes
 
-### 4.2 The assumption
-
-quoting a huge QPS with no assumption behind it. Replace that wrong line with the assumption. 2000 users at 20 actions would be 40000 requests, not 20000. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-In the assignment you will change one input and match a new output of DailyRequests.java or StorageBytes.java on paper. The old 20000 becomes wrong then. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: I write the lesson assumption first. One thousand users times twenty actions is twenty thousand requests. Storage keeps two copies, so the bytes are twenty million. | This is the first line, because the definition comes before the number.
-line: The first checkpoint prints 20000.
-line: The second checkpoint prints 20000000.
-line: An estimate is an assumption you can recompute, not a memorized traffic chart.
-line: These figures are a lesson assumption, not a private measurement.
-line: I will not invent an internal number for LinkedIn. | Do not invent an internal number for LinkedIn.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Stating 20000 as observed traffic. The program multiplied two assumptions.
+- Dividing by 86400 without saying you wanted requests per second.
+- Rounding each input before the multiply, which hides the real product.
+- Forgetting the replica in the byte count. Two copies are the 2 in the program.
 
 ## Summary
 
-- **1. The assumption first.** Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS. Say this definition before the number, or the listener thinks you saw a LinkedIn dashboard.
-- **2. Requests.** The lesson assumption is 1000 users and 20 actions each, for one day. 1000 times 20 is 20000 requests. Write this order on paper before the program. If the result is off by a zero, check the operator. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-- **3. Storage.** 20000 rows, 500 bytes each, and 2 copies, primary plus one replica. 20000 times 500 times 2 is 20000000 bytes. Do not add this trace to the first output 20000 unless the units match.
-- **4. How to say it.** I write the lesson assumption first. One thousand users times twenty actions is twenty thousand requests. Storage keeps two copies, so the bytes are twenty million. That line has both the definition and the room for the number. Storage is rows times bytes times copies. Peak is a separate assumption. None of these figures is a company's private QPS.
-- **5. Edge.** If you forget the replica and use 1 copy, storage is 10000000 bytes, half of 20000000.
+- An estimate is a labeled multiply. The inputs are lesson assumptions.
+- 1000 users times 20 actions prints 20000 requests.
+- 20000 rows times 500 bytes times 2 copies prints 20000000 bytes.
+- Do not turn the daily product into per second unless you add that division.
+- Change one assumption and say the new product. That is the whole method.
 
-## Practice Questions
+## Practice
 
-1. What does the first program print, and what is the rule?
-
-:::answer
-**Answer:** The output is 20000. Write the rule on paper.
-
-1. Input: 1000 users and 20 actions
-2. Rule: requests = users times actions. Do not divide by seconds unless the question asked for per second.
-3. The result should be 20000.
-4. Match the program. Do not make the program the first answer key.
-
-**Edges:** If you forget the replica and use 1 copy, storage is 10000000 bytes, half of 20000000.
-:::
-
-2. What does the second program StorageBytes.java print?
+1. What does DailyRequests print?
 
 :::answer
-**Answer:** The output is 20000000.
-
-1. Input: 20000 rows, 500 bytes, 2 copies
-2. Rule: bytes = rows times bytesEach times copies.
-3. Paper should give 20000000.
-4. Match the stdout line.
-
-**Edges:** If the input changes, 2000 users at 20 actions would be 40000 requests, not 20000.
+20000. It is 1000 times 20, a lesson count of requests, not a measured peak.
 :::
 
-3. Is it correct to add the two outputs?
+2. What does StorageBytes print?
 
 :::answer
-**Answer:** Add them only when the units match. Otherwise no.
-
-1. The first output is 20000.
-2. The second output is 20000000.
-3. Units: 20000 is requests per day in this lesson. 20000000 is bytes. Do not add them.
-4. A sum of different units is a useless metric.
-
-**Edges:** If both outputs are counts in the same unit, you may add them, and you still give the sum a name.
+20000000. That is 20000 rows times 500 bytes times 2 copies.
 :::
 
-4. Do these numbers come from a LinkedIn dashboard?
+3. What changes if you drop the replica?
 
 :::answer
-**Answer:** No. They are a lesson assumption.
-
-1. The first number 20000 is fixed in the source.
-2. The second number 20000000 is fixed too.
-3. LinkedIn is only the example.
-4. Say the method, not a secret QPS.
-
-**Edges:** If the interviewer asks for real traffic, say you do not have it and you move forward by writing an assumption.
+The copies input becomes 1, and the byte product halves to 10000000. Say the new assumption out loud.
 :::
 
-5. What is the wrong line you will not say?
-
-:::answer
-**Answer:** quoting a huge QPS with no assumption behind it.
-
-1. Wrong: quoting a huge QPS with no assumption behind it.
-2. Right definition: An estimate is an assumption you can recompute, not a memorized traffic chart.
-3. The number 20000 belongs inside that definition.
-4. Keep them in separate sentences.
-
-**Edges:** 2000 users at 20 actions would be 40000 requests, not 20000.
-:::
-
-6. What do you do when the input changes?
-
-:::answer
-**Answer:** Drop the old output and run the rule again.
-
-1. The old first output was 20000.
-2. New case: 2000 users at 20 actions would be 40000 requests, not 20000.
-3. The rule stays. The numbers are new.
-4. New paper, then change the program numbers and match.
-
-**Edges:** If the new input divides exactly, do not add an extra for rounding unless the rule says to round up.
-:::
-
-## Assignment
-
-Change users in DailyRequests from 1000 to 2000 and write 40000 on paper. Change copies in StorageBytes from 2 to 3 and write the new bytes. Under that, write that this is not LinkedIn traffic, it is a lesson assumption, and the peak is not hidden inside the average.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What does Back-of-the-envelope Estimation mean?
+What is an estimate in this course?
 ---
-Back-of-the-envelope estimation starts by writing the assumption, then multiplying. Throughput, how many requests finish in one second, is not the same as a user count. Here the lesson assumption is 1000 users and 20 actions each, so daily requests are 20000. Storage is rows times bytes times copies. A replica, a copy of the data, is why the copy count is 2: primary plus one replica. Peak is a separate assumption. This lesson does not hide a peak inside the average. None of these figures is a company's private QPS.
-
- The wrong line is: quoting a huge QPS with no assumption behind it.
+A multiply of inputs you wrote down. 1000 times 20 prints 20000. The inputs are lesson assumptions, not a company's traffic.
 :::
 
 :::qa
-Why does the first program print 20000?
+How many machines cover 2500 at 400 each?
 ---
-The lesson assumption is 1000 users and 20 actions each, for one day. 1000 times 20 is 20000 requests. requests = users times actions. Do not divide by seconds unless the question asked for per second.
-
-This is not a LinkedIn dashboard. On paper, the input 1000 users and 20 actions produces this number. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+7. Six machines cover 2400. The program rounds up so the remainder still has a machine.
 :::
 
 :::qa
-Why does the second program print 20000000?
+What is the latency of the sequential path?
 ---
-20000 rows, 500 bytes each, and 2 copies, primary plus one replica. 20000 times 500 times 2 is 20000000 bytes. bytes = rows times bytesEach times copies. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-The edge is: If you forget the replica and use 1 copy, storage is 10000000 bytes, half of 20000000. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+75 ms. The hops are 20, 40, and 15, one after another. Parallel hops would take the max instead.
 :::
 
 :::qa
-Why not turn both numbers into one metric?
+What does round robin print for 10 requests and 3 servers?
 ---
-The units are: 20000 is requests per day in this lesson. 20000000 is bytes. Do not add them. A sum across different units is not the name of anything. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-20000 and 20000000 are different sentences. Say both in the interview. Do not add them into a new number. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+4 3 3. Ten is not divisible by three, so the first server receives one extra request.
 :::
 
 :::qa
-What is the first line in the interview?
+Which server does least connections pick?
 ---
-I write the lesson assumption first. One thousand users times twenty actions is twenty thousand requests. Storage keeps two copies, so the bytes are twenty million. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-After that, 20000 and 20000000 with their units. Then stop. Do not invent a private LinkedIn number. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+Index 1. The open jobs are 2, 0, and 1, and 0 is the smallest. The lesson number is an assumption you can recompute from the inputs.
 :::
 
 :::qa
-What do you do if the input changes?
+What does the TTL cache print?
 ---
-2000 users at 20 actions would be 40000 requests, not 20000. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
-
-The old 20000 or 20000000 is not automatically still right. Run the rule again. That is the method of a lesson assumption. This is not a private LinkedIn number, because it is a lesson assumption. Run the rule again on paper, write the unit in the sentence, and trust the program only when the paper matches.
+1 3. Only the menu lookup at tick 2 is still fresh. The other three lookups miss.
 :::
 
+:::qa
+How many lesson lookups reach the CDN origin?
+---
+2. Two of the five edge flags are misses. Six hits of a 200 KB file avoid 1200 KB.
+:::
+
+:::qa
+What is the replica lag in the lesson?
+---
+6 versions. The primary is at 40 and the replica is at 34. Seven of ten sample reads have lag zero.
+:::
+
+:::qa
+Where does user 42 live with 4 shards?
+---
+Shard 2, because 42 mod 4 is 2. The six sample users put 3 keys on the hottest shard.
+:::
+
+:::qa
+What do the two CAP stand-ins print?
+---
+Both print 5. One refuses 5 writes. The other accepts 5 and calls that the divergence. They are concept models, not a cluster.
+:::
+
+:::qa
+What is a majority of 5?
+---
+3. That is floor of 5 over 2, plus 1. R + W greater than N is the extra overlap rule, and 3 + 3 is greater than 5.
+:::
+
+:::qa
+How long does a backlog of 300 take to drain at 25 a second?
+---
+12 seconds. The queue stores the overflow. It does not by itself finish more jobs per second.
+:::
+
+:::qa
+What does the token bucket print?
+---
+5 2. Five calls are allowed and two are rejected. The leaky bucket then prints 3 spilled and 4 held.
+:::
+
+:::qa
+What does StatusClass print?
+---
+3 2 1. Three codes are successes, two are client errors, and one is a server error.
+:::
+
+:::qa
+Why is the idempotent total 140?
+---
+The second 100 uses the same key and does not add. 100 plus 40 is 140. Without a key the same amounts print 240.
+:::
+
+:::qa
+What do you say after every number?
+---
+The assumption that produced it, and the trade-off. A cache is faster and staler. A replica reads more and can lag. A shard shrinks a machine and spreads queries.
+:::
+
+## Problems
+
+Read these next. They are the AWS, PostgreSQL, HTTP, MDN, and Redis pages behind this course.
+
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

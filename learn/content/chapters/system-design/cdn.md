@@ -1,56 +1,33 @@
 ---
-title: "Content Delivery Network"
+title: "Content delivery network"
 slug: cdn
 section: system-design
-description: "CDN edge pe file ki copy rakhta hai, origin source hota hai. Hit edge se milta hai, miss origin tak jaata hai, kyunki door ke user ko badi file ke liye lamba wait nahi chahiye."
-tags: [cdn, edge, origin, cache]
+description: "Paanch lookups mein se do phir bhi origin tak jaati hain. 200 KB file ke chhe edge hits 1200 KB bachat hain."
+tags: ["cdn","edge","origin"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-CDN, content delivery network, users ke paas caches ka set hai. Latency yahan ek file request ka wait hai. Hit edge pe jawab milta hai. Miss woh request hai jo edge nahi de paati, isliye origin tak jaati hai. CDN images aur video chunks ke liye acchi jagah hai. Woh private balance ke liye kharab jagah hai jo har click pe badalta hai. Ek system jaise Netflix ek popular image paas ke edge se de sakta hai, har play pe ek origin se nahi. Is chapter ke do programs 2 aur 1200 print karte hain. Dono lesson assumption hain.
+Jo user origin se door hai woh badi file ke har byte ka wait karta hai. CDN us user ke paas edge pe copy rakhta hai. Hit wahi se serve hota hai. Miss phir bhi origin tak jaata hai, aur edge agle user ke liye response store karta hai. Yeh wahi hit aur miss idea hai jo cache ka hai, copy database ke paas ki jagah network edge pe. Personalized HTML ek shared edge key ke liye kharab fit hai. Public image achha fit hai.
 
-Paanch flags batate hain ki edge pe file pehle se hai ya nahi: true, true, false, true, false. Do flags false hain, isliye do requests origin tak jaati hain. Lesson assumption 200 KB ki image aur 6 edge hits hai. 200 guna 6 barabar 1200 KB hai jo origin ko nahi bhejne pade. Inhe ek dusre mein mat jodna jab units alag hon. per-user secret ko CDN pe rakhna aur ummeed karna ki woh private aur fresh rahega.
+## Definition
+
+CdnOrigin paanch booleans pe chalta hai. Do false hain, isliye origin count 2 hai. Baaki teen edge hits hain aur origin kuch nahi dekhta. CdnSaved 200 KB ke lesson size ko 6 edge hits se guna karta hai aur 1200 print karta hai. Woh 1200 is lesson mein woh kilobytes hain jo origin ne nahi bheje, kisi vendor ka bill nahi. Edge key tab badalni chahiye jab bytes badlein. Jo cookie HTML badle uska matlab hai edge ko har viewer ke liye ek object reuse nahi karna chahiye. Edge pe invalidation app ke paas ek cache ke delete se dheemi hoti hai, kyunki kai edges copy rakhti hain.
+
+Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+
+## Example
+
+Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
 
 :::diagram
-title: Edge hit, origin sirf miss pe
-caption: Edge ke paas copy ho to origin ko request nahi dikhti. Miss origin tak jaati hai, phir edge response rakh leta hai.
+title: The edge answers a hit
+caption: If the edge has a copy, the origin sees no request. A miss goes to the origin, and then the edge stores the response.
 lane: browser | edge cache | origin
 :::
 
-## 1. Edge aur origin
-
-CDN, content delivery network, users ke paas caches ka set hai. Latency yahan ek file request ka wait hai. Hit edge pe jawab milta hai. Miss woh request hai jo edge nahi de paati, isliye origin tak jaati hai. CDN images aur video chunks ke liye acchi jagah hai. Woh private balance ke liye kharab jagah hai jo har click pe badalta hai. Ek system jaise Netflix ek popular image paas ke edge se de sakta hai, har play pe ek origin se nahi. Galat line yeh hai: per-user secret ko CDN pe rakhna aur ummeed karna ki woh private aur fresh rahega.
-
-### 1.1 Shabd ka matlab
-
-CDN, content delivery network, users ke paas caches ka set hai. Latency yahan ek file request ka wait hai. Hit edge pe jawab milta hai. Miss woh request hai jo edge nahi de paati, isliye origin tak jaati hai. CDN images aur video chunks ke liye acchi jagah hai. Woh private balance ke liye kharab jagah hai jo har click pe badalta hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Netflix ka dashboard dekh liya. Ek system jaise Netflix ek popular image paas ke edge se de sakta hai, har play pe ek origin se nahi.
-
-Boundary yeh hai: per-user secret ko CDN pe rakhna aur ummeed karna ki woh private aur fresh rahega. Agar aap yeh line bol doge, aap agla number galat system pe laga doge. Isliye definition aur galat line dono ek saath yaad rakho. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 1.2 Ek request ka rasta
-
-Player edge se maangta hai. Hit bytes de deta hai. Miss origin tak jaati hai aur edge bhar sakti hai. Is raste ko teen se zyada boxes mein mat todna jab tak pehla rasta saaf na ho. Ek system jaise Netflix ek popular image paas ke edge se de sakta hai, har play pe ek origin se nahi.
-
-Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin user ka result galat hoga. per-user secret ko CDN pe rakhna aur ummeed karna ki woh private aur fresh rahega. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## 2. Origin tak gayi requests
-
-Pehla program CdnOrigin.java output 2 deta hai. Paanch flags batate hain ki edge pe file pehle se hai ya nahi: true, true, false, true, false. Do flags false hain, isliye do requests origin tak jaati hain. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 2.1 Paper pe trace
-
-Paanch flags batate hain ki edge pe file pehle se hai ya nahi: true, true, false, true, false. Do flags false hain, isliye do requests origin tak jaati hain. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh trace origin ke aage ek edge cache ka checkpoint hai. 2 ko ratta mat banao. Input badlega to result badlega, method nahi. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 2.2 Program
-
-Paanch flags batate hain ki edge pe file pehle se hai ya nahi: true, true, false, true, false. Do flags false hain, isliye do requests origin tak jaati hain. Comment padho. Wahan lesson numbers ka matlab likha hai. Netflix ka naam wahan claim ki tarah nahi hai. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Agar aap program ko pehle chala kar 2 yaad karte ho, agla input aate hi atak jaoge. Isliye paper jeetta hai, program check hai. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program origin ke aage ek edge cache samjhane ke liye hai. Paanch flags batate hain ki edge pe file pehle se hai ya nahi: true, true, false, true, false. Do flags false hain, isliye do requests origin tak jaati hain. Output 2 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 2 se milao.
+Paanch edge flags. False flag phir bhi origin tak jaata hai. Print batata hai kitne jaate hain.
 
 ```java CdnOrigin.java run
 public class CdnOrigin {
@@ -70,23 +47,7 @@ public class CdnOrigin {
 2
 ```
 
-## 3. Edge ne kitne KB bachaye
-
-Doosra program CdnSaved.java output 1200 deta hai. Lesson assumption 200 KB ki image aur 6 edge hits hai. 200 guna 6 barabar 1200 KB hai jo origin ko nahi bhejne pade. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.1 Doosra trace
-
-Lesson assumption 200 KB ki image aur 6 edge hits hai. 200 guna 6 barabar 1200 KB hai jo origin ko nahi bhejne pade. Is trace ko pehle program ke output 2 se mat jodo jab tak units same na hon. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Edge: Agar paanchon flags true hon, origin count 0 hai. Edge ko chhupaoge to interviewer wahi poochhega, isliye use trace ke saath likh kar rakho. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.2 Doosra program
-
-Lesson assumption 200 KB ki image aur 6 edge hits hai. 200 guna 6 barabar 1200 KB hai jo origin ko nahi bhejne pade. File size ko edge hits se multiply karo. Misses se mat karo. Yahi rule code mein hai. Agar aapka paper alag number de, rule dobara padho, code ko answer key mat banao.
-
-Dono outputs, 2 aur 1200, alag sentences hain. Ek sentence mein unhe plus karke naya metric mat banao. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program origin ke aage ek edge cache samjhane ke liye hai. Lesson assumption 200 KB ki image aur 6 edge hits hai. 200 guna 6 barabar 1200 KB hai jo origin ko nahi bhejne pade. Output 1200 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 1200 se milao.
+Lesson file 200 KB hai. Edge unmein se 6 serve karta hai. Print woh kilobytes hain jo origin ne nahi bheje.
 
 ```java CdnSaved.java run
 public class CdnSaved {
@@ -105,177 +66,90 @@ public class CdnSaved {
 1200
 ```
 
-## 4. Interview mein kaise bolo
+Requirements: door user ko public file bina har baar origin ka wait kiye milni chahiye. Estimate: paanch lookups, do misses, 200 KB file, chhe hits. High-level design: browser, edge, origin. Deep dive: origin 2 print karta hai. Bachi kilobytes 1200 print hoti hain. Trade-off: edge shared bytes ke liye tez hai aur us page ke liye aukha hai jo har logged-in user ke liye alag ho.
 
-Bolo: CDN hit edge pe milta hai. Miss origin tak jaati hai. Yeh counts lesson assumption hain. Phir 2 aur 1200 ko unke units ke saath bolo. Phir ruko. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
 
-### 4.1 Order
+## Dry run
 
-CDN hit edge pe milta hai. Miss origin tak jaati hai. Yeh counts lesson assumption hain. Is line mein definition aur number dono hain. CDN, content delivery network, users ke paas caches ka set hai. Latency yahan ek file request ka wait hai. Hit edge pe jawab milta hai. Miss woh request hai jo edge nahi de paati, isliye origin tak jaati hai. CDN images aur video chunks ke liye acchi jagah hai. Woh private balance ke liye kharab jagah hai jo har click pe badalta hai.
+Flags true, true, false, true, false. Falses gino: 2. 2 print karo. Phir 200 guna 6 hai 1200. 1200 print karo. 200 aur 6 lesson assumptions hain. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
 
-Rukna hissa hai. Cache, shard, queue, aur microservice ek saans mein mat kholo agar sawal origin ke aage ek edge cache ka hai. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+## Common mistakes
 
-### 4.2 Assumption
-
-per-user secret ko CDN pe rakhna aur ummeed karna ki woh private aur fresh rahega. Us galat line ko assumption se replace karo. 200 KB pe 8 edge hits 1600 KB bachayenge, 1200 nahi. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Assignment mein aap ek input badloge aur CdnOrigin.java ya CdnSaved.java ka naya output paper se milao ge. Purana 2 tab galat ho jayega. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: A CDN hit is served at the edge. A miss still goes to the origin. These counts are a lesson assumption. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: Pehla checkpoint 2 print karta hai.
-line: Doosra checkpoint 1200 print karta hai.
-line: Edge user ke paas ki cache hai. Origin file ka source hai.
-line: Yeh figures lesson assumption hain, private measurement nahi.
-line: I will not invent an internal number for Netflix. | Main Netflix ka andar ka number invent nahi karunga.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Personalized page ko ek shared edge object se bhejna.
+- Edge hit ko origin traffic ginnna. Origin ne sirf misses dekhe.
+- 1200 ko naapa hua bill kehna. Yeh is lesson mein 200 guna 6 hai.
+- Yeh expect karna ki edge delete har sheher se usi pal gayab ho jaaye.
 
 ## Summary
 
-- **1. Edge aur origin.** CDN, content delivery network, users ke paas caches ka set hai. Latency yahan ek file request ka wait hai. Hit edge pe jawab milta hai. Miss woh request hai jo edge nahi de paati, isliye origin tak jaati hai. CDN images aur video chunks ke liye acchi jagah hai. Woh private balance ke liye kharab jagah hai jo har click pe badalta hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Netflix ka dashboard dekh liya. Ek system jaise Netflix ek popular image paas ke edge se de sakta hai, har play pe ek origin se nahi.
-- **2. Origin tak gayi requests.** Paanch flags batate hain ki edge pe file pehle se hai ya nahi: true, true, false, true, false. Do flags false hain, isliye do requests origin tak jaati hain. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Edge ne kitne KB bachaye.** Lesson assumption 200 KB ki image aur 6 edge hits hai. 200 guna 6 barabar 1200 KB hai jo origin ko nahi bhejne pade. Is trace ko pehle program ke output 2 se mat jodo jab tak units same na hon.
-- **4. Interview mein kaise bolo.** CDN hit edge pe milta hai. Miss origin tak jaati hai. Yeh counts lesson assumption hain. Is line mein definition aur number dono hain. Latency yahan ek file request ka wait hai. Hit edge pe jawab milta hai.
-- **5. Edge.** Agar paanchon flags true hon, origin count 0 hai.
+- CDN edge pe cache hai. Origin source hai.
+- Paanch lesson lookups mein se do miss hoti hain aur origin tak jaati hain. Print 2 hai.
+- 200 KB file ke chhe hits 1200 KB print karte hain jo origin ne nahi bheje.
+- Shared public bytes edge pe fit hain. Jo page har user pe badle woh nahi.
+- Edge invalidation kai copies tak jaati hai, isliye woh ek local delete nahi hai.
 
-## Practice Questions
+## Practice
 
-1. Pehla program kya print karta hai aur rule kya hai?
-
-:::answer
-**Jawab:** Output 2 hai. Rule paper pe likho.
-
-1. Input: edge flags true, true, false, true, false
-2. Rule: Request ko origin traffic tabhi gino jab edge flag false ho.
-3. Result 2 hona chahiye.
-4. Program se milao, program ko pehli answer key mat banao.
-
-**Edges:** Agar paanchon flags true hon, origin count 0 hai.
-:::
-
-2. Doosra program CdnSaved.java kya print karta hai?
+1. CdnOrigin kya print karta hai?
 
 :::answer
-**Jawab:** Output 1200 hai.
-
-1. Input: 200 KB file aur 6 edge hits
-2. Rule: File size ko edge hits se multiply karo. Misses se mat karo.
-3. Paper 1200 de.
-4. Stdout ki line se milao.
-
-**Edges:** Agar input badle to 200 KB pe 8 edge hits 1600 KB bachayenge, 1200 nahi.
+2. Paanch edge flags mein se do false hain, isliye woh requests origin tak jaati hain.
 :::
 
-3. Kya dono outputs ko jodna theek hai?
+2. CdnSaved kya print karta hai?
 
 :::answer
-**Jawab:** Tabhi jodo jab units same hon. Warna nahi.
-
-1. Pehla output 2 hai.
-2. Doosra output 1200 hai.
-3. Units: 2 origin requests ki ginati hai. 1200 kilobytes hain. Inhe mat jodo.
-4. Alag units ka sum bekaar metric hai.
-
-**Edges:** Agar dono outputs same unit ke counts hon, tab sum ka matlab bolo, tab bhi naya naam do.
+1200. Lesson file 200 KB hai aur edge use 6 baar serve karta hai.
 :::
 
-4. Kya yeh numbers Netflix ke dashboard se hain?
+3. Ek edge key kya share nahi karni chahiye?
 
 :::answer
-**Jawab:** Nahi. Yeh lesson assumption hai.
-
-1. Pehla number 2 source mein fixed hai.
-2. Doosra number 1200 bhi fixed hai.
-3. Netflix sirf example hai.
-4. Aap method bolo, secret QPS nahi.
-
-**Edges:** Agar interviewer asal traffic pooche, bolo ki woh aapke paas nahi hai aur aap assumption likh kar aage badhte ho.
+Woh response jo user ke saath badle, jaise woh page jisme us user ka naam ho.
 :::
 
-5. Galat line kya hai jo aap nahi bolenge?
-
-:::answer
-**Jawab:** per-user secret ko CDN pe rakhna aur ummeed karna ki woh private aur fresh rahega.
-
-1. Galat: per-user secret ko CDN pe rakhna aur ummeed karna ki woh private aur fresh rahega.
-2. Sahi definition: Edge user ke paas ki cache hai. Origin file ka source hai.
-3. Number 2 us definition ke andar aata hai.
-4. Dono ko alag sentences mein rakho.
-
-**Edges:** 200 KB pe 8 edge hits 1600 KB bachayenge, 1200 nahi.
-:::
-
-6. Input badalne pe aap kya karte ho?
-
-:::answer
-**Jawab:** Purana output chhodo aur rule dubara chalao.
-
-1. Purana pehla output 2 tha.
-2. Naya case: 200 KB pe 8 edge hits 1600 KB bachayenge, 1200 nahi.
-3. Rule wahi hai, numbers naye hain.
-4. Naya paper, phir program ke numbers badal kar milao.
-
-**Edges:** Agar naya input exact divide ho jaaye to extra round up mat jodna, jab rule round up na kehta ho.
-:::
-
-## Assignment
-
-CdnOrigin ke flags mein ek aur false jod kar naya origin count paper pe likho, phir program se milao. CdnSaved ka edgeHits 6 se 8 karo aur 1600 check karo. Neeche likho ki 200 KB lesson assumption hai, Netflix ka asli poster size nahi.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Content Delivery Network ka matlab kya hai?
+CDN app cache se kaise alag hai?
 ---
-CDN, content delivery network, users ke paas caches ka set hai. Latency yahan ek file request ka wait hai. Hit edge pe jawab milta hai. Miss woh request hai jo edge nahi de paati, isliye origin tak jaati hai. CDN images aur video chunks ke liye acchi jagah hai. Woh private balance ke liye kharab jagah hai jo har click pe badalta hai.
-
-Ek system jaise Netflix ek popular image paas ke edge se de sakta hai, har play pe ek origin se nahi. Galat line yeh hai: per-user secret ko CDN pe rakhna aur ummeed karna ki woh private aur fresh rahega.
+Dono copies hain. CDN ki copy user ke paas baithti hai. App cache database ke paas baithta hai. Kisi bhi pe miss source tak jaata hai.
 :::
 
 :::qa
-Pehla program 2 kyun print karta hai?
+Origin count 2 kyun hai?
 ---
-Paanch flags batate hain ki edge pe file pehle se hai ya nahi: true, true, false, true, false. Do flags false hain, isliye do requests origin tak jaati hain. Request ko origin traffic tabhi gino jab edge flag false ho.
-
-Yeh Netflix ka dashboard nahi hai. Paper pe input edge flags true, true, false, true, false se yahi number aata hai. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Boolean list mein do false hain. Har false ek miss hai. Trues edge pe serve hote hain.
 :::
 
 :::qa
-Doosra program 1200 kyun print karta hai?
+200 aur 6 kahan se aate hain?
 ---
-Lesson assumption 200 KB ki image aur 6 edge hits hai. 200 guna 6 barabar 1200 KB hai jo origin ko nahi bhejne pade. File size ko edge hits se multiply karo. Misses se mat karo.
-
-Edge yeh hai: Agar paanchon flags true hon, origin count 0 hai. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Woh lesson assumptions hain. Program sirf unhe guna karta hai. Alag file size 1200 ko badal deta hai.
 :::
 
 :::qa
-Dono numbers ko ek metric kyun nahi banate?
+Personalized HTML kharab edge object kyun hai?
 ---
-Units yeh hain: 2 origin requests ki ginati hai. 1200 kilobytes hain. Inhe mat jodo. Alag unit ka sum kisi cheez ka naam nahi hai. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-2 aur 1200 alag sentences hain. Interview mein dono bolo, plus karke naya number mat banao. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Ek key ek user ka page doosre user ko dikha degi. Key ko un bytes ke saath badalna chahiye jo badalte hain, ya page shared edge ko chhod de.
 :::
 
 :::qa
-Interview mein pehli line kya hai?
+Edge invalidation dheemi kyun hai?
 ---
-CDN hit edge pe milta hai. Miss origin tak jaati hai. Yeh counts lesson assumption hain. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Uske baad 2 aur 1200 unke units ke saath. Phir ruko. Netflix ka private number invent mat karo. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Kai edges file rakhti hain. Delete ko un tak pahunchna hota hai. Jab tak woh na ho, kuch users purane bytes paate rehte hain.
 :::
 
-:::qa
-Input badle to kya karte ho?
----
-200 KB pe 8 edge hits 1600 KB bachayenge, 1200 nahi. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+## Problems
 
-Purana 2 ya 1200 tab automatic sahi nahi rehta. Rule dubara chalao. Yeh lesson assumption ka method hai. Yeh Netflix ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-:::
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)

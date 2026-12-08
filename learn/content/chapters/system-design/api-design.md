@@ -1,56 +1,33 @@
 ---
-title: "API Design"
+title: "API design"
 slug: api-design
 section: system-design
-description: "API resources nouns hain, jaise /orders/12. Status 2xx success hai, 4xx client ki galti, 5xx server ki, kyunki client ko agla step pata chalna chahiye."
-tags: [api, http, status-codes, resources]
+description: "Chhe status codes 3 safalta, 2 client errors, aur 1 server error mein girte hain. Do paths numeric id rakhte hain."
+tags: ["api","http","status"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-API ko resources ki tarah design karo, nouns jaise /orders/12, aur HTTP method ko verb ki tarah use karo. GET padhta hai, POST banata hai, PUT replace karta hai. 200 aur 201 success hain. 400 galat input hai. 404 ka matlab resource missing hai. 409 conflict hai. 429 ka matlab bahut saari calls hain. 500 server ki galti hai. Error body bataye ki client agla kya kar sakta hai. URL mein secret mat daalo, kyunki logs use rakh lete hain. Lists ko page size chahiye. Idempotency, matlab retry kaam do baar na kare, un writes pe hai jinhe client dohra sakta hai. Ek system jaise Myntra order ko /orders/12 pe rakh sakta hai aur items ki list uske neeche. Is chapter ke do programs 3 2 1 aur 2 print karte hain. Dono lesson assumption hain.
+API naam aur status ka promise hai, verbs ka dher nahi. Resources nouns hain. GET padhta hai. 2xx kehta hai call chali. 4xx kehta hai client ne woh bheja jo server nahi karega. 5xx kehta hai server fail hua. Client us class se decide karta hai ki retry kare ya nahi. 400 ko retry karna aam taur pe wahi galti phir bhejta hai. 500 ko retry shayad ek baar ke laayak ho, ek limit ke saath.
 
-Codes 200, 201, 400, 404, 500, aur 200 hain. Teen 2xx hain, do 4xx hain, aur ek 5xx hai. Print 3 2 1 hai. Paths /orders/12 aur /orders/12/items dono mein numeric id 12 hai. /health mein nahi. Count 2 hai. Inhe ek dusre mein mat jodna jab units alag hon. verb ko path mein daalna, jaise /getOrder, aur phir 200 ke andar error string se status guess karna.
+## Definition
+
+StatusClass 200, 201, 400, 404, 500, 200 pe chalta hai. Do hundreds aur ek aur 200 teen safalta hain. 400 aur 404 do client errors hain. 500 ek server error hai. Print 3 2 1 hai. ResourceIds paths ko slashes pe todta hai. /orders/12 aur /orders/12/items ka teesra hissa numeric hai. /health ka nahi. Print 2 hai. GET ko charge ya create nahi karna chahiye. POST create karta hai aur dohrana safe nahi hai jab tak aap idempotency key na jodo, jo agla chapter hai. Id path mein rakho jab URL ek cheez ka naam ho. List ko nakli id nahi chahiye.
+
+Is course ke har design pe wahi char moves lagao. Requirements pehle: kaun call karta hai, kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Estimate doosra hai, aur jo input definition nahi hai woh lesson assumption hai. Woh kisi company ka traffic nahi hai. Assumption ko multiply ke saath likho taaki padhne wala use badal kar hisaab phir chala sake. High-level design diagram hai. Ek box ek machine ya ek store hai. Ek arrow ek hop hai. Anonymous steps ka koi circle nahi hai. Deep dive woh program hai jo build chalati hai. Agar woh 7 print kare, lesson woh division hai jisne 7 banaya. Trade-off number ke baad wali sentence hai: bolo kya tez hua aur kya kharab hua. Cache tez hai aur purana ho sakta hai. Replica zyada reads serve karta hai aur lag kar sakta hai. Shard garam set chhota karta hai aur join mushkil karta hai. Agar aap nuksan ka naam na le sako, drawing adhoori hai.
+
+## Example
+
+Brute force ek bada box hai aur ummeed hai ki woh load sambhal lega. Better step kaam baantta hai aur phir bhi ek garam hissa, ek purani copy, ya ek retry chhod deta hai jo kaam do baar kare. Optimal step diagram aur program hai: shape ke liye boxes aur arrows, aur ek number jo aap lesson assumptions se dubara nikaal sako.
 
 :::diagram
-title: GET ek order padhta hai
-caption: Path ek order ka naam hai, 12. Verb GET hai, isliye call padhti hai. Body order 12 ka JSON hai, saare orders ki list nahi.
+title: GET reads one order
+caption: The path names one order, 12. The verb is GET, so the call reads. The body is JSON for order 12, not a list of every order.
 lane: client | GET /orders/12 | order service | 200 JSON
 :::
 
-## 1. Resource aur method
-
-API ko resources ki tarah design karo, nouns jaise /orders/12, aur HTTP method ko verb ki tarah use karo. GET padhta hai, POST banata hai, PUT replace karta hai. 200 aur 201 success hain. 400 galat input hai. 404 ka matlab resource missing hai. 409 conflict hai. 429 ka matlab bahut saari calls hain. 500 server ki galti hai. Error body bataye ki client agla kya kar sakta hai. URL mein secret mat daalo, kyunki logs use rakh lete hain. Lists ko page size chahiye. Idempotency, matlab retry kaam do baar na kare, un writes pe hai jinhe client dohra sakta hai. Ek system jaise Myntra order ko /orders/12 pe rakh sakta hai aur items ki list uske neeche. Galat line yeh hai: verb ko path mein daalna, jaise /getOrder, aur phir 200 ke andar error string se status guess karna.
-
-### 1.1 Shabd ka matlab
-
-API ko resources ki tarah design karo, nouns jaise /orders/12, aur HTTP method ko verb ki tarah use karo. GET padhta hai, POST banata hai, PUT replace karta hai. 200 aur 201 success hain. 400 galat input hai. 404 ka matlab resource missing hai. 409 conflict hai. 429 ka matlab bahut saari calls hain. 500 server ki galti hai. Error body bataye ki client agla kya kar sakta hai. URL mein secret mat daalo, kyunki logs use rakh lete hain. Lists ko page size chahiye. Idempotency, matlab retry kaam do baar na kare, un writes pe hai jinhe client dohra sakta hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Myntra ka dashboard dekh liya. Ek system jaise Myntra order ko /orders/12 pe rakh sakta hai aur items ki list uske neeche.
-
-Boundary yeh hai: verb ko path mein daalna, jaise /getOrder, aur phir 200 ke andar error string se status guess karna. Agar aap yeh line bol doge, aap agla number galat system pe laga doge. Isliye definition aur galat line dono ek saath yaad rakho. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 1.2 Ek request ka rasta
-
-Client noun path call karta hai, server status class chunta hai, aur body agla step batati hai. Is raste ko teen se zyada boxes mein mat todna jab tak pehla rasta saaf na ho. Ek system jaise Myntra order ko /orders/12 pe rakh sakta hai aur items ki list uske neeche. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Agar beech ka hissa fail ho, aage ka number tab bhi print ho sakta hai, lekin user ka result galat hoga. verb ko path mein daalna, jaise /getOrder, aur phir 200 ke andar error string se status guess karna. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## 2. Status class
-
-Pehla program StatusClass.java output 3 2 1 deta hai. Codes 200, 201, 400, 404, 500, aur 200 hain. Teen 2xx hain, do 4xx hain, aur ek 5xx hai. Print 3 2 1 hai. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 2.1 Paper pe trace
-
-Codes 200, 201, 400, 404, 500, aur 200 hain. Teen 2xx hain, do 4xx hain, aur ek 5xx hai. Print 3 2 1 hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh trace resources aur status codes ka checkpoint hai. 3 2 1 ko ratta mat banao. Input badlega to result badlega, method nahi. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 2.2 Program
-
-Codes 200, 201, 400, 404, 500, aur 200 hain. Teen 2xx hain, do 4xx hain, aur ek 5xx hai. Print 3 2 1 hai. Comment padho. Wahan lesson numbers ka matlab likha hai. Myntra ka naam wahan claim ki tarah nahi hai. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Agar aap program ko pehle chala kar 3 2 1 yaad karte ho, agla input aate hi atak jaoge. Isliye paper jeetta hai, program check hai. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program resources aur status codes samjhane ke liye hai. Codes 200, 201, 400, 404, 500, aur 200 hain. Teen 2xx hain, do 4xx hain, aur ek 5xx hai. Print 3 2 1 hai. Output 3 2 1 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 3 2 1 se milao.
+Codes 200, 201, 400, 404, 500, aur 200 hain. Har class gino.
 
 ```java StatusClass.java run
 public class StatusClass {
@@ -76,23 +53,7 @@ public class StatusClass {
 3 2 1
 ```
 
-## 3. Id wale paths
-
-Doosra program ResourceIds.java output 2 deta hai. Paths /orders/12 aur /orders/12/items dono mein numeric id 12 hai. /health mein nahi. Count 2 hai. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.1 Doosra trace
-
-Paths /orders/12 aur /orders/12/items dono mein numeric id 12 hai. /health mein nahi. Count 2 hai. Is trace ko pehle program ke output 3 2 1 se mat jodo jab tak units same na hon. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Edge: Code 301 is program mein nahi ginta, kyunki woh 2xx, 4xx, ya 5xx nahi hai. Edge ko chhupaoge to interviewer wahi poochhega, isliye use trace ke saath likh kar rakho. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-### 3.2 Doosra program
-
-Paths /orders/12 aur /orders/12/items dono mein numeric id 12 hai. /health mein nahi. Count 2 hai. Slash pe split karo aur path mein id tab maano jab teesra hissa sirf digits ho. Yahi rule code mein hai. Agar aapka paper alag number de, rule dobara padho, code ko answer key mat banao. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Dono outputs, 3 2 1 aur 2, alag sentences hain. Ek sentence mein unhe plus karke naya metric mat banao. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Yeh program resources aur status codes samjhane ke liye hai. Paths /orders/12 aur /orders/12/items dono mein numeric id 12 hai. /health mein nahi. Count 2 hai. Output 2 hai. Numbers source mein fixed hain, isliye har run same rehta hai, scanner nahi hai. Yeh asli JDK arithmetic hai, distributed system ka natak nahi. Paper pe steps chalao, phir 2 se milao.
+Paths /orders/12, /orders/12/items, aur /health hain. Un paths ko gino jinka teesra hissa digits ho.
 
 ```java ResourceIds.java run
 public class ResourceIds {
@@ -115,177 +76,90 @@ public class ResourceIds {
 2
 ```
 
-## 4. Interview mein kaise bolo
+Requirements: client safalta ko apni galti se aur aapke outage se alag kar sake. Estimate: chhe codes, teen paths. High-level design: client, GET /orders/12, order service, 200 JSON. Deep dive: 3 2 1 aur 2 paths jinke paas id hai. Trade-off: seedha 404 client ki madad karta hai aur yeh bata deta hai ki id missing hai. Ek 400 use chhupata hai aur dhundhla hai.
 
-Bolo: Resources nouns hain. 2xx success hai, 4xx client hai, 5xx server hai. In teen paths mein se do mein numeric id hai. Phir 3 2 1 aur 2 ko unke units ke saath bolo. Phir ruko. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Design us order mein bolo jise sunne wala check kar sake. Requirement ek sentence mein shuru karo: kya zaroor safal hona chahiye, aur kya wait kar sakta hai. Phir assumption awaaz se padho, unit ke saath. Ek second ki rate din ki ginti jaisa claim nahi hai. Program ka print agali sentence hai, aur pencil se wahan pahunchna chahiye. Agar print machines ki ginti hai, division aur upar round bolo. Agar lag hai, subtraction bolo. Agar remainder hai, modulus bolo. Agar product hai, har factor bolo. Diagram number ke baad aata hai taaki boxes result samjhayein. Ek box pe ungli rakho aur bolo woh kya rakhta hai. Ek arrow pe ungli rakho aur bolo woh kya le jaata hai. Phir trade-off ko nuksan ki tarah bolo: kya kharab hua kyunki kuch aur behtar hua. Cache tez hai aur purana ho sakta hai. Replica reads jodta hai aur lag kar sakta hai. Shard machine chhoti karta hai aur kuch queries ko har slice se puchwata hai. Yahin ruko. Vendor ka naam number ko zyada asal nahi banata. Agar sunne wala ek input badle, purani print ki hifazat se pehle dubara hisaab karo. Jo dubara nikaal sake usne chapter samjha. Jo 7, ya 75, ya 140, inputs ke bina yaad kare, assumption hilte hi chook jaayega. Jab file stand-in ho, concept-model ka label rakho. Jo loop paanch writes mana kare woh partitioned cluster nahi hai. Use cluster kehna mana karne se badi galti hai. Agle box pe jaane se pehle print ke saath unit likho, kyunki bina unit ke number adhoora rehta hai. Bolo yeh number machines ki ginti hai, seconds ki duration hai, ya bytes ka size hai, taaki do alag units kabhi ek saath na juden.
 
-### 4.1 Order
+## Dry run
 
-Resources nouns hain. 2xx success hai, 4xx client hai, 5xx server hai. In teen paths mein se do mein numeric id hai. Is line mein definition aur number dono hain. API ko resources ki tarah design karo, nouns jaise /orders/12, aur HTTP method ko verb ki tarah use karo. GET padhta hai, POST banata hai, PUT replace karta hai. 200 aur 201 success hain. 400 galat input hai. 404 ka matlab resource missing hai. 409 conflict hai. 429 ka matlab bahut saari calls hain. 500 server ki galti hai. Error body bataye ki client agla kya kar sakta hai. URL mein secret mat daalo, kyunki logs use rakh lete hain. Lists ko page size chahiye. Idempotency, matlab retry kaam do baar na kare, un writes pe hai jinhe client dohra sakta hai.
+200 safalta, 201 safalta, 400 client, 404 client, 500 server, 200 safalta. Yeh 3, 2, 1 hai. Paths: /orders/12 ka teesra hissa 12 hai, /orders/12/items ka teesra hissa 12 hai, /health ka aisa hissa nahi. 2 print karo. Print ko phir padho aur har digit ko is walk se milao, diagram pe bharosa karne se pehle.
 
-Rukna hissa hai. Cache, shard, queue, aur microservice ek saans mein mat kholo agar sawal resources aur status codes ka hai. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+## Common mistakes
 
-### 4.2 Assumption
-
-verb ko path mein daalna, jaise /getOrder, aur phir 200 ke andar error string se status guess karna. Us galat line ko assumption se replace karo. ek aur 500 jodne se 3 2 1 badal kar 3 2 2 ho jayega. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Assignment mein aap ek input badloge aur StatusClass.java ya ResourceIds.java ka naya output paper se milao ge. Purana 3 2 1 tab galat ho jayega. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: Resources are nouns. 2xx means success, 4xx means the client, 5xx means the server. Two of these three paths carry a numeric id. | Yeh pehli line hai, kyunki definition number se pehle aati hai.
-line: Pehla checkpoint 3 2 1 print karta hai.
-line: Doosra checkpoint 2 print karta hai.
-line: Resource ek noun hai jise client point kar sake. Status code batata hai agla kya karna hai.
-line: Yeh figures lesson assumption hain, private measurement nahi.
-line: I will not invent an internal number for Myntra. | Main Myntra ka andar ka number invent nahi karunga.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Har 4xx ko retry karna. Client wahi kharab request phir bhejega.
+- Charge ya create ke liye GET use karna. Read ka retry naya kaam nahi kare.
+- Har failure ko 200 aur error field mein chhupana. Status class hi signal hai.
+- Path mein verb rakhna jahan noun aur HTTP method pehle se action kehte hon.
 
 ## Summary
 
-- **1. Resource aur method.** API ko resources ki tarah design karo, nouns jaise /orders/12, aur HTTP method ko verb ki tarah use karo. GET padhta hai, POST banata hai, PUT replace karta hai. 200 aur 201 success hain. 400 galat input hai. 404 ka matlab resource missing hai. 409 conflict hai. 429 ka matlab bahut saari calls hain. 500 server ki galti hai. Error body bataye ki client agla kya kar sakta hai. URL mein secret mat daalo, kyunki logs use rakh lete hain. Lists ko page size chahiye. Idempotency, matlab retry kaam do baar na kare, un writes pe hai jinhe client dohra sakta hai. Is definition ko number se pehle bolo, warna sunne wala sochta hai ki aapne Myntra ka dashboard dekh liya. Ek system jaise Myntra order ko /orders/12 pe rakh sakta hai aur items ki list uske neeche.
-- **2. Status class.** Codes 200, 201, 400, 404, 500, aur 200 hain. Teen 2xx hain, do 4xx hain, aur ek 5xx hai. Print 3 2 1 hai. Paper pe yahi order likho, program se pehle. Agar result ek zero se alag hai, operator check karo. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-- **3. Id wale paths.** Paths /orders/12 aur /orders/12/items dono mein numeric id 12 hai. /health mein nahi. Count 2 hai. Is trace ko pehle program ke output 3 2 1 se mat jodo jab tak units same na hon.
-- **4. Interview mein kaise bolo.** Resources nouns hain. 2xx success hai, 4xx client hai, 5xx server hai. In teen paths mein se do mein numeric id hai. Is line mein definition aur number dono hain. 200 aur 201 success hain. 400 galat input hai. 404 ka matlab resource missing hai. 409 conflict hai. 429 ka matlab bahut saari calls hain. 500 server ki galti hai. Lists ko page size chahiye.
-- **5. Edge.** Code 301 is program mein nahi ginta, kyunki woh 2xx, 4xx, ya 5xx nahi hai.
+- 2xx safalta hai, 4xx client ki request hai, 5xx server hai. Print 3 2 1 hai.
+- 500 ko limit ke saath retry karo. 400 ko andha retry mat karo.
+- Teen lesson paths mein se do numeric id rakhte hain. Print 2 hai.
+- GET padhta hai. Woh create ya charge nahi karta.
+- 404 seedha hai aur missing id bataata hai. Dhundhla 400 use chhupata hai.
 
-## Practice Questions
+## Practice
 
-1. Pehla program kya print karta hai aur rule kya hai?
-
-:::answer
-**Jawab:** Output 3 2 1 hai. Rule paper pe likho.
-
-1. Input: codes 200 201 400 404 500 200
-2. Rule: 200 se 299 ko success gino, 400 se 499 ko client, aur 500 aur upar ko server.
-3. Result 3 2 1 hona chahiye.
-4. Program se milao, program ko pehli answer key mat banao.
-
-**Edges:** Code 301 is program mein nahi ginta, kyunki woh 2xx, 4xx, ya 5xx nahi hai.
-:::
-
-2. Doosra program ResourceIds.java kya print karta hai?
+1. StatusClass kya print karta hai?
 
 :::answer
-**Jawab:** Output 2 hai.
-
-1. Input: /orders/12, /orders/12/items, /health
-2. Rule: Slash pe split karo aur path mein id tab maano jab teesra hissa sirf digits ho.
-3. Paper 2 de.
-4. Stdout ki line se milao.
-
-**Edges:** Agar input badle to ek aur 500 jodne se 3 2 1 badal kar 3 2 2 ho jayega.
+3 2 1. Teen codes 2xx hain, do 4xx hain, aur ek 5xx hai.
 :::
 
-3. Kya dono outputs ko jodna theek hai?
+2. ResourceIds kya print karta hai?
 
 :::answer
-**Jawab:** Tabhi jodo jab units same hon. Warna nahi.
-
-1. Pehla output 3 2 1 hai.
-2. Doosra output 2 hai.
-3. Units: 3 2 1 status classes ki teen ginati hai. 2 paths ki ginati hai. Line 3 2 1 ko number 2 se mat jodo.
-4. Alag units ka sum bekaar metric hai.
-
-**Edges:** Agar dono outputs same unit ke counts hon, tab sum ka matlab bolo, tab bhi naya naam do.
+2. /orders/12 aur /orders/12/items ka teesra hissa numeric hai. /health ka nahi.
 :::
 
-4. Kya yeh numbers Myntra ke dashboard se hain?
+3. Kaun si class careful retry ke laayak hai?
 
 :::answer
-**Jawab:** Nahi. Yeh lesson assumption hai.
-
-1. Pehla number 3 2 1 source mein fixed hai.
-2. Doosra number 2 bhi fixed hai.
-3. Myntra sirf example hai.
-4. Aap method bolo, secret QPS nahi.
-
-**Edges:** Agar interviewer asal traffic pooche, bolo ki woh aapke paas nahi hai aur aap assumption likh kar aage badhte ho.
+5xx, ek limit ke saath. 4xx aam taur pe waise hi fail hoga agar aap use bina badle phir bhejo.
 :::
 
-5. Galat line kya hai jo aap nahi bolenge?
-
-:::answer
-**Jawab:** verb ko path mein daalna, jaise /getOrder, aur phir 200 ke andar error string se status guess karna.
-
-1. Galat: verb ko path mein daalna, jaise /getOrder, aur phir 200 ke andar error string se status guess karna.
-2. Sahi definition: Resource ek noun hai jise client point kar sake. Status code batata hai agla kya karna hai.
-3. Number 3 2 1 us definition ke andar aata hai.
-4. Dono ko alag sentences mein rakho.
-
-**Edges:** ek aur 500 jodne se 3 2 1 badal kar 3 2 2 ho jayega.
-:::
-
-6. Input badalne pe aap kya karte ho?
-
-:::answer
-**Jawab:** Purana output chhodo aur rule dubara chalao.
-
-1. Purana pehla output 3 2 1 tha.
-2. Naya case: ek aur 500 jodne se 3 2 1 badal kar 3 2 2 ho jayega.
-3. Rule wahi hai, numbers naye hain.
-4. Naya paper, phir program ke numbers badal kar milao.
-
-**Edges:** Agar naya input exact divide ho jaaye to extra round up mat jodna, jab rule round up na kehta ho.
-:::
-
-## Assignment
-
-StatusClass mein ek aur 500 jod kar naya 3 2 2 likho aur program se milao. ResourceIds mein /health ko /orders/9 se badal kar naya count 3 check karo. Neeche likho ki yeh Myntra ka API document nahi, lesson paths hain.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-API Design ka matlab kya hai?
+Resources nouns kyun hain?
 ---
-API ko resources ki tarah design karo, nouns jaise /orders/12, aur HTTP method ko verb ki tarah use karo. GET padhta hai, POST banata hai, PUT replace karta hai. 200 aur 201 success hain. 400 galat input hai. 404 ka matlab resource missing hai. 409 conflict hai. 429 ka matlab bahut saari calls hain. 500 server ki galti hai. Error body bataye ki client agla kya kar sakta hai. URL mein secret mat daalo, kyunki logs use rakh lete hain. Lists ko page size chahiye. Idempotency, matlab retry kaam do baar na kare, un writes pe hai jinhe client dohra sakta hai.
-
-Ek system jaise Myntra order ko /orders/12 pe rakh sakta hai aur items ki list uske neeche. Galat line yeh hai: verb ko path mein daalna, jaise /getOrder, aur phir 200 ke andar error string se status guess karna.
+URL cheez ka naam hai. Method batata hai aap uske saath kya karte ho. GET ke saath /orders/12 us ek order ko padhta hai. Path mein verb wahi baat do baar kehta hai aur bhatak jata hai.
 :::
 
 :::qa
-Pehla program 3 2 1 kyun print karta hai?
+3 2 1 kya ginta hai?
 ---
-Codes 200, 201, 400, 404, 500, aur 200 hain. Teen 2xx hain, do 4xx hain, aur ek 5xx hai. Print 3 2 1 hai. 200 se 299 ko success gino, 400 se 499 ko client, aur 500 aur upar ko server.
-
-Yeh Myntra ka dashboard nahi hai. Paper pe input codes 200 201 400 404 500 200 se yahi number aata hai. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Lesson list 200, 201, 400, 404, 500, 200 mein safalta, client errors, aur server errors.
 :::
 
 :::qa
-Doosra program 2 kyun print karta hai?
+400 retry kyun nahi?
 ---
-Paths /orders/12 aur /orders/12/items dono mein numeric id 12 hai. /health mein nahi. Count 2 hai. Slash pe split karo aur path mein id tab maano jab teesra hissa sirf digits ho.
-
-Edge yeh hai: Code 301 is program mein nahi ginta, kyunki woh 2xx, 4xx, ya 5xx nahi hai. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Server ne call samjhi aur mana kar diya. Wahi bytes phir mana honge. Request badlo, ya ruk jao.
 :::
 
 :::qa
-Dono numbers ko ek metric kyun nahi banate?
+Path mein id kab gini jaati hai?
 ---
-Units yeh hain: 3 2 1 status classes ki teen ginati hai. 2 paths ki ginati hai. Line 3 2 1 ko number 2 se mat jodo. Alag unit ka sum kisi cheez ka naam nahi hai.
-
-3 2 1 aur 2 alag sentences hain. Interview mein dono bolo, plus karke naya number mat banao. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Jab teesra hissa, khaali split piece aur resource name ke baad, sirf digits ho. /health us shape tak pahunchta hi nahi.
 :::
 
 :::qa
-Interview mein pehli line kya hai?
+Seedhe 404 ki keemat kya hai?
 ---
-Resources nouns hain. 2xx success hai, 4xx client hai, 5xx server hai. In teen paths mein se do mein numeric id hai. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-
-Uske baad 3 2 1 aur 2 unke units ke saath. Phir ruko. Myntra ka private number invent mat karo. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+Client jaanta hai id missing hai, jo useful hai, aur attacker jaanta hai id wahan nahi, jo aap nahi chahoge. Dhundhla status dono chhupata hai.
 :::
 
-:::qa
-Input badle to kya karte ho?
----
-ek aur 500 jodne se 3 2 1 badal kar 3 2 2 ho jayega. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
+## Problems
 
-Purana 3 2 1 ya 2 tab automatic sahi nahi rehta. Rule dubara chalao. Yeh lesson assumption ka method hai. Yeh Myntra ka private number nahi hai, kyunki yeh lesson assumption hai. Aap rule ko paper pe dobara chalao, unit sentence mein likho, aur program ko tabhi maano jab paper match kare.
-:::
+Ab yeh padho. Yeh AWS, PostgreSQL, HTTP, MDN, aur Redis ke pages hain jin pe yeh course khada hai.
 
+1. [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html)
+2. [CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+3. [SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+4. [DynamoDB partitions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.Partitions.html)
+5. [PostgreSQL high availability](https://www.postgresql.org/docs/current/high-availability.html)
+6. [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+7. [HTTP status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
+8. [Redis client-side caching](https://redis.io/docs/latest/develop/use/client-side-caching/)
