@@ -42,5 +42,6 @@
       "summary": "Green: refunds theek. Yellow: queue slow. Red: charges fail ho rahe hain.",
       "summaryEn": "Green: refunds are healthy. Yellow: the queue is slow. Red: charges are failing."
     }
-  ]
+  ],
+  "status": "soon"
 }

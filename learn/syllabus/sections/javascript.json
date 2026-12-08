@@ -90,5 +90,6 @@
       "summary": "Sync log, phir resolved promise ki microtask, fixed order.",
       "summaryEn": "A sync log, then the microtask of a resolved promise, in a fixed order."
     }
-  ]
+  ],
+  "status": "soon"
 }

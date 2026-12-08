@@ -126,5 +126,6 @@
       "summary": "Sync tab hai jab user jawab dekh raha ho. Async event tab hai jab baad ka kaam response ke baad ho sake.",
       "summaryEn": "Sync is for the answer the user is watching. An async event is for work that can happen after the response."
     }
-  ]
+  ],
+  "status": "soon"
 }

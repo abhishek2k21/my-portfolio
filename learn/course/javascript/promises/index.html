@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Promises — JavaScript from Zero" data-title-en="Promises — JavaScript from Zero" data-desc-hi="Promise: baad ki value ya failure ka object. then aur catch." data-desc-en="A promise: an object for a later value or a failure. then and catch.">
+<html lang="hi" data-title-hi="Promises — JavaScript from Zero" data-title-en="Promises — JavaScript from Zero" data-desc-hi="Promise: baad ki value ya failure ka object. then aur catch." data-desc-en="A promise: an object for a later value or a failure. then and catch." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,6 +16,11 @@
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
       document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
     })();
   </script>
   <title>Promises — JavaScript from Zero</title>
@@ -62,10 +67,14 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Frontend</p><ol class="chapter-nav"><li><a href="../../../course/html-css/">HTML &amp; CSS from Zero</a></li><li><a href="../../../course/javascript/">JavaScript from Zero</a><ol class="chapter-nav"><li><a href="../../../course/javascript/values-and-types/"><span class="num">01</span><span class="lang-hi">Values aur types</span><span class="lang-en">Values and types</span></a></li><li><a href="../../../course/javascript/operators/"><span class="num">02</span><span class="lang-hi">Operators</span><span class="lang-en">Operators</span></a></li><li><a href="../../../course/javascript/conditions-and-loops/"><span class="num">03</span><span class="lang-hi">Conditions aur loops</span><span class="lang-en">Conditions and loops</span></a></li><li><a href="../../../course/javascript/functions/"><span class="num">04</span><span class="lang-hi">Functions</span><span class="lang-en">Functions</span></a></li><li><a href="../../../course/javascript/arrays/"><span class="num">05</span><span class="lang-hi">Arrays</span><span class="lang-en">Arrays</span></a></li><li><a href="../../../course/javascript/objects/"><span class="num">06</span><span class="lang-hi">Objects</span><span class="lang-en">Objects</span></a></li><li><a href="../../../course/javascript/dom-idea/"><span class="num">07</span><span class="lang-hi">DOM ka idea</span><span class="lang-en">The idea of the DOM</span></a></li><li><a href="../../../course/javascript/events/"><span class="num">08</span><span class="lang-hi">Events</span><span class="lang-en">Events</span></a></li><li><a href="../../../course/javascript/closures/"><span class="num">09</span><span class="lang-hi">Closures</span><span class="lang-en">Closures</span></a></li><li><a href="../../../course/javascript/prototypes/"><span class="num">10</span><span class="lang-hi">Prototypes</span><span class="lang-en">Prototypes</span></a></li><li><a href="../../../course/javascript/classes/"><span class="num">11</span><span class="lang-hi">Classes</span><span class="lang-en">Classes</span></a></li><li><a href="../../../course/javascript/promises/" aria-current="page"><span class="num">12</span><span class="lang-hi">Promises</span><span class="lang-en">Promises</span></a></li><li><a href="../../../course/javascript/async-await/"><span class="num">13</span><span class="lang-hi">async aur await</span><span class="lang-en">async and await</span></a></li><li><a href="../../../course/javascript/event-loop/"><span class="num">14</span><span class="lang-hi">Event loop</span><span class="lang-en">The event loop</span></a></li></ol></li><li><a href="../../../course/typescript/">TypeScript</a></li><li><a href="../../../course/react/">React</a></li><li><a href="../../../course/nextjs/">Next.js</a></li><li><a href="../../../course/frontend-system-design/">Frontend System Design</a></li><li><a href="../../../course/browser-a11y/">Web Accessibility &amp; Browser Internals</a></li></ol>
+      <p class="side-label">Frontend</p><ol class="chapter-nav"><li><span class="soon">HTML &amp; CSS from Zero <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">JavaScript from Zero <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">TypeScript <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">React <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Next.js <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Frontend System Design <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Web Accessibility &amp; Browser Internals <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
       <h1><span class="lang-hi">Promises</span><span class="lang-en">Promises</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">JavaScript from Zero</a> · Chapter 12 of 14</p>

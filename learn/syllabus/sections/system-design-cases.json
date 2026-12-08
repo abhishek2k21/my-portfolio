@@ -78,5 +78,6 @@
       "summary": "Upload megabytes per second aur chunk count.",
       "summaryEn": "Upload megabytes per second, and a chunk count."
     }
-  ]
+  ],
+  "status": "soon"
 }

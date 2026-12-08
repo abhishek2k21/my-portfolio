@@ -66,5 +66,6 @@
       "summary": "Virtual thread sasta worker hai blocking IO ke liye. CompletableFuture result ko aage ki calculation se jodta hai. Dono mein wait ya join bhoolna print ko race bana deta hai.",
       "summaryEn": "A virtual thread is a cheap worker for blocking IO. CompletableFuture connects a result to the next calculation. Forgetting join or a wait makes the print a race."
     }
-  ]
+  ],
+  "status": "soon"
 }

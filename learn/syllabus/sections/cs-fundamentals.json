@@ -76,5 +76,6 @@
       "summaryEn": "Named ports, two documentation addresses, listen then accept. No real port opened.",
       "group": "Networks"
     }
-  ]
+  ],
+  "status": "soon"
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Lists aur keys — React" data-title-en="Lists and keys — React" data-desc-hi="map har item ka element banata hai. key stable id honi chahiye, index nahi, jab list reorder ho. Random key state mita deti hai." data-desc-en="map builds an element for each item. The key should be a stable id, not the index, when the list reorders. A random key wipes state.">
+<html lang="hi" data-title-hi="Lists aur keys — React" data-title-en="Lists and keys — React" data-desc-hi="map har item ka element banata hai. key stable id honi chahiye, index nahi, jab list reorder ho. Random key state mita deti hai." data-desc-en="map builds an element for each item. The key should be a stable id, not the index, when the list reorders. A random key wipes state." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,6 +16,11 @@
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
       document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
     })();
   </script>
   <title>Lists aur keys — React</title>
@@ -62,10 +67,14 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">Frontend</p><ol class="chapter-nav"><li><a href="../../../course/html-css/">HTML &amp; CSS from Zero</a></li><li><a href="../../../course/javascript/">JavaScript from Zero</a></li><li><a href="../../../course/typescript/">TypeScript</a></li><li><a href="../../../course/react/">React</a><ol class="chapter-nav"><li><a href="../../../course/react/components/"><span class="num">01</span><span class="lang-hi">Components</span><span class="lang-en">Components</span></a></li><li><a href="../../../course/react/jsx/"><span class="num">02</span><span class="lang-hi">JSX</span><span class="lang-en">JSX</span></a></li><li><a href="../../../course/react/props/"><span class="num">03</span><span class="lang-hi">Props</span><span class="lang-en">Props</span></a></li><li><a href="../../../course/react/state/"><span class="num">04</span><span class="lang-hi">State</span><span class="lang-en">State</span></a></li><li><a href="../../../course/react/events/"><span class="num">05</span><span class="lang-hi">Events</span><span class="lang-en">Events</span></a></li><li><a href="../../../course/react/effects/"><span class="num">06</span><span class="lang-hi">Effects</span><span class="lang-en">Effects</span></a></li><li><a href="../../../course/react/lists-and-keys/" aria-current="page"><span class="num">07</span><span class="lang-hi">Lists aur keys</span><span class="lang-en">Lists and keys</span></a></li><li><a href="../../../course/react/forms/"><span class="num">08</span><span class="lang-hi">Forms</span><span class="lang-en">Forms</span></a></li><li><a href="../../../course/react/conditional-render/"><span class="num">09</span><span class="lang-hi">Conditional render</span><span class="lang-en">Conditional render</span></a></li><li><a href="../../../course/react/lifting-state/"><span class="num">10</span><span class="lang-hi">Lifting state</span><span class="lang-en">Lifting state</span></a></li><li><a href="../../../course/react/routing/"><span class="num">11</span><span class="lang-hi">Routing</span><span class="lang-en">Routing</span></a></li><li><a href="../../../course/react/data-fetching/"><span class="num">12</span><span class="lang-hi">Data fetching</span><span class="lang-en">Data fetching</span></a></li><li><a href="../../../course/react/context/"><span class="num">13</span><span class="lang-hi">Context</span><span class="lang-en">Context</span></a></li><li><a href="../../../course/react/testing-components/"><span class="num">14</span><span class="lang-hi">Testing components</span><span class="lang-en">Testing components</span></a></li></ol></li><li><a href="../../../course/nextjs/">Next.js</a></li><li><a href="../../../course/frontend-system-design/">Frontend System Design</a></li><li><a href="../../../course/browser-a11y/">Web Accessibility &amp; Browser Internals</a></li></ol>
+      <p class="side-label">Frontend</p><ol class="chapter-nav"><li><span class="soon">HTML &amp; CSS from Zero <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">JavaScript from Zero <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">TypeScript <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">React <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Next.js <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Frontend System Design <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Web Accessibility &amp; Browser Internals <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
       <h1><span class="lang-hi">Lists aur keys</span><span class="lang-en">Lists and keys</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">React</a> · Chapter 7 of 14</p>

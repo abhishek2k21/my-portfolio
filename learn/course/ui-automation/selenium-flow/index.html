@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="A Selenium Flow — UI Automation with Selenium &amp; Playwright" data-title-en="A Selenium Flow — UI Automation with Selenium &amp; Playwright" data-desc-hi="Open, find, wait, click. Yeh Selenium ka flow hai, driver ke bina. Locator hidden pe waiting, visible pe clicked." data-desc-en="Open, find, wait, click. That is a Selenium flow without a driver. A hidden locator waits and a visible locator clicks.">
+<html lang="hi" data-title-hi="A Selenium Flow — UI Automation with Selenium &amp; Playwright" data-title-en="A Selenium Flow — UI Automation with Selenium &amp; Playwright" data-desc-hi="Open, find, wait, click. Yeh Selenium ka flow hai, driver ke bina. Locator hidden pe waiting, visible pe clicked." data-desc-en="Open, find, wait, click. That is a Selenium flow without a driver. A hidden locator waits and a visible locator clicks." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,6 +16,11 @@
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
       document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
     })();
   </script>
   <title>A Selenium Flow — UI Automation with Selenium &amp; Playwright</title>
@@ -62,10 +67,14 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a><ol class="chapter-nav"><li><a href="../../../course/ui-automation/locators/"><span class="num">01</span><span class="lang-hi">Locators</span><span class="lang-en">Locators</span></a></li><li><a href="../../../course/ui-automation/waits/"><span class="num">02</span><span class="lang-hi">Waits</span><span class="lang-en">Waits</span></a></li><li><a href="../../../course/ui-automation/page-object/"><span class="num">03</span><span class="lang-hi">Page Object</span><span class="lang-en">Page Object</span></a></li><li><a href="../../../course/ui-automation/selenium-flow/" aria-current="page"><span class="num">04</span><span class="lang-hi">A Selenium Flow</span><span class="lang-en">A Selenium Flow</span></a></li><li><a href="../../../course/ui-automation/playwright-flow/"><span class="num">05</span><span class="lang-hi">A Playwright Flow</span><span class="lang-en">A Playwright Flow</span></a></li><li><a href="../../../course/ui-automation/framework-shape/"><span class="num">06</span><span class="lang-hi">Framework Shape</span><span class="lang-en">Framework Shape</span></a></li><li><a href="../../../course/ui-automation/flaky-tests/"><span class="num">07</span><span class="lang-hi">Flaky Tests</span><span class="lang-en">Flaky Tests</span></a></li><li><a href="../../../course/ui-automation/cross-browser/"><span class="num">08</span><span class="lang-hi">Cross-Browser Checks</span><span class="lang-en">Cross-Browser Checks</span></a></li><li><a href="../../../course/ui-automation/reporting/"><span class="num">09</span><span class="lang-hi">Test Reporting</span><span class="lang-en">Test Reporting</span></a></li><li><a href="../../../course/ui-automation/data-driven-ui/"><span class="num">10</span><span class="lang-hi">Data-Driven UI</span><span class="lang-en">Data-Driven UI</span></a></li></ol></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><span class="soon">Software Testing Fundamentals <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">UI Automation with Selenium &amp; Playwright <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">API Testing with Postman &amp; REST Assured <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Test Frameworks: JUnit 5 &amp; TestNG <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Performance Testing with JMeter &amp; k6 <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Testing in CI/CD <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
       <h1><span class="lang-hi">A Selenium Flow</span><span class="lang-en">A Selenium Flow</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">UI Automation with Selenium &amp; Playwright</a> · Chapter 4 of 10</p>

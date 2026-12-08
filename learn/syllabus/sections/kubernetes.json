@@ -66,5 +66,6 @@
       "summary": "Events, logs --previous, port-forward, aur RBAC.",
       "summaryEn": "Events, logs --previous, port-forward, and RBAC."
     }
-  ]
+  ],
+  "status": "soon"
 }

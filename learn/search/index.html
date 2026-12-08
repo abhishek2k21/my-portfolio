@@ -16,6 +16,11 @@
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
       document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
     })();
   </script>
   <title>Search — Learn</title>

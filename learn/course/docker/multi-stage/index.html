@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Multi-stage Builds — Docker" data-title-en="Multi-stage Builds — Docker" data-desc-hi="Build stage mein JDK rehta hai. Final stage sirf jar aur JRE copy karti hai, compiler nahi." data-desc-en="The build stage keeps the JDK. The final stage copies only the jar and the JRE, not the compiler.">
+<html lang="hi" data-title-hi="Multi-stage Builds — Docker" data-title-en="Multi-stage Builds — Docker" data-desc-hi="Build stage mein JDK rehta hai. Final stage sirf jar aur JRE copy karti hai, compiler nahi." data-desc-en="The build stage keeps the JDK. The final stage copies only the jar and the JRE, not the compiler." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,6 +16,11 @@
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
       document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
     })();
   </script>
   <title>Multi-stage Builds — Docker</title>
@@ -62,10 +67,14 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><a href="../../../course/git-devops/">Git, Linux &amp; DevOps</a></li><li><a href="../../../course/docker/">Docker</a><ol class="chapter-nav"><li><a href="../../../course/docker/images-and-containers/"><span class="num">01</span><span class="lang-hi">Images and Containers</span><span class="lang-en">Images and Containers</span></a></li><li><a href="../../../course/docker/dockerfile-practices/"><span class="num">02</span><span class="lang-hi">Dockerfile Practices</span><span class="lang-en">Dockerfile Practices</span></a></li><li><a href="../../../course/docker/layers/"><span class="num">03</span><span class="lang-hi">Layers and Cache</span><span class="lang-en">Layers and Cache</span></a></li><li><a href="../../../course/docker/volumes/"><span class="num">04</span><span class="lang-hi">Volumes</span><span class="lang-en">Volumes</span></a></li><li><a href="../../../course/docker/networks/"><span class="num">05</span><span class="lang-hi">Networks</span><span class="lang-en">Networks</span></a></li><li><a href="../../../course/docker/compose/"><span class="num">06</span><span class="lang-hi">Compose</span><span class="lang-en">Compose</span></a></li><li><a href="../../../course/docker/multi-stage/" aria-current="page"><span class="num">07</span><span class="lang-hi">Multi-stage Builds</span><span class="lang-en">Multi-stage Builds</span></a></li><li><a href="../../../course/docker/debugging/"><span class="num">08</span><span class="lang-hi">Debugging Containers</span><span class="lang-en">Debugging Containers</span></a></li></ol></li><li><a href="../../../course/kubernetes/">Kubernetes</a></li><li><a href="../../../course/cicd/">CI/CD with Jenkins &amp; GitHub Actions</a></li><li><a href="../../../course/aws/">Cloud Basics with AWS</a></li><li><a href="../../../course/elk/">Logging with ELK / Kibana</a></li><li><a href="../../../course/monitoring/">Monitoring &amp; Alerting</a></li><li><a href="../../../course/observability/">Observability &amp; Incident Handling</a></li><li><a href="../../../course/product-analytics/">Product Analytics</a></li></ol>
+      <p class="side-label">DevOps</p><ol class="chapter-nav"><li><span class="soon">Git, Linux &amp; DevOps <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Docker <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Kubernetes <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">CI/CD with Jenkins &amp; GitHub Actions <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Cloud Basics with AWS <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Logging with ELK / Kibana <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Monitoring &amp; Alerting <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Observability &amp; Incident Handling <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Product Analytics <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
       <h1><span class="lang-hi">Multi-stage Builds</span><span class="lang-en">Multi-stage Builds</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">Docker</a> · Chapter 7 of 8</p>

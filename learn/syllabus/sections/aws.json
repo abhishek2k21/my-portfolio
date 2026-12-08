@@ -54,5 +54,6 @@
       "summary": "Lambda server aap manage nahi karte. Sample mein account id nahi, role ARN nahi.",
       "summaryEn": "With Lambda you do not manage the server. The sample has no account id and no role ARN."
     }
-  ]
+  ],
+  "status": "soon"
 }

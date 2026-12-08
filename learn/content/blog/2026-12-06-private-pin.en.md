@@ -5,7 +5,7 @@ tags: [java, encapsulation]
 description: The PIN stayed in the field, and the outside only got yes or no.
 ---
 
-Today I read [Encapsulation, static, and final](../../course/java-core/encapsulation-static-final/) again. I used to think private only means "you may not write this". The real gate is a method.
+Today I opened the [Java Core](../../course/java-core/) list again. The encapsulation chapter is still marked Coming soon. I used to think private only means "you may not write this". The real gate is a method.
 
 The locker's PIN field is private. `main` cannot read that field with a dot. It calls `open(1234)` and gets `true` or `false`. The secret does not come out. The decision does.
 

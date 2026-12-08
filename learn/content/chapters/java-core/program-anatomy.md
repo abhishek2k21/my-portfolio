@@ -1,0 +1,153 @@
+---
+title: Program ka shape
+slug: program-anatomy
+section: java-core
+description: Jo Java program aap chalate ho woh class ke andar main se shuru hota hai. System.out.println us shuruat se ek line likhta hai.
+tags: [class, main, println]
+template: concept
+---
+
+## Why it matters
+
+Canteen ek slip print karti hai: ek item, ek counter. Aap greeting chala chuke ho. Phir bhi nahi keh sakte ki file mein `class` kyun chahiye, `main` ka lamba header kyun hai, ya `println` agle line pe kyun jaata hai aur `print` kyun nahi. Lab test mein yahi words poora sawal hote hain. Baad mein har server handler ab bhi class ke andar ek method hai. Shape ek baar seekho, slip pe, file badhne se pehle.
+
+## Definition
+
+Jo Java program aap chalate ho woh `main` naam ke method se shuru hota hai, aur woh method ek class ke andar baithta hai. JVM `main` dhoondhti hai aur use bulati hai. `System.out.println` us method se terminal pe ek line likhta hai aur phir agle line pe chala jaata hai.
+
+Canteen ki khidki socho. Class stall hai. `main` woh insaan hai jo order shuru karta hai. `println` woh slip hai jo woh aapki taraf badhata hai, ek line ek baar. Aap kitchen ki wiring se baat nahi karte. Aap khidki se karte ho.
+
+Chhota example: `main` ke andar `System.out.println("Order: paneer roll");` woh slip line print karta hai aur line ke end pe rukta hai.
+
+## How it works
+
+### Class naam wala dabba hai
+
+`public class OrderSlip` ek public class declare karta hai. File `OrderSlip.java` honi chahiye. `public` ka matlab hai JVM, jo file ke bahar hai, is class ko dekh sakti hai. Seekhte waqt file mein ek public class rakho. Class method ka dabba hai. Poora idea, kai objects ka blueprint, classes wale chapter ka intezaar karta hai. Yahan class `main` ke aas-paas ka zaroori wrapper hai.
+
+### main ka header, ek word ek baar
+
+JVM yeh header dhoondhti hai: `public static void main(String[] args)`.
+
+`public` JVM ko class ke bahar se method bulane deta hai. `static` ka matlab method class ka hai aur `new` seekhne se pehle chal sakta hai. Aapne objects abhi nahi banaye, isliye `static` hi `main` ko pehle din pahunchata hai. `void` ka matlab `main` JVM ko koi value wapas nahi deta. Woh kaam karta hai, jaise print, aur khatam hota hai. Naam `main` wahi hai jo JVM dhoondhti hai. `String[] args` command line ke extra words ki list hai. Aaj words ignore kar sakte ho. Parameter hata nahi sakte. Alag header alag method hai, aur JVM use shuruat nahi maanegi.
+
+### println aur print
+
+`System` standard library ki class hai. `out` woh stream hai jo terminal se judi hai. `println` text likhta hai aur phir newline. `print` text likhta hai aur cursor usi line pe chodta hai. Khaali `println()` sirf newline likhta hai. Jab tak ek line pe rukna na ho, `println` use karo. Asli job mein yeh yahan dikhega: service ka log lines ki line hai. Newline gayab ho to do events ek uljhi row mein chipak jaate hain.
+
+## Example
+
+Canteen ko dish aur counter wali slip chahiye. Output guess karo. Do lines, pehle dish.
+
+```java OrderSlip.java run
+public class OrderSlip {
+    public static void main(String[] args) {
+        // A canteen slip: one fact per line
+        System.out.println("Order: paneer roll");
+        System.out.println("Counter: 4");
+    }
+}
+```
+
+**Expected output**
+
+```output
+Order: paneer roll
+Counter: 4
+```
+
+Class ka naam file se milta hai. `main` shuruat hai. Pehli call dish likhti hai aur line khatam karti hai. Doosri counter likhti hai aur line khatam karti hai. Abhi variable nahi hai. Quotes ka text screen ka text hai.
+
+Ab gate pe `Gate A` ek line pe chahiye aur `Walk in` agle line pe. Guess karo line break kahan girta hai.
+
+```java PrintVersusPrintln.java run
+public class PrintVersusPrintln {
+    public static void main(String[] args) {
+        // print stays on the line; println ends it
+        System.out.print("Gate ");
+        System.out.print("A");
+        System.out.println();
+        System.out.println("Walk in");
+    }
+}
+```
+
+**Expected output**
+
+```output
+Gate A
+Walk in
+```
+
+Dono `print` calls ek line share karti hain, `Gate` ke baad space ke saath. Khaali `println` us line ko khatam karta hai. Aakhri `println` `Walk in` apni line pe likhta hai. `println` jaldi laga doge to `A` neeche gir jayega.
+
+### Khud try karo
+
+Aap `Counter: 4` aur `Order: paneer roll` ek line pe chahte ho, beech mein space. Kaun si calls use karoge?
+
+:::answer
+Counter ke liye `print`, space aur order ke liye `print`, phir line khatam karne ko `println`. Do `println` facts ko alag lines pe rakh denge. Sirf `print` line kabhi khatam nahi karta, isliye agla output isi pe chipak jayega.
+:::
+
+## Common mistakes
+
+- `static void public main` likhna. Header ka order us signature ka hissa hai jo JVM dhoondhti hai. `public static void main(String[] args)` follow karo.
+- Method ka naam `Main` rakhna. JVM chhota naam chahti hai. Capital M woh method hai jo JVM start nahi karti.
+- `print` use karke sochna ki agla log neeche aayega. `print` newline nahi lagata.
+- Print statements `main` ke bahar rakhna aur ummeed rakhna ki woh chalenge. JVM `main` bulati hai. Method ke bahar chhoda code script nahi hai.
+
+## Summary
+
+- **Shuruat.** Jo program aap chalate ho woh `main` se shuru hota hai, us class ke andar jiska file naam milta hai.
+- **public.** JVM public method ko dekh aur bula sakti hai.
+- **static aur void.** `static` bina object chalta hai. `void` ka matlab `main` value return nahi karta.
+- **args.** `String[] args` header mein rehna chahiye, chahe aap words ignore karo.
+- **Lines.** `println` line khatam karta hai. `print` nahi karta.
+
+Aage aap dish aur counter ko quotes ke bajaye naam wale slots mein rakho ge. Woh slots variables hain.
+
+## Practice
+
+1. File compile hoti hai, aur `java OrderSlip` kehta hai `main` nahi mili. Method `public static void Main(String[] args)` likha hai. Kya galat hai?
+
+:::answer
+Naam `Main` hai, capital M ke saath. JVM `main` chhote akshar mein dhoondhti hai, parameter `String[] args` ke saath. Method ka naam badlo. Class `OrderSlip` reh sakti hai. Sirf method ka naam galat tha.
+:::
+
+2. Log mein `OK` aur phir `saved` ek hi line pe chahiye. Code do `println` calls use karta hai. Kya badloge?
+
+:::answer
+Pehli call ko `print` karo taaki line khatam na ho, aur doosri call `println` rakho agar `saved` ke baad line khatam karni ho. Do `println` calls hamesha do lines banati hain.
+:::
+
+## Interview Q&A
+
+:::qa
+main static kyun hai?
+---
+JVM ko ek shuruati method bulana hota hai usse pehle ki aapke program ne object banaya ho. `static` ka matlab method class se juda hai, isliye call ko `new` nahi chahiye. Objects baad mein aayenge. `main` static isliye rehta hai kyunki woh entry hai, isliye nahi ki har method static hona chahiye.
+:::
+
+:::qa
+public static void main(String[] args) ka har word kya karta hai?
+---
+`public` JVM ko bulane deta hai. `static` call ko bina object ke hone deta hai. `void` ka matlab koi value return nahi. `main` zaroori naam hai. `String[] args` command-line ke extra words rakhta hai. In hisso ko hatao ya order badlo to JVM method ko shuruat nahi maanegi.
+:::
+
+:::qa
+print aur println mein farak kya hai?
+---
+`print` text likhta hai aur cursor usi line pe chodta hai. `println` text likhta hai aur phir newline. Khaali `println()` sirf newline likhta hai. Jab tak jaan boojh kar ek line na jodni ho, logs aur slips `println` se padhne mein aasaan hain.
+:::
+
+:::qa
+Sirf print karna tha to program class mein kyun hai?
+---
+Java chalane wala code methods mein rakhta hai, aur methods classes mein rehte hain. File ke upar koi alag script nahi jo apne aap chale. Class dabba hai. `main` woh method hai jo JVM bulati hai. Print us method ke andar ek statement hai.
+:::
+
+:::qa
+Class public ho aur file ka naam alag ho to kya hota hai?
+---
+`javac` file ko reject karta hai. Public class usi naam ki file mein honi chahiye, capitals ke saath. Ya file ka naam badlo ya class ka, taaki mil jaayein, phir compile karo. Compiler ne jo class file likhne se mana kiya, JVM use dekhti hi nahi.
+:::

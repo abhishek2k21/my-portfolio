@@ -99,7 +99,7 @@ try {
     if (extra > 1) failures.push(`${rel}: horizontal overflow ${extra}px at 390`);
   }
 
-  await narrow.goto(`${base}/course/java-core/basics/`, { waitUntil: "load" });
+  await narrow.goto(`${base}/course/java-core/setup-hello-world/`, { waitUntil: "load" });
   await narrow.click("[data-nav-toggle]");
   const open = await narrow.locator("#sidebar").evaluate((node) => node.classList.contains("is-open"));
   if (!open) failures.push("sidebar did not open from the menu button");
@@ -164,7 +164,7 @@ try {
   await flow.goto(`${base}/`, { waitUntil: "load" });
   await englishLeaks("home");
 
-  await flow.goto(`${base}/course/java-core/basics/`, { waitUntil: "load" });
+  await flow.goto(`${base}/course/java-core/setup-hello-world/`, { waitUntil: "load" });
   const lang = await flow.evaluate(() => document.documentElement.getAttribute("data-lang"));
   if (lang !== "en") failures.push("English choice did not persist on the next page");
   await flow.click("[data-theme-toggle]");
@@ -178,7 +178,7 @@ try {
   await flow.fill("input[name='q']", "HashMap");
   const results = await flow.locator("[data-results] a").count();
   if (!results) failures.push("search for HashMap returned nothing");
-  await flow.goto(`${base}/course/java-core/basics/`, { waitUntil: "load" });
+  await flow.goto(`${base}/course/java-core/setup-hello-world/`, { waitUntil: "load" });
   const copy = flow.locator(".lang-en [data-copy]").first();
   await copy.click();
   await flow.waitForTimeout(100);

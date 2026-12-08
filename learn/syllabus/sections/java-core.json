@@ -1,143 +1,353 @@
 {
   "id": "java-core",
   "title": "Java Core",
-  "blurb": "Java ka base: program kaise chalta hai, OOP, collections, threads, aur woh tools jo backend job mein roz use hote hain.",
-  "blurbEn": "The base of Java: how a program runs, OOP, collections, threads, and the tools a backend job uses every day.",
+  "status": "featured",
+  "blurb": "Java zero se: pehle language aur history, phir JDK, program, variables, aur aage ka backend path. Jo chapter abhi poora nahi, uspe Coming soon hai.",
+  "blurbEn": "Java from zero: the language and its history first, then the JDK, a program, variables, and the backend path after that. A chapter that is not finished yet says Coming soon.",
   "chapters": [
     {
-      "slug": "basics",
-      "title": "Basics",
-      "summary": "Java kaise chalta hai, JDK/JRE/JVM, variables, aur data types."
+      "slug": "what-is-java",
+      "title": "Java kya hai",
+      "titleEn": "What Java Is",
+      "summary": "Programming language kya hoti hai, Java ka itihaas, aur backend job ke liye yeh language kyun.",
+      "summaryEn": "What a programming language is, how Java began, and why a backend job asks for it.",
+      "status": "ready"
     },
     {
-      "slug": "operators-control-flow",
-      "title": "Operators & Control Flow",
-      "summary": "Arithmetic, comparison, if, switch, aur loops."
+      "slug": "setup-hello-world",
+      "title": "Setup aur Hello World",
+      "titleEn": "Setup and Hello World",
+      "summary": "JDK 21 aur IDE, phir pehla program jo ek line print kare.",
+      "summaryEn": "JDK 21, an IDE, and the first program that prints one line.",
+      "status": "ready"
+    },
+    {
+      "slug": "jdk-jre-jvm",
+      "title": "JDK, JRE, aur JVM",
+      "titleEn": "JDK, JRE, and the JVM",
+      "summary": "javac source ko bytecode banata hai, aur JVM us class file ko chalati hai.",
+      "summaryEn": "javac turns source into bytecode, and the JVM runs that class file.",
+      "status": "ready"
+    },
+    {
+      "slug": "program-anatomy",
+      "title": "Program ka shape",
+      "titleEn": "The Shape of a Program",
+      "summary": "Class, main, aur System.out.println: pehle program ke andar kya hai.",
+      "summaryEn": "Class, main, and System.out.println: what sits inside the first program.",
+      "status": "ready"
+    },
+    {
+      "slug": "variables",
+      "title": "Variables aur types",
+      "titleEn": "Variables and Types",
+      "summary": "Naam wala slot, type, declaration, aur int, long, double, boolean, char, String.",
+      "summaryEn": "A named slot, its type, declaration, and int, long, double, boolean, char, String.",
+      "status": "ready"
+    },
+    {
+      "slug": "operators",
+      "title": "Operators",
+      "titleEn": "Operators",
+      "summary": "Arithmetic, remainder, comparison, aur logical operators se naya value.",
+      "summaryEn": "Arithmetic, remainder, comparison, and logical operators that make a new value.",
+      "status": "ready"
+    },
+    {
+      "slug": "reading-input",
+      "title": "Input padhna",
+      "titleEn": "Reading Input",
+      "summary": "Scanner se keyboard se naam ya number lena.",
+      "summaryEn": "Scanner reads a name or a number from the keyboard.",
+      "status": "ready"
+    },
+    {
+      "slug": "conditionals",
+      "title": "Conditionals",
+      "titleEn": "Conditionals",
+      "summary": "if, else, aur switch se program ek raasta chunta hai.",
+      "summaryEn": "if, else, and switch choose one path.",
+      "status": "ready"
+    },
+    {
+      "slug": "loops",
+      "title": "Loops",
+      "titleEn": "Loops",
+      "summary": "for aur while ek kaam ko count ke saath dohraate hain.",
+      "summaryEn": "for and while repeat one job with a count.",
+      "status": "ready"
     },
     {
       "slug": "arrays",
       "title": "Arrays",
-      "summary": "Fixed-size lists, index, loops, aur 2D arrays."
+      "titleEn": "Arrays",
+      "summary": "Ek type ki fixed list, index zero se, aur loop se total.",
+      "summaryEn": "A fixed list of one type, index from zero, and a total from a loop.",
+      "status": "ready"
     },
     {
       "slug": "strings",
       "title": "Strings",
-      "summary": "String methods, equals, immutability, aur StringBuilder."
+      "titleEn": "Strings",
+      "summary": "String text rakhta hai aur badalta nahi. Methods naya String dete hain.",
+      "summaryEn": "A String holds text and does not change. Methods hand back a new String.",
+      "status": "soon"
+    },
+    {
+      "slug": "string-builder",
+      "title": "StringBuilder",
+      "titleEn": "StringBuilder",
+      "summary": "Loop mein text jodna ho to StringBuilder copy kam karta hai.",
+      "summaryEn": "StringBuilder joins text in a loop without a new String on every step.",
+      "status": "soon"
     },
     {
       "slug": "methods",
       "title": "Methods",
-      "summary": "Methods, parameters, return, overloading, aur pass by value."
+      "titleEn": "Methods",
+      "summary": "Naam wala block, parameters, return, aur pass by value.",
+      "summaryEn": "A named block, parameters, a return, and pass by value.",
+      "status": "soon"
     },
     {
-      "slug": "oop-classes-objects",
-      "title": "OOP Classes & Objects",
-      "summary": "Class, object, fields, constructors, aur this."
+      "slug": "classes-and-objects",
+      "title": "Classes aur objects",
+      "titleEn": "Classes and Objects",
+      "summary": "Class blueprint hai. Object us blueprint ka ek real piece hai.",
+      "summaryEn": "A class is the blueprint. An object is one real piece made from it.",
+      "status": "soon"
     },
     {
-      "slug": "oop-inheritance-polymorphism",
-      "title": "OOP Inheritance & Polymorphism",
-      "summary": "extends, overriding, aur parent reference."
+      "slug": "constructors",
+      "title": "Constructors",
+      "titleEn": "Constructors",
+      "summary": "new ke waqt constructor fields ko shuru ki value deta hai.",
+      "summaryEn": "A constructor gives fields their starting values when you use new.",
+      "status": "soon"
     },
     {
-      "slug": "abstraction-interfaces",
-      "title": "Abstraction & Interfaces",
-      "summary": "Abstract class, interface, implements, aur interface inheritance."
+      "slug": "this-keyword",
+      "title": "this",
+      "titleEn": "The this Keyword",
+      "summary": "this us object ko pakadta hai jispe method chal rahi hai.",
+      "summaryEn": "this is the object the method is running on.",
+      "status": "soon"
     },
     {
-      "slug": "encapsulation-static-final",
-      "title": "Encapsulation/Static/Final",
-      "summary": "private state, static members, aur final."
+      "slug": "static-members",
+      "title": "static",
+      "titleEn": "Static Members",
+      "summary": "static class ka hota hai, ek object ka nahi.",
+      "summaryEn": "static belongs to the class, not to one object.",
+      "status": "soon"
     },
     {
-      "slug": "packages-access",
-      "title": "Packages & Access Modifiers",
-      "summary": "Packages, imports, API packages, aur public/protected/private."
+      "slug": "encapsulation",
+      "title": "Encapsulation",
+      "titleEn": "Encapsulation",
+      "summary": "Fields private, aur bahar sirf methods.",
+      "summaryEn": "Fields stay private, and the outside uses methods.",
+      "status": "soon"
+    },
+    {
+      "slug": "inheritance",
+      "title": "Inheritance",
+      "titleEn": "Inheritance",
+      "summary": "extends child ko parent ka behaviour deta hai.",
+      "summaryEn": "extends gives the child the parent's behaviour.",
+      "status": "soon"
+    },
+    {
+      "slug": "polymorphism",
+      "title": "Polymorphism",
+      "titleEn": "Polymorphism",
+      "summary": "Parent type ka reference child object pe child ki method chalata hai.",
+      "summaryEn": "A parent-type reference runs the child method on a child object.",
+      "status": "soon"
+    },
+    {
+      "slug": "abstract-classes",
+      "title": "Abstract classes",
+      "titleEn": "Abstract Classes",
+      "summary": "Abstract class aadha blueprint hai. new seedha nahi hota.",
+      "summaryEn": "An abstract class is a half blueprint. You do not call new on it directly.",
+      "status": "soon"
+    },
+    {
+      "slug": "interfaces",
+      "title": "Interfaces",
+      "titleEn": "Interfaces",
+      "summary": "Interface method ke naam ka contract hai. Class implements karti hai.",
+      "summaryEn": "An interface is a contract of method names. A class implements it.",
+      "status": "soon"
+    },
+    {
+      "slug": "packages-and-access",
+      "title": "Packages aur access",
+      "titleEn": "Packages and Access",
+      "summary": "Package folder hai. public, protected, default, private boundary batate hain.",
+      "summaryEn": "A package is a folder. public, protected, default, and private set the boundary.",
+      "status": "soon"
     },
     {
       "slug": "exceptions",
       "title": "Exceptions",
-      "summary": "try, catch, throw, checked aur unchecked exceptions."
+      "titleEn": "Exceptions",
+      "summary": "try, catch, throw, checked aur unchecked.",
+      "summaryEn": "try, catch, throw, checked and unchecked.",
+      "status": "soon"
     },
     {
       "slug": "wrapper-classes",
-      "title": "Wrapper Classes",
-      "summary": "Integer aur friends, autoboxing, aur parse methods."
+      "title": "Wrapper classes",
+      "titleEn": "Wrapper Classes",
+      "summary": "Integer aur autoboxing, aur parse methods.",
+      "summaryEn": "Integer, autoboxing, and the parse methods.",
+      "status": "soon"
+    },
+    {
+      "slug": "lists",
+      "title": "Lists",
+      "titleEn": "Lists",
+      "summary": "ArrayList grow karti hai. LinkedList alag trade-off hai.",
+      "summaryEn": "ArrayList grows. LinkedList is a different trade-off.",
+      "status": "soon"
+    },
+    {
+      "slug": "sets",
+      "title": "Sets",
+      "titleEn": "Sets",
+      "summary": "HashSet duplicate nahi rakhta. equals aur hashCode saath chalte hain.",
+      "summaryEn": "HashSet keeps no duplicate. equals and hashCode travel together.",
+      "status": "soon"
+    },
+    {
+      "slug": "maps",
+      "title": "Maps",
+      "titleEn": "Maps",
+      "summary": "HashMap key se value. Bucket aur hash yahin samajh aate hain.",
+      "summaryEn": "HashMap goes from key to value. Buckets and the hash belong here.",
+      "status": "soon"
+    },
+    {
+      "slug": "comparable-comparator",
+      "title": "Comparable aur Comparator",
+      "titleEn": "Comparable and Comparator",
+      "summary": "Natural order aur ek alag sort rule.",
+      "summaryEn": "A natural order, and a separate sort rule.",
+      "status": "soon"
     },
     {
       "slug": "generics",
       "title": "Generics",
-      "summary": "Type-safe classes, methods, aur simple bounds."
-    },
-    {
-      "slug": "collections-list-set",
-      "title": "Collections List & Set",
-      "summary": "ArrayList, LinkedList, HashSet, aur uniqueness."
-    },
-    {
-      "slug": "collections-map",
-      "title": "Collections Map",
-      "summary": "HashMap, keys, values, aur word count."
-    },
-    {
-      "slug": "comparable-comparator",
-      "title": "Comparable & Comparator",
-      "summary": "Natural order aur custom sorting."
-    },
-    {
-      "slug": "lambdas-functional",
-      "title": "Lambdas & Functional Interfaces",
-      "summary": "Lambda, method reference, Predicate, aur Function."
-    },
-    {
-      "slug": "streams",
-      "title": "Streams API",
-      "summary": "filter, map, collect, reduce, aur flatMap."
-    },
-    {
-      "slug": "optional-datetime",
-      "title": "Optional & Date-Time",
-      "summary": "Null-safe Optional aur java.time dates."
+      "titleEn": "Generics",
+      "summary": "List of String compiler ko galat type pe rokta hai.",
+      "summaryEn": "A List of String lets the compiler stop a wrong type.",
+      "status": "soon"
     },
     {
       "slug": "file-io",
-      "title": "File IO",
-      "summary": "Path, Files, read, write, aur try-with-resources."
+      "title": "File I/O",
+      "titleEn": "File I/O",
+      "summary": "Path, Files, aur try-with-resources.",
+      "summaryEn": "Path, Files, and try-with-resources.",
+      "status": "soon"
+    },
+    {
+      "slug": "lambdas",
+      "title": "Lambdas",
+      "titleEn": "Lambdas",
+      "summary": "Ek method wala chhota behaviour, naam ke baghair.",
+      "summaryEn": "A small behaviour with one method, written without a class name.",
+      "status": "soon"
+    },
+    {
+      "slug": "functional-interfaces",
+      "title": "Functional interfaces",
+      "titleEn": "Functional Interfaces",
+      "summary": "Predicate, Function, Consumer: ek abstract method.",
+      "summaryEn": "Predicate, Function, and Consumer: one abstract method.",
+      "status": "soon"
+    },
+    {
+      "slug": "streams",
+      "title": "Streams",
+      "titleEn": "Streams",
+      "summary": "filter, map, collect. Source change nahi hota jab tak aap naya collection na banao.",
+      "summaryEn": "filter, map, collect. The source stays put unless you build a new collection.",
+      "status": "soon"
+    },
+    {
+      "slug": "optional",
+      "title": "Optional",
+      "titleEn": "Optional",
+      "summary": "Optional missing value ko null ki jagah naam deta hai.",
+      "summaryEn": "Optional names a missing value instead of leaving a null.",
+      "status": "soon"
     },
     {
       "slug": "multithreading",
       "title": "Multithreading",
-      "summary": "Thread, Runnable, join, aur synchronized."
+      "titleEn": "Multithreading",
+      "summary": "Thread, Runnable, aur shared data pe dhyan.",
+      "summaryEn": "Thread, Runnable, and care around shared data.",
+      "status": "soon"
     },
     {
       "slug": "concurrency",
-      "title": "Concurrency",
-      "summary": "ExecutorService, atomics, locks, aur deadlock."
+      "title": "Concurrency basics",
+      "titleEn": "Concurrency Basics",
+      "summary": "ExecutorService, atomics, aur deadlock ka pehla idea.",
+      "summaryEn": "ExecutorService, atomics, and a first look at deadlock.",
+      "status": "soon"
     },
     {
-      "slug": "jvm-memory-gc",
-      "title": "JVM Memory & GC",
-      "summary": "Stack, heap, garbage collection, aur common memory errors."
+      "slug": "jvm-memory",
+      "title": "JVM memory aur GC",
+      "titleEn": "JVM Memory and GC",
+      "summary": "Stack, heap, aur garbage collection ka kaam.",
+      "summaryEn": "Stack, heap, and what garbage collection does.",
+      "status": "soon"
     },
     {
-      "slug": "java-8-to-21",
-      "title": "Java 8 to 21 Features",
-      "summary": "Lambdas se records, switch, text blocks, aur virtual threads."
+      "slug": "var-keyword",
+      "title": "var",
+      "titleEn": "Local var",
+      "summary": "var local variable ka type compiler se likhwaata hai.",
+      "summaryEn": "var lets the compiler write the local variable's type.",
+      "status": "soon"
     },
     {
-      "slug": "design-patterns",
-      "title": "Design Patterns",
-      "summary": "Singleton, Builder, Strategy, Factory, aur Observer in simple Java."
+      "slug": "records",
+      "title": "Records",
+      "titleEn": "Records",
+      "summary": "Record data ka chhota immutable carrier hai.",
+      "summaryEn": "A record is a small immutable carrier for data.",
+      "status": "soon"
     },
     {
-      "slug": "maven-gradle",
-      "title": "Maven & Gradle",
-      "summary": "Build tools, pom, dependencies, aur common commands."
+      "slug": "switch-expressions",
+      "title": "Switch expressions",
+      "titleEn": "Switch Expressions",
+      "summary": "Switch ek value return kar sakta hai. Arrow form fall-through nahi karta.",
+      "summaryEn": "A switch can return a value. The arrow form does not fall through.",
+      "status": "soon"
     },
     {
-      "slug": "junit-mockito",
-      "title": "JUnit & Mockito",
-      "summary": "Unit tests, assertions, aur simple mocks."
+      "slug": "text-blocks",
+      "title": "Text blocks",
+      "titleEn": "Text Blocks",
+      "summary": "Teen quotes se multi-line string, SQL ya JSON ke liye.",
+      "summaryEn": "Three quotes hold a multi-line string, useful for SQL or JSON.",
+      "status": "soon"
+    },
+    {
+      "slug": "sealed-classes",
+      "title": "Sealed classes",
+      "titleEn": "Sealed Classes",
+      "summary": "sealed batata hai kaun si classes extend kar sakti hain.",
+      "summaryEn": "sealed names the classes that are allowed to extend it.",
+      "status": "soon"
     }
   ],
   "track": "sde",

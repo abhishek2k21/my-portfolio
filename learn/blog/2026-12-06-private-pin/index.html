@@ -16,6 +16,11 @@
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
       document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
     })();
   </script>
   <title>Aaj private field — Blog</title>
@@ -75,11 +80,11 @@
       </ul>
       
       
-      <div class="prose lang-hi"><p>Aaj maine <a href="../../course/java-core/encapsulation-static-final/">Encapsulation, static, and final</a> dubara padha. Pehle main sochta tha private ka matlab sirf &quot;likhna mana hai&quot;. Asal mein gate ek method hai.</p>
+      <div class="prose lang-hi"><p>Aaj maine <a href="../../course/java-core/">Java Core</a> ki list dubara dekhi. Encapsulation wala chapter abhi Coming soon hai. Pehle main sochta tha private ka matlab sirf &quot;likhna mana hai&quot;. Asal mein gate ek method hai.</p>
 <p>Locker ka PIN field private hai. <code>main</code> us field ko dot se nahi padh sakta. Woh <code>open(1234)</code> bulata hai aur <code>true</code> ya <code>false</code> leta hai. Secret bahar nahi aata. Faisla bahar aata hai.</p>
 <p><code>static</code> alag baat hai. Woh ek object ka nahi, class ka hota hai. Sau lockers hon to unki ginti ek number ho sakti hai. PIN ko static mat banana. Do users ek dusre ka number dekhne lagenge.</p>
 <p>Kal main ek chhota program likhunga jismein galat try <code>false</code> de aur sahi try <code>true</code>. Output pehle kagaz pe likhunga.</p></div>
-      <div class="prose lang-en"><p>Today I read <a href="../../course/java-core/encapsulation-static-final/">Encapsulation, static, and final</a> again. I used to think private only means &quot;you may not write this&quot;. The real gate is a method.</p>
+      <div class="prose lang-en"><p>Today I opened the <a href="../../course/java-core/">Java Core</a> list again. The encapsulation chapter is still marked Coming soon. I used to think private only means &quot;you may not write this&quot;. The real gate is a method.</p>
 <p>The locker's PIN field is private. <code>main</code> cannot read that field with a dot. It calls <code>open(1234)</code> and gets <code>true</code> or <code>false</code>. The secret does not come out. The decision does.</p>
 <p><code>static</code> is a different word. It belongs to the class, not to one object. A hundred lockers can share one count. Do not make the PIN static. Two users would start seeing each other's number.</p>
 <p>Tomorrow I will write a small program where a wrong try returns <code>false</code> and a right try returns <code>true</code>. I will write the output on paper first.</p></div>

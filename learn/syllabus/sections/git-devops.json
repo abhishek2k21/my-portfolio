@@ -78,5 +78,6 @@
       "summary": "Keys, known_hosts, 600 mode, aur jump host.",
       "summaryEn": "Keys, known_hosts, mode 600, and a jump host."
     }
-  ]
+  ],
+  "status": "soon"
 }

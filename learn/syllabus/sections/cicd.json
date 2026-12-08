@@ -54,5 +54,6 @@
       "summary": "GitHub Actions workflow trigger, job, aur steps hai. Runner Jenkins agent jaisa hai.",
       "summaryEn": "A GitHub Actions workflow is a trigger, a job, and steps. A runner is like a Jenkins agent."
     }
-  ]
+  ],
+  "status": "soon"
 }

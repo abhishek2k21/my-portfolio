@@ -5,7 +5,7 @@ tags: [java, encapsulation]
 description: PIN ko field mein chhupaya, aur bahar se sirf haan ya na diya.
 ---
 
-Aaj maine [Encapsulation, static, and final](../../course/java-core/encapsulation-static-final/) dubara padha. Pehle main sochta tha private ka matlab sirf "likhna mana hai". Asal mein gate ek method hai.
+Aaj maine [Java Core](../../course/java-core/) ki list dubara dekhi. Encapsulation wala chapter abhi Coming soon hai. Pehle main sochta tha private ka matlab sirf "likhna mana hai". Asal mein gate ek method hai.
 
 Locker ka PIN field private hai. `main` us field ko dot se nahi padh sakta. Woh `open(1234)` bulata hai aur `true` ya `false` leta hai. Secret bahar nahi aata. Faisla bahar aata hai.
 

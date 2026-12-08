@@ -2,89 +2,60 @@
 title: Arrays
 slug: arrays
 section: java-core
-description: Fixed-size arrays, indexes, for-each, and two-dimensional tables.
-tags: [arrays, index, loops]
+description: An array is one name for a fixed row of values of one type. You reach each value with an index that starts at zero.
+tags: [arrays, index, length]
+template: concept
 ---
 
 ## Why it matters
 
-Until now, one variable held one value. Put a week of step counts into seven separate variables and you end up with seven names, and the sum has to mention all seven. An array gives many slots under one name. Every slot has the same type. In an `int[]`, every slot is an `int`.
-
-This chapter answers three questions. Why is an array's size fixed, and why does the index start at `0`? How do you read one slot with brackets, and how does a for-each loop walk the values without an index? Why is a two-dimensional table really an array of arrays, and why does a row's length come from that row?
-
-The examples are one walking week and one small marks table. Both are complete files. The output sits below. Count the index on your fingers, then match it with the program. A wrong index crashes the program. That crash stays out of the main file. The rule is clear in the prose, so you can avoid it on purpose.
+Five subject marks as `int m1, m2, m3, m4, m5` collapses the day a sixth subject appears. You also cannot walk "every mark" with the loop you just learned, because there is no single counter that means "the next mark." An array is one name for the whole row. The index is which seat you mean. This is the last idea in the opening stretch: several values, one type, a fixed length, and a loop that can total them.
 
 ## Definition
 
-An array is a fixed row of slots of one type. Index 0 is the first slot. The last legal index is length minus one. The length is fixed when the array is created. A two-dimensional array is an array of arrays: the outer length is the number of rows, and each row has its own length.
+An array is a fixed-size row of values that all share one type, stored under one variable. Each value sits at an index. The first index is 0, not 1. The length is how many slots exist, and the last legal index is `length - 1`. You choose the length when the array is created. You do not grow it by assigning one more slot.
+
+Picture a train bench with three painted numbers: 0, 1, and 2. Meera sits at 0, Arjun at 1, Neha at 2. You cannot paint a 3 on the bench without building a new bench. Asking for seat 3 is not "the next person." It is off the bench.
+
+Tiny example: `int[] marks = { 72, 81, 69, 90, 77 };` then `marks[0]` is 72 and `marks.length` is 5.
+
+## How it works
+
+### Creating and indexing
+
+`int[] marks` is the type: an array of `int`. The braces `{ 72, 81, 69, 90, 77 }` create the array and fill it. `new int[5]` creates five slots that start at 0, and you fill them later with `marks[0] = 72`. `String[] seats = new String[3]` creates three slots that start as `null` until you assign names. Index `0` is the first slot. People count from 1. Arrays in Java do not. `marks[4]` is the fifth mark in a length-5 array. `marks[5]` does not exist. Reading it throws an exception at run time, after compile succeeded, because the compiler cannot always know the index.
+
+`length` is a field, not a method. You write `marks.length`, not `marks.length()`. It is the count of slots, not the last index, and not a slot you can store into.
+
+### Walking with a loop
+
+`for (int i = 0; i < marks.length; i++)` is the usual walk. Start at 0. Stop before `length`. The body reads `marks[i]`. Using `<= marks.length` tries one index too far and crashes on the last pass. Add into a `total` that started at 0. The array itself does not contain the total unless you store it somewhere else.
+
+### Fixed size is the point and the limit
+
+Assigning `marks[0] = 80` replaces 72. It does not push the other marks along. To hold six marks you create a new array and copy. That copy is the cost of a fixed row. Lists, a later chapter, hide the copy when you need a row that grows. Use an array when the count is known: five subjects, three seats, the bytes of a small buffer. Where you'll see this in a real job: a batch of sensor readings arrives with a known count, and an off-by-one index either drops the last reading or crashes the job.
 
 :::diagram
-title: One name, five slots
-caption: This int array has length 5. Bracket 0 reads the first value and bracket 4 reads the last. The length itself is not a slot.
-lane: [0] 4 | [1] 7 | [2] 3 | [3] 8 | [4] 5
+title: Five marks, indexes from zero
+caption: The first mark sits at index 0 and the last at index 4. length is 5 and is not itself a slot you can read as a mark.
+lane: "[0] 72" | "[1] 81" | "[2] 69" | "[3] 90" | "[4] 77"
 :::
 
 ## Example
 
-Brute force keeps a separate variable for every value, so a seventh day needs a new name. The better and optimal store is the array: one name, an index, and a loop. Growing it means a new array and a copy. That copy is the cost of a fixed size. A list, later, hides the copy. Here the optimal lesson is the index and the length.
+Five subjects, and you want the first mark, the length, and the total. Guess the three lines. Add the marks before you look: 72, 81, 69, 90, 77.
 
-### 1. What an array is
-
-An array is an object. The variable holds a reference to that object. Inside, the slots sit in a line, and their count is decided when the array is created.
-
-#### 1.1 Fixed size
-
-```text
-int[] slots = new int[7];
-```
-
-The type stays one type. You cannot put a `String` into a slot of an `int[]`. The compiler will stop you. Mixed things need a different design, and that design is outside this chapter. A week of steps fits an `int[]`.
-
-A list that can change its size comes later. For now, remember this: the length is tied to the object. A loop should run only up to that length. An index past the length is simply absent from the object.
-
-. A new cart, plus a copy, is how an extra item would get a home. The picture is slots in a line, with the count decided at the start.
-
-#### 1.2 The index starts at zero
-
-> Remember this: when the length is `7`, the last valid index is `6`. `steps[7]` is no slot. That line crashes the program.
-
-### 2. Reading and looping
-
-Reading a slot uses brackets. Reading every slot uses a loop. They are two different tools. One day needs brackets. A whole week needs a loop.
-
-#### 2.1 Bracket access
-
-`length` cannot change. It is final. `steps.length = 8` will fail to compile. A new length means a new array.
-
-#### 2.2 for-each
-
-Write a for-each when you want every value and you do not want the index. Read the colon as "in". `for (int day : steps)` means: every value in `steps`, one by one, into `day`.
-
-```text
-for (int day : steps) {
-    total += day;
-}
-```
-
-```text
-for (int i = 0; i < steps.length; i++) {
-    steps[i] = steps[i] + 100;
-}
-```
-
-for-each gives you no index. A rule such as "treat the third day differently" needs `i`, so write a classic `for`. When you only need the total, for-each is shorter and safer, because there is no place to write a bad index.
-
-```java WeeklySteps.java run
-public class WeeklySteps {
+```java SubjectMarks.java run
+public class SubjectMarks {
     public static void main(String[] args) {
-        // seven days, index 0 is the first day
-        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
+        // Index 0 is the first subject; length is not a slot
+        int[] marks = { 72, 81, 69, 90, 77 };
+        System.out.println(marks[0]);
+        System.out.println(marks.length);
         int total = 0;
-        for (int day : steps) {
-            total += day;
+        for (int i = 0; i < marks.length; i++) {
+            total = total + marks[i];
         }
-        System.out.println(steps.length);
-        System.out.println(steps[0]);
         System.out.println(total);
     }
 }
@@ -93,43 +64,25 @@ public class WeeklySteps {
 **Expected output**
 
 ```output
-7
-3000
-35800
+72
+5
+389
 ```
 
-. Brackets answer "what is in this slot". The loop answers "what is the whole cart worth". Use the tool that matches the question.
+`marks[0]` is 72, the first subject, not 81. `length` is 5. The loop adds every slot: 72 + 81 is 153, plus 69 is 222, plus 90 is 312, plus 77 is 389. `i` runs 0, 1, 2, 3, 4. It never becomes 5 inside the body.
 
-### 3. Two dimensions
+A bench has three named seats. Guess who sits at index 1, and what the length is.
 
-A table makes people think of two indexes: a row and a column. In Java a 2D array is an array whose slots are themselves arrays. The outer array holds the rows. The inner array holds the numbers of that row.
-
-#### 3.1 Rows and columns
-
-```text
-int[][] marks = {
-    {70, 80},
-    {90, 85}
-};
-```
-
-#### 3.2 The length of a row
-
-`marks.length` is a field of the outer array. `marks[0].length` is a field of the inner array. Both are `length`, both are fields, and neither is a method call. Leave the parentheses off. `marks[0]` is itself an `int[]`, so it has a `length` field of its own.
-
-In this program the outer length is `2`, because there are two rows. The first row's length is `2`, because each row holds two numbers. `marks[1][0]` is the first subject of the second row, `90`.
-
-```java MarksTable.java run
-public class MarksTable {
+```java SeatRow.java run
+public class SeatRow {
     public static void main(String[] args) {
-        // two students, two subjects each
-        int[][] marks = {
-            {70, 80},
-            {90, 85}
-        };
-        System.out.println(marks.length);
-        System.out.println(marks[0].length);
-        System.out.println(marks[1][0]);
+        // A fixed row: you cannot add a sixth seat here
+        String[] seats = new String[3];
+        seats[0] = "Meera";
+        seats[1] = "Arjun";
+        seats[2] = "Neha";
+        System.out.println(seats[1]);
+        System.out.println(seats.length);
     }
 }
 ```
@@ -137,155 +90,79 @@ public class MarksTable {
 **Expected output**
 
 ```output
-2
-2
-90
+Arjun
+3
 ```
 
-. The two lengths answer two questions. A cell such as `marks[1][0]` is one number at the crossing of a row and a column.
+`new String[3]` makes the row before any name exists. Index 1 is the second seat, Arjun. The length stays 3 after the assignments. You replaced empty slots. You did not grow the bench.
 
-## Dry run
+### Try it yourself
 
-WeeklySteps prints 7. That is one slot's value, or the length, depending on the print in the file. Open the array literal, count the slots from 0, and match 7 to the expression that is printed. MarksTable prints 2. That 2 is a cell or a row count. Write the row index and the column index before you say which number it is.
+What is printed by `marks[marks.length - 1]` for the five subject marks, and what goes wrong with `marks[marks.length]`?
+
+:::answer
+`marks.length - 1` is 4, and `marks[4]` is 77, the last mark. `marks[marks.length]` is `marks[5]`, which is past the end. The program throws an index exception at run time. The last legal index is always length minus one.
+:::
 
 ## Common mistakes
 
-- Reading a[length]. The last legal index is length - 1.
-- Assuming every row of a 2D array has the same length. Each row is its own array.
-- Mixing up the value and the index. The index names the slot. The value sits inside it.
-- Using for-each when you need the index. for-each gives the value only.
+- Treating index 1 as the first item. Index 0 is first. The second subject is `marks[1]`.
+- Looping with `i <= marks.length`. The last pass reads a slot that is not there.
+- Calling `marks.length()` with parentheses. `length` is not a method on an array.
+- Expecting `marks[5] = 88` to grow a length-5 array. It does not. Create a new array and copy.
 
 ## Summary
 
-- **1. What an array is.** The variable holds a reference to that object.
-- **3. Two dimensions.** A table makes people think of two indexes: a row and a column.
-- Read the trace again, including the empty input and the one-item case.
-- **4. Edge.** Copying a length `0` array leaves only the new day, with nothing to copy. A length `1` array copies one number. Two equal steps, such as two days of `3000`, are both copied. Calling `.length` on a `null` array throws `NullPointerException`.
-- **5. Edge.** Length `0` has no valid index, so `steps[0]` also crashes. Length `1` has only index `0`. Two slots may hold the same value, such as `3000` twice, and the indexes stay different. A negative index such as `-1` is also `ArrayIndexOutOfBoundsException`.
+- **Row.** An array is one variable holding a fixed count of values of one type.
+- **Index.** Indexes start at 0. The last legal index is `length - 1`.
+- **length.** `length` is the number of slots, written without parentheses, and it is not a stored mark.
+- **Loop.** Walk with `for (int i = 0; i < marks.length; i++)` and read `marks[i]`.
+- **Fixed.** Replacing a slot does not change the length. Growing means a new array.
+
+You can now store a row and total it. Later chapters, still marked Coming soon, give you text that does not change, methods that name a calculation, and a list that can grow. The index habit you built here is the one those chapters assume.
 
 ## Practice
 
-1. Why can an array's size not change later? What do you have to do when a new day must be added?
+1. `String[] seats = new String[3];` and you print `seats[0]` before any assignment. What do you see, and why is it not a blank name?
 
 :::answer
-**Answer:** An array's length is fixed on the object, so a later slot cannot be opened. A new day needs a new array, with the old seven numbers copied across. 1. `steps` holds seven values: `3000, 5200, 4100, 8000, 2500, 6000, 7000`.
-
-```java ArrGrowAnswer.java run
-public class ArrGrowAnswer {
-    public static void main(String[] args) {
-        // the old array stays length 7; the eighth day lives in a new array
-        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
-        int[] next = new int[steps.length + 1];
-        for (int i = 0; i < steps.length; i++) {
-            next[i] = steps[i];
-        }
-        next[7] = 4500;
-        System.out.println(steps.length);
-        System.out.println(next.length);
-        System.out.println(next[7]);
-    }
-}
-```
-
-**Expected output**
-
-```output
-7
-8
-4500
-```
+You see `null`. A new object array fills each slot with `null`, which means "no object yet," not the empty text `""`. Assign `"Meera"` before you treat the slot as a name. An `int` array would have shown 0 instead, because numeric slots start at zero.
 :::
 
-2. `steps` has length `7`. Which indexes are valid, and what does `steps[7]` do?
+2. The total of `{10, 20, 30}` prints 40. The loop is `for (int i = 1; i < marks.length; i++)`. What did the start index skip?
 
 :::answer
-**Answer:** With length `7`, the valid indexes are `0, 1, 2, 3, 4, 5, 6`. `steps[7]` asks for an eighth slot that was never built, so the program stops with `ArrayIndexOutOfBoundsException`. 1. An index is an offset. An offset means how many slots away from the start.
-
-```java ArrIndexAnswer.java run
-public class ArrIndexAnswer {
-    public static void main(String[] args) {
-        // valid indexes run from 0 through length - 1, so 7 is past the end
-        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
-        System.out.println(steps.length);
-        System.out.println(steps[0]);
-        System.out.println(steps[6]);
-    }
-}
-```
-
-**Expected output**
-
-```output
-7
-3000
-7000
-```
-:::
-
-3. Why is `steps.length` written without parentheses? Why does a `String` use `length()`?
-
-:::answer
-**Answer:** `steps.length` has no parentheses because `length` on an array is a field. On a `String`, `length()` is a method, so the parentheses are required. 1. A field is a number stored on the object, which you read directly. `steps.length` reads the day count `7`. 2.
-
-```java ArrLenAnswer.java run
-public class ArrLenAnswer {
-    public static void main(String[] args) {
-        // array length is a field; String length is a method call
-        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
-        String name = "Abhishek";
-        System.out.println(steps.length);
-        System.out.println(name.length());
-    }
-}
-```
-
-**Expected output**
-
-```output
-7
-8
-```
+It skipped index 0, the 10. The loop added 20 and 30. Start at 0 if you mean every slot. Starting at 1 is correct only when you deliberately ignore the first value.
 :::
 
 ## Interview Q&A
 
 :::qa
-Why is an array's length fixed?
+Why do Java array indexes start at 0?
 ---
-An array is an object whose memory arrives as one block. The size of that block is decided when the array is created. `length` is written on that object, and it stays as it was written. A new slot means a new array, plus a copy of the old values.
+The index is an offset from the start of the row. Offset 0 is the first value. The second value is one step along, index 1. This matches the loop `i < length`. Counting from 1 would make the last legal index equal the length and make the usual loop one step too far.
 :::
 
 :::qa
-Why does the index start at 0?
+What is stored in marks.length?
 ---
-An index is an offset. Zero steps from the start is the first slot, so the first index is `0`. The second slot is one step away, at index `1`. The last slot is `length - 1` steps away. Seven days means indexes from `0` through `6`.
+The number of slots, fixed when the array was created. It is not the last index and not the sum of the values. Read it as `marks.length` without parentheses. The last index is `marks.length - 1`.
 :::
 
 :::qa
-Why does steps[7] crash when the length is 7?
+What happens if you read one past the end?
 ---
-A length of `7` means seven slots, with indexes from `0` through `6`. `7` asks for an eighth slot. That slot is absent from the object. Java checks the index and throws `ArrayIndexOutOfBoundsException`. The program stops. A number from the wrong place is never handed over quietly.
+The compiler often cannot tell. At run time the JVM throws an index-out-of-bounds exception and `main` stops unless you handle it. The safe loop test is `i < marks.length`, not `i <= marks.length`.
 :::
 
 :::qa
-length is a field and length() is a method. What is the difference?
+Can you add a sixth element to a length-5 array?
 ---
-On an array, `length` is a field. `steps.length` reads that number directly. Parentheses stay off. `steps.length()` fails to compile, because the array has no method by that name. The size cannot change, so `length = 8` fails to compile as well. On a `String`, `length()` is a method, so the parentheses are required there.
+Not in that array. The length is fixed. You allocate a new longer array and copy the old values across, then add the sixth. `ArrayList`, a later chapter, does that copy for you when you need a growing row. Use an array when the count is part of the problem.
 :::
 
 :::qa
-Why does a for-each loop give no index?
+What is the difference between int[] a = new int[3] and a list of three variables?
 ---
-for-each brings a copy of each value. The array keeps the slot. An `int` is a primitive, so `day` is a copy of that number. Change `day` and the array stays as it was. When you need the index, write a classic `for` and use `steps[i]`.
+`new int[3]` is one object with three slots and one name, so a loop can visit every slot through an index. Three variables need three names and three separate lines to total. The array's slots start at 0. The variables would each need their own initialiser.
 :::
-
-## Problems
-
-Read these next. They are the official pages for this chapter.
-
-1. [Arrays](https://docs.oracle.com/javase/tutorial/java/nutsandbolts/arrays.html)
-2. [The Arrays class](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html)
-3. [Language basics](https://docs.oracle.com/javase/tutorial/java/nutsandbolts/index.html)
-4. [Primitive types](https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html)
-5. [The for statement](https://docs.oracle.com/javase/tutorial/java/nutsandbolts/for.html)
-6. [Variables](https://docs.oracle.com/javase/tutorial/java/nutsandbolts/variables.html)

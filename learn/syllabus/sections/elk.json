@@ -54,5 +54,6 @@
       "summary": "Rule schedule aur condition rakhti hai. Is page ne koi alert fire nahi kiya.",
       "summaryEn": "A rule has a schedule and a condition. This page did not fire an alert."
     }
-  ]
+  ],
+  "status": "soon"
 }

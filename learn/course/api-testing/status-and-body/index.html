@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Status and Body — API Testing with Postman &amp; REST Assured" data-title-en="Status and Body — API Testing with Postman &amp; REST Assured" data-desc-hi="Status exact match aur body ko key se padhna. Yeh seedha Java hai, library ka natak nahi. Network nahi." data-desc-en="An exact status match and reading a body by key. This is direct Java, not a library act. No network.">
+<html lang="hi" data-title-hi="Status and Body — API Testing with Postman &amp; REST Assured" data-title-en="Status and Body — API Testing with Postman &amp; REST Assured" data-desc-hi="Status exact match aur body ko key se padhna. Yeh seedha Java hai, library ka natak nahi. Network nahi." data-desc-en="An exact status match and reading a body by key. This is direct Java, not a library act. No network." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,6 +16,11 @@
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
       document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
     })();
   </script>
   <title>Status and Body — API Testing with Postman &amp; REST Assured</title>
@@ -62,10 +67,14 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDET</p><ol class="chapter-nav"><li><a href="../../../course/testing-basics/">Software Testing Fundamentals</a></li><li><a href="../../../course/ui-automation/">UI Automation with Selenium &amp; Playwright</a></li><li><a href="../../../course/api-testing/">API Testing with Postman &amp; REST Assured</a><ol class="chapter-nav"><li><a href="../../../course/api-testing/http-for-testers/"><span class="num">01</span><span class="lang-hi">HTTP for Testers</span><span class="lang-en">HTTP for Testers</span></a></li><li><a href="../../../course/api-testing/postman-collections/"><span class="num">02</span><span class="lang-hi">Postman Collections</span><span class="lang-en">Postman Collections</span></a></li><li><a href="../../../course/api-testing/postman-tests/"><span class="num">03</span><span class="lang-hi">Postman Tests</span><span class="lang-en">Postman Tests</span></a></li><li><a href="../../../course/api-testing/rest-assured/"><span class="num">04</span><span class="lang-hi">REST Assured as a Model</span><span class="lang-en">REST Assured as a Model</span></a></li><li><a href="../../../course/api-testing/status-and-body/" aria-current="page"><span class="num">05</span><span class="lang-hi">Status and Body</span><span class="lang-en">Status and Body</span></a></li><li><a href="../../../course/api-testing/auth-headers/"><span class="num">06</span><span class="lang-hi">Auth Headers</span><span class="lang-en">Auth Headers</span></a></li><li><a href="../../../course/api-testing/negative-cases/"><span class="num">07</span><span class="lang-hi">Negative API Cases</span><span class="lang-en">Negative API Cases</span></a></li><li><a href="../../../course/api-testing/contracts/"><span class="num">08</span><span class="lang-hi">API Contracts</span><span class="lang-en">API Contracts</span></a></li></ol></li><li><a href="../../../course/test-frameworks/">Test Frameworks: JUnit 5 &amp; TestNG</a></li><li><a href="../../../course/performance-testing/">Performance Testing with JMeter &amp; k6</a></li><li><a href="../../../course/testing-cicd/">Testing in CI/CD</a></li></ol>
+      <p class="side-label">SDET</p><ol class="chapter-nav"><li><span class="soon">Software Testing Fundamentals <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">UI Automation with Selenium &amp; Playwright <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">API Testing with Postman &amp; REST Assured <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Test Frameworks: JUnit 5 &amp; TestNG <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Performance Testing with JMeter &amp; k6 <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Testing in CI/CD <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
       <h1><span class="lang-hi">Status and Body</span><span class="lang-en">Status and Body</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">API Testing with Postman &amp; REST Assured</a> · Chapter 5 of 8</p>

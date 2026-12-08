@@ -81,5 +81,6 @@
     }
   ],
   "track": "sde",
-  "order": 30
+  "order": 30,
+  "status": "secondary"
 }

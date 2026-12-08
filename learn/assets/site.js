@@ -45,9 +45,10 @@
       } catch (error) {
         /* the toggle still applies for this page */
       }
-      paintLang();
-      paintToggle();
-      document.querySelectorAll("[data-placeholder-en]").forEach(function (field) {
+    paintLang();
+    paintToggle();
+    paintReading();
+    document.querySelectorAll("[data-placeholder-en]").forEach(function (field) {
         var englishNow = root.getAttribute("data-lang") === "en";
         field.setAttribute("placeholder", field.getAttribute(englishNow ? "data-placeholder-en" : "data-placeholder-hi") || "");
       });
@@ -68,6 +69,84 @@
       paintToggle();
     });
   }
+
+  function englishNow() {
+    return root.getAttribute("data-lang") === "en";
+  }
+
+  function paintControl(button, on, onKey, offKey) {
+    if (!button) return;
+    var english = englishNow();
+    var key = (english ? "data-en-" : "data-hi-") + (on ? onKey : offKey);
+    var label = button.getAttribute(key) || "";
+    if (label) button.setAttribute("aria-label", label);
+    button.querySelectorAll("span").forEach(function (span) {
+      var spanKey = (span.classList.contains("lang-en") ? "data-en-" : "data-hi-") + (on ? onKey : offKey);
+      var text = button.getAttribute(spanKey);
+      if (text) span.textContent = text;
+    });
+  }
+
+  function paintReading() {
+    var sideBtn = document.querySelector("[data-sidebar-toggle]");
+    var focusBtn = document.querySelector("[data-focus-toggle]");
+    var hidden = root.classList.contains("sidebar-hidden");
+    var focused = !!(document.fullscreenElement || root.classList.contains("focus-reading"));
+    if (sideBtn) {
+      sideBtn.setAttribute("aria-expanded", hidden ? "false" : "true");
+      paintControl(sideBtn, hidden, "show", "hide");
+    }
+    if (focusBtn) {
+      focusBtn.setAttribute("aria-pressed", focused ? "true" : "false");
+      paintControl(focusBtn, focused, "exit", "enter");
+    }
+  }
+
+  paintReading();
+
+  var sideBtn = document.querySelector("[data-sidebar-toggle]");
+  if (sideBtn) {
+    sideBtn.addEventListener("click", function () {
+      var hidden = !root.classList.contains("sidebar-hidden");
+      root.classList.toggle("sidebar-hidden", hidden);
+      try {
+        localStorage.setItem("learn-sidebar", hidden ? "hidden" : "shown");
+      } catch (error) {
+        /* the choice still applies on this page */
+      }
+      paintReading();
+    });
+  }
+
+  var focusBtn = document.querySelector("[data-focus-toggle]");
+  function leaveFocus() {
+    root.classList.remove("focus-reading");
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(function () {});
+    }
+    paintReading();
+  }
+  if (focusBtn) {
+    focusBtn.addEventListener("click", function () {
+      var on = !!(document.fullscreenElement || root.classList.contains("focus-reading"));
+      if (on) {
+        leaveFocus();
+        return;
+      }
+      root.classList.add("focus-reading");
+      var request = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (request) {
+        Promise.resolve(request.call(root)).catch(function () {
+          paintReading();
+        });
+      }
+      paintReading();
+    });
+  }
+  document.addEventListener("fullscreenchange", function () {
+    if (!document.fullscreenElement) root.classList.remove("focus-reading");
+    paintReading();
+  });
 
   var menu = document.querySelector("[data-nav-toggle]");
   var sidebar = document.getElementById("sidebar");
@@ -94,7 +173,9 @@
       if (event.target.closest("a")) setOpen(false);
     });
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Escape") return;
+      if (document.fullscreenElement || root.classList.contains("focus-reading")) leaveFocus();
+      setOpen(false);
     });
   }
 

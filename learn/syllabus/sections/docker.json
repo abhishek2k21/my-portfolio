@@ -54,5 +54,6 @@
       "summary": "logs, ExitCode, OOMKilled, aur exec.",
       "summaryEn": "logs, ExitCode, OOMKilled, and exec."
     }
-  ]
+  ],
+  "status": "soon"
 }

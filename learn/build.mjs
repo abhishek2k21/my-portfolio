@@ -592,9 +592,16 @@ function highlightJava(code) {
   return out;
 }
 
+function stdinFromMeta(meta) {
+  const parts = String(meta || "").split(/\s+/).filter(Boolean);
+  const raw = parts.find((part) => part.startsWith("stdin:"));
+  if (!raw) return null;
+  return raw.slice("stdin:".length).replaceAll("|", "\n");
+}
+
 function codeCaption(lang, meta) {
   const parts = meta.split(/\s+/).filter(Boolean);
-  const filename = parts.find((part) => part !== "run") || "";
+  const filename = parts.find((part) => part !== "run" && !part.startsWith("stdin:")) || "";
   const labels = {
     java: "Java",
     junit: "Java",
@@ -943,6 +950,7 @@ function javaJobsFrom(blocks) {
           run: info.run,
           code: block.text,
           expected: output ? output.text : null,
+          stdin: stdinFromMeta(block.meta),
         });
       }
       if (block.type === "qa" && block.answer) {
@@ -975,7 +983,7 @@ const DIAGRAM_CHAPTERS = new Set([
   "dsa/arrays", "dsa/two-pointers", "dsa/sliding-window", "dsa/binary-search", "dsa/hashing",
   "dsa/linked-list", "dsa/stack", "dsa/queue-deque", "dsa/trees", "dsa/bst",
   "dsa/heap-priority-queue", "dsa/graphs-bfs-dfs", "dsa/shortest-path", "dsa/tries",
-  "java-core/arrays", "java-core/collections-map",
+  "java-core/jdk-jre-jvm", "java-core/variables", "java-core/arrays", "java-core/collections-map",
   "sql/indexes", "sql/transactions-acid", "sql/redis",
   "nosql-kafka/redis-types", "nosql-kafka/redis-patterns",
   "nosql-kafka/kafka-topics", "nosql-kafka/kafka-partitions",
@@ -1190,6 +1198,76 @@ function codeKindOf(data) {
   return "java";
 }
 
+function validateConceptTemplate(file, blocks, lang) {
+  const errors = [];
+  const course = chapterKeyFromFile(file).split("/")[0] || "chapter";
+  const h2 = blocks
+    .filter((block) => block.type === "heading" && block.level === 2)
+    .map((block) => block.text.trim().toLowerCase());
+  const expect = [
+    "why it matters",
+    "definition",
+    "how it works",
+    "example",
+    "common mistakes",
+    "summary",
+    "practice",
+    "interview q&a",
+  ];
+  expect.forEach((title, index) => {
+    if (h2[index] !== title) errors.push(`${course} concept heading ${index + 1} must be "## ${title}"`);
+  });
+  if (h2.length !== expect.length) errors.push(`${course} concept chapter must have exactly ${expect.length} level-2 headings`);
+
+  const proseBlocks = blocks.filter((block) => block.type !== "code");
+  const words = wordCount(plainText(proseBlocks, { skipCompanyHi: lang === "en" }));
+  if (words < 1200 || words > 1800) errors.push(`concept chapter is ${words} words; keep it between 1200 and 1800`);
+
+  const definition = sectionBlocks(blocks, "definition");
+  const defWords = definition ? wordCount(plainText(definition)) : 0;
+  if (defWords < 40 || defWords > 220) {
+    errors.push(`Definition must stay on one concept (2 to 4 sentences, an analogy, a tiny example); found ${defWords} words`);
+  }
+
+  const why = sectionBlocks(blocks, "why it matters");
+  if (!why || wordCount(plainText(why)) < 40) errors.push("Why it matters needs a short hook before the definition");
+
+  const how = sectionBlocks(blocks, "how it works");
+  if (!how || wordCount(plainText(how)) < 180) errors.push("How it works needs the reason and the internals");
+
+  const example = sectionBlocks(blocks, "example");
+  const exampleText = example ? plainText(example) : "";
+  if (/\bbrute\b/i.test(exampleText) && /\bbetter\b/i.test(exampleText) && /\boptimal\b/i.test(exampleText)) {
+    errors.push("concept chapters do not use a brute, better, and optimal walk");
+  }
+
+  const mistakes = sectionBlocks(blocks, "common mistakes");
+  const mistakeCount = mistakes
+    ? mistakes.filter((block) => block.type === "ul").reduce((sum, block) => sum + block.items.length, 0)
+    : 0;
+  if (mistakeCount < 3 || mistakeCount > 6) errors.push(`Common mistakes needs 3 to 6 points, found ${mistakeCount}`);
+
+  const practice = sectionBlocks(blocks, "practice");
+  const questions = practice
+    ? practice.filter((block) => block.type === "ol").reduce((sum, block) => sum + block.items.length, 0)
+    : 0;
+  const answers = practice ? practice.filter((block) => block.type === "answer").length : 0;
+  if (questions < 1 || questions > 2 || answers !== questions) {
+    errors.push("Practice needs 1 or 2 numbered problems, each with an :::answer");
+  }
+
+  const qa = sectionBlocks(blocks, "interview q&a");
+  const qaCount = qa ? qa.filter((block) => block.type === "qa").length : 0;
+  if (qaCount < 3 || qaCount > 5) errors.push(`Interview Q&A needs 3 to 5 :::qa answers, found ${qaCount}`);
+
+  if (blocks.some((block) => block.type === "company")) errors.push("concept chapters do not use company cards");
+
+  const spoken = plainText(proseBlocks, { skipCompanyHi: lang === "en" });
+  const jobOk = lang === "en" ? /where you'll see this in a real job/i.test(spoken) : /asli job mein/i.test(spoken);
+  if (!jobOk) errors.push('add one line: "Where you\'ll see this in a real job"');
+  return errors;
+}
+
 function validateCourseTemplate(file, blocks) {
   const errors = [];
   const course = chapterKeyFromFile(file).split("/")[0] || "chapter";
@@ -1329,11 +1407,14 @@ async function checkFoodOrder() {
   return [];
 }
 
-function validateChapter(file, blocks, codeKind, lang = "hi") {
+function validateChapter(file, blocks, codeKind, lang = "hi", template = "") {
   const errors = [];
   const courseKey = chapterKeyFromFile(file);
-  const usesCourseTemplate = courseKey.startsWith("dsa/") || courseKey.startsWith("java-core/") || courseKey.startsWith("spring/") || courseKey.startsWith("sql/") || courseKey.startsWith("java-concurrency/") || courseKey.startsWith("system-design/") || courseKey.startsWith("system-design-cases/") || courseKey.startsWith("lld/");
-  if (usesCourseTemplate) {
+  const usesConcept = template === "concept";
+  const usesCourseTemplate = !usesConcept && (courseKey.startsWith("dsa/") || courseKey.startsWith("java-core/") || courseKey.startsWith("spring/") || courseKey.startsWith("sql/") || courseKey.startsWith("java-concurrency/") || courseKey.startsWith("system-design/") || courseKey.startsWith("system-design-cases/") || courseKey.startsWith("lld/"));
+  if (usesConcept) {
+    errors.push(...validateConceptTemplate(file, blocks, lang));
+  } else if (usesCourseTemplate) {
     errors.push(...validateCourseTemplate(file, blocks));
   } else {
     const need = ["introduction", "practice questions", "assignment", "q&a"];
@@ -1368,7 +1449,7 @@ function validateChapter(file, blocks, codeKind, lang = "hi") {
   }
 
   const qaBlocks = blocks.filter((block) => block.type === "qa");
-  if (qaBlocks.length < 5) errors.push("need at least 5 :::qa interview answers");
+  if (!usesConcept && qaBlocks.length < 5) errors.push("need at least 5 :::qa interview answers");
   qaBlocks.forEach((block, index) => {
     if (!block.question) errors.push(`Q&A ${index + 1} has an empty question`);
     if (block.answer.length < 80) errors.push(`Q&A ${index + 1} answer is too short`);
@@ -1436,9 +1517,15 @@ function validateChapter(file, blocks, codeKind, lang = "hi") {
   return errors;
 }
 
-function runCmd(command, args, cwd, timeoutMs) {
+function runCmd(command, args, cwd, timeoutMs, stdinText = null) {
   return new Promise((resolve) => {
     const child = spawn(command, args, { cwd });
+    if (stdinText != null && child.stdin) {
+      let text = String(stdinText).replace(/\r\n/g, "\n");
+      if (!text.endsWith("\n")) text += "\n";
+      child.stdin.write(text);
+      child.stdin.end();
+    }
     let stdout = "";
     let stderr = "";
     let settled = false;
@@ -1544,7 +1631,7 @@ async function checkJava(jobs) {
       const className = job.filename.replace(/\.java$/, "");
       const main = pkg ? `${pkg}.${className}` : className;
       const classpath = [dir, ...extraJars].join(path.delimiter);
-      const ran = await runCmd("java", ["-cp", classpath, main], dir, 15000);
+      const ran = await runCmd("java", ["-cp", classpath, main], dir, 15000, job.stdin);
       if (ran.code !== 0) {
         return `${job.where} :: ${job.filename} exited ${ran.code}\n${ran.stderr}${ran.stdout}`;
       }
@@ -1895,7 +1982,7 @@ function searchScore(item, tokens) {
 function checkSearchRanking(items) {
   const expect = [
     ["primary key vs foreign", "keys-constraints"],
-    ["encap", "encapsulation-static-final"],
+    ["gosling", "what-is-java"],
     ["binary sea", "binary-search"],
   ];
   const errors = [];
@@ -2088,7 +2175,7 @@ function tagsHtml(tags, depth) {
     .join(" ");
 }
 
-function layout({ title, description, titleEn, descriptionEn, depth, active, main, extraHead = "" }) {
+function layout({ title, description, titleEn, descriptionEn, depth, active, main, extraHead = "", reading = false }) {
   const enTitle = titleEn || title;
   const enDescription = descriptionEn || description;
   const home = rel(depth, "");
@@ -2113,7 +2200,7 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
     })
     .join("");
   return `<!doctype html>
-<html lang="hi" data-title-hi="${esc(title)}" data-title-en="${esc(enTitle)}" data-desc-hi="${esc(description)}" data-desc-en="${esc(enDescription)}">
+<html lang="hi" data-title-hi="${esc(title)}" data-title-en="${esc(enTitle)}" data-desc-hi="${esc(description)}" data-desc-en="${esc(enDescription)}"${reading ? ' data-chapter="true"' : ""}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2130,6 +2217,11 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
       var english = lang === "en";
       if (english) document.documentElement.setAttribute("data-lang", "en");
       document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
     })();
   </script>
   <title>${esc(title)}</title>
@@ -2219,6 +2311,15 @@ function trackLabel(track) {
   return TRACK_SHORT[track.id] || track.title;
 }
 
+function courseStatus(section) {
+  if (section.status === "featured" || section.status === "secondary" || section.status === "soon") return section.status;
+  return "soon";
+}
+
+function chapterIsReady(chapter) {
+  return chapter.status === "ready" && chapter.written;
+}
+
 function trackNav(sections, depth) {
   const items = groupByTrack(sections)
     .map((track) => `<li><a href="${esc(`${rel(depth, "")}#track-${track.id}`)}">${esc(trackLabel(track))}</a></li>`)
@@ -2233,12 +2334,15 @@ function oneTrackSidebar(sections, depth, trackId, currentSectionId, currentSlug
     .map((section) => {
       const open = section.id === currentSectionId;
       const courseCurrent = open && !currentSlug ? ' aria-current="page"' : "";
+      if (courseStatus(section) === "soon") {
+        return `<li><span class="soon">${esc(section.title)} <span class="badge">${bi("Abhi nahi", "Coming soon")}</span></span></li>`;
+      }
       const chapters = open
         ? `<ol class="chapter-nav">${section.chapters
             .map((chapter, index) => {
               const num = String(index + 1).padStart(2, "0");
               const label = bi(chapter.title, chapter.enTitle || chapter.title);
-              if (!chapter.written) return `<li><span class="soon"><span class="num">${num}</span>${label}</span></li>`;
+              if (!chapter.written) return `<li><span class="soon"><span class="num">${num}</span>${label}<span class="badge">${bi("Abhi nahi", "Coming soon")}</span></span></li>`;
               const here = currentSlug === chapter.slug ? ' aria-current="page"' : "";
               return `<li><a href="${esc(rel(depth, chapter.url))}"${here}><span class="num">${num}</span>${label}</a></li>`;
             })
@@ -2275,16 +2379,39 @@ function chapterSidebar(sections, depth, current) {
   return blocks;
 }
 
+function courseListItem(section, index) {
+  const num = `<span class="num">${index + 1}</span>`;
+  const name = esc(section.title);
+  if (courseStatus(section) === "soon") {
+    return `<li><span class="soon-course">${num}${name}<span class="badge">${bi("Abhi nahi", "Coming soon")}</span></span></li>`;
+  }
+  const note = courseStatus(section) === "featured"
+    ? `<span class="badge badge--ready">${bi("Shuru yahin se", "Start here")}</span>`
+    : `<span class="badge">${bi("Khola hai", "Also open")}</span>`;
+  return `<li><a href="course/${esc(section.id)}/">${num}${name}${note}</a></li>`;
+}
+
 function renderHome(sections, posts) {
   const tracks = groupByTrack(sections);
-  const firstCourse = tracks[0] && tracks[0].sections[0];
-  const firstChapter = firstCourse && (firstCourse.chapters.find((chapter) => chapter.written) || firstCourse.chapters[0]);
-  const startHref = firstCourse && firstChapter ? `course/${firstCourse.id}/${firstChapter.slug}/` : "course/";
+  const featured = sections.find((section) => courseStatus(section) === "featured");
+  const firstChapter = featured && featured.chapters.find((chapter) => chapter.written);
+  const startHref = featured && firstChapter ? `course/${featured.id}/${firstChapter.slug}/` : (featured ? `course/${featured.id}/` : "course/");
+  const readyCount = featured ? featured.chapters.filter((chapter) => chapterIsReady(chapter)).length : 0;
+  const featuredBlock = featured
+    ? `<article class="section-card section-card--featured">
+        <p class="kicker">${bi("Ab yahi course", "The course to take")}</p>
+        <h2>${esc(featured.title)}</h2>
+        <p><span class="lang-hi">${esc(featured.blurb)}</span><span class="lang-en">${esc(featured.blurbEn || featured.blurb)}</span></p>
+        <p class="muted">${bi(`${readyCount} chapters poori tayyari ke saath. Baaki Coming soon hain.`, `${readyCount} chapters are at the full standard. The rest say Coming soon.`)}</p>
+        <div class="actions">
+          <a class="btn" href="${esc(startHref)}">${bi("Pehla chapter", "First chapter")}</a>
+          <a class="btn btn--ghost" href="course/${esc(featured.id)}/">${bi("Poori list", "Full list")}</a>
+        </div>
+      </article>`
+    : "";
   const trackCards = tracks
     .map((track) => {
-      const courses = track.sections
-        .map((section, index) => `<li><a href="course/${esc(section.id)}/"><span class="num">${index + 1}</span>${esc(section.title)}</a></li>`)
-        .join("");
+      const courses = track.sections.map((section, index) => courseListItem(section, index)).join("");
       return `<article class="track-card" id="track-${esc(track.id)}">
         <h2>${esc(trackLabel(track))}</h2>
         <p><span class="lang-hi">${esc(track.blurb)}</span><span class="lang-en">${esc(track.blurbEn || track.blurb)}</span></p>
@@ -2301,13 +2428,14 @@ function renderHome(sections, posts) {
     : "";
   const main = `<section class="hero">
       <p class="kicker">Learn</p>
-      <h1><span class="lang-hi">Paanch path. Ek jagah se shuru.</span><span class="lang-en">Five paths. One place to start.</span></h1>
-      <p class="lede"><span class="lang-hi">SDE, SDET, Frontend, DevOps, aur Career. Har path ke andar courses order mein hain. Technical words English mein hi rahenge: class, method, JVM, API.</span><span class="lang-en">SDE, SDET, Frontend, DevOps, and Career. Each path lists its courses in order. Technical words stay in English: class, method, JVM, API.</span></p>
+      <h1><span class="lang-hi">Pehle Java Core. Baaki baad mein.</span><span class="lang-en">Java Core first. The rest can wait.</span></h1>
+      <p class="lede"><span class="lang-hi">Ek course ko gehra kar rahe hain: Java, zero se, backend job ke liye. DSA aur SQL alag se khule hain. Baaki courses Coming soon hain. Unhe Ready mat samajhna.</span><span class="lang-en">One course is being made deep: Java, from zero, for a backend job. DSA and SQL stay open beside it. Every other course says Coming soon. Do not treat those as finished.</span></p>
       <div class="actions">
         <a class="btn" href="${esc(startHref)}"><span class="lang-hi">Yahin se shuru</span><span class="lang-en">Start here</span></a>
         <a class="btn btn--ghost" href="blog/"><span class="lang-hi">Blog kholo</span><span class="lang-en">Open the blog</span></a>
       </div>
     </section>
+    ${featuredBlock}
     <div class="track-cards">${trackCards}</div>
     ${latest}`;
   const sidebar = trackNav(sections, 0);
@@ -2417,11 +2545,22 @@ function renderCourseIndex(sections) {
     .map((track) => {
       const cards = track.sections
         .map((section, index) => {
-          const ready = section.chapters.filter((chapter) => chapter.runnable).length;
-          return `<a class="section-card" href="${esc(section.id)}/">
-        <p class="kicker">${index + 1}. ${ready} / ${section.chapters.length} ready</p>
+          const status = courseStatus(section);
+          const blurb = `<p><span class="lang-hi">${esc(section.blurb)}</span><span class="lang-en">${esc(section.blurbEn || section.blurb)}</span></p>`;
+          if (status === "soon") {
+            return `<div class="section-card section-card--soon">
+        <p class="kicker">${index + 1}. <span class="badge">${bi("Abhi nahi", "Coming soon")}</span></p>
         <h2>${esc(section.title)}</h2>
-        <p><span class="lang-hi">${esc(section.blurb)}</span><span class="lang-en">${esc(section.blurbEn || section.blurb)}</span></p>
+        ${blurb}
+      </div>`;
+          }
+          const kicker = status === "featured"
+            ? bi("Mukhya course", "Featured course")
+            : bi("Khola hai", "Also open");
+          return `<a class="section-card${status === "featured" ? " section-card--featured" : ""}" href="${esc(section.id)}/">
+        <p class="kicker">${index + 1}. ${kicker}</p>
+        <h2>${esc(section.title)}</h2>
+        ${blurb}
       </a>`;
         })
         .join("");
@@ -2431,14 +2570,14 @@ function renderCourseIndex(sections) {
   const main = `<header class="page-head">
       <p class="kicker">Course</p>
       <h1><span class="lang-hi">Role ke hisaab se path</span><span class="lang-en">Paths by role</span></h1>
-      <p class="lede"><span class="lang-hi">SDE, SDET, Frontend, Production aur DevOps, aur Career. Pehle Java Core, DSA, aur SQL. Jo chapter abhi nahi likha, uspe Coming soon likha hai.</span><span class="lang-en">SDE, SDET, Frontend, Production and DevOps, and Career. Java Core, DSA, and SQL are already written. A chapter that is not written yet says Coming soon.</span></p>
+      <p class="lede"><span class="lang-hi">Java Core featured course hai. DSA aur SQL saath mein khule hain. Baaki cards Coming soon hain aur click nahi hote.</span><span class="lang-en">Java Core is the featured course. DSA and SQL stay open beside it. The other cards say Coming soon and do not open.</span></p>
     </header>
     ${blocks}`;
   return layout({
     title: "Course — Learn",
-    description: "Role paths for SDE, SDET, frontend, production, and career. Java Core, DSA, and SQL are the written base.",
+    description: "Java Core is the featured course. Other courses are marked Coming soon until they are rewritten.",
     titleEn: "Course — Learn",
-    descriptionEn: "Role paths for SDE, SDET, frontend, production, and career. Java Core, DSA, and SQL are the written base.",
+    descriptionEn: "Java Core is the featured course. Other courses are marked Coming soon until they are rewritten.",
     depth: 1,
     active: "course",
     main,
@@ -2462,29 +2601,42 @@ function renderSection(section, depth = 2) {
         .map(({ chapter, index }) => {
           const num = String(index + 1).padStart(2, "0");
           const summary = `<span class="summary"><span class="lang-hi">${esc(chapter.summary)}</span><span class="lang-en">${esc(chapter.enDescription || chapter.summaryEn || chapter.summary)}</span></span>`;
+          const title = `<strong>${bi(chapter.title, chapter.enTitle || chapter.title)}</strong>${summary}`;
           if (!chapter.written) {
-            return `<li><div class="row"><span class="num">${num}</span><span><strong>${bi(chapter.title, chapter.enTitle || chapter.title)}</strong>${summary}</span><span class="badge">${bi("Abhi nahi", "Coming soon")}</span></div></li>`;
+            return `<li><div class="row"><span class="num">${num}</span><span>${title}</span><span class="badge">${bi("Abhi nahi", "Coming soon")}</span></div></li>`;
           }
-          const badge = chapter.runnable
+          if (courseStatus(section) === "soon") {
+            return `<li><a href="${esc(chapter.slug)}/"><span class="num">${num}</span><span>${title}</span><span class="badge">${bi("Abhi nahi", "Coming soon")}</span></a></li>`;
+          }
+          const badge = chapterIsReady(chapter)
             ? `<span class="badge badge--ready">${bi("Taiyaar", "Ready")}</span>`
             : `<span class="badge">${bi("Note", "Notes")}</span>`;
-          return `<li><a href="${esc(chapter.slug)}/"><span class="num">${num}</span><span><strong><span class="lang-hi">${esc(chapter.title)}</span><span class="lang-en">${esc(chapter.enTitle || chapter.title)}</span></strong>${summary}</span>${badge}</a></li>`;
+          return `<li><a href="${esc(chapter.slug)}/"><span class="num">${num}</span><span>${title}</span>${badge}</a></li>`;
         })
         .join("");
       const heading = group.name ? `<h2 class="level-label">${esc(group.name)}</h2>` : "";
       return `${heading}<ol class="chapter-list">${items}</ol>`;
     })
     .join("");
-  const runnable = section.chapters.filter((chapter) => chapter.runnable).length;
+  const status = courseStatus(section);
+  const ready = section.chapters.filter((chapter) => chapterIsReady(chapter)).length;
   const total = section.chapters.length;
-  const pct = total ? Math.round((runnable / total) * 100) : 0;
+  const pct = total ? Math.round((ready / total) * 100) : 0;
   const track = section.trackTitle ? `<p class="kicker">${esc(trackLabel({ id: section.trackId, title: section.trackTitle }))}</p>` : `<p class="kicker">Course</p>`;
+  const progress = status === "soon"
+    ? bi("Yeh course Coming soon hai. Neeche ka text purana draft hai. Ise Ready mat samajhna.", "This course is Coming soon. The text below is an old draft. It is not Ready.")
+    : status === "featured"
+      ? bi(`${ready} / ${total} chapters poori standard pe hain. Baaki Coming soon hain.`, `${ready} / ${total} chapters meet the full standard. The rest are Coming soon.`)
+      : bi("Yeh course khula hai. Featured course Java Core hai, aur wahi Ready chapters dikhata hai.", "This course is open. Java Core is the featured course, and only that course shows Ready chapters.");
+  const meter = status === "featured"
+    ? `<div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${pct}%"><span style="width:${pct}%"></span></div>`
+    : "";
   const main = `<header class="page-head">
       ${track}
       <h1>${esc(section.title)}</h1>
       <p class="lede"><span class="lang-hi">${esc(section.blurb)}</span><span class="lang-en">${esc(section.blurbEn || section.blurb)}</span></p>
-      <p class="progress-label">${bi(`${runnable} / ${total} chapters jinka code yeh build chalata hai`, `${runnable} / ${total} chapters whose code this build runs`)}</p>
-      <div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${pct}%"><span style="width:${pct}%"></span></div>
+      <p class="progress-label">${progress}</p>
+      ${meter}
     </header>
     ${lists}`;
   return layout({
@@ -2525,8 +2677,16 @@ function chapterView(section, chapter, index, lang) {
     </div>`;
 }
 
+function readingTools() {
+  return `<div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>`;
+}
+
 function renderChapter(section, chapter, index) {
   const main = `<article class="doc">
+      ${readingTools()}
       <h1><span class="lang-hi">${esc(chapter.title)}</span><span class="lang-en">${esc(chapter.enTitle || chapter.title)}</span></h1>
       ${chapterView(section, chapter, index, "hi")}
       ${chapterView(section, chapter, index, "en")}
@@ -2539,6 +2699,7 @@ function renderChapter(section, chapter, index) {
     descriptionEn: chapter.enDescription || chapter.description,
     depth: 3,
     active: "course",
+    reading: true,
     main,
   });
 }
@@ -2624,6 +2785,16 @@ async function main() {
   const errors = [];
   const sections = syllabus.sections.map((section) => {
     const chapters = section.chapters.map((spec) => {
+      if (spec.status === "soon") {
+        return {
+          ...spec,
+          written: false,
+          runnable: false,
+          enTitle: spec.titleEn || spec.title,
+          summaryEn: spec.summaryEn || spec.summary,
+          url: `course/${section.id}/${spec.slug}/`,
+        };
+      }
       let loaded = null;
       try {
         loaded = loadChapter(section, spec);
@@ -2632,7 +2803,14 @@ async function main() {
         return { ...spec, written: false, summary: spec.summary };
       }
       if (!loaded) {
-        return { ...spec, written: false, summary: spec.summary, url: `course/${section.id}/${spec.slug}/` };
+        return {
+          ...spec,
+          written: false,
+          enTitle: spec.titleEn || spec.title,
+          summaryEn: spec.summaryEn || spec.summary,
+          summary: spec.summary,
+          url: `course/${section.id}/${spec.slug}/`,
+        };
       }
       const where = path.relative(ROOT, loaded.full);
       if (loaded.data.slug && loaded.data.slug !== loaded.fromName) {
@@ -2652,7 +2830,7 @@ async function main() {
         errors.push(`${where}: ${error.message}`);
       }
       const codeKind = codeKindOf(loaded.data);
-      for (const problem of validateChapter(where, blocks, codeKind, "hi")) errors.push(`${where}: ${problem}`);
+      for (const problem of validateChapter(where, blocks, codeKind, "hi", String(loaded.data.template || ""))) errors.push(`${where}: ${problem}`);
       const enFull = loaded.full.replace(/\.md$/, ".en.md");
       let enTitle = spec.title;
       let enDescription = spec.summaryEn || spec.summary;
@@ -2680,7 +2858,7 @@ async function main() {
           enTitle = String(enParsed.data.title || spec.title);
           enDescription = String(enParsed.data.description || enDescription);
           if (enBlocks) {
-            for (const problem of validateChapter(path.relative(ROOT, enFull), enBlocks, codeKind, "en")) {
+            for (const problem of validateChapter(path.relative(ROOT, enFull), enBlocks, codeKind, "en", String(enParsed.data.template || loaded.data.template || ""))) {
               errors.push(`${path.relative(ROOT, enFull)}: ${problem}`);
             }
             enWords = wordCount(plainText(enBlocks.filter((block) => block.type !== "code"), { skipCompanyHi: true }));
@@ -2720,6 +2898,7 @@ async function main() {
   const javaCore = sections.find((section) => section.id === "java-core");
   if (!DRAFT && javaCore) {
     for (const chapter of javaCore.chapters) {
+      if (chapter.status === "soon") continue;
       if (!chapter.written) errors.push(`java-core/${chapter.slug}.md is missing`);
     }
   }
@@ -2732,7 +2911,7 @@ async function main() {
       for (const source of [chapter.blocks, chapter.enBlocks]) {
         if (!source) continue;
         for (const job of javaJobsFrom(source)) {
-          const key = `${job.filename}\0${job.code}\0${job.run}\0${job.expected || ""}`;
+          const key = `${job.filename}\0${job.code}\0${job.run}\0${job.expected || ""}\0${job.stdin || ""}`;
           if (seenJob.has(key)) continue;
           seenJob.add(key);
           jobs.push({ ...job, where: chapter.where });

@@ -42,5 +42,6 @@
       "summary": "Fake notifier, call count, aur miss ka fail.",
       "summaryEn": "A fake notifier, a call count, and a fail when the call is missed."
     }
-  ]
+  ],
+  "status": "soon"
 }

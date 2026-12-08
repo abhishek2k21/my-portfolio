@@ -504,6 +504,29 @@ main,
 
 .badge--ready { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 
+.section-card--soon { cursor: default; }
+.section-card--soon:hover { border-color: var(--line); }
+.section-card--featured { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.section-card .actions { margin-top: 0.9rem; }
+
+.track-courses .soon-course {
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.read-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 0.9rem;
+}
+
+.chapter-nav .soon { flex-wrap: wrap; gap: 0.35rem; }
+
 .meta {
   display: flex;
   flex-wrap: wrap;
@@ -811,9 +834,42 @@ main,
   outline-offset: 2px;
 }
 
+@media (min-width: 861px) {
+  html.sidebar-hidden .shell {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(1600px, calc(100% - 2rem));
+  }
+  html.sidebar-hidden .sidebar { display: none; }
+  html.sidebar-hidden main {
+    width: min(42rem, 100%);
+    margin-inline: auto;
+  }
+}
+
+html.focus-reading .top,
+html.focus-reading .sidebar,
+html.focus-reading .foot,
+html.focus-reading .backdrop,
+html.focus-reading .menu-btn,
+html:fullscreen .top,
+html:fullscreen .sidebar,
+html:fullscreen .foot,
+html:fullscreen .backdrop,
+html:fullscreen .menu-btn {
+  display: none !important;
+}
+
+html.focus-reading .shell,
+html:fullscreen .shell {
+  display: block;
+  width: min(42rem, calc(100% - 2rem));
+  padding-top: 1.2rem;
+}
+
 @media (max-width: 860px) {
   .topnav,
-  .portfolio-link { display: none; }
+  .portfolio-link,
+  [data-sidebar-toggle] { display: none; }
   .menu-btn { display: inline-flex; }
   .shell {
     grid-template-columns: minmax(0, 1fr);
