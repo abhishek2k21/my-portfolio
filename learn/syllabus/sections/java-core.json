@@ -241,11 +241,9 @@
       "slug": "sets",
       "title": "Sets",
       "titleEn": "Sets",
-      "summary": "HashSet duplicate nahi rakhta. equals aur hashCode saath chalte hain.",
-      "summaryEn": "HashSet keeps no duplicate. equals and hashCode travel together.",
-      "status": "soon",
-      "cover": "equals aur hashCode ka contract. Table: HashSet vs TreeSet.",
-      "coverEn": "equals and hashCode contract. Table: HashSet vs TreeSet."
+      "summary": "Set har value ek baar rakhta hai. equals aur hashCode saath chalte hain.",
+      "summaryEn": "A set keeps each value once. equals and hashCode travel together.",
+      "status": "ready"
     },
     {
       "slug": "maps",
