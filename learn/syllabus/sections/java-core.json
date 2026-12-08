@@ -209,11 +209,9 @@
       "slug": "packages-and-access",
       "title": "Packages aur access",
       "titleEn": "Packages and Access",
-      "summary": "Package folder hai. public, protected, default, private boundary batate hain.",
-      "summaryEn": "A package is a folder. public, protected, default, and private set the boundary.",
-      "status": "soon",
-      "cover": "Package folder se milta hai. public, protected, package, private ki table.",
-      "coverEn": "Package matches the folder. Table of public, protected, package, private."
+      "summary": "Package folder hai. public, protected, package, aur private darwaze hain.",
+      "summaryEn": "A package is the folder. public, protected, package, and private are the doors.",
+      "status": "ready"
     },
     {
       "slug": "exceptions",
