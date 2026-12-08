@@ -185,11 +185,9 @@
       "slug": "project-library-card",
       "title": "Project: Library card",
       "titleEn": "Project: Library Card",
-      "summary": "Strings aur classes se ek chhota card. Abhi Coming soon.",
-      "summaryEn": "A small card using strings and classes. Coming soon.",
-      "status": "soon",
-      "cover": "Sirf tab tak ka syntax. Table: String vs StringBuilder. equals vs ==.",
-      "coverEn": "Only syntax taught by then. Table: String vs StringBuilder vs StringBuffer, and == vs equals."
+      "summary": "Naam, id, aur teen titles. Slip ek buffer mein. Id equals se milti hai.",
+      "summaryEn": "A name, an id, and three titles. The slip is one buffer. The id matches with equals.",
+      "status": "ready"
     },
     {
       "slug": "abstract-classes",

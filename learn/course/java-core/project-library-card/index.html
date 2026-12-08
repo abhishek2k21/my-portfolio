@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Project: Library card — Java Core" data-title-en="Project: Library Card — Java Core" data-desc-hi="Ek card naam, id, aur teen titles rakhta hai. Slip ek buffer mein banti hai, aur id equals se milti hai." data-desc-en="One card holds a name, an id, and up to three book titles. The slip is built in one buffer, and two cards match by id with equals." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Project: Library card — Java Core</title>
+  <meta name="description" content="Ek card naam, id, aur teen titles rakhta hai. Slip ek buffer mein banti hai, aur id equals se milti hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a><ol class="chapter-nav"><li><a href="../../../course/java-core/what-is-java/" data-chapter-link="java-core/what-is-java"><span class="num">01</span><span class="lang-hi">Java kya hai</span><span class="lang-en">What Java Is</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/setup-hello-world/" data-chapter-link="java-core/setup-hello-world"><span class="num">02</span><span class="lang-hi">Setup aur Hello World</span><span class="lang-en">Setup and Hello World</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/jdk-jre-jvm/" data-chapter-link="java-core/jdk-jre-jvm"><span class="num">03</span><span class="lang-hi">JDK, JRE, aur JVM</span><span class="lang-en">JDK, JRE, and the JVM</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/program-anatomy/" data-chapter-link="java-core/program-anatomy"><span class="num">04</span><span class="lang-hi">Program ka shape</span><span class="lang-en">The Shape of a Program</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/variables/" data-chapter-link="java-core/variables"><span class="num">05</span><span class="lang-hi">Variables aur types</span><span class="lang-en">Variables and Types</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/operators/" data-chapter-link="java-core/operators"><span class="num">06</span><span class="lang-hi">Operators</span><span class="lang-en">Operators</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/reading-input/" data-chapter-link="java-core/reading-input"><span class="num">07</span><span class="lang-hi">Input padhna</span><span class="lang-en">Reading Input</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/conditionals/" data-chapter-link="java-core/conditionals"><span class="num">08</span><span class="lang-hi">Conditionals</span><span class="lang-en">Conditionals</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/loops/" data-chapter-link="java-core/loops"><span class="num">09</span><span class="lang-hi">Loops</span><span class="lang-en">Loops</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/arrays/" data-chapter-link="java-core/arrays"><span class="num">10</span><span class="lang-hi">Arrays</span><span class="lang-en">Arrays</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/marks-report/" data-chapter-link="java-core/marks-report"><span class="num">11</span><span class="lang-hi">Project Marks Report</span><span class="lang-en">Project Marks Report</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/strings/" data-chapter-link="java-core/strings"><span class="num">12</span><span class="lang-hi">Strings</span><span class="lang-en">Strings</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/string-builder/" data-chapter-link="java-core/string-builder"><span class="num">13</span><span class="lang-hi">StringBuilder</span><span class="lang-en">StringBuilder</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/methods/" data-chapter-link="java-core/methods"><span class="num">14</span><span class="lang-hi">Methods</span><span class="lang-en">Methods</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/classes-and-objects/" data-chapter-link="java-core/classes-and-objects"><span class="num">15</span><span class="lang-hi">Classes aur objects</span><span class="lang-en">Classes and Objects</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/constructors/" data-chapter-link="java-core/constructors"><span class="num">16</span><span class="lang-hi">Constructors</span><span class="lang-en">Constructors</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/this-keyword/" data-chapter-link="java-core/this-keyword"><span class="num">17</span><span class="lang-hi">this</span><span class="lang-en">The this Keyword</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/static-members/" data-chapter-link="java-core/static-members"><span class="num">18</span><span class="lang-hi">static</span><span class="lang-en">Static Members</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/encapsulation/" data-chapter-link="java-core/encapsulation"><span class="num">19</span><span class="lang-hi">Encapsulation</span><span class="lang-en">Encapsulation</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/inheritance/" data-chapter-link="java-core/inheritance"><span class="num">20</span><span class="lang-hi">Inheritance</span><span class="lang-en">Inheritance</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/polymorphism/" data-chapter-link="java-core/polymorphism"><span class="num">21</span><span class="lang-hi">Polymorphism</span><span class="lang-en">Polymorphism</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/abstraction/" data-chapter-link="java-core/abstraction"><span class="num">22</span><span class="lang-hi">Abstraction</span><span class="lang-en">Abstraction</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-library-card/" aria-current="page" data-chapter-link="java-core/project-library-card"><span class="num">23</span><span class="lang-hi">Project: Library card</span><span class="lang-en">Project: Library Card</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/abstract-classes/" data-chapter-link="java-core/abstract-classes"><span class="num">24</span><span class="lang-hi">Abstract classes</span><span class="lang-en">Abstract Classes</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/interfaces/" data-chapter-link="java-core/interfaces"><span class="num">25</span><span class="lang-hi">Interfaces</span><span class="lang-en">Interfaces</span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">26</span><span class="lang-hi">Packages aur access</span><span class="lang-en">Packages and Access</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">27</span><span class="lang-hi">Exceptions</span><span class="lang-en">Exceptions</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">28</span><span class="lang-hi">Wrapper classes</span><span class="lang-en">Wrapper Classes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">29</span><span class="lang-hi">Lists</span><span class="lang-en">Lists</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">30</span><span class="lang-hi">Sets</span><span class="lang-en">Sets</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">31</span><span class="lang-hi">Maps</span><span class="lang-en">Maps</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">32</span><span class="lang-hi">Comparable aur Comparator</span><span class="lang-en">Comparable and Comparator</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">33</span><span class="lang-hi">Generics</span><span class="lang-en">Generics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">34</span><span class="lang-hi">Project: Order book</span><span class="lang-en">Project: Order Book</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">35</span><span class="lang-hi">File I/O</span><span class="lang-en">File I/O</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">36</span><span class="lang-hi">Lambdas</span><span class="lang-en">Lambdas</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">37</span><span class="lang-hi">Functional interfaces</span><span class="lang-en">Functional Interfaces</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">38</span><span class="lang-hi">Streams</span><span class="lang-en">Streams</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">39</span><span class="lang-hi">Optional</span><span class="lang-en">Optional</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">40</span><span class="lang-hi">Multithreading</span><span class="lang-en">Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">41</span><span class="lang-hi">Concurrency basics</span><span class="lang-en">Concurrency Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">42</span><span class="lang-hi">JVM memory aur GC</span><span class="lang-en">JVM Memory and GC</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">43</span><span class="lang-hi">var</span><span class="lang-en">Local var</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">44</span><span class="lang-hi">Records</span><span class="lang-en">Records</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">45</span><span class="lang-hi">Project: Service notes</span><span class="lang-en">Project: Service Notes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">46</span><span class="lang-hi">Switch expressions</span><span class="lang-en">Switch Expressions</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">47</span><span class="lang-hi">Text blocks</span><span class="lang-en">Text Blocks</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">48</span><span class="lang-hi">Sealed classes</span><span class="lang-en">Sealed Classes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><span class="soon">Spring Boot <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Basics <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Case Studies <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Low Level Design &amp; Design Patterns <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Java Concurrency &amp; Multithreading <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">NoSQL, Redis &amp; Kafka <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">CS Fundamentals for Interviews <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-done-toggle data-chapter="java-core/project-library-card" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Project: Library card</span><span class="lang-en">Project: Library Card</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 23 of 48</p>
+      <p class="lede">Ek card naam, id, aur teen titles rakhta hai. Slip ek buffer mein banti hai, aur id equals se milti hai.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=strings">strings</a> <a class="tag" href="../../../search/?tag=classes">classes</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Library ki desk member ka naam ek variable mein aur kitaabein doosri method ke locals mein nahi rakhti. Card ko chalna padta hai: issue, title borrow, slip print, aur doosre form pe wahi id pehchaan. Agar yeh steps <code>main</code> ki dhirri lines hon, chauthi kitaab slot ko chupke se overwrite karegi ya id check <code>==</code> se asli member ko mana kar dega. Interviewer ko yeh shape isliye pasand hai kyunki fields, limit, loop, aur <code>equals</code> ek type mein dikhte hain. Asli job mein membership slip woh hai jise screen print kar sake bina yeh jaane ki line kaise judi.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Yeh project ek <code>LibraryCard</code> type hai. Woh naam, id, aur zyada se zyada teen titles rakhta hai. <code>borrow</code> title tab tak leta hai jab tak shelf bhari na ho. <code>slip</code> ek line return karti hai. <code>sameId</code> ids ko letters se compare karti hai.</p>
+<p>Woh card socho jo library sach mein deti hai. Naam ek baar chhapa hai. Stamp ki jagah teen kitaabon ki hai, anant list nahi. Jagah bhar jaaye to clerk na kehta hai. Woh chautha khaana nahi banate.</p>
+<p>Chhota example: Meera, id <code>L18</code>, Java aur SQL borrow ke saath, <code>Meera L18 | Java | SQL</code> print karti hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<p>Card ko tukdon mein banao. Print wali line se shuru mat karo.</p>
+<p>Fields private hain. <code>name</code> aur <code>id</code> <code>final</code> hain kyunki yeh card member ka naam nahi badalta. <code>titles</code> length 3 ka <code>String</code> array hai, kisi borrow se pehle chuna hua, kyunki array badhta nahi. <code>count</code> 0 se shuru hota hai. Yahi batata hai kitne slots use hue, jo <code>titles.length</code> nahi hai. Khali slots <code>null</code> rehte hain. <code>slip</code> unhe print nahi karegi.</p>
+<p><code>borrow</code> hi akeli writer hai. Agar <code>count</code> pehle se 3 hai, woh <code>false</code> return karti hai aur assign nahi karti. Warna title <code>titles[count]</code> pe rakhti hai, phir <code>count</code> mein ek jodti hai, phir <code>true</code> return karti hai. Order maayne rakhta hai. Pehle <code>count</code> badhaoge to ek slot chhoot jaayega. Caller haan ya na sunta hai. Caller array nahi likhta. Yahi pichhle chapter ki abstraction hai: action <code>borrow</code> hai, shelf tareeka hai. Encapsulation yeh hai ki array private hai.</p>
+<p><code>slip</code> <code>StringBuilder</code> use karti hai. <code>line = line + title</code> wala loop har kitaab pe badhta hua text copy karta. Teen titles cost chhupa dete hain, aur aadat phir bhi galat hai. <code>append</code> naam, space, id, phir har use hue slot pe <code> | </code> aur title. <code>toString</code> ek baar, return pe. <code>StringBuffer</code> lock wala bhai hai. Is desk pe ek thread hai, isliye builder chuno. Return <code>String</code> hai, kyunki caller append jaari nahi rakhe.</p>
+<p><code>sameId</code> <code>id.equals</code> use karti hai, <code>==</code> nahi. Do cards alag objects hain chahe letters milen, isliye cards pe <code>==</code> false hai. Do ids bhi alag objects ho sakte hain same letters ke saath, kyunki <code>new String(&quot;L18&quot;)</code> pooled literal nahi hai. <code>equals</code> woh sawal hai jo desk poochti hai. <code>==</code> woh sawal hai &quot;kya yeh wahi object hai?&quot;</p>
+<table><thead><tr><th></th><th>==</th><th>equals</th></tr></thead><tbody><tr><td>Kya hai</td><td>Wahi object</td><td>Wahi characters</td></tr><tr><td>Syntax</td><td><code>a == b</code></td><td><code>id.equals(other.id)</code></td></tr><tr><td>Kab use karo</td><td>Sach mein wahi card memory mein</td><td>Wahi membership id</td></tr><tr><td>Speed ya memory</td><td>Ek reference check</td><td>Characters pe chalta hai</td></tr><tr><td>Common pitfall</td><td>Do literals pe true, <code>new String</code> pe false</td><td>Null id pe call</td></tr></tbody></table>
+<p>Kaun sa chunoon? Membership check <code>equals</code> hai. <code>==</code> tab rakho jab sawal ho &quot;kya yeh wahi card hai jo maine abhi issue kiya?&quot;</p>
+<table><thead><tr><th></th><th>String</th><th>StringBuilder</th><th>StringBuffer</th></tr></thead><tbody><tr><td>Kya hai</td><td>Taiyaar slip</td><td>Buffer jo use banaye</td><td>Wahi buffer, lock ke saath</td></tr><tr><td>Syntax</td><td><code>toString</code> ka return</td><td><code>line.append(title)</code></td><td><code>append</code>, aur lock</td></tr><tr><td>Kab use karo</td><td>Line jo screen ko do</td><td><code>slip</code> ke andar ka loop</td><td>Buffer jo do threads share karein</td></tr><tr><td>Speed ya memory</td><td>Loop mein <code>+</code> se naya object</td><td>Ek buffer mein edits</td><td>Wohi edits, aur lock</td></tr><tr><td>Common pitfall</td><td>Har kitaab pe <code>slip = slip + title</code></td><td><code>toString</code> bhoolna</td><td>Is ek desk pe use karna</td></tr></tbody></table>
+<p>Kaun sa chunoon? <code>StringBuilder</code> se banao. <code>String</code> return karo. Yahan <code>StringBuffer</code> mat use karo.</p>
+<p>Abhi list type nahi hai, isliye shelf array hai aur limit asli hai. <code>try</code> nahi hai aur abstract class nahi hai. Bhari shelf <code>false</code> return karti hai. Throw nahi karti.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Naye card pe koi kitaab nahi. Line guess karo.</p>
+<figure class="code"><figcaption><span>IssueCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> IssueCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a new card has a name and an id, and no books yet</span>
+        LibraryCard card = <span class="tok-k">new</span> LibraryCard(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;L18&quot;</span>);
+        System.out.println(card.slip());
+    }
+}
+
+<span class="tok-k">class</span> LibraryCard {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String id;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String[] titles = <span class="tok-k">new</span> String[<span class="tok-n">3</span>];
+    <span class="tok-k">private</span> <span class="tok-k">int</span> count;
+
+    LibraryCard(String name, String id) {
+        <span class="tok-k">this</span>.name = name;
+        <span class="tok-k">this</span>.id = id;
+    }
+
+    <span class="tok-k">boolean</span> borrow(String title) {
+        <span class="tok-k">if</span> (count == titles.length) {
+            <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        }
+        titles[count] = title;
+        count = count + <span class="tok-n">1</span>;
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+
+    String slip() {
+        StringBuilder line = <span class="tok-k">new</span> StringBuilder();
+        line.append(name);
+        line.append(<span class="tok-s">&quot; &quot;</span>);
+        line.append(id);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; count; i++) {
+            line.append(<span class="tok-s">&quot; | &quot;</span>);
+            line.append(titles[i]);
+        }
+        <span class="tok-k">return</span> line.toString();
+    }
+
+    <span class="tok-k">boolean</span> sameId(LibraryCard other) {
+        <span class="tok-k">return</span> id.equals(other.id);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera L18</code></pre></figure>
+<p>Constructor do strings rakhta hai. <code>count</code> 0 hai, isliye <code>slip</code> ka loop nahi chalta. Line naam, space, aur id hai. Teen slots maujood hain aur <code>null</code> hain. Woh print nahi hote. Isliye loop <code>count</code> pe rukta hai, <code>titles.length</code> pe nahi.</p>
+<p>Teen ki shelf pe chaar borrow. Booleans aur dono slips guess karo.</p>
+<figure class="code"><figcaption><span>BorrowSlip.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BorrowSlip {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the fourth borrow is refused; the array does not grow</span>
+        LibraryCard card = <span class="tok-k">new</span> LibraryCard(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;L18&quot;</span>);
+        System.out.println(card.borrow(<span class="tok-s">&quot;Java&quot;</span>));
+        System.out.println(card.borrow(<span class="tok-s">&quot;SQL&quot;</span>));
+        System.out.println(card.slip());
+        System.out.println(card.borrow(<span class="tok-s">&quot;DSA&quot;</span>));
+        System.out.println(card.borrow(<span class="tok-s">&quot;OS&quot;</span>));
+        System.out.println(card.slip());
+    }
+}
+
+<span class="tok-k">class</span> LibraryCard {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String id;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String[] titles = <span class="tok-k">new</span> String[<span class="tok-n">3</span>];
+    <span class="tok-k">private</span> <span class="tok-k">int</span> count;
+
+    LibraryCard(String name, String id) {
+        <span class="tok-k">this</span>.name = name;
+        <span class="tok-k">this</span>.id = id;
+    }
+
+    <span class="tok-k">boolean</span> borrow(String title) {
+        <span class="tok-k">if</span> (count == titles.length) {
+            <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        }
+        titles[count] = title;
+        count = count + <span class="tok-n">1</span>;
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+
+    String slip() {
+        StringBuilder line = <span class="tok-k">new</span> StringBuilder();
+        line.append(name);
+        line.append(<span class="tok-s">&quot; &quot;</span>);
+        line.append(id);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; count; i++) {
+            line.append(<span class="tok-s">&quot; | &quot;</span>);
+            line.append(titles[i]);
+        }
+        <span class="tok-k">return</span> line.toString();
+    }
+
+    <span class="tok-k">boolean</span> sameId(LibraryCard other) {
+        <span class="tok-k">return</span> id.equals(other.id);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+true
+Meera L18 | Java | SQL
+true
+false
+Meera L18 | Java | SQL | DSA</code></pre></figure>
+<p>Java aur SQL aa jaate hain, aur beech ki slip dono dikhati hai. DSA teesra title hai, isliye agla <code>borrow</code> <code>true</code> hai aur aakhri slip mein teen titles hain. OS chauthi maang hai. <code>count</code> pehle se 3 hai, isliye <code>borrow</code> <code>false</code> return karti hai aur slip nahi badalti. Bhari shelf ka fix woh <code>false</code> hai, end ke baad likhai nahi. <code>titles[3]</code> throw karta, aur yeh program woh nahi karta.</p>
+<p>Do forms, ek id, aur ek id <code>new String</code> se bani. Teen lines guess karo. Cards wahi object nahi hain. Ids milti hain.</p>
+<figure class="code"><figcaption><span>SameReader.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SameReader {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// == is the object; sameId uses equals on the letters</span>
+        LibraryCard a = <span class="tok-k">new</span> LibraryCard(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;L18&quot;</span>);
+        LibraryCard b = <span class="tok-k">new</span> LibraryCard(<span class="tok-s">&quot;Meera K&quot;</span>, <span class="tok-s">&quot;L18&quot;</span>);
+        LibraryCard c = <span class="tok-k">new</span> LibraryCard(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-k">new</span> String(<span class="tok-s">&quot;L18&quot;</span>));
+        System.out.println(a == b);
+        System.out.println(a.sameId(b));
+        System.out.println(a.sameId(c));
+    }
+}
+
+<span class="tok-k">class</span> LibraryCard {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String id;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String[] titles = <span class="tok-k">new</span> String[<span class="tok-n">3</span>];
+    <span class="tok-k">private</span> <span class="tok-k">int</span> count;
+
+    LibraryCard(String name, String id) {
+        <span class="tok-k">this</span>.name = name;
+        <span class="tok-k">this</span>.id = id;
+    }
+
+    <span class="tok-k">boolean</span> borrow(String title) {
+        <span class="tok-k">if</span> (count == titles.length) {
+            <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        }
+        titles[count] = title;
+        count = count + <span class="tok-n">1</span>;
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+
+    String slip() {
+        StringBuilder line = <span class="tok-k">new</span> StringBuilder();
+        line.append(name);
+        line.append(<span class="tok-s">&quot; &quot;</span>);
+        line.append(id);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; count; i++) {
+            line.append(<span class="tok-s">&quot; | &quot;</span>);
+            line.append(titles[i]);
+        }
+        <span class="tok-k">return</span> line.toString();
+    }
+
+    <span class="tok-k">boolean</span> sameId(LibraryCard other) {
+        <span class="tok-k">return</span> id.equals(other.id);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true
+true</code></pre></figure>
+<p><code>a</code> aur <code>b</code> do <code>new</code> hain, isliye <code>==</code> false hai chahe dono ids <code>L18</code> hon. <code>sameId</code> <code>equals</code> use karti hai, isliye doosri line true hai. <code>c</code> <code>new String(&quot;L18&quot;)</code> se bana hai, jo pooled literal nahi, aur <code>equals</code> phir bhi true hai. <code>id == other.id</code> wala check us teesre card pe bug hota. <code>b</code> pe naam alag hai aur id phir bhi milti hai, jo desk chahti hai jab form naam thoda lamba likhe.</p>
+<p>Khud try karo. Shelf pe sirf Java hai. <code>slip</code> kya return karti hai, aur id <code>L18</code> wala doosra card <code>sameId</code> pe kya deta hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Agar naam aur id Meera aur L18 hon to slip Meera L18 | Java hai. sameId us card pe true hai jiski id L18 ho, chahe woh doosra object ho aur naam same na ho. Do cards pe == false hai. Id ke letters hi membership test hain.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>slip</code> ko <code>titles.length</code> tak ghumana aur khali slots ka <code>null</code> print karna.</li><li>Assignment se pehle <code>count</code> badhana, taaki pehla title galat slot mein jaaye.</li><li>Loop ke andar <code>+</code> se slip jodna. Letters milte hain aur copies woh hissa hai jo dikhta nahi.</li><li>Cards ya ids ko <code>==</code> se compare karke us member ko mana karna jiski id runtime pe bani.</li><li><code>count</code> 3 hone pe <code>titles[count]</code> likhna. Method <code>false</code> return karti hai.</li><li><code>titles</code> public chhodna taaki <code>main</code> chautha title rakh sake aur <code>borrow</code> ko ignore kare.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Ek type.</strong> Card naam, id, shelf, aur count rakhta hai. <code>main</code> actions call karti hai.</li><li><strong>Fixed shelf.</strong> Teen slots. <code>borrow</code> false deti hai jab <code>count</code> length pe pahunch chuka ho.</li><li><strong>Slip.</strong> <code>StringBuilder</code> sirf use hue titles append karta hai. Return <code>String</code> hai.</li><li><strong>Id.</strong> <code>sameId</code> <code>equals</code> use karti hai. <code>==</code> poochta hai ki kya yeh wahi object hai.</li><li><strong>Dono chhupao.</strong> Array private hai, aur caller slot likhne ki jagah <code>borrow</code> kehta hai.</li></ul>
+<p>Aage abstract class hai, woh parent jise aap construct nahi karte. Library card ordinary class raha, kyunki ek card issue karne ke liye aadhe parent ki zaroorat nahi thi.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Meera ka card Java, phir SQL, phir DSA, phir OS borrow karta hai. Aakhri <code>borrow</code> kya return karta hai, aur uske baad <code>slip</code> kya dikhati hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Aakhri borrow false return karti hai. Shelf ki length 3 hai, aur Java, SQL, aur DSA use bhar chuke hain. slip phir bhi Meera L18 | Java | SQL | DSA dikhati hai. OS store nahi hota. Method assignment se pehle return karti hai, isliye array end ke baad nahi likha jata.</p></div></details>
+<ol start="2"><li>Card <code>a</code> <code>new LibraryCard(&quot;Meera&quot;, &quot;L18&quot;)</code> hai aur card <code>c</code> <code>new LibraryCard(&quot;Meera&quot;, new String(&quot;L18&quot;))</code> hai. <code>a == c</code> aur <code>a.sameId(c)</code> kya print karte hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>a == c false print karta hai kyunki do variables do objects pe hain. a.sameId(c) true print karta hai kyunki equals L18 ke characters compare karta hai. new String aisa object banata hai jo pooled literal nahi, isliye ids pe == galat test hota. Desk ko letters chahiye.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Shelf length 3 ka array kyun hai, badhti hui list kyun nahi?</summary><div class="qa__a prose"><p>Yeh project sirf woh use karta hai jo pehle ke chapters ne sikhaya. Array ki length fixed hai, isliye card teen titles rakh sakta hai aur chautha mana karta hai. borrow count ko titles.length se check karti hai aur end ke baad likhne ki jagah false return karti hai. Badhti hui list aage ka chapter hai. Use yahan lana yeh jhoot hota ki woh pehle se hai. false hi bhari shelf hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>slip StringBuilder kyun use karti hai?</summary><div class="qa__a prose"><p>Loop mein har plus naya String banata hai aur ab tak ka text copy karta hai. Teen titles cost chhupa dete hain, aur aadat wahi hai jis se StringBuilder wale chapter ne roka tha. append ek buffer mein likhta hai. toString ek baar copy karta hai, aur wahi String screen print karti hai. StringBuffer lock jodta, is ek thread wali desk ko woh nahi chahiye. Return String hai kyunki caller buffer ko edit jaari nahi rakhe.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>== membership test kyun nahi?</summary><div class="qa__a prose"><p>== poochta hai ki do variables ek object pe hain ya nahi. Do new se do LibraryCard objects kabhi wahi object nahi, chahe dono ids L18 hon. new String(&quot;L18&quot;) bhi literal se alag object hai, isliye ids pe == fail ho sakta hai jab letters milen. sameId equals call karti hai, jo characters pe chalti hai. Desk &quot;same member&quot; se yahi check maanti hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Caller kya nahi kar sakta?</summary><div class="qa__a prose"><p>Caller titles[i] nahi likhta aur khali null slots nahi padhta. borrow aur slip actions hain. Array, count, aur teen pe rukne ka faisla class ke andar rehte hain. Yahi abstraction hai. Fields pe private encapsulation hai, taaki main chautha title chupke se na rakh sake. Dono is card mein jaan boojh kar hain.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Naye card pe slip agar titles.length tak ghoome to kya hota hai?</summary><div class="qa__a prose"><p>count 0 hai aur teen slots null hain. titles.length tak ka loop un null ko append karega aur slip teen baar shabd null dikhayegi. Loop ki condition i &lt; count hai taaki sirf borrowed titles aayein. Bilkul naye card pe loop ki body nahi chalti, aur line sirf naam aur id hai.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../abstraction/"><span>Pichla</span><strong>Abstraction</strong></a><a class="pager__next" href="../abstract-classes/"><span>Agla</span><strong>Abstract classes</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 23 of 48</p>
+      <p class="lede">One card holds a name, an id, and up to three book titles. The slip is built in one buffer, and two cards match by id with equals.</p>
+      <ul class="meta">
+        <li>9 min read</li>
+        <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=strings">strings</a> <a class="tag" href="../../../search/?tag=classes">classes</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>A library desk does not keep the member's name in one variable and the books in another method's locals. The card has to travel: issue it, borrow a title, print a slip, and recognise the same id on a second form. If those steps live as loose lines in <code>main</code>, the fourth book silently overwrites a slot or the id check uses <code>==</code> and rejects a real member. Interviewers like this shape because it shows you can put fields, a limit, a loop, and <code>equals</code> in one type. Where you'll see this in a real job: a membership slip that a screen can print without knowing how the line was joined.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>This project is one <code>LibraryCard</code> type. It stores a name, an id, and at most three titles. <code>borrow</code> accepts a title until the shelf is full. <code>slip</code> returns one line. <code>sameId</code> compares ids by letters.</p>
+<p>Think of the card the library actually hands you. Your name is printed once. The stamp space fits three books, not an endless list. When the space is full, the clerk says no. They do not invent a fourth box.</p>
+<p>Tiny example: Meera, id <code>L18</code>, with Java and SQL borrowed, prints <code>Meera L18 | Java | SQL</code>.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<p>Build the card in pieces. Do not start from the printed line.</p>
+<p>The fields are private. <code>name</code> and <code>id</code> are <code>final</code> because this card does not rename the member. <code>titles</code> is a <code>String</code> array of length 3, chosen before any borrow, because an array does not grow. <code>count</code> starts at 0. That is how many slots are used, which is not the same as <code>titles.length</code>. The empty slots stay <code>null</code>. <code>slip</code> must not print them.</p>
+<p><code>borrow</code> is the only writer. If <code>count</code> is already 3, it returns <code>false</code> and does not assign. Otherwise it stores the title at <code>titles[count]</code>, then adds one to <code>count</code>, then returns <code>true</code>. The order matters. If you add to <code>count</code> first, you skip a slot. The caller hears yes or no. The caller does not write the array. That is the abstraction from the previous chapter: the action is <code>borrow</code>, the shelf is the mechanism. Encapsulation is why the array is private.</p>
+<p><code>slip</code> uses a <code>StringBuilder</code>. A loop of <code>line = line + title</code> would copy the growing text on every book. Three titles hide the cost, and the habit is still wrong. <code>append</code> the name, a space, the id, then for each used slot <code> | </code> and the title. <code>toString</code> once, at the return. <code>StringBuffer</code> is the locked cousin. This desk has one thread, so the builder is the one to pick. A <code>String</code> is what you return, because the caller should not keep appending.</p>
+<p><code>sameId</code> uses <code>id.equals</code>, not <code>==</code>. Two cards are different objects even when the letters match, so <code>==</code> on the cards is false. Two ids can also be different objects with the same letters, because <code>new String(&quot;L18&quot;)</code> is not the pooled literal. <code>equals</code> is the question the desk asks. <code>==</code> is the question &quot;are these the same object?&quot;</p>
+<table><thead><tr><th></th><th>==</th><th>equals</th></tr></thead><tbody><tr><td>What it is</td><td>Same object</td><td>Same characters</td></tr><tr><td>Syntax</td><td><code>a == b</code></td><td><code>id.equals(other.id)</code></td></tr><tr><td>When to use</td><td>You mean one card in memory</td><td>You mean the same membership id</td></tr><tr><td>Performance or memory</td><td>One reference check</td><td>Walks the characters</td></tr><tr><td>Common pitfall</td><td>True for two literals, false for <code>new String</code></td><td>Calling it on a null id</td></tr></tbody></table>
+<p>Which one should you pick? The membership check is <code>equals</code>. Keep <code>==</code> for &quot;is this variable the card I just issued?&quot;</p>
+<table><thead><tr><th></th><th>String</th><th>StringBuilder</th><th>StringBuffer</th></tr></thead><tbody><tr><td>What it is</td><td>The finished slip</td><td>The buffer that builds it</td><td>The same buffer with a lock</td></tr><tr><td>Syntax</td><td>the return of <code>toString</code></td><td><code>line.append(title)</code></td><td><code>append</code>, plus the lock</td></tr><tr><td>When to use</td><td>The line you hand to the screen</td><td>The loop inside <code>slip</code></td><td>A buffer two threads share</td></tr><tr><td>Performance or memory</td><td>A new object if you join with <code>+</code> in a loop</td><td>Edits in one buffer</td><td>Those edits, plus the lock</td></tr><tr><td>Common pitfall</td><td><code>slip = slip + title</code> on every book</td><td>Forgetting <code>toString</code></td><td>Using it on this one desk</td></tr></tbody></table>
+<p>Which one should you pick? Build with <code>StringBuilder</code>. Return a <code>String</code>. Do not use <code>StringBuffer</code> here.</p>
+<p>There is no list type yet, so the shelf is an array and the limit is real. There is no <code>try</code> and no abstract class. A full shelf returns <code>false</code>. It does not throw.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>A new card has no books. Guess the line.</p>
+<figure class="code"><figcaption><span>IssueCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> IssueCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a new card has a name and an id, and no books yet</span>
+        LibraryCard card = <span class="tok-k">new</span> LibraryCard(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;L18&quot;</span>);
+        System.out.println(card.slip());
+    }
+}
+
+<span class="tok-k">class</span> LibraryCard {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String id;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String[] titles = <span class="tok-k">new</span> String[<span class="tok-n">3</span>];
+    <span class="tok-k">private</span> <span class="tok-k">int</span> count;
+
+    LibraryCard(String name, String id) {
+        <span class="tok-k">this</span>.name = name;
+        <span class="tok-k">this</span>.id = id;
+    }
+
+    <span class="tok-k">boolean</span> borrow(String title) {
+        <span class="tok-k">if</span> (count == titles.length) {
+            <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        }
+        titles[count] = title;
+        count = count + <span class="tok-n">1</span>;
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+
+    String slip() {
+        StringBuilder line = <span class="tok-k">new</span> StringBuilder();
+        line.append(name);
+        line.append(<span class="tok-s">&quot; &quot;</span>);
+        line.append(id);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; count; i++) {
+            line.append(<span class="tok-s">&quot; | &quot;</span>);
+            line.append(titles[i]);
+        }
+        <span class="tok-k">return</span> line.toString();
+    }
+
+    <span class="tok-k">boolean</span> sameId(LibraryCard other) {
+        <span class="tok-k">return</span> id.equals(other.id);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera L18</code></pre></figure>
+<p>The constructor stores the two strings. <code>count</code> is 0, so the loop in <code>slip</code> does not run. The line is the name, a space, and the id. The three slots exist and are <code>null</code>. They are not printed. That is why the loop stops at <code>count</code>, not at <code>titles.length</code>.</p>
+<p>Four borrow calls on a shelf of three. Guess the booleans and both slips.</p>
+<figure class="code"><figcaption><span>BorrowSlip.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> BorrowSlip {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the fourth borrow is refused; the array does not grow</span>
+        LibraryCard card = <span class="tok-k">new</span> LibraryCard(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;L18&quot;</span>);
+        System.out.println(card.borrow(<span class="tok-s">&quot;Java&quot;</span>));
+        System.out.println(card.borrow(<span class="tok-s">&quot;SQL&quot;</span>));
+        System.out.println(card.slip());
+        System.out.println(card.borrow(<span class="tok-s">&quot;DSA&quot;</span>));
+        System.out.println(card.borrow(<span class="tok-s">&quot;OS&quot;</span>));
+        System.out.println(card.slip());
+    }
+}
+
+<span class="tok-k">class</span> LibraryCard {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String id;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String[] titles = <span class="tok-k">new</span> String[<span class="tok-n">3</span>];
+    <span class="tok-k">private</span> <span class="tok-k">int</span> count;
+
+    LibraryCard(String name, String id) {
+        <span class="tok-k">this</span>.name = name;
+        <span class="tok-k">this</span>.id = id;
+    }
+
+    <span class="tok-k">boolean</span> borrow(String title) {
+        <span class="tok-k">if</span> (count == titles.length) {
+            <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        }
+        titles[count] = title;
+        count = count + <span class="tok-n">1</span>;
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+
+    String slip() {
+        StringBuilder line = <span class="tok-k">new</span> StringBuilder();
+        line.append(name);
+        line.append(<span class="tok-s">&quot; &quot;</span>);
+        line.append(id);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; count; i++) {
+            line.append(<span class="tok-s">&quot; | &quot;</span>);
+            line.append(titles[i]);
+        }
+        <span class="tok-k">return</span> line.toString();
+    }
+
+    <span class="tok-k">boolean</span> sameId(LibraryCard other) {
+        <span class="tok-k">return</span> id.equals(other.id);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+true
+Meera L18 | Java | SQL
+true
+false
+Meera L18 | Java | SQL | DSA</code></pre></figure>
+<p>Java and SQL land, and the middle slip shows both. DSA is the third title, so the next <code>borrow</code> is <code>true</code> and the last slip has three titles. OS is the fourth request. <code>count</code> is already 3, so <code>borrow</code> returns <code>false</code> and the slip does not change. The fix for a full shelf is that <code>false</code>, not a write past the end. <code>titles[3]</code> would throw, and this program does not do it.</p>
+<p>Two forms, one id, and one id built with <code>new String</code>. Guess four lines? Three. The cards are not the same object. The ids match.</p>
+<figure class="code"><figcaption><span>SameReader.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SameReader {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// == is the object; sameId uses equals on the letters</span>
+        LibraryCard a = <span class="tok-k">new</span> LibraryCard(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;L18&quot;</span>);
+        LibraryCard b = <span class="tok-k">new</span> LibraryCard(<span class="tok-s">&quot;Meera K&quot;</span>, <span class="tok-s">&quot;L18&quot;</span>);
+        LibraryCard c = <span class="tok-k">new</span> LibraryCard(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-k">new</span> String(<span class="tok-s">&quot;L18&quot;</span>));
+        System.out.println(a == b);
+        System.out.println(a.sameId(b));
+        System.out.println(a.sameId(c));
+    }
+}
+
+<span class="tok-k">class</span> LibraryCard {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String id;
+    <span class="tok-k">private</span> <span class="tok-k">final</span> String[] titles = <span class="tok-k">new</span> String[<span class="tok-n">3</span>];
+    <span class="tok-k">private</span> <span class="tok-k">int</span> count;
+
+    LibraryCard(String name, String id) {
+        <span class="tok-k">this</span>.name = name;
+        <span class="tok-k">this</span>.id = id;
+    }
+
+    <span class="tok-k">boolean</span> borrow(String title) {
+        <span class="tok-k">if</span> (count == titles.length) {
+            <span class="tok-k">return</span> <span class="tok-l">false</span>;
+        }
+        titles[count] = title;
+        count = count + <span class="tok-n">1</span>;
+        <span class="tok-k">return</span> <span class="tok-l">true</span>;
+    }
+
+    String slip() {
+        StringBuilder line = <span class="tok-k">new</span> StringBuilder();
+        line.append(name);
+        line.append(<span class="tok-s">&quot; &quot;</span>);
+        line.append(id);
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; count; i++) {
+            line.append(<span class="tok-s">&quot; | &quot;</span>);
+            line.append(titles[i]);
+        }
+        <span class="tok-k">return</span> line.toString();
+    }
+
+    <span class="tok-k">boolean</span> sameId(LibraryCard other) {
+        <span class="tok-k">return</span> id.equals(other.id);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>false
+true
+true</code></pre></figure>
+<p><code>a</code> and <code>b</code> are two <code>new</code> calls, so <code>==</code> is false even though both ids are <code>L18</code>. <code>sameId</code> uses <code>equals</code>, so the second line is true. <code>c</code> is built from <code>new String(&quot;L18&quot;)</code>, which is not the pooled literal, and <code>equals</code> is still true. A check written as <code>id == other.id</code> would be the bug on that third card. The names differ on <code>b</code> and the id still matches, which is what a desk wants when the form spells the name a bit longer.</p>
+<p>Try it yourself. The shelf holds Java only. What does <code>slip</code> return, and what does a second card with id <code>L18</code> give for <code>sameId</code>?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The slip is Meera L18 | Java if the name and id are Meera and L18. sameId on another card whose id is L18 returns true, even when the other card is a different object and the name is not identical. == on the two cards is false. The letters of the id are the membership test.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Looping <code>slip</code> to <code>titles.length</code> and printing <code>null</code> for the unused slots.</li><li>Incrementing <code>count</code> before the assignment, so the first title lands in the wrong slot.</li><li>Joining the slip with <code>+</code> inside the loop. The letters match and the copies are the part you do not see.</li><li>Comparing cards or ids with <code>==</code> and rejecting a member whose id was built at runtime.</li><li>Writing <code>titles[count]</code> when <code>count</code> is already 3. The method returns <code>false</code> instead.</li><li>Leaving <code>titles</code> public so <code>main</code> can store a fourth title and ignore <code>borrow</code>.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>One type.</strong> The card holds the name, the id, the shelf, and the count. <code>main</code> calls actions.</li><li><strong>A fixed shelf.</strong> Three slots. <code>borrow</code> returns false when <code>count</code> has reached the length.</li><li><strong>The slip.</strong> A <code>StringBuilder</code> appends only the used titles. The return is a <code>String</code>.</li><li><strong>The id.</strong> <code>sameId</code> uses <code>equals</code>. <code>==</code> asks whether you are holding the same object.</li><li><strong>Both hides.</strong> The array is private, and the caller says <code>borrow</code> instead of writing a slot.</li></ul>
+<p>Next, an abstract class is the parent you do not construct. The library card stayed a normal class, because a half-written parent was not needed to issue one card.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>Meera's card borrows Java, then SQL, then DSA, then OS. What does the last <code>borrow</code> return, and what does <code>slip</code> show after it?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The last borrow returns false. The shelf length is 3, and Java, SQL, and DSA already fill it. slip still shows Meera L18 | Java | SQL | DSA. OS is not stored. The method returns before the assignment, so the array is not written past the end.</p></div></details>
+<ol start="2"><li>Card <code>a</code> is <code>new LibraryCard(&quot;Meera&quot;, &quot;L18&quot;)</code> and card <code>c</code> is <code>new LibraryCard(&quot;Meera&quot;, new String(&quot;L18&quot;))</code>. What do <code>a == c</code> and <code>a.sameId(c)</code> print?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>a == c prints false because the two variables point at two objects. a.sameId(c) prints true because equals compares the characters L18. new String makes an object that is not the pooled literal, which is why == on the ids would be the wrong test. The desk wants the letters.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why is the shelf an array of length 3 and not a growing list?</summary><div class="qa__a prose"><p>This project only uses what the earlier chapters taught. An array has a fixed length, so the card can hold three titles and must refuse a fourth. borrow checks count against titles.length and returns false instead of writing past the end. A growing list is a later chapter. Using one here would pretend you already have it. The false return is the full shelf.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why does slip use a StringBuilder?</summary><div class="qa__a prose"><p>Each plus in a loop builds a new String and copies the text so far. Three titles hide the cost, and the habit is still the one the StringBuilder chapter warned about. append writes into one buffer. toString copies out once, and that String is what the screen prints. StringBuffer would add a lock this single-threaded desk does not need. The returned value is a String because the caller should not keep editing the buffer.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why is == the wrong membership test?</summary><div class="qa__a prose"><p>== asks whether two variables point at one object. Two LibraryCard objects from two new calls are never the same object, even when both ids are L18. new String(&quot;L18&quot;) is also a different object from the literal, so == on the ids can fail while the letters match. sameId calls equals, which walks the characters. That is the check a desk means by &quot;same member&quot;.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What does the caller not get to do?</summary><div class="qa__a prose"><p>The caller does not write titles[i] and does not read the unused null slots. borrow and slip are the actions. The array, the count, and the decision to stop at three stay inside the class. That is abstraction. private on the fields is encapsulation, so main cannot sneak a fourth title in. Both are in this card on purpose.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What happens if slip loops to titles.length on a new card?</summary><div class="qa__a prose"><p>count is 0 and the three slots are null. A loop to titles.length would append those nulls and the slip would show the word null three times. The loop condition is i &lt; count so only borrowed titles appear. On a brand new card the loop body does not run, and the line is the name and the id alone.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../abstraction/"><span>Previous</span><strong>Abstraction</strong></a><a class="pager__next" href="../abstract-classes/"><span>Next</span><strong>Abstract Classes</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>
