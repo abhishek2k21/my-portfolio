@@ -1,442 +1,129 @@
 ---
-title: Views & Stored Procedures
+title: "Views and Procedures"
 slug: views-stored-procedures
 section: sql
-description: A view is a saved SELECT, not a copy of rows. The running cousin of a procedure is an H2 alias.
-tags: [sql, view, stored-procedure, alias, trigger]
+description: "A view of costly dishes runs in CI. A stored procedure is the engine difference."
+tags: ["sql","view","procedure"]
+code: none
 ---
 
-## Introduction
+## Why it matters
 
-`CREATE VIEW` saves a `SELECT` under a name. It is not a copy of the rows. When you read the view, the engine runs that same `SELECT` against the base table. If salary is not in the view, the screen does not see salary, but the table still holds salary. A view is a hidden list, not a second store.
+This chapter is Views and Procedures. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. A view is a stored SELECT. costly is not a second copy of the rows. Reading the view runs the SELECT. idli stays out because 40 is below 100. CREATE VIEW runs on SQLite, Postgres, and MySQL. A stored procedure does not run in this CI, because SQLite has no CREATE PROCEDURE. MySQL uses CREATE PROCEDURE. Postgres uses a function with CREATE FUNCTION and a language such as plpgsql. Do not paste a MySQL procedure into Postgres and expect the same header. The view is the piece this build executes.
 
-This chapter answers five questions. How does a simple view hide a column? How does an aggregate view save a `SUM`? Why does a base-table update show up in the view, and why does SQLite refuse `UPDATE` on the view? Why does MySQL `CREATE PROCEDURE` not run here, and what does the H2 alias run instead? What changes when the logic lives in the database rather than in the app?
+## Definition
 
-The scripts run on SQLite. The salaries `900`, `700`, and `400` are lesson numbers, not a company payroll. Filtering was in [Filtering & Sorting](../filtering-sorting/). Plans open in [Query Optimization](../query-optimization/). A Java connection is in [JDBC](../jdbc/). The alias in this chapter also runs on a JDBC connection, but the topic is the view and the procedure.
+A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.
 
-## 1. A view is a saved SELECT
+MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.
 
-### 1.1 The select list is the screen
+Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.
 
-The table `emp` has three rows. Asha is in Delhi with salary `900`. Rahul is in Pune with salary `400`. Neha is in Delhi with salary `700`. The view `delhi` keeps rows whose city is Delhi, and the select list has only `id` and `name`. Salary is not in that result. Rahul is out because his city is Pune.
+## Example
 
-The view does not write a second set of rows to disk. The base table is the only place the rows live. A view means: run this `SELECT` again under this name. Hiding a column is that select list. Salary is still in the table. The consumer of the view has no salary column, so that query cannot return the number. If you need salary, read `emp`, not the view.
+Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.
 
-### 1.2 Names, then city totals
+The menu is dosa at 120 and idli at 40. The view keeps price at least 100.
 
-The first script creates the table, creates the `delhi` view, and reads the names with `ORDER BY id`. Id `1` is Asha. Id `3` is Neha. Id `2` never enters the view. The first result is Asha, then Neha. The second result is `city_pay`. The next section opens that sum. Both results come from one script, because both views sit on the same `emp`.
-
-`ORDER BY id` matters here. Without an order, the engine may return any sequence. In this sample Asha and Neha also fall in that order alphabetically, so the names alone do not show the difference. Write the rule anyway. A screen order is not a promise until `ORDER BY` is there.
-
-```sql
-CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1,'Asha',900, 'Delhi'),(2,'Rahul',400,'Pune'),(3,'Neha',700,'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-SELECT name FROM delhi ORDER BY id;
-CREATE VIEW city_pay AS SELECT city, SUM(salary) AS total FROM emp GROUP BY city;
-SELECT city, total FROM city_pay ORDER BY city;
-```
-
-**Expected output**
-
-```output
-name
-Asha
-Neha
-
-city|total
-Delhi|1600
-Pune|400
-```
-
-## 2. An aggregate view
-
-### 2.1 One row per city
-
-`city_pay` holds `SUM(salary)` for each city. The column name is `total`. Delhi has two salaries, `900` and `700`. Their sum is `1600`. Pune has only Rahul, so the total is `400`. `ORDER BY city` puts Delhi first and Pune after it. This is not an employee list. It is a grouped result. Each city is one row.
-
-An aggregate view helps when the screen wants the same sum every time and you want to give that `GROUP BY` a name. The consumer writes `SELECT city, total FROM city_pay`. They do not have to remember the `emp` schema. Every caller gets the calculation that lives in the view. If a salary changes, the next read shows the new sum, because the view is not a copy of the rows.
-
-### 2.2 A sum is not a row you can edit
-
-`1600` is not one person's salary. It is the sum of two rows. You cannot `UPDATE` that row into a new salary, because the engine would not know which part should change. A simple view is not writable in this lesson's SQLite either. The next section keeps that refusal in prose, with the exact message. The Java below only prints the totals the view already showed. It does not touch a database. It is a model, so the sums stay in front of you.
-
-```java CityPay.java run
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
-
-public class CityPay {
-    static Connection open() throws Exception {
-        return DriverManager.getConnection("jdbc:h2:mem:CityPay;DB_CLOSE_DELAY=-1", "sa", "");
-    }
-    static String cell(ResultSet rs, int i) throws Exception {
-        String value = rs.getString(i);
-        return rs.wasNull() ? "NULL" : value;
-    }
-
-    public static void main(String[] args) throws Exception {
-        // view city_pay: Delhi is 900 plus 700, Pune is 400
-        try (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute("CREATE TABLE pay (city VARCHAR(20), amt INT)");
-            st.execute("INSERT INTO pay VALUES ('Delhi',900),('Delhi',700),('Pune',400)");
-            st.execute("CREATE VIEW city_pay AS SELECT city, SUM(amt) AS total FROM pay GROUP BY city");
-            try (PreparedStatement ps = c.prepareStatement("SELECT city, total FROM city_pay ORDER BY city");
-                 ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    System.out.println(rs.getString(1));
-                    System.out.println(rs.getInt(2));
-                }
-            }
-        }
-    }
-
-}
-```
-
-**Expected output**
-
-```output
-Delhi
-1600
-Pune
-400
-```
-
-## 3. The view sees a base-table change
-
-### 3.1 Update emp, then read delhi
-
-The second script builds the same table and the same `delhi` view. It then updates `emp`, not the view: the name on id `1` becomes `Asha K`. After that, `SELECT name FROM delhi ORDER BY id` runs. The output is `Asha K` and `Neha`. The view had not kept a copy of the old name. The base row changed, and the saved `SELECT` shows the new name. Rahul is still in Pune, so he is still outside the view.
-
-This test is the gap between "a copy" and "a saved query". If the view had copied the rows, an update to `emp` would leave the view alone. Here the update shows through. Do not treat a view as a cache. A cache can hold old data. A view sees the current rows on every read. Salary is still in the table. It is still absent from the view's select list. The name changed. The column list did not.
-
-### 3.2 SQLite will not write through the view
-
-If the statement is `UPDATE delhi SET name = 'Asha K' WHERE id = 1`, SQLite answers `cannot modify delhi because it is a view`. That failing `UPDATE` is not in a checked script in this chapter, because the script would stop there. The message stays in prose so you can remember it, and the script that does run can stay green.
-
-Some engines update a simple view when the view is one base table, with no aggregate, no join, and no `DISTINCT`. MySQL and PostgreSQL can write through that kind of simple view. SQLite does not, even when `delhi` is a direct `SELECT` from one table. `city_pay` is usually not writable on those other engines either, because `total` is a sum. The rule in this lesson is the SQLite rule: read from the view, write on the base table.
+| id | name | price |
+| --- | --- | --- |
+| 1 | dosa | 120 |
+| 2 | idli | 40 |
 
 ```sql
-CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1,'Asha',900,'Delhi'),(2,'Rahul',400,'Pune'),(3,'Neha',700,'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-UPDATE emp SET name = 'Asha K' WHERE id = 1;
-SELECT name FROM delhi ORDER BY id;
+CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
+CREATE VIEW costly AS SELECT name, price FROM dish WHERE price >= 100;
+SELECT name, price FROM costly;
 ```
 
 **Expected output**
 
 ```output
-name
-Asha K
-Neha
+name|price
+dosa|120
 ```
 
-## 4. Stored procedures and a running alias
+Say the rows out loud before you trust the pipe table. For Views and Procedures, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. Views and Procedures is done when you can rebuild that output from the input without looking back.
 
-### 4.1 The MySQL block was not executed
+## Dry run
 
-A stored procedure is a saved program inside the database. The caller uses its name instead of repeating a whole `SELECT`. MySQL writes `CREATE PROCEDURE`. `IN` is the input, `OUT` is the output, and the body builds the value with `SET`. That syntax is not SQLite. SQLite does not run this statement as a procedure.
+A view is a stored SELECT. costly is not a second copy of the rows. Reading the view runs the SELECT. idli stays out because 40 is below 100. CREATE VIEW runs on SQLite, Postgres, and MySQL. A stored procedure does not run in this CI, because SQLite has no CREATE PROCEDURE. MySQL uses CREATE PROCEDURE. Postgres uses a function with CREATE FUNCTION and a language such as plpgsql. Do not paste a MySQL procedure into Postgres and expect the same header. The view is the piece this build executes.
 
-The next block is illustrative. This lesson did not execute it. There is no output box, because no result was produced. Read it so the MySQL shape is familiar. Do not paste it into the checked SQL of this chapter. It has `BEGIN` and `END`, and the body holds a semicolon. That semicolon can split a checked script if you send it through the SQLite splitter. The fence stays separate, and it was not executed.
+## Common mistakes
 
-```sql illustrative
-CREATE PROCEDURE double_it(IN x INT, OUT y INT)
-BEGIN
-  SET y = x * 2;
-END
-```
-
-### 4.2 The alias that actually runs
-
-The piece that really runs in this lesson is H2 `CREATE ALIAS`. A Java method becomes a SQL function. `DOUBLE_IT(21)` returns `42`. That is the running cousin of a stored procedure: a small piece of logic next to the connection, without MySQL `CREATE PROCEDURE`. The comment in the code says the same thing.
-
-The program opens the in-memory database `jdbc:h2:mem:alias`. The alias is created on that connection. `SELECT DOUBLE_IT(21)` returns one row. `rs.next()` moves to that row, and `getInt(1)` reads the first column. Try-with-resources closes the connection and the statement. There is no `System.in`. The input `21` is in the code, not on the keyboard. The only output is `42`.
-
-```java AliasFun.java run
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
-import java.sql.Statement;
-
-public class AliasFun {
-    public static void main(String[] args) throws Exception {
-        // H2 stored routine. MySQL would say CREATE PROCEDURE. This lesson runs the alias.
-        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:alias");
-             Statement st = c.createStatement()) {
-            st.execute("CREATE ALIAS DOUBLE_IT AS 'int doubleIt(int x) { return x * 2; }'");
-            try (ResultSet rs = st.executeQuery("SELECT DOUBLE_IT(21)")) {
-                rs.next();
-                System.out.println(rs.getInt(1));
-            }
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-42
-```
-
-## 5. Where the logic lives
-
-### 5.1 Close to the data, or close to the service
-
-Logic in the database sits close to the data. Every app can call the same rule, whether the client is Java or something else. `DOUBLE_IT` is a small model of that idea: the calculation sits next to the SQL. The cost is that the rule is not versioned with the service release. Tests are harder too, because you need a database, and the procedure diff shows up in git only when someone saves it on purpose. Two services can see an old rule and a new rule at the same time, and it is unclear which one is running.
-
-Shipping the logic in the app is direct. The code, the tests, and the release live in one place. The database stays for rows, keys, and constraints. A view is a good fit when it is only a saved `SELECT`: hide a column, or hand every caller the same `GROUP BY`. A procedure gets heavy when a business rule hides inside it and the app tests never touch it. The small doubling is shown here as an alias so the shape is clear. In production a calculation that small usually stays in the app, not next to the data.
-
-### 5.2 One sentence on triggers
-
-A trigger runs on insert, update, or delete.
-
-This lesson does not include a trigger body. Semicolons inside a body become extra statements in the middle of a checked script. Only the timing is here: the database fires it on a write. A view is a saved `SELECT` for a read. A trigger is a saved action for a write. Do not use one in place of the other.
-
-> Keep this: a view is not a copy of rows. SQLite does not modify a view, and the message is `cannot modify delhi because it is a view`. `CREATE PROCEDURE` was not executed here. The running cousin is the H2 alias, and twice `21` is `42`.
+- Reading the output before the input grid.
+- Comparing with the wrong sign. SQL comparison is =, and assignment is SET.
+- Expecting Postgres LIKE to match Dosa and dosa. It will not.
+- Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.
 
 ## Summary
 
-- **1. A view is a saved SELECT.** The view `delhi` keeps rows whose city is Delhi, and the select list has only `id` and `name`.
-- **2. An aggregate view.** `city_pay` holds `SUM(salary)` for each city.
-- **3. The view sees a base-table change.** The second script builds the same table and the same `delhi` view.
-- **4. Stored procedures and a running alias.** A stored procedure is a saved program inside the database.
-- **5. Where the logic lives.** Logic in the database sits close to the data.
+- The input table is the grid above the script. The output table is the pipe result the build checks.
+- SQLite runs the script. Postgres and MySQL are named only where their rules differ.
+- A view is a stored SELECT. costly is not a second copy of the rows. Reading the view runs the SELECT. idli stays out because 40 is below 100.
+- A missing WHERE or a missing join condition changes every row, not the one row in the story.
+- READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.
 
-## Practice Questions
+## Practice
 
-1. Why is salary absent from the `delhi` view, and why is Rahul absent from the result?
-
-:::answer
-**Answer:** Salary is absent from the `delhi` view because the `SELECT` takes only `id, name`. Rahul is absent from the result because his city is Pune. The names are Asha and Neha.
-
-1. A view is a saved query. `delhi` means the `emp` rows whose city is Delhi, and from those rows only id and name.
-2. Salary is not in the view's list. Asha's salary in the base table is `900`, and this query does not ask for that column.
-3. Rahul's city is Pune. `WHERE city = 'Delhi'` leaves him out. The two Delhi rows are Asha and Neha.
-4. `ORDER BY id` places Asha first, then Neha. The primary key is `id`. A primary key is the column that identifies a row.
-
-```sql
-CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-SELECT name FROM delhi ORDER BY id;
-```
-
-**Expected output**
-
-```output
-name
-Asha
-Neha
-```
-
-**Edges:** An empty `emp` makes the view print only a header. A NULL Delhi salary still returns the name, because the view never reads salary. A second Rahul who lives in Delhi would add a third name. `SELECT *` from the view still returns only id and name, not salary.
-:::
-
-2. How do Delhi `1600` and Pune `400` get built in `city_pay`? Which city does `ORDER BY city` put first?
+1. What is the first row of the input table in this chapter?
 
 :::answer
-**Answer:** Delhi is `1600`, because `900 + 700`. Pune is `400`, Rahul's salary. `ORDER BY city` places Delhi first, then Pune.
-
-1. View `city_pay` computes `SUM(salary)` for each city. A view is a saved query, not a separate copy of the rows.
-2. Delhi holds Asha `900` and Neha `700`. `900 + 700 = 1600`.
-3. Pune holds only Rahul `400`. The total is `400`.
-4. `ORDER BY city` is text order. `Delhi` comes before `Pune`, not because of the size of the total.
-
-```sql
-CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
-CREATE VIEW city_pay AS SELECT city, SUM(salary) AS total FROM emp GROUP BY city;
-SELECT city, total FROM city_pay ORDER BY city;
-```
-
-**Expected output**
-
-```output
-city|total
-Delhi|1600
-Pune|400
-```
-
-**Edges:** An empty table makes the view print only a header, with no city line of `0`. A NULL salary does not enter the sum. A NULL city becomes its own group. Another Delhi row of `100` would make Delhi `1700`. A `HAVING` written inside the view can drop a small city from the result.
+The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. A view is a stored SELECT.
 :::
 
-3. Why does `delhi` show `Asha K` after the name update on `emp`? What would a copy have kept?
+2. Which engine runs the script in CI, and which engines are the comparison?
 
 :::answer
-**Answer:** As soon as the `emp` name becomes `Asha K`, the `delhi` view shows `Asha K`. If the view were a copy, the old name `Asha` would still be sitting there.
-
-1. A view is not a second copy of the rows. On a read, the engine runs the query against the current `emp` rows.
-2. `UPDATE emp SET name = 'Asha K' WHERE id = 1` changes the base table. Id `1` is still in Delhi.
-3. `SELECT name FROM delhi` now returns `Asha K` on the first line. Neha is the second line. Rahul is still outside the view.
-4. If `delhi` had copied the rows, the first name would stay `Asha` after the base update. The new name shows up at once, so this is not a copy.
-
-```sql
-CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-UPDATE emp SET name = 'Asha K' WHERE id = 1;
-SELECT name FROM delhi ORDER BY id;
-```
-
-**Expected output**
-
-```output
-name
-Asha K
-Neha
-```
-
-**Edges:** An update of id `99` touches `0` rows and the view keeps the old name. Moving Asha's city to Pune removes her from `delhi`. On an empty table the update is quiet and the view prints only a header. A direct update of the view is a different question. SQLite refuses it.
+SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.
 :::
 
-4. What exact message does SQLite return for `UPDATE delhi`, and why is that statement not in a checked script?
+3. What would a missing WHERE do on the change in this chapter?
 
 :::answer
-**Answer:** SQLite's exact message is `cannot modify delhi because it is a view`. That `UPDATE` is absent from the checked script because the runner stops at the first error and the rest of the script never runs.
-
-1. `sqlite_master` shows that `delhi` has type `view`, not `table`. A view is a saved query.
-2. The statement `UPDATE delhi SET name = 'Asha K' WHERE id = 1` tries to write the view as if it were a table. SQLite does not modify a view of this shape.
-3. The error text is exactly `cannot modify delhi because it is a view`. No row changes.
-4. An update of the base table `emp` does run, and the view shows the new name on the next read. Putting the failing statement in the success script stops the run on this message.
-
-```sql
-CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-SELECT type, name FROM sqlite_master WHERE name = 'delhi';
-```
-
-**Expected output**
-
-```output
-type|name
-view|delhi
-```
-
-**Edges:** A wrong view name produces `no such table`, not the view message. An empty base table does not change the error. After `DROP VIEW` the name leaves the catalog. Some engines update a simple view. The message for this SQLite script is the one quoted above.
+A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.
 :::
 
-5. Why did this lesson not execute the `CREATE PROCEDURE` block, and what does `DOUBLE_IT(21)` print?
-
-:::answer
-**Answer:** The lesson did not execute `CREATE PROCEDURE`, because SQLite stops with `near "PROCEDURE": syntax error`. The H2 alias `DOUBLE_IT(21)` prints `42`.
-
-1. A MySQL procedure is written with `CREATE PROCEDURE`, plus `IN` and `OUT`. That syntax is not SQLite. Putting it in the checked SQL makes the runner stop on the error.
-2. What runs here is H2's `CREATE ALIAS`. A Java method becomes a SQL function. That is a working cousin of a stored procedure, not the same MySQL statement.
-3. `DOUBLE_IT` doubles its argument. `21 * 2 = 42`. The `PreparedStatement` binds `21` to `?`.
-4. The program prints only `42`. The memory database `jdbc:h2:mem:ViewAnsDouble` ends with the connection.
-
-```java ViewAnsDouble.java run
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
-
-public class ViewAnsDouble {
-    public static void main(String[] args) throws Exception {
-        // H2 alias stands in for a procedure. The argument 21 comes back doubled.
-        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:ViewAnsDouble");
-             Statement st = c.createStatement()) {
-            st.execute("CREATE ALIAS DOUBLE_IT AS 'int doubleIt(int x) { return x * 2; }'");
-            try (PreparedStatement ps = c.prepareStatement("SELECT DOUBLE_IT(?)")) {
-                ps.setInt(1, 21);
-                try (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    System.out.println(rs.getInt(1));
-                }
-            }
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-42
-```
-
-**Edges:** `DOUBLE_IT(0)` returns `0`. A negative argument `-21` returns `-42`. An alias with a bad Java type fails and does not print `42`. The same alias statement does not run on a SQLite connection. A NULL argument can come back as NULL in H2. It does not become zero times two.
-:::
-
-6. Why are tests and versions harder when logic lives in the database? On which writes does a trigger run?
-
-:::answer
-**Answer:** Logic kept in the database needs a database for a test, and the rule does not version itself with the git release. The trigger runs on the insert write. The audit line would be `insert Asha`.
-
-1. An application function can be called directly from a test. A database procedure runs only when a connection and a schema exist. Two services can see an old rule and a new rule at the same time.
-2. The procedure's diff shows up when someone saves it in a file. A rule that lives only in the database can miss code review.
-3. A trigger is a saved action the engine runs by itself on a write. This one is `AFTER INSERT ON emp`. As soon as Asha is inserted, the trigger writes `insert Asha` into `audit`.
-4. `SELECT` does not fire the trigger. Only a write does. An update or a delete does not fire this trigger, because it was created for `INSERT`.
-
-**Edges:** With no insert, `emp` is empty and `audit` stays empty too. A second insert builds a second audit row. An insert that fails a constraint does not fire an `AFTER INSERT` trigger. If `NEW.name` is NULL and the column allows it, the action can join an empty tail after `insert `. Forget the trigger and the write still succeeds quietly, with no audit line.
-:::
-
-## Assignment
-
-Write `CityEcho.java`. First print the two Delhi names, `Asha` then `Neha`. Then print the city totals: a line `Delhi`, a line `1600`, a line `Pune`, and a line `400`. Do not put salary in the name list. The public class and the file name must match. Do not read from the keyboard. Run both view scripts yourself and match these lines. `1600` is the lesson sum, not a company total.
-
-```text
-Asha
-Neha
-Delhi
-1600
-Pune
-400
-```
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Why is a view not a copy of the rows?
+Why is the input table not the same thing as the output table?
 ---
-A view is a saved `SELECT`. On every read the engine runs that query against the base table. The second script in this chapter changes a name in `emp` and then reads `Asha K` from `delhi`. If the view had copied the rows, the old name would have stayed. The new name shows up because there was no copy.
-
-Salary is not in the view's select list, but it is still in `emp`. Hiding a column does not delete storage. Hiding a column removes it from that result. A client that only reads the view never receives the salary number from this query.
+The input is the rows you inserted. The output is what the query returned. A view is a stored SELECT. costly is not a second copy of the rows. Reading the view runs the SELECT. idli stays out because 40 is below 100. CREATE VIEW runs on SQLite, Postgres, and MySQL. A stored procedure does not run in this CI, because SQLite has no CREATE PROCEDURE. MySQL uses CREATE PROCEDURE. Postgres uses a function with CREATE FUNCTION and a language such as plpgsql. Do not paste a MySQL procedure into Postgres and expect the same header. The view is the piece this build executes.
 :::
 
 :::qa
-Why is an aggregate view not something you update?
+Where do MySQL and Postgres disagree in this lesson?
 ---
-One row of `city_pay` is a `SUM` across employees. Delhi's `1600` is built from both Asha and Neha. If you `UPDATE` that single number, the engine does not know which salary should change. An aggregate view is a report, not an editable table.
-
-A simple view is not writable in this SQLite lesson either. The message is `cannot modify delhi because it is a view`. Some other engines update a simple view on one base table when there is no aggregate, no join, and no `DISTINCT`. That path is not available here. When you need to write, write on `emp`.
+They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.
 :::
 
 :::qa
-Why is CREATE PROCEDURE not in the checked SQL?
+What does READ COMMITTED refuse?
 ---
-A MySQL procedure is created with `CREATE PROCEDURE`, with `IN` and `OUT`. That syntax is not SQLite. The illustrative fence shows the shape, and the paragraph before it says the block was not executed. Putting it in a checked script would stop SQLite on an error.
-
-The running cousin is H2 `CREATE ALIAS`. `AliasFun` runs `DOUBLE_IT(21)` and prints `42`. The idea is the same: a small program next to the database connection. The syntax is not the one MySQL writes.
+It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.
 :::
 
 :::qa
-When does logic in the database become a problem?
+What is a primary key, and what is a foreign key?
 ---
-Logic next to the database is close to the data, and every client can call the same rule. Tests get harder, because the rule is not in the app test suite. Versions get harder too, because a procedure change does not travel automatically with the service release. Two apps can be looking at different rules.
-
-Shipping the logic in the app is direct. The code and the tests leave together. Keep a view as a saved `SELECT`. Keep a business rule in the app when every deploy must test it. The alias here is only the lesson's running model.
+A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.
 :::
 
 :::qa
-What is the difference between a trigger and a view?
+What does NULL mean in a LEFT JOIN?
 ---
-A trigger runs on insert, update, or delete. It is a saved action that fires on a write. A view is a saved `SELECT` for a read. A view does not run by itself on a write. Both can live in the database, but their timing is different.
-
-This chapter has no trigger body. Inner semicolons would break a checked script. Remember the timing, and do not write the body here. When a rule must run on a write and must be tested, that rule usually lives in the app, not in a hidden trigger.
+NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.
 :::
 
-:::qa
-Why is selecting only the name from delhi enough to hide salary?
----
-`SELECT id, name` never builds a salary column in the result. A client can read only the columns that are there. A column that is not in the result cannot be pulled out of this query. Salary is still on the base table, so a different query can still read it. Hide does not mean a full permission system. Hide means this view's select list.
+## Problems
 
-If someone can read `emp` directly, the view does not stop them. The view helps when the app queries only the view. Security is a separate topic. The goal here is to give the column list and the `WHERE` a name, so the Delhi names are not rewritten by hand every time.
-:::
+Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.
+
+1. [PostgreSQL SQL commands](https://www.postgresql.org/docs/current/sql.html)
+2. [PostgreSQL isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
+3. [PostgreSQL pattern matching](https://www.postgresql.org/docs/current/functions-matching.html)
+4. [MySQL 8.4 SELECT](https://dev.mysql.com/doc/refman/8.4/en/select.html)
+5. [MySQL 8.4 isolation](https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html)
+6. [SQLite expressions](https://www.sqlite.org/lang_expr.html)

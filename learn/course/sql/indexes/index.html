@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Indexes — SQL &amp; Databases" data-title-en="Indexes — SQL &amp; Databases" data-desc-hi="B-tree, CREATE INDEX, leftmost prefix, aur kab EXPLAIN scan dikhata hai." data-desc-en="B-trees, CREATE INDEX, the leftmost prefix, and when EXPLAIN shows a scan.">
+<html lang="hi" data-title-hi="Indexes — SQL &amp; Databases" data-title-en="Indexes — SQL &amp; Databases" data-desc-hi="id 2 ke primary key lookup ka plan, do-row menu ke saath." data-desc-en="The primary key lookup plan for id 2, next to the two-row menu.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,7 +19,7 @@
     })();
   </script>
   <title>Indexes — SQL &amp; Databases</title>
-  <meta name="description" content="B-tree, CREATE INDEX, leftmost prefix, aur kab EXPLAIN scan dikhata hai.">
+  <meta name="description" content="id 2 ke primary key lookup ka plan, do-row menu ke saath.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -62,598 +62,110 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/"><span class="num">01</span><span class="lang-hi">DBMS Basics</span><span class="lang-en">DBMS Basics</span></a></li><li><a href="../../../course/sql/sql-crud/"><span class="num">02</span><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></a></li><li><a href="../../../course/sql/filtering-sorting/"><span class="num">03</span><span class="lang-hi">Filtering &amp; Sorting</span><span class="lang-en">Filtering &amp; Sorting</span></a></li><li><a href="../../../course/sql/aggregation-groupby/"><span class="num">04</span><span class="lang-hi">Aggregation &amp; GROUP BY</span><span class="lang-en">Aggregation &amp; GROUP BY</span></a></li><li><a href="../../../course/sql/joins/"><span class="num">05</span><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></a></li><li><a href="../../../course/sql/subqueries-cte/"><span class="num">06</span><span class="lang-hi">Subqueries &amp; CTEs</span><span class="lang-en">Subqueries &amp; CTEs</span></a></li><li><a href="../../../course/sql/keys-constraints/"><span class="num">07</span><span class="lang-hi">Keys &amp; Constraints</span><span class="lang-en">Keys &amp; Constraints</span></a></li><li><a href="../../../course/sql/indexes/" aria-current="page"><span class="num">08</span><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></a></li><li><a href="../../../course/sql/transactions-acid/"><span class="num">09</span><span class="lang-hi">Transactions &amp; ACID</span><span class="lang-en">Transactions &amp; ACID</span></a></li><li><a href="../../../course/sql/normalization/"><span class="num">10</span><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></a></li><li><a href="../../../course/sql/views-stored-procedures/"><span class="num">11</span><span class="lang-hi">Views &amp; Stored Procedures</span><span class="lang-en">Views &amp; Stored Procedures</span></a></li><li><a href="../../../course/sql/query-optimization/"><span class="num">12</span><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></a></li><li><a href="../../../course/sql/jdbc/"><span class="num">13</span><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></a></li><li><a href="../../../course/sql/nosql-mongodb/"><span class="num">14</span><span class="lang-hi">NoSQL MongoDB</span><span class="lang-en">NoSQL MongoDB</span></a></li><li><a href="../../../course/sql/redis/"><span class="num">15</span><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design Basics</a></li><li><a href="../../../course/system-design-cases/">System Design Case Studies</a></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li></ol>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/"><span class="num">01</span><span class="lang-hi">DBMS ki buniyad</span><span class="lang-en">DBMS Basics</span></a></li><li><a href="../../../course/sql/sql-crud/"><span class="num">02</span><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></a></li><li><a href="../../../course/sql/filtering-sorting/"><span class="num">03</span><span class="lang-hi">Filtering aur Sorting</span><span class="lang-en">Filtering and Sorting</span></a></li><li><a href="../../../course/sql/aggregation-groupby/"><span class="num">04</span><span class="lang-hi">Aggregation aur GROUP BY</span><span class="lang-en">Aggregation and GROUP BY</span></a></li><li><a href="../../../course/sql/joins/"><span class="num">05</span><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></a></li><li><a href="../../../course/sql/subqueries-cte/"><span class="num">06</span><span class="lang-hi">Subqueries aur CTEs</span><span class="lang-en">Subqueries and CTEs</span></a></li><li><a href="../../../course/sql/keys-constraints/"><span class="num">07</span><span class="lang-hi">Keys aur Constraints</span><span class="lang-en">Keys and Constraints</span></a></li><li><a href="../../../course/sql/indexes/" aria-current="page"><span class="num">08</span><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></a></li><li><a href="../../../course/sql/transactions-acid/"><span class="num">09</span><span class="lang-hi">Transactions aur ACID</span><span class="lang-en">Transactions and ACID</span></a></li><li><a href="../../../course/sql/normalization/"><span class="num">10</span><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></a></li><li><a href="../../../course/sql/views-stored-procedures/"><span class="num">11</span><span class="lang-hi">Views aur Procedures</span><span class="lang-en">Views and Procedures</span></a></li><li><a href="../../../course/sql/query-optimization/"><span class="num">12</span><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></a></li><li><a href="../../../course/sql/jdbc/"><span class="num">13</span><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></a></li><li><a href="../../../course/sql/nosql-mongodb/"><span class="num">14</span><span class="lang-hi">NoSQL aur MongoDB</span><span class="lang-en">NoSQL and MongoDB</span></a></li><li><a href="../../../course/sql/redis/"><span class="num">15</span><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design Basics</a></li><li><a href="../../../course/system-design-cases/">System Design Case Studies</a></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
       <h1><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 8 of 15</p>
-      <p class="lede">B-tree, CREATE INDEX, leftmost prefix, aur kab EXPLAIN scan dikhata hai.</p>
+      <p class="lede">id 2 ke primary key lookup ka plan, do-row menu ke saath.</p>
       <ul class="meta">
-        <li>21 min read</li>
-        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=explain">explain</a> <a class="tag" href="../../../search/?tag=like">like</a> <a class="tag" href="../../../search/?tag=btree">btree</a></li>
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=explain">explain</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-a-sorted-roadside-index">1. A sorted roadside index</a><ol><li><a href="#hi-11-the-board-not-a-theorem">1.1 The board, not a theorem</a></li><li><a href="#hi-12-create-index-and-the-primary-key">1.2 CREATE INDEX and the primary key</a></li></ol></li><li><a href="#hi-2-composite-index-and-the-leftmost-prefix">2. Composite index and the leftmost prefix</a><ol><li><a href="#hi-21-what-the-left-column-can-open">2.1 What the left column can open</a></li><li><a href="#hi-22-six-plans-one-table">2.2 Six plans, one table</a></li></ol></li><li><a href="#hi-3-when-an-index-is-not-used">3. When an index is not used</a><ol><li><a href="#hi-31-a-function-and-a-leading-wildcard">3.1 A function and a leading wildcard</a></li><li><a href="#hi-32-default-like-still-scans-a">3.2 Default LIKE still scans A%</a></li></ol></li><li><a href="#hi-4-selectivity-and-the-cost-of-writes">4. Selectivity and the cost of writes</a><ol><li><a href="#hi-41-almost-every-row-is-a-hit">4.1 Almost every row is a hit</a></li><li><a href="#hi-42-every-write-touches-the-index">4.2 Every write touches the index</a></li></ol></li><li><a href="#hi-5-many-queries-beside-one-lookup">5. Many queries beside one lookup</a><ol><li><a href="#hi-51-what-the-drawing-shows">5.1 What the drawing shows</a></li><li><a href="#hi-52-where-the-next-chapters-go">5.2 Where the next chapters go</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
-<p><code>SELECT</code> bina index ke table ki har row padh sakta hai. Index ek extra sorted list hai jo engine ko seedha us hisse pe le jaati hai jahan value mil sakti hai. B-tree us list ka sadha andaaz hai, ek theorem nahi. Road ke kinare wala board socho: shehar letter ke hisaab se lage hain, aur aap har ghar nahi ginte.</p>
-<p>Is chapter mein paanch sawal hain. Board B-tree ko kaise batata hai, aur primary key pehle se index kyun hai? Composite index ka left column akela search kyun karta hai, aur score akela scan kyun rehta hai? Function, leading wildcard, aur SQLite ka default <code>LIKE</code> index ko kab chhodte hain? Kam selectivity aur likhne ki keemat kya hai? N+1 drawing ek lookup aur bahut saari queries ko alag kyun dikhati hai?</p>
-<p>Scripts SQLite pe chalti hain. <code>EXPLAIN QUERY PLAN</code> ka detail runner <code>plan</code> heading ke neeche likhta hai. Id, score, aur phone jaisi values lesson numbers hain. <a href="../filtering-sorting/">Filtering &amp; Sorting</a> ne <code>LIKE</code> dikhaya tha. Plan gehra <a href="../query-optimization/">Query Optimization</a> mein hai. Java se query bhejna <a href="../jdbc/">JDBC</a> mein hai. Primary key <a href="../keys-constraints/">Keys &amp; Constraints</a> mein pehle se ek rule hai. Yahan woh rule ek index bhi hai.</p>
-<figure class="fig"><figcaption><strong>Index seedha row dikhata hai</strong><span>Index id ko order mein rakhta hai aur matching row ki taraf point karta hai. id 2 ki lookup index padhti hai, phir sirf woh row. Woh pehle id 1 ki row nahi padhti.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 232 148" role="img" aria-label="Index seedha row dikhata hai"><title>Index seedha row dikhata hai</title><line class="fig__edge" x1="74.0" y1="111.0" x2="99.0" y2="111.0" /><polygon class="fig__head" points="106.0,111.0 99.0,115.0 99.0,107.0" /><rect class="fig__box" x="57.5" y="0.0" width="101.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="108.0" y="21.0">lookup id 2</tspan></text><rect class="fig__box" x="0.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="111.0">index</tspan></text><rect class="fig__box" x="108.0" y="90.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="162.0" y="111.0">row for id 2</tspan></text></svg></figure>
-<h2 id="hi-1-a-sorted-roadside-index"><a href="#hi-1-a-sorted-roadside-index">1. A sorted roadside index</a></h2>
-<h3 id="hi-11-the-board-not-a-theorem"><a href="#hi-11-the-board-not-a-theorem">1.1 The board, not a theorem</a></h3>
-<p>B-tree (balanced tree) ka naam darawna lagta hai. Is chapter mein iska matlab ek hi hai. Bada board sorted keys rakhta hai. Har key agle chhote board ki taraf point karti hai, ya seedha table ki row ki taraf. Aap beech ke hisse pe kudte ho. Aap pehli row se aakhri row tak nahi chalte. Engine isi idea ko pages mein rakhti hai. Page ka matlab yahan disk ka ek tukda hai, theorem ka page nahi. Yeh proof nahi hai. Yeh rasta hai.</p>
-<p><code>SEARCH</code> ka matlab hai planner ne index se jump kiya. <code>SCAN</code> ka matlab hai planner table (ya poori list) padh raha hai. Dono shabd is chapter ke plans mein aate hain. Chhoti table pe bhi yeh shabd dikhte hain. Tez ya dheema yahan clock se nahi maapa jaata. <code>EXPLAIN</code> plan dikhata hai, time nahi.</p>
-<h3 id="hi-12-create-index-and-the-primary-key"><a href="#hi-12-create-index-and-the-primary-key">1.2 CREATE INDEX and the primary key</a></h3>
-<p><code>CREATE INDEX idx_name ON t(name)</code> naam ki extra sorted list banata hai. Table jaisi thi waisi rehti hai. Index doosri cheez hai. <code>CREATE UNIQUE INDEX</code> doosri row ko same key pe rokta hai. Is chapter ke script mein <code>idx_name</code> unique nahi hai. Do logon ka naam mil sakta hai. Unique hone ka kaam <code>id</code> karta hai.</p>
-<p><code>id INT PRIMARY KEY</code> likhte hi id pe ek unique index ban jaata hai. Primary key sirf ek rule nahi hai. Woh index bhi hai. Isliye id ke liye doosra <code>CREATE INDEX</code> likhne ki zaroorat nahi. Is chapter ki queries id pe filter nahi karti, isliye jo plans neeche aate hain woh <code>idx_city_score</code> aur <code>idx_name</code> dikhate hain, primary key wala index nahi. Key ka rule <a href="../keys-constraints/">Keys &amp; Constraints</a> mein hai. Yahan yaad yeh hai ki key bina alag <code>CREATE INDEX</code> ke bhi dhoondhne ka rasta deti hai.</p>
-<h2 id="hi-2-composite-index-and-the-leftmost-prefix"><a href="#hi-2-composite-index-and-the-leftmost-prefix">2. Composite index and the leftmost prefix</a></h2>
-<h3 id="hi-21-what-the-left-column-can-open"><a href="#hi-21-what-the-left-column-can-open">2.1 What the left column can open</a></h3>
-<p><img src="../../../assets/linkedin/n-plus-one-indexing.png" alt="Left column index se kai round trips kam"></p>
-<p>Composite index ka matlab hai ek se zyada columns ek saath, ek order mein. <code>CREATE INDEX idx_city_score ON t(city, score)</code> pehle city se sort karta hai, aur ek city ke andar score se. Leftmost prefix ka matlab hai left se jitna hissa lagatar use ho sake. City akeli left hissa hai. City ke saath score bhi poora prefix hai. Score akela left hissa nahi hai, kyunki score board ka pehla column nahi hai.</p>
-<p>Isliye <code>WHERE city = 'Delhi'</code> search hai. <code>WHERE city = 'Delhi' AND score = 90</code> bhi search hai. <code>WHERE score = 90</code> scan hai. Score 90 har city ke andar kahin bhi ho sakta hai. Board city se khulta hai, score se nahi. Agar index <code>(score, city)</code> hota, to ulta hota. Humne woh index nahi banaya. Plan neeche wahi dikhata hai jo banaya hai.</p>
-<h3 id="hi-22-six-plans-one-table"><a href="#hi-22-six-plans-one-table">2.2 Six plans, one table</a></h3>
-<p>Table <code>t</code> mein do lesson rows hain. Asha Delhi mein score 90. Rahul Pune mein score 70. <code>PRAGMA case_sensitive_like = ON</code> is script mein like ko case-sensitive banata hai. Uske bina wala plan agle section mein hai. Yahan chhe plans ek saath hain.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT, score INT);
-INSERT INTO t VALUES (1,'Delhi','Asha',90),(2,'Pune','Rahul',70);
-CREATE INDEX idx_city_score ON t(city, score);
-CREATE INDEX idx_name ON t(name);
-PRAGMA case_sensitive_like = ON;
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi' AND score = 90;
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE score = 90;
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE name LIKE 'A%';
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE name LIKE '%ha';
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE UPPER(name) = 'ASHA';</code></pre></figure>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Yeh chapter Indexes hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. Index ek sorted side structure hai jo rows ki taraf point karta hai. Primary key pehle se index hai. SQLite pe EXPLAIN QUERY PLAN plan detail ko header plan ke neeche print karta hai. SEARCH ... INTEGER PRIMARY KEY ka matlab hai engine seedha id 2 pe jaata hai. Woh pehle dosa nahi padhta. Postgres EXPLAIN kehta hai, aur MySQL bhi EXPLAIN kehta hai. Shabd alag hain. Idea wahi hai: plan dekho, usse pehle ki aap aisa index jod do jiska naam aap na le sako.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.</p>
+<p>MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.</p>
+<p>Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.</p>
+<figure class="fig"><figcaption><strong>The index points at the row</strong><span>The index keeps ids in order and points at the matching row. A lookup for id 2 reads the index, then only that row. It does not read the row for id 1 first.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 232 148" role="img" aria-label="The index points at the row"><title>The index points at the row</title><line class="fig__edge" x1="74.0" y1="111.0" x2="99.0" y2="111.0" /><polygon class="fig__head" points="106.0,111.0 99.0,115.0 99.0,107.0" /><rect class="fig__box" x="57.5" y="0.0" width="101.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="108.0" y="21.0">lookup id 2</tspan></text><rect class="fig__box" x="0.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="111.0">index</tspan></text><rect class="fig__box" x="108.0" y="90.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="162.0" y="111.0">row for id 2</tspan></text></svg></figure>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.</p>
+<p>Do dishes hain. Lookup WHERE id = 2 hai. Plan integer primary key use karta hai.</p>
+<table><thead><tr><th>id</th><th>name</th><th>price</th></tr></thead><tbody><tr><td>1</td><td>dosa</td><td>120</td></tr><tr><td>2</td><td>idli</td><td>40</td></tr></tbody></table>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
+EXPLAIN QUERY PLAN SELECT name FROM dish WHERE id = 2;</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
-SEARCH t USING INDEX idx_city_score (city=?)
-
-plan
-SEARCH t USING INDEX idx_city_score (city=? AND score=?)
-
-plan
-SCAN t
-
-plan
-SEARCH t USING INDEX idx_name (name&gt;? AND name&lt;?)
-
-plan
-SCAN t
-
-plan
-SCAN t</code></pre></figure>
-<p>Pehla plan <code>SEARCH t USING INDEX idx_city_score (city=?)</code> hai. City akeli kaafi hai. Doosra plan <code>city=? AND score=?</code> hai. Dono columns left se lage hain, isliye dono search mein aate hain. Teesra plan <code>SCAN t</code> hai. Score akela left column nahi hai. Chautha plan naam ke index pe search hai, kyunki <code>LIKE 'A%'</code> case-sensitive mode mein ek range ban jaata hai: <code>name&gt;? AND name&lt;?</code>. Paanchva <code>LIKE '%ha'</code> scan hai, kyunki shuruaat pata nahi. Chhatha <code>UPPER(name)</code> scan hai, kyunki index mein naam jaisa pada hai, function ka result nahi. Agle section in teen naam wale plans ko kholta hai.</p>
-<figure class="code"><figcaption><span>IndexPlans.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> IndexPlans {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:IndexPlans;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">static</span> String kind(Connection c, String sql) <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;EXPLAIN &quot;</span> + sql);
-             ResultSet rs = ps.executeQuery()) {
-            StringBuilder plan = <span class="tok-k">new</span> StringBuilder();
-            <span class="tok-k">while</span> (rs.next()) plan.append(rs.getString(<span class="tok-n">1</span>)).append(<span class="tok-s">'\n'</span>);
-            <span class="tok-k">return</span> plan.indexOf(<span class="tok-s">&quot;tableScan&quot;</span>) &gt;= <span class="tok-n">0</span> ? <span class="tok-s">&quot;scan&quot;</span> : <span class="tok-s">&quot;search&quot;</span>;
-        }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// H2 EXPLAIN: an index comment is search, tableScan is scan</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE t (id INT PRIMARY KEY, city VARCHAR(20), score INT, name VARCHAR(20))&quot;</span>);
-            st.execute(<span class="tok-s">&quot;CREATE INDEX idx_city_score ON t(city, score)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;CREATE INDEX idx_name ON t(name)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;INSERT INTO t VALUES (1,'Delhi',90,'Asha'),(2,'Pune',10,'Neha')&quot;</span>);
-            String[] queries = {
-                <span class="tok-s">&quot;SELECT * FROM t WHERE city = 'Delhi'&quot;</span>,
-                <span class="tok-s">&quot;SELECT * FROM t WHERE city = 'Delhi' AND score = 90&quot;</span>,
-                <span class="tok-s">&quot;SELECT * FROM t WHERE score = 90&quot;</span>,
-                <span class="tok-s">&quot;SELECT * FROM t WHERE name LIKE 'A%'&quot;</span>,
-                <span class="tok-s">&quot;SELECT * FROM t WHERE name LIKE '%ha'&quot;</span>,
-                <span class="tok-s">&quot;SELECT * FROM t WHERE UPPER(name) = 'ASHA'&quot;</span>
-            };
-            <span class="tok-k">for</span> (String sql : queries) System.out.println(kind(c, sql));
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>search
-search
-scan
-search
-scan
-scan</code></pre></figure>
-<h2 id="hi-3-when-an-index-is-not-used"><a href="#hi-3-when-an-index-is-not-used">3. When an index is not used</a></h2>
-<h3 id="hi-31-a-function-and-a-leading-wildcard"><a href="#hi-31-a-function-and-a-leading-wildcard">3.1 A function and a leading wildcard</a></h3>
-<p>Index sorted stored value pe chalta hai. <code>UPPER(name) = 'ASHA'</code> column ko pehle badal kar compare karta hai. Board pe <code>Asha</code> pada hai, <code>ASHA</code> nahi. Planner us board se jump nahi kar sakta. Plan <code>SCAN t</code> hai. Yahi wajah kisi bhi function ki hai jo column ko pehle badal de. <code>WHERE name = 'Asha'</code> alag baat hoti, kyunki woh stored value hai. Is script mein woh query nahi hai. <code>UPPER</code> wali hai, aur woh scan hai.</p>
-<p><code>LIKE '%ha'</code> mein <code>%</code> shuru mein hai. Iska matlab pehle kuch bhi ho sakta hai, khali bhi, ya lamba bhi. Sorted board shuruaat se khulta hai. Shuruaat pata na ho to jump nahi banta. Plan phir <code>SCAN t</code> hai. <code>LIKE 'A%'</code> ulta hai. <code>A</code> shuruaat hai, <code>%</code> baad mein hai. Case-sensitive like on ho to engine isse range bana deti hai, isliye plan <code>SEARCH t USING INDEX idx_name (name&gt;? AND name&lt;?)</code> hai. Yeh range &quot;A se shuru, agle letter se pehle&quot; ka sadha roop hai. <a href="../filtering-sorting/">Filtering &amp; Sorting</a> ne pattern ka matlab dikhaya tha. Yahan plan dikhta hai.</p>
-<h3 id="hi-32-default-like-still-scans-a"><a href="#hi-32-default-like-still-scans-a">3.2 Default LIKE still scans A%</a></h3>
-<p>SQLite ka default <code>LIKE</code> ASCII letters ka case ignore karta hai. <code>A%</code> aur <code>a%</code> dono Asha ko maan sakte hain. Index ka order case ko ignore nahi karta. Isliye planner <code>idx_name</code> ko chhod deta hai, chahe pattern prefix hi kyun na ho. <code>PRAGMA case_sensitive_like = ON</code> us default ko band karta hai. Pehli script mein pragma on tha, isliye <code>A%</code> search tha. Doosri script pragma nahi likhti. Table mein sirf Asha hai, index bhi hai, phir bhi plan scan hai. Yeh size ki wajah se nahi hai. Yeh default like ki wajah se hai.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
-INSERT INTO t VALUES (1,'Asha');
-CREATE INDEX idx_name ON t(name);
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE name LIKE 'A%';</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
-SCAN t</code></pre></figure>
-<p>Ek row pe bhi <code>SCAN t</code> likha hai. Chhoti table ko bahana mat banao ki &quot;index to hona hi chahiye tha&quot;. Default like prefix ko bhi scan pe rakh sakta hai. Case-sensitive pragma ke baad wahi prefix search ban sakta hai. Dono plans is chapter mein hain. Dono sach hain. Setting alag hai.</p>
-<figure class="code"><figcaption><span>LikePlans.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> LikePlans {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:LikePlans;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">static</span> String kind(String plan) {
-        <span class="tok-k">int</span> hint = plan.indexOf(<span class="tok-s">&quot;/*&quot;</span>);
-        <span class="tok-k">int</span> end = plan.indexOf(<span class="tok-s">&quot;*/&quot;</span>);
-        String index = hint &gt;= <span class="tok-n">0</span> &amp;&amp; end &gt; hint ? plan.substring(hint, end) : <span class="tok-s">&quot;&quot;</span>;
-        <span class="tok-k">if</span> (plan.contains(<span class="tok-s">&quot;tableScan&quot;</span>) || !index.contains(<span class="tok-s">&quot;=&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;scan&quot;</span>;
-        <span class="tok-k">return</span> <span class="tok-s">&quot;search&quot;</span>;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// LIKE 'A%' can use a range. ILIKE does not give the index a range.</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE t (name VARCHAR(20))&quot;</span>);
-            st.execute(<span class="tok-s">&quot;CREATE INDEX idx_name ON t(name)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;INSERT INTO t VALUES ('Asha'),('asha')&quot;</span>);
-            <span class="tok-k">for</span> (String sql : <span class="tok-k">new</span> String[]{<span class="tok-s">&quot;SELECT * FROM t WHERE name LIKE 'A%'&quot;</span>, <span class="tok-s">&quot;SELECT * FROM t WHERE name ILIKE 'A%'&quot;</span>}) {
-                <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;EXPLAIN &quot;</span> + sql);
-                     ResultSet rs = ps.executeQuery()) {
-                    StringBuilder plan = <span class="tok-k">new</span> StringBuilder();
-                    <span class="tok-k">while</span> (rs.next()) plan.append(rs.getString(<span class="tok-n">1</span>));
-                    System.out.println(kind(plan.toString()));
-                }
-            }
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>search
-scan</code></pre></figure>
-<h2 id="hi-4-selectivity-and-the-cost-of-writes"><a href="#hi-4-selectivity-and-the-cost-of-writes">4. Selectivity and the cost of writes</a></h2>
-<h3 id="hi-41-almost-every-row-is-a-hit"><a href="#hi-41-almost-every-row-is-a-hit">4.1 Almost every row is a hit</a></h3>
-<p>Selectivity ka matlab hai filter kitni rows chhodta hai. Agar lagbhag har row match karti hai, to index se jump ke baad bhi aapko lagbhag poori table padhni hai. Index ki extra padhai bekaar ho sakti hai. Planner tab index ko ignore karke seedha scan chun sakta hai. Yeh &quot;may&quot; hai. Yeh hamesha ka wada nahi hai. Engine, statistics, aur query teeno milkar faisla karte hain.</p>
-<p>Is chapter ki table mein do rows hain. Delhi ki query ka plan <code>SEARCH</code> hai. Score akeli query ka plan <code>SCAN</code> hai, selectivity ki wajah se nahi, left column ki wajah se. Like ka default scan bhi selectivity ki wajah se nahi hai. Chhoti table pe <code>EXPLAIN</code> index use hone par bhi <code>SEARCH</code> likh sakta hai. Is plan ko mat padho jaise planner ne index chhod diya ho. Chhoti table se &quot;skip&quot; ka sabak mat nikalo. Skip wala sabak badi table ka hai, jahan match itna chauda ho ki scan sasta pade. Yahan woh scene nahi chala.</p>
-<h3 id="hi-42-every-write-touches-the-index"><a href="#hi-42-every-write-touches-the-index">4.2 Every write touches the index</a></h3>
-<p>Index padhne mein madad karta hai aur likhne mein kaam badhata hai. <code>INSERT</code> row ko table mein rakhta hai aur har index ko bhi update karta hai. <code>DELETE</code> bhi har index se key hataata hai. <code>UPDATE</code> un indexes ko chhedta hai jinmein badla hua column hai. <code>idx_city_score</code> city ya score ke badalne pe badalta hai. <code>idx_name</code> naam ke badalne pe badalta hai. Primary key ka index id ke saath rehta hai.</p>
-<p>Isliye har column pe index mat banao. Jo query left prefix se search karti hai, uske liye index kaam aata hai. Jo query function, leading <code>%</code>, ya bahut chauda match hai, uske liye index pada reh kar bhi har likhai ko mehnga karta hai. Unused index bhi write pe cost hai. Padhai rukti nahi. <a href="../query-optimization/">Query Optimization</a> isi plan ko aur queries pe kholti hai.</p>
-<h2 id="hi-5-many-queries-beside-one-lookup"><a href="#hi-5-many-queries-beside-one-lookup">5. Many queries beside one lookup</a></h2>
-<h3 id="hi-51-what-the-drawing-shows"><a href="#hi-51-what-the-drawing-shows">5.1 What the drawing shows</a></h3>
-<p>Neeche wali drawing ek lesson ki drawing hai. Yeh kisi company ka private trace nahi hai. Bayein panel mein service orders ke loop mein hai. Pehle orders ki ek query hai, phir har order id pe alag <code>SELECT</code>. Drawing is kul ko 1 + N queries kehti hai. Dahine panel ek saath fetch dikhata hai, ya kuch <code>IN</code> queries, aur <code>order_id</code> pe index taaki database matching rows seek kare, poori table scan na kare. Neeche chaar aadatein hain: queries gino, page ko jo chahiye woh ek saath lao, filter aur join ke columns pe index rakho, aur composite index ka order <code>WHERE</code> aur <code>ORDER BY</code> se milao.</p>
-<p><img src="../../../assets/linkedin/n-plus-one-indexing.png" alt="Many small queries beside one indexed lookup"></p>
-<p>Ek query har parent row pe, yeh N+1 pattern hai. Pehli query parents laati hai. Loop phir har parent ke liye ek aur query chalaata hai. Index us ek lookup mein madad karta hai: seek, scan nahi. Index extra queries ko mitaata nahi. Drawing dono baatein ek saath dikhati hai. Bahut saari queries alag problem hai. Ek lookup ka plan alag problem hai. Dono ko ek mat samajh lena.</p>
-<h3 id="hi-52-where-the-next-chapters-go"><a href="#hi-52-where-the-next-chapters-go">5.2 Where the next chapters go</a></h3>
-<p><code>EXPLAIN QUERY PLAN</code> batata hai ki ek query search hai ya scan, aur kaun sa index laga. Woh yeh nahi batata ki aapne ek request mein sau queries bhej di hain. Ginti aapke loop mein hai. <a href="../query-optimization/">Query Optimization</a> plan ko aur dheere query ko padhti hai. <a href="../jdbc/">JDBC</a> dikhata hai ki Java se woh queries kaise jaati hain. Index chapter yahin rukta hai: sahi column, left prefix, aur kam queries. Drawing ka 50 wala caption drawing ka apna example hai. Use kisi company ka number mat samajhna.</p>
-<blockquote class="note"><p>Yaad rakho: left column search karta hai. Function aur leading <code>%</code> scan karte hain. Default <code>LIKE 'A%'</code> bhi scan hai jab tak case-sensitive like on na ho. Chhoti table ka <code>SEARCH</code> yeh proof nahi ki planner ne index chhod diya.</p></blockquote>
+SEARCH dish USING INTEGER PRIMARY KEY (rowid=?)</code></pre></figure>
+<p>Indexes ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. Indexes tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.</p>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>Index ek sorted side structure hai jo rows ki taraf point karta hai. Primary key pehle se index hai. SQLite pe EXPLAIN QUERY PLAN plan detail ko header plan ke neeche print karta hai. SEARCH ... INTEGER PRIMARY KEY ka matlab hai engine seedha id 2 pe jaata hai. Woh pehle dosa nahi padhta. Postgres EXPLAIN kehta hai, aur MySQL bhi EXPLAIN kehta hai. Shabd alag hain. Idea wahi hai: plan dekho, usse pehle ki aap aisa index jod do jiska naam aap na le sako.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Output ko input grid se pehle padhna.</li><li>SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.</li><li>Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.</li><li>H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>1. A sorted roadside index.</strong> B-tree (balanced tree) ka naam darawna lagta hai.</li><li><strong>2. Composite index and the leftmost prefix.</strong> <img src="../../../assets/linkedin/n-plus-one-indexing.png" alt="Left column index se kai round trips kam"></li><li><strong>3. When an index is not used.</strong> <code>UPPER(name) = 'ASHA'</code> column ko pehle badal kar compare karta hai.</li><li><strong>4. Selectivity and the cost of writes.</strong> Selectivity ka matlab hai filter kitni rows chhodta hai.</li><li><strong>5. Many queries beside one lookup.</strong> Neeche wali drawing ek lesson ki drawing hai.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li>Primary key index kyun hai, jab <code>CREATE INDEX</code> alag se id pe nahi likha?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Primary key khud index hai. <code>CREATE INDEX</code> id pe alag se nahi likha, phir bhi <code>pragma_index_list</code> naam <code>sqlite_autoindex_t_1</code> aur origin <code>pk</code> dikhata hai.</p>
-<ol><li>Primary key woh column hai jo har row ko alag pehchanta hai. Dohra id reject hota hai. Engine is pehchaan ko tez rakhne ke liye side structure banata hai.</li><li>Index woh extra structure hai jo column ki value se row tak jump karata hai, poori table padhe bina. Primary key ka index aapke <code>CREATE INDEX</code> se nahi banta. SQLite use <code>sqlite_autoindex_...</code> naam se khud banata hai.</li><li><code>origin</code> ki value <code>pk</code> hai. Iska matlab hai yeh index primary key ki wajah se hai, kisi aur column ki wajah se nahi.</li><li><code>city</code> pe abhi koi auto index nahi. City se dhoondhna ho to alag <code>CREATE INDEX</code> chahiye.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (
-  id INT PRIMARY KEY,
-  city TEXT
-);
-SELECT name, origin FROM pragma_index_list('t');</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|origin
-sqlite_autoindex_t_1|pk</code></pre></figure>
-<p><strong>Edges:</strong> Khali table pe bhi yeh index dikhta hai, kyunki shape se banta hai, rows se nahi. <code>UNIQUE</code> column pe bhi auto index ban sakta hai, origin <code>u</code> hota hai. Bina primary key ke table pe <code>pk</code> wali line nahi aati. Do columns ki primary key ek hi auto index banati hai, do alag nahi.</p></div></details>
-<ol start="2"><li><code>idx_city_score</code> pe city akeli search kyun hai aur score akela scan kyun hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>idx_city_score</code> pe city akeli search hai, kyunki city index ka baaya column hai. Score akela scan hai, kyunki score baayein se shuru nahi hota.</p>
-<ol><li>Index <code>(city, score)</code> pe hai. Index woh structure hai jo left column se jump karta hai. Baaya, ya leftmost, column <code>city</code> hai.</li><li><code>city = 'Delhi'</code> us prefix se shuru hota hai. Plan <code>SEARCH t USING INDEX idx_city_score (city=?)</code> hai.</li><li><code>city = 'Delhi' AND score = 90</code> dono columns usi order mein deta hai. Plan search rehta hai, aur detail mein <code>city=? AND score=?</code> aata hai.</li><li><code>score = 90</code> city ko chhod kar beech ke column pe jaata hai. Left prefix nahi mila, isliye plan <code>SCAN t</code> hai. Poori table padhi jaati hai.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT, score INT);
-INSERT INTO t VALUES (1, 'Delhi', 'Asha', 90), (2, 'Pune', 'Rahul', 70);
-CREATE INDEX idx_city_score ON t(city, score);
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi' AND score = 90;
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE score = 90;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
-SEARCH t USING INDEX idx_city_score (city=?)
-
-plan
-SEARCH t USING INDEX idx_city_score (city=? AND score=?)
-
-plan
-SCAN t</code></pre></figure>
-<p><strong>Edges:</strong> Khali table pe bhi yahi plans rehte hain. Plan rows ki ginnti nahi batata. <code>score = 90 AND city = 'Delhi'</code> likhne ka order ulta ho to bhi search ban sakta hai, kyunki dono values maujood hain. Sirf score pe alag index ho to woh query search ban jaati hai. NULL city index mein ho sakti hai, lekin <code>= 'Delhi'</code> use nahi chunta.</p></div></details>
-<ol start="3"><li>Case-sensitive <code>LIKE 'A%'</code> ka plan range kyun dikhta hai, aur <code>LIKE '%ha'</code> scan kyun hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Case-sensitive <code>LIKE 'A%'</code> range search hai: <code>name&gt;? AND name&lt;?</code>. <code>LIKE '%ha'</code> scan hai, kyunki leading <code>%</code> kisi prefix se jump nahi karne deta.</p>
-<ol><li><code>PRAGMA case_sensitive_like = ON</code> <code>LIKE</code> ko ASCII pe case-blind nahi rehne deta. Index tab sorted text ki range bana sakta hai.</li><li><code>A%</code> ka matlab hai naam <code>A</code> se shuru ho. Leading wildcard nahi hai. Plan <code>SEARCH t USING INDEX idx_name (name&gt;? AND name&lt;?)</code> hai.</li><li><code>%ha</code> ke aage <code>%</code> hai. Yeh leading wildcard hai. Engine ko har naam padhna padta hai, isliye <code>SCAN t</code>.</li><li>Rows mein <code>As%</code> jaisa prefix Asha ko chunta hai. <code>%ha</code> Asha aur Neha ko chunta hai, kyunki dono <code>ha</code> pe khatam hote hain. Plan alag hai, result alag sawal hai.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT);
-INSERT INTO t VALUES (1, 'Delhi', 'Asha'), (2, 'Delhi', 'Neha'), (3, 'Pune', 'Rahul');
-CREATE INDEX idx_name ON t(name);
-PRAGMA case_sensitive_like = ON;
-EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE 'A%';
-EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE '%ha';
-SELECT id, name FROM t WHERE name LIKE 'A%' ORDER BY id;
-SELECT id, name FROM t WHERE name LIKE '%ha' ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
-SEARCH t USING INDEX idx_name (name&gt;? AND name&lt;?)
-
-plan
-SCAN t
-
-id|name
-1|Asha
-
-id|name
-1|Asha
-2|Neha</code></pre></figure>
-<p><strong>Edges:</strong> Khali table pe plans wahi rehte hain aur dono selects sirf header dete hain. <code>LIKE 'a%'</code> case-sensitive mode mein Asha ko nahi chunta, kyunki <code>a</code> aur <code>A</code> alag hain. NULL naam kisi pattern se match nahi hota. Beech ka wildcard, <code>A%a</code>, prefix se shuru ho to range ban sakta hai, shuru ka <code>%</code> use scan pe le jaata hai.</p></div></details>
-<ol start="4"><li><code>UPPER(name) = 'ASHA'</code> scan kyun hai jab <code>idx_name</code> maujood hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>UPPER(name) = 'ASHA'</code> scan hai, chahe <code>idx_name</code> maujood ho, kyunki index <code>Asha</code> store karta hai aur query <code>ASHA</code> dhoondhti hai. Function column ko dhak deta hai.</p>
-<ol><li><code>idx_name</code> naam ki asli spelling pe bana hai. Index woh structure hai jo stored value se jump karta hai.</li><li><code>UPPER(name)</code> pehle har naam ko badal kar bada karta hai, phir barabar dekhta hai. Index ke paas <code>ASHA</code> naam ki entry nahi, <code>Asha</code> hai.</li><li>Engine har row pe function chalaata hai. Plan <code>SCAN t</code> hai. Index use nahi hota.</li><li>Seedha <code>name = 'Asha'</code> index use kar sakta hai. Function ko column se hatao, value ko function mein daalo, jaise stored value pehle se upper ho.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
-INSERT INTO t VALUES (1, 'Asha'), (2, 'Rahul');
-CREATE INDEX idx_name ON t(name);
-EXPLAIN QUERY PLAN SELECT id FROM t WHERE UPPER(name) = 'ASHA';
-SELECT id FROM t WHERE UPPER(name) = 'ASHA';</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
-SCAN t
-
-id
-1</code></pre></figure>
-<p><strong>Edges:</strong> Khali table pe plan phir bhi scan hai aur select sirf header deta hai. Naam pehle se <code>ASHA</code> store ho to <code>UPPER</code> phir bhi scan karta hai, result mein woh row aa jaati hai. <code>name = 'ASHA'</code> is sample mein koi row nahi deta, kyunki stored text <code>Asha</code> hai. NULL pe <code>UPPER</code> NULL hai, aur <code>= 'ASHA'</code> use nahi chunta.</p></div></details>
-<ol start="5"><li>Default <code>LIKE 'A%'</code> ek row ki table pe bhi scan kyun hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Default <code>LIKE 'A%'</code> ek row ki table pe bhi <code>SCAN t</code> hai. Case-blind <code>LIKE</code> index ki seedhi range nahi banaata, isliye chhoti table bhi search ka bahana nahi.</p>
-<ol><li>Table mein sirf Asha hai aur <code>idx_name</code> maujood hai. Index hai, plan search nahi.</li><li>Default SQLite <code>LIKE</code> ASCII letters ka case nahi dekhta. <code>A</code> aur <code>a</code> dono match ho sakte hain. Sorted index ki ek range <code>A</code> se <code>B</code> tak yeh wada nahi kar paati.</li><li>Plan <code>SCAN t</code> hai. Ek hi row hai, phir bhi planner scan likhta hai.</li><li><code>PRAGMA case_sensitive_like = ON</code> ke baad yahi prefix search ban sakta hai. Setting alag, plan alag. Default setting yahi scan hai.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
-INSERT INTO t VALUES (1, 'Asha');
-CREATE INDEX idx_name ON t(name);
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE name LIKE 'A%';</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
-SCAN t</code></pre></figure>
-<p><strong>Edges:</strong> Zero rows pe bhi default plan scan rehta hai. <code>name = 'Asha'</code> isi index pe search ho sakta hai, kyunki barabar case-blind nahi. Leading <code>%</code> case-sensitive mode mein bhi scan rehta hai. NULL naam is <code>LIKE</code> se match nahi hota, scan phir bhi poori table dekhta hai.</p></div></details>
-<ol start="6"><li>Chhoti table ka <code>SEARCH</code> selectivity wale skip ko kyun prove nahi karta, aur N+1 drawing index se extra queries kyun nahi mitati?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Do rows pe <code>city = 'Delhi'</code> ka plan <code>SEARCH</code> hai. Yeh selectivity wala skip prove nahi karta, kyunki chhoti table pe planner index chhodne ka scene dikhata hi nahi. N+1 drawing ki extra queries index se nahi mit-ti.</p>
-<ol><li>Selectivity ka matlab hai filter kitni rows chhodta hai. Lagbhag har row match kare to index se jump ke baad bhi lagbhag poori table padhni padti hai. Planner tab scan chun sakta hai. Yeh &quot;ho sakta hai&quot; hai, chhoti table ka wada nahi.</li><li>Is table mein do rows hain, ek Delhi. Plan <code>SEARCH t USING INDEX idx_city</code> hai. Isko mat padho jaise planner ne wide match ke liye index chhoda ho. Scene hi nahi chala.</li><li>Score akela issi table pe scan ho sakta hai, lekin wajah left prefix hai, selectivity nahi.</li><li>N+1 ka matlab hai pehli query parents laaye, phir loop har parent ki alag query bheje. Index ek lookup ko seek bana sakta hai. Woh extra queries ki ginnti nahi mitaata. Drawing ke dono masle alag hain.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, score INT);
-INSERT INTO t VALUES (1, 'Delhi', 90), (2, 'Pune', 70);
-CREATE INDEX idx_city ON t(city);
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
-SEARCH t USING INDEX idx_city (city=?)</code></pre></figure>
-<p><strong>Edges:</strong> Khali table pe bhi search likha ho sakta hai. Ek hi city ki sau rows pe planner scan chun sakta hai, aur yeh do-row plan us faisle ka saboot nahi. Index har <code>INSERT</code> pe update hota hai, chahe koi query use na kare. Loop ki ginnti <code>EXPLAIN</code> mein dikhti hi nahi. <code>EXPLAIN</code> ek statement ka plan hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p><code>PlanWords.java</code> likho. Do lines print karo. Pehli line <code>search</code> ho, jo city lookup ke plan jaisi hai. Doosri line <code>scan</code> ho, jo score-only lookup ke plan jaisi hai. Public class aur file ka naam same rakho. Input mat padho. Upar wale chhe plans se milao, phir default like wala scan alag se yaad rakho.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>search
-scan</code></pre></figure>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>B-tree ko theorem ki tarah kyun nahi padhte?</summary><div class="qa__a prose"><p>B-tree is chapter mein ek sorted roadside board hai. Shehar letter ke order mein lage hain. Har naam agle chhote board ki taraf point karta hai, ya seedha row ki taraf. Aap har ghar nahi ginte. Matlab yeh hai ki engine pages mein sorted keys rakhti hai aur beech se jump karti hai. Yeh proof nahi hai, isliye formula yaad karne ki zaroorat nahi.</p>
-<p>Interview mein yeh batao ki index sorted hai, left se khulta hai, aur galat sawal pe scan reh jaata hai. <code>EXPLAIN QUERY PLAN</code> woh jump dikhata hai. Naam &quot;balanced&quot; isliye hai kyunki board bahut tedha nahi hota, lekin woh balance ka hisaab is chapter ka kaam nahi hai.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Primary key aur CREATE INDEX mein farak kya hai?</summary><div class="qa__a prose"><p><code>CREATE INDEX</code> ek extra sorted list banata hai. Unique na ho to same key do rows pe ho sakti hai. <code>CREATE UNIQUE INDEX</code> doosri copy rokta hai. <code>PRIMARY KEY</code> unique index hai, jo table banate waqt ban jaata hai. Isliye id pe alag <code>CREATE INDEX</code> is chapter mein nahi hai.</p>
-<p>Plans id wala index nahi dikhate, kyunki queries id pe filter nahi karti. Woh <code>idx_city_score</code> aur <code>idx_name</code> dikhate hain. Key ka doosra matlab, jaise foreign key, <a href="../keys-constraints/">Keys &amp; Constraints</a> mein hai. Yahan sirf dhoondhne wala hissa hai.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Leftmost prefix todta kaise hai?</summary><div class="qa__a prose"><p>Index <code>(city, score)</code> dictionary ki tarah hai jo pehle city se khulti hai. Delhi ki saari rows ek saath hain, aur unke andar score sorted hai. <code>city = 'Delhi'</code> us group pe jaata hai. <code>city</code> aur <code>score</code> dono usi group ke andar ek score pe jaate hain. Dono plans <code>SEARCH</code> hain.</p>
-<p><code>score = 90</code> aisa group nahi dhundh sakta, kyunki 90 har city ke andar alag jagah hai. Left column score nahi hai. Plan <code>SCAN t</code> hai. Column ka order badloge to kaun sa sawal search hai, woh badal jaata hai. Is script ka order city pehle hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>LIKE aur UPPER index ko kab chhodte hain?</summary><div class="qa__a prose"><p><code>LIKE 'A%'</code> case-sensitive mode mein ek range hai, isliye <code>idx_name</code> search hota hai. <code>LIKE '%ha'</code> ki shuruaat chhupi hai, isliye scan hota hai. <code>UPPER(name)</code> stored naam nahi padhta. Board pe function ka result likha hi nahi hai, isliye scan hota hai.</p>
-<p>SQLite ka default <code>LIKE</code> case ignore karta hai. Tab <code>A%</code> bhi scan reh jaata hai, chahe index ho. Doosri script yahi dikhati hai: ek row, index, phir bhi <code>SCAN t</code>. Pragma <code>case_sensitive_like = ON</code> pehli script ko search banata hai. Dono outputs ko ek mat samajhna.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>Planner index kab chhod sakta hai, aur write mehnga kyun hai?</summary><div class="qa__a prose"><p>Jab lagbhag har row match kare, index se jump ke baad bhi lagbhag poori table padhni padti hai. Planner tab scan chun sakta hai. Yeh may hai. Is chapter ki do rows wale <code>EXPLAIN</code> ko us skip ka proof mat banao. Delhi wala plan <code>SEARCH</code> hi kehta hai. Chhoti table skip dikhane ke liye sahi jagah nahi hai.</p>
-<p>Har <code>INSERT</code>, <code>DELETE</code>, aur indexed column ka <code>UPDATE</code> har related index ko bhi likhta hai. Jo index koi query use nahi karti, woh bhi likhai ko bhari karta hai. Isliye index us sawal pe banao jo left prefix se search ho.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>N+1 drawing index ke baare mein kya kehti hai aur kya nahi?</summary><div class="qa__a prose"><p>Drawing lesson ki hai, kisi company ka trace nahi. Bayein taraf har parent row pe ek aur query hai. Yeh N+1 hai: ek query parents ke liye, phir N queries children ke liye. Dahine taraf index us ek lookup ko seek bana sakta hai, scan nahi. Index queries ki ginti khatam nahi karta.</p>
-<p>Ginti kam karna alag kaam hai: ek saath fetch, ya kuch <code>IN</code> queries. <a href="../query-optimization/">Query Optimization</a> plan padhti hai. <a href="../jdbc/">JDBC</a> Java ka loop dikhati hai. Drawing ke neeche jo 50 wala caption hai, woh drawing ka example hai. Use private number mat samajhna.</p></div></details></div>
-      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../keys-constraints/"><span>Pichla</span><strong>Keys &amp; Constraints</strong></a><a class="pager__next" href="../transactions-acid/"><span>Agla</span><strong>Transactions &amp; ACID</strong></a></nav>
+<ul><li>Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.</li><li>SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.</li><li>Index ek sorted side structure hai jo rows ki taraf point karta hai. Primary key pehle se index hai.</li><li>Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.</li><li>READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.</li></ul>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Is chapter ki input table ki pehli row kya hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. Index ek sorted side structure hai jo rows ki taraf point karta hai.</p></div></details>
+<ol start="2"><li>CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.</p></div></details>
+<ol start="3"><li>Is chapter ke change pe WHERE gayab ho to kya hoga?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Input table aur output table ek cheez kyun nahi hain?</summary><div class="qa__a prose"><p>Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. Index ek sorted side structure hai jo rows ki taraf point karta hai. Primary key pehle se index hai. SQLite pe EXPLAIN QUERY PLAN plan detail ko header plan ke neeche print karta hai. SEARCH ... INTEGER PRIMARY KEY ka matlab hai engine seedha id 2 pe jaata hai. Woh pehle dosa nahi padhta. Postgres EXPLAIN kehta hai, aur MySQL bhi EXPLAIN kehta hai. Shabd alag hain. Idea wahi hai: plan dekho, usse pehle ki aap aisa index jod do jiska naam aap na le sako.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Is lesson mein MySQL aur Postgres kahan alag hain?</summary><div class="qa__a prose"><p>Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>READ COMMITTED kya mana karta hai?</summary><div class="qa__a prose"><p>Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Primary key kya hai, aur foreign key kya hai?</summary><div class="qa__a prose"><p>Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>LEFT JOIN mein NULL ka matlab kya hai?</summary><div class="qa__a prose"><p>NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.</p>
+<ol><li><a href="https://www.postgresql.org/docs/current/sql.html" rel="noopener noreferrer" target="_blank">PostgreSQL SQL commands</a></li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html" rel="noopener noreferrer" target="_blank">PostgreSQL isolation</a></li><li><a href="https://www.postgresql.org/docs/current/functions-matching.html" rel="noopener noreferrer" target="_blank">PostgreSQL pattern matching</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/select.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 SELECT</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 isolation</a></li><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener noreferrer" target="_blank">SQLite expressions</a></li></ol></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../keys-constraints/"><span>Pichla</span><strong>Keys aur Constraints</strong></a><a class="pager__next" href="../transactions-acid/"><span>Agla</span><strong>Transactions aur ACID</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 8 of 15</p>
-      <p class="lede">B-trees, CREATE INDEX, the leftmost prefix, and when EXPLAIN shows a scan.</p>
+      <p class="lede">The primary key lookup plan for id 2, next to the two-row menu.</p>
       <ul class="meta">
-        <li>21 min read</li>
-        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=explain">explain</a> <a class="tag" href="../../../search/?tag=like">like</a> <a class="tag" href="../../../search/?tag=btree">btree</a></li>
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=explain">explain</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-a-sorted-roadside-index">1. A sorted roadside index</a><ol><li><a href="#en-11-the-board-not-a-theorem">1.1 The board, not a theorem</a></li><li><a href="#en-12-create-index-and-the-primary-key">1.2 CREATE INDEX and the primary key</a></li></ol></li><li><a href="#en-2-composite-index-and-the-leftmost-prefix">2. Composite index and the leftmost prefix</a><ol><li><a href="#en-21-what-the-left-column-can-open">2.1 What the left column can open</a></li><li><a href="#en-22-six-plans-one-table">2.2 Six plans, one table</a></li></ol></li><li><a href="#en-3-when-an-index-is-not-used">3. When an index is not used</a><ol><li><a href="#en-31-a-function-and-a-leading-wildcard">3.1 A function and a leading wildcard</a></li><li><a href="#en-32-default-like-still-scans-a">3.2 Default LIKE still scans A%</a></li></ol></li><li><a href="#en-4-selectivity-and-the-cost-of-writes">4. Selectivity and the cost of writes</a><ol><li><a href="#en-41-almost-every-row-is-a-hit">4.1 Almost every row is a hit</a></li><li><a href="#en-42-every-write-touches-the-index">4.2 Every write touches the index</a></li></ol></li><li><a href="#en-5-many-queries-beside-one-lookup">5. Many queries beside one lookup</a><ol><li><a href="#en-51-what-the-drawing-shows">5.1 What the drawing shows</a></li><li><a href="#en-52-where-the-next-chapters-go">5.2 Where the next chapters go</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
-<p>A <code>SELECT</code> with no index can read every row of the table. An index is an extra sorted list that takes the engine straight to the part where the value can sit. A B-tree is the plain shape of that list, not a theorem. Picture a board by the road: towns are lined up by letter, and you do not count every house.</p>
-<p>This chapter answers five questions. How does the board explain a B-tree, and why is a primary key already an index? Why can the left column of a composite index search on its own, while score alone stays a scan? When do a function, a leading wildcard, and SQLite's default <code>LIKE</code> leave an index unused? What do low selectivity and the write cost mean? Why does the N+1 drawing separate one lookup from too many queries?</p>
-<p>The scripts run on SQLite. The runner prints the <code>EXPLAIN QUERY PLAN</code> detail under the heading <code>plan</code>. Ids and scores are lesson numbers. <a href="../filtering-sorting/">Filtering &amp; Sorting</a> showed <code>LIKE</code>. The plan goes deeper in <a href="../query-optimization/">Query Optimization</a>. Sending the query from Java is <a href="../jdbc/">JDBC</a>. A primary key is already a rule in <a href="../keys-constraints/">Keys &amp; Constraints</a>. Here that rule is also an index.</p>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>This chapter is Indexes. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. An index is a sorted side structure that points at rows. The primary key is already an index. EXPLAIN QUERY PLAN on SQLite prints the plan detail under the header plan. SEARCH ... INTEGER PRIMARY KEY means the engine jumps to id 2. It does not read dosa first. Postgres says EXPLAIN, and MySQL says EXPLAIN. The words differ. The idea is the same: look at the plan before you add an index you cannot name.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.</p>
+<p>MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.</p>
+<p>Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.</p>
 <figure class="fig"><figcaption><strong>The index points at the row</strong><span>The index keeps ids in order and points at the matching row. A lookup for id 2 reads the index, then only that row. It does not read the row for id 1 first.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 232 148" role="img" aria-label="The index points at the row"><title>The index points at the row</title><line class="fig__edge" x1="74.0" y1="111.0" x2="99.0" y2="111.0" /><polygon class="fig__head" points="106.0,111.0 99.0,115.0 99.0,107.0" /><rect class="fig__box" x="57.5" y="0.0" width="101.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="108.0" y="21.0">lookup id 2</tspan></text><rect class="fig__box" x="0.0" y="90.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="111.0">index</tspan></text><rect class="fig__box" x="108.0" y="90.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="162.0" y="111.0">row for id 2</tspan></text></svg></figure>
-<h2 id="en-1-a-sorted-roadside-index"><a href="#en-1-a-sorted-roadside-index">1. A sorted roadside index</a></h2>
-<h3 id="en-11-the-board-not-a-theorem"><a href="#en-11-the-board-not-a-theorem">1.1 The board, not a theorem</a></h3>
-<p>The name B-tree (balanced tree) sounds heavy. In this chapter it means one thing. A large board holds sorted keys. Each key points at the next smaller board, or straight at a row in the table. You jump to the middle part you need. You do not walk from the first row to the last row. The engine keeps that idea in pages. A page here means one piece of disk, not a page of a proof. This is a road, not a proof.</p>
-<p><code>SEARCH</code> means the planner jumped with an index. <code>SCAN</code> means the planner is reading the table, or the whole list. Both words show up in the plans in this chapter. They show up on a tiny table too. Fast or slow is not measured with a clock here. <code>EXPLAIN</code> shows a plan, not a time.</p>
-<h3 id="en-12-create-index-and-the-primary-key"><a href="#en-12-create-index-and-the-primary-key">1.2 CREATE INDEX and the primary key</a></h3>
-<p><code>CREATE INDEX idx_name ON t(name)</code> builds an extra sorted list of names. The table stays what it was. The index is a second object. <code>CREATE UNIQUE INDEX</code> refuses a second row with the same key. In this chapter's script <code>idx_name</code> is not unique. Two people can share a name. The unique job belongs to <code>id</code>.</p>
-<p>Writing <code>id INT PRIMARY KEY</code> already builds a unique index on id. A primary key is not only a rule. It is an index. A second <code>CREATE INDEX</code> on id is not required. The queries in this chapter do not filter on id, so the plans below show <code>idx_city_score</code> and <code>idx_name</code>, not the primary key index. The key rule lives in <a href="../keys-constraints/">Keys &amp; Constraints</a>. The point here is that a key gives a search path even without a separate <code>CREATE INDEX</code>.</p>
-<h2 id="en-2-composite-index-and-the-leftmost-prefix"><a href="#en-2-composite-index-and-the-leftmost-prefix">2. Composite index and the leftmost prefix</a></h2>
-<h3 id="en-21-what-the-left-column-can-open"><a href="#en-21-what-the-left-column-can-open">2.1 What the left column can open</a></h3>
-<p><img src="../../../assets/linkedin/n-plus-one-indexing.png" alt="A left-column index instead of many round trips"></p>
-<p>A composite index means more than one column together, in one order. <code>CREATE INDEX idx_city_score ON t(city, score)</code> sorts by city first, and by score inside one city. The leftmost prefix is the stretch you can use from the left without a gap. City alone is that left stretch. City plus score is the full prefix. Score alone is not the left stretch, because score is not the first column on the board.</p>
-<p>So <code>WHERE city = 'Delhi'</code> is a search. <code>WHERE city = 'Delhi' AND score = 90</code> is a search too. <code>WHERE score = 90</code> is a scan. A score of 90 can sit inside any city. The board opens on city, not on score. If the index were <code>(score, city)</code>, the story would flip. We did not build that index. The plan below shows the index that exists.</p>
-<h3 id="en-22-six-plans-one-table"><a href="#en-22-six-plans-one-table">2.2 Six plans, one table</a></h3>
-<p>Table <code>t</code> holds two lesson rows. Asha is in Delhi with score 90. Rahul is in Pune with score 70. <code>PRAGMA case_sensitive_like = ON</code> makes <code>LIKE</code> case sensitive in this script. The plan without that setting is in the next section. The six plans sit together here.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT, score INT);
-INSERT INTO t VALUES (1,'Delhi','Asha',90),(2,'Pune','Rahul',70);
-CREATE INDEX idx_city_score ON t(city, score);
-CREATE INDEX idx_name ON t(name);
-PRAGMA case_sensitive_like = ON;
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi' AND score = 90;
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE score = 90;
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE name LIKE 'A%';
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE name LIKE '%ha';
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE UPPER(name) = 'ASHA';</code></pre></figure>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.</p>
+<p>Two dishes. The lookup is WHERE id = 2. The plan uses the integer primary key.</p>
+<table><thead><tr><th>id</th><th>name</th><th>price</th></tr></thead><tbody><tr><td>1</td><td>dosa</td><td>120</td></tr><tr><td>2</td><td>idli</td><td>40</td></tr></tbody></table>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
+EXPLAIN QUERY PLAN SELECT name FROM dish WHERE id = 2;</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
-SEARCH t USING INDEX idx_city_score (city=?)
-
-plan
-SEARCH t USING INDEX idx_city_score (city=? AND score=?)
-
-plan
-SCAN t
-
-plan
-SEARCH t USING INDEX idx_name (name&gt;? AND name&lt;?)
-
-plan
-SCAN t
-
-plan
-SCAN t</code></pre></figure>
-<p>The first plan is <code>SEARCH t USING INDEX idx_city_score (city=?)</code>. City alone is enough. The second plan is <code>city=? AND score=?</code>. Both columns sit from the left, so both take part in the search. The third plan is <code>SCAN t</code>. Score alone is not the left column. The fourth plan searches the name index, because <code>LIKE 'A%'</code> becomes a range when like is case sensitive: <code>name&gt;? AND name&lt;?</code>. The fifth plan, <code>LIKE '%ha'</code>, is a scan, because the start is unknown. The sixth plan, <code>UPPER(name)</code>, is a scan, because the index stores the name as it was written, not the function result. The next section opens those three name plans.</p>
-<figure class="code"><figcaption><span>IndexPlans.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> IndexPlans {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:IndexPlans;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">static</span> String kind(Connection c, String sql) <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;EXPLAIN &quot;</span> + sql);
-             ResultSet rs = ps.executeQuery()) {
-            StringBuilder plan = <span class="tok-k">new</span> StringBuilder();
-            <span class="tok-k">while</span> (rs.next()) plan.append(rs.getString(<span class="tok-n">1</span>)).append(<span class="tok-s">'\n'</span>);
-            <span class="tok-k">return</span> plan.indexOf(<span class="tok-s">&quot;tableScan&quot;</span>) &gt;= <span class="tok-n">0</span> ? <span class="tok-s">&quot;scan&quot;</span> : <span class="tok-s">&quot;search&quot;</span>;
-        }
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// H2 EXPLAIN: an index comment is search, tableScan is scan</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE t (id INT PRIMARY KEY, city VARCHAR(20), score INT, name VARCHAR(20))&quot;</span>);
-            st.execute(<span class="tok-s">&quot;CREATE INDEX idx_city_score ON t(city, score)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;CREATE INDEX idx_name ON t(name)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;INSERT INTO t VALUES (1,'Delhi',90,'Asha'),(2,'Pune',10,'Neha')&quot;</span>);
-            String[] queries = {
-                <span class="tok-s">&quot;SELECT * FROM t WHERE city = 'Delhi'&quot;</span>,
-                <span class="tok-s">&quot;SELECT * FROM t WHERE city = 'Delhi' AND score = 90&quot;</span>,
-                <span class="tok-s">&quot;SELECT * FROM t WHERE score = 90&quot;</span>,
-                <span class="tok-s">&quot;SELECT * FROM t WHERE name LIKE 'A%'&quot;</span>,
-                <span class="tok-s">&quot;SELECT * FROM t WHERE name LIKE '%ha'&quot;</span>,
-                <span class="tok-s">&quot;SELECT * FROM t WHERE UPPER(name) = 'ASHA'&quot;</span>
-            };
-            <span class="tok-k">for</span> (String sql : queries) System.out.println(kind(c, sql));
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>search
-search
-scan
-search
-scan
-scan</code></pre></figure>
-<h2 id="en-3-when-an-index-is-not-used"><a href="#en-3-when-an-index-is-not-used">3. When an index is not used</a></h2>
-<h3 id="en-31-a-function-and-a-leading-wildcard"><a href="#en-31-a-function-and-a-leading-wildcard">3.1 A function and a leading wildcard</a></h3>
-<p>An index walks the stored value in sorted order. <code>UPPER(name) = 'ASHA'</code> changes the column before the comparison. The board holds <code>Asha</code>, not <code>ASHA</code>. The planner cannot jump on that board. The plan is <code>SCAN t</code>. The same reason applies to any function that changes the column first. <code>WHERE name = 'Asha'</code> would be a different question, because that is the stored value. That query is not in this script. The <code>UPPER</code> query is, and it scans.</p>
-<p>In <code>LIKE '%ha'</code>, <code>%</code> is at the start. Anything can come first, including an empty stretch or a long one. A sorted board opens at the start. When the start is unknown, there is no jump. The plan is <code>SCAN t</code> again. <code>LIKE 'A%'</code> is the other shape. <code>A</code> is the start, and <code>%</code> comes after. When case-sensitive like is on, the engine turns that into a range, so the plan is <code>SEARCH t USING INDEX idx_name (name&gt;? AND name&lt;?)</code>. That range is the plain form of &quot;starts with A, and stops before the next letter&quot;. <a href="../filtering-sorting/">Filtering &amp; Sorting</a> showed what the pattern means. Here the plan shows up.</p>
-<h3 id="en-32-default-like-still-scans-a"><a href="#en-32-default-like-still-scans-a">3.2 Default LIKE still scans A%</a></h3>
-<p>SQLite's default <code>LIKE</code> ignores the case of ASCII letters. Both <code>A%</code> and <code>a%</code> can accept Asha. The order inside the index does not ignore case. The planner therefore leaves <code>idx_name</code> unused, even when the pattern is a prefix. <code>PRAGMA case_sensitive_like = ON</code> turns that default off. In the first script the pragma was on, so <code>A%</code> was a search. The second script does not set the pragma. The table holds only Asha, and the index exists, and the plan is still a scan. That is not because of size. It is because of default like.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
-INSERT INTO t VALUES (1,'Asha');
-CREATE INDEX idx_name ON t(name);
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE name LIKE 'A%';</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
-SCAN t</code></pre></figure>
-<p>The line is <code>SCAN t</code> even with one row. Do not excuse a tiny table with &quot;the index had to be used&quot;. Default like can keep a prefix on a scan. After the case-sensitive pragma, that same prefix can become a search. Both plans are in this chapter. Both are true. The setting is different.</p>
-<figure class="code"><figcaption><span>LikePlans.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> LikePlans {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:LikePlans;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">static</span> String kind(String plan) {
-        <span class="tok-k">int</span> hint = plan.indexOf(<span class="tok-s">&quot;/*&quot;</span>);
-        <span class="tok-k">int</span> end = plan.indexOf(<span class="tok-s">&quot;*/&quot;</span>);
-        String index = hint &gt;= <span class="tok-n">0</span> &amp;&amp; end &gt; hint ? plan.substring(hint, end) : <span class="tok-s">&quot;&quot;</span>;
-        <span class="tok-k">if</span> (plan.contains(<span class="tok-s">&quot;tableScan&quot;</span>) || !index.contains(<span class="tok-s">&quot;=&quot;</span>)) <span class="tok-k">return</span> <span class="tok-s">&quot;scan&quot;</span>;
-        <span class="tok-k">return</span> <span class="tok-s">&quot;search&quot;</span>;
-    }
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// LIKE 'A%' can use a range. ILIKE does not give the index a range.</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE t (name VARCHAR(20))&quot;</span>);
-            st.execute(<span class="tok-s">&quot;CREATE INDEX idx_name ON t(name)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;INSERT INTO t VALUES ('Asha'),('asha')&quot;</span>);
-            <span class="tok-k">for</span> (String sql : <span class="tok-k">new</span> String[]{<span class="tok-s">&quot;SELECT * FROM t WHERE name LIKE 'A%'&quot;</span>, <span class="tok-s">&quot;SELECT * FROM t WHERE name ILIKE 'A%'&quot;</span>}) {
-                <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;EXPLAIN &quot;</span> + sql);
-                     ResultSet rs = ps.executeQuery()) {
-                    StringBuilder plan = <span class="tok-k">new</span> StringBuilder();
-                    <span class="tok-k">while</span> (rs.next()) plan.append(rs.getString(<span class="tok-n">1</span>));
-                    System.out.println(kind(plan.toString()));
-                }
-            }
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>search
-scan</code></pre></figure>
-<h2 id="en-4-selectivity-and-the-cost-of-writes"><a href="#en-4-selectivity-and-the-cost-of-writes">4. Selectivity and the cost of writes</a></h2>
-<h3 id="en-41-almost-every-row-is-a-hit"><a href="#en-41-almost-every-row-is-a-hit">4.1 Almost every row is a hit</a></h3>
-<p>Selectivity means how many rows a filter lets through. If almost every row matches, a jump through the index still leaves you reading almost the whole table. The extra read of the index can be wasted work. The planner may then ignore the index and choose a plain scan. This is a &quot;may&quot;. It is not a promise on every engine. The engine, the statistics, and the query decide together.</p>
-<p>The table in this chapter has two rows. The Delhi query's plan says <code>SEARCH</code>. The score-only query's plan says <code>SCAN</code> because of the left column, not because of selectivity. The default like scan is not about selectivity either. On a tiny table, <code>EXPLAIN</code> can still say <code>SEARCH</code> when an index is used. Do not read that plan as if the planner skipped the index. Do not take a skip lesson from a tiny table. The skip lesson belongs to a large table, where the match is so wide that a scan is cheaper. That scene is not what ran here.</p>
-<h3 id="en-42-every-write-touches-the-index"><a href="#en-42-every-write-touches-the-index">4.2 Every write touches the index</a></h3>
-<p>An index helps a read and adds work to a write. <code>INSERT</code> stores the row in the table and also updates every index. <code>DELETE</code> removes the key from every index too. <code>UPDATE</code> touches the indexes that contain the changed column. <code>idx_city_score</code> changes when city or score changes. <code>idx_name</code> changes when the name changes. The primary key index stays with id.</p>
-<p>So do not build an index on every column. An index earns its place when a query can search by the left prefix. A query that uses a function, a leading <code>%</code>, or a very wide match still pays for the index on every write, even if the read never uses it. An unused index is still a write cost. The read does not stop. <a href="../query-optimization/">Query Optimization</a> opens this plan on more queries.</p>
-<h2 id="en-5-many-queries-beside-one-lookup"><a href="#en-5-many-queries-beside-one-lookup">5. Many queries beside one lookup</a></h2>
-<h3 id="en-51-what-the-drawing-shows"><a href="#en-51-what-the-drawing-shows">5.1 What the drawing shows</a></h3>
-<p>The drawing below is a lesson drawing. It is not a private trace from a company. In the left panel a service loops over orders. First there is one query for the orders, then a separate <code>SELECT</code> for each order id. The drawing calls the total 1 + N queries. The right panel shows a fetch in one go, or a few <code>IN</code> queries, and an index on <code>order_id</code> so the database seeks matching rows instead of scanning the table. Four habits sit along the bottom: count the queries, load what the page needs, index the columns you filter and join, and line a composite index up with <code>WHERE</code> and <code>ORDER BY</code>.</p>
-<p><img src="../../../assets/linkedin/n-plus-one-indexing.png" alt="Many small queries beside one indexed lookup"></p>
-<p>One query for each parent row is the N+1 pattern. The first query loads the parents. The loop then runs one more query for each parent. An index helps that single lookup: a seek, not a scan. The index does not erase the extra queries. The drawing shows both facts together. Too many queries is one problem. The plan of one lookup is another problem. Do not fold them into one idea.</p>
-<h3 id="en-52-where-the-next-chapters-go"><a href="#en-52-where-the-next-chapters-go">5.2 Where the next chapters go</a></h3>
-<p><code>EXPLAIN QUERY PLAN</code> says whether one query is a search or a scan, and which index it used. It does not say that one request sent a hundred queries. The count lives in your loop. <a href="../query-optimization/">Query Optimization</a> reads the plan and the slow query. <a href="../jdbc/">JDBC</a> shows how those queries leave Java. This index chapter stops here: the right column, the left prefix, and fewer queries. The caption with 50 on the drawing is the drawing's own example. Do not treat it as a company number.</p>
-<blockquote class="note"><p>Keep this: the left column can search. A function and a leading <code>%</code> scan. Default <code>LIKE 'A%'</code> also scans until case-sensitive like is on. <code>SEARCH</code> on a tiny table is not proof that the planner skipped an index.</p></blockquote>
+SEARCH dish USING INTEGER PRIMARY KEY (rowid=?)</code></pre></figure>
+<p>Say the rows out loud before you trust the pipe table. For Indexes, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. Indexes is done when you can rebuild that output from the input without looking back.</p>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>An index is a sorted side structure that points at rows. The primary key is already an index. EXPLAIN QUERY PLAN on SQLite prints the plan detail under the header plan. SEARCH ... INTEGER PRIMARY KEY means the engine jumps to id 2. It does not read dosa first. Postgres says EXPLAIN, and MySQL says EXPLAIN. The words differ. The idea is the same: look at the plan before you add an index you cannot name.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Reading the output before the input grid.</li><li>Comparing with the wrong sign. SQL comparison is =, and assignment is SET.</li><li>Expecting Postgres LIKE to match Dosa and dosa. It will not.</li><li>Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>1. A sorted roadside index.</strong> The name B-tree (balanced tree) sounds heavy.</li><li><strong>2. Composite index and the leftmost prefix.</strong> <img src="../../../assets/linkedin/n-plus-one-indexing.png" alt="A left-column index instead of many round trips"></li><li><strong>3. When an index is not used.</strong> An index walks the stored value in sorted order.</li><li><strong>4. Selectivity and the cost of writes.</strong> Selectivity means how many rows a filter lets through.</li><li><strong>5. Many queries beside one lookup.</strong> It is not a private trace from a company.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>Why is the primary key an index even though no separate <code>CREATE INDEX</code> was written on id?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The primary key is already an index. <code>CREATE INDEX</code> was never written on id, and <code>pragma_index_list</code> still shows the name <code>sqlite_autoindex_t_1</code> with origin <code>pk</code>.</p>
-<ol><li>A primary key is the column that identifies every row. A repeated id is rejected. The engine builds a side structure so that identity stays fast.</li><li>An index is an extra structure that jumps from a column value to a row without reading the whole table. The primary-key index is not created by your <code>CREATE INDEX</code>. SQLite creates it under a <code>sqlite_autoindex_...</code> name.</li><li>The <code>origin</code> value is <code>pk</code>. That means this index exists because of the primary key, not because of some other column.</li><li><code>city</code> has no automatic index yet. A search by city needs its own <code>CREATE INDEX</code>.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (
-  id INT PRIMARY KEY,
-  city TEXT
-);
-SELECT name, origin FROM pragma_index_list('t');</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|origin
-sqlite_autoindex_t_1|pk</code></pre></figure>
-<p><strong>Edges:</strong> An empty table still shows this index, because it comes from the shape, not from the rows. A <code>UNIQUE</code> column can also get an automatic index, with origin <code>u</code>. A table with no primary key has no <code>pk</code> line. A two-column primary key creates one automatic index, not two.</p></div></details>
-<ol start="2"><li>On <code>idx_city_score</code>, why is city alone a search and score alone a scan?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> On <code>idx_city_score</code>, city alone is a search because city is the left column of the index. Score alone is a scan because score does not start from the left.</p>
-<ol><li>The index is on <code>(city, score)</code>. An index is a structure that jumps from its left column. The leftmost column is <code>city</code>.</li><li><code>city = 'Delhi'</code> starts with that prefix. The plan is <code>SEARCH t USING INDEX idx_city_score (city=?)</code>.</li><li><code>city = 'Delhi' AND score = 90</code> supplies both columns in that order. The plan stays a search, and the detail says <code>city=? AND score=?</code>.</li><li><code>score = 90</code> skips city and asks for the later column. The left prefix is missing, so the plan is <code>SCAN t</code>. The whole table is read.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT, score INT);
-INSERT INTO t VALUES (1, 'Delhi', 'Asha', 90), (2, 'Pune', 'Rahul', 70);
-CREATE INDEX idx_city_score ON t(city, score);
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi' AND score = 90;
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE score = 90;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
-SEARCH t USING INDEX idx_city_score (city=?)
-
-plan
-SEARCH t USING INDEX idx_city_score (city=? AND score=?)
-
-plan
-SCAN t</code></pre></figure>
-<p><strong>Edges:</strong> An empty table keeps these same plans. A plan does not report how many rows came back. <code>score = 90 AND city = 'Delhi'</code>, written in the other order, can still be a search because both values are present. A separate index on score alone would turn that query into a search. A NULL city can sit in the index, and <code>= 'Delhi'</code> does not select it.</p></div></details>
-<ol start="3"><li>Why does case-sensitive <code>LIKE 'A%'</code> show a range, and why does <code>LIKE '%ha'</code> scan?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Case-sensitive <code>LIKE 'A%'</code> is a range search: <code>name&gt;? AND name&lt;?</code>. <code>LIKE '%ha'</code> is a scan, because a leading <code>%</code> does not give a prefix to jump to.</p>
-<ol><li><code>PRAGMA case_sensitive_like = ON</code> stops <code>LIKE</code> from ignoring ASCII case. The index can then build a range on sorted text.</li><li><code>A%</code> means the name starts with <code>A</code>. There is no leading wildcard. The plan is <code>SEARCH t USING INDEX idx_name (name&gt;? AND name&lt;?)</code>.</li><li><code>%ha</code> starts with <code>%</code>. That is a leading wildcard. The engine has to read every name, so the plan is <code>SCAN t</code>.</li><li>A prefix such as <code>As%</code> selects Asha in these rows. <code>%ha</code> selects Asha and Neha, because both end in <code>ha</code>. The plan and the result are different questions.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, name TEXT);
-INSERT INTO t VALUES (1, 'Delhi', 'Asha'), (2, 'Delhi', 'Neha'), (3, 'Pune', 'Rahul');
-CREATE INDEX idx_name ON t(name);
-PRAGMA case_sensitive_like = ON;
-EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE 'A%';
-EXPLAIN QUERY PLAN SELECT id FROM t WHERE name LIKE '%ha';
-SELECT id, name FROM t WHERE name LIKE 'A%' ORDER BY id;
-SELECT id, name FROM t WHERE name LIKE '%ha' ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
-SEARCH t USING INDEX idx_name (name&gt;? AND name&lt;?)
-
-plan
-SCAN t
-
-id|name
-1|Asha
-
-id|name
-1|Asha
-2|Neha</code></pre></figure>
-<p><strong>Edges:</strong> An empty table keeps the same plans, and both selects print only a header. <code>LIKE 'a%'</code> in case-sensitive mode does not select Asha, because <code>a</code> and <code>A</code> differ. A NULL name matches no pattern. A wildcard in the middle, <code>A%a</code>, can still be a range when it starts with a prefix. A <code>%</code> at the front sends it to a scan.</p></div></details>
-<ol start="4"><li>Why does <code>UPPER(name) = 'ASHA'</code> scan when <code>idx_name</code> exists?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>UPPER(name) = 'ASHA'</code> is a scan even though <code>idx_name</code> exists, because the index stores <code>Asha</code> and the query looks for <code>ASHA</code>. The function hides the column.</p>
-<ol><li><code>idx_name</code> is built on the real spelling of the name. An index is a structure that jumps from the stored value.</li><li><code>UPPER(name)</code> changes every name to upper case first, then compares. The index has no entry named <code>ASHA</code>. It has <code>Asha</code>.</li><li>The engine runs the function on every row. The plan is <code>SCAN t</code>. The index is not used.</li><li>A bare <code>name = 'Asha'</code> can use the index. Take the function off the column and put it on the value, or store the upper-case text in the first place.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
-INSERT INTO t VALUES (1, 'Asha'), (2, 'Rahul');
-CREATE INDEX idx_name ON t(name);
-EXPLAIN QUERY PLAN SELECT id FROM t WHERE UPPER(name) = 'ASHA';
-SELECT id FROM t WHERE UPPER(name) = 'ASHA';</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
-SCAN t
-
-id
-1</code></pre></figure>
-<p><strong>Edges:</strong> An empty table still plans a scan, and the select prints only a header. A name already stored as <code>ASHA</code> is still reached by a scan under <code>UPPER</code>, and that row does appear in the result. <code>name = 'ASHA'</code> returns no row in this sample, because the stored text is <code>Asha</code>. <code>UPPER</code> of NULL is NULL, and <code>= 'ASHA'</code> does not select it.</p></div></details>
-<ol start="5"><li>Why does default <code>LIKE 'A%'</code> scan even on a one-row table?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Default <code>LIKE 'A%'</code> is <code>SCAN t</code> even on a one-row table. A case-blind <code>LIKE</code> does not build a straight index range, so a tiny table is not an excuse for a search.</p>
-<ol><li>The table holds only Asha, and <code>idx_name</code> exists. The index is there. The plan is not a search.</li><li>Default SQLite <code>LIKE</code> ignores the case of ASCII letters. Both <code>A</code> and <code>a</code> can match. One range in a sorted index, from <code>A</code> up to <code>B</code>, cannot make that promise.</li><li>The plan is <code>SCAN t</code>. There is a single row, and the planner still writes a scan.</li><li>After <code>PRAGMA case_sensitive_like = ON</code>, this same prefix can become a search. The setting changed, so the plan can change. The default setting is this scan.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, name TEXT);
-INSERT INTO t VALUES (1, 'Asha');
-CREATE INDEX idx_name ON t(name);
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE name LIKE 'A%';</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
-SCAN t</code></pre></figure>
-<p><strong>Edges:</strong> Zero rows still leave the default plan as a scan. <code>name = 'Asha'</code> can be a search on this same index, because equality is not case-blind. A leading <code>%</code> stays a scan even in case-sensitive mode. A NULL name does not match this <code>LIKE</code>, and the scan still looks at the whole table.</p></div></details>
-<ol start="6"><li>Why does <code>SEARCH</code> on a tiny table fail to prove a selectivity skip, and why does the N+1 drawing not remove extra queries with an index?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> On two rows, <code>city = 'Delhi'</code> plans <code>SEARCH</code>. That does not prove the selectivity skip, because this small table never shows the planner dropping an index. The extra queries in the N+1 drawing are not removed by an index.</p>
-<ol><li>Selectivity means how many rows a filter leaves behind. When almost every row matches, a jump through the index still has to read almost the whole table. The planner may then choose a scan. That is a maybe, not a promise from a tiny table.</li><li>This table has two rows, one of them Delhi. The plan is <code>SEARCH t USING INDEX idx_city</code>. Do not read it as the planner skipping the index for a wide match. That scene did not run.</li><li>Score alone can be a scan on this same table, and the reason is the left prefix, not selectivity.</li><li>N+1 means the first query loads the parents and the loop then sends one more query per parent. An index can turn one lookup into a seek. It does not erase the count of extra queries. The drawing's two problems are separate.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE t (id INT PRIMARY KEY, city TEXT, score INT);
-INSERT INTO t VALUES (1, 'Delhi', 90), (2, 'Pune', 70);
-CREATE INDEX idx_city ON t(city);
-EXPLAIN QUERY PLAN SELECT * FROM t WHERE city = 'Delhi';</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>plan
-SEARCH t USING INDEX idx_city (city=?)</code></pre></figure>
-<p><strong>Edges:</strong> An empty table can still say search. A hundred rows of one city may make the planner pick a scan, and this two-row plan is not proof of that choice. An index is updated on every <code>INSERT</code>, even when no query uses it. The loop's count never appears in <code>EXPLAIN</code>. <code>EXPLAIN</code> is the plan of one statement.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write <code>PlanWords.java</code>. Print two lines. The first line is <code>search</code>, matching a city lookup plan. The second line is <code>scan</code>, matching a score-only lookup plan. The public class and the file name must match. Do not read input. Compare with the six plans above, and keep the default like scan as a separate case.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>search
-scan</code></pre></figure>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>Why do we not study the B-tree as a theorem?</summary><div class="qa__a prose"><p>In this chapter a B-tree is a sorted roadside board. Towns sit in letter order. Each name points at the next smaller board, or straight at the row. You do not count every house. The engine stores sorted keys in pages and jumps to the middle. That is a picture, not a proof, so there is no formula to memorize.</p>
-<p>In an interview, say that an index is sorted, that it opens from the left, and that the wrong question still scans. <code>EXPLAIN QUERY PLAN</code> shows that jump. The word balanced means the board does not grow wildly lopsided, and the arithmetic of that balance is outside this chapter.</p></div></details>
-<details class="note qa" id="en-q2"><summary>What is the difference between a primary key and CREATE INDEX?</summary><div class="qa__a prose"><p><code>CREATE INDEX</code> builds an extra sorted list. If it is not unique, the same key can sit on two rows. <code>CREATE UNIQUE INDEX</code> refuses the second copy. A <code>PRIMARY KEY</code> is a unique index that appears when the table is created. That is why this chapter has no separate <code>CREATE INDEX</code> on id.</p>
-<p>The plans do not show the id index, because the queries do not filter on id. They show <code>idx_city_score</code> and <code>idx_name</code>. The other meaning of a key, such as a foreign key, is in <a href="../keys-constraints/">Keys &amp; Constraints</a>. Here only the search path matters.</p></div></details>
-<details class="note qa" id="en-q3"><summary>How does the leftmost prefix break?</summary><div class="qa__a prose"><p>An index on <code>(city, score)</code> is a dictionary that opens on city first. All Delhi rows sit together, and score is sorted inside them. <code>city = 'Delhi'</code> lands on that group. <code>city</code> and <code>score</code> together land on one score inside that group. Both plans are <code>SEARCH</code>.</p>
-<p><code>score = 90</code> cannot find such a group, because 90 sits in a different place inside each city. Score is not the left column. The plan is <code>SCAN t</code>. Change the column order and you change which question can search. In this script, city comes first.</p></div></details>
-<details class="note qa" id="en-q4"><summary>When do LIKE and UPPER leave the index unused?</summary><div class="qa__a prose"><p><code>LIKE 'A%'</code> is a range when like is case sensitive, so <code>idx_name</code> is a search. <code>LIKE '%ha'</code> hides the start, so it scans. <code>UPPER(name)</code> does not read the stored name. The function result is not written on the board, so the plan scans.</p>
-<p>SQLite's default <code>LIKE</code> ignores case. Then even <code>A%</code> stays a scan, index or not. The second script shows that: one row, an index, and still <code>SCAN t</code>. The pragma <code>case_sensitive_like = ON</code> makes the first script a search. Do not treat the two outputs as the same fact.</p></div></details>
-<details class="note qa" id="en-q5"><summary>When may the planner skip an index, and why is a write more expensive?</summary><div class="qa__a prose"><p>When almost every row matches, a jump through the index still leaves almost the whole table to read. The planner may choose a scan. This is a may. Do not use this chapter's two-row <code>EXPLAIN</code> as proof of that skip. The Delhi plan still says <code>SEARCH</code>. A tiny table is the wrong place to watch a skip.</p>
-<p>Every <code>INSERT</code>, every <code>DELETE</code>, and every <code>UPDATE</code> of an indexed column also writes each related index. An index that no query uses still makes each write heavier. Build an index for a question that can search by the left prefix.</p></div></details>
-<details class="note qa" id="en-q6"><summary>What does the N+1 drawing say about an index, and what does it not say?</summary><div class="qa__a prose"><p>The drawing is a lesson, not a company trace. On the left, each parent row gets one more query. That is N+1: one query for the parents, then N queries for the children. On the right, an index can make that single lookup a seek instead of a scan. The index does not end the count of queries.</p>
-<p>Cutting the count is a separate job: one fetch together, or a few <code>IN</code> queries. <a href="../query-optimization/">Query Optimization</a> reads the plan. <a href="../jdbc/">JDBC</a> shows the Java loop. The caption with 50 at the bottom of the drawing is the drawing's own example. Do not treat it as a private number.</p></div></details></div>
-      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../keys-constraints/"><span>Previous</span><strong>Keys &amp; Constraints</strong></a><a class="pager__next" href="../transactions-acid/"><span>Next</span><strong>Transactions &amp; ACID</strong></a></nav>
+<ul><li>The input table is the grid above the script. The output table is the pipe result the build checks.</li><li>SQLite runs the script. Postgres and MySQL are named only where their rules differ.</li><li>An index is a sorted side structure that points at rows. The primary key is already an index. EXPLAIN QUERY PLAN on SQLite prints the plan detail under the header plan. SEARCH ...</li><li>A missing WHERE or a missing join condition changes every row, not the one row in the story.</li><li>READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.</li></ul>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What is the first row of the input table in this chapter?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. An index is a sorted side structure that points at rows.</p></div></details>
+<ol start="2"><li>Which engine runs the script in CI, and which engines are the comparison?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.</p></div></details>
+<ol start="3"><li>What would a missing WHERE do on the change in this chapter?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why is the input table not the same thing as the output table?</summary><div class="qa__a prose"><p>The input is the rows you inserted. The output is what the query returned. An index is a sorted side structure that points at rows. The primary key is already an index. EXPLAIN QUERY PLAN on SQLite prints the plan detail under the header plan. SEARCH ... INTEGER PRIMARY KEY means the engine jumps to id 2. It does not read dosa first. Postgres says EXPLAIN, and MySQL says EXPLAIN. The words differ. The idea is the same: look at the plan before you add an index you cannot name.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Where do MySQL and Postgres disagree in this lesson?</summary><div class="qa__a prose"><p>They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What does READ COMMITTED refuse?</summary><div class="qa__a prose"><p>It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What is a primary key, and what is a foreign key?</summary><div class="qa__a prose"><p>A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What does NULL mean in a LEFT JOIN?</summary><div class="qa__a prose"><p>NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.</p>
+<ol><li><a href="https://www.postgresql.org/docs/current/sql.html" rel="noopener noreferrer" target="_blank">PostgreSQL SQL commands</a></li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html" rel="noopener noreferrer" target="_blank">PostgreSQL isolation</a></li><li><a href="https://www.postgresql.org/docs/current/functions-matching.html" rel="noopener noreferrer" target="_blank">PostgreSQL pattern matching</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/select.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 SELECT</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 isolation</a></li><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener noreferrer" target="_blank">SQLite expressions</a></li></ol></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../keys-constraints/"><span>Previous</span><strong>Keys and Constraints</strong></a><a class="pager__next" href="../transactions-acid/"><span>Next</span><strong>Transactions and ACID</strong></a></nav>
     </div>
       
     </article>

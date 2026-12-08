@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Aggregation &amp; GROUP BY — SQL &amp; Databases" data-title-en="Aggregation &amp; GROUP BY — SQL &amp; Databases" data-desc-hi="COUNT, SUM, AVG, GROUP BY, aur HAVING ka dry run. NULL total mein nahi jodta." data-desc-en="A dry run of COUNT, SUM, AVG, GROUP BY, and HAVING. NULL stays out of the total.">
+<html lang="hi" data-title-hi="Aggregation aur GROUP BY — SQL &amp; Databases" data-title-en="Aggregation and GROUP BY — SQL &amp; Databases" data-desc-hi="SUM aur GROUP BY HAVING ke saath, sale rows se ek Chennai total tak." data-desc-en="SUM and GROUP BY with HAVING, from the sale rows to one Chennai total.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,8 +18,8 @@
       document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
-  <title>Aggregation &amp; GROUP BY — SQL &amp; Databases</title>
-  <meta name="description" content="COUNT, SUM, AVG, GROUP BY, aur HAVING ka dry run. NULL total mein nahi jodta.">
+  <title>Aggregation aur GROUP BY — SQL &amp; Databases</title>
+  <meta name="description" content="SUM aur GROUP BY HAVING ke saath, sale rows se ek Chennai total tak.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -62,800 +62,108 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/"><span class="num">01</span><span class="lang-hi">DBMS Basics</span><span class="lang-en">DBMS Basics</span></a></li><li><a href="../../../course/sql/sql-crud/"><span class="num">02</span><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></a></li><li><a href="../../../course/sql/filtering-sorting/"><span class="num">03</span><span class="lang-hi">Filtering &amp; Sorting</span><span class="lang-en">Filtering &amp; Sorting</span></a></li><li><a href="../../../course/sql/aggregation-groupby/" aria-current="page"><span class="num">04</span><span class="lang-hi">Aggregation &amp; GROUP BY</span><span class="lang-en">Aggregation &amp; GROUP BY</span></a></li><li><a href="../../../course/sql/joins/"><span class="num">05</span><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></a></li><li><a href="../../../course/sql/subqueries-cte/"><span class="num">06</span><span class="lang-hi">Subqueries &amp; CTEs</span><span class="lang-en">Subqueries &amp; CTEs</span></a></li><li><a href="../../../course/sql/keys-constraints/"><span class="num">07</span><span class="lang-hi">Keys &amp; Constraints</span><span class="lang-en">Keys &amp; Constraints</span></a></li><li><a href="../../../course/sql/indexes/"><span class="num">08</span><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></a></li><li><a href="../../../course/sql/transactions-acid/"><span class="num">09</span><span class="lang-hi">Transactions &amp; ACID</span><span class="lang-en">Transactions &amp; ACID</span></a></li><li><a href="../../../course/sql/normalization/"><span class="num">10</span><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></a></li><li><a href="../../../course/sql/views-stored-procedures/"><span class="num">11</span><span class="lang-hi">Views &amp; Stored Procedures</span><span class="lang-en">Views &amp; Stored Procedures</span></a></li><li><a href="../../../course/sql/query-optimization/"><span class="num">12</span><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></a></li><li><a href="../../../course/sql/jdbc/"><span class="num">13</span><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></a></li><li><a href="../../../course/sql/nosql-mongodb/"><span class="num">14</span><span class="lang-hi">NoSQL MongoDB</span><span class="lang-en">NoSQL MongoDB</span></a></li><li><a href="../../../course/sql/redis/"><span class="num">15</span><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design Basics</a></li><li><a href="../../../course/system-design-cases/">System Design Case Studies</a></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li></ol>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/"><span class="num">01</span><span class="lang-hi">DBMS ki buniyad</span><span class="lang-en">DBMS Basics</span></a></li><li><a href="../../../course/sql/sql-crud/"><span class="num">02</span><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></a></li><li><a href="../../../course/sql/filtering-sorting/"><span class="num">03</span><span class="lang-hi">Filtering aur Sorting</span><span class="lang-en">Filtering and Sorting</span></a></li><li><a href="../../../course/sql/aggregation-groupby/" aria-current="page"><span class="num">04</span><span class="lang-hi">Aggregation aur GROUP BY</span><span class="lang-en">Aggregation and GROUP BY</span></a></li><li><a href="../../../course/sql/joins/"><span class="num">05</span><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></a></li><li><a href="../../../course/sql/subqueries-cte/"><span class="num">06</span><span class="lang-hi">Subqueries aur CTEs</span><span class="lang-en">Subqueries and CTEs</span></a></li><li><a href="../../../course/sql/keys-constraints/"><span class="num">07</span><span class="lang-hi">Keys aur Constraints</span><span class="lang-en">Keys and Constraints</span></a></li><li><a href="../../../course/sql/indexes/"><span class="num">08</span><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></a></li><li><a href="../../../course/sql/transactions-acid/"><span class="num">09</span><span class="lang-hi">Transactions aur ACID</span><span class="lang-en">Transactions and ACID</span></a></li><li><a href="../../../course/sql/normalization/"><span class="num">10</span><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></a></li><li><a href="../../../course/sql/views-stored-procedures/"><span class="num">11</span><span class="lang-hi">Views aur Procedures</span><span class="lang-en">Views and Procedures</span></a></li><li><a href="../../../course/sql/query-optimization/"><span class="num">12</span><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></a></li><li><a href="../../../course/sql/jdbc/"><span class="num">13</span><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></a></li><li><a href="../../../course/sql/nosql-mongodb/"><span class="num">14</span><span class="lang-hi">NoSQL aur MongoDB</span><span class="lang-en">NoSQL and MongoDB</span></a></li><li><a href="../../../course/sql/redis/"><span class="num">15</span><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design Basics</a></li><li><a href="../../../course/system-design-cases/">System Design Case Studies</a></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
-      <h1><span class="lang-hi">Aggregation &amp; GROUP BY</span><span class="lang-en">Aggregation &amp; GROUP BY</span></h1>
+      <h1><span class="lang-hi">Aggregation aur GROUP BY</span><span class="lang-en">Aggregation and GROUP BY</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 4 of 15</p>
-      <p class="lede">COUNT, SUM, AVG, GROUP BY, aur HAVING ka dry run. NULL total mein nahi jodta.</p>
+      <p class="lede">SUM aur GROUP BY HAVING ke saath, sale rows se ek Chennai total tak.</p>
       <ul class="meta">
-        <li>27 min read</li>
-        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=group-by">group-by</a> <a class="tag" href="../../../search/?tag=having">having</a> <a class="tag" href="../../../search/?tag=count">count</a> <a class="tag" href="../../../search/?tag=null">null</a></li>
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=group-by">group-by</a> <a class="tag" href="../../../search/?tag=having">having</a> <a class="tag" href="../../../search/?tag=sum">sum</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-count-sum-avg-min-and-max">1. COUNT, SUM, AVG, MIN, and MAX</a><ol><li><a href="#hi-11-three-counts">1.1 Three counts</a></li><li><a href="#hi-12-sum-average-min-and-max">1.2 Sum, average, min, and max</a></li></ol></li><li><a href="#hi-2-group-by">2. GROUP BY</a><ol><li><a href="#hi-21-buckets">2.1 Buckets</a></li><li><a href="#hi-22-groups-the-table-does-not-invent">2.2 Groups the table does not invent</a></li></ol></li><li><a href="#hi-3-where-before-the-group-having-after">3. WHERE before the group, HAVING after</a><ol><li><a href="#hi-31-where-drops-rows-before-buckets-exist">3.1 WHERE drops rows before buckets exist</a></li><li><a href="#hi-32-having-sees-the-group-sum">3.2 HAVING sees the group sum</a></li></ol></li><li><a href="#hi-4-what-the-select-list-may-hold">4. What the SELECT list may hold</a><ol><li><a href="#hi-41-grouped-columns-or-aggregates">4.1 Grouped columns or aggregates</a></li><li><a href="#hi-42-aliases-distinct-and-missing-groups">4.2 Aliases, DISTINCT, and missing groups</a></li></ol></li><li><a href="#hi-5-logical-order-of-a-grouped-query">5. Logical order of a grouped query</a><ol><li><a href="#hi-51-the-sequence">5.1 The sequence</a></li><li><a href="#hi-52-how-to-read-a-wrong-number">5.2 How to read a wrong number</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
-<p><code>SELECT</code> ek ek row laata hai. Kai sawal ek number maangte hain: kitni payments hain, total kitna hai, average kitna hai, sabse chhota amount kaun sa hai. In functions ko aggregate kehte hain. Aggregate ka matlab hai kai rows ko ek value mein sametna. <code>COUNT</code> ginnta hai. <code>SUM</code> jodta hai. <code>AVG</code> average nikalta hai, matlab jod ko known ginnti se baantna. <code>MIN</code> sabse chhoti known value hai. <code>MAX</code> sabse badi known value hai. <code>GROUP BY</code> wahi hisaab har city ke liye alag banata hai.</p>
-<p>Is chapter mein paanch sawal hain. <code>COUNT(*)</code>, <code>COUNT(amount)</code>, aur <code>COUNT(DISTINCT user_name)</code> ek hi table pe alag kyun hain? <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, aur <code>MAX</code> NULL ko kyun chhodte hain, aur 200 ko 3 se baantne pe <code>ROUND</code> 66.67 kyun dikhata hai? <code>GROUP BY city</code> Delhi aur Pune ko alag groups mein kaise baantta hai? <code>WHERE</code> rows ko group se pehle kyun kaatta hai, aur <code>HAVING</code> groups ko baad mein kyun rakhta hai? <code>SUM</code> ko <code>WHERE</code> mein likhne pe SQLite <code>misuse of aggregate: SUM()</code> kyun kehta hai, aur <code>SELECT</code> list mein kaun sa column allowed hai?</p>
-<p>Scripts SQLite pe chalti hain. Amounts lesson numbers hain. Yeh kisi company ka ledger nahi hai. Pehle <a href="../filtering-sorting/">Filtering &amp; Sorting</a> mein unknown comparison dekho, kyunki <code>NULL &gt;= 50</code> yahan bhi row giraata hai. <a href="../dbms-basics/">DBMS Basics</a> ne NULL ko zero se alag rakha tha. <a href="../sql-crud/">SQL CRUD</a> ne <code>SELECT</code> dikhaya tha. Agle chapter <a href="../joins/">Joins</a> mein do tables judengi. Logical order yahi hai: <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>.</p>
-<h2 id="hi-1-count-sum-avg-min-and-max"><a href="#hi-1-count-sum-avg-min-and-max">1. COUNT, SUM, AVG, MIN, and MAX</a></h2>
-<h3 id="hi-11-three-counts"><a href="#hi-11-three-counts">1.1 Three counts</a></h3>
-<p><code>COUNT</code> ek aggregate hai. Teen roop hain, aur teenon ka matlab alag hai.</p>
-<p><code>COUNT(*)</code> har row ginnta hai. Star ka matlab hai row khud, koi ek column nahi. Amount NULL ho tab bhi row ginnti mein hai. <code>COUNT(amount)</code> sirf un rows ko ginnta hai jahan <code>amount</code> NULL nahi hai. NULL unknown hai, isliye woh is ginnti se bahar hai. <code>COUNT(DISTINCT user_name)</code> alag naam ginnta hai. Asha ki do rows hain, lekin naam ek hai, isliye Asha ek baar ginti hai.</p>
-<p>Lesson table <code>pay</code> yeh hai.</p>
-<table><thead><tr><th>id</th><th>user_name</th><th>city</th><th>amount</th></tr></thead><tbody><tr><td>1</td><td>Asha</td><td>Delhi</td><td>100</td></tr><tr><td>2</td><td>Rahul</td><td>Delhi</td><td>NULL</td></tr><tr><td>3</td><td>Asha</td><td>Pune</td><td>40</td></tr><tr><td>4</td><td>Neha</td><td>Pune</td><td>60</td></tr></tbody></table>
-<p>Row 1, Asha, Delhi, 100. Yeh <code>COUNT(*)</code> mein hai, <code>COUNT(amount)</code> mein hai, aur naam Asha distinct list mein hai. Row 2, Rahul, Delhi, NULL. Yeh <code>COUNT(*)</code> mein hai kyunki row maujood hai. <code>COUNT(amount)</code> mein nahi hai kyunki amount unknown hai. Naam Rahul distinct list mein hai. Row 3, Asha, Pune, 40. Amount known hai, isliye dono counts mein hai. Naam Asha pehle se hai, distinct usse dobara nahi jodta. Row 4, Neha, Pune, 60. Amount known hai. Naam Neha naya hai.</p>
-<p>Isliye <code>COUNT(*)</code> 4 hai. <code>COUNT(amount)</code> 3 hai. <code>COUNT(DISTINCT user_name)</code> 3 hai: Asha, Rahul, Neha. Agar kisi naam ki jagah NULL hota, <code>COUNT(DISTINCT user_name)</code> us NULL ko chhod deta. Is sample mein naam NULL nahi hai.</p>
-<p><code>COUNT(1)</code> bhi rows ginnta hai, <code>COUNT(*)</code> ki tarah. 1 ek column nahi hai, isliye NULL use khaali nahi karta. Interview mein farak <code>COUNT(*)</code> aur <code>COUNT(column)</code> ka hai. <code>COUNT(1)</code> aur <code>COUNT(*)</code> is table pe dono 4 hain.</p>
-<h3 id="hi-12-sum-average-min-and-max"><a href="#hi-12-sum-average-min-and-max">1.2 Sum, average, min, and max</a></h3>
-<p><code>SUM(amount)</code> known amounts ko jodta hai. NULL jod mein nahi aata. NULL zero nahi hai. Zero hota to jod mein 0 judta, aur <code>COUNT(amount)</code> us row ko ginnta. Yahan Rahul unknown hai, isliye jod sirf 100 + 40 + 60 hai. Total 200 hai. 200 mein NULL ka koi hissa nahi hai.</p>
-<p><code>AVG(amount)</code> average hai. Engine known jod ko known ginnti se baantti hai. Jod 200 hai. Ginnti <code>COUNT(amount)</code> hai, jo 3 hai, 4 nahi. 200 / 3 = 66.666..., lambi decimal. <code>ROUND(AVG(amount), 2)</code> do decimal pe round karti hai, isliye output 66.67 hai. <code>ROUND</code> aggregate nahi hai. Woh <code>AVG</code> ke result pe lagti hai. Bina <code>ROUND</code> ke raw average agle script mein 66.6666666667 dikhega.</p>
-<p><code>MIN(amount)</code> sabse chhoti known value hai. Known amounts 100, 40, 60 hain. Sabse chhota 40 hai. NULL sabse chhota number nahi hai. Engine NULL ko min ki race mein nahi daalti. <code>MAX(amount)</code> sabse badi known value hai. Woh 100 hai.</p>
-<p>Agar Rahul ki amount 0 hoti, to <code>COUNT(amount)</code> 4 hota, <code>SUM</code> phir bhi 200 hota, aur <code>AVG</code> 200 / 4 = 50 hota. NULL aur zero ka farak average aur count pe dikhta hai. Jod aksar same rehta hai, isliye sirf <code>SUM</code> dekh kar NULL ko zero mat samjho. <a href="../dbms-basics/">DBMS Basics</a> wahi baat seats pe karti hai.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES (1,'Asha','Delhi',100),(2,'Rahul','Delhi',NULL),(3,'Asha','Pune',40),(4,'Neha','Pune',60);
-SELECT COUNT(*) AS rows, COUNT(amount) AS with_amount, COUNT(DISTINCT user_name) AS users,
-       SUM(amount) AS total, ROUND(AVG(amount), 2) AS avg_amount, MIN(amount) AS low, MAX(amount) AS high
-FROM pay;</code></pre></figure>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Yeh chapter Aggregation aur GROUP BY hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. GROUP BY city do Chennai rows ko ek row mein jod deta hai. SUM(qty) 5 hai. HAVING group ke baad chalta hai, isliye Bengaluru ka 1 hat jaata hai. WHERE sum se pehle rows hata deta. Alias plates output column ka naam hai. MySQL ONLY_FULL_GROUP_BY mode mein, aur Postgres hamesha, us column ko mana karte hain jo na group ho aur na aggregate. Yahan city select karna legal hai kyunki city group key hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.</p>
+<p>MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.</p>
+<p>Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.</p>
+<p>Teen sale rows hain. Chennai ke paas 2 aur 3 hain. Bengaluru ke paas 1 hai.</p>
+<table><thead><tr><th>city</th><th>qty</th></tr></thead><tbody><tr><td>Chennai</td><td>2</td></tr><tr><td>Chennai</td><td>3</td></tr><tr><td>Bengaluru</td><td>1</td></tr></tbody></table>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE sale (city TEXT NOT NULL, qty INTEGER NOT NULL);
+INSERT INTO sale VALUES ('Chennai', 2), ('Chennai', 3), ('Bengaluru', 1);
+SELECT city, SUM(qty) AS plates FROM sale GROUP BY city HAVING SUM(qty) &gt;= 3 ORDER BY city;</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>rows|with_amount|users|total|avg_amount|low|high
-4|3|3|200|66.67|40|100</code></pre></figure>
-<p>Ek aur gotcha integer division hai. <code>SUM(amount)</code> aur <code>COUNT(amount)</code> yahan integers hain. SQLite mein integer / integer fraction kaat deta hai. 200 / 3 us raaste se 66 ban jaata hai, 66.67 nahi. <code>AVG</code> fraction rakhti hai. <code>SUM(amount) * 1.0</code> jod ko real bana deta hai, phir baant 66.6666666667 hai. Lesson wala pehla script <code>ROUND</code> se 66.67 dikhata hai. Apne code mein average ke liye <code>AVG</code> likho, ya divide se pehle <code>* 1.0</code> likho. Integer divide se interview ka answer 66 reh jaata hai.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (id INT PRIMARY KEY, amount INT);
-INSERT INTO pay VALUES (1,100),(2,NULL),(3,40),(4,60);
-SELECT SUM(amount)/COUNT(amount) AS int_div, AVG(amount) AS avg_raw, (SUM(amount)*1.0)/COUNT(amount) AS real_div FROM pay;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>int_div|avg_raw|real_div
-66|66.6666666667|66.6666666667</code></pre></figure>
-<p>Neeche ka Java program H2 se wahi teen numbers padhta hai: 4 rows, 3 known amounts, total 200. <code>COUNT(amount)</code> NULL ko chhodta hai.</p>
-<figure class="code"><figcaption><span>PayTotals.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> PayTotals {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:PayTotals;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// four payment rows, one NULL amount</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE pay (id INT PRIMARY KEY, amount INT)&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO pay (id, amount) VALUES (?, ?)&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">100</span>); ps.executeUpdate();
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">40</span>); ps.executeUpdate();
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">60</span>); ps.executeUpdate();
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">4</span>); ps.setNull(<span class="tok-n">2</span>, java.sql.Types.INTEGER); ps.executeUpdate();
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
-                    <span class="tok-s">&quot;SELECT COUNT(*), COUNT(amount), COALESCE(SUM(amount), 0) FROM pay&quot;</span>);
-                 ResultSet rs = ps.executeQuery()) {
-                rs.next();
-                System.out.println(<span class="tok-s">&quot;rows&quot;</span>);
-                System.out.println(rs.getInt(<span class="tok-n">1</span>));
-                System.out.println(<span class="tok-s">&quot;with_amount&quot;</span>);
-                System.out.println(rs.getInt(<span class="tok-n">2</span>));
-                System.out.println(<span class="tok-s">&quot;total&quot;</span>);
-                System.out.println(rs.getInt(<span class="tok-n">3</span>));
-            }
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>rows
-4
-with_amount
-3
-total
-200</code></pre></figure>
-<h2 id="hi-2-group-by"><a href="#hi-2-group-by">2. GROUP BY</a></h2>
-<h3 id="hi-21-buckets"><a href="#hi-21-buckets">2.1 Buckets</a></h3>
-<p><code>GROUP BY</code> rows ko groups mein baantta hai. Group ka matlab hai ek jaisi key wali rows ka bucket. <code>GROUP BY city</code> ka matlab hai: jitni alag city values hain, utne buckets. Har bucket ke andar aggregate alag chalta hai. Bina <code>GROUP BY</code> ke poori table ek hi bucket hai. Section 1 wahi ek bucket tha.</p>
-<p>Delhi bucket, row by row. Asha, 100. Yeh row hai, amount known hai, jod mein 100 jaata hai. Rahul, NULL. Yeh row hai, isliye <code>COUNT(*)</code> badhta hai. Amount unknown hai, isliye <code>COUNT(amount)</code> nahi badhta aur <code>SUM</code> nahi badhta. Delhi ka hisaab: <code>n</code> 2, <code>paid</code> 1, <code>total</code> 100.</p>
-<p>Pune bucket, row by row. Asha, 40. Row hai, amount known hai, jod mein 40 hai. Neha, 60. Row hai, amount known hai, jod mein 60 hai. Pune ka hisaab: <code>n</code> 2, <code>paid</code> 2, <code>total</code> 100. 40 + 60 = 100. Dono cities ka total 100 hai, lekin paid count alag hai. Delhi mein ek amount unknown hai. Pune mein dono known hain.</p>
-<p>Asha dono cities mein hai. <code>GROUP BY city</code> naam se group nahi banata. Asha ki Delhi wali payment aur Pune wali payment alag buckets mein hain. Isliye Asha ek row mein nahi simatti. Agar <code>COUNT(DISTINCT user_name)</code> city ke andar chale, Delhi mein Asha aur Rahul do hain, Pune mein Asha aur Neha do hain. Pehla grouped query <code>COUNT(*)</code> use karti hai, distinct naam nahi.</p>
-<p><code>ORDER BY city</code> Delhi ko Pune se pehle rakhta hai, kyunki D, P se pehle aata hai. Bina <code>ORDER BY</code> ke group ka order wada nahi hai. Screen pe order chahiye to likho.</p>
-<h3 id="hi-22-groups-the-table-does-not-invent"><a href="#hi-22-groups-the-table-does-not-invent">2.2 Groups the table does not invent</a></h3>
-<p>Jo city table mein hai hi nahi, uska group nahi banta. Mumbai ki koi row nahi hai, isliye Mumbai <code>n</code> 0 ke saath nahi aati. <code>GROUP BY</code> sirf maujood rows se buckets banata hai. Zero wala city chahiye ho to city ki list alag honi chahiye, phir <code>LEFT JOIN</code>. Woh <a href="../joins/">Joins</a> ka kaam hai.</p>
-<p><code>NULL</code> city ho to woh rows ek bucket mein jaati hain. <code>WHERE</code> mein <code>NULL = NULL</code> unknown hota hai, lekin <code>GROUP BY</code> un NULL cities ko ek group maanta hai. Is sample mein city NULL nahi hai. Dono naam likhe hue hain: Delhi aur Pune.</p>
-<p><code>GROUP BY</code> mein jitne columns, utne chhote groups. <code>GROUP BY city, user_name</code> chaar buckets banata: Asha-Delhi, Rahul-Delhi, Asha-Pune, Neha-Pune. Ek column bada group hai. Do columns bareek group hain. Sawal dekho. &quot;Har city ka total&quot; ek column hai. &quot;Har naam ka total har city mein&quot; do columns hain.</p>
-<p>Agle section ka pehla result set yahi do lines hai: Delhi 2, 1, 100 aur Pune 2, 2, 100. <code>WHERE</code> aur <code>HAVING</code> usi script ki doosri aur teesri queries hain.</p>
-<h2 id="hi-3-where-before-the-group-having-after"><a href="#hi-3-where-before-the-group-having-after">3. WHERE before the group, HAVING after</a></h2>
-<h3 id="hi-31-where-drops-rows-before-buckets-exist"><a href="#hi-31-where-drops-rows-before-buckets-exist">3.1 WHERE drops rows before buckets exist</a></h3>
-<p><code>WHERE</code> row filter hai. Yeh <code>GROUP BY</code> se pehle chalta hai. Jo row yahan girti hai, woh kisi bucket mein nahi jaati, aur uska amount kisi <code>SUM</code> mein nahi jaata.</p>
-<p>Doosri query hai: <code>WHERE amount &gt;= 50</code>, phir <code>GROUP BY city</code>, phir <code>COUNT(*)</code>.</p>
-<p>Row 1, Asha, Delhi, 100. <code>100 &gt;= 50</code> true hai. Row rehti hai. Row 2, Rahul, Delhi, NULL. <code>NULL &gt;= 50</code> unknown hai. <a href="../filtering-sorting/">Filtering &amp; Sorting</a> wahi rule batati hai: <code>WHERE</code> sirf true rakhta hai. Unknown girta hai. Rahul isliye girta hai. Yeh &quot;chhota amount&quot; nahi hai. Yeh unknown hai. Row 3, Asha, Pune, 40. <code>40 &gt;= 50</code> false hai. Row girti hai. Row 4, Neha, Pune, 60. <code>60 &gt;= 50</code> true hai. Row rehti hai.</p>
-<p>Filter ke baad do rows bachi hain: Delhi 100, aur Pune 60. Groups ab in do rows se bante hain. Delhi ka <code>COUNT(*)</code> 1 hai. Pune ka <code>COUNT(*)</code> 1 hai. Pehle query mein Delhi 2 tha, kyunki Rahul abhi table mein tha. <code>WHERE</code> ne use group se pehle hata diya, isliye Delhi ki ginnti 1 ho gayi.</p>
-<p>Agar aap socho ki group pehle banega aur Rahul Delhi ke <code>n</code> mein rahega, woh ulta order hai. Engine pehle rows kaat-ti hai.</p>
-<h3 id="hi-32-having-sees-the-group-sum"><a href="#hi-32-having-sees-the-group-sum">3.2 HAVING sees the group sum</a></h3>
-<p><code>HAVING</code> group filter hai. Yeh <code>GROUP BY</code> ke baad chalta hai. Iske paas row nahi, bucket ka aggregate hota hai.</p>
-<p>Teesri query mein <code>WHERE</code> nahi hai. Chaaron rows groups mein jaati hain. Delhi ka <code>SUM(amount)</code> 100 hai. Pune ka <code>SUM(amount)</code> 100 hai. <code>HAVING SUM(amount) &gt;= 100</code> dono groups ko rakhta hai, kyunki dono jod 100 ke barabar hain. <code>&gt;=</code> barabar ko andar rakhta hai. Agar condition <code>&gt; 100</code> hoti, dono groups girte, aur result khali hota. <code>HAVING</code> ek row ko nahi dekh raha. Woh group ke jod ko dekh raha hai.</p>
-<p><code>WHERE SUM(amount) &gt;= 100</code> likhna galat jagah hai. <code>WHERE</code> tab chalta hai jab groups abhi bane hi nahi. <code>SUM</code> ko group chahiye. SQLite is failing statement pe error text <code>misuse of aggregate: SUM()</code> deta hai. Yeh khali result nahi hai. Yeh error hai. Woh failing line is chapter ke success script mein nahi hai, kyunki script ko chalna hai. Theek likhai <code>HAVING SUM(amount) &gt;= 100</code> hai.</p>
-<p>Dono filters ek query mein ek saath reh sakte hain. <code>WHERE amount &gt;= 50</code> pehle chhoti aur unknown rows hataata hai. Phir <code>GROUP BY</code> buckets banata hai. Phir <code>HAVING</code> un buckets ko rakhta hai jinka naya jod condition pass kare. Jo row <code>WHERE</code> ne kaat di, woh jod mein nahi hai. <code>HAVING</code> use dekh hi nahi sakta.</p>
-<p><code>HAVING</code> sirf <code>SUM</code> ke liye nahi hai. <code>HAVING COUNT(*) &gt;= 2</code> un cities ko rakhta hai jinmein kam se kam do rows hon. Rule wahi hai: group ki condition <code>HAVING</code> mein, row ki condition <code>WHERE</code> mein.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (id INT PRIMARY KEY, user_name TEXT, city TEXT, amount INT);
-INSERT INTO pay VALUES (1,'Asha','Delhi',100),(2,'Rahul','Delhi',NULL),(3,'Asha','Pune',40),(4,'Neha','Pune',60);
-SELECT city, COUNT(*) AS n, COUNT(amount) AS paid, SUM(amount) AS total
-FROM pay GROUP BY city ORDER BY city;
-SELECT city, COUNT(*) AS n FROM pay WHERE amount &gt;= 50 GROUP BY city ORDER BY city;
-SELECT city, COUNT(*) AS n, SUM(amount) AS total FROM pay GROUP BY city HAVING SUM(amount) &gt;= 100 ORDER BY city;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city|n|paid|total
-Delhi|2|1|100
-Pune|2|2|100
-
-city|n
-Delhi|1
-Pune|1
-
-city|n|total
-Delhi|2|100
-Pune|2|100</code></pre></figure>
-<p>Pehla result set section 2 ke buckets hai. Doosra result set <code>WHERE</code> ke baad hai: Delhi 1, Pune 1. Teesra result set <code>HAVING</code> ke baad hai: dono cities, kyunki dono ka total 100 hai.</p>
-<p>Java program wahi <code>WHERE</code> H2 pe chalata hai. Delhi ki paid ginnti 1 hai, kyunki 100 rehta hai aur NULL hatt jaata hai.</p>
-<figure class="code"><figcaption><span>DelhiPaid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> DelhiPaid {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:DelhiPaid;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// WHERE amount &gt;= 50 drops unknown, so the Delhi paid count is 1</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE pay (id INT PRIMARY KEY, city VARCHAR(20), amount INT)&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO pay (id, city, amount) VALUES (?, ?, ?)&quot;</span>)) {
-                Object[][] rows = {{<span class="tok-n">1</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-n">100</span>}, {<span class="tok-n">2</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-l">null</span>}, {<span class="tok-n">3</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-n">40</span>}, {<span class="tok-n">4</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-n">60</span>}};
-                <span class="tok-k">for</span> (Object[] row : rows) {
-                    ps.setInt(<span class="tok-n">1</span>, (<span class="tok-k">int</span>) row[<span class="tok-n">0</span>]);
-                    ps.setString(<span class="tok-n">2</span>, (String) row[<span class="tok-n">1</span>]);
-                    <span class="tok-k">if</span> (row[<span class="tok-n">2</span>] == <span class="tok-l">null</span>) ps.setNull(<span class="tok-n">3</span>, java.sql.Types.INTEGER);
-                    <span class="tok-k">else</span> ps.setInt(<span class="tok-n">3</span>, (<span class="tok-k">int</span>) row[<span class="tok-n">2</span>]);
-                    ps.executeUpdate();
-                }
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
-                    <span class="tok-s">&quot;SELECT COUNT(*) FROM pay WHERE city = ? AND amount &gt;= ?&quot;</span>)) {
-                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;Delhi&quot;</span>);
-                ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">50</span>);
-                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    System.out.println(<span class="tok-s">&quot;delhi_paid&quot;</span>);
-                    System.out.println(rs.getInt(<span class="tok-n">1</span>));
-                }
-            }
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>delhi_paid
-1</code></pre></figure>
-<h2 id="hi-4-what-the-select-list-may-hold"><a href="#hi-4-what-the-select-list-may-hold">4. What the SELECT list may hold</a></h2>
-<h3 id="hi-41-grouped-columns-or-aggregates"><a href="#hi-41-grouped-columns-or-aggregates">4.1 Grouped columns or aggregates</a></h3>
-<p><code>SELECT</code> list ka rule seedha hai. Jab <code>GROUP BY</code> ho, to list mein sirf woh columns hon jo <code>GROUP BY</code> mein hain, ya aggregate hon. <code>SELECT city, COUNT(*) , SUM(amount)</code> theek hai. <code>city</code> grouped hai. Baaki functions hain.</p>
-<p><code>SELECT city, user_name, SUM(amount) FROM pay GROUP BY city</code> standard rule todta hai. <code>user_name</code> grouped nahi hai, aur aggregate bhi nahi hai. Delhi mein do naam hain, Asha aur Rahul. Ek result row pe kaun sa naam aaye? Sawal ka ek jawab nahi hai. PostgreSQL is query ko reject karti hai. MySQL <code>ONLY_FULL_GROUP_BY</code> mode mein bhi reject karti hai.</p>
-<p>SQLite ka default is query ko chala deta hai aur group mein se ek naam chun leta hai. Is insert order pe dono groups mein woh pick Asha ho sakti hai, kyunki Asha har city ki pehli row hai. Yeh wada nahi hai. Doosra engine error dega. Doosra SQLite plan doosra naam de sakta hai. Isliye yeh bad query is chapter ke success script mein nahi hai. Naam chahiye to <code>GROUP BY city, user_name</code> likho. Naam nahi chahiye to <code>user_name</code> ko <code>SELECT</code> se hata do.</p>
-<p>Yaad rakho wali line yahi hai: grouped column, ya aggregate. Teesra option nahi.</p>
-<h3 id="hi-42-aliases-distinct-and-missing-groups"><a href="#hi-42-aliases-distinct-and-missing-groups">4.2 Aliases, DISTINCT, and missing groups</a></h3>
-<p>Alias <code>AS</code> se banta hai. <code>SUM(amount) AS total</code> mein <code>total</code> ek heading ka naam hai. Alias <code>SELECT</code> mein janam leta hai. Logical order mein <code>HAVING</code> <code>SELECT</code> se pehle hai. Portable query <code>HAVING SUM(amount) &gt;= 100</code> likhti hai, alias nahi. SQLite is lesson pe <code>HAVING total &gt;= 100</code> bhi maan leta hai aur dono cities lauta deta hai. Doosra engine alias ko <code>HAVING</code> mein na pahchane. Wahi aggregate dobara likho. <code>ORDER BY</code> <code>SELECT</code> ke baad hai, isliye <code>ORDER BY total</code> alias ke liye sahi jagah hai. SQLite wahan alias maan leta hai. <code>WHERE</code> alias nahi dekhta, aur <code>WHERE</code> aggregate bhi nahi dekhta.</p>
-<p><code>DISTINCT</code> <code>SELECT</code> ke baad lagta hai, <code>ORDER BY</code> se pehle. <code>SELECT DISTINCT</code> duplicate selected rows hataata hai. Woh <code>GROUP BY</code> ki jagah nahi hai. <code>GROUP BY</code> buckets banata hai taaki <code>COUNT</code> aur <code>SUM</code> har bucket ka alag ho. Sirf unique city chahiye, bina count ke, to <code>DISTINCT city</code> chhota hai. Har city ka total chahiye to <code>GROUP BY</code> hai.</p>
-<p>Khali group emit nahi hota. <code>WHERE</code> agar Delhi ki dono rows kaat de, to Delhi result mein aati hi nahi. Woh <code>SUM</code> NULL ya 0 ke saath nahi aati. <code>HAVING</code> us city ko wapas nahi la sakta jo <code>WHERE</code> ne poori tarah hata di. Zero count chahiye ho to pehle saari cities ki list chahiye, phir join. Sirf <code>GROUP BY</code> se zero nahi milta.</p>
-<p><code>GROUP BY 1</code> pehla <code>SELECT</code> column maanta hai. Yeh chalta hai, lekin <code>SELECT</code> list badli to group ka matlab badal jaata hai. Column ka naam likho. <code>GROUP BY city</code> padhne mein saaf hai.</p>
-<h2 id="hi-5-logical-order-of-a-grouped-query"><a href="#hi-5-logical-order-of-a-grouped-query">5. Logical order of a grouped query</a></h2>
-<h3 id="hi-51-the-sequence"><a href="#hi-51-the-sequence">5.1 The sequence</a></h3>
-<p>Logical order yeh hai: <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>. Aap query <code>SELECT</code> se likhte ho. Matlab <code>FROM</code> se shuru hota hai. Isliye <code>SUM</code> <code>WHERE</code> mein misuse hai. Group abhi hai hi nahi.</p>
-<p>Teesri query ko is order mein padho. <code>FROM pay</code> chaar rows deta hai. <code>WHERE</code> nahi hai, isliye chaaron rehti hain. <code>GROUP BY city</code> do buckets banata hai. <code>HAVING SUM(amount) &gt;= 100</code> dono ko rakhta hai, kyunki dono jod 100 hai. <code>SELECT</code> headings banata hai: <code>city</code>, <code>n</code>, <code>total</code>. <code>DISTINCT</code> nahi hai. <code>ORDER BY city</code> Delhi phir Pune karta hai. <code>LIMIT</code> nahi hai.</p>
-<p>Doosri query mein <code>WHERE amount &gt;= 50</code> <code>GROUP BY</code> se pehle do rows chhodta hai. Phir buckets bante hain, isliye <code>n</code> 1 aur 1 hai. <code>HAVING</code> nahi hai, isliye jo bucket bana, woh result mein hai.</p>
-<p><code>LIMIT</code> sabse ant mein kaatta hai. &quot;Sabse bade total wali ek city&quot; ka matlab <code>ORDER BY SUM(amount) DESC LIMIT 1</code> hai. Pehle groups, phir sort, phir ek row. Bina <code>ORDER BY</code> ke <code>LIMIT 1</code> koi bhi group de sakta hai. <a href="../filtering-sorting/">Filtering &amp; Sorting</a> yahi <code>LIMIT</code> rule bina group ke dikhati hai. Yahan group pehle banta hai, cut baad mein hota hai.</p>
-<h3 id="hi-52-how-to-read-a-wrong-number"><a href="#hi-52-how-to-read-a-wrong-number">5.2 How to read a wrong number</a></h3>
-<p>Jab number galat lage, query ko likhai ke order mein mat padho. Engine ke order mein padho.</p>
-<p><code>COUNT(*)</code> rows hai. <code>COUNT(amount)</code> known amounts hain. Dono alag hon to beech mein NULL hai. <code>SUM</code> chhota lage to dekho kahin <code>WHERE</code> ne rows pehle kaat to nahi di. <code>AVG</code> ajeeb lage to dekho baant 4 se ho rahi hai ya 3 se. NULL baant ko chhota karta hai, kyunki woh ginnti mein nahi aata. Integer divide 66 de to <code>AVG</code> ya <code>* 1.0</code> use karo.</p>
-<p>Group ki condition <code>WHERE</code> mein hai to error <code>misuse of aggregate: SUM()</code> aata hai. Use <code>HAVING</code> mein le jao. <code>SELECT</code> mein aisa column hai jo na group mein hai na aggregate hai, to use hatao ya <code>GROUP BY</code> mein jod do. SQLite chup chap ek naam de de to bhi use wada mat samjho.</p>
-<blockquote class="note"><p>Yaad rakho: <code>COUNT(*)</code> rows ginnta hai, <code>COUNT(column)</code> NULL chhodta hai. <code>SUM</code> aur <code>AVG</code> NULL ko zero nahi maante. <code>WHERE</code> pehle rows kaatta hai. <code>HAVING</code> baad mein groups kaatta hai. <code>SUM</code> <code>WHERE</code> mein nahi likhte.</p></blockquote>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city|plates
+Chennai|5</code></pre></figure>
+<p>Aggregation aur GROUP BY ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. Aggregation and GROUP BY tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.</p>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>GROUP BY city do Chennai rows ko ek row mein jod deta hai. SUM(qty) 5 hai. HAVING group ke baad chalta hai, isliye Bengaluru ka 1 hat jaata hai. WHERE sum se pehle rows hata deta. Alias plates output column ka naam hai. MySQL ONLY_FULL_GROUP_BY mode mein, aur Postgres hamesha, us column ko mana karte hain jo na group ho aur na aggregate. Yahan city select karna legal hai kyunki city group key hai.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Output ko input grid se pehle padhna.</li><li>SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.</li><li>Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.</li><li>H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>1. COUNT, SUM, AVG, MIN, and MAX.</strong> Teen roop hain, aur teenon ka matlab alag hai.</li><li><strong>2. GROUP BY.</strong> <code>GROUP BY</code> rows ko groups mein baantta hai.</li><li><strong>3. WHERE before the group, HAVING after.</strong> Jo row yahan girti hai, woh kisi bucket mein nahi jaati, aur uska amount kisi <code>SUM</code> mein nahi jaata.</li><li><strong>4. What the SELECT list may hold.</strong> Jab <code>GROUP BY</code> ho, to list mein sirf woh columns hon jo <code>GROUP BY</code> mein hain, ya aggregate hon.</li><li><strong>5. Logical order of a grouped query.</strong> Logical order yeh hai: <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li><code>pay</code> mein chaar rows hain. <code>COUNT(*)</code> 4 kyun hai aur <code>COUNT(amount)</code> 3 kyun hai? Kaun si row farak banati hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>COUNT(*)</code> <code>4</code> hai aur <code>COUNT(amount)</code> <code>3</code> hai. Farq Rahul ki row banati hai, kyunki uski amount NULL hai.</p>
-<ol><li>Chaar rows hain: Asha <code>100</code>, Rahul NULL, Asha <code>40</code>, Neha <code>60</code>. <code>COUNT(*)</code> row ginnta hai, column ki value nahi. NULL amount wali row bhi ek row hai, isliye <code>4</code>.</li><li><code>COUNT(amount)</code> sirf un rows ko ginnta hai jahan amount NULL nahi. Rahul ki amount unknown hai. NULL ka matlab hai value pata nahi, zero nahi. Woh ginnti se bahar hai, isliye <code>3</code>.</li><li>Khali table <code>empty_pay</code> pe dono counts <code>0</code> hain. Wahan koi row hi nahi, isliye NULL skip karne ko bhi kuch nahi.</li><li><code>SUM</code> khali table pe NULL hai. Zero rows ka jod <code>0</code> nahi likha jaata. Koi known amount hi nahi thi.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES
-  (1, 'Asha', 'Delhi', 100),
-  (2, 'Rahul', 'Delhi', NULL),
-  (3, 'Asha', 'Pune', 40),
-  (4, 'Neha', 'Pune', 60);
-SELECT COUNT(*) AS rows, COUNT(amount) AS with_amount FROM pay;
-CREATE TABLE empty_pay (id INT PRIMARY KEY, amount INT);
-SELECT COUNT(*) AS rows, COUNT(amount) AS with_amount, SUM(amount) AS total FROM empty_pay;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>rows|with_amount
-4|3
-
-rows|with_amount|total
-0|0|NULL</code></pre></figure>
-<p><strong>Edges:</strong> Amount <code>0</code> ho to <code>COUNT(amount)</code> us row ko ginnta hai, kyunki zero known hai. Do NULL amounts <code>COUNT(*)</code> mein <code>2</code> hain aur <code>COUNT(amount)</code> mein <code>0</code>. <code>COUNT(DISTINCT user_name)</code> Asha ko ek baar ginnta hai, chahe uski do rows hon. Primary key <code>id</code> har row ko alag rakhti hai. Primary key woh column hai jo ek row ko pehchanta hai.</p></div></details>
-<ol start="2"><li><code>SUM(amount)</code> 200 kyun hai? <code>AVG</code> 50 kyun nahi hai, aur <code>ROUND</code> 66.67 kyun dikhata hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>SUM(amount)</code> <code>200</code> hai. <code>AVG</code> <code>50</code> isliye nahi hai kyunki NULL wali row baant mein nahi aati. <code>ROUND</code> <code>66.67</code> dikhata hai.</p>
-<ol><li>Known amounts <code>100</code>, <code>40</code>, aur <code>60</code> hain. <code>100 + 40 + 60 = 200</code>. Rahul ki NULL amount jod mein nahi jaati. NULL zero hota to jod phir bhi <code>200</code> rehta, lekin ginnti badal jaati.</li><li><code>AVG</code> known jod ko known ginnti se baantta hai. Ginnti <code>COUNT(amount)</code> hai, jo <code>3</code> hai, <code>4</code> nahi. <code>200 / 3</code> lambi decimal hai.</li><li><code>ROUND(AVG(amount), 2)</code> us decimal ko do ankhon pe ghumata hai. Result <code>66.67</code> hai. <code>50</code> tab banta agar <code>200</code> ko <code>4</code> se baanto, yaani NULL ko ek row maan lo. Woh average galat sawal hai.</li><li>Doosri line wahi galat baant <code>50</code> dikhati hai, taaki farq seedha dikhe. Sahi rounded average pehli line ka <code>66.67</code> hai.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES
-  (1, 'Asha', 'Delhi', 100),
-  (2, 'Rahul', 'Delhi', NULL),
-  (3, 'Asha', 'Pune', 40),
-  (4, 'Neha', 'Pune', 60);
-SELECT SUM(amount) AS total, ROUND(AVG(amount), 2) AS rounded
-FROM pay;
-SELECT ROUND(SUM(amount) * 1.0 / COUNT(*), 2) AS if_null_row_counted FROM pay;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>total|rounded
-200|66.67
-
-if_null_row_counted
-50</code></pre></figure>
-<p><strong>Edges:</strong> Khali table pe <code>SUM</code> aur <code>AVG</code> dono NULL hote hain. Sirf NULL amounts hon to bhi <code>AVG</code> NULL hai, kyunki baantne ko koi number nahi. Amount <code>0</code> jod ko nahi badalta aur average ko ghata deta hai. <code>ROUND</code> bina <code>AVG</code> ke alag hisaab hai.</p></div></details>
-<ol start="3"><li><code>MIN(amount)</code> 40 kyun hai, NULL kyun nahi? <code>MAX</code> 100 kyun hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>MIN(amount)</code> <code>40</code> hai, NULL nahi. <code>MAX(amount)</code> <code>100</code> hai.</p>
-<ol><li>Known amounts <code>100</code>, <code>40</code>, aur <code>60</code> hain. Sabse chhota known number <code>40</code> hai. Sabse bada <code>100</code> hai.</li><li>Rahul ki amount NULL hai. NULL unknown hai, sabse chhota number nahi. <code>MIN</code> unknown ko race mein nahi daalta, isliye result NULL nahi hai.</li><li><code>MAX</code> bhi unknown ko chhodta hai. <code>100</code> badi known value hai. NULL &quot;sabse bada&quot; bhi nahi hota.</li><li>Agar Rahul ki jagah <code>0</code> hota, to <code>MIN</code> <code>0</code> ho jaata. Abhi <code>MIN</code> <code>40</code> isliye hai kyunki zero store hi nahi hua.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES
-  (1, 'Asha', 'Delhi', 100),
-  (2, 'Rahul', 'Delhi', NULL),
-  (3, 'Asha', 'Pune', 40),
-  (4, 'Neha', 'Pune', 60);
-SELECT MIN(amount) AS low, MAX(amount) AS high FROM pay;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>low|high
-40|100</code></pre></figure>
-<p><strong>Edges:</strong> Khali table pe <code>MIN</code> aur <code>MAX</code> NULL hote hain. Sirf ek known amount ho to <code>MIN</code> aur <code>MAX</code> dono wahi number hain. Do NULL rows milke bhi min NULL rehta hai. Negative amount, jaise <code>-5</code>, <code>40</code> se chhota hai aur <code>MIN</code> ban jaata hai.</p></div></details>
-<ol start="4"><li>Pehli grouped query mein Delhi ka <code>n</code> 2 hai. <code>WHERE amount &gt;= 50</code> ke baad Delhi ka <code>n</code> 1 kyun ho jaata hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Pehle Delhi ka <code>n</code> <code>2</code> hai. <code>WHERE amount &gt;= 50</code> ke baad Delhi ka <code>n</code> <code>1</code> ho jaata hai, kyunki Rahul ki NULL amount group se pehle gir jaati hai.</p>
-<ol><li>Bina filter ke Delhi mein do rows hain, Asha aur Rahul. Pune mein Asha aur Neha hain. <code>GROUP BY city</code> har city ka alag hisaab banata hai. <code>COUNT(*)</code> un rows ko ginnta hai, isliye Delhi <code>2</code> aur Pune <code>2</code>.</li><li><code>WHERE</code> group se pehle chalta hai. <code>amount &gt;= 50</code> sirf <code>100</code> aur <code>60</code> pe true hai. <code>40</code> chhota hai. <code>NULL &gt;= 50</code> unknown hai, isliye Rahul girta hai.</li><li>Group dobara banta hai. Delhi mein ab sirf Asha ki <code>100</code> bachi hai, isliye <code>n</code> <code>1</code> hai. Pune mein sirf Neha ki <code>60</code> bachi hai, <code>n</code> <code>1</code>.</li><li>NULL zero nahi hai. Zero hota aur <code>50</code> se chhota hota, to bhi yeh row girti. Yahan wajah unknown comparison hai.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES
-  (1, 'Asha', 'Delhi', 100),
-  (2, 'Rahul', 'Delhi', NULL),
-  (3, 'Asha', 'Pune', 40),
-  (4, 'Neha', 'Pune', 60);
-SELECT city, COUNT(*) AS n FROM pay GROUP BY city ORDER BY city;
-SELECT city, COUNT(*) AS n FROM pay WHERE amount &gt;= 50 GROUP BY city ORDER BY city;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city|n
-Delhi|2
-Pune|2
-
-city|n
-Delhi|1
-Pune|1</code></pre></figure>
-<p><strong>Edges:</strong> Khali table koi group row nahi deti, sirf header. Saari amounts <code>50</code> se chhoti hon to doosri query bhi sirf header deti hai. City NULL wali rows ek alag NULL group banaati hain. <code>HAVING</code> baad mein group kaat-ta hai. <code>WHERE</code> row kaat-ta hai.</p></div></details>
-<ol start="5"><li>Dono cities ka <code>SUM</code> 100 hai. <code>HAVING SUM(amount) &gt;= 100</code> dono ko kyun rakhta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Dono cities ka <code>SUM</code> <code>100</code> hai, isliye <code>HAVING SUM(amount) &gt;= 100</code> Delhi aur Pune dono ko rakhta hai.</p>
-<ol><li>Delhi ki known amount sirf <code>100</code> hai. Rahul ki NULL jod mein nahi aati. Delhi ka total <code>100</code> hai.</li><li>Pune ki amounts <code>40</code> aur <code>60</code> hain. <code>40 + 60 = 100</code>. Pune ka total bhi <code>100</code> hai.</li><li><code>GROUP BY</code> pehle groups banata hai. <code>HAVING</code> uske baad groups ko test karta hai. <code>100 &gt;= 100</code> dono pe true hai, isliye dono lines rehti hain.</li><li><code>ORDER BY city</code> Delhi ko Pune se pehle rakhta hai. Barabar total hone se koi city nahi girti.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES
-  (1, 'Asha', 'Delhi', 100),
-  (2, 'Rahul', 'Delhi', NULL),
-  (3, 'Asha', 'Pune', 40),
-  (4, 'Neha', 'Pune', 60);
-SELECT city, SUM(amount) AS total
-FROM pay
-GROUP BY city
-HAVING SUM(amount) &gt;= 100
-ORDER BY city;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city|total
-Delhi|100
-Pune|100</code></pre></figure>
-<p><strong>Edges:</strong> Khali table pe koi group nahi banta, isliye <code>HAVING</code> ke paas rakhne ko kuch nahi. Total <code>99</code> ho to woh city girti hai. <code>HAVING SUM(amount) &gt; 100</code> is sample mein dono cities gira deta hai, kyunki <code>100 &gt; 100</code> false hai. NULL city ka group alag hota hai aur uska sum alag test hota hai.</p></div></details>
-<ol start="6"><li><code>WHERE SUM(amount) &gt;= 100</code> success script mein kyun nahi hai? SQLite ka error text kya hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>WHERE SUM(amount) &gt;= 100</code> success script mein isliye nahi hai kyunki SQLite error dekar ruk jaati hai. Error text <code>misuse of aggregate: SUM()</code> hai.</p>
-<ol><li><code>WHERE</code> ek ek row pe chalta hai, group banne se pehle. <code>SUM</code> tab tak nahi banta jab tak group ki saari rows na aa jaayein.</li><li>Row ke filter mein group ka total maangna galat jagah hai. Engine isse aggregate ka galat istemal maanti hai aur statement chhod deti hai. Koi result table nahi banti.</li><li>Jo kaam chahiye woh <code>HAVING</code> pe hai. Neeche wali query wahi test groups pe karti hai. Delhi <code>100</code> aur Pune <code>100</code> dono rehte hain.</li><li>Checked script mein failing <code>WHERE</code> nahi daala jaata, kyunki runner pehli error pe ruk jaata hai. Message prose mein rakha hai, aur chalti hui query <code>HAVING</code> hai.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES
-  (1, 'Asha', 'Delhi', 100),
-  (2, 'Rahul', 'Delhi', NULL),
-  (3, 'Asha', 'Pune', 40),
-  (4, 'Neha', 'Pune', 60);
-SELECT city, SUM(amount) AS total
-FROM pay
-GROUP BY city
-HAVING SUM(amount) &gt;= 100
-ORDER BY city;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city|total
-Delhi|100
-Pune|100</code></pre></figure>
-<p><strong>Edges:</strong> Khali table pe <code>HAVING</code> sirf header deta hai, error nahi. <code>SUM</code> ko <code>SELECT</code> list mein likhna theek hai. <code>SUM</code> ko <code>WHERE</code> mein likhna is sample ke alawa bhi fail hota hai, chahe table mein ek hi row ho. <code>WHERE amount &gt;= 100</code> alag sawal hai, woh row filter hai aur chalta hai.</p></div></details>
-<ol start="7"><li><code>GROUP BY city</code> ke saath <code>SELECT</code> mein <code>user_name</code> kyun dangerous hai, chahe SQLite ek naam dikha de?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>user_name</code> group ka fact nahi hai. Is run mein Delhi aur Pune dono pe naam <code>Asha</code> chhapa, jabki Pune mein Neha bhi hai. Woh naam bharosemand nahi.</p>
-<ol><li><code>GROUP BY city</code> ek city ki kai rows ko ek line mein samet-ta hai. Delhi mein Asha aur Rahul hain. Pune mein Asha aur Neha hain.</li><li><code>SUM(amount)</code> group ka ek number hai. <code>user_name</code> group ka ek number nahi hai. Ek city ke do naam ho sakte hain.</li><li>SQLite is query ko rokta nahi. Woh group ki kisi ek row ka naam chhod deta hai. Is insert order pe dono lines <code>Asha</code> dikhati hain. Pune ka total <code>100</code> sahi hai, lekin <code>Asha</code> yeh nahi kehta ki Pune mein sirf Asha hai.</li><li>Safe list woh hai jismein <code>GROUP BY</code> wala column ho, ya <code>SUM</code> jaisa aggregate. Naam chahiye to alag column mat chhodo. <code>GROUP BY city, user_name</code> likho, ya naam ko query se hatao.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES
-  (1, 'Asha', 'Delhi', 100),
-  (2, 'Rahul', 'Delhi', NULL),
-  (3, 'Asha', 'Pune', 40),
-  (4, 'Neha', 'Pune', 60);
-SELECT city, user_name, SUM(amount) AS total
-FROM pay
-GROUP BY city
-ORDER BY city;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city|user_name|total
-Delhi|Asha|100
-Pune|Asha|100</code></pre></figure>
-<p><strong>Edges:</strong> Insert order ulta karo, pehle Neha phir Rahul, to isi query mein naam <code>Rahul</code> aur <code>Neha</code> chhap sakte hain. Total wahi rehta hai. Khali table sirf header deti hai. Strict mode yeh query error se rok deta hai. Do users ka naam same ho to bhi <code>SUM</code> unki amounts jod deta hai, naam unique nahi hai. Primary key <code>id</code> hai, naam nahi. Primary key woh column hai jo row ko pehchanta hai.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p><code>GroupCity.java</code> likho. Chaar lesson payments socho: Delhi 100, Delhi unknown, Pune 40, Pune 60. Pehli line <code>groups</code> print karo. Phir <code>Delhi 2 100</code> print karo. Phir <code>Pune 2 100</code> print karo. Unknown amount jod mein nahi jaata, lekin row ginnti mein jaata hai. Public class ka naam file ke naam jaisa rakho. Yeh plain Java hai, jo grouped story print karti hai. Yeh database engine nahi hai. SQL wala teesra result khud chala ke <code>HAVING</code> wala hisaab alag se milao.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>groups
-Delhi 2 100
-Pune 2 100</code></pre></figure>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>COUNT star, COUNT column, aur COUNT DISTINCT mein kya farak hai?</summary><div class="qa__a prose"><p><code>COUNT(*)</code> har row ginnta hai, chahe amount NULL ho. Is table pe woh 4 hai. <code>COUNT(amount)</code> sirf known amount ginnta hai, isliye Rahul bahar hai aur number 3 hai. <code>COUNT(DISTINCT user_name)</code> alag naam ginnta hai. Asha do rows mein hai, phir bhi ek naam hai, isliye users 3 hain.</p>
-<p><code>COUNT(1)</code> is table pe <code>COUNT(*)</code> jaisa hai, kyunki 1 kabhi NULL nahi hota. Interview ka farak column wale count ka hai. Jo column NULL ho sakta hai, uspe <code>COUNT(column)</code> rows se chhota hota hai.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>SUM, AVG, MIN, aur MAX NULL ko zero kyun nahi maante?</summary><div class="qa__a prose"><p>NULL unknown hai. Zero ek jaani hui value hai. <code>SUM</code> unknown ko jod mein nahi laata, isliye 100 + 40 + 60 = 200 hai. <code>AVG</code> usi known jod ko known ginnti se baantta hai, 200 / 3. <code>MIN</code> 40 hai, kyunki NULL sabse chhota number nahi hota. <code>MAX</code> 100 hai.</p>
-<p>Agar unknown ko 0 bana doge, <code>COUNT(amount)</code> 4 ho jaayega aur average 50 ho jaayega. Jod 200 hi reh sakta hai, isliye sirf total dekh kar yeh faisla mat karo. Business yeh kahe tabhi <code>COALESCE(amount, 0)</code> likho.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>WHERE aur HAVING mein farak kya hai?</summary><div class="qa__a prose"><p><code>WHERE</code> ek row ko dekhta hai, aur <code>GROUP BY</code> se pehle chalta hai. <code>amount &gt;= 50</code> Rahul ko gira deta hai kyunki <code>NULL &gt;= 50</code> unknown hai. Delhi ka <code>COUNT(*)</code> isliye 2 se 1 ho jaata hai. Jo row yahan giri, woh baad ke <code>SUM</code> mein nahi hai.</p>
-<p><code>HAVING</code> group banne ke baad chalta hai. <code>SUM(amount) &gt;= 100</code> Delhi aur Pune dono ko rakhta hai, kyunki dono ka jod 100 hai. Row ki condition <code>WHERE</code> mein likho. Group ki condition <code>HAVING</code> mein likho.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>WHERE SUM likhne pe SQLite kya error deta hai?</summary><div class="qa__a prose"><p><code>WHERE SUM(amount) &gt;= 100</code> isliye fail hota hai kyunki <code>WHERE</code> groups se pehle chalta hai. <code>SUM</code> ko group chahiye, aur group abhi bana nahi hai. SQLite ka error text <code>misuse of aggregate: SUM()</code> hai. Yeh syntax ka general message nahi hai. Yeh aggregate ki galat jagah hai.</p>
-<p>Success script mein woh line nahi hai, kyunki woh chalti nahi. Theek query wahi <code>SELECT</code> hai jismein <code>GROUP BY city</code> ho aur <code>HAVING SUM(amount) &gt;= 100</code> ho. Filter group ke baad likho.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>SELECT list mein user_name GROUP BY city ke saath kyun nahi likhte?</summary><div class="qa__a prose"><p>Ek group ki ek result row hoti hai. Delhi mein Asha aur Rahul dono hain. <code>user_name</code> na to <code>GROUP BY</code> mein hai, na aggregate hai. Ek cell mein do naam nahi aa sakte. Standard SQL is query ko reject karti hai.</p>
-<p>SQLite default ek naam chun kar query chala deta hai. Is insert pe woh pick Asha ho sakti hai. Yeh wada nahi hai. Naam chahiye to use <code>GROUP BY</code> mein jod do. Report mein sirf city aur totals chahiye to naam hata do.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>Logical order mein SUM WHERE se pehle kyun nahi chal sakta?</summary><div class="qa__a prose"><p>Order yeh hai: <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>. <code>WHERE</code> tab rows chunta hai jab buckets nahi bane. Aggregate bucket ka number hai. Isliye <code>SUM</code> <code>WHERE</code> mein misuse hai, aur <code>HAVING</code> mein legal hai.</p>
-<p>Aap <code>SELECT</code> pehli line pe likhte ho, isliye lagta hai ki heading pehle banti hai. Matlab ulta hai. Alias bhi <code>SELECT</code> mein banta hai, isliye <code>WHERE</code> use nahi dekhta. <code>ORDER BY</code> use dekh sakta hai.</p></div></details>
-<details class="note qa" id="hi-q7"><summary>AVG 66.67 hai aur integer divide 66 kyun hai?</summary><div class="qa__a prose"><p><code>AVG</code> known jod 200 ko known ginnti 3 se baantta hai. Result real number hai, 66.6666666667. <code>ROUND(..., 2)</code> use 66.67 bana deta hai. Wahi pehle script ka <code>avg_amount</code> hai. NULL is baant mein nahi hai, isliye 4 se divide nahi hota.</p>
-<p><code>SUM(amount) / COUNT(amount)</code> SQLite mein integer divide hai, kyunki dono integers hain. 200 / 3 kaat kar 66 ho jaata hai. Average chahiye to <code>AVG</code> likho, ya jod ko <code>* 1.0</code> se real bana kar baanto.</p></div></details></div>
-      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../filtering-sorting/"><span>Pichla</span><strong>Filtering &amp; Sorting</strong></a><a class="pager__next" href="../joins/"><span>Agla</span><strong>Joins</strong></a></nav>
+<ul><li>Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.</li><li>SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.</li><li>GROUP BY city do Chennai rows ko ek row mein jod deta hai. SUM(qty) 5 hai. HAVING group ke baad chalta hai, isliye Bengaluru ka 1 hat jaata hai. WHERE sum se pehle rows hata deta.</li><li>Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.</li><li>READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.</li></ul>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Is chapter ki input table ki pehli row kya hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. GROUP BY city do Chennai rows ko ek row mein jod deta hai.</p></div></details>
+<ol start="2"><li>CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.</p></div></details>
+<ol start="3"><li>Is chapter ke change pe WHERE gayab ho to kya hoga?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Input table aur output table ek cheez kyun nahi hain?</summary><div class="qa__a prose"><p>Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. GROUP BY city do Chennai rows ko ek row mein jod deta hai. SUM(qty) 5 hai. HAVING group ke baad chalta hai, isliye Bengaluru ka 1 hat jaata hai. WHERE sum se pehle rows hata deta. Alias plates output column ka naam hai. MySQL ONLY_FULL_GROUP_BY mode mein, aur Postgres hamesha, us column ko mana karte hain jo na group ho aur na aggregate. Yahan city select karna legal hai kyunki city group key hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Is lesson mein MySQL aur Postgres kahan alag hain?</summary><div class="qa__a prose"><p>Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>READ COMMITTED kya mana karta hai?</summary><div class="qa__a prose"><p>Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Primary key kya hai, aur foreign key kya hai?</summary><div class="qa__a prose"><p>Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>LEFT JOIN mein NULL ka matlab kya hai?</summary><div class="qa__a prose"><p>NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.</p>
+<ol><li><a href="https://www.postgresql.org/docs/current/sql.html" rel="noopener noreferrer" target="_blank">PostgreSQL SQL commands</a></li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html" rel="noopener noreferrer" target="_blank">PostgreSQL isolation</a></li><li><a href="https://www.postgresql.org/docs/current/functions-matching.html" rel="noopener noreferrer" target="_blank">PostgreSQL pattern matching</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/select.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 SELECT</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 isolation</a></li><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener noreferrer" target="_blank">SQLite expressions</a></li></ol></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../filtering-sorting/"><span>Pichla</span><strong>Filtering aur Sorting</strong></a><a class="pager__next" href="../joins/"><span>Agla</span><strong>Joins</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 4 of 15</p>
-      <p class="lede">A dry run of COUNT, SUM, AVG, GROUP BY, and HAVING. NULL stays out of the total.</p>
+      <p class="lede">SUM and GROUP BY with HAVING, from the sale rows to one Chennai total.</p>
       <ul class="meta">
-        <li>27 min read</li>
-        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=group-by">group-by</a> <a class="tag" href="../../../search/?tag=having">having</a> <a class="tag" href="../../../search/?tag=count">count</a> <a class="tag" href="../../../search/?tag=null">null</a></li>
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=group-by">group-by</a> <a class="tag" href="../../../search/?tag=having">having</a> <a class="tag" href="../../../search/?tag=sum">sum</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-count-sum-avg-min-and-max">1. COUNT, SUM, AVG, MIN, and MAX</a><ol><li><a href="#en-11-three-counts">1.1 Three counts</a></li><li><a href="#en-12-sum-average-min-and-max">1.2 Sum, average, min, and max</a></li></ol></li><li><a href="#en-2-group-by">2. GROUP BY</a><ol><li><a href="#en-21-buckets">2.1 Buckets</a></li><li><a href="#en-22-groups-the-table-does-not-invent">2.2 Groups the table does not invent</a></li></ol></li><li><a href="#en-3-where-before-the-group-having-after">3. WHERE before the group, HAVING after</a><ol><li><a href="#en-31-where-drops-rows-before-buckets-exist">3.1 WHERE drops rows before buckets exist</a></li><li><a href="#en-32-having-sees-the-group-sum">3.2 HAVING sees the group sum</a></li></ol></li><li><a href="#en-4-what-the-select-list-may-hold">4. What the SELECT list may hold</a><ol><li><a href="#en-41-grouped-columns-or-aggregates">4.1 Grouped columns or aggregates</a></li><li><a href="#en-42-aliases-distinct-and-missing-groups">4.2 Aliases, DISTINCT, and missing groups</a></li></ol></li><li><a href="#en-5-logical-order-of-a-grouped-query">5. Logical order of a grouped query</a><ol><li><a href="#en-51-the-sequence">5.1 The sequence</a></li><li><a href="#en-52-how-to-read-a-wrong-number">5.2 How to read a wrong number</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
-<p>A <code>SELECT</code> returns one row at a time. Many questions want one number: how many payments, what the total is, what the average is, and what the smallest amount is. Those functions are aggregates. An aggregate folds many rows into one value. <code>COUNT</code> counts. <code>SUM</code> adds. <code>AVG</code> is the average, the known sum divided by the known count. <code>MIN</code> is the smallest known value. <code>MAX</code> is the largest known value. <code>GROUP BY</code> builds that same arithmetic once per city.</p>
-<p>This chapter answers five questions. Why are <code>COUNT(*)</code>, <code>COUNT(amount)</code>, and <code>COUNT(DISTINCT user_name)</code> different on one table? Why do <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, and <code>MAX</code> skip NULL, and why does dividing 200 by 3 show 66.67 after <code>ROUND</code>? How does <code>GROUP BY city</code> split Delhi and Pune into separate groups? Why does <code>WHERE</code> cut rows before the group, and why does <code>HAVING</code> keep groups afterwards? Why does SQLite answer <code>misuse of aggregate: SUM()</code> when <code>SUM</code> is written in <code>WHERE</code>, and which columns may appear in the <code>SELECT</code> list?</p>
-<p>The scripts run on SQLite. The amounts are lesson numbers. They are not a company ledger. <a href="../filtering-sorting/">Filtering &amp; Sorting</a> shows the unknown comparison, because <code>NULL &gt;= 50</code> drops a row here too. <a href="../dbms-basics/">DBMS Basics</a> kept NULL apart from zero. <a href="../sql-crud/">SQL CRUD</a> showed <code>SELECT</code>. The next chapter, <a href="../joins/">Joins</a>, lines up two tables. The logical order is <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>.</p>
-<h2 id="en-1-count-sum-avg-min-and-max"><a href="#en-1-count-sum-avg-min-and-max">1. COUNT, SUM, AVG, MIN, and MAX</a></h2>
-<h3 id="en-11-three-counts"><a href="#en-11-three-counts">1.1 Three counts</a></h3>
-<p><code>COUNT</code> is an aggregate. It has three shapes, and the three shapes mean different things.</p>
-<p><code>COUNT(*)</code> counts every row. The star means the row itself, not one column. The row stays in the count even when amount is NULL. <code>COUNT(amount)</code> counts only rows where <code>amount</code> is not NULL. NULL is unknown, so that row stays outside this count. <code>COUNT(DISTINCT user_name)</code> counts different names. Asha has two rows, but the name is one name, so Asha is counted once.</p>
-<p>The lesson table <code>pay</code> is this.</p>
-<table><thead><tr><th>id</th><th>user_name</th><th>city</th><th>amount</th></tr></thead><tbody><tr><td>1</td><td>Asha</td><td>Delhi</td><td>100</td></tr><tr><td>2</td><td>Rahul</td><td>Delhi</td><td>NULL</td></tr><tr><td>3</td><td>Asha</td><td>Pune</td><td>40</td></tr><tr><td>4</td><td>Neha</td><td>Pune</td><td>60</td></tr></tbody></table>
-<p>Row 1 is Asha, Delhi, 100. It is inside <code>COUNT(*)</code>, inside <code>COUNT(amount)</code>, and the name Asha enters the distinct list. Row 2 is Rahul, Delhi, NULL. It is inside <code>COUNT(*)</code> because the row exists. It is outside <code>COUNT(amount)</code> because the amount is unknown. The name Rahul enters the distinct list. Row 3 is Asha, Pune, 40. The amount is known, so both counts include it. The name Asha is already in the distinct list, so distinct does not add it again. Row 4 is Neha, Pune, 60. The amount is known. The name Neha is new.</p>
-<p>So <code>COUNT(*)</code> is 4. <code>COUNT(amount)</code> is 3. <code>COUNT(DISTINCT user_name)</code> is 3: Asha, Rahul, and Neha. If a name were NULL, <code>COUNT(DISTINCT user_name)</code> would skip that NULL. This sample has no NULL name.</p>
-<p><code>COUNT(1)</code> also counts rows, the same way <code>COUNT(*)</code> does. The 1 is not a column, so NULL cannot empty it. In an interview the gap that matters is <code>COUNT(*)</code> versus <code>COUNT(column)</code>. On this table <code>COUNT(1)</code> and <code>COUNT(*)</code> are both 4.</p>
-<h3 id="en-12-sum-average-min-and-max"><a href="#en-12-sum-average-min-and-max">1.2 Sum, average, min, and max</a></h3>
-<p><code>SUM(amount)</code> adds the known amounts. NULL does not enter the addition. NULL is not zero. A zero would be added as 0, and <code>COUNT(amount)</code> would count that row. Rahul is unknown here, so the addition is only 100 + 40 + 60. The total is 200. NULL has no part in that 200.</p>
-<p><code>AVG(amount)</code> is the average. The engine divides the known sum by the known count. The sum is 200. The count is <code>COUNT(amount)</code>, which is 3, not 4. 200 / 3 = 66.666..., a long decimal. <code>ROUND(AVG(amount), 2)</code> rounds to two decimals, so the output is 66.67. <code>ROUND</code> is not an aggregate. It sits on the result of <code>AVG</code>. Without <code>ROUND</code>, the raw average in the next script is 66.6666666667.</p>
-<p><code>MIN(amount)</code> is the smallest known value. The known amounts are 100, 40, and 60. The smallest is 40. NULL is not the smallest number. The engine does not enter NULL in the race for min. <code>MAX(amount)</code> is the largest known value. That is 100.</p>
-<p>If Rahul's amount were 0, <code>COUNT(amount)</code> would be 4, <code>SUM</code> would still be 200, and <code>AVG</code> would be 200 / 4 = 50. The gap between NULL and zero shows up on the average and on the count. The sum often stays the same, so a <code>SUM</code> alone is a weak place to decide that NULL means zero. <a href="../dbms-basics/">DBMS Basics</a> makes the same point with seats.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES (1,'Asha','Delhi',100),(2,'Rahul','Delhi',NULL),(3,'Asha','Pune',40),(4,'Neha','Pune',60);
-SELECT COUNT(*) AS rows, COUNT(amount) AS with_amount, COUNT(DISTINCT user_name) AS users,
-       SUM(amount) AS total, ROUND(AVG(amount), 2) AS avg_amount, MIN(amount) AS low, MAX(amount) AS high
-FROM pay;</code></pre></figure>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>This chapter is Aggregation and GROUP BY. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. GROUP BY city collapses the two Chennai rows into one. SUM(qty) is 5. HAVING runs after the group, so Bengaluru's 1 is dropped. WHERE would have dropped rows before the sum. The alias plates is the output column name. MySQL in ONLY_FULL_GROUP_BY mode, and Postgres always, refuse a selected column that is neither grouped nor aggregated. Selecting city here is legal because city is the group key.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.</p>
+<p>MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.</p>
+<p>Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.</p>
+<p>Three sale rows. Chennai has 2 and 3. Bengaluru has 1.</p>
+<table><thead><tr><th>city</th><th>qty</th></tr></thead><tbody><tr><td>Chennai</td><td>2</td></tr><tr><td>Chennai</td><td>3</td></tr><tr><td>Bengaluru</td><td>1</td></tr></tbody></table>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE sale (city TEXT NOT NULL, qty INTEGER NOT NULL);
+INSERT INTO sale VALUES ('Chennai', 2), ('Chennai', 3), ('Bengaluru', 1);
+SELECT city, SUM(qty) AS plates FROM sale GROUP BY city HAVING SUM(qty) &gt;= 3 ORDER BY city;</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>rows|with_amount|users|total|avg_amount|low|high
-4|3|3|200|66.67|40|100</code></pre></figure>
-<p>Integer division is a second trap. <code>SUM(amount)</code> and <code>COUNT(amount)</code> are integers here. In SQLite, integer divided by integer cuts off the fraction. 200 / 3 along that path becomes 66, not 66.67. <code>AVG</code> keeps the fraction. <code>SUM(amount) * 1.0</code> turns the sum into a real number, and the division is then 66.6666666667. The first lesson script shows 66.67 because of <code>ROUND</code>. For an average in your own code, write <code>AVG</code>, or write <code>* 1.0</code> before the division. An integer divide leaves the interview answer at 66.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (id INT PRIMARY KEY, amount INT);
-INSERT INTO pay VALUES (1,100),(2,NULL),(3,40),(4,60);
-SELECT SUM(amount)/COUNT(amount) AS int_div, AVG(amount) AS avg_raw, (SUM(amount)*1.0)/COUNT(amount) AS real_div FROM pay;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>int_div|avg_raw|real_div
-66|66.6666666667|66.6666666667</code></pre></figure>
-<p>The Java program below reads those three numbers from H2: 4 rows, 3 known amounts, and a total of 200. <code>COUNT(amount)</code> skips NULL.</p>
-<figure class="code"><figcaption><span>PayTotals.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> PayTotals {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:PayTotals;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// four payment rows, one NULL amount</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE pay (id INT PRIMARY KEY, amount INT)&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO pay (id, amount) VALUES (?, ?)&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">1</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">100</span>); ps.executeUpdate();
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">2</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">40</span>); ps.executeUpdate();
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">3</span>); ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">60</span>); ps.executeUpdate();
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">4</span>); ps.setNull(<span class="tok-n">2</span>, java.sql.Types.INTEGER); ps.executeUpdate();
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
-                    <span class="tok-s">&quot;SELECT COUNT(*), COUNT(amount), COALESCE(SUM(amount), 0) FROM pay&quot;</span>);
-                 ResultSet rs = ps.executeQuery()) {
-                rs.next();
-                System.out.println(<span class="tok-s">&quot;rows&quot;</span>);
-                System.out.println(rs.getInt(<span class="tok-n">1</span>));
-                System.out.println(<span class="tok-s">&quot;with_amount&quot;</span>);
-                System.out.println(rs.getInt(<span class="tok-n">2</span>));
-                System.out.println(<span class="tok-s">&quot;total&quot;</span>);
-                System.out.println(rs.getInt(<span class="tok-n">3</span>));
-            }
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>rows
-4
-with_amount
-3
-total
-200</code></pre></figure>
-<h2 id="en-2-group-by"><a href="#en-2-group-by">2. GROUP BY</a></h2>
-<h3 id="en-21-buckets"><a href="#en-21-buckets">2.1 Buckets</a></h3>
-<p><code>GROUP BY</code> splits rows into groups. A group is a bucket of rows that share a key. <code>GROUP BY city</code> means one bucket for each distinct city value. The aggregate then runs inside each bucket. Without <code>GROUP BY</code>, the whole table is one bucket. Section 1 was that single bucket.</p>
-<p>The Delhi bucket, row by row. Asha, 100. The row exists, the amount is known, and 100 enters the sum. Rahul, NULL. The row exists, so <code>COUNT(*)</code> grows. The amount is unknown, so <code>COUNT(amount)</code> does not grow and <code>SUM</code> does not grow. Delhi's arithmetic is <code>n</code> 2, <code>paid</code> 1, <code>total</code> 100.</p>
-<p>The Pune bucket, row by row. Asha, 40. The row exists, the amount is known, and 40 enters the sum. Neha, 60. The row exists, the amount is known, and 60 enters the sum. Pune's arithmetic is <code>n</code> 2, <code>paid</code> 2, <code>total</code> 100. 40 + 60 = 100. Both cities total 100, but the paid counts differ. Delhi has one unknown amount. Pune has two known amounts.</p>
-<p>Asha is in both cities. <code>GROUP BY city</code> does not group by name. Asha's Delhi payment and Asha's Pune payment sit in different buckets. She does not collapse into one row. If <code>COUNT(DISTINCT user_name)</code> ran inside a city, Delhi would have two names, Asha and Rahul, and Pune would have two names, Asha and Neha. The first grouped query uses <code>COUNT(*)</code>, not a distinct name.</p>
-<p><code>ORDER BY city</code> places Delhi before Pune, because D comes before P. Without <code>ORDER BY</code>, group order is not a promise. Write the order when the screen must be stable.</p>
-<h3 id="en-22-groups-the-table-does-not-invent"><a href="#en-22-groups-the-table-does-not-invent">2.2 Groups the table does not invent</a></h3>
-<p>A city that is absent from the table does not become a group. Mumbai has no row, so Mumbai does not appear with <code>n</code> 0. <code>GROUP BY</code> builds buckets only from rows that exist. A zero for a missing city needs a separate list of cities, then a <code>LEFT JOIN</code>. That work belongs to <a href="../joins/">Joins</a>.</p>
-<p>If city were NULL, those rows would fall into one bucket. In <code>WHERE</code>, <code>NULL = NULL</code> is unknown, but <code>GROUP BY</code> still treats those NULL cities as one group. This sample has no NULL city. Both names are written text: Delhi and Pune.</p>
-<p>More columns in <code>GROUP BY</code> means smaller groups. <code>GROUP BY city, user_name</code> builds four buckets: Asha-Delhi, Rahul-Delhi, Asha-Pune, and Neha-Pune. One column is a wide group. Two columns are a finer group. Read the question. &quot;Total per city&quot; is one column. &quot;Total per name inside each city&quot; is two columns.</p>
-<p>The first result set in the next section is those two lines: Delhi 2, 1, 100 and Pune 2, 2, 100. <code>WHERE</code> and <code>HAVING</code> are the second and third queries of that same script.</p>
-<h2 id="en-3-where-before-the-group-having-after"><a href="#en-3-where-before-the-group-having-after">3. WHERE before the group, HAVING after</a></h2>
-<h3 id="en-31-where-drops-rows-before-buckets-exist"><a href="#en-31-where-drops-rows-before-buckets-exist">3.1 WHERE drops rows before buckets exist</a></h3>
-<p><code>WHERE</code> is a row filter. It runs before <code>GROUP BY</code>. A row that drops here never enters a bucket, and its amount never enters a <code>SUM</code>.</p>
-<p>The second query is <code>WHERE amount &gt;= 50</code>, then <code>GROUP BY city</code>, then <code>COUNT(*)</code>.</p>
-<p>Row 1 is Asha, Delhi, 100. <code>100 &gt;= 50</code> is true. The row stays. Row 2 is Rahul, Delhi, NULL. <code>NULL &gt;= 50</code> is unknown. <a href="../filtering-sorting/">Filtering &amp; Sorting</a> states the same rule: <code>WHERE</code> keeps only true. Unknown drops. Rahul drops for that reason. This is not a &quot;small amount&quot;. It is unknown. Row 3 is Asha, Pune, 40. <code>40 &gt;= 50</code> is false. The row drops. Row 4 is Neha, Pune, 60. <code>60 &gt;= 50</code> is true. The row stays.</p>
-<p>After the filter, two rows remain: Delhi 100, and Pune 60. Groups are now built from those two rows. Delhi's <code>COUNT(*)</code> is 1. Pune's <code>COUNT(*)</code> is 1. In the first query Delhi was 2, because Rahul was still in the table. <code>WHERE</code> removed him before the group, so Delhi's count became 1.</p>
-<p>If you picture the group forming first, with Rahul still inside Delhi's <code>n</code>, that picture has the order backwards. The engine cuts rows first.</p>
-<h3 id="en-32-having-sees-the-group-sum"><a href="#en-32-having-sees-the-group-sum">3.2 HAVING sees the group sum</a></h3>
-<p><code>HAVING</code> is a group filter. It runs after <code>GROUP BY</code>. It sees the aggregate of a bucket, not one original row.</p>
-<p>The third query has no <code>WHERE</code>. All four rows enter groups. Delhi's <code>SUM(amount)</code> is 100. Pune's <code>SUM(amount)</code> is 100. <code>HAVING SUM(amount) &gt;= 100</code> keeps both groups, because both sums equal 100. <code>&gt;=</code> includes the equal case. If the condition were <code>&gt; 100</code>, both groups would drop, and the result would be empty. <code>HAVING</code> is not looking at one row. It is looking at the sum of the group.</p>
-<p><code>WHERE SUM(amount) &gt;= 100</code> puts the test in the wrong place. <code>WHERE</code> runs when the groups do not exist yet. <code>SUM</code> needs a group. On that failing statement SQLite returns the error text <code>misuse of aggregate: SUM()</code>. That is an error, not an empty result. The failing line is not in this chapter's success script, because the script has to run. The repair is <code>HAVING SUM(amount) &gt;= 100</code>.</p>
-<p>Both filters can sit in one query. <code>WHERE amount &gt;= 50</code> removes small and unknown rows first. Then <code>GROUP BY</code> builds buckets. Then <code>HAVING</code> keeps the buckets whose new sum passes. A row that <code>WHERE</code> already cut is absent from the sum. <code>HAVING</code> cannot see it.</p>
-<p><code>HAVING</code> is not only for <code>SUM</code>. <code>HAVING COUNT(*) &gt;= 2</code> keeps cities that have at least two rows. The rule is the same: a condition on a row belongs in <code>WHERE</code>, and a condition on a group belongs in <code>HAVING</code>.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (id INT PRIMARY KEY, user_name TEXT, city TEXT, amount INT);
-INSERT INTO pay VALUES (1,'Asha','Delhi',100),(2,'Rahul','Delhi',NULL),(3,'Asha','Pune',40),(4,'Neha','Pune',60);
-SELECT city, COUNT(*) AS n, COUNT(amount) AS paid, SUM(amount) AS total
-FROM pay GROUP BY city ORDER BY city;
-SELECT city, COUNT(*) AS n FROM pay WHERE amount &gt;= 50 GROUP BY city ORDER BY city;
-SELECT city, COUNT(*) AS n, SUM(amount) AS total FROM pay GROUP BY city HAVING SUM(amount) &gt;= 100 ORDER BY city;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city|n|paid|total
-Delhi|2|1|100
-Pune|2|2|100
-
-city|n
-Delhi|1
-Pune|1
-
-city|n|total
-Delhi|2|100
-Pune|2|100</code></pre></figure>
-<p>The first result set is the buckets from section 2. The second result set is after <code>WHERE</code>: Delhi 1, Pune 1. The third result set is after <code>HAVING</code>: both cities, because both totals are 100.</p>
-<p>The Java program runs that <code>WHERE</code> on H2. Delhi's paid count is 1, because 100 stays and NULL is removed.</p>
-<figure class="code"><figcaption><span>DelhiPaid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> DelhiPaid {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:DelhiPaid;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// WHERE amount &gt;= 50 drops unknown, so the Delhi paid count is 1</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE pay (id INT PRIMARY KEY, city VARCHAR(20), amount INT)&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;INSERT INTO pay (id, city, amount) VALUES (?, ?, ?)&quot;</span>)) {
-                Object[][] rows = {{<span class="tok-n">1</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-n">100</span>}, {<span class="tok-n">2</span>, <span class="tok-s">&quot;Delhi&quot;</span>, <span class="tok-l">null</span>}, {<span class="tok-n">3</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-n">40</span>}, {<span class="tok-n">4</span>, <span class="tok-s">&quot;Pune&quot;</span>, <span class="tok-n">60</span>}};
-                <span class="tok-k">for</span> (Object[] row : rows) {
-                    ps.setInt(<span class="tok-n">1</span>, (<span class="tok-k">int</span>) row[<span class="tok-n">0</span>]);
-                    ps.setString(<span class="tok-n">2</span>, (String) row[<span class="tok-n">1</span>]);
-                    <span class="tok-k">if</span> (row[<span class="tok-n">2</span>] == <span class="tok-l">null</span>) ps.setNull(<span class="tok-n">3</span>, java.sql.Types.INTEGER);
-                    <span class="tok-k">else</span> ps.setInt(<span class="tok-n">3</span>, (<span class="tok-k">int</span>) row[<span class="tok-n">2</span>]);
-                    ps.executeUpdate();
-                }
-            }
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(
-                    <span class="tok-s">&quot;SELECT COUNT(*) FROM pay WHERE city = ? AND amount &gt;= ?&quot;</span>)) {
-                ps.setString(<span class="tok-n">1</span>, <span class="tok-s">&quot;Delhi&quot;</span>);
-                ps.setInt(<span class="tok-n">2</span>, <span class="tok-n">50</span>);
-                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    System.out.println(<span class="tok-s">&quot;delhi_paid&quot;</span>);
-                    System.out.println(rs.getInt(<span class="tok-n">1</span>));
-                }
-            }
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>delhi_paid
-1</code></pre></figure>
-<h2 id="en-4-what-the-select-list-may-hold"><a href="#en-4-what-the-select-list-may-hold">4. What the SELECT list may hold</a></h2>
-<h3 id="en-41-grouped-columns-or-aggregates"><a href="#en-41-grouped-columns-or-aggregates">4.1 Grouped columns or aggregates</a></h3>
-<p>The <code>SELECT</code> list rule is short. When <code>GROUP BY</code> is present, the list may hold only columns that appear in <code>GROUP BY</code>, or aggregates. <code>SELECT city, COUNT(*), SUM(amount)</code> is valid. <code>city</code> is grouped. The other items are functions.</p>
-<p><code>SELECT city, user_name, SUM(amount) FROM pay GROUP BY city</code> breaks the standard rule. <code>user_name</code> is not grouped, and it is not an aggregate. Delhi has two names, Asha and Rahul. Which name should the one result row show? The question has no single answer. PostgreSQL rejects this query. MySQL in <code>ONLY_FULL_GROUP_BY</code> mode rejects it too.</p>
-<p>SQLite's default will run this query and pick one name from the group. On this insert order that pick can be Asha in both groups, because Asha is the first row of each city. That is not a promise. Another engine will error. Another SQLite plan can return another name. That is why this bad query is not a success script in this chapter. If you need the name, write <code>GROUP BY city, user_name</code>. If you do not need the name, remove <code>user_name</code> from the <code>SELECT</code>.</p>
-<p>The line to keep is this: a grouped column, or an aggregate. There is no third option.</p>
-<h3 id="en-42-aliases-distinct-and-missing-groups"><a href="#en-42-aliases-distinct-and-missing-groups">4.2 Aliases, DISTINCT, and missing groups</a></h3>
-<p>An alias is born with <code>AS</code>. In <code>SUM(amount) AS total</code>, <code>total</code> is the name of a heading. The alias is created in <code>SELECT</code>. In the logical order, <code>HAVING</code> comes before <code>SELECT</code>. A portable query writes <code>HAVING SUM(amount) &gt;= 100</code>, not the alias. SQLite on this lesson also accepts <code>HAVING total &gt;= 100</code> and returns both cities. Another engine may not recognize the alias inside <code>HAVING</code>. Repeat the aggregate. <code>ORDER BY</code> comes after <code>SELECT</code>, so <code>ORDER BY total</code> is a normal place for the alias. SQLite accepts the alias there. <code>WHERE</code> does not see the alias, and <code>WHERE</code> does not see the aggregate either.</p>
-<p><code>DISTINCT</code> runs after <code>SELECT</code> and before <code>ORDER BY</code>. <code>SELECT DISTINCT</code> removes duplicate selected rows. It is not a replacement for <code>GROUP BY</code>. <code>GROUP BY</code> builds buckets so that <code>COUNT</code> and <code>SUM</code> can differ per bucket. A unique city with no count is the smaller <code>DISTINCT city</code>. A total per city is <code>GROUP BY</code>.</p>
-<p>An empty group is not emitted. If <code>WHERE</code> cuts both Delhi rows, Delhi is absent from the result. It does not come back with <code>SUM</code> NULL or with 0. <code>HAVING</code> cannot restore a city that <code>WHERE</code> removed completely. A zero count needs a list of every city first, then a join. <code>GROUP BY</code> alone does not produce zero.</p>
-<p><code>GROUP BY 1</code> means the first <code>SELECT</code> column. It runs, but a change to the <code>SELECT</code> list changes what the group means. Write the column name. <code>GROUP BY city</code> is the clear spelling.</p>
-<h2 id="en-5-logical-order-of-a-grouped-query"><a href="#en-5-logical-order-of-a-grouped-query">5. Logical order of a grouped query</a></h2>
-<h3 id="en-51-the-sequence"><a href="#en-51-the-sequence">5.1 The sequence</a></h3>
-<p>The logical order is <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>. You write the query starting at <code>SELECT</code>. The meaning starts at <code>FROM</code>. That is why <code>SUM</code> inside <code>WHERE</code> is a misuse. The group does not exist yet.</p>
-<p>Read the third query in that order. <code>FROM pay</code> gives four rows. There is no <code>WHERE</code>, so all four stay. <code>GROUP BY city</code> builds two buckets. <code>HAVING SUM(amount) &gt;= 100</code> keeps both, because both sums are 100. <code>SELECT</code> builds the headings <code>city</code>, <code>n</code>, and <code>total</code>. There is no <code>DISTINCT</code>. <code>ORDER BY city</code> puts Delhi, then Pune. There is no <code>LIMIT</code>.</p>
-<p>In the second query, <code>WHERE amount &gt;= 50</code> leaves two rows before <code>GROUP BY</code>. The buckets are built after that cut, so <code>n</code> is 1 and 1. There is no <code>HAVING</code>, so every bucket that was built is in the result.</p>
-<p><code>LIMIT</code> cuts last. &quot;The one city with the largest total&quot; means <code>ORDER BY SUM(amount) DESC LIMIT 1</code>. Groups first, then the sort, then one row. Without <code>ORDER BY</code>, <code>LIMIT 1</code> can return any group. <a href="../filtering-sorting/">Filtering &amp; Sorting</a> shows the same <code>LIMIT</code> rule without a group. Here the group is built first, and the cut comes after.</p>
-<h3 id="en-52-how-to-read-a-wrong-number"><a href="#en-52-how-to-read-a-wrong-number">5.2 How to read a wrong number</a></h3>
-<p>When a number looks wrong, do not read the query in the order it was typed. Read it in engine order.</p>
-<p><code>COUNT(*)</code> is rows. <code>COUNT(amount)</code> is known amounts. When the two differ, a NULL is in between. When <code>SUM</code> looks small, check whether <code>WHERE</code> cut rows first. When <code>AVG</code> looks odd, check whether the division is by 4 or by 3. NULL makes the divisor smaller, because NULL is absent from the count. When an integer divide shows 66, use <code>AVG</code> or <code>* 1.0</code>.</p>
-<p>When a group condition sits in <code>WHERE</code>, the error is <code>misuse of aggregate: SUM()</code>. Move it to <code>HAVING</code>. When <code>SELECT</code> holds a column that is neither grouped nor an aggregate, remove it or add it to <code>GROUP BY</code>. If SQLite quietly returns one name, that name is still not a promise.</p>
-<blockquote class="note"><p>Keep this: <code>COUNT(*)</code> counts rows, and <code>COUNT(column)</code> skips NULL. <code>SUM</code> and <code>AVG</code> do not treat NULL as zero. <code>WHERE</code> cuts rows first. <code>HAVING</code> cuts groups afterwards. Do not write <code>SUM</code> in <code>WHERE</code>.</p></blockquote>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city|plates
+Chennai|5</code></pre></figure>
+<p>Say the rows out loud before you trust the pipe table. For Aggregation and GROUP BY, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. Aggregation and GROUP BY is done when you can rebuild that output from the input without looking back.</p>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>GROUP BY city collapses the two Chennai rows into one. SUM(qty) is 5. HAVING runs after the group, so Bengaluru's 1 is dropped. WHERE would have dropped rows before the sum. The alias plates is the output column name. MySQL in ONLY_FULL_GROUP_BY mode, and Postgres always, refuse a selected column that is neither grouped nor aggregated. Selecting city here is legal because city is the group key.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Reading the output before the input grid.</li><li>Comparing with the wrong sign. SQL comparison is =, and assignment is SET.</li><li>Expecting Postgres LIKE to match Dosa and dosa. It will not.</li><li>Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>1. COUNT, SUM, AVG, MIN, and MAX.</strong> It has three shapes, and the three shapes mean different things.</li><li><strong>2. GROUP BY.</strong> A group is a bucket of rows that share a key.</li><li><strong>3. WHERE before the group, HAVING after.</strong> A row that drops here never enters a bucket, and its amount never enters a <code>SUM</code>.</li><li><strong>4. What the SELECT list may hold.</strong> When <code>GROUP BY</code> is present, the list may hold only columns that appear in <code>GROUP BY</code>, or aggregates.</li><li><strong>5. Logical order of a grouped query.</strong> The logical order is <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li><code>pay</code> has four rows. Why is <code>COUNT(*)</code> 4, and why is <code>COUNT(amount)</code> 3? Which row makes the gap?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>COUNT(*)</code> is <code>4</code> and <code>COUNT(amount)</code> is <code>3</code>. Rahul's row makes the difference, because his amount is NULL.</p>
-<ol><li>Four rows are stored: Asha <code>100</code>, Rahul NULL, Asha <code>40</code>, Neha <code>60</code>. <code>COUNT(*)</code> counts rows, not a column value. A row with a NULL amount is still a row, so the count is <code>4</code>.</li><li><code>COUNT(amount)</code> counts only rows whose amount is not NULL. Rahul's amount is unknown. NULL means the value is not known. It is not zero. That row stays out of this count, so the result is <code>3</code>.</li><li>On the empty table <code>empty_pay</code>, both counts are <code>0</code>. There is no row at all, so there is nothing for the NULL skip to remove.</li><li><code>SUM</code> on the empty table is NULL. The sum of zero rows is not written as <code>0</code>. There was no known amount.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES
-  (1, 'Asha', 'Delhi', 100),
-  (2, 'Rahul', 'Delhi', NULL),
-  (3, 'Asha', 'Pune', 40),
-  (4, 'Neha', 'Pune', 60);
-SELECT COUNT(*) AS rows, COUNT(amount) AS with_amount FROM pay;
-CREATE TABLE empty_pay (id INT PRIMARY KEY, amount INT);
-SELECT COUNT(*) AS rows, COUNT(amount) AS with_amount, SUM(amount) AS total FROM empty_pay;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>rows|with_amount
-4|3
-
-rows|with_amount|total
-0|0|NULL</code></pre></figure>
-<p><strong>Edges:</strong> A stored amount of <code>0</code> is counted by <code>COUNT(amount)</code>, because zero is known. Two NULL amounts add <code>2</code> to <code>COUNT(*)</code> and <code>0</code> to <code>COUNT(amount)</code>. <code>COUNT(DISTINCT user_name)</code> counts Asha once, even with two rows. The primary key <code>id</code> keeps every row distinct. A primary key is the column that identifies one row.</p></div></details>
-<ol start="2"><li>Why is <code>SUM(amount)</code> 200? Why is <code>AVG</code> not 50, and why does <code>ROUND</code> show 66.67?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>SUM(amount)</code> is <code>200</code>. <code>AVG</code> is not <code>50</code> because the NULL row is not part of the division. <code>ROUND</code> prints <code>66.67</code>.</p>
-<ol><li>The known amounts are <code>100</code>, <code>40</code>, and <code>60</code>. <code>100 + 40 + 60 = 200</code>. Rahul's NULL amount does not enter the sum. If NULL were zero, the sum would still be <code>200</code>, but the count would change.</li><li><code>AVG</code> divides the known sum by the known count. That count is <code>COUNT(amount)</code>, which is <code>3</code>, not <code>4</code>. <code>200 / 3</code> is a long decimal.</li><li><code>ROUND(AVG(amount), 2)</code> turns that decimal to two places. The result is <code>66.67</code>. <code>50</code> appears only if <code>200</code> is divided by <code>4</code>, which pretends the NULL row is a counted amount. That is the wrong question.</li><li>The second line prints that wrong division as <code>50</code>, so the gap is visible. The right rounded average is <code>66.67</code> on the first line.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES
-  (1, 'Asha', 'Delhi', 100),
-  (2, 'Rahul', 'Delhi', NULL),
-  (3, 'Asha', 'Pune', 40),
-  (4, 'Neha', 'Pune', 60);
-SELECT SUM(amount) AS total, ROUND(AVG(amount), 2) AS rounded
-FROM pay;
-SELECT ROUND(SUM(amount) * 1.0 / COUNT(*), 2) AS if_null_row_counted FROM pay;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>total|rounded
-200|66.67
-
-if_null_row_counted
-50</code></pre></figure>
-<p><strong>Edges:</strong> On an empty table, <code>SUM</code> and <code>AVG</code> are both NULL. A table of only NULL amounts also makes <code>AVG</code> NULL, because there is no number to divide. A stored <code>0</code> does not change the sum and does pull the average down. <code>ROUND</code> is a separate step from <code>AVG</code>.</p></div></details>
-<ol start="3"><li>Why is <code>MIN(amount)</code> 40 rather than NULL? Why is <code>MAX</code> 100?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>MIN(amount)</code> is <code>40</code>, not NULL. <code>MAX(amount)</code> is <code>100</code>.</p>
-<ol><li>The known amounts are <code>100</code>, <code>40</code>, and <code>60</code>. The smallest known number is <code>40</code>. The largest is <code>100</code>.</li><li>Rahul's amount is NULL. NULL is unknown. It is not the smallest number. <code>MIN</code> does not enter unknown into the race, so the result is not NULL.</li><li><code>MAX</code> skips unknown as well. <code>100</code> is the largest known value. NULL is not &quot;the largest&quot; either.</li><li>If Rahul's amount were <code>0</code>, <code>MIN</code> would become <code>0</code>. It is <code>40</code> now because zero was never stored.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES
-  (1, 'Asha', 'Delhi', 100),
-  (2, 'Rahul', 'Delhi', NULL),
-  (3, 'Asha', 'Pune', 40),
-  (4, 'Neha', 'Pune', 60);
-SELECT MIN(amount) AS low, MAX(amount) AS high FROM pay;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>low|high
-40|100</code></pre></figure>
-<p><strong>Edges:</strong> On an empty table, <code>MIN</code> and <code>MAX</code> are NULL. With one known amount, <code>MIN</code> and <code>MAX</code> are that same number. Two NULL rows still leave the minimum NULL. A negative amount, such as <code>-5</code>, is smaller than <code>40</code> and becomes <code>MIN</code>.</p></div></details>
-<ol start="4"><li>In the first grouped query Delhi's <code>n</code> is 2. Why does Delhi's <code>n</code> become 1 after <code>WHERE amount &gt;= 50</code>?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Delhi's <code>n</code> is <code>2</code> first. After <code>WHERE amount &gt;= 50</code>, Delhi's <code>n</code> becomes <code>1</code>, because Rahul's NULL amount drops before the group is built.</p>
-<ol><li>With no filter, Delhi has two rows, Asha and Rahul. Pune has Asha and Neha. <code>GROUP BY city</code> builds a separate total for each city. <code>COUNT(*)</code> counts those rows, so Delhi is <code>2</code> and Pune is <code>2</code>.</li><li><code>WHERE</code> runs before the group. <code>amount &gt;= 50</code> is true only for <code>100</code> and <code>60</code>. <code>40</code> is smaller. <code>NULL &gt;= 50</code> is unknown, so Rahul drops.</li><li>The groups are built again from what remains. Delhi now has only Asha's <code>100</code>, so <code>n</code> is <code>1</code>. Pune now has only Neha's <code>60</code>, so <code>n</code> is <code>1</code>.</li><li>NULL is not zero. A stored zero would also drop, because it is below <code>50</code>. Here the reason is the unknown comparison.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES
-  (1, 'Asha', 'Delhi', 100),
-  (2, 'Rahul', 'Delhi', NULL),
-  (3, 'Asha', 'Pune', 40),
-  (4, 'Neha', 'Pune', 60);
-SELECT city, COUNT(*) AS n FROM pay GROUP BY city ORDER BY city;
-SELECT city, COUNT(*) AS n FROM pay WHERE amount &gt;= 50 GROUP BY city ORDER BY city;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city|n
-Delhi|2
-Pune|2
-
-city|n
-Delhi|1
-Pune|1</code></pre></figure>
-<p><strong>Edges:</strong> An empty table returns no group row, only the header. If every amount is below <code>50</code>, the second query also prints only a header. Rows with a NULL city form their own NULL group. <code>HAVING</code> cuts groups afterward. <code>WHERE</code> cuts rows first.</p></div></details>
-<ol start="5"><li>Both cities have <code>SUM</code> 100. Why does <code>HAVING SUM(amount) &gt;= 100</code> keep both?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Both cities have <code>SUM</code> <code>100</code>, so <code>HAVING SUM(amount) &gt;= 100</code> keeps Delhi and Pune.</p>
-<ol><li>Delhi's only known amount is <code>100</code>. Rahul's NULL does not enter the sum. Delhi's total is <code>100</code>.</li><li>Pune's amounts are <code>40</code> and <code>60</code>. <code>40 + 60 = 100</code>. Pune's total is also <code>100</code>.</li><li><code>GROUP BY</code> builds the groups first. <code>HAVING</code> tests those groups afterward. <code>100 &gt;= 100</code> is true for both, so both lines stay.</li><li><code>ORDER BY city</code> places Delhi before Pune. Equal totals do not drop either city.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES
-  (1, 'Asha', 'Delhi', 100),
-  (2, 'Rahul', 'Delhi', NULL),
-  (3, 'Asha', 'Pune', 40),
-  (4, 'Neha', 'Pune', 60);
-SELECT city, SUM(amount) AS total
-FROM pay
-GROUP BY city
-HAVING SUM(amount) &gt;= 100
-ORDER BY city;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city|total
-Delhi|100
-Pune|100</code></pre></figure>
-<p><strong>Edges:</strong> An empty table builds no group, so <code>HAVING</code> has nothing to keep. A total of <code>99</code> drops that city. <code>HAVING SUM(amount) &gt; 100</code> drops both cities in this sample, because <code>100 &gt; 100</code> is false. A NULL city is its own group, and its sum is tested on its own.</p></div></details>
-<ol start="6"><li>Why is <code>WHERE SUM(amount) &gt;= 100</code> absent from the success script? What is the SQLite error text?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>WHERE SUM(amount) &gt;= 100</code> is absent from the success script because SQLite stops with an error. The error text is <code>misuse of aggregate: SUM()</code>.</p>
-<ol><li><code>WHERE</code> runs on one row at a time, before any group exists. <code>SUM</code> does not exist until every row of the group has been collected.</li><li>Asking for a group total inside a row filter is the wrong place. The engine calls that a misuse of the aggregate and abandons the statement. No result table is produced.</li><li>The test that belongs here is <code>HAVING</code>. The query below runs that test on the groups. Delhi <code>100</code> and Pune <code>100</code> both stay.</li><li>The failing <code>WHERE</code> is not placed in the checked script, because the runner stops at the first error. The message stays in the prose, and the query that runs is the <code>HAVING</code> form.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES
-  (1, 'Asha', 'Delhi', 100),
-  (2, 'Rahul', 'Delhi', NULL),
-  (3, 'Asha', 'Pune', 40),
-  (4, 'Neha', 'Pune', 60);
-SELECT city, SUM(amount) AS total
-FROM pay
-GROUP BY city
-HAVING SUM(amount) &gt;= 100
-ORDER BY city;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city|total
-Delhi|100
-Pune|100</code></pre></figure>
-<p><strong>Edges:</strong> On an empty table, <code>HAVING</code> prints only a header and raises no error. <code>SUM</code> in the <code>SELECT</code> list is legal. <code>SUM</code> in <code>WHERE</code> still fails when the table has a single row. <code>WHERE amount &gt;= 100</code> is a different question. That one is a row filter, and it runs.</p></div></details>
-<ol start="7"><li>Why is <code>user_name</code> dangerous in the <code>SELECT</code> list beside <code>GROUP BY city</code>, even when SQLite shows one name?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> <code>user_name</code> is not a fact of the city group. This run prints <code>Asha</code> for both Delhi and Pune, even though Neha is also in Pune. That name is not a promise.</p>
-<ol><li><code>GROUP BY city</code> folds many rows of one city into one line. Delhi contains Asha and Rahul. Pune contains Asha and Neha.</li><li><code>SUM(amount)</code> is one number for the group. <code>user_name</code> is not one number for the group. One city can hold two names.</li><li>SQLite does not reject the query. It keeps a name from some row in the group. With this insert order, both lines show <code>Asha</code>. Pune's total <code>100</code> is right, but <code>Asha</code> does not say that Pune contains only Asha.</li><li>A safe select list uses the <code>GROUP BY</code> column or an aggregate such as <code>SUM</code>. To keep names, do not leave the name bare. Write <code>GROUP BY city, user_name</code>, or drop the name from the query.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE pay (
-  id INT PRIMARY KEY,
-  user_name TEXT NOT NULL,
-  city TEXT,
-  amount INT
-);
-INSERT INTO pay VALUES
-  (1, 'Asha', 'Delhi', 100),
-  (2, 'Rahul', 'Delhi', NULL),
-  (3, 'Asha', 'Pune', 40),
-  (4, 'Neha', 'Pune', 60);
-SELECT city, user_name, SUM(amount) AS total
-FROM pay
-GROUP BY city
-ORDER BY city;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city|user_name|total
-Delhi|Asha|100
-Pune|Asha|100</code></pre></figure>
-<p><strong>Edges:</strong> Reverse the insert order, Neha first and Rahul later, and the same query can print <code>Rahul</code> and <code>Neha</code>. The totals stay the same. An empty table prints only the header. A strict mode rejects this query. Two users with the same name still have their amounts added by <code>SUM</code>. The name is not unique. The primary key is <code>id</code>, not the name. A primary key is the column that identifies a row.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write <code>GroupCity.java</code>. Picture the four lesson payments: Delhi 100, Delhi unknown, Pune 40, and Pune 60. Print a first line <code>groups</code>. Then print <code>Delhi 2 100</code>. Then print <code>Pune 2 100</code>. The unknown amount must stay out of the sum, and it still counts as a row. The public class name must match the file name. This is plain Java that prints the grouped story. It is not a database engine. Run the third SQL result yourself and compare the <code>HAVING</code> arithmetic separately.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>groups
-Delhi 2 100
-Pune 2 100</code></pre></figure>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What is the difference between COUNT star, COUNT column, and COUNT DISTINCT?</summary><div class="qa__a prose"><p><code>COUNT(*)</code> counts every row, even when amount is NULL. On this table that number is 4. <code>COUNT(amount)</code> counts only a known amount, so Rahul stays out and the number is 3. <code>COUNT(DISTINCT user_name)</code> counts different names. Asha is on two rows and still one name, so users is 3.</p>
-<p><code>COUNT(1)</code> matches <code>COUNT(*)</code> on this table, because 1 is never NULL. The interview gap is the column form. On a column that can be NULL, <code>COUNT(column)</code> is smaller than the row count.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why do SUM, AVG, MIN, and MAX refuse to treat NULL as zero?</summary><div class="qa__a prose"><p>NULL is unknown. Zero is a known value. <code>SUM</code> does not bring unknown into the addition, so 100 + 40 + 60 = 200. <code>AVG</code> divides that known sum by the known count, 200 / 3. <code>MIN</code> is 40, because NULL is not the smallest number. <code>MAX</code> is 100.</p>
-<p>If you turn unknown into 0, <code>COUNT(amount)</code> becomes 4 and the average becomes 50. The sum can stay 200, so the total alone is a weak place to make that decision. Write <code>COALESCE(amount, 0)</code> only when the business says unknown means zero.</p></div></details>
-<details class="note qa" id="en-q3"><summary>What is the difference between WHERE and HAVING?</summary><div class="qa__a prose"><p><code>WHERE</code> looks at one row, and it runs before <code>GROUP BY</code>. <code>amount &gt;= 50</code> drops Rahul because <code>NULL &gt;= 50</code> is unknown. Delhi's <code>COUNT(*)</code> therefore goes from 2 to 1. A row that drops here is absent from every later <code>SUM</code>.</p>
-<p><code>HAVING</code> runs after the group exists. <code>SUM(amount) &gt;= 100</code> keeps both Delhi and Pune, because both sums are 100. Write a row condition in <code>WHERE</code>. Write a group condition in <code>HAVING</code>.</p></div></details>
-<details class="note qa" id="en-q4"><summary>What error does SQLite return when SUM is written in WHERE?</summary><div class="qa__a prose"><p><code>WHERE SUM(amount) &gt;= 100</code> fails because <code>WHERE</code> runs before groups exist. <code>SUM</code> needs a group, and the group has not been built. SQLite's error text is <code>misuse of aggregate: SUM()</code>. That text is the aggregate in the wrong clause, not a vague syntax line.</p>
-<p>The success script omits that line, because the line does not run. The repaired query is a <code>SELECT</code> with <code>GROUP BY city</code> and <code>HAVING SUM(amount) &gt;= 100</code>. Put the group filter after the group.</p></div></details>
-<details class="note qa" id="en-q5"><summary>Why is user_name illegal beside GROUP BY city?</summary><div class="qa__a prose"><p>One group produces one result row. Delhi contains both Asha and Rahul. <code>user_name</code> is not in the <code>GROUP BY</code>, and it is not an aggregate. One cell cannot hold two names. Standard SQL rejects the query.</p>
-<p>SQLite's default picks one name and runs the query. On this insert that pick can be Asha. That pick is not a promise. If you need the name, add it to <code>GROUP BY</code>. If the report only needs the city and the totals, remove the name.</p></div></details>
-<details class="note qa" id="en-q6"><summary>Why can SUM not run before WHERE in the logical order?</summary><div class="qa__a prose"><p>The order is <code>FROM</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>SELECT</code>, <code>DISTINCT</code>, <code>ORDER BY</code>, <code>LIMIT</code>. <code>WHERE</code> chooses rows when the buckets do not exist yet. An aggregate is a number about a bucket. That is why <code>SUM</code> is a misuse inside <code>WHERE</code> and legal inside <code>HAVING</code>.</p>
-<p>You write <code>SELECT</code> on the first line, so it feels as if the heading is built first. The meaning runs the other way. The alias is also born in <code>SELECT</code>, so <code>WHERE</code> cannot see it. <code>ORDER BY</code> can.</p></div></details>
-<details class="note qa" id="en-q7"><summary>Why is AVG 66.67 while integer division is 66?</summary><div class="qa__a prose"><p><code>AVG</code> divides the known sum 200 by the known count 3. The result is a real number, 66.6666666667. <code>ROUND(..., 2)</code> turns it into 66.67. That is <code>avg_amount</code> in the first script. NULL is absent from this division, so the divisor is not 4.</p>
-<p><code>SUM(amount) / COUNT(amount)</code> is integer division in SQLite, because both sides are integers. 200 / 3 is cut down to 66. When you want an average, write <code>AVG</code>, or turn the sum into a real with <code>* 1.0</code> before you divide.</p></div></details></div>
-      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../filtering-sorting/"><span>Previous</span><strong>Filtering &amp; Sorting</strong></a><a class="pager__next" href="../joins/"><span>Next</span><strong>Joins</strong></a></nav>
+<ul><li>The input table is the grid above the script. The output table is the pipe result the build checks.</li><li>SQLite runs the script. Postgres and MySQL are named only where their rules differ.</li><li>GROUP BY city collapses the two Chennai rows into one. SUM(qty) is 5. HAVING runs after the group, so Bengaluru's 1 is dropped. WHERE would have dropped rows before the sum.</li><li>A missing WHERE or a missing join condition changes every row, not the one row in the story.</li><li>READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.</li></ul>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What is the first row of the input table in this chapter?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. GROUP BY city collapses the two Chennai rows into one.</p></div></details>
+<ol start="2"><li>Which engine runs the script in CI, and which engines are the comparison?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.</p></div></details>
+<ol start="3"><li>What would a missing WHERE do on the change in this chapter?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why is the input table not the same thing as the output table?</summary><div class="qa__a prose"><p>The input is the rows you inserted. The output is what the query returned. GROUP BY city collapses the two Chennai rows into one. SUM(qty) is 5. HAVING runs after the group, so Bengaluru's 1 is dropped. WHERE would have dropped rows before the sum. The alias plates is the output column name. MySQL in ONLY_FULL_GROUP_BY mode, and Postgres always, refuse a selected column that is neither grouped nor aggregated. Selecting city here is legal because city is the group key.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Where do MySQL and Postgres disagree in this lesson?</summary><div class="qa__a prose"><p>They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What does READ COMMITTED refuse?</summary><div class="qa__a prose"><p>It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What is a primary key, and what is a foreign key?</summary><div class="qa__a prose"><p>A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What does NULL mean in a LEFT JOIN?</summary><div class="qa__a prose"><p>NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.</p>
+<ol><li><a href="https://www.postgresql.org/docs/current/sql.html" rel="noopener noreferrer" target="_blank">PostgreSQL SQL commands</a></li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html" rel="noopener noreferrer" target="_blank">PostgreSQL isolation</a></li><li><a href="https://www.postgresql.org/docs/current/functions-matching.html" rel="noopener noreferrer" target="_blank">PostgreSQL pattern matching</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/select.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 SELECT</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 isolation</a></li><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener noreferrer" target="_blank">SQLite expressions</a></li></ol></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../filtering-sorting/"><span>Previous</span><strong>Filtering and Sorting</strong></a><a class="pager__next" href="../joins/"><span>Next</span><strong>Joins</strong></a></nav>
     </div>
       
     </article>

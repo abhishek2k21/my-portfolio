@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Views &amp; Stored Procedures — SQL &amp; Databases" data-title-en="Views &amp; Stored Procedures — SQL &amp; Databases" data-desc-hi="View ek saved SELECT hai, rows ki copy nahi. Procedure ka chalta hua cousin H2 alias hai." data-desc-en="A view is a saved SELECT, not a copy of rows. The running cousin of a procedure is an H2 alias.">
+<html lang="hi" data-title-hi="Views aur Procedures — SQL &amp; Databases" data-title-en="Views and Procedures — SQL &amp; Databases" data-desc-hi="Costly dishes ka view CI mein chalta hai. Stored procedure engine ka farak hai." data-desc-en="A view of costly dishes runs in CI. A stored procedure is the engine difference.">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,8 +18,8 @@
       document.documentElement.lang = english ? "en" : "hi";
     })();
   </script>
-  <title>Views &amp; Stored Procedures — SQL &amp; Databases</title>
-  <meta name="description" content="View ek saved SELECT hai, rows ki copy nahi. Procedure ka chalta hua cousin H2 alias hai.">
+  <title>Views aur Procedures — SQL &amp; Databases</title>
+  <meta name="description" content="Costly dishes ka view CI mein chalta hai. Stored procedure engine ka farak hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -62,483 +62,109 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/"><span class="num">01</span><span class="lang-hi">DBMS Basics</span><span class="lang-en">DBMS Basics</span></a></li><li><a href="../../../course/sql/sql-crud/"><span class="num">02</span><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></a></li><li><a href="../../../course/sql/filtering-sorting/"><span class="num">03</span><span class="lang-hi">Filtering &amp; Sorting</span><span class="lang-en">Filtering &amp; Sorting</span></a></li><li><a href="../../../course/sql/aggregation-groupby/"><span class="num">04</span><span class="lang-hi">Aggregation &amp; GROUP BY</span><span class="lang-en">Aggregation &amp; GROUP BY</span></a></li><li><a href="../../../course/sql/joins/"><span class="num">05</span><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></a></li><li><a href="../../../course/sql/subqueries-cte/"><span class="num">06</span><span class="lang-hi">Subqueries &amp; CTEs</span><span class="lang-en">Subqueries &amp; CTEs</span></a></li><li><a href="../../../course/sql/keys-constraints/"><span class="num">07</span><span class="lang-hi">Keys &amp; Constraints</span><span class="lang-en">Keys &amp; Constraints</span></a></li><li><a href="../../../course/sql/indexes/"><span class="num">08</span><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></a></li><li><a href="../../../course/sql/transactions-acid/"><span class="num">09</span><span class="lang-hi">Transactions &amp; ACID</span><span class="lang-en">Transactions &amp; ACID</span></a></li><li><a href="../../../course/sql/normalization/"><span class="num">10</span><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></a></li><li><a href="../../../course/sql/views-stored-procedures/" aria-current="page"><span class="num">11</span><span class="lang-hi">Views &amp; Stored Procedures</span><span class="lang-en">Views &amp; Stored Procedures</span></a></li><li><a href="../../../course/sql/query-optimization/"><span class="num">12</span><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></a></li><li><a href="../../../course/sql/jdbc/"><span class="num">13</span><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></a></li><li><a href="../../../course/sql/nosql-mongodb/"><span class="num">14</span><span class="lang-hi">NoSQL MongoDB</span><span class="lang-en">NoSQL MongoDB</span></a></li><li><a href="../../../course/sql/redis/"><span class="num">15</span><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design Basics</a></li><li><a href="../../../course/system-design-cases/">System Design Case Studies</a></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li></ol>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a><ol class="chapter-nav"><li><a href="../../../course/sql/dbms-basics/"><span class="num">01</span><span class="lang-hi">DBMS ki buniyad</span><span class="lang-en">DBMS Basics</span></a></li><li><a href="../../../course/sql/sql-crud/"><span class="num">02</span><span class="lang-hi">SQL CRUD</span><span class="lang-en">SQL CRUD</span></a></li><li><a href="../../../course/sql/filtering-sorting/"><span class="num">03</span><span class="lang-hi">Filtering aur Sorting</span><span class="lang-en">Filtering and Sorting</span></a></li><li><a href="../../../course/sql/aggregation-groupby/"><span class="num">04</span><span class="lang-hi">Aggregation aur GROUP BY</span><span class="lang-en">Aggregation and GROUP BY</span></a></li><li><a href="../../../course/sql/joins/"><span class="num">05</span><span class="lang-hi">Joins</span><span class="lang-en">Joins</span></a></li><li><a href="../../../course/sql/subqueries-cte/"><span class="num">06</span><span class="lang-hi">Subqueries aur CTEs</span><span class="lang-en">Subqueries and CTEs</span></a></li><li><a href="../../../course/sql/keys-constraints/"><span class="num">07</span><span class="lang-hi">Keys aur Constraints</span><span class="lang-en">Keys and Constraints</span></a></li><li><a href="../../../course/sql/indexes/"><span class="num">08</span><span class="lang-hi">Indexes</span><span class="lang-en">Indexes</span></a></li><li><a href="../../../course/sql/transactions-acid/"><span class="num">09</span><span class="lang-hi">Transactions aur ACID</span><span class="lang-en">Transactions and ACID</span></a></li><li><a href="../../../course/sql/normalization/"><span class="num">10</span><span class="lang-hi">Normalization</span><span class="lang-en">Normalization</span></a></li><li><a href="../../../course/sql/views-stored-procedures/" aria-current="page"><span class="num">11</span><span class="lang-hi">Views aur Procedures</span><span class="lang-en">Views and Procedures</span></a></li><li><a href="../../../course/sql/query-optimization/"><span class="num">12</span><span class="lang-hi">Query Optimization</span><span class="lang-en">Query Optimization</span></a></li><li><a href="../../../course/sql/jdbc/"><span class="num">13</span><span class="lang-hi">JDBC</span><span class="lang-en">JDBC</span></a></li><li><a href="../../../course/sql/nosql-mongodb/"><span class="num">14</span><span class="lang-hi">NoSQL aur MongoDB</span><span class="lang-en">NoSQL and MongoDB</span></a></li><li><a href="../../../course/sql/redis/"><span class="num">15</span><span class="lang-hi">Redis</span><span class="lang-en">Redis</span></a></li></ol></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design Basics</a></li><li><a href="../../../course/system-design-cases/">System Design Case Studies</a></li><li><a href="../../../course/lld/">Low Level Design &amp; Design Patterns</a></li><li><a href="../../../course/java-concurrency/">Java Concurrency &amp; Multithreading</a></li><li><a href="../../../course/nosql-kafka/">NoSQL, Redis &amp; Kafka</a></li><li><a href="../../../course/cs-fundamentals/">CS Fundamentals for Interviews</a></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
-      <h1><span class="lang-hi">Views &amp; Stored Procedures</span><span class="lang-en">Views &amp; Stored Procedures</span></h1>
+      <h1><span class="lang-hi">Views aur Procedures</span><span class="lang-en">Views and Procedures</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 11 of 15</p>
-      <p class="lede">View ek saved SELECT hai, rows ki copy nahi. Procedure ka chalta hua cousin H2 alias hai.</p>
+      <p class="lede">Costly dishes ka view CI mein chalta hai. Stored procedure engine ka farak hai.</p>
       <ul class="meta">
-        <li>19 min read</li>
-        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=view">view</a> <a class="tag" href="../../../search/?tag=stored-procedure">stored-procedure</a> <a class="tag" href="../../../search/?tag=alias">alias</a> <a class="tag" href="../../../search/?tag=trigger">trigger</a></li>
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=view">view</a> <a class="tag" href="../../../search/?tag=procedure">procedure</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-introduction">Introduction</a></li><li><a href="#hi-1-a-view-is-a-saved-select">1. A view is a saved SELECT</a><ol><li><a href="#hi-11-the-select-list-is-the-screen">1.1 The select list is the screen</a></li><li><a href="#hi-12-names-then-city-totals">1.2 Names, then city totals</a></li></ol></li><li><a href="#hi-2-an-aggregate-view">2. An aggregate view</a><ol><li><a href="#hi-21-one-row-per-city">2.1 One row per city</a></li><li><a href="#hi-22-a-sum-is-not-a-row-you-can-edit">2.2 A sum is not a row you can edit</a></li></ol></li><li><a href="#hi-3-the-view-sees-a-base-table-change">3. The view sees a base-table change</a><ol><li><a href="#hi-31-update-emp-then-read-delhi">3.1 Update emp, then read delhi</a></li><li><a href="#hi-32-sqlite-will-not-write-through-the-view">3.2 SQLite will not write through the view</a></li></ol></li><li><a href="#hi-4-stored-procedures-and-a-running-alias">4. Stored procedures and a running alias</a><ol><li><a href="#hi-41-the-mysql-block-was-not-executed">4.1 The MySQL block was not executed</a></li><li><a href="#hi-42-the-alias-that-actually-runs">4.2 The alias that actually runs</a></li></ol></li><li><a href="#hi-5-where-the-logic-lives">5. Where the logic lives</a><ol><li><a href="#hi-51-close-to-the-data-or-close-to-the-service">5.1 Close to the data, or close to the service</a></li><li><a href="#hi-52-one-sentence-on-triggers">5.2 One sentence on triggers</a></li></ol></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice-questions">Practice Questions</a></li><li><a href="#hi-assignment">Assignment</a></li><li><a href="#hi-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="hi-introduction"><a href="#hi-introduction">Introduction</a></h2>
-<p><code>CREATE VIEW</code> ek naam ke saath <code>SELECT</code> save karta hai. Yeh rows ki copy nahi hai. Jab aap view se padhte ho, engine base table se wahi <code>SELECT</code> chalaati hai. Salary view mein nahi hai to screen salary nahi dekhti, lekin table mein salary ab bhi hai. Isliye view ek chhupi hui list hai, alag storage nahi.</p>
-<p>Is chapter mein paanch sawal hain. Simple view column kaise chhupata hai? Aggregate view <code>SUM</code> ko kaise save karta hai? Base table ka update view mein kyun dikhta hai, aur SQLite view pe <code>UPDATE</code> kyun rokta hai? MySQL ka <code>CREATE PROCEDURE</code> yahan kyun nahi chalta, aur H2 alias kya chalata hai? Logic database mein rakhna aur app mein rakhna mein kya farak hai?</p>
-<p>Scripts SQLite pe chalti hain. Salary <code>900</code>, <code>700</code>, aur <code>400</code> lesson numbers hain, kisi company ka payroll nahi. Filter <a href="../filtering-sorting/">Filtering &amp; Sorting</a> mein tha. Plan <a href="../query-optimization/">Query Optimization</a> mein khulega. Java se connection <a href="../jdbc/">JDBC</a> mein hai. Yahan ka alias bhi JDBC connection pe chalta hai, lekin topic view aur procedure hai.</p>
-<h2 id="hi-1-a-view-is-a-saved-select"><a href="#hi-1-a-view-is-a-saved-select">1. A view is a saved SELECT</a></h2>
-<h3 id="hi-11-the-select-list-is-the-screen"><a href="#hi-11-the-select-list-is-the-screen">1.1 The select list is the screen</a></h3>
-<p>Table <code>emp</code> mein teen rows hain. Asha Delhi mein hai, salary <code>900</code>. Rahul Pune mein hai, salary <code>400</code>. Neha Delhi mein hai, salary <code>700</code>. View <code>delhi</code> un rows ko rakhti hai jinka <code>city</code> Delhi hai, aur select list mein sirf <code>id</code> aur <code>name</code> hain. Matlab salary is result mein aati hi nahi. Rahul isliye bahar hai kyunki uska city Pune hai.</p>
-<p>View disk pe doosri teen rows nahi likhti. Rows sirf base table mein rehti hain. View ka matlab hai: yeh <code>SELECT</code> is naam se baar baar chalao. Column chhupana yahi hai. Table mein salary hai. View ke consumer ke paas salary ka column hi nahi hai, isliye woh us number ko is query se nahi padh sakta. Agar salary chahiye, to seedha <code>emp</code> se padho, view se nahi.</p>
-<h3 id="hi-12-names-then-city-totals"><a href="#hi-12-names-then-city-totals">1.2 Names, then city totals</a></h3>
-<p>Pehli script table banati hai, <code>delhi</code> view banati hai, aur naam <code>ORDER BY id</code> se padhti hai. Id <code>1</code> Asha hai, id <code>3</code> Neha hai. Id <code>2</code> view mein aata hi nahi. Isliye pehla result Asha phir Neha hai. Doosra result <code>city_pay</code> hai. Agla section us jod ko kholta hai. Dono results ek hi script se aate hain, kyunki dono views ek hi <code>emp</code> pe banti hain.</p>
-<p><code>ORDER BY id</code> yahan zaroori hai. Bina order ke engine koi bhi sequence de sakti hai. Asha aur Neha is sample mein alphabet se bhi isi order mein hain, isliye order ka farak naam se nahi dikhta. Rule phir bhi likho. Screen ka order wada nahi hai jab tak <code>ORDER BY</code> na ho.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1,'Asha',900, 'Delhi'),(2,'Rahul',400,'Pune'),(3,'Neha',700,'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-SELECT name FROM delhi ORDER BY id;
-CREATE VIEW city_pay AS SELECT city, SUM(salary) AS total FROM emp GROUP BY city;
-SELECT city, total FROM city_pay ORDER BY city;</code></pre></figure>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-dry-run">Dry run</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Yeh chapter Views aur Procedures hai. Numbers chhote menu ke hain: dosa 120 rupaye aur idli 40, jab tak script kuch aur na kahe. Aap input grid pe ungli rakh sako, phir query pe, phir output grid pe, aur bolo kaun si row hili. View ek stored SELECT hai. costly rows ki doosri copy nahi hai. View padhne pe SELECT chalta hai. idli bahar rehti hai kyunki 40, 100 se kam hai. CREATE VIEW SQLite, Postgres, aur MySQL pe chalta hai. Stored procedure is CI mein nahi chalta, kyunki SQLite mein CREATE PROCEDURE nahi hai. MySQL CREATE PROCEDURE use karta hai. Postgres function use karta hai, CREATE FUNCTION se, aur language jaise plpgsql. MySQL procedure ko Postgres mein paste mat karo aur wahi header expect mat karo. View woh hissa hai jo yeh build chalati hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Table rows ka set hai jin ke columns same hain. Query un rows ko padhti hai ya badalti hai. CI check sakht hai: script naye SQLite database pe chalti hai, aur output fence stdout se bilkul milna chahiye. Build in scripts ko SQLite pe chalata hai, har script ka naya database. Jo statement sirf rows banata ya badalta hai, woh kuch print nahi karta. Query column names print karti hai, phir har row ek line, cells ke beech pipe. NULL ka shabd NULL hai. Yahi output table hai.</p>
+<p>MySQL aur Postgres is lesson ki shape pe agree karte hain aur kuch rules pe nahi. Postgres unquoted naam ko lowercase kar deta hai. MySQL table-name ka case operating system aur lower_case_table_names pe depend karta hai. Postgres LIKE case-sensitive hai, aur ILIKE case-insensitive form hai. MySQL ki aam utf8mb4 collation case-insensitive hai, isliye LIKE 'd%' Dosa se mil sakta hai. SQLite ka ASCII LIKE bhi case-insensitive hai, isliye yeh CI run dono spellings ko tab milata hai jab chapter woh sawal poochta hai. Postgres INSERT RETURNING use kar sakta hai. MySQL nahi. || se string jodna Postgres aur SQLite ka hai. MySQL CONCAT maangta hai jab tak PIPES_AS_CONCAT on na ho.</p>
+<p>Isolation tez farak hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai, aur READ COMMITTED default hai. Ek statement un rows ko dekhti hai jo us statement se pehle commit ho chuki hon. MySQL InnoDB ka default REPEATABLE READ hai. Uska READ UNCOMMITTED dirty-read kar sakta hai. Uska READ COMMITTED har statement ka naya snapshot leta hai aur dirty-read nahi karta. Transactions chapter ka H2 program dirty 40 dikhata hai, phir committed 100. Us 40 ko Postgres pe mat copy karo.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Brute force output yaad karna hai bina input ke. Better step pehle input grid likhta hai. Optimal step woh script hai jo build chalati hai, output table uske neeche. Agar aap input aur query se output dubara na bana sako, result sirf ek number hai jo aapne ek baar dekha.</p>
+<p>Menu mein dosa 120 hai aur idli 40. View un rows ko rakhta hai jinka price kam se kam 100 hai.</p>
+<table><thead><tr><th>id</th><th>name</th><th>price</th></tr></thead><tbody><tr><td>1</td><td>dosa</td><td>120</td></tr><tr><td>2</td><td>idli</td><td>40</td></tr></tbody></table>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
+CREATE VIEW costly AS SELECT name, price FROM dish WHERE price &gt;= 100;
+SELECT name, price FROM costly;</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
-Asha
-Neha
-
-city|total
-Delhi|1600
-Pune|400</code></pre></figure>
-<h2 id="hi-2-an-aggregate-view"><a href="#hi-2-an-aggregate-view">2. An aggregate view</a></h2>
-<h3 id="hi-21-one-row-per-city"><a href="#hi-21-one-row-per-city">2.1 One row per city</a></h3>
-<p><code>city_pay</code> har city ka <code>SUM(salary)</code> rakhti hai. Column ka naam <code>total</code> hai. Delhi ki do salaries <code>900</code> aur <code>700</code> hain. Unka jod <code>1600</code> hai. Pune mein sirf Rahul hai, isliye total <code>400</code> hai. <code>ORDER BY city</code> Delhi ko pehle rakhta hai, Pune ko baad mein. Yeh employee list nahi hai. Yeh grouped result hai. Har city ek row hai.</p>
-<p>Aggregate view tab kaam aati hai jab screen ko har baar wahi jod chahiye aur aap <code>GROUP BY</code> ko ek naam dena chahte ho. Consumer <code>SELECT city, total FROM city_pay</code> likhta hai. Use <code>emp</code> ka schema yaad nahi rakhna padta. Jo hisaab view mein hai, wahi hisaab har caller ko milta hai. Agar koi salary badlegi, agla read naya jod dikhayega, kyunki view rows ki copy nahi hai.</p>
-<h3 id="hi-22-a-sum-is-not-a-row-you-can-edit"><a href="#hi-22-a-sum-is-not-a-row-you-can-edit">2.2 A sum is not a row you can edit</a></h3>
-<p><code>1600</code> ek insaan ki salary nahi hai. Yeh do rows ka jod hai. Is row ko <code>UPDATE</code> karke ek salary nahi badal sakte, kyunki engine ko pata nahi kaun sa hissa badle. Simple view bhi is lesson ke SQLite mein likhi nahi jaati. Agle section wahi rok, prose mein, exact message ke saath hai. Java neeche sirf wahi totals print karti hai jo view ne dikhaye. Woh database ko chhedti nahi. Yeh model hai, taaki jod aankhon ke saamne rahe.</p>
-<figure class="code"><figcaption><span>CityPay.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> CityPay {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:CityPay;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// view city_pay: Delhi is 900 plus 700, Pune is 400</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE pay (city VARCHAR(20), amt INT)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;INSERT INTO pay VALUES ('Delhi',900),('Delhi',700),('Pune',400)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;CREATE VIEW city_pay AS SELECT city, SUM(amt) AS total FROM pay GROUP BY city&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT city, total FROM city_pay ORDER BY city&quot;</span>);
-                 ResultSet rs = ps.executeQuery()) {
-                <span class="tok-k">while</span> (rs.next()) {
-                    System.out.println(rs.getString(<span class="tok-n">1</span>));
-                    System.out.println(rs.getInt(<span class="tok-n">2</span>));
-                }
-            }
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Delhi
-1600
-Pune
-400</code></pre></figure>
-<h2 id="hi-3-the-view-sees-a-base-table-change"><a href="#hi-3-the-view-sees-a-base-table-change">3. The view sees a base-table change</a></h2>
-<h3 id="hi-31-update-emp-then-read-delhi"><a href="#hi-31-update-emp-then-read-delhi">3.1 Update emp, then read delhi</a></h3>
-<p>Doosri script wahi table aur wahi <code>delhi</code> view banati hai. Phir woh view ko nahi, <code>emp</code> ko update karti hai: id <code>1</code> ka naam <code>Asha K</code> ho jaata hai. Uske baad <code>SELECT name FROM delhi ORDER BY id</code> chalta hai. Output <code>Asha K</code> aur <code>Neha</code> hai. Matlab view ne purane naam ki copy nahi rakhi thi. Base row badli, saved <code>SELECT</code> naya naam dikhaata hai. Rahul ab bhi Pune hai, isliye ab bhi view mein nahi hai.</p>
-<p>Yahi test &quot;copy&quot; aur &quot;saved query&quot; ka farak pakadta hai. Agar view ne rows copy kar li hoti, to <code>emp</code> ka update view ko nahi chhedta. Yahan chhedta hai. Isliye view ko cache mat samjho. Cache purana data rok sakti hai. View har read pe current rows dekhti hai. Salary ab bhi table mein hai. View ki select list mein ab bhi nahi hai. Naam badla, column list nahi badli.</p>
-<h3 id="hi-32-sqlite-will-not-write-through-the-view"><a href="#hi-32-sqlite-will-not-write-through-the-view">3.2 SQLite will not write through the view</a></h3>
-<p>Agar statement <code>UPDATE delhi SET name = 'Asha K' WHERE id = 1</code> ho, SQLite yeh message deti hai: <code>cannot modify delhi because it is a view</code>. Yeh failing <code>UPDATE</code> is chapter ke checked script mein nahi hai, kyunki script wahin ruk jaati hai. Message prose mein hai taaki aap use yaad rakho, aur jo script chalti hai woh pass rahe.</p>
-<p>Kuch engines simple view ko update kar dete hain jab view ek hi base table ho, usme aggregate na ho, join na ho, aur <code>DISTINCT</code> na ho. MySQL aur PostgreSQL is tarah ki simple view pe write kar sakte hain. SQLite yeh nahi karti, chahe <code>delhi</code> sirf ek table ka seedha <code>SELECT</code> ho. <code>city_pay</code> un engines pe bhi aksar writable nahi hoti, kyunki <code>total</code> ek jod hai. Is lesson ka rule SQLite wala hai: view se padho, base table pe likho.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1,'Asha',900,'Delhi'),(2,'Rahul',400,'Pune'),(3,'Neha',700,'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-UPDATE emp SET name = 'Asha K' WHERE id = 1;
-SELECT name FROM delhi ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
-Asha K
-Neha</code></pre></figure>
-<h2 id="hi-4-stored-procedures-and-a-running-alias"><a href="#hi-4-stored-procedures-and-a-running-alias">4. Stored procedures and a running alias</a></h2>
-<h3 id="hi-41-the-mysql-block-was-not-executed"><a href="#hi-41-the-mysql-block-was-not-executed">4.1 The MySQL block was not executed</a></h3>
-<p>Stored procedure database ke andar ek saved program hai. Caller uska naam leta hai, poora <code>SELECT</code> nahi. MySQL <code>CREATE PROCEDURE</code> likhta hai. <code>IN</code> input hai, <code>OUT</code> output hai, aur body <code>SET</code> se value banati hai. Yeh syntax SQLite ka nahi hai. SQLite is statement ko procedure ki tarah nahi chalati.</p>
-<p>Neeche wala block illustrative hai. Lesson ne use execute nahi kiya. Output box nahi hai, kyunki koi result nahi nikla. Use padho taaki MySQL ka shape pehchan mein aaye. Use is chapter ke checked SQL mein mat milao. Andar <code>BEGIN</code> aur <code>END</code> hain, aur body mein semicolon hai. Wahi semicolon ek checked script ko tod sakta hai agar aap use SQLite ke splitter se chalao. Isliye yeh fence alag hai, aur clearly not executed hai.</p>
-<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE PROCEDURE double_it(IN x INT, OUT y INT)
-BEGIN
-  SET y = x * 2;
-END</code></pre></figure>
-<h3 id="hi-42-the-alias-that-actually-runs"><a href="#hi-42-the-alias-that-actually-runs">4.2 The alias that actually runs</a></h3>
-<p>Jo cheez is lesson mein sach mein chalti hai woh H2 ka <code>CREATE ALIAS</code> hai. Java method SQL function ban jaata hai. <code>DOUBLE_IT(21)</code> <code>42</code> deta hai. Yahi stored procedure ka chalta hua cousin hai: chhota logic connection ke paas, lekin MySQL wala <code>CREATE PROCEDURE</code> nahi. Comment code mein yahi kehta hai.</p>
-<p>Program memory database <code>jdbc:h2:mem:alias</code> kholta hai. Alias us connection pe banta hai. <code>SELECT DOUBLE_IT(21)</code> ek row deta hai. <code>rs.next()</code> us row pe jaata hai, <code>getInt(1)</code> pehla column padhta hai. Try-with-resources connection aur statement band karta hai. <code>System.in</code> yahan nahi hai. Input <code>21</code> code mein hai, keyboard pe nahi. Output sirf <code>42</code> hai.</p>
-<figure class="code"><figcaption><span>AliasFun.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> AliasFun {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// H2 stored routine. MySQL would say CREATE PROCEDURE. This lesson runs the alias.</span>
-        <span class="tok-k">try</span> (Connection c = DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:alias&quot;</span>);
-             Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE ALIAS DOUBLE_IT AS 'int doubleIt(int x) { return x * 2; }'&quot;</span>);
-            <span class="tok-k">try</span> (ResultSet rs = st.executeQuery(<span class="tok-s">&quot;SELECT DOUBLE_IT(21)&quot;</span>)) {
-                rs.next();
-                System.out.println(rs.getInt(<span class="tok-n">1</span>));
-            }
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>42</code></pre></figure>
-<h2 id="hi-5-where-the-logic-lives"><a href="#hi-5-where-the-logic-lives">5. Where the logic lives</a></h2>
-<h3 id="hi-51-close-to-the-data-or-close-to-the-service"><a href="#hi-51-close-to-the-data-or-close-to-the-service">5.1 Close to the data, or close to the service</a></h3>
-<p>Database mein logic data ke paas hota hai. Har app ek hi rule call karti hai, chahe woh Java ho ya koi aur client. <code>DOUBLE_IT</code> isi idea ka chhota model hai: hisaab SQL ke paas hai. Nuksaan yeh hai ki rule service ke release ke saath version nahi hota. Test bhi mushkil hota hai, kyunki aapko database chahiye, aur procedure ka diff git mein tabhi dikhta hai jab koi use alag se save kare. Do services purana aur naya rule ek saath dekh sakti hain, aur pata nahi chalta kaun sa chal raha hai.</p>
-<p>App mein logic ship karna seedha hai. Code, test, aur release ek hi jagah hain. Database rows, keys, aur constraints ke liye rehti hai. View tab acchi hai jab woh sirf saved <code>SELECT</code> ho: column chhupana, ya wahi <code>GROUP BY</code> har caller ko dena. Procedure tab bhaari hai jab business rule usme chhup jaaye aur app ke tests use na chhu sake. Chhota duguna yahan alias se dikha, taaki shape saaf ho. Production mein aisa chhota hisaab aksar app mein rehta hai, data ke paas nahi.</p>
-<h3 id="hi-52-one-sentence-on-triggers"><a href="#hi-52-one-sentence-on-triggers">5.2 One sentence on triggers</a></h3>
-<p>Trigger insert, update, ya delete pe chalta hai.</p>
-<p>Is lesson mein trigger ki body nahi hai. Body ke andar semicolon hote hain, aur woh checked script ke beech mein doosri statement ban jaate hain. Isliye yahan sirf timing hai: database write pe use chalaati hai. View read ka saved <code>SELECT</code> hai. Trigger write ka saved action hai. Dono ko ek doosre ki jagah mat likho.</p>
-<blockquote class="note"><p>Yaad rakho: view rows ki copy nahi hai. SQLite view ko modify nahi karti, message <code>cannot modify delhi because it is a view</code> hai. <code>CREATE PROCEDURE</code> yahan execute nahi hua. Chalta hua cousin H2 alias hai, aur <code>21</code> ka duguna <code>42</code> hai.</p></blockquote>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|price
+dosa|120</code></pre></figure>
+<p>Views aur Procedures ke liye rows ko awaaz se bolo, pipe table pe bharosa karne se pehle. Input grid se shuru karo aur har column ka naam lo. Phir SQL ko CREATE se aakhri SELECT tak padho. Build us script ko khaali database deta hai, isliye jo table aap banana bhool gaye woh error hai, khaali result nahi. Output ki header line column list hai. Har agali line ek row hai. Pipe cells ke beech ki seema hai. Agar aapko jo row chahiye thi woh nahi hai, to WHERE ya JOIN ne use hata diya. Agar aapko number chahiye tha aur NULL dikha, to join ki right side gayab thi. Views and Procedures tab khatam hai jab aap output ko input se bina peeche dekhe bana sako.</p>
+<h2 id="hi-dry-run"><a href="#hi-dry-run">Dry run</a></h2>
+<p>View ek stored SELECT hai. costly rows ki doosri copy nahi hai. View padhne pe SELECT chalta hai. idli bahar rehti hai kyunki 40, 100 se kam hai. CREATE VIEW SQLite, Postgres, aur MySQL pe chalta hai. Stored procedure is CI mein nahi chalta, kyunki SQLite mein CREATE PROCEDURE nahi hai. MySQL CREATE PROCEDURE use karta hai. Postgres function use karta hai, CREATE FUNCTION se, aur language jaise plpgsql. MySQL procedure ko Postgres mein paste mat karo aur wahi header expect mat karo. View woh hissa hai jo yeh build chalati hai.</p>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Output ko input grid se pehle padhna.</li><li>SQL ke andar compare ke liye galat nishaan. SQL comparison = hai, aur assignment SET hai.</li><li>Yeh expect karna ki Postgres LIKE Dosa aur dosa dono se mile. Nahi milega.</li><li>H2 ke dirty read 40 ko Postgres ka result maan lena. Postgres woh read rokta hai.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
-<ul><li><strong>1. A view is a saved SELECT.</strong> View <code>delhi</code> un rows ko rakhti hai jinka <code>city</code> Delhi hai, aur select list mein sirf <code>id</code> aur <code>name</code> hain.</li><li><strong>2. An aggregate view.</strong> <code>city_pay</code> har city ka <code>SUM(salary)</code> rakhti hai.</li><li><strong>3. The view sees a base-table change.</strong> Doosri script wahi table aur wahi <code>delhi</code> view banati hai.</li><li><strong>4. Stored procedures and a running alias.</strong> Stored procedure database ke andar ek saved program hai.</li><li><strong>5. Where the logic lives.</strong> Database mein logic data ke paas hota hai.</li></ul>
-<h2 id="hi-practice-questions"><a href="#hi-practice-questions">Practice Questions</a></h2>
-<ol><li><code>delhi</code> view mein salary kyun nahi hai, aur Rahul kyun result mein nahi aata?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>delhi</code> view mein salary isliye nahi hai kyunki <code>SELECT</code> sirf <code>id, name</code> leta hai. Rahul result mein nahi aata, kyunki uski city Pune hai. Naam Asha aur Neha hain.</p>
-<ol><li>View ek bachi hui query hai. <code>delhi</code> ka matlab hai <code>emp</code> se woh rows jinki city Delhi ho, aur unme se sirf id aur name.</li><li>Salary view ki list mein hai hi nahi. Base table mein Asha ki salary <code>900</code> hai, lekin yeh query woh column maangti nahi.</li><li>Rahul ki city Pune hai. <code>WHERE city = 'Delhi'</code> use chhod deta hai. Delhi ki do rows Asha aur Neha hain.</li><li><code>ORDER BY id</code> Asha ko pehle rakhta hai, phir Neha. Primary key <code>id</code> hai. Primary key woh column hai jo row ko pehchanta hai.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-SELECT name FROM delhi ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
-Asha
-Neha</code></pre></figure>
-<p><strong>Edges:</strong> Khali <code>emp</code> pe view sirf header deti hai. Delhi ki salary NULL ho to bhi naam aata hai, kyunki view salary padhti hi nahi. Doosra Rahul Delhi mein ho to teen naam aa jaate. <code>SELECT *</code> view se bhi sirf id aur name deta hai, salary nahi.</p></div></details>
-<ol start="2"><li><code>city_pay</code> mein Delhi <code>1600</code> aur Pune <code>400</code> kaise bante hain? <code>ORDER BY city</code> pehle kaun si city rakhta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Delhi <code>1600</code> hai, kyunki <code>900 + 700</code>. Pune <code>400</code> hai, Rahul ki salary. <code>ORDER BY city</code> Delhi ko pehle rakhta hai, phir Pune.</p>
-<ol><li>View <code>city_pay</code> har city ka <code>SUM(salary)</code> nikal kar rakhti hai. View saved query hai, alag se copy nahi.</li><li>Delhi mein Asha <code>900</code> aur Neha <code>700</code> hain. <code>900 + 700 = 1600</code>.</li><li>Pune mein sirf Rahul <code>400</code> hai. Total <code>400</code> hai.</li><li><code>ORDER BY city</code> text order hai. <code>Delhi</code> <code>Pune</code> se pehle aata hai, total ke size se nahi.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
-CREATE VIEW city_pay AS SELECT city, SUM(salary) AS total FROM emp GROUP BY city;
-SELECT city, total FROM city_pay ORDER BY city;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city|total
-Delhi|1600
-Pune|400</code></pre></figure>
-<p><strong>Edges:</strong> Khali table pe view sirf header deti hai, <code>0</code> wali city line nahi. NULL salary jod mein nahi aati. NULL city apna group banati hai. Doosri Delhi row <code>100</code> ki ho to Delhi <code>1700</code> ho jaata hai. <code>HAVING</code> view ke andar likho to chhoti city result se gayab ho sakti hai.</p></div></details>
-<ol start="3"><li><code>emp</code> ka naam update karne ke baad <code>delhi</code> <code>Asha K</code> kyun dikhata hai? Yeh copy hoti to kya hota?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>emp</code> ka naam <code>Asha K</code> hote hi view <code>delhi</code> <code>Asha K</code> dikhata hai. View copy hoti to purana naam <code>Asha</code> pada rehta.</p>
-<ol><li>View rows ki doosri copy nahi hai. Padhte waqt engine <code>emp</code> ki current rows pe query chalata hai.</li><li><code>UPDATE emp SET name = 'Asha K' WHERE id = 1</code> base table badalta hai. Id <code>1</code> ab bhi Delhi mein hai.</li><li><code>SELECT name FROM delhi</code> ab pehli line <code>Asha K</code> deti hai. Neha doosri line hai. Rahul ab bhi view mein nahi.</li><li>Agar <code>delhi</code> ne rows copy kar li hoti, to base update ke baad bhi pehla naam <code>Asha</code> rehta. Yahan naya naam turant dikhta hai, isliye yeh copy nahi hai.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-UPDATE emp SET name = 'Asha K' WHERE id = 1;
-SELECT name FROM delhi ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
-Asha K
-Neha</code></pre></figure>
-<p><strong>Edges:</strong> Update id <code>99</code> pe <code>0</code> rows chhedta hai aur view purane naam rakhti hai. Asha ki city Pune kar do to woh <code>delhi</code> se gayab ho jaati hai. Khali table pe update chup hai aur view sirf header deti hai. View pe seedha update alag sawal hai. SQLite use rokta hai.</p></div></details>
-<ol start="4"><li>SQLite <code>UPDATE delhi</code> pe kaun sa exact message deti hai, aur woh statement checked script mein kyun nahi hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> SQLite ka exact message <code>cannot modify delhi because it is a view</code> hai. Woh <code>UPDATE</code> checked script mein isliye nahi hai kyunki runner pehli error pe ruk jaata hai aur baaki script nahi chalti.</p>
-<ol><li><code>sqlite_master</code> dikhata hai ki <code>delhi</code> ka type <code>view</code> hai, <code>table</code> nahi. View saved query hai.</li><li>Statement <code>UPDATE delhi SET name = 'Asha K' WHERE id = 1</code> view ko table ki tarah likhna chahti hai. SQLite is shape ki view ko modify nahi karti.</li><li>Error text bilkul yeh hai: <code>cannot modify delhi because it is a view</code>. Koi row nahi badalti.</li><li>Base table <code>emp</code> ka update chalata hai aur view agle read pe naya naam dikhati hai. Failing statement ko success script mein daalne se yahi message pe rukawat aa jaati hai.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-SELECT type, name FROM sqlite_master WHERE name = 'delhi';</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>type|name
-view|delhi</code></pre></figure>
-<p><strong>Edges:</strong> Galat view naam pe message <code>no such table</code> hota hai, view wala message nahi. Khali base table error ko nahi badalti. <code>DROP VIEW</code> ke baad naam catalog se jaata hai. Kuch engines simple view ko update karte hain. Is SQLite script ka message wahi upar wala hai.</p></div></details>
-<ol start="5"><li><code>CREATE PROCEDURE</code> block ko lesson ne kyun execute nahi kiya, aur <code>DOUBLE_IT(21)</code> kya print karta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> <code>CREATE PROCEDURE</code> lesson ne execute nahi kiya, kyunki SQLite us statement pe <code>near &quot;PROCEDURE&quot;: syntax error</code> dekar ruk jaati hai. H2 alias <code>DOUBLE_IT(21)</code> <code>42</code> print karta hai.</p>
-<ol><li>MySQL procedure <code>CREATE PROCEDURE</code> se banta hai, <code>IN</code> aur <code>OUT</code> ke saath. Yeh syntax SQLite ka nahi hai. Checked SQL mein daalne se runner error pe rukta hai.</li><li>Jo yahan chalta hai woh H2 ka <code>CREATE ALIAS</code> hai. Java method SQL function ban jaata hai. Yeh stored procedure ka chalta hua cousin hai, wahi MySQL statement nahi.</li><li><code>DOUBLE_IT</code> argument ko do se guna karta hai. <code>21 * 2 = 42</code>. <code>PreparedStatement</code> <code>21</code> ko <code>?</code> pe baandhta hai.</li><li>Program sirf <code>42</code> chhapta hai. Memory database <code>jdbc:h2:mem:ViewAnsDouble</code> connection ke saath khatam ho jaati hai.</li></ol>
-<figure class="code"><figcaption><span>ViewAnsDouble.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> ViewAnsDouble {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// H2 alias stands in for a procedure. The argument 21 comes back doubled.</span>
-        <span class="tok-k">try</span> (Connection c = DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:ViewAnsDouble&quot;</span>);
-             Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE ALIAS DOUBLE_IT AS 'int doubleIt(int x) { return x * 2; }'&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT DOUBLE_IT(?)&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">21</span>);
-                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    System.out.println(rs.getInt(<span class="tok-n">1</span>));
-                }
-            }
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>42</code></pre></figure>
-<p><strong>Edges:</strong> <code>DOUBLE_IT(0)</code> <code>0</code> deta hai. Negative <code>21</code> ki jagah <code>-21</code> ho to result <code>-42</code> hai. Alias galat Java type se fail hota hai, <code>42</code> nahi chhapta. SQLite connection pe yahi alias statement nahi chalti. NULL argument H2 mein NULL result de sakta hai, guna zero nahi banta.</p></div></details>
-<ol start="6"><li>Database mein logic rakhne se test aur version mushkil kyun hote hain? Trigger kis write pe chalta hai?</li></ol>
-<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p><strong>Jawab:</strong> Database mein logic rakhoge to test ke liye database chahiye aur rule git ke release ke saath apne aap version nahi hota. Trigger insert wali write pe chalta hai. Audit line <code>insert Asha</code> hoti.</p>
-<ol><li>App ke function ko test seedha bula sakta hai. Database ka procedure tabhi chalta hai jab connection aur schema hon. Do services purana aur naya rule ek saath dekh sakti hain.</li><li>Procedure ka diff tab dikhta hai jab koi use alag file mein save kare. Sirf live database mein pada rule code review se chhoot sakta hai.</li><li>Trigger woh saved action hai jo engine kisi write pe khud chalata hai. Yahan <code>AFTER INSERT ON emp</code> hai. Insert Asha hote hi trigger <code>audit</code> mein <code>insert Asha</code> likhta hai.</li><li><code>SELECT</code> trigger ko nahi chalaata. Sirf likhai chalaati hai. Update ya delete pe yeh trigger nahi chalta, kyunki woh <code>INSERT</code> pe bana hai.</li></ol>
-<p><strong>Edges:</strong> Khali <code>emp</code> pe koi insert nahi, to audit bhi khali rehti hai. Doosri insert doosri audit row banati hai. Insert constraint se fail ho to <code>AFTER INSERT</code> trigger nahi chalta. <code>NEW.name</code> NULL ho aur column allow kare to action <code>insert </code> ke baad khali jud sakta hai. Trigger ko bhool jao to likhai chup chap ho jaati hai, audit line nahi banti.</p></div></details>
-<h2 id="hi-assignment"><a href="#hi-assignment">Assignment</a></h2>
-<p><code>CityEcho.java</code> likho. Pehle Delhi ke do naam print karo, <code>Asha</code> phir <code>Neha</code>. Phir city totals: line <code>Delhi</code>, line <code>1600</code>, line <code>Pune</code>, line <code>400</code>. Salary ko naam wali list mein mat daalo. Public class aur file ka naam same rakho. Keyboard se mat padho. SQL wali dono view scripts khud chala ke in lines se milao. <code>1600</code> lesson ka jod hai, kisi company ka kul pay nahi.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Asha
-Neha
-Delhi
-1600
-Pune
-400</code></pre></figure>
-<h2 id="hi-q-and-a"><a href="#hi-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>View rows ki copy kyun nahi hai?</summary><div class="qa__a prose"><p>View ek saved <code>SELECT</code> hai. Har read pe engine base table se wahi query chalaati hai. Is chapter ki doosri script <code>emp</code> ka naam badalti hai aur <code>delhi</code> se <code>Asha K</code> padhti hai. Agar view ne rows copy kar li hoti, purana naam reh jaata. Naya naam isliye dikhta hai kyunki copy thi hi nahi.</p>
-<p>Salary view ki select list mein nahi hai, lekin <code>emp</code> mein ab bhi hai. Chhupana storage hatana nahi hai. Chhupana result se column hatana hai. Jo client sirf view padhta hai, use salary ka number is query se milta hi nahi.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Aggregate view ko update kyun nahi maana jaata?</summary><div class="qa__a prose"><p><code>city_pay</code> ki ek row kai employees ka <code>SUM</code> hai. Delhi ki <code>1600</code> Asha aur Neha dono se banti hai. Us ek number ko <code>UPDATE</code> karoge to engine ko nahi pata kaun si salary badle. Isliye aggregate view ek report hai, ek editable table nahi.</p>
-<p>Simple view bhi is SQLite lesson mein writable nahi hai. Message yeh hai: <code>cannot modify delhi because it is a view</code>. Kuch doosre engines ek base table wali simple view ko update kar dete hain jab aggregate, join, aur <code>DISTINCT</code> na hon. Yahan woh rasta nahi hai. Likhna ho to <code>emp</code> pe likho.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>CREATE PROCEDURE is chapter mein checked SQL kyun nahi hai?</summary><div class="qa__a prose"><p>MySQL procedure <code>CREATE PROCEDURE</code> se banta hai, <code>IN</code> aur <code>OUT</code> ke saath. Yeh syntax SQLite ka nahi hai. Illustrative fence dikhata hai ki shape kya hoti, aur paragraph clearly kehta hai ki use execute nahi kiya gaya. Checked script mein daalne se SQLite error pe ruk jaati.</p>
-<p>Chalta hua cousin H2 <code>CREATE ALIAS</code> hai. <code>AliasFun</code> <code>DOUBLE_IT(21)</code> chala kar <code>42</code> print karta hai. Wahi idea hai: chhota program database connection ke paas. Syntax wahi nahi jo MySQL likhta hai.</p></div></details>
-<details class="note qa" id="hi-q4"><summary>Logic database mein rakhna kab nuksaan karta hai?</summary><div class="qa__a prose"><p>Database ke paas logic data ke close hota hai, aur har client ek hi rule call kar sakta hai. Test mushkil hota hai, kyunki rule app ke test suite mein nahi hota. Version bhi mushkil hota hai, kyunki procedure ka change service ke release ke saath automatically nahi jaata. Do apps alag rules dekh sakti hain.</p>
-<p>App mein logic ship karna seedha hai. Code aur test ek saath jaate hain. View ko saved <code>SELECT</code> ki tarah rakho. Business rule ko tab app mein rakho jab use har deploy ke saath test karna hai. Alias yahan sirf lesson ka chalta hua model hai.</p></div></details>
-<details class="note qa" id="hi-q5"><summary>Trigger aur view mein farak kya hai?</summary><div class="qa__a prose"><p>Trigger insert, update, ya delete pe chalta hai. Yeh ek saved action hai jo write pe fire hota hai. View read ka saved <code>SELECT</code> hai. View apne aap kisi write pe nahi chalti. Dono database mein rehte hain, lekin unka waqt alag hai.</p>
-<p>Is chapter mein trigger ki body nahi hai. Inner semicolon checked script ko tod dete. Timing yaad rakho, body yahan mat likho. Agar rule write pe chahiye aur use test karna hai, to aksar woh rule app mein hota hai, database ke chhupe trigger mein nahi.</p></div></details>
-<details class="note qa" id="hi-q6"><summary>delhi se sirf naam lena salary hide karne ke liye kaafi kyun hai?</summary><div class="qa__a prose"><p><code>SELECT id, name</code> result mein salary ka column banata hi nahi. Client <code>getString</code> se jo column hai wahi padh sakta hai. Jo column result mein nahi, use is query se nahi nikaal sakte. Base table pe salary ab bhi hai, isliye doosri query use padh sakti hai. Hide matlab permission ka poora system nahi hai. Hide matlab is view ki select list hai.</p>
-<p>Agar koi user seedha <code>emp</code> padh sakta hai, to view use nahi rokta. View tab madad karti hai jab app sirf view ko query kare. Security alag topic hai. Yahan maksad column list aur <code>WHERE</code> ko ek naam dena hai, taaki Delhi ke naam baar baar naye se na likhne paden.</p></div></details></div>
+<ul><li>Input table script ke upar wali grid hai. Output table woh pipe result hai jise build check karti hai.</li><li>SQLite script chalata hai. Postgres aur MySQL ka naam tab aata hai jab unke rules alag hon.</li><li>View ek stored SELECT hai. costly rows ki doosri copy nahi hai. View padhne pe SELECT chalta hai. idli bahar rehti hai kyunki 40, 100 se kam hai.</li><li>Gayab WHERE ya gayab join condition har row badal deti hai, kahani ki ek row nahi.</li><li>READ COMMITTED dirty read rokta hai. H2 wali value 40 ko Postgres ka result mat samjho.</li></ul>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Is chapter ki input table ki pehli row kya hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Input table script ke upar likhi hai. SELECT se pehle woh grid padho. Output table sirf woh rows hain jinhe query ne rakha. View ek stored SELECT hai.</p></div></details>
+<ol start="2"><li>CI mein script kaun sa engine chalata hai, aur comparison kaun se hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>SQLite script chalata hai. Postgres aur MySQL comparison hain. Farak tabhi copy karo jab official page yeh kahe. Script ke neeche wali pipe table SQLite ka result hai.</p></div></details>
+<ol start="3"><li>Is chapter ke change pe WHERE gayab ho to kya hoga?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Gayab WHERE har row pe change laga deta hai. Yeh scripts row ka naam lete hain. WHERE hat jaaye to output printed table se nahi milega.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Input table aur output table ek cheez kyun nahi hain?</summary><div class="qa__a prose"><p>Input woh rows hain jo aapne insert ki. Output woh hai jo query ne lautaaya. View ek stored SELECT hai. costly rows ki doosri copy nahi hai. View padhne pe SELECT chalta hai. idli bahar rehti hai kyunki 40, 100 se kam hai. CREATE VIEW SQLite, Postgres, aur MySQL pe chalta hai. Stored procedure is CI mein nahi chalta, kyunki SQLite mein CREATE PROCEDURE nahi hai. MySQL CREATE PROCEDURE use karta hai. Postgres function use karta hai, CREATE FUNCTION se, aur language jaise plpgsql. MySQL procedure ko Postgres mein paste mat karo aur wahi header expect mat karo. View woh hissa hai jo yeh build chalati hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Is lesson mein MySQL aur Postgres kahan alag hain?</summary><div class="qa__a prose"><p>Woh identifier case pe alag hain, LIKE case-sensitive hai ya nahi, RETURNING pe, || aur CONCAT pe, aur default isolation level pe. Jo script aap dubara chala sakte ho woh SQLite wali hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>READ COMMITTED kya mana karta hai?</summary><div class="qa__a prose"><p>Woh dirty read mana karta hai. Postgres READ UNCOMMITTED ko READ COMMITTED ki tarah treat karta hai. MySQL InnoDB READ COMMITTED bhi dirty-read nahi karta. H2 READ UNCOMMITTED uncommitted 40 dikha sakta hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Primary key kya hai, aur foreign key kya hai?</summary><div class="qa__a prose"><p>Primary key apni table ki ek row ka naam hai. Foreign key doosri table ki primary key ki taraf point karti hai. Sale dish ki taraf point karti hai. Dish khud ki taraf point nahi karti.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>LEFT JOIN mein NULL ka matlab kya hai?</summary><div class="qa__a prose"><p>NULL ka matlab hai right side ki row gayab thi. Yeh zero nahi hai aur khaali string nahi hai. Runner shabd NULL print karta hai.</p></div></details>
+<h2 id="hi-problems"><a href="#hi-problems">Problems</a></h2>
+<p>Ab yeh padho. Yeh Postgres, MySQL, aur us SQLite ke official pages hain jise build chalata hai.</p>
+<ol><li><a href="https://www.postgresql.org/docs/current/sql.html" rel="noopener noreferrer" target="_blank">PostgreSQL SQL commands</a></li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html" rel="noopener noreferrer" target="_blank">PostgreSQL isolation</a></li><li><a href="https://www.postgresql.org/docs/current/functions-matching.html" rel="noopener noreferrer" target="_blank">PostgreSQL pattern matching</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/select.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 SELECT</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 isolation</a></li><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener noreferrer" target="_blank">SQLite expressions</a></li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../normalization/"><span>Pichla</span><strong>Normalization</strong></a><a class="pager__next" href="../query-optimization/"><span>Agla</span><strong>Query Optimization</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SQL &amp; Databases</a> · Chapter 11 of 15</p>
-      <p class="lede">A view is a saved SELECT, not a copy of rows. The running cousin of a procedure is an H2 alias.</p>
+      <p class="lede">A view of costly dishes runs in CI. A stored procedure is the engine difference.</p>
       <ul class="meta">
-        <li>20 min read</li>
-        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=view">view</a> <a class="tag" href="../../../search/?tag=stored-procedure">stored-procedure</a> <a class="tag" href="../../../search/?tag=alias">alias</a> <a class="tag" href="../../../search/?tag=trigger">trigger</a></li>
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=sql">sql</a> <a class="tag" href="../../../search/?tag=view">view</a> <a class="tag" href="../../../search/?tag=procedure">procedure</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-introduction">Introduction</a></li><li><a href="#en-1-a-view-is-a-saved-select">1. A view is a saved SELECT</a><ol><li><a href="#en-11-the-select-list-is-the-screen">1.1 The select list is the screen</a></li><li><a href="#en-12-names-then-city-totals">1.2 Names, then city totals</a></li></ol></li><li><a href="#en-2-an-aggregate-view">2. An aggregate view</a><ol><li><a href="#en-21-one-row-per-city">2.1 One row per city</a></li><li><a href="#en-22-a-sum-is-not-a-row-you-can-edit">2.2 A sum is not a row you can edit</a></li></ol></li><li><a href="#en-3-the-view-sees-a-base-table-change">3. The view sees a base-table change</a><ol><li><a href="#en-31-update-emp-then-read-delhi">3.1 Update emp, then read delhi</a></li><li><a href="#en-32-sqlite-will-not-write-through-the-view">3.2 SQLite will not write through the view</a></li></ol></li><li><a href="#en-4-stored-procedures-and-a-running-alias">4. Stored procedures and a running alias</a><ol><li><a href="#en-41-the-mysql-block-was-not-executed">4.1 The MySQL block was not executed</a></li><li><a href="#en-42-the-alias-that-actually-runs">4.2 The alias that actually runs</a></li></ol></li><li><a href="#en-5-where-the-logic-lives">5. Where the logic lives</a><ol><li><a href="#en-51-close-to-the-data-or-close-to-the-service">5.1 Close to the data, or close to the service</a></li><li><a href="#en-52-one-sentence-on-triggers">5.2 One sentence on triggers</a></li></ol></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice-questions">Practice Questions</a></li><li><a href="#en-assignment">Assignment</a></li><li><a href="#en-q-and-a">Q&amp;A</a></li></ol></nav>
-      <div class="prose"><h2 id="en-introduction"><a href="#en-introduction">Introduction</a></h2>
-<p><code>CREATE VIEW</code> saves a <code>SELECT</code> under a name. It is not a copy of the rows. When you read the view, the engine runs that same <code>SELECT</code> against the base table. If salary is not in the view, the screen does not see salary, but the table still holds salary. A view is a hidden list, not a second store.</p>
-<p>This chapter answers five questions. How does a simple view hide a column? How does an aggregate view save a <code>SUM</code>? Why does a base-table update show up in the view, and why does SQLite refuse <code>UPDATE</code> on the view? Why does MySQL <code>CREATE PROCEDURE</code> not run here, and what does the H2 alias run instead? What changes when the logic lives in the database rather than in the app?</p>
-<p>The scripts run on SQLite. The salaries <code>900</code>, <code>700</code>, and <code>400</code> are lesson numbers, not a company payroll. Filtering was in <a href="../filtering-sorting/">Filtering &amp; Sorting</a>. Plans open in <a href="../query-optimization/">Query Optimization</a>. A Java connection is in <a href="../jdbc/">JDBC</a>. The alias in this chapter also runs on a JDBC connection, but the topic is the view and the procedure.</p>
-<h2 id="en-1-a-view-is-a-saved-select"><a href="#en-1-a-view-is-a-saved-select">1. A view is a saved SELECT</a></h2>
-<h3 id="en-11-the-select-list-is-the-screen"><a href="#en-11-the-select-list-is-the-screen">1.1 The select list is the screen</a></h3>
-<p>The table <code>emp</code> has three rows. Asha is in Delhi with salary <code>900</code>. Rahul is in Pune with salary <code>400</code>. Neha is in Delhi with salary <code>700</code>. The view <code>delhi</code> keeps rows whose city is Delhi, and the select list has only <code>id</code> and <code>name</code>. Salary is not in that result. Rahul is out because his city is Pune.</p>
-<p>The view does not write a second set of rows to disk. The base table is the only place the rows live. A view means: run this <code>SELECT</code> again under this name. Hiding a column is that select list. Salary is still in the table. The consumer of the view has no salary column, so that query cannot return the number. If you need salary, read <code>emp</code>, not the view.</p>
-<h3 id="en-12-names-then-city-totals"><a href="#en-12-names-then-city-totals">1.2 Names, then city totals</a></h3>
-<p>The first script creates the table, creates the <code>delhi</code> view, and reads the names with <code>ORDER BY id</code>. Id <code>1</code> is Asha. Id <code>3</code> is Neha. Id <code>2</code> never enters the view. The first result is Asha, then Neha. The second result is <code>city_pay</code>. The next section opens that sum. Both results come from one script, because both views sit on the same <code>emp</code>.</p>
-<p><code>ORDER BY id</code> matters here. Without an order, the engine may return any sequence. In this sample Asha and Neha also fall in that order alphabetically, so the names alone do not show the difference. Write the rule anyway. A screen order is not a promise until <code>ORDER BY</code> is there.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1,'Asha',900, 'Delhi'),(2,'Rahul',400,'Pune'),(3,'Neha',700,'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-SELECT name FROM delhi ORDER BY id;
-CREATE VIEW city_pay AS SELECT city, SUM(salary) AS total FROM emp GROUP BY city;
-SELECT city, total FROM city_pay ORDER BY city;</code></pre></figure>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-dry-run">Dry run</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-problems">Problems</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>This chapter is Views and Procedures. The numbers are a small menu: dosa at 120 rupees and idli at 40, unless the script says otherwise. You should be able to point at the input grid, then at the query, then at the output grid, and say which row moved. A view is a stored SELECT. costly is not a second copy of the rows. Reading the view runs the SELECT. idli stays out because 40 is below 100. CREATE VIEW runs on SQLite, Postgres, and MySQL. A stored procedure does not run in this CI, because SQLite has no CREATE PROCEDURE. MySQL uses CREATE PROCEDURE. Postgres uses a function with CREATE FUNCTION and a language such as plpgsql. Do not paste a MySQL procedure into Postgres and expect the same header. The view is the piece this build executes.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A table is a set of rows that share columns. A query reads or changes those rows. The CI check is strict: the script runs on a new SQLite database, and the output fence must match stdout exactly. The build runs these scripts on SQLite, one fresh database per script. A statement that only creates or changes rows prints nothing. A query prints the column names, then one line per row, with a pipe between cells. NULL is the word NULL. That is the output table.</p>
+<p>MySQL and Postgres agree on the shape of this lesson and disagree on a few rules. Postgres folds an unquoted name to lowercase. MySQL table-name case depends on the operating system and on lower_case_table_names. Postgres LIKE is case-sensitive, and ILIKE is the case-insensitive form. MySQL's usual utf8mb4 collation is case-insensitive, so LIKE 'd%' can match Dosa. SQLite's ASCII LIKE is also case-insensitive, which is why this CI run matches both spellings when the chapter asks that question. Postgres INSERT can use RETURNING. MySQL does not. String concatenation with || is Postgres and SQLite. MySQL wants CONCAT unless PIPES_AS_CONCAT is on.</p>
+<p>Isolation is the sharp difference. Postgres treats READ UNCOMMITTED as READ COMMITTED, and READ COMMITTED is the default. A statement sees rows committed before that statement began. MySQL InnoDB's default is REPEATABLE READ. Its READ UNCOMMITTED can dirty-read. Its READ COMMITTED takes a fresh snapshot per statement and does not dirty-read. The H2 program in the transactions chapter shows the dirty 40, then the committed 100. Do not copy that 40 onto Postgres.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Brute force is remembering the output without the input. The better step writes the input grid first. The optimal step is the script the build runs, with the output table under it. If you cannot rebuild the output from the input and the query, the result is only a number you saw once.</p>
+<p>The menu is dosa at 120 and idli at 40. The view keeps price at least 100.</p>
+<table><thead><tr><th>id</th><th>name</th><th>price</th></tr></thead><tbody><tr><td>1</td><td>dosa</td><td>120</td></tr><tr><td>2</td><td>idli</td><td>40</td></tr></tbody></table>
+<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE dish (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL);
+INSERT INTO dish VALUES (1, 'dosa', 120), (2, 'idli', 40);
+CREATE VIEW costly AS SELECT name, price FROM dish WHERE price &gt;= 100;
+SELECT name, price FROM costly;</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
-Asha
-Neha
-
-city|total
-Delhi|1600
-Pune|400</code></pre></figure>
-<h2 id="en-2-an-aggregate-view"><a href="#en-2-an-aggregate-view">2. An aggregate view</a></h2>
-<h3 id="en-21-one-row-per-city"><a href="#en-21-one-row-per-city">2.1 One row per city</a></h3>
-<p><code>city_pay</code> holds <code>SUM(salary)</code> for each city. The column name is <code>total</code>. Delhi has two salaries, <code>900</code> and <code>700</code>. Their sum is <code>1600</code>. Pune has only Rahul, so the total is <code>400</code>. <code>ORDER BY city</code> puts Delhi first and Pune after it. This is not an employee list. It is a grouped result. Each city is one row.</p>
-<p>An aggregate view helps when the screen wants the same sum every time and you want to give that <code>GROUP BY</code> a name. The consumer writes <code>SELECT city, total FROM city_pay</code>. They do not have to remember the <code>emp</code> schema. Every caller gets the calculation that lives in the view. If a salary changes, the next read shows the new sum, because the view is not a copy of the rows.</p>
-<h3 id="en-22-a-sum-is-not-a-row-you-can-edit"><a href="#en-22-a-sum-is-not-a-row-you-can-edit">2.2 A sum is not a row you can edit</a></h3>
-<p><code>1600</code> is not one person's salary. It is the sum of two rows. You cannot <code>UPDATE</code> that row into a new salary, because the engine would not know which part should change. A simple view is not writable in this lesson's SQLite either. The next section keeps that refusal in prose, with the exact message. The Java below only prints the totals the view already showed. It does not touch a database. It is a model, so the sums stay in front of you.</p>
-<figure class="code"><figcaption><span>CityPay.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> CityPay {
-    <span class="tok-k">static</span> Connection open() <span class="tok-k">throws</span> Exception {
-        <span class="tok-k">return</span> DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:CityPay;DB_CLOSE_DELAY=-1&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
-    }
-    <span class="tok-k">static</span> String cell(ResultSet rs, <span class="tok-k">int</span> i) <span class="tok-k">throws</span> Exception {
-        String value = rs.getString(i);
-        <span class="tok-k">return</span> rs.wasNull() ? <span class="tok-s">&quot;NULL&quot;</span> : value;
-    }
-
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// view city_pay: Delhi is 900 plus 700, Pune is 400</span>
-        <span class="tok-k">try</span> (Connection c = open(); Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE TABLE pay (city VARCHAR(20), amt INT)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;INSERT INTO pay VALUES ('Delhi',900),('Delhi',700),('Pune',400)&quot;</span>);
-            st.execute(<span class="tok-s">&quot;CREATE VIEW city_pay AS SELECT city, SUM(amt) AS total FROM pay GROUP BY city&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT city, total FROM city_pay ORDER BY city&quot;</span>);
-                 ResultSet rs = ps.executeQuery()) {
-                <span class="tok-k">while</span> (rs.next()) {
-                    System.out.println(rs.getString(<span class="tok-n">1</span>));
-                    System.out.println(rs.getInt(<span class="tok-n">2</span>));
-                }
-            }
-        }
-    }
-
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Delhi
-1600
-Pune
-400</code></pre></figure>
-<h2 id="en-3-the-view-sees-a-base-table-change"><a href="#en-3-the-view-sees-a-base-table-change">3. The view sees a base-table change</a></h2>
-<h3 id="en-31-update-emp-then-read-delhi"><a href="#en-31-update-emp-then-read-delhi">3.1 Update emp, then read delhi</a></h3>
-<p>The second script builds the same table and the same <code>delhi</code> view. It then updates <code>emp</code>, not the view: the name on id <code>1</code> becomes <code>Asha K</code>. After that, <code>SELECT name FROM delhi ORDER BY id</code> runs. The output is <code>Asha K</code> and <code>Neha</code>. The view had not kept a copy of the old name. The base row changed, and the saved <code>SELECT</code> shows the new name. Rahul is still in Pune, so he is still outside the view.</p>
-<p>This test is the gap between &quot;a copy&quot; and &quot;a saved query&quot;. If the view had copied the rows, an update to <code>emp</code> would leave the view alone. Here the update shows through. Do not treat a view as a cache. A cache can hold old data. A view sees the current rows on every read. Salary is still in the table. It is still absent from the view's select list. The name changed. The column list did not.</p>
-<h3 id="en-32-sqlite-will-not-write-through-the-view"><a href="#en-32-sqlite-will-not-write-through-the-view">3.2 SQLite will not write through the view</a></h3>
-<p>If the statement is <code>UPDATE delhi SET name = 'Asha K' WHERE id = 1</code>, SQLite answers <code>cannot modify delhi because it is a view</code>. That failing <code>UPDATE</code> is not in a checked script in this chapter, because the script would stop there. The message stays in prose so you can remember it, and the script that does run can stay green.</p>
-<p>Some engines update a simple view when the view is one base table, with no aggregate, no join, and no <code>DISTINCT</code>. MySQL and PostgreSQL can write through that kind of simple view. SQLite does not, even when <code>delhi</code> is a direct <code>SELECT</code> from one table. <code>city_pay</code> is usually not writable on those other engines either, because <code>total</code> is a sum. The rule in this lesson is the SQLite rule: read from the view, write on the base table.</p>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1,'Asha',900,'Delhi'),(2,'Rahul',400,'Pune'),(3,'Neha',700,'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-UPDATE emp SET name = 'Asha K' WHERE id = 1;
-SELECT name FROM delhi ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
-Asha K
-Neha</code></pre></figure>
-<h2 id="en-4-stored-procedures-and-a-running-alias"><a href="#en-4-stored-procedures-and-a-running-alias">4. Stored procedures and a running alias</a></h2>
-<h3 id="en-41-the-mysql-block-was-not-executed"><a href="#en-41-the-mysql-block-was-not-executed">4.1 The MySQL block was not executed</a></h3>
-<p>A stored procedure is a saved program inside the database. The caller uses its name instead of repeating a whole <code>SELECT</code>. MySQL writes <code>CREATE PROCEDURE</code>. <code>IN</code> is the input, <code>OUT</code> is the output, and the body builds the value with <code>SET</code>. That syntax is not SQLite. SQLite does not run this statement as a procedure.</p>
-<p>The next block is illustrative. This lesson did not execute it. There is no output box, because no result was produced. Read it so the MySQL shape is familiar. Do not paste it into the checked SQL of this chapter. It has <code>BEGIN</code> and <code>END</code>, and the body holds a semicolon. That semicolon can split a checked script if you send it through the SQLite splitter. The fence stays separate, and it was not executed.</p>
-<figure class="code"><figcaption><span>illustrative</span><span class="code__lang">SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE PROCEDURE double_it(IN x INT, OUT y INT)
-BEGIN
-  SET y = x * 2;
-END</code></pre></figure>
-<h3 id="en-42-the-alias-that-actually-runs"><a href="#en-42-the-alias-that-actually-runs">4.2 The alias that actually runs</a></h3>
-<p>The piece that really runs in this lesson is H2 <code>CREATE ALIAS</code>. A Java method becomes a SQL function. <code>DOUBLE_IT(21)</code> returns <code>42</code>. That is the running cousin of a stored procedure: a small piece of logic next to the connection, without MySQL <code>CREATE PROCEDURE</code>. The comment in the code says the same thing.</p>
-<p>The program opens the in-memory database <code>jdbc:h2:mem:alias</code>. The alias is created on that connection. <code>SELECT DOUBLE_IT(21)</code> returns one row. <code>rs.next()</code> moves to that row, and <code>getInt(1)</code> reads the first column. Try-with-resources closes the connection and the statement. There is no <code>System.in</code>. The input <code>21</code> is in the code, not on the keyboard. The only output is <code>42</code>.</p>
-<figure class="code"><figcaption><span>AliasFun.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> AliasFun {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// H2 stored routine. MySQL would say CREATE PROCEDURE. This lesson runs the alias.</span>
-        <span class="tok-k">try</span> (Connection c = DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:alias&quot;</span>);
-             Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE ALIAS DOUBLE_IT AS 'int doubleIt(int x) { return x * 2; }'&quot;</span>);
-            <span class="tok-k">try</span> (ResultSet rs = st.executeQuery(<span class="tok-s">&quot;SELECT DOUBLE_IT(21)&quot;</span>)) {
-                rs.next();
-                System.out.println(rs.getInt(<span class="tok-n">1</span>));
-            }
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>42</code></pre></figure>
-<h2 id="en-5-where-the-logic-lives"><a href="#en-5-where-the-logic-lives">5. Where the logic lives</a></h2>
-<h3 id="en-51-close-to-the-data-or-close-to-the-service"><a href="#en-51-close-to-the-data-or-close-to-the-service">5.1 Close to the data, or close to the service</a></h3>
-<p>Logic in the database sits close to the data. Every app can call the same rule, whether the client is Java or something else. <code>DOUBLE_IT</code> is a small model of that idea: the calculation sits next to the SQL. The cost is that the rule is not versioned with the service release. Tests are harder too, because you need a database, and the procedure diff shows up in git only when someone saves it on purpose. Two services can see an old rule and a new rule at the same time, and it is unclear which one is running.</p>
-<p>Shipping the logic in the app is direct. The code, the tests, and the release live in one place. The database stays for rows, keys, and constraints. A view is a good fit when it is only a saved <code>SELECT</code>: hide a column, or hand every caller the same <code>GROUP BY</code>. A procedure gets heavy when a business rule hides inside it and the app tests never touch it. The small doubling is shown here as an alias so the shape is clear. In production a calculation that small usually stays in the app, not next to the data.</p>
-<h3 id="en-52-one-sentence-on-triggers"><a href="#en-52-one-sentence-on-triggers">5.2 One sentence on triggers</a></h3>
-<p>A trigger runs on insert, update, or delete.</p>
-<p>This lesson does not include a trigger body. Semicolons inside a body become extra statements in the middle of a checked script. Only the timing is here: the database fires it on a write. A view is a saved <code>SELECT</code> for a read. A trigger is a saved action for a write. Do not use one in place of the other.</p>
-<blockquote class="note"><p>Keep this: a view is not a copy of rows. SQLite does not modify a view, and the message is <code>cannot modify delhi because it is a view</code>. <code>CREATE PROCEDURE</code> was not executed here. The running cousin is the H2 alias, and twice <code>21</code> is <code>42</code>.</p></blockquote>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name|price
+dosa|120</code></pre></figure>
+<p>Say the rows out loud before you trust the pipe table. For Views and Procedures, start at the input grid and name every column. Then read the SQL from CREATE to the last SELECT. The build gives that script an empty database, so a table you forgot to create is an error, not an empty result. The header line of the output is the column list. Each later line is one row. A pipe is the border between cells. If you expected a row that is not there, the WHERE or the JOIN removed it. If you expected a number and see NULL, the right side of a join was missing. Views and Procedures is done when you can rebuild that output from the input without looking back.</p>
+<h2 id="en-dry-run"><a href="#en-dry-run">Dry run</a></h2>
+<p>A view is a stored SELECT. costly is not a second copy of the rows. Reading the view runs the SELECT. idli stays out because 40 is below 100. CREATE VIEW runs on SQLite, Postgres, and MySQL. A stored procedure does not run in this CI, because SQLite has no CREATE PROCEDURE. MySQL uses CREATE PROCEDURE. Postgres uses a function with CREATE FUNCTION and a language such as plpgsql. Do not paste a MySQL procedure into Postgres and expect the same header. The view is the piece this build executes.</p>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Reading the output before the input grid.</li><li>Comparing with the wrong sign. SQL comparison is =, and assignment is SET.</li><li>Expecting Postgres LIKE to match Dosa and dosa. It will not.</li><li>Treating the H2 dirty read of 40 as the Postgres result. Postgres blocks that read.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
-<ul><li><strong>1. A view is a saved SELECT.</strong> The view <code>delhi</code> keeps rows whose city is Delhi, and the select list has only <code>id</code> and <code>name</code>.</li><li><strong>2. An aggregate view.</strong> <code>city_pay</code> holds <code>SUM(salary)</code> for each city.</li><li><strong>3. The view sees a base-table change.</strong> The second script builds the same table and the same <code>delhi</code> view.</li><li><strong>4. Stored procedures and a running alias.</strong> A stored procedure is a saved program inside the database.</li><li><strong>5. Where the logic lives.</strong> Logic in the database sits close to the data.</li></ul>
-<h2 id="en-practice-questions"><a href="#en-practice-questions">Practice Questions</a></h2>
-<ol><li>Why is salary absent from the <code>delhi</code> view, and why is Rahul absent from the result?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Salary is absent from the <code>delhi</code> view because the <code>SELECT</code> takes only <code>id, name</code>. Rahul is absent from the result because his city is Pune. The names are Asha and Neha.</p>
-<ol><li>A view is a saved query. <code>delhi</code> means the <code>emp</code> rows whose city is Delhi, and from those rows only id and name.</li><li>Salary is not in the view's list. Asha's salary in the base table is <code>900</code>, and this query does not ask for that column.</li><li>Rahul's city is Pune. <code>WHERE city = 'Delhi'</code> leaves him out. The two Delhi rows are Asha and Neha.</li><li><code>ORDER BY id</code> places Asha first, then Neha. The primary key is <code>id</code>. A primary key is the column that identifies a row.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-SELECT name FROM delhi ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
-Asha
-Neha</code></pre></figure>
-<p><strong>Edges:</strong> An empty <code>emp</code> makes the view print only a header. A NULL Delhi salary still returns the name, because the view never reads salary. A second Rahul who lives in Delhi would add a third name. <code>SELECT *</code> from the view still returns only id and name, not salary.</p></div></details>
-<ol start="2"><li>How do Delhi <code>1600</code> and Pune <code>400</code> get built in <code>city_pay</code>? Which city does <code>ORDER BY city</code> put first?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Delhi is <code>1600</code>, because <code>900 + 700</code>. Pune is <code>400</code>, Rahul's salary. <code>ORDER BY city</code> places Delhi first, then Pune.</p>
-<ol><li>View <code>city_pay</code> computes <code>SUM(salary)</code> for each city. A view is a saved query, not a separate copy of the rows.</li><li>Delhi holds Asha <code>900</code> and Neha <code>700</code>. <code>900 + 700 = 1600</code>.</li><li>Pune holds only Rahul <code>400</code>. The total is <code>400</code>.</li><li><code>ORDER BY city</code> is text order. <code>Delhi</code> comes before <code>Pune</code>, not because of the size of the total.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
-CREATE VIEW city_pay AS SELECT city, SUM(salary) AS total FROM emp GROUP BY city;
-SELECT city, total FROM city_pay ORDER BY city;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>city|total
-Delhi|1600
-Pune|400</code></pre></figure>
-<p><strong>Edges:</strong> An empty table makes the view print only a header, with no city line of <code>0</code>. A NULL salary does not enter the sum. A NULL city becomes its own group. Another Delhi row of <code>100</code> would make Delhi <code>1700</code>. A <code>HAVING</code> written inside the view can drop a small city from the result.</p></div></details>
-<ol start="3"><li>Why does <code>delhi</code> show <code>Asha K</code> after the name update on <code>emp</code>? What would a copy have kept?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> As soon as the <code>emp</code> name becomes <code>Asha K</code>, the <code>delhi</code> view shows <code>Asha K</code>. If the view were a copy, the old name <code>Asha</code> would still be sitting there.</p>
-<ol><li>A view is not a second copy of the rows. On a read, the engine runs the query against the current <code>emp</code> rows.</li><li><code>UPDATE emp SET name = 'Asha K' WHERE id = 1</code> changes the base table. Id <code>1</code> is still in Delhi.</li><li><code>SELECT name FROM delhi</code> now returns <code>Asha K</code> on the first line. Neha is the second line. Rahul is still outside the view.</li><li>If <code>delhi</code> had copied the rows, the first name would stay <code>Asha</code> after the base update. The new name shows up at once, so this is not a copy.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, salary INT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 900, 'Delhi'), (2, 'Rahul', 400, 'Pune'), (3, 'Neha', 700, 'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-UPDATE emp SET name = 'Asha K' WHERE id = 1;
-SELECT name FROM delhi ORDER BY id;</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>name
-Asha K
-Neha</code></pre></figure>
-<p><strong>Edges:</strong> An update of id <code>99</code> touches <code>0</code> rows and the view keeps the old name. Moving Asha's city to Pune removes her from <code>delhi</code>. On an empty table the update is quiet and the view prints only a header. A direct update of the view is a different question. SQLite refuses it.</p></div></details>
-<ol start="4"><li>What exact message does SQLite return for <code>UPDATE delhi</code>, and why is that statement not in a checked script?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> SQLite's exact message is <code>cannot modify delhi because it is a view</code>. That <code>UPDATE</code> is absent from the checked script because the runner stops at the first error and the rest of the script never runs.</p>
-<ol><li><code>sqlite_master</code> shows that <code>delhi</code> has type <code>view</code>, not <code>table</code>. A view is a saved query.</li><li>The statement <code>UPDATE delhi SET name = 'Asha K' WHERE id = 1</code> tries to write the view as if it were a table. SQLite does not modify a view of this shape.</li><li>The error text is exactly <code>cannot modify delhi because it is a view</code>. No row changes.</li><li>An update of the base table <code>emp</code> does run, and the view shows the new name on the next read. Putting the failing statement in the success script stops the run on this message.</li></ol>
-<figure class="code"><figcaption><span>SQL</span><button type="button" data-copy>Copy</button></figcaption><pre><code>CREATE TABLE emp (id INT PRIMARY KEY, name TEXT, city TEXT);
-INSERT INTO emp VALUES (1, 'Asha', 'Delhi');
-CREATE VIEW delhi AS SELECT id, name FROM emp WHERE city = 'Delhi';
-SELECT type, name FROM sqlite_master WHERE name = 'delhi';</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>type|name
-view|delhi</code></pre></figure>
-<p><strong>Edges:</strong> A wrong view name produces <code>no such table</code>, not the view message. An empty base table does not change the error. After <code>DROP VIEW</code> the name leaves the catalog. Some engines update a simple view. The message for this SQLite script is the one quoted above.</p></div></details>
-<ol start="5"><li>Why did this lesson not execute the <code>CREATE PROCEDURE</code> block, and what does <code>DOUBLE_IT(21)</code> print?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> The lesson did not execute <code>CREATE PROCEDURE</code>, because SQLite stops with <code>near &quot;PROCEDURE&quot;: syntax error</code>. The H2 alias <code>DOUBLE_IT(21)</code> prints <code>42</code>.</p>
-<ol><li>A MySQL procedure is written with <code>CREATE PROCEDURE</code>, plus <code>IN</code> and <code>OUT</code>. That syntax is not SQLite. Putting it in the checked SQL makes the runner stop on the error.</li><li>What runs here is H2's <code>CREATE ALIAS</code>. A Java method becomes a SQL function. That is a working cousin of a stored procedure, not the same MySQL statement.</li><li><code>DOUBLE_IT</code> doubles its argument. <code>21 * 2 = 42</code>. The <code>PreparedStatement</code> binds <code>21</code> to <code>?</code>.</li><li>The program prints only <code>42</code>. The memory database <code>jdbc:h2:mem:ViewAnsDouble</code> ends with the connection.</li></ol>
-<figure class="code"><figcaption><span>ViewAnsDouble.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.sql.Connection;
-<span class="tok-k">import</span> java.sql.DriverManager;
-<span class="tok-k">import</span> java.sql.PreparedStatement;
-<span class="tok-k">import</span> java.sql.ResultSet;
-<span class="tok-k">import</span> java.sql.Statement;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> ViewAnsDouble {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
-        <span class="tok-c">// H2 alias stands in for a procedure. The argument 21 comes back doubled.</span>
-        <span class="tok-k">try</span> (Connection c = DriverManager.getConnection(<span class="tok-s">&quot;jdbc:h2:mem:ViewAnsDouble&quot;</span>);
-             Statement st = c.createStatement()) {
-            st.execute(<span class="tok-s">&quot;CREATE ALIAS DOUBLE_IT AS 'int doubleIt(int x) { return x * 2; }'&quot;</span>);
-            <span class="tok-k">try</span> (PreparedStatement ps = c.prepareStatement(<span class="tok-s">&quot;SELECT DOUBLE_IT(?)&quot;</span>)) {
-                ps.setInt(<span class="tok-n">1</span>, <span class="tok-n">21</span>);
-                <span class="tok-k">try</span> (ResultSet rs = ps.executeQuery()) {
-                    rs.next();
-                    System.out.println(rs.getInt(<span class="tok-n">1</span>));
-                }
-            }
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>42</code></pre></figure>
-<p><strong>Edges:</strong> <code>DOUBLE_IT(0)</code> returns <code>0</code>. A negative argument <code>-21</code> returns <code>-42</code>. An alias with a bad Java type fails and does not print <code>42</code>. The same alias statement does not run on a SQLite connection. A NULL argument can come back as NULL in H2. It does not become zero times two.</p></div></details>
-<ol start="6"><li>Why are tests and versions harder when logic lives in the database? On which writes does a trigger run?</li></ol>
-<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p><strong>Answer:</strong> Logic kept in the database needs a database for a test, and the rule does not version itself with the git release. The trigger runs on the insert write. The audit line would be <code>insert Asha</code>.</p>
-<ol><li>An application function can be called directly from a test. A database procedure runs only when a connection and a schema exist. Two services can see an old rule and a new rule at the same time.</li><li>The procedure's diff shows up when someone saves it in a file. A rule that lives only in the database can miss code review.</li><li>A trigger is a saved action the engine runs by itself on a write. This one is <code>AFTER INSERT ON emp</code>. As soon as Asha is inserted, the trigger writes <code>insert Asha</code> into <code>audit</code>.</li><li><code>SELECT</code> does not fire the trigger. Only a write does. An update or a delete does not fire this trigger, because it was created for <code>INSERT</code>.</li></ol>
-<p><strong>Edges:</strong> With no insert, <code>emp</code> is empty and <code>audit</code> stays empty too. A second insert builds a second audit row. An insert that fails a constraint does not fire an <code>AFTER INSERT</code> trigger. If <code>NEW.name</code> is NULL and the column allows it, the action can join an empty tail after <code>insert </code>. Forget the trigger and the write still succeeds quietly, with no audit line.</p></div></details>
-<h2 id="en-assignment"><a href="#en-assignment">Assignment</a></h2>
-<p>Write <code>CityEcho.java</code>. First print the two Delhi names, <code>Asha</code> then <code>Neha</code>. Then print the city totals: a line <code>Delhi</code>, a line <code>1600</code>, a line <code>Pune</code>, and a line <code>400</code>. Do not put salary in the name list. The public class and the file name must match. Do not read from the keyboard. Run both view scripts yourself and match these lines. <code>1600</code> is the lesson sum, not a company total.</p>
-<figure class="code code--out"><figcaption><span>Text</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Asha
-Neha
-Delhi
-1600
-Pune
-400</code></pre></figure>
-<h2 id="en-q-and-a"><a href="#en-q-and-a">Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>Why is a view not a copy of the rows?</summary><div class="qa__a prose"><p>A view is a saved <code>SELECT</code>. On every read the engine runs that query against the base table. The second script in this chapter changes a name in <code>emp</code> and then reads <code>Asha K</code> from <code>delhi</code>. If the view had copied the rows, the old name would have stayed. The new name shows up because there was no copy.</p>
-<p>Salary is not in the view's select list, but it is still in <code>emp</code>. Hiding a column does not delete storage. Hiding a column removes it from that result. A client that only reads the view never receives the salary number from this query.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Why is an aggregate view not something you update?</summary><div class="qa__a prose"><p>One row of <code>city_pay</code> is a <code>SUM</code> across employees. Delhi's <code>1600</code> is built from both Asha and Neha. If you <code>UPDATE</code> that single number, the engine does not know which salary should change. An aggregate view is a report, not an editable table.</p>
-<p>A simple view is not writable in this SQLite lesson either. The message is <code>cannot modify delhi because it is a view</code>. Some other engines update a simple view on one base table when there is no aggregate, no join, and no <code>DISTINCT</code>. That path is not available here. When you need to write, write on <code>emp</code>.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why is CREATE PROCEDURE not in the checked SQL?</summary><div class="qa__a prose"><p>A MySQL procedure is created with <code>CREATE PROCEDURE</code>, with <code>IN</code> and <code>OUT</code>. That syntax is not SQLite. The illustrative fence shows the shape, and the paragraph before it says the block was not executed. Putting it in a checked script would stop SQLite on an error.</p>
-<p>The running cousin is H2 <code>CREATE ALIAS</code>. <code>AliasFun</code> runs <code>DOUBLE_IT(21)</code> and prints <code>42</code>. The idea is the same: a small program next to the database connection. The syntax is not the one MySQL writes.</p></div></details>
-<details class="note qa" id="en-q4"><summary>When does logic in the database become a problem?</summary><div class="qa__a prose"><p>Logic next to the database is close to the data, and every client can call the same rule. Tests get harder, because the rule is not in the app test suite. Versions get harder too, because a procedure change does not travel automatically with the service release. Two apps can be looking at different rules.</p>
-<p>Shipping the logic in the app is direct. The code and the tests leave together. Keep a view as a saved <code>SELECT</code>. Keep a business rule in the app when every deploy must test it. The alias here is only the lesson's running model.</p></div></details>
-<details class="note qa" id="en-q5"><summary>What is the difference between a trigger and a view?</summary><div class="qa__a prose"><p>A trigger runs on insert, update, or delete. It is a saved action that fires on a write. A view is a saved <code>SELECT</code> for a read. A view does not run by itself on a write. Both can live in the database, but their timing is different.</p>
-<p>This chapter has no trigger body. Inner semicolons would break a checked script. Remember the timing, and do not write the body here. When a rule must run on a write and must be tested, that rule usually lives in the app, not in a hidden trigger.</p></div></details>
-<details class="note qa" id="en-q6"><summary>Why is selecting only the name from delhi enough to hide salary?</summary><div class="qa__a prose"><p><code>SELECT id, name</code> never builds a salary column in the result. A client can read only the columns that are there. A column that is not in the result cannot be pulled out of this query. Salary is still on the base table, so a different query can still read it. Hide does not mean a full permission system. Hide means this view's select list.</p>
-<p>If someone can read <code>emp</code> directly, the view does not stop them. The view helps when the app queries only the view. Security is a separate topic. The goal here is to give the column list and the <code>WHERE</code> a name, so the Delhi names are not rewritten by hand every time.</p></div></details></div>
+<ul><li>The input table is the grid above the script. The output table is the pipe result the build checks.</li><li>SQLite runs the script. Postgres and MySQL are named only where their rules differ.</li><li>A view is a stored SELECT. costly is not a second copy of the rows. Reading the view runs the SELECT. idli stays out because 40 is below 100.</li><li>A missing WHERE or a missing join condition changes every row, not the one row in the story.</li><li>READ COMMITTED blocks a dirty read. Do not treat the H2 value 40 as a Postgres result.</li></ul>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What is the first row of the input table in this chapter?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The input table is written above the script. Read that grid before you read the SELECT. The output table is only the rows the query kept. A view is a stored SELECT.</p></div></details>
+<ol start="2"><li>Which engine runs the script in CI, and which engines are the comparison?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>SQLite runs the script. Postgres and MySQL are the comparison. Copy a difference only when the official page says it. The pipe table under the script is the SQLite result.</p></div></details>
+<ol start="3"><li>What would a missing WHERE do on the change in this chapter?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>A missing WHERE applies the change to every row. These scripts name the row. The output would not match the printed table if the WHERE disappeared.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why is the input table not the same thing as the output table?</summary><div class="qa__a prose"><p>The input is the rows you inserted. The output is what the query returned. A view is a stored SELECT. costly is not a second copy of the rows. Reading the view runs the SELECT. idli stays out because 40 is below 100. CREATE VIEW runs on SQLite, Postgres, and MySQL. A stored procedure does not run in this CI, because SQLite has no CREATE PROCEDURE. MySQL uses CREATE PROCEDURE. Postgres uses a function with CREATE FUNCTION and a language such as plpgsql. Do not paste a MySQL procedure into Postgres and expect the same header. The view is the piece this build executes.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Where do MySQL and Postgres disagree in this lesson?</summary><div class="qa__a prose"><p>They disagree on identifier case, on whether LIKE is case-sensitive, on RETURNING, on || versus CONCAT, and on the default isolation level. The script you can rerun is the SQLite one.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What does READ COMMITTED refuse?</summary><div class="qa__a prose"><p>It refuses a dirty read. Postgres treats READ UNCOMMITTED as READ COMMITTED. MySQL InnoDB READ COMMITTED also does not dirty-read. H2 READ UNCOMMITTED can show the uncommitted 40.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What is a primary key, and what is a foreign key?</summary><div class="qa__a prose"><p>A primary key names one row in its own table. A foreign key points at a primary key in another table. The sale points at the dish. The dish does not point at itself.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What does NULL mean in a LEFT JOIN?</summary><div class="qa__a prose"><p>NULL means the right-side row was missing. It is not zero and it is not an empty string. The runner prints the word NULL.</p></div></details>
+<h2 id="en-problems"><a href="#en-problems">Problems</a></h2>
+<p>Read these next. They are the official pages for Postgres, MySQL, and the SQLite the build runs.</p>
+<ol><li><a href="https://www.postgresql.org/docs/current/sql.html" rel="noopener noreferrer" target="_blank">PostgreSQL SQL commands</a></li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html" rel="noopener noreferrer" target="_blank">PostgreSQL isolation</a></li><li><a href="https://www.postgresql.org/docs/current/functions-matching.html" rel="noopener noreferrer" target="_blank">PostgreSQL pattern matching</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/select.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 SELECT</a></li><li><a href="https://dev.mysql.com/doc/refman/8.4/en/innodb-transaction-isolation-levels.html" rel="noopener noreferrer" target="_blank">MySQL 8.4 isolation</a></li><li><a href="https://www.sqlite.org/lang_expr.html" rel="noopener noreferrer" target="_blank">SQLite expressions</a></li></ol></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../normalization/"><span>Previous</span><strong>Normalization</strong></a><a class="pager__next" href="../query-optimization/"><span>Next</span><strong>Query Optimization</strong></a></nav>
     </div>
       
