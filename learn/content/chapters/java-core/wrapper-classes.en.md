@@ -2,56 +2,77 @@
 title: Wrapper Classes
 slug: wrapper-classes
 section: java-core
-description: Integer and the other wrappers, autoboxing, parsing, and the cache trap.
-tags: [wrapper, autoboxing, integer]
+description: Integer is an object that holds an int. Autoboxing hides the conversion. == is true for 127 and false for 128 because of a cache. Use equals.
+tags: [integer, autoboxing, cache]
+template: concept
 ---
 
 ## Why it matters
 
-A primitive type holds a value directly. `int` is a number, not an object. It has no method, and it cannot be `null`. In many places Java wants an object: a collection, a generic type, and an API that keeps `null` to show "the value is missing." A wrapper class is the object form of that primitive. The wrapper of `int` is `Integer`.
-
-This chapter has three parts. First, why wrappers exist, and why a collection asks for them. Then boxing: how the compiler slides a value between a primitive and a wrapper, and why the program falls the moment you turn `null` into an `int`. At the end, `parseInt`, `valueOf`, and the `Integer` cache that can make `==` look true for a lie from `-128` to `127`.
-
-Abhishek, in payment code this trap does direct damage. Two `Integer` objects can both be 200, and `==` can say false. A card fee and a UPI amount can be the same as numbers, and not the same as references. If you compare with the wrong tool, a correct payment will be rejected too. The cache program in this chapter shows that.
+An `int` cannot be null, so a missing mark and a mark of 0 look the same. A fee service that must say "no amount yet" needs an object. `Integer` is that object. The trap is `==`. Two variables that both hold 127 can be the same object, and two that both hold 128 are not, with no exception. Interviewers want the cache, autoboxing, `parseInt` versus `valueOf`, and the null that crashes when you unbox it. Where you'll see this in a real job: a mark that is absent, stored as null, and then added as if it were a number.
 
 ## Definition
 
-A wrapper is an object for a primitive. Integer wraps int, Double wraps double, Boolean wraps boolean. Autoboxing converts a primitive to a wrapper when a method wants an object. Unboxing converts back. Unboxing null throws NullPointerException. Integer.parseInt reads text and returns a primitive. The small Integer cache means some == checks pass by accident.
+A wrapper is an object that holds one primitive. `Integer` holds an `int`. Autoboxing is the compiler turning a bare `int` into an `Integer`, and unboxing is the reverse.
+
+Think of a coin in an envelope. The coin is the `int`. The envelope is the `Integer`. You can have no envelope, which is null. You cannot have a coin that is null. Opening a missing envelope to add the coin is the crash.
+
+Tiny example: `Integer a = 127` and `Integer b = 127` make `a == b` true. The same lines with 128 make it false.
+
+## How it works
+
+### Boxing and the cache
+
+`Integer a = 127` is not a primitive slot. The compiler writes `Integer.valueOf(127)`. `valueOf` does not always allocate. For values from -128 through 127 inclusive, it returns a cached object. Every `valueOf(127)` in the program is the same object, so `==` is true. `valueOf(128)` allocates a new object each time, so two variables that both hold 128 are two objects and `==` is false. The numbers are equal either way. `equals` walks the value and is true for both pairs.
+
+The cache exists so tiny numbers, the ones programs use constantly, are not a new object on every line. It is a performance choice, not a promise that `==` compares numbers. The range is part of the language for `Integer`. Do not depend on it. A future reader who changes 127 to 128 will see a test flip from true to false and no stack trace.
+
+Unboxing is the other direction. `int sum = a + 1` opens the envelope, adds 1, and stores a primitive. `a` was 127, so `sum` is 128. If `a` is null, the open throws `NullPointerException`. That program is not run here. The fix is to test `a == null` before the arithmetic, or to keep a primitive when absence is impossible. `null == null` is true and does not throw. The throw is the unbox, not the null check.
+
+### parseInt and valueOf
+
+`Integer.parseInt("86")` returns the primitive `86`. It does not box. `Integer.valueOf("86")` returns an `Integer`, and 86 is inside the cache, so it is a cached object. Use `parseInt` when you need an `int` for arithmetic and the text must be present. Use `valueOf` when you need the object. Both throw `NumberFormatException` on `"8a"`. That failure is unchecked. This chapter does not run the bad text. Catch it when the text comes from a person, which is the exceptions chapter.
+
+`equals` on the objects compares the numbers. `==` compares the envelopes. A login-style check on two marks must use `equals`, the same lesson as `String`, for a different reason: the cache makes `==` look right until the number leaves -128 to 127.
+
+| | int | Integer |
+| --- | --- | --- |
+| What it is | The primitive number | An object that holds that number |
+| Syntax | `int n = 86;` | `Integer n = 86;` or `Integer.valueOf(86)` |
+| When to use | Arithmetic, when a value is always present | Absence (null), or an API that wants an object |
+| Performance or memory | The bits, no object | An object, cached from -128 to 127 |
+| Common pitfall | Cannot represent "missing" | `==` is true for 127 and false for 128 |
+
+Which one should you pick? Use `int` unless you need null or an object. When you do hold an `Integer`, compare with `equals`. Do not use `==` to ask whether the numbers match.
+
+| | parseInt | valueOf |
+| --- | --- | --- |
+| What it is | Text to a primitive | Text or an int to an Integer |
+| Syntax | `Integer.parseInt("86")` | `Integer.valueOf("86")` |
+| When to use | You will add or compare as an int | You need the object, including null later |
+| Performance or memory | No object | Cached inside -128 to 127 |
+| Common pitfall | Unboxing a missing value later if you box the result yourself | `==` on the result outside the cache |
+
+Which one should you pick? `parseInt` for a number you will add. `valueOf` when the next holder is an `Integer`. Neither accepts a null string. Check that before you call.
+
+Other wrappers follow the same shape: `Long`, `Double`, `Boolean`. `Double` has no small-integer cache that makes `==` safe. Prefer `equals` for every wrapper. The programs stay on `Integer` because that is the cache people are asked about.
 
 ## Example
 
-Brute force stores every number as text and parses it at every use. The better step parses once into an int. The optimal choice is the primitive for arithmetic and the wrapper only where an object is required, such as a list of numbers. Comparing wrappers with == is the brute mistake. equals or a primitive comparison is the optimal check.
+127 is cached. 128 is not. Guess four lines.
 
-#### 1.1 Object form of a primitive
-
-`int age = 24` is a primitive. `Integer age = Integer.valueOf(24)` is an object of that same number. The object has methods. The primitive does not. `Integer.parseInt` and `Integer.valueOf` are static methods of the class. You cannot write `parseInt` on an `int`, because `int` is not a class.
-
-Each primitive has one wrapper name. `int` has `Integer`, `char` has `Character`, `boolean` has `Boolean`. In the spelling, `int` is small and `Integer` is a class, so the I is capital. The wrapper of `char` is not called `Char`. `Character` is the full word. A wrong name becomes "cannot find symbol."
-
-`equals` on a wrapper compares the number. `==` compares the reference, when both sides are objects. On a primitive `int`, `==` compares the number, because there is no reference there. The tool depends on the type. Treating a wrapper as a primitive and applying `==` is the biggest trap in this chapter.
-
-#### 1.2 Collections need objects
-
-So a wrapper is not an "extra class." It is the ticket into a collection. Without the ticket, a number cannot sit in the list at all. Later chapters will show `List<Integer>` and `Box<Integer>`. There, `int` will not become a type parameter directly. From here, remember this: a reference type goes inside generic angle brackets.
-
-A form on a site such as IRCTC can type an age as text. The list that stores passengers still wants objects. The wrapper is the bridge from that form number to the list.
-
-#### 2.1 Autobox and unbox
-
-`FormAge` shows both conversions, parsing, and the cache in one file. The first two prints are parsing and box-unbox. The last two prints are the cache, which the next section will open. Read the program here, and note the cache lines for now.
-
-```java FormAge.java run
-public class FormAge {
+```java CacheCheck.java run
+public class CacheCheck {
     public static void main(String[] args) {
-        // 127 stays in the Integer cache, 200 does not
-        String typed = "24";
-        int age = Integer.parseInt(typed);
-        Integer boxed = age;
-        int again = boxed;
-        System.out.println(age);
-        System.out.println(again);
-        System.out.println(Integer.valueOf(127) == Integer.valueOf(127));
-        System.out.println(Integer.valueOf(200) == Integer.valueOf(200));
+        // valueOf caches -128 through 127; 128 is a new object each time
+        Integer a = 127;
+        Integer b = 127;
+        Integer c = 128;
+        Integer d = 128;
+        System.out.println(a == b);
+        System.out.println(c == d);
+        System.out.println(a.equals(b));
+        System.out.println(c.equals(d));
     }
 }
 ```
@@ -59,29 +80,23 @@ public class FormAge {
 **Expected output**
 
 ```output
-24
-24
 true
 false
+true
+true
 ```
 
-`typed` is text, not a number. `parseInt` turns it into the `int` 24. `boxed = age` is an autobox. `again = boxed` is an unbox. Both prints are 24, because the number survived. A wrapper can go around and become a primitive again, as long as it is not `null`.
+`a` and `b` are both `valueOf(127)`, one cached object, so `==` is true. `c` and `d` are two objects that each hold 128, so `==` is false. `equals` is true both times because the numbers match. The fix for a mark check is `equals`. Changing the test from 127 to 128 without changing `==` to `equals` is how a green test becomes a red one.
 
-#### 2.2 null unbox crashes
+Adding unboxes. Guess the line.
 
-```java UnboxTrap.java run
-public class UnboxTrap {
+```java UnboxSum.java run
+public class UnboxSum {
     public static void main(String[] args) {
-        // unboxing a null Integer throws NullPointerException
-        Integer empty = null;
-        String result;
-        try {
-            int value = empty;
-            result = String.valueOf(value);
-        } catch (NullPointerException ex) {
-            result = "null unbox";
-        }
-        System.out.println(result);
+        // + unboxes, then the result is a primitive
+        Integer marks = 40;
+        int total = marks + 2;
+        System.out.println(total);
     }
 }
 ```
@@ -89,169 +104,101 @@ public class UnboxTrap {
 **Expected output**
 
 ```output
-null unbox
+42
 ```
 
-`null` and `0` are different. `intValue` does not give zero on `null`. It falls. An old habit can think that empty means zero. Java's unbox does not accept that. If you want zero, write it yourself: if null then 0, otherwise `intValue`. Your code should make that decision, not a silent conversion.
+`marks + 2` opens the envelope, adds 2, and stores an `int`. The printed value is 42, a primitive, so there is no cache question on `total`. If `marks` were null, this line would throw. The fix is the null test before the plus. This program's `marks` is 40, so it does not throw.
 
-#### 3.1 parseInt and valueOf
+Text to a number, two ways. Guess both lines.
 
-`Integer.valueOf(String)` returns an `Integer` object. Inside, it parses and then boxes. `Integer.valueOf(int)` returns an object directly, and the cache path is here. The name is the same, and the parameter is different. That is an overload. The String version is a parse. The int version is a box.
+```java ParseCheck.java run
+public class ParseCheck {
+    public static void main(String[] args) {
+        // parseInt is the primitive; valueOf is the object
+        int plain = Integer.parseInt("86");
+        Integer box = Integer.valueOf("86");
+        System.out.println(plain);
+        System.out.println(box);
+    }
+}
+```
 
-#### 3.2 Integer cache from -128 to 127
+**Expected output**
 
-`equals` looks at the number. `Integer.valueOf(200).equals(Integer.valueOf(200))` will be true, even if `==` is false. Match a payment, a fee, and an age on a wrapper with `equals`, or unbox and use `==` on `int`. Leave `==` only when you are asking about identity on purpose. On an everyday number you are not asking about identity.
+```output
+86
+86
+```
 
-> Remember this: the Integer cache runs from -128 to 127. Outside that range, == can call two wrappers different, even when the number is the same. For a number, use equals.
+Both lines look the same because printing an `Integer` prints the number. The types differ. `plain` is an `int`. `box` is an object, and 86 is inside the cache. `"8a"` would throw `NumberFormatException` from either call. That text is not run. Catch it when a person typed the string.
 
-## Dry run
+Try it yourself. `Integer a = 100; Integer b = 100; Integer c = 200; Integer d = 200;` What do `a == b`, `c == d`, and `c.equals(d)` print?
 
-FormAge prints 24. The form text was parsed into a number, and 24 is that number. If the text had not been a whole number, parseInt would throw. UnboxTrap prints null unbox. The code caught the failure of unboxing a null Integer. The word null in that line is the lesson: the wrapper was null, and the primitive conversion could not run.
+:::answer
+a == b is true because 100 is inside -128 to 127 and both variables share the cached object. c == d is false because 200 is outside the cache and each valueOf allocates. c.equals(d) is true because the numbers match. Use equals when the question is the number.
+:::
 
 ## Common mistakes
 
-- Integer a = 200; Integer b = 200; and trusting a == b. The cache does not promise that.
-- Unboxing a null Integer into an int.
-- Using a wrapper in a tight arithmetic loop and paying for boxing on every step.
-- parseInt on blank text. It throws NumberFormatException. Check the text first.
+- Using `==` on two `Integer` variables because it worked for 127.
+- Unboxing a null `Integer` in `marks + 1` and not expecting `NullPointerException`.
+- Treating `parseInt` and `valueOf` as the same type. One is `int`, one is `Integer`.
+- Using a wrapper for every local that is never null. An `int` is simpler and cannot surprise you with the cache.
+- Catching the format error and continuing with 0, which hides a bad string the way an empty catch hides a fee.
+- Assuming `Double` has the same cache trick. Compare wrappers with `equals`.
 
 ## Summary
 
-- **1. Why wrappers.** `Integer age = Integer.valueOf(24)` is an object of that same number.
-- **2. Boxing.** Autoboxing is the conversion in which the compiler turns a primitive into a wrapper.
-- **3. Parsing and cache.** `Integer.parseInt(String)` returns a primitive `int`.
-- Read the trace again, including the empty input and the one-item case.
-- **5. Edge.** One null `Integer` inside a list is one item, size `1`, and the value is null. An empty list has size `0`, and that list is a real object. Unboxing with `int value = blank` throws `NullPointerException` on null. If the code wants zero, write that choice: null becomes `0`, otherwise use the number.
+- **The envelope.** `Integer` holds an `int` and can be null. An `int` cannot.
+- **The cache.** `valueOf` reuses one object from -128 through 127. 128 is a new object every time.
+- **equals.** It compares the number. `==` compares the object, which the cache makes look like a number check until it does not.
+- **Unbox.** Arithmetic opens the envelope. A null envelope throws.
+- **Text.** `parseInt` returns an `int`. `valueOf` returns an `Integer`.
+
+Next, a list that grows. The shelf on the library card was a fixed array. `ArrayList` is the type that adds a slot when you need one, and the element type will be written in angle brackets.
 
 ## Practice
 
-1. Why can `int` not be `null`, and why can `Integer`? Which type is better for an empty age on a form?
+1. `Integer a = 127; Integer b = 127; Integer c = 128; Integer d = 128;` What do `a == b` and `c == d` print, and what does `c.equals(d)` print?
 
 :::answer
-**Answer:** `int` cannot be `null` because a primitive has no reference. It always holds some number. `Integer` is an object, so its reference can be `null`, which means there is no object.
-
-```java NullAgeAnswer.java run
-public class NullAgeAnswer {
-    public static void main(String[] args) {
-        // a blank form age fits in Integer; int must hold a number
-        Integer blank = null;
-        int filled = 24;
-        int zero = 0;
-        System.out.println(blank == null);
-        System.out.println(filled);
-        System.out.println(zero);
-    }
-}
-```
-
-**Expected output**
-
-```output
-true
-24
-0
-```
+a == b prints true. Both are the cached object for 127. c == d prints false. 128 is outside the cache, so each assignment creates a new Integer. c.equals(d) prints true because both objects hold 128. A check that used == for marks would pass the 127 case and fail the 128 case with no exception.
 :::
 
-2. Why does `ArrayList<int>` not compile? If you want to keep a number in a list, what type will you write?
+2. `Integer marks = null;` and the next line is `int total = marks + 2;` What happens, and what is the fix if a missing mark should not crash?
 
 :::answer
-**Answer:** `ArrayList<int>` does not compile because a type argument has to be a reference type. `int` is a primitive, not a class. To keep a number in a list, write `List<Integer>` or `ArrayList<Integer>`. On `add(24)` the compiler turns `24` into an `Integer`. 1.
-
-```java ListIntegerAnswer.java run
-import java.util.ArrayList;
-import java.util.List;
-
-public class ListIntegerAnswer {
-    public static void main(String[] args) {
-        // a list stores Integer objects, not the primitive int
-        List<Integer> ages = new ArrayList<>();
-        ages.add(24);
-        System.out.println(ages.get(0));
-        System.out.println(ages.size());
-        System.out.println(new ArrayList<Integer>().isEmpty());
-    }
-}
-```
-
-**Expected output**
-
-```output
-24
-1
-true
-```
-:::
-
-3. Which method does the compiler insert on `Integer boxed = age`? Which method on `int again = boxed`?
-
-:::answer
-**Answer:** On `Integer boxed = age` the compiler inserts `Integer.valueOf(age)`. That conversion is autoboxing: primitive to wrapper. On `int again = boxed` the compiler inserts `boxed.intValue()`. That conversion is unboxing: wrapper to primitive. `age` holds `24`. 1. `int age = 24` is a primitive.
-
-```java BoxUnboxAnswer.java run
-public class BoxUnboxAnswer {
-    public static void main(String[] args) {
-        // the short assignments are valueOf and intValue
-        int age = 24;
-        Integer boxed = Integer.valueOf(age);
-        int again = boxed.intValue();
-        Integer shortForm = age;
-        int shortAgain = shortForm;
-        System.out.println(age);
-        System.out.println(again);
-        System.out.println(shortAgain);
-    }
-}
-```
-
-**Expected output**
-
-```output
-24
-24
-24
-```
+The line throws NullPointerException. The plus unboxes marks, and there is no int inside null. The fix is to test marks == null before the arithmetic and skip the add, or to keep an int when a mark is always present. Printing marks == null is safe and does not throw. The unbox is the crash.
 :::
 
 ## Interview Q&A
 
 :::qa
-How is a wrapper class different from a primitive?
+Why is == true for two Integer values of 127 and false for 128?
 ---
-A primitive is a direct value. `int`, `double`, and `boolean` cannot be null and they have no methods. A wrapper is the object of that value. `Integer` is the object of `int`, `Character` is the object of `char`, and `Boolean` is the object of `boolean`.
+Integer a = 127 is compiled as Integer.valueOf(127). valueOf returns one cached object for every value from -128 through 127, so both variables point at that object and == is true. valueOf(128) allocates a new object on each call, so == is false even though both hold 128. equals is true in both cases because it compares the number. The cache is a memory choice. It is not a numeric comparison.
 :::
 
 :::qa
-What do autoboxing and unboxing do?
+What is autoboxing?
 ---
-Autoboxing turns a primitive into a wrapper. Behind `Integer boxed = age` is `Integer.valueOf(age)`. Unboxing turns a wrapper into a primitive. Behind `int again = boxed` is `boxed.intValue()`. In `FormAge`, the print after both is still 24. This conversion falls when the wrapper is null.
+The compiler inserts valueOf when you assign an int to an Integer, and it inserts the unbox when you use an Integer as an int. Integer marks = 40 and int total = marks + 2 are the two directions. You do not write the conversion. You are still responsible for null. Unboxing null throws NullPointerException. A primitive int cannot be null, which is why the crash appears only on the wrapper.
 :::
 
 :::qa
-What is the difference between parseInt and valueOf?
+When do you choose parseInt instead of valueOf?
 ---
-`Integer.parseInt("24")` returns the primitive 24. If the text is bad, a `NumberFormatException` arrives. `Integer.valueOf("24")` returns an `Integer` object. `Integer.valueOf(24)` also returns an object, and it uses the cache from `-128` to `127`. The name is one, and the parameter says whether a parse or a box is happening.
+parseInt returns an int. Use it when you will do arithmetic and the text is required. valueOf returns an Integer, using the cache when the number is inside -128 to 127. Use it when the next variable is an object, including a value you might later set to null. Both throw NumberFormatException on text that is not a number. That exception is unchecked. Catch it when a person typed the text. Do not catch it and pretend the number was 0 unless 0 is an honest fallback you show the user.
 :::
 
 :::qa
-How does the Integer cache fool ==?
+Why can an Integer be null and an int cannot?
 ---
-`valueOf` can give the same cached object from `-128` to `127`. In `FormAge`, `valueOf(127) == valueOf(127)` is true, because both references point at one object. `valueOf(200) == valueOf(200)` is false, because 200 is outside that promise and two different objects can be created. The number is the same, and `==` is false.
+int is the bits of the number. There is no extra state for "missing". Integer is a reference. The reference can point at no object, which is null. That is why a missing mark is an Integer and a mark that is always present can stay an int. The cost of the object is the null you must test before you unbox. Adding a null Integer is the crash. Comparing it with == against another Integer is the cache trap. equals is the number check, after you know it is not null.
 :::
 
 :::qa
-What happens when null is placed into an int?
+Should every number be an Integer so null is available?
 ---
-The compiler writes an unbox, which means `intValue()`. That call on `null` is a `NullPointerException`. `UnboxTrap` does this inside the try, and the catch keeps `null unbox`. The `String.valueOf` line never runs, because the fall happens before it. `null` is not zero. Unbox does not fill in zero.
+No. A loop index, a count, and a total that always exists should be int. You cannot forget to unbox them, and == means numeric equality. Use Integer at the boundary where absence is real: a form field the student left blank, a column that allows null. Inside the calculation, unbox once after the null check and keep an int. The cache surprise lives only on the wrapper.
 :::
-
-## Problems
-
-Read these next. They are the official pages for this chapter.
-
-1. [Number classes](https://docs.oracle.com/javase/tutorial/java/data/numberclasses.html)
-2. [Integer](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html)
-3. [Numbers and strings](https://docs.oracle.com/javase/tutorial/java/data/index.html)
-4. [Autoboxing](https://docs.oracle.com/javase/tutorial/java/data/autoboxing.html)
-5. [Primitive types](https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html)
-6. [Object](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)

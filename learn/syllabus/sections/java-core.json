@@ -225,11 +225,9 @@
       "slug": "wrapper-classes",
       "title": "Wrapper classes",
       "titleEn": "Wrapper Classes",
-      "summary": "Integer aur autoboxing, aur parse methods.",
-      "summaryEn": "Integer, autoboxing, and the parse methods.",
-      "status": "soon",
-      "cover": "Integer cache -128..127: 127 pe == true, 128 pe false. Autoboxing. Null unbox pe NPE. parseInt vs valueOf. equals, == nahi.",
-      "coverEn": "Integer cache -128..127: == is true for 127 and false for 128. Autoboxing pitfalls. NPE on unboxing null. parseInt vs valueOf. equals, not ==."
+      "summary": "Integer object hai. 127 pe == true, 128 pe false. equals use karo.",
+      "summaryEn": "Integer is an object. == is true for 127 and false for 128. Use equals.",
+      "status": "ready"
     },
     {
       "slug": "lists",
