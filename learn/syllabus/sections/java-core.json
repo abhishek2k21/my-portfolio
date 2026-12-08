@@ -249,11 +249,9 @@
       "slug": "maps",
       "title": "Maps",
       "titleEn": "Maps",
-      "summary": "HashMap key se value. Bucket aur hash yahin samajh aate hain.",
-      "summaryEn": "HashMap goes from key to value. Buckets and the hash belong here.",
-      "status": "soon",
-      "cover": "Hash, buckets, collisions, treeification, load factor 0.75, resize. Table: HashMap vs TreeMap vs LinkedHashMap vs Hashtable vs ConcurrentHashMap.",
-      "coverEn": "Hashing, buckets, collisions, treeification, load factor 0.75, resize. Table: HashMap vs TreeMap vs LinkedHashMap vs Hashtable vs ConcurrentHashMap."
+      "summary": "Map key se value. Same key value badalti hai. Load factor 0.75.",
+      "summaryEn": "A map goes from key to value. The same key replaces the value. The load factor is 0.75.",
+      "status": "ready"
     },
     {
       "slug": "comparable-comparator",
