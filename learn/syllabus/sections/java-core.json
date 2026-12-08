@@ -145,21 +145,17 @@
       "slug": "static-members",
       "title": "static",
       "titleEn": "Static Members",
-      "summary": "static class ka hota hai, ek object ka nahi.",
-      "summaryEn": "static belongs to the class, not to one object.",
-      "status": "soon",
-      "cover": "Ek copy class pe. static method instance field nahi padh sakta. User state pe static mat lagao.",
-      "coverEn": "One copy on the class. A static method cannot read an instance field. Do not put user state in static."
+      "summary": "static class ka ek slot hai. User ka naam us slot mein mat rakho.",
+      "summaryEn": "static is one slot on the class. Do not keep a user's name in that slot.",
+      "status": "ready"
     },
     {
       "slug": "encapsulation",
       "title": "Encapsulation",
       "titleEn": "Encapsulation",
-      "summary": "Fields private, aur bahar sirf methods.",
-      "summaryEn": "Fields stay private, and the outside uses methods.",
-      "status": "soon",
-      "cover": "private fields, setter mein invariant. Sirf private likh dena encapsulation nahi.",
-      "coverEn": "private fields, invariants in setters. Marking a field private is not the whole idea."
+      "summary": "Fields private rehte hain. Method galat value mana karti hai.",
+      "summaryEn": "Fields stay private. The method refuses a value that breaks the rule.",
+      "status": "ready"
     },
     {
       "slug": "inheritance",
