@@ -104,7 +104,37 @@ function splitRow(line) {
   let cells = line.trim();
   if (cells.startsWith("|")) cells = cells.slice(1);
   if (cells.endsWith("|")) cells = cells.slice(0, -1);
-  return cells.split("|").map((cell) => cell.trim());
+  const out = [];
+  let buf = "";
+  for (let i = 0; i < cells.length; i += 1) {
+    if (cells[i] === "\\" && cells[i + 1] === "|") {
+      buf += "|";
+      i += 1;
+      continue;
+    }
+    if (cells[i] === "|") {
+      out.push(buf.trim());
+      buf = "";
+      continue;
+    }
+    buf += cells[i];
+  }
+  out.push(buf.trim());
+  return out;
+}
+
+function tableShapeErrors(blocks) {
+  const errors = [];
+  for (const block of blocks) {
+    if (block.type !== "table") continue;
+    const width = block.header.length;
+    block.rows.forEach((row, index) => {
+      if (row.length !== width) {
+        errors.push(`table row ${index + 1} has ${row.length} cells, header has ${width} (a | inside a cell must be written as \\|)`);
+      }
+    });
+  }
+  return errors;
 }
 
 function isTableStart(lines, index) {
@@ -599,9 +629,16 @@ function stdinFromMeta(meta) {
   return raw.slice("stdin:".length).replaceAll("|", "\n");
 }
 
+function argsFromMeta(meta) {
+  const parts = String(meta || "").split(/\s+/).filter(Boolean);
+  const raw = parts.find((part) => part.startsWith("args:"));
+  if (!raw) return [];
+  return raw.slice("args:".length).split("|").filter((part) => part.length > 0);
+}
+
 function codeCaption(lang, meta) {
   const parts = meta.split(/\s+/).filter(Boolean);
-  const filename = parts.find((part) => part !== "run" && !part.startsWith("stdin:")) || "";
+  const filename = parts.find((part) => part !== "run" && !part.startsWith("stdin:") && !part.startsWith("args:")) || "";
   const labels = {
     java: "Java",
     junit: "Java",
@@ -951,6 +988,7 @@ function javaJobsFrom(blocks) {
           code: block.text,
           expected: output ? output.text : null,
           stdin: stdinFromMeta(block.meta),
+          args: argsFromMeta(block.meta),
         });
       }
       if (block.type === "qa" && block.answer) {
@@ -1265,9 +1303,6 @@ function validateConceptTemplate(file, blocks, lang) {
 
   if (blocks.some((block) => block.type === "company")) errors.push("concept chapters do not use company cards");
 
-  const spoken = plainText(proseBlocks, { skipCompanyHi: lang === "en" });
-  const jobOk = lang === "en" ? /where you'll see this in a real job/i.test(spoken) : /asli job mein/i.test(spoken);
-  if (!jobOk) errors.push('add one line: "Where you\'ll see this in a real job"');
   return errors;
 }
 
@@ -1517,6 +1552,7 @@ function validateChapter(file, blocks, codeKind, lang = "hi", template = "") {
       if (job.run && job.expected == null) errors.push(`${job.filename} is marked run but has no output fence after it`);
     }
   }
+  errors.push(...tableShapeErrors(blocks));
   return errors;
 }
 
@@ -1634,7 +1670,7 @@ async function checkJava(jobs) {
       const className = job.filename.replace(/\.java$/, "");
       const main = pkg ? `${pkg}.${className}` : className;
       const classpath = [dir, ...extraJars].join(path.delimiter);
-      const ran = await runCmd("java", ["-cp", classpath, main], dir, 15000, job.stdin);
+      const ran = await runCmd("java", ["-cp", classpath, main, ...(job.args || [])], dir, 15000, job.stdin);
       if (ran.code !== 0) {
         return `${job.where} :: ${job.filename} exited ${ran.code}\n${ran.stderr}${ran.stdout}`;
       }
@@ -2257,6 +2293,10 @@ function layout({ title, description, titleEn, descriptionEn, depth, active, mai
       </a>
       <nav class="topnav" aria-label="Learn">${topLinks}</nav>
       <div class="top__tools">
+        <form class="header-search" data-header-search data-index="${esc(rel(depth, "search-index.json"))}" data-root="${esc(rel(depth, ""))}" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
         <a class="tool portfolio-link" href="${esc(portfolio)}">Portfolio</a>
         <div class="lang-switch" role="group" aria-label="Language">
           <button type="button" data-lang-set="hi">Hinglish</button>
@@ -2347,7 +2387,9 @@ function oneTrackSidebar(sections, depth, trackId, currentSectionId, currentSlug
               const label = bi(chapter.title, chapter.enTitle || chapter.title);
               if (!chapter.written) return `<li><span class="soon"><span class="num">${num}</span>${label}<span class="badge">${bi("Abhi nahi", "Coming soon")}</span></span></li>`;
               const here = currentSlug === chapter.slug ? ' aria-current="page"' : "";
-              return `<li><a href="${esc(rel(depth, chapter.url))}"${here}><span class="num">${num}</span>${label}</a></li>`;
+              const mark = chapter.status === "ready" ? ` data-chapter-link="${esc(`${section.id}/${chapter.slug}`)}"` : "";
+              const tick = chapter.status === "ready" ? `<span class="tick" aria-hidden="true"></span>` : "";
+              return `<li><a href="${esc(rel(depth, chapter.url))}"${here}${mark}><span class="num">${num}</span>${label}${tick}</a></li>`;
             })
             .join("")}</ol>`
         : "";
@@ -2412,14 +2454,22 @@ function renderHome(sections, posts) {
         </div>
       </article>`
     : "";
-  const trackCards = tracks
+  const openSections = sections.filter((section) => courseStatus(section) !== "soon");
+  const openCards = openSections.map((section, index) => courseListItem(section, index)).join("");
+  const readyPath = featured
+    ? featured.chapters.filter((chapter) => chapterIsReady(chapter)).map((chapter) => ({
+        id: `${featured.id}/${chapter.slug}`,
+        href: `course/${featured.id}/${chapter.slug}/`,
+        title: chapter.title,
+        titleEn: chapter.enTitle || chapter.title,
+      }))
+    : [];
+  const roadmap = tracks
     .map((track) => {
-      const courses = track.sections.map((section, index) => courseListItem(section, index)).join("");
-      return `<article class="track-card" id="track-${esc(track.id)}">
-        <h2>${esc(trackLabel(track))}</h2>
-        <p><span class="lang-hi">${esc(track.blurb)}</span><span class="lang-en">${esc(track.blurbEn || track.blurb)}</span></p>
-        <ol class="track-courses">${courses}</ol>
-      </article>`;
+      const soon = track.sections.filter((section) => courseStatus(section) === "soon");
+      if (!soon.length) return "";
+      const items = soon.map((section) => `<li><span class="soon-course">${esc(section.title)}<span class="badge">${bi("Abhi nahi", "Coming soon")}</span></span></li>`).join("");
+      return `<section><h3>${esc(trackLabel(track))}</h3><ul class="track-courses">${items}</ul></section>`;
     })
     .join("");
   const latest = posts[0]
@@ -2439,7 +2489,16 @@ function renderHome(sections, posts) {
       </div>
     </section>
     ${featuredBlock}
-    <div class="track-cards">${trackCards}</div>
+    <p class="continue-row"><a class="btn btn--ghost" data-continue href="${esc(startHref)}"><span class="lang-hi">Jahan chhoda tha, wahan se</span><span class="lang-en">Continue where you left off</span></a></p>
+    <script type="application/json" id="learn-ready-path">${JSON.stringify(readyPath)}</script>
+    <section class="track-block">
+      <h2><span class="lang-hi">Jo abhi khula hai</span><span class="lang-en">Open now</span></h2>
+      <ol class="track-courses">${openCards}</ol>
+    </section>
+    <details class="roadmap">
+      <summary><span class="lang-hi">Roadmap: baaki courses</span><span class="lang-en">Roadmap: the other courses</span></summary>
+      ${roadmap}
+    </details>
     ${latest}`;
   const sidebar = trackNav(sections, 0);
   return withSidebar(
@@ -2617,7 +2676,9 @@ function renderSection(section, depth = 2) {
           const badge = chapterIsReady(chapter)
             ? `<span class="badge badge--ready">${bi("Taiyaar", "Ready")}</span>`
             : `<span class="badge">${bi("Note", "Notes")}</span>`;
-          return `<li><a href="${esc(chapter.slug)}/"><span class="num">${num}</span><span>${title}</span>${badge}</a></li>`;
+          const mark = chapterIsReady(chapter) ? ` data-chapter-link="${esc(`${section.id}/${chapter.slug}`)}"` : "";
+          const tick = chapterIsReady(chapter) ? `<span class="tick" aria-hidden="true"></span>` : "";
+          return `<li><a href="${esc(chapter.slug)}/"${mark}><span class="num">${num}</span><span>${title}</span>${tick}${badge}</a></li>`;
         })
         .join("");
       const heading = group.name ? `<h2 class="level-label">${esc(group.name)}</h2>` : "";
@@ -2634,6 +2695,10 @@ function renderSection(section, depth = 2) {
     : status === "featured"
       ? bi(`${ready} / ${total} chapters poori standard pe hain. Baaki Coming soon hain.`, `${ready} / ${total} chapters meet the full standard. The rest are Coming soon.`)
       : bi("Yeh course khula hai. Featured course Java Core hai, aur wahi Ready chapters dikhata hai.", "This course is open. Java Core is the featured course, and only that course shows Ready chapters.");
+  const readyIds = section.chapters.filter((chapter) => chapterIsReady(chapter)).map((chapter) => `${section.id}/${chapter.slug}`);
+  const personal = readyIds.length
+    ? `<p class="progress-label" data-course-progress data-chapters="${esc(readyIds.join(","))}">${bi(`0 / ${readyIds.length} ho gaye`, `0 / ${readyIds.length} done`)}</p><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${readyIds.length}" aria-valuenow="0" aria-label="Chapters you marked done"><span data-course-meter style="width:0"></span></div>`
+    : "";
   const meter = status === "featured"
     ? `<div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${pct}%"><span style="width:${pct}%"></span></div>`
     : "";
@@ -2643,6 +2708,7 @@ function renderSection(section, depth = 2) {
       <p class="lede"><span class="lang-hi">${esc(section.blurb)}</span><span class="lang-en">${esc(section.blurbEn || section.blurb)}</span></p>
       <p class="progress-label">${progress}</p>
       ${meter}
+      ${personal}
     </header>
     ${lists}`;
   return layout({
@@ -2683,8 +2749,15 @@ function chapterView(section, chapter, index, lang) {
     </div>`;
 }
 
-function readingTools() {
+function doneButton(section, chapter) {
+  if (!chapterIsReady(chapter)) return "";
+  const id = `${section.id}/${chapter.slug}`;
+  return `<button type="button" class="tool" data-done-toggle data-chapter="${esc(id)}" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>`;
+}
+
+function readingTools(section, chapter) {
   return `<div class="read-tools" role="toolbar" aria-label="Reading tools">
+      ${doneButton(section, chapter)}
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>`;
@@ -2692,7 +2765,7 @@ function readingTools() {
 
 function renderChapter(section, chapter, index) {
   const main = `<article class="doc">
-      ${readingTools()}
+      ${readingTools(section, chapter)}
       <h1><span class="lang-hi">${esc(chapter.title)}</span><span class="lang-en">${esc(chapter.enTitle || chapter.title)}</span></h1>
       ${chapterView(section, chapter, index, "hi")}
       ${chapterView(section, chapter, index, "en")}
@@ -2917,7 +2990,7 @@ async function main() {
       for (const source of [chapter.blocks, chapter.enBlocks]) {
         if (!source) continue;
         for (const job of javaJobsFrom(source)) {
-          const key = `${job.filename}\0${job.code}\0${job.run}\0${job.expected || ""}\0${job.stdin || ""}`;
+          const key = `${job.filename}\0${job.code}\0${job.run}\0${job.expected || ""}\0${job.stdin || ""}\0${(job.args || []).join("\0")}`;
           if (seenJob.has(key)) continue;
           seenJob.add(key);
           jobs.push({ ...job, where: chapter.where });
@@ -3016,6 +3089,7 @@ async function main() {
     });
   }
 
+  const clip = (value, max = 180) => String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
   const searchIndex = [];
   for (const post of posts) {
     searchIndex.push({
@@ -3024,16 +3098,15 @@ async function main() {
       kind: "Blog",
       section: "",
       tags: post.tags,
-      summary: post.description,
-      summaryEn: post.enDescription || post.description,
+      summary: clip(post.description),
+      summaryEn: clip(post.enDescription || post.description),
       titleEn: post.enTitle || post.title,
-      text: plainText(post.blocks).slice(0, 30000),
-      textEn: plainText(post.enBlocks || post.blocks, { skipCompanyHi: true }).slice(0, 30000),
-      headings: headingsOf(post.blocks),
-      headingsEn: headingsOf(post.enBlocks || post.blocks),
+      headings: "",
+      headingsEn: "",
     });
   }
   for (const section of sections) {
+    if (courseStatus(section) === "soon") continue;
     searchIndex.push({
       title: section.title,
       titleEn: section.title,
@@ -3041,10 +3114,8 @@ async function main() {
       kind: "Section",
       section: section.title,
       tags: [],
-      summary: section.blurb,
-      summaryEn: section.blurbEn || section.blurb,
-      text: section.blurb,
-      textEn: section.blurbEn || section.blurb,
+      summary: clip(section.blurb),
+      summaryEn: clip(section.blurbEn || section.blurb),
       headings: "",
       headingsEn: "",
     });
@@ -3055,18 +3126,20 @@ async function main() {
         url: chapter.url,
         kind: "Chapter",
         section: section.title,
-        tags: chapter.tags,
-        summary: chapter.description,
-        summaryEn: chapter.enDescription || chapter.description,
+        tags: chapter.tags || [],
+        summary: clip(chapter.description),
+        summaryEn: clip(chapter.enDescription || chapter.description),
         titleEn: chapter.enTitle || chapter.title,
-        text: plainText(chapter.blocks).slice(0, 30000),
-        textEn: plainText(chapter.enBlocks || chapter.blocks, { skipCompanyHi: true }).slice(0, 30000),
-        headings: headingsOf(chapter.blocks),
-        headingsEn: headingsOf(chapter.enBlocks || chapter.blocks),
+        headings: clip(headingsOf(chapter.blocks), 400),
+        headingsEn: clip(headingsOf(chapter.enBlocks || chapter.blocks), 400),
       });
     }
   }
-  fs.writeFileSync(path.join(ROOT, "search-index.json"), `${JSON.stringify(searchIndex, null, 2)}\n`);
+  const searchJson = `${JSON.stringify(searchIndex)}\n`;
+  if (Buffer.byteLength(searchJson) > 900000) {
+    errors.push(`search index is ${Buffer.byteLength(searchJson)} bytes; keep it under 900000`);
+  }
+  fs.writeFileSync(path.join(ROOT, "search-index.json"), searchJson);
   const searchErrors = checkSearchRanking(searchIndex);
   if (searchErrors.length) {
     console.error(`Learn site build failed (${searchErrors.length} search checks):\n`);

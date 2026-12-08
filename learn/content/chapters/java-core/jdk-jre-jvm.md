@@ -32,7 +32,7 @@ JVM memory bhi rakhti hai. Objects heap pe rahenge, method calls stack use karen
 :::diagram
 title: Source se chalte main tak
 caption: javac source file se HelloCampus.class likhta hai. java command JVM se main shuru karwati hai. Processor .java text nahi padhta.
-lane: HelloCampus.java | javac | HelloCampus.class | JVM
+lane: Hello.java | javac | Hello.class bytecode | JVM interpreter and JIT | OS and CPU
 :::
 
 ### JRE runtime ka bundle hai

@@ -39,7 +39,7 @@ Condition `boolean` honi chahiye. `age >= 18` boolean hai. `age = 18` assignment
 | --- | --- | --- |
 | Kya hai | Boolean test, pehla false ho to agla | Ek value se milte case pe jump |
 | Syntax | `if (age >= 18) { } else if (age >= 13) { }` | `switch (day) { case 2: ... break; }` |
-| Kab use karo | Range, aur `&&` ya `||` | Day code, status, kuch exact values |
+| Kab use karo | Range, aur conditions jise and / or se jodo | Day code, status, kuch exact values |
 | Speed ya memory | Order mein test; baad wale skip | Jump; thode cases pe sasta |
 | Common pitfall | Chauda test pehle, patla kabhi nahi chalta | `break` nahi, agla case bhi chalta hai |
 
@@ -111,6 +111,37 @@ Tuesday: paneer
 :::answer
 "Not yet". `>` 18 ko shamil nahi karta. Is example mein vote ki umar `>= 18` hai. Ek nishaan darwaza badal deta hai. `else` ko dosh dene se pehle operator padho.
 :::
+
+74 kam se kam 40 hai, aur abhi 75 nahi, isliye andar wala `else` chalta hai. Ternary wahi pass sawal ek expression mein poochta hai.
+
+```java NestedGate.java run
+public class NestedGate {
+    public static void main(String[] args) {
+        // The inner test runs only when the outer one is true
+        int marks = 74;
+        if (marks >= 40) {
+            if (marks >= 75) {
+                System.out.println("pass with merit");
+            } else {
+                System.out.println("pass");
+            }
+        } else {
+            System.out.println("fail");
+        }
+        String result = marks >= 40 ? "pass" : "fail";
+        System.out.println(result);
+    }
+}
+```
+
+**Expected output**
+
+```output
+pass
+pass
+```
+
+Bahar wala test gate hai. Andar wala test sirf uske liye chalta hai jo pehle se andar hai. Ternary operators chapter ka chhota form hai, ek value ke liye, blocks ke nest ke liye nahi.
 
 ## Common mistakes
 

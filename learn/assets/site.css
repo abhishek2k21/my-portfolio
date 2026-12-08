@@ -1,4 +1,4 @@
-/* Learn site. Own look: warm paper, serif lessons, forest-green marks.
+/* Learn site. Own look: warm paper, Plus Jakarta Sans, forest-green marks.
    Diagrams use self-hosted Plus Jakarta Sans. No Google font hotlink. */
 
 @font-face {
@@ -525,6 +525,43 @@ main,
   margin: 0 0 0.9rem;
 }
 
+.header-search { position: relative; }
+.header-search input {
+  font: inherit;
+  min-height: 44px;
+  width: min(16rem, 42vw);
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-raise);
+  color: var(--ink);
+}
+.header-results {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  width: min(22rem, 80vw);
+  background: var(--bg-raise);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 0.3rem;
+}
+.header-results a {
+  display: block;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.header-results a:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.tick::before { content: ""; }
+a.is-done .tick::before { content: "✓ "; color: var(--accent); font-weight: 700; }
+.continue-row { margin: 0.8rem 0 0; }
+.roadmap { margin-top: 1.4rem; }
+.roadmap summary { cursor: pointer; font-weight: 650; min-height: 44px; }
+.roadmap section { margin-top: 0.8rem; }
+
 .chapter-nav .soon { flex-wrap: wrap; gap: 0.35rem; }
 
 .meta {
@@ -871,6 +908,8 @@ html:fullscreen .shell {
   .portfolio-link,
   [data-sidebar-toggle] { display: none; }
   .menu-btn { display: inline-flex; }
+  .header-search { flex: 1 1 100%; }
+  .header-search input { width: 100%; }
   .shell {
     grid-template-columns: minmax(0, 1fr);
     width: min(1120px, calc(100% - 1.25rem));

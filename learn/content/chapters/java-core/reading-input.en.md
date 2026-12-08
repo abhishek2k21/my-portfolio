@@ -101,6 +101,33 @@ You need a name and then an age, and you call `nextInt` for the age first, then 
 `nextInt` leaves the newline sitting in the stream. The following `nextLine` reads that leftover empty piece and returns an empty string. Read the name with `nextLine` first, or after `nextInt` call `nextLine` once to discard the leftover line and then call `nextLine` again for the real name.
 :::
 
+Type the age, press Enter, then the name. `nextInt` reads 17 and leaves the newline. The extra `nextLine` eats that newline. The next `nextLine` reads Rahul. `+` joins the greeting, which you met with operators.
+
+```java NameAfterAge.java run stdin:17|Rahul
+import java.util.Scanner;
+
+public class NameAfterAge {
+    public static void main(String[] args) {
+        // nextInt leaves the newline; the next nextLine eats it
+        Scanner scanner = new Scanner(System.in);
+        int age = scanner.nextInt();
+        scanner.nextLine();
+        String name = scanner.nextLine();
+        System.out.println("Hello, " + name);
+        System.out.println(age);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Hello, Rahul
+17
+```
+
+Skip the extra `nextLine` and the name comes back empty, because that call consumes only the leftover newline. The fix is the extra call, shown above, not a second scanner.
+
 ## Common mistakes
 
 - Forgetting `import java.util.Scanner;`. The name `Scanner` is not in the default set of names.

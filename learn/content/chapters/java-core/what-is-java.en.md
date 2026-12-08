@@ -2,7 +2,7 @@
 title: What Java Is
 slug: what-is-java
 section: java-core
-description: A programming language is a strict way to write instructions. Java is one of those languages, and this chapter is only about that.
+description: James Gosling's language is a strict way to write instructions, and this chapter is only about that.
 tags: [java, history, programming]
 template: concept
 code: none

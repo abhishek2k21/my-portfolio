@@ -86,6 +86,14 @@
       "status": "ready"
     },
     {
+      "slug": "marks-report",
+      "title": "Project: Marks Report",
+      "titleEn": "Project: Marks Report",
+      "summary": "Paanch marks padho. Total, average, highest, lowest, grade, aur har subject ka pass ya fail.",
+      "summaryEn": "Read five marks. Print the total, average, highest, lowest, grade, and pass or fail for each subject.",
+      "status": "ready"
+    },
+    {
       "slug": "strings",
       "title": "Strings",
       "titleEn": "Strings",
@@ -186,6 +194,16 @@
       "coverEn": "Which method runs on a parent reference. Field hiding is not polymorphic."
     },
     {
+      "slug": "project-library-card",
+      "title": "Project: Library card",
+      "titleEn": "Project: Library Card",
+      "summary": "Strings aur classes se ek chhota card. Abhi Coming soon.",
+      "summaryEn": "A small card using strings and classes. Coming soon.",
+      "status": "soon",
+      "cover": "Sirf tab tak ka syntax. Table: String vs StringBuilder. equals vs ==.",
+      "coverEn": "Only syntax taught by then. Table: String vs StringBuilder vs StringBuffer, and == vs equals."
+    },
+    {
       "slug": "abstract-classes",
       "title": "Abstract classes",
       "titleEn": "Abstract Classes",
@@ -232,8 +250,8 @@
       "summary": "Integer aur autoboxing, aur parse methods.",
       "summaryEn": "Integer, autoboxing, and the parse methods.",
       "status": "soon",
-      "cover": "Integer cache -128..127, autoboxing, null unbox pe NPE, parseInt vs valueOf. equals, == nahi.",
-      "coverEn": "Integer cache -128..127, autoboxing pitfalls, NPE on unboxing null, parseInt vs valueOf. equals, not ==."
+      "cover": "Integer cache -128..127: 127 pe == true, 128 pe false. Autoboxing. Null unbox pe NPE. parseInt vs valueOf. equals, == nahi.",
+      "coverEn": "Integer cache -128..127: == is true for 127 and false for 128. Autoboxing pitfalls. NPE on unboxing null. parseInt vs valueOf. equals, not ==."
     },
     {
       "slug": "lists",
@@ -242,8 +260,8 @@
       "summary": "ArrayList grow karti hai. LinkedList alag trade-off hai.",
       "summaryEn": "ArrayList grows. LinkedList is a different trade-off.",
       "status": "soon",
-      "cover": "ArrayList growth (about 1.5x), LinkedList trade-off, ConcurrentModificationException. Table: ArrayList vs LinkedList.",
-      "coverEn": "ArrayList growth (about 1.5x), LinkedList trade-offs, ConcurrentModificationException. Table: ArrayList vs LinkedList."
+      "cover": "ArrayList growth lagbhag 1.5x, LinkedList trade-off, ConcurrentModificationException, asList fixed size. Table: ArrayList vs LinkedList.",
+      "coverEn": "ArrayList growth about 1.5x, LinkedList trade-offs, ConcurrentModificationException, asList fixed-size caveat. Table: ArrayList vs LinkedList."
     },
     {
       "slug": "sets",
@@ -286,6 +304,16 @@
       "coverEn": "Type erasure, do not use raw types, simple bounds."
     },
     {
+      "slug": "project-order-book",
+      "title": "Project: Order book",
+      "titleEn": "Project: Order Book",
+      "summary": "Lists aur maps se orders. Abhi Coming soon.",
+      "summaryEn": "Orders with lists and maps. Coming soon.",
+      "status": "soon",
+      "cover": "ArrayList vs LinkedList, HashMap vs TreeMap vs LinkedHashMap vs Hashtable vs ConcurrentHashMap. asList fixed size. ConcurrentModificationException.",
+      "coverEn": "ArrayList vs LinkedList. HashMap vs TreeMap vs LinkedHashMap vs Hashtable vs ConcurrentHashMap. asList fixed-size caveat. ConcurrentModificationException."
+    },
+    {
       "slug": "file-io",
       "title": "File I/O",
       "titleEn": "File I/O",
@@ -322,8 +350,8 @@
       "summary": "filter, map, collect. Source change nahi hota jab tak aap naya collection na banao.",
       "summaryEn": "filter, map, collect. The source stays put unless you build a new collection.",
       "status": "soon",
-      "cover": "Lazy, source mutate nahi hota, terminal operation, stream dobara use nahi.",
-      "coverEn": "Lazy, source is not mutated, a terminal operation, do not reuse a stream."
+      "cover": "Lazy, terminal operation, source mutate nahi. Arrays.stream yahin aayega, arrays chapter mein nahi.",
+      "coverEn": "Lazy, a terminal operation, source is not mutated. Arrays.stream belongs here, not in the arrays chapter."
     },
     {
       "slug": "optional",
@@ -384,6 +412,16 @@
       "status": "soon",
       "cover": "Implicit final fields, equals/hashCode/toString, JavaBean nahi.",
       "coverEn": "Implicit final fields, equals/hashCode/toString, not a JavaBean."
+    },
+    {
+      "slug": "project-service-notes",
+      "title": "Project: Service notes",
+      "titleEn": "Project: Service Notes",
+      "summary": "Files, threads, aur records. Abhi Coming soon.",
+      "summaryEn": "Files, threads, and records. Coming soon.",
+      "status": "soon",
+      "cover": "Runnable vs Callable. synchronized vs Lock. stack vs heap. final vs finally vs finalize. Arrays.stream sirf streams chapter ke baad.",
+      "coverEn": "Runnable vs Callable. synchronized vs Lock. Stack vs heap. final vs finally vs finalize. Arrays.stream only after the streams chapter."
     },
     {
       "slug": "switch-expressions",

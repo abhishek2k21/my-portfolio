@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-`int` division of 100 rupees by 3 pays 33 and drops the rest, so a bill is short and no exception is thrown. A discount line in an order service does the same when `*` runs before `+` and you did not ask for that. Interviewers expect integer division, `%`, the difference between `=` and `==`, and why `==` on `double` money or on boxed `Integer` values is the wrong question. The crash is easy. The quiet rupee is the bug.
+`int` division of 100 rupees by 3 pays 33 and drops the rest, so a bill is short and no exception is thrown. A discount line in an order service does the same when `*` runs before `+` and you did not ask for that. Interviewers expect integer division, `%`, the difference between `=` and `==`, compound assignment, and the ternary. The crash is easy. The quiet rupee is the bug.
 
 ## Definition
 
@@ -47,7 +47,7 @@ An operator does not change a variable unless you assign the result back. `cups 
 | Performance or memory | A write to the slot | A compare; no new object for an `int` |
 | Common pitfall | Using it where you meant to ask a question | Using it on `double` money or on `Integer` |
 
-Which one should I pick? Store with `=`. Compare numbers with `==` only while they are primitives. For objects, including boxed integers outside -128 to 127, use `equals`. That cache is in the variables chapter.
+Which one should I pick? Store with `=`. Compare two `int` values with `==`. Object equality, including boxed `Integer`, waits for a later chapter.
 
 ### / and %
 
@@ -195,6 +195,68 @@ false
 ```
 
 Both results are false. The difference is whether `hits` moved. That is why a null check belongs on the left of `&&`: the right side never runs when the left is false.
+
+`+` on two strings joins them. It does not add character codes. You will use this when a program greets a name.
+
+```java JoinName.java run
+public class JoinName {
+    public static void main(String[] args) {
+        // + on text joins the pieces into one String
+        String greet = "Hello, " + "Meera";
+        System.out.println(greet);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Hello, Meera
+```
+
+`+=` stores the result and, for a `byte`, casts that result back to `byte`. `byte cups = cups + 1` does not compile, because `cups + 1` is an `int`. `cups += 1` does compile. `%=` keeps the remainder in the same slot.
+
+```java CompoundDemo.java run
+public class CompoundDemo {
+    public static void main(String[] args) {
+        // += casts the sum back to byte; %= keeps the remainder
+        byte cups = 1;
+        cups += 1;
+        int bill = 100;
+        bill %= 3;
+        System.out.println(cups);
+        System.out.println(bill);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+1
+```
+
+The ternary `? :` picks one of two values. It is an expression, not a branch that holds many lines. The conditionals chapter uses it next to `if`.
+
+```java TernaryDemo.java run
+public class TernaryDemo {
+    public static void main(String[] args) {
+        // The test picks one of the two values
+        int marks = 30;
+        String result = marks >= 40 ? "pass" : "fail";
+        System.out.println(result);
+    }
+}
+```
+
+**Expected output**
+
+```output
+fail
+```
+
+`>=` is the comparison from this chapter. The words `pass` and `fail` are text joined into a `String` slot. 30 is below 40, so the value after the colon is chosen.
 
 ## Common mistakes
 

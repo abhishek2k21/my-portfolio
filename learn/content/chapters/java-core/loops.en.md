@@ -128,6 +128,85 @@ public class DoWhileDemo {
 
 A `while` with the same numbers would print nothing. `do-while` prints 4, then sees that 5 is not `<= 3`, and stops. That single extra pass is the whole reason to pick it.
 
+A nested loop finishes the inner row before the outer counter moves. The line has a trailing space because each number is printed, then a space.
+
+```java TimesTable.java run
+public class TimesTable {
+    public static void main(String[] args) {
+        // The inner loop finishes one row before the outer moves on
+        for (int row = 1; row <= 2; row++) {
+            for (int col = 1; col <= 3; col++) {
+                System.out.print(row * col);
+                System.out.print(" ");
+            }
+            System.out.println();
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 3 
+2 4 6 
+```
+
+Type marks until `-1`. The `-1` is the signal to stop. It is not added.
+
+```java SentinelSum.java run stdin:10|20|-1
+import java.util.Scanner;
+
+public class SentinelSum {
+    public static void main(String[] args) {
+        // -1 is the signal to stop, not a mark to add
+        Scanner scanner = new Scanner(System.in);
+        int sum = 0;
+        int value = scanner.nextInt();
+        while (value != -1) {
+            sum = sum + value;
+            value = scanner.nextInt();
+        }
+        System.out.println(sum);
+    }
+}
+```
+
+**Expected output**
+
+```output
+30
+```
+
+`continue` skips 3. `break` leaves before 5 prints.
+
+```java BreakDemo.java run
+public class BreakDemo {
+    public static void main(String[] args) {
+        // break leaves the loop; continue skips the rest of this pass
+        for (int n = 1; n <= 5; n++) {
+            if (n == 3) {
+                continue;
+            }
+            if (n == 5) {
+                break;
+            }
+            System.out.println(n);
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+4
+```
+
+A word such as quit would need `String` comparison, which is a later chapter. `-1` uses only `int` and `while`.
+
 ## Common mistakes
 
 - Using `over < 3` when you wanted overs 1, 2, and 3. The last value never enters.

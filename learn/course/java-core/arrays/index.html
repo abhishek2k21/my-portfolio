@@ -53,6 +53,10 @@
       </a>
       <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
       <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
         <a class="tool portfolio-link" href="../../../../">Portfolio</a>
         <div class="lang-switch" role="group" aria-label="Language">
           <button type="button" data-lang-set="hi">Hinglish</button>
@@ -67,25 +71,26 @@
     <aside class="sidebar" id="sidebar">
       <p class="side-label">Site</p>
       <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
-      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a><ol class="chapter-nav"><li><a href="../../../course/java-core/what-is-java/"><span class="num">01</span><span class="lang-hi">Java kya hai</span><span class="lang-en">What Java Is</span></a></li><li><a href="../../../course/java-core/setup-hello-world/"><span class="num">02</span><span class="lang-hi">Setup aur Hello World</span><span class="lang-en">Setup and Hello World</span></a></li><li><a href="../../../course/java-core/jdk-jre-jvm/"><span class="num">03</span><span class="lang-hi">JDK, JRE, aur JVM</span><span class="lang-en">JDK, JRE, and the JVM</span></a></li><li><a href="../../../course/java-core/program-anatomy/"><span class="num">04</span><span class="lang-hi">Program ka shape</span><span class="lang-en">The Shape of a Program</span></a></li><li><a href="../../../course/java-core/variables/"><span class="num">05</span><span class="lang-hi">Variables aur types</span><span class="lang-en">Variables and Types</span></a></li><li><a href="../../../course/java-core/operators/"><span class="num">06</span><span class="lang-hi">Operators</span><span class="lang-en">Operators</span></a></li><li><a href="../../../course/java-core/reading-input/"><span class="num">07</span><span class="lang-hi">Input padhna</span><span class="lang-en">Reading Input</span></a></li><li><a href="../../../course/java-core/conditionals/"><span class="num">08</span><span class="lang-hi">Conditionals</span><span class="lang-en">Conditionals</span></a></li><li><a href="../../../course/java-core/loops/"><span class="num">09</span><span class="lang-hi">Loops</span><span class="lang-en">Loops</span></a></li><li><a href="../../../course/java-core/arrays/" aria-current="page"><span class="num">10</span><span class="lang-hi">Arrays</span><span class="lang-en">Arrays</span></a></li><li><span class="soon"><span class="num">11</span><span class="lang-hi">Strings</span><span class="lang-en">Strings</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">12</span><span class="lang-hi">StringBuilder</span><span class="lang-en">StringBuilder</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">13</span><span class="lang-hi">Methods</span><span class="lang-en">Methods</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">14</span><span class="lang-hi">Classes aur objects</span><span class="lang-en">Classes and Objects</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">15</span><span class="lang-hi">Constructors</span><span class="lang-en">Constructors</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">16</span><span class="lang-hi">this</span><span class="lang-en">The this Keyword</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">17</span><span class="lang-hi">static</span><span class="lang-en">Static Members</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">18</span><span class="lang-hi">Encapsulation</span><span class="lang-en">Encapsulation</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">19</span><span class="lang-hi">Inheritance</span><span class="lang-en">Inheritance</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">20</span><span class="lang-hi">Polymorphism</span><span class="lang-en">Polymorphism</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">21</span><span class="lang-hi">Abstract classes</span><span class="lang-en">Abstract Classes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">22</span><span class="lang-hi">Interfaces</span><span class="lang-en">Interfaces</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="lang-hi">Packages aur access</span><span class="lang-en">Packages and Access</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="lang-hi">Exceptions</span><span class="lang-en">Exceptions</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">25</span><span class="lang-hi">Wrapper classes</span><span class="lang-en">Wrapper Classes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">26</span><span class="lang-hi">Lists</span><span class="lang-en">Lists</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">27</span><span class="lang-hi">Sets</span><span class="lang-en">Sets</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">28</span><span class="lang-hi">Maps</span><span class="lang-en">Maps</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">29</span><span class="lang-hi">Comparable aur Comparator</span><span class="lang-en">Comparable and Comparator</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">30</span><span class="lang-hi">Generics</span><span class="lang-en">Generics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">31</span><span class="lang-hi">File I/O</span><span class="lang-en">File I/O</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">32</span><span class="lang-hi">Lambdas</span><span class="lang-en">Lambdas</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">33</span><span class="lang-hi">Functional interfaces</span><span class="lang-en">Functional Interfaces</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">34</span><span class="lang-hi">Streams</span><span class="lang-en">Streams</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">35</span><span class="lang-hi">Optional</span><span class="lang-en">Optional</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">36</span><span class="lang-hi">Multithreading</span><span class="lang-en">Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">37</span><span class="lang-hi">Concurrency basics</span><span class="lang-en">Concurrency Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">38</span><span class="lang-hi">JVM memory aur GC</span><span class="lang-en">JVM Memory and GC</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">39</span><span class="lang-hi">var</span><span class="lang-en">Local var</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">40</span><span class="lang-hi">Records</span><span class="lang-en">Records</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">41</span><span class="lang-hi">Switch expressions</span><span class="lang-en">Switch Expressions</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">42</span><span class="lang-hi">Text blocks</span><span class="lang-en">Text Blocks</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">43</span><span class="lang-hi">Sealed classes</span><span class="lang-en">Sealed Classes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><span class="soon">Spring Boot <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Basics <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Case Studies <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Low Level Design &amp; Design Patterns <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Java Concurrency &amp; Multithreading <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">NoSQL, Redis &amp; Kafka <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">CS Fundamentals for Interviews <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a><ol class="chapter-nav"><li><a href="../../../course/java-core/what-is-java/" data-chapter-link="java-core/what-is-java"><span class="num">01</span><span class="lang-hi">Java kya hai</span><span class="lang-en">What Java Is</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/setup-hello-world/" data-chapter-link="java-core/setup-hello-world"><span class="num">02</span><span class="lang-hi">Setup aur Hello World</span><span class="lang-en">Setup and Hello World</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/jdk-jre-jvm/" data-chapter-link="java-core/jdk-jre-jvm"><span class="num">03</span><span class="lang-hi">JDK, JRE, aur JVM</span><span class="lang-en">JDK, JRE, and the JVM</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/program-anatomy/" data-chapter-link="java-core/program-anatomy"><span class="num">04</span><span class="lang-hi">Program ka shape</span><span class="lang-en">The Shape of a Program</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/variables/" data-chapter-link="java-core/variables"><span class="num">05</span><span class="lang-hi">Variables aur types</span><span class="lang-en">Variables and Types</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/operators/" data-chapter-link="java-core/operators"><span class="num">06</span><span class="lang-hi">Operators</span><span class="lang-en">Operators</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/reading-input/" data-chapter-link="java-core/reading-input"><span class="num">07</span><span class="lang-hi">Input padhna</span><span class="lang-en">Reading Input</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/conditionals/" data-chapter-link="java-core/conditionals"><span class="num">08</span><span class="lang-hi">Conditionals</span><span class="lang-en">Conditionals</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/loops/" data-chapter-link="java-core/loops"><span class="num">09</span><span class="lang-hi">Loops</span><span class="lang-en">Loops</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/arrays/" aria-current="page" data-chapter-link="java-core/arrays"><span class="num">10</span><span class="lang-hi">Arrays</span><span class="lang-en">Arrays</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/marks-report/" data-chapter-link="java-core/marks-report"><span class="num">11</span><span class="lang-hi">Project Marks Report</span><span class="lang-en">Project Marks Report</span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">12</span><span class="lang-hi">Strings</span><span class="lang-en">Strings</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">13</span><span class="lang-hi">StringBuilder</span><span class="lang-en">StringBuilder</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">14</span><span class="lang-hi">Methods</span><span class="lang-en">Methods</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">15</span><span class="lang-hi">Classes aur objects</span><span class="lang-en">Classes and Objects</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">16</span><span class="lang-hi">Constructors</span><span class="lang-en">Constructors</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">17</span><span class="lang-hi">this</span><span class="lang-en">The this Keyword</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">18</span><span class="lang-hi">static</span><span class="lang-en">Static Members</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">19</span><span class="lang-hi">Encapsulation</span><span class="lang-en">Encapsulation</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">20</span><span class="lang-hi">Inheritance</span><span class="lang-en">Inheritance</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">21</span><span class="lang-hi">Polymorphism</span><span class="lang-en">Polymorphism</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">22</span><span class="lang-hi">Project: Library card</span><span class="lang-en">Project: Library Card</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="lang-hi">Abstract classes</span><span class="lang-en">Abstract Classes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="lang-hi">Interfaces</span><span class="lang-en">Interfaces</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">25</span><span class="lang-hi">Packages aur access</span><span class="lang-en">Packages and Access</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">26</span><span class="lang-hi">Exceptions</span><span class="lang-en">Exceptions</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">27</span><span class="lang-hi">Wrapper classes</span><span class="lang-en">Wrapper Classes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">28</span><span class="lang-hi">Lists</span><span class="lang-en">Lists</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">29</span><span class="lang-hi">Sets</span><span class="lang-en">Sets</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">30</span><span class="lang-hi">Maps</span><span class="lang-en">Maps</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">31</span><span class="lang-hi">Comparable aur Comparator</span><span class="lang-en">Comparable and Comparator</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">32</span><span class="lang-hi">Generics</span><span class="lang-en">Generics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">33</span><span class="lang-hi">Project: Order book</span><span class="lang-en">Project: Order Book</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">34</span><span class="lang-hi">File I/O</span><span class="lang-en">File I/O</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">35</span><span class="lang-hi">Lambdas</span><span class="lang-en">Lambdas</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">36</span><span class="lang-hi">Functional interfaces</span><span class="lang-en">Functional Interfaces</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">37</span><span class="lang-hi">Streams</span><span class="lang-en">Streams</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">38</span><span class="lang-hi">Optional</span><span class="lang-en">Optional</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">39</span><span class="lang-hi">Multithreading</span><span class="lang-en">Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">40</span><span class="lang-hi">Concurrency basics</span><span class="lang-en">Concurrency Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">41</span><span class="lang-hi">JVM memory aur GC</span><span class="lang-en">JVM Memory and GC</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">42</span><span class="lang-hi">var</span><span class="lang-en">Local var</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">43</span><span class="lang-hi">Records</span><span class="lang-en">Records</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">44</span><span class="lang-hi">Project: Service notes</span><span class="lang-en">Project: Service Notes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">45</span><span class="lang-hi">Switch expressions</span><span class="lang-en">Switch Expressions</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">46</span><span class="lang-hi">Text blocks</span><span class="lang-en">Text Blocks</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">47</span><span class="lang-hi">Sealed classes</span><span class="lang-en">Sealed Classes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><span class="soon">Spring Boot <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Basics <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Case Studies <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Low Level Design &amp; Design Patterns <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Java Concurrency &amp; Multithreading <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">NoSQL, Redis &amp; Kafka <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">CS Fundamentals for Interviews <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
     </aside>
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-done-toggle data-chapter="java-core/arrays" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
       <h1><span class="lang-hi">Arrays</span><span class="lang-en">Arrays</span></h1>
       <div class="lang-hi">
-      <p class="kicker"><a href="../">Java Core</a> · Chapter 10 of 43</p>
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 10 of 47</p>
       <p class="lede">Array ek naam hai ek type ki fixed row ke liye. Har value index se milti hai, aur index zero se shuru hota hai.</p>
       <ul class="meta">
         <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=arrays">arrays</a> <a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=length">length</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-banana-aur-index">Banana aur index</a></li><li><a href="#hi-loop-se-chalna">Loop se chalna</a></li><li><a href="#hi-fixed-size-point-bhi-hai-aur-limit-bhi">Fixed size point bhi hai aur limit bhi</a></li><li><a href="#hi-array-aur-arraylist">Array aur ArrayList</a></li><li><a href="#hi-arraysequals-aur">Arrays.equals aur ==</a></li><li><a href="#hi-javautilarrays">java.util.Arrays</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-banana-aur-index">Banana aur index</a></li><li><a href="#hi-loop-se-chalna">Loop se chalna</a></li><li><a href="#hi-fixed-size-point-bhi-hai-aur-limit-bhi">Fixed size point bhi hai aur limit bhi</a></li><li><a href="#hi-arraysequals-aur">Arrays.equals aur ==</a></li><li><a href="#hi-javautilarrays">java.util.Arrays</a></li></ol></li><li><a href="#hi-example">Example</a><ol><li><a href="#hi-khud-try-karo">Khud try karo</a></li></ol></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Paanch alag variables ko ek loop se total nahi kiya ja sakta, aur <code>marks[marks.length]</code> compile ho kar crash karta hai kyunki woh index slot nahi hai. Array ko <code>println</code> se print karo to <code>[I@</code> aur hex identity dikhti hai, marks nahi, isliye batch ka log khali lagta hai jab numbers andar hain. Interviewer index 0, field <code>length</code>, default values, array of arrays wali 2D array, aur <code>java.util.Arrays</code> sunta hai: <code>toString</code>, <code>sort</code>, sorted array pe hi <code>binarySearch</code>, <code>fill</code>, <code>copyOf</code>, <code>equals</code> versus <code>==</code>, aur <code>asList</code> ki fixed-size list.</p>
+<p>Paanch alag variables ko ek loop se total nahi kiya ja sakta, aur <code>marks[marks.length]</code> compile ho kar crash karta hai kyunki woh index slot nahi hai. Array ko <code>println</code> se print karo to <code>[I@</code> aur hex identity dikhti hai, marks nahi, isliye batch ka log khali lagta hai jab numbers andar hain. Interviewer index 0, field <code>length</code>, default values, array of arrays wali 2D array, aur <code>java.util.Arrays</code> sunta hai: <code>toString</code>, <code>sort</code>, sorted array pe hi <code>binarySearch</code>, <code>fill</code>, <code>copyOf</code>, aur <code>equals</code> versus <code>==</code>.</p>
 <h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
 <p>Array ek fixed-size row hai un values ki jo ek type share karti hain, ek variable ke neeche. Har value ek index pe baithti hai. Pehla index 0 hai, 1 nahi. Length batati hai kitne slots hain, aur aakhri legal index <code>length - 1</code> hai. Length tab chunte ho jab array banta hai. Ek aur slot assign karke use badhate nahi.</p>
 <p>Train ki bench socho jispe teen number paint hain: 0, 1, aur 2. Meera 0 pe, Arjun 1 pe, Neha 2 pe. Nayi bench banaye bina 3 paint nahi kar sakte. Seat 3 maangna &quot;agla insaan&quot; nahi hai. Woh bench se bahar hai.</p>
@@ -99,15 +104,12 @@
 <h3 id="hi-fixed-size-point-bhi-hai-aur-limit-bhi"><a href="#hi-fixed-size-point-bhi-hai-aur-limit-bhi">Fixed size point bhi hai aur limit bhi</a></h3>
 <p><code>marks[0] = 80</code> 72 ki jagah 80 rakh deta hai. Baaki marks ko aage nahi dhakelta. Chhe marks rakhne ke liye naya array banao aur copy karo. Woh copy fixed row ki keemat hai. Lists, baad ka chapter, copy chhupa deti hain jab row badhni ho. Array tab use karo jab ginti pata ho: paanch subjects, teen seats, chhote buffer ke bytes. Asli job mein yeh yahan dikhega: sensor readings ki batch jaani hui ginti ke saath aati hai, aur off-by-one index ya to aakhri reading gira deta hai ya job crash kar deta hai.</p>
 <figure class="fig"><figcaption><strong>Paanch marks, index zero se</strong><span>Pehla mark index 0 pe hai aur aakhri index 4 pe. length 5 hai aur khud woh slot nahi jise aap mark ki tarah padho.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 560 58" role="img" aria-label="Paanch marks, index zero se"><title>Paanch marks, index zero se</title><line class="fig__edge" x1="82.0" y1="21.0" x2="107.0" y2="21.0" /><polygon class="fig__head" points="114.0,21.0 107.0,25.0 107.0,17.0" /><line class="fig__edge" x1="198.0" y1="21.0" x2="223.0" y2="21.0" /><polygon class="fig__head" points="230.0,21.0 223.0,25.0 223.0,17.0" /><line class="fig__edge" x1="314.0" y1="21.0" x2="339.0" y2="21.0" /><polygon class="fig__head" points="346.0,21.0 339.0,25.0 339.0,17.0" /><line class="fig__edge" x1="430.0" y1="21.0" x2="455.0" y2="21.0" /><polygon class="fig__head" points="462.0,21.0 455.0,25.0 455.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="40.0" y="21.0">&quot;[0] 72&quot;</tspan></text><rect class="fig__box" x="116.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="156.0" y="21.0">&quot;[1] 81&quot;</tspan></text><rect class="fig__box" x="232.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="272.0" y="21.0">&quot;[2] 69&quot;</tspan></text><rect class="fig__box" x="348.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="388.0" y="21.0">&quot;[3] 90&quot;</tspan></text><rect class="fig__box" x="464.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="504.0" y="21.0">&quot;[4] 77&quot;</tspan></text></svg></figure>
-<h3 id="hi-array-aur-arraylist"><a href="#hi-array-aur-arraylist">Array aur ArrayList</a></h3>
-<p><code>ArrayList</code> agla collections chapter hai. Preview yahan hai taaki aap array ko badhta hua na samjho.</p>
-<table><thead><tr><th></th><th>array</th><th>ArrayList</th></tr></thead><tbody><tr><td>Kya hai</td><td>Ek type ki fixed row</td><td>List jo add pe badi row allocate karti hai</td></tr><tr><td>Syntax</td><td><code>int[] marks = new int[3];</code></td><td><code>ArrayList&lt;String&gt; names = new ArrayList&lt;&gt;();</code></td></tr><tr><td>Kab use karo</td><td>Ginti pata ho: paanch subjects, buffer</td><td>Ginti badle: naam jab tak user ruke</td></tr><tr><td>Speed ya memory</td><td>Ek block, index multiply aur add</td><td>Add poori row copy kar sakta hai; <code>get</code> tez rehta hai</td></tr><tr><td>Common pitfall</td><td><code>marks[marks.length]</code> crash</td><td>Khali list pe <code>get</code>, ya iterate karte hue badalna</td></tr></tbody></table>
-<p>Kaun sa chunoon? Jaani hui ginti: array. Badhte naam: baad mein <code>ArrayList</code>. Business code mein haath se resize mat karo jab list mil chuki ho.</p>
+<p>Badhti list baad ka chapter hai. Yeh chapter fixed row pe rehta hai.</p>
 <h3 id="hi-arraysequals-aur"><a href="#hi-arraysequals-aur">Arrays.equals aur ==</a></h3>
 <table><thead><tr><th></th><th>==</th><th>Arrays.equals</th></tr></thead><tbody><tr><td>Kya hai</td><td>Memory mein wahi object</td><td>Same length aur order mein same values</td></tr><tr><td>Syntax</td><td><code>marks == again</code></td><td><code>Arrays.equals(marks, again)</code></td></tr><tr><td>Kab use karo</td><td>Matlab ek hi row hai, copy nahi</td><td>Matlab numbers milte hain</td></tr><tr><td>Speed ya memory</td><td>Ek reference compare</td><td>Har slot pe chalta hai</td></tr><tr><td>Common pitfall</td><td>Do same rows false</td><td>2D pe <code>deepEquals</code> bhoolna</td></tr></tbody></table>
 <p>Kaun sa chunoon? Content ke liye <code>Arrays.equals</code>. <code>==</code> tab jab matlab &quot;yahi row&quot; ho. <code>println(marks)</code> list jaisa <code>toString</code> nahi bulata. <code>int[]</code> <code>[I@</code> aur identity hex print karta hai, jo har run badalta hai, isliye neeche wala example stable prefix print karta hai.</p>
 <h3 id="hi-javautilarrays"><a href="#hi-javautilarrays">java.util.Arrays</a></h3>
-<p><code>length</code> field hai, method nahi. <code>Arrays</code> utility class hai. <code>toString</code> values dikhata hai. <code>sort</code> row ko usi jagah order karta hai, chhota pehle. <code>binarySearch</code> us sort ke baad hi valid hai; unsorted row pe index promise nahi. <code>fill</code> har slot mein ek value likhta hai. <code>copyOf</code> nayi row banata hai, lambi length pe default se bharta hai. <code>copyOfRange</code> slice copy karta hai. End index exclusive hai. <code>stream</code> bina haath ke loop ke sum kar sakta hai. <code>asList</code> array ko fixed-size list banata hai: <code>set</code> chalta hai, <code>add</code> throw karta hai. Nayi <code>int[]</code> 0 se shuru, <code>boolean[]</code> false, <code>String[]</code> null. 2D array arrays ki array hai. <code>deepToString</code> rows print karta hai. <code>marks[marks.length]</code> run time pe <code>ArrayIndexOutOfBoundsException</code> deta hai kyunki compiler hamesha index nahi dekh pata.</p>
+<p><code>length</code> field hai, method nahi. <code>Arrays</code> utility class hai. <code>toString</code> values dikhata hai. <code>sort</code> row ko usi jagah order karta hai, chhota pehle. <code>binarySearch</code> us sort ke baad hi valid hai. <code>fill</code> har slot mein ek value likhta hai. <code>copyOf</code> nayi row banata hai. Lambi <code>int</code> row 0 se bharti hai. <code>copyOfRange</code> slice copy karta hai aur end index exclusive hai. Nayi <code>int[]</code> 0 se shuru hoti hai, <code>boolean[]</code> false se, <code>String[]</code> null se. 2D array arrays ki array hai. <code>deepToString</code> rows print karta hai. <code>int[]</code> pe <code>println</code> numbers nahi dikhata. Woh <code>[I@</code> aur ek hex identity dikhata hai jo har run badalti hai, isliye stable line nahi hai. <code>marks[marks.length]</code> run pe <code>ArrayIndexOutOfBoundsException</code> deta hai kyunki woh index slot nahi hai. Compiler aksar galat index nahi dekh pata, isliye file compile ho sakti hai. Lists aur streams baad mein aayenge. Yahan unhe use mat karo.</p>
 <h2 id="hi-example"><a href="#hi-example">Example</a></h2>
 <p>Paanch subjects, aur aap pehla mark, length, aur total chahte ho. Teen lines guess karo. Dekhne se pehle jodo: 72, 81, 69, 90, 77.</p>
 <figure class="code"><figcaption><span>SubjectMarks.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SubjectMarks {
@@ -153,10 +155,7 @@
 <span class="tok-k">public</span> <span class="tok-k">class</span> ArrayTools {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-k">int</span>[] marks = { <span class="tok-n">72</span>, <span class="tok-n">81</span>, <span class="tok-n">69</span> };
-        <span class="tok-c">// Identity text changes every run, so keep only the [I@ prefix</span>
-        String raw = String.valueOf(marks);
-        <span class="tok-k">int</span> at = raw.indexOf(<span class="tok-s">'@'</span>);
-        System.out.println(raw.substring(<span class="tok-n">0</span>, at + <span class="tok-n">1</span>) + <span class="tok-s">&quot;...&quot;</span>);
+        <span class="tok-c">// toString shows the numbers; println on the array itself does not</span>
         System.out.println(Arrays.toString(marks));
         Arrays.sort(marks);
         System.out.println(Arrays.toString(marks));
@@ -169,43 +168,19 @@
         <span class="tok-k">int</span>[] again = { <span class="tok-n">69</span>, <span class="tok-n">72</span>, <span class="tok-n">81</span> };
         System.out.println(marks == again);
         System.out.println(Arrays.equals(marks, again));
-        System.out.println(Arrays.stream(marks).sum());
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[I@...
-[72, 81, 69]
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[72, 81, 69]
 [69, 72, 81]
 1
 [7, 7, 7]
 [69, 72, 81, 0, 0]
 [69, 72]
 false
-true
-222</code></pre></figure>
-<p><code>toString</code> sort se pehle 72, 81, 69 dikhata hai. <code>sort</code> ke baad 72 index 1 pe hai, isliye <code>binarySearch</code> 1 deta hai. Length 5 wala <code>copyOf</code> 0 se bharta hai. <code>copyOfRange(marks, 0, 2)</code> index 2 se pehle rukta hai. <code>==</code> false hai kyunki <code>again</code> alag object hai. <code>equals</code> true hai kyunki values milti hain. Sum 69 + 72 + 81 hai.</p>
-<p><code>asList</code> slot badalne deta hai aur <code>add</code> mana karta hai.</p>
-<figure class="code"><figcaption><span>FixedList.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.List;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> FixedList {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// asList shares the array and refuses add</span>
-        List&lt;String&gt; row = Arrays.asList(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;Arjun&quot;</span>);
-        row.set(<span class="tok-n">1</span>, <span class="tok-s">&quot;Neha&quot;</span>);
-        System.out.println(row.get(<span class="tok-n">1</span>));
-        <span class="tok-k">try</span> {
-            row.add(<span class="tok-s">&quot;Kabir&quot;</span>);
-            System.out.println(<span class="tok-s">&quot;added&quot;</span>);
-        } <span class="tok-k">catch</span> (UnsupportedOperationException ex) {
-            System.out.println(<span class="tok-s">&quot;fixed size&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Neha
-fixed size</code></pre></figure>
-<p>Nayi row khali text nahi hai. Woh type ka default hai. End se ek aage bounds exception hai.</p>
+true</code></pre></figure>
+<p><code>toString</code> sort se pehle 72, 81, 69 dikhata hai. <code>sort</code> ke baad 72 index 1 pe hai, isliye <code>binarySearch</code> 1 deta hai. Length 5 wala <code>copyOf</code> 0 se bharta hai. <code>copyOfRange(marks, 0, 2)</code> index 2 se pehle rukta hai. <code>==</code> false hai kyunki <code>again</code> alag object hai. <code>equals</code> true hai kyunki values milti hain.</p>
+<p>Nayi row khali text nahi hai. Woh type ka default hai. Length 2 ki array pe <code>nums[2]</code> run pe <code>ArrayIndexOutOfBoundsException</code> deta hai. Woh line neeche ke program mein nahi hai, kyunki build ruk jayega. Legal reads defaults hain.</p>
 <figure class="code"><figcaption><span>DefaultSlots.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DefaultSlots {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// new fills numeric slots with 0 and references with null</span>
@@ -215,18 +190,12 @@ fixed size</code></pre></figure>
         System.out.println(nums[<span class="tok-n">0</span>]);
         System.out.println(flags[<span class="tok-n">0</span>]);
         System.out.println(names[<span class="tok-n">0</span>]);
-        <span class="tok-k">try</span> {
-            System.out.println(nums[<span class="tok-n">2</span>]);
-        } <span class="tok-k">catch</span> (ArrayIndexOutOfBoundsException ex) {
-            System.out.println(<span class="tok-s">&quot;out of bounds&quot;</span>);
-        }
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
 false
-null
-out of bounds</code></pre></figure>
+null</code></pre></figure>
 <p>2D grid rows ki array hai. <code>grid[1][0]</code> doosri row ki pehli value hai.</p>
 <figure class="code"><figcaption><span>SeatGrid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
 
@@ -242,35 +211,59 @@ out of bounds</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
 [[1, 2], [3, 4]]</code></pre></figure>
 <p><code>deepToString</code> 2D wala <code>toString</code> hai. <code>println(grid)</code> numbers nahi, <code>[I@</code> style identity dikhata.</p>
-<p>Enhanced for values dekhta hai. List preview aisi row dikhati hai jo badh sakti hai.</p>
-<figure class="code"><figcaption><span>ForEachDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ForEachDemo {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Enhanced for visits each value, not each index</span>
-        <span class="tok-k">int</span>[] marks = { <span class="tok-n">72</span>, <span class="tok-n">81</span>, <span class="tok-n">69</span> };
-        <span class="tok-k">int</span> total = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> mark : marks) {
-            total = total + mark;
-        }
-        System.out.println(total);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>222</code></pre></figure>
-<figure class="code"><figcaption><span>ListPreview.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<p>Pehla number batata hai kitne marks aayenge. Phir woh array mein baithte hain.</p>
+<figure class="code"><figcaption><span>ReadMarksIn.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Scanner;
 
-<span class="tok-k">public</span> <span class="tok-k">class</span> ListPreview {
+<span class="tok-k">public</span> <span class="tok-k">class</span> ReadMarksIn {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// ArrayList can grow; an array cannot</span>
-        ArrayList&lt;String&gt; names = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        names.add(<span class="tok-s">&quot;Meera&quot;</span>);
-        names.add(<span class="tok-s">&quot;Arjun&quot;</span>);
-        System.out.println(names.size());
-        System.out.println(names.get(<span class="tok-n">0</span>));
+        <span class="tok-c">// The first number is how many marks follow</span>
+        Scanner scanner = <span class="tok-k">new</span> Scanner(System.in);
+        <span class="tok-k">int</span> count = scanner.nextInt();
+        <span class="tok-k">int</span>[] marks = <span class="tok-k">new</span> <span class="tok-k">int</span>[count];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; marks.length; i++) {
+            marks[i] = scanner.nextInt();
+        }
+        System.out.println(marks.length);
+        System.out.println(marks[<span class="tok-n">0</span>]);
+        System.out.println(marks[marks.length - <span class="tok-n">1</span>]);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
-Meera</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+70
+90</code></pre></figure>
+<p>Is file ka naam <code>ReadMarksIn</code> hai taaki pehle wale <code>ReadMarks</code> se na takraye, jo sirf ek number padhta tha. Highest, lowest, aur linear search: ek walk, phir doosri walk jo jaldi ruk sakti hai.</p>
+<figure class="code"><figcaption><span>MinMaxSearch.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MinMaxSearch {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Linear search walks every slot until the value is found</span>
+        <span class="tok-k">int</span>[] marks = { <span class="tok-n">72</span>, <span class="tok-n">81</span>, <span class="tok-n">69</span>, <span class="tok-n">90</span> };
+        <span class="tok-k">int</span> highest = marks[<span class="tok-n">0</span>];
+        <span class="tok-k">int</span> lowest = marks[<span class="tok-n">0</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; marks.length; i++) {
+            <span class="tok-k">if</span> (marks[i] &gt; highest) {
+                highest = marks[i];
+            }
+            <span class="tok-k">if</span> (marks[i] &lt; lowest) {
+                lowest = marks[i];
+            }
+        }
+        <span class="tok-k">int</span> target = <span class="tok-n">69</span>;
+        <span class="tok-k">int</span> found = -<span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; marks.length; i++) {
+            <span class="tok-k">if</span> (marks[i] == target) {
+                found = i;
+                <span class="tok-k">break</span>;
+            }
+        }
+        System.out.println(highest);
+        System.out.println(lowest);
+        System.out.println(found);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>90
+69
+2</code></pre></figure>
 <h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
 <ul><li>Index 1 ko pehli cheez maan lena. Index 0 pehli hai. Doosra subject <code>marks[1]</code> hai.</li><li><code>i &lt;= marks.length</code> se loop chalana. Aakhri pass woh slot padhta hai jo hai hi nahi.</li><li><code>marks.length()</code> parentheses ke saath bulana. Array pe <code>length</code> method nahi hai.</li><li><code>marks[5] = 88</code> se length-5 array badhne ki ummeed. Woh nahi badhti. Naya array banao aur copy karo.</li></ul>
 <h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
@@ -287,18 +280,18 @@ Meera</code></pre></figure>
 <details class="note qa" id="hi-q3"><summary>End se ek aage padho to kya hota hai?</summary><div class="qa__a prose"><p>Compiler aksar nahi bata pata. Run time pe JVM index-out-of-bounds exception deti hai aur <code>main</code> rukta hai jab tak aap use handle na karo. Safe loop test <code>i &lt; marks.length</code> hai, <code>i &lt;= marks.length</code> nahi.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>Kya length-5 array mein chhatha element jod sakte ho?</summary><div class="qa__a prose"><p>Usi array mein nahi. Length fixed hai. Naya lamba array allocate karo, purani values copy karo, phir chhatha jodo. <code>ArrayList</code>, baad ka chapter, woh copy khud karta hai jab badhti row chahiye. Array tab rakho jab ginti problem ka hissa ho.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>int[] a = new int[3] aur teen alag variables mein farak kya hai?</summary><div class="qa__a prose"><p><code>new int[3]</code> ek object hai teen slots aur ek naam ke saath, isliye loop index se har slot dekh sakta hai. Teen variables ko teen naam chahiye aur total ke liye teen alag lines. Array ke slots 0 se shuru hote hain. Variables ko apna initialiser chahiye hoga.</p></div></details></div>
-      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../loops/"><span>Pichla</span><strong>Loops</strong></a><span></span></nav>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../loops/"><span>Pichla</span><strong>Loops</strong></a><a class="pager__next" href="../marks-report/"><span>Agla</span><strong>Project Marks Report</strong></a></nav>
     </div>
       <div class="lang-en">
-      <p class="kicker"><a href="../">Java Core</a> · Chapter 10 of 43</p>
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 10 of 47</p>
       <p class="lede">An array is one name for a fixed row of values of one type. You reach each value with an index that starts at zero.</p>
       <ul class="meta">
-        <li>10 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=arrays">arrays</a> <a class="tag" href="../../../search/?tag=index">index</a> <a class="tag" href="../../../search/?tag=length">length</a></li>
       </ul>
-      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-creating-and-indexing">Creating and indexing</a></li><li><a href="#en-walking-with-a-loop">Walking with a loop</a></li><li><a href="#en-fixed-size-is-the-point-and-the-limit">Fixed size is the point and the limit</a></li><li><a href="#en-array-and-arraylist">Array and ArrayList</a></li><li><a href="#en-arraysequals-and">Arrays.equals and ==</a></li><li><a href="#en-javautilarrays">java.util.Arrays</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-creating-and-indexing">Creating and indexing</a></li><li><a href="#en-walking-with-a-loop">Walking with a loop</a></li><li><a href="#en-fixed-size-is-the-point-and-the-limit">Fixed size is the point and the limit</a></li><li><a href="#en-arraysequals-and">Arrays.equals and ==</a></li><li><a href="#en-javautilarrays">java.util.Arrays</a></li></ol></li><li><a href="#en-example">Example</a><ol><li><a href="#en-try-it-yourself">Try it yourself</a></li></ol></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Five separate variables cannot be totalled by one loop, and <code>marks[marks.length]</code> compiles and then crashes because that index is not a slot. Printing the array with <code>println</code> shows <code>[I@</code> and a hex identity, not the marks, so a log of a batch looks empty when the numbers are there. Interviewers expect index 0, <code>length</code> as a field, default values, a 2D array as an array of arrays, and <code>java.util.Arrays</code>: <code>toString</code>, <code>sort</code>, <code>binarySearch</code> only on a sorted array, <code>fill</code>, <code>copyOf</code>, <code>equals</code> versus <code>==</code>, and the fixed-size list from <code>asList</code>.</p>
+<p>Five separate variables cannot be totalled by one loop, and <code>marks[marks.length]</code> compiles and then crashes because that index is not a slot. Printing the array with <code>println</code> shows <code>[I@</code> and a hex identity, not the marks, so a log of a batch looks empty when the numbers are there. Interviewers expect index 0, <code>length</code> as a field, default values, a 2D array as an array of arrays, and <code>java.util.Arrays</code>: <code>toString</code>, <code>sort</code>, <code>binarySearch</code> only on a sorted array, <code>fill</code>, <code>copyOf</code>, and <code>equals</code> versus <code>==</code>.</p>
 <h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
 <p>An array is a fixed-size row of values that all share one type, stored under one variable. Each value sits at an index. The first index is 0, not 1. The length is how many slots exist, and the last legal index is <code>length - 1</code>. You choose the length when the array is created. You do not grow it by assigning one more slot.</p>
 <p>Picture a train bench with three painted numbers: 0, 1, and 2. Meera sits at 0, Arjun at 1, Neha at 2. You cannot paint a 3 on the bench without building a new bench. Asking for seat 3 is not &quot;the next person.&quot; It is off the bench.</p>
@@ -312,15 +305,12 @@ Meera</code></pre></figure>
 <h3 id="en-fixed-size-is-the-point-and-the-limit"><a href="#en-fixed-size-is-the-point-and-the-limit">Fixed size is the point and the limit</a></h3>
 <p>Assigning <code>marks[0] = 80</code> replaces 72. It does not push the other marks along. To hold six marks you create a new array and copy. That copy is the cost of a fixed row. Lists, a later chapter, hide the copy when you need a row that grows. Use an array when the count is known: five subjects, three seats, the bytes of a small buffer. Where you'll see this in a real job: a batch of sensor readings arrives with a known count, and an off-by-one index either drops the last reading or crashes the job.</p>
 <figure class="fig"><figcaption><strong>Five marks, indexes from zero</strong><span>The first mark sits at index 0 and the last at index 4. length is 5 and is not itself a slot you can read as a mark.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 560 58" role="img" aria-label="Five marks, indexes from zero"><title>Five marks, indexes from zero</title><line class="fig__edge" x1="82.0" y1="21.0" x2="107.0" y2="21.0" /><polygon class="fig__head" points="114.0,21.0 107.0,25.0 107.0,17.0" /><line class="fig__edge" x1="198.0" y1="21.0" x2="223.0" y2="21.0" /><polygon class="fig__head" points="230.0,21.0 223.0,25.0 223.0,17.0" /><line class="fig__edge" x1="314.0" y1="21.0" x2="339.0" y2="21.0" /><polygon class="fig__head" points="346.0,21.0 339.0,25.0 339.0,17.0" /><line class="fig__edge" x1="430.0" y1="21.0" x2="455.0" y2="21.0" /><polygon class="fig__head" points="462.0,21.0 455.0,25.0 455.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="40.0" y="21.0">&quot;[0] 72&quot;</tspan></text><rect class="fig__box" x="116.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="156.0" y="21.0">&quot;[1] 81&quot;</tspan></text><rect class="fig__box" x="232.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="272.0" y="21.0">&quot;[2] 69&quot;</tspan></text><rect class="fig__box" x="348.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="388.0" y="21.0">&quot;[3] 90&quot;</tspan></text><rect class="fig__box" x="464.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="504.0" y="21.0">&quot;[4] 77&quot;</tspan></text></svg></figure>
-<h3 id="en-array-and-arraylist"><a href="#en-array-and-arraylist">Array and ArrayList</a></h3>
-<p><code>ArrayList</code> is the next collections chapter. The preview is here so you do not pretend an array grows.</p>
-<table><thead><tr><th></th><th>array</th><th>ArrayList</th></tr></thead><tbody><tr><td>What it is</td><td>A fixed row of one type</td><td>A list that allocates a bigger row when you add</td></tr><tr><td>Syntax</td><td><code>int[] marks = new int[3];</code></td><td><code>ArrayList&lt;String&gt; names = new ArrayList&lt;&gt;();</code></td></tr><tr><td>When to use</td><td>The count is known: five subjects, a buffer</td><td>The count changes: names typed until the user stops</td></tr><tr><td>Performance or memory</td><td>One block, index is a multiply and add</td><td>Add may copy the whole row; <code>get</code> is still fast</td></tr><tr><td>Common pitfall</td><td><code>marks[marks.length]</code> crashes</td><td><code>get</code> on an empty list, or changing it while iterating</td></tr></tbody></table>
-<p>Which one should I pick? Known count: array. Growing list of names: <code>ArrayList</code>, later. Do not resize by hand in business code once you have the list.</p>
+<p>A growing list is a later chapter. This chapter stays with a fixed row.</p>
 <h3 id="en-arraysequals-and"><a href="#en-arraysequals-and">Arrays.equals and ==</a></h3>
 <table><thead><tr><th></th><th>==</th><th>Arrays.equals</th></tr></thead><tbody><tr><td>What it is</td><td>Same object in memory</td><td>Same length and the same values in order</td></tr><tr><td>Syntax</td><td><code>marks == again</code></td><td><code>Arrays.equals(marks, again)</code></td></tr><tr><td>When to use</td><td>You mean one row, not a copy</td><td>You mean the numbers match</td></tr><tr><td>Performance or memory</td><td>One reference compare</td><td>Walks every slot</td></tr><tr><td>Common pitfall</td><td>Two identical rows compare false</td><td>Forgetting <code>deepEquals</code> on a 2D array</td></tr></tbody></table>
 <p>Which one should I pick? Compare contents with <code>Arrays.equals</code>. Use <code>==</code> only when you mean &quot;this exact row.&quot; <code>println(marks)</code> does not call <code>toString</code> the way a list does. An <code>int[]</code> prints as <code>[I@</code> plus an identity hex, which changes every run, so the example below prints the stable prefix.</p>
 <h3 id="en-javautilarrays"><a href="#en-javautilarrays">java.util.Arrays</a></h3>
-<p><code>length</code> is a field, already. <code>Arrays</code> is the utility class. <code>toString</code> shows the values. <code>sort</code> orders the row in place, lowest first. <code>binarySearch</code> is valid only after that sort; on an unsorted row the index is not a promise. <code>fill</code> writes one value into every slot. <code>copyOf</code> makes a new row, padding with the default if you ask for a longer length. <code>copyOfRange</code> copies a slice. The end index is exclusive. <code>stream</code> can sum without a handwritten loop. <code>asList</code> wraps an array as a list of fixed size: <code>set</code> works, <code>add</code> throws. A new <code>int[]</code> starts at 0, a <code>boolean[]</code> at false, a <code>String[]</code> at null. A 2D array is an array of arrays. <code>deepToString</code> prints the rows. <code>marks[marks.length]</code> throws <code>ArrayIndexOutOfBoundsException</code> at run time because the compiler cannot always see the index.</p>
+<p><code>length</code> is a field, already. <code>Arrays</code> is the utility class. <code>toString</code> shows the values. <code>sort</code> orders the row in place, lowest first. <code>binarySearch</code> is valid only after that sort; on an unsorted row the index is not a promise. <code>fill</code> writes one value into every slot. <code>copyOf</code> makes a new row, padding with 0 if you ask for a longer <code>int</code> row. <code>copyOfRange</code> copies a slice and the end index is exclusive. A new <code>int[]</code> starts at 0, a <code>boolean[]</code> at false, and a <code>String[]</code> at null. A 2D array is an array of arrays. <code>deepToString</code> prints the rows. <code>println</code> on an <code>int[]</code> does not print the numbers. It prints <code>[I@</code> and a hex identity that changes every run, so there is no stable line to show. <code>marks[marks.length]</code> throws <code>ArrayIndexOutOfBoundsException</code> when the program runs, because that index is not a slot. The compiler often cannot see the bad index, so the file can still compile. Lists and streams come later. Do not use them here.</p>
 <h2 id="en-example"><a href="#en-example">Example</a></h2>
 <p>Five subjects, and you want the first mark, the length, and the total. Guess the three lines. Add the marks before you look: 72, 81, 69, 90, 77.</p>
 <figure class="code"><figcaption><span>SubjectMarks.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> SubjectMarks {
@@ -366,10 +356,7 @@ Meera</code></pre></figure>
 <span class="tok-k">public</span> <span class="tok-k">class</span> ArrayTools {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-k">int</span>[] marks = { <span class="tok-n">72</span>, <span class="tok-n">81</span>, <span class="tok-n">69</span> };
-        <span class="tok-c">// Identity text changes every run, so keep only the [I@ prefix</span>
-        String raw = String.valueOf(marks);
-        <span class="tok-k">int</span> at = raw.indexOf(<span class="tok-s">'@'</span>);
-        System.out.println(raw.substring(<span class="tok-n">0</span>, at + <span class="tok-n">1</span>) + <span class="tok-s">&quot;...&quot;</span>);
+        <span class="tok-c">// toString shows the numbers; println on the array itself does not</span>
         System.out.println(Arrays.toString(marks));
         Arrays.sort(marks);
         System.out.println(Arrays.toString(marks));
@@ -382,43 +369,19 @@ Meera</code></pre></figure>
         <span class="tok-k">int</span>[] again = { <span class="tok-n">69</span>, <span class="tok-n">72</span>, <span class="tok-n">81</span> };
         System.out.println(marks == again);
         System.out.println(Arrays.equals(marks, again));
-        System.out.println(Arrays.stream(marks).sum());
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[I@...
-[72, 81, 69]
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>[72, 81, 69]
 [69, 72, 81]
 1
 [7, 7, 7]
 [69, 72, 81, 0, 0]
 [69, 72]
 false
-true
-222</code></pre></figure>
-<p><code>toString</code> shows 72, 81, 69 before the sort. After <code>sort</code>, 72 sits at index 1, so <code>binarySearch</code> returns 1. <code>copyOf</code> to length 5 pads with 0. <code>copyOfRange(marks, 0, 2)</code> stops before index 2. <code>==</code> is false because <code>again</code> is a different object. <code>equals</code> is true because the values match. The sum is 69 + 72 + 81.</p>
-<p><code>asList</code> lets you replace a slot and refuses <code>add</code>.</p>
-<figure class="code"><figcaption><span>FixedList.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
-<span class="tok-k">import</span> java.util.List;
-
-<span class="tok-k">public</span> <span class="tok-k">class</span> FixedList {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// asList shares the array and refuses add</span>
-        List&lt;String&gt; row = Arrays.asList(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-s">&quot;Arjun&quot;</span>);
-        row.set(<span class="tok-n">1</span>, <span class="tok-s">&quot;Neha&quot;</span>);
-        System.out.println(row.get(<span class="tok-n">1</span>));
-        <span class="tok-k">try</span> {
-            row.add(<span class="tok-s">&quot;Kabir&quot;</span>);
-            System.out.println(<span class="tok-s">&quot;added&quot;</span>);
-        } <span class="tok-k">catch</span> (UnsupportedOperationException ex) {
-            System.out.println(<span class="tok-s">&quot;fixed size&quot;</span>);
-        }
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Neha
-fixed size</code></pre></figure>
-<p>A new row is not empty text. It is the default for the type. One step past the end is the bounds exception.</p>
+true</code></pre></figure>
+<p><code>toString</code> shows 72, 81, 69 before the sort. After <code>sort</code>, 72 sits at index 1, so <code>binarySearch</code> returns 1. <code>copyOf</code> to length 5 pads with 0. <code>copyOfRange(marks, 0, 2)</code> stops before index 2. <code>==</code> is false because <code>again</code> is a different object. <code>equals</code> is true because the values match.</p>
+<p>A new row is not empty text. It is the default for the type. Reading <code>nums[2]</code> on a length-2 array throws <code>ArrayIndexOutOfBoundsException</code> when you run it. That line is not in the program below, because the build would stop. The legal reads are the defaults.</p>
 <figure class="code"><figcaption><span>DefaultSlots.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> DefaultSlots {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
         <span class="tok-c">// new fills numeric slots with 0 and references with null</span>
@@ -428,18 +391,12 @@ fixed size</code></pre></figure>
         System.out.println(nums[<span class="tok-n">0</span>]);
         System.out.println(flags[<span class="tok-n">0</span>]);
         System.out.println(names[<span class="tok-n">0</span>]);
-        <span class="tok-k">try</span> {
-            System.out.println(nums[<span class="tok-n">2</span>]);
-        } <span class="tok-k">catch</span> (ArrayIndexOutOfBoundsException ex) {
-            System.out.println(<span class="tok-s">&quot;out of bounds&quot;</span>);
-        }
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0
 false
-null
-out of bounds</code></pre></figure>
+null</code></pre></figure>
 <p>A 2D grid is an array of rows. <code>grid[1][0]</code> is the first value of the second row.</p>
 <figure class="code"><figcaption><span>SeatGrid.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Arrays;
 
@@ -455,35 +412,59 @@ out of bounds</code></pre></figure>
 <figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
 [[1, 2], [3, 4]]</code></pre></figure>
 <p><code>deepToString</code> is the 2D form of <code>toString</code>. <code>println(grid)</code> would show another <code>[I@</code> style identity, not the numbers.</p>
-<p>The enhanced for visits values. A list preview shows a row that can grow. Both are the &quot;which one&quot; from the tables.</p>
-<figure class="code"><figcaption><span>ForEachDemo.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> ForEachDemo {
-    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// Enhanced for visits each value, not each index</span>
-        <span class="tok-k">int</span>[] marks = { <span class="tok-n">72</span>, <span class="tok-n">81</span>, <span class="tok-n">69</span> };
-        <span class="tok-k">int</span> total = <span class="tok-n">0</span>;
-        <span class="tok-k">for</span> (<span class="tok-k">int</span> mark : marks) {
-            total = total + mark;
-        }
-        System.out.println(total);
-    }
-}</code></pre></figure>
-<p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>222</code></pre></figure>
-<figure class="code"><figcaption><span>ListPreview.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<p>The first number says how many marks follow. Then they sit in the array.</p>
+<figure class="code"><figcaption><span>ReadMarksIn.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.Scanner;
 
-<span class="tok-k">public</span> <span class="tok-k">class</span> ListPreview {
+<span class="tok-k">public</span> <span class="tok-k">class</span> ReadMarksIn {
     <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
-        <span class="tok-c">// ArrayList can grow; an array cannot</span>
-        ArrayList&lt;String&gt; names = <span class="tok-k">new</span> ArrayList&lt;&gt;();
-        names.add(<span class="tok-s">&quot;Meera&quot;</span>);
-        names.add(<span class="tok-s">&quot;Arjun&quot;</span>);
-        System.out.println(names.size());
-        System.out.println(names.get(<span class="tok-n">0</span>));
+        <span class="tok-c">// The first number is how many marks follow</span>
+        Scanner scanner = <span class="tok-k">new</span> Scanner(System.in);
+        <span class="tok-k">int</span> count = scanner.nextInt();
+        <span class="tok-k">int</span>[] marks = <span class="tok-k">new</span> <span class="tok-k">int</span>[count];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; marks.length; i++) {
+            marks[i] = scanner.nextInt();
+        }
+        System.out.println(marks.length);
+        System.out.println(marks[<span class="tok-n">0</span>]);
+        System.out.println(marks[marks.length - <span class="tok-n">1</span>]);
     }
 }</code></pre></figure>
 <p><strong>Expected output</strong></p>
-<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
-Meera</code></pre></figure>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>3
+70
+90</code></pre></figure>
+<p>I named this file <code>ReadMarksIn</code> so it does not collide with an earlier <code>ReadMarks</code> that only parsed one number. Highest, lowest, and a linear search are one walk plus a second walk that can stop early.</p>
+<figure class="code"><figcaption><span>MinMaxSearch.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> MinMaxSearch {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Linear search walks every slot until the value is found</span>
+        <span class="tok-k">int</span>[] marks = { <span class="tok-n">72</span>, <span class="tok-n">81</span>, <span class="tok-n">69</span>, <span class="tok-n">90</span> };
+        <span class="tok-k">int</span> highest = marks[<span class="tok-n">0</span>];
+        <span class="tok-k">int</span> lowest = marks[<span class="tok-n">0</span>];
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">1</span>; i &lt; marks.length; i++) {
+            <span class="tok-k">if</span> (marks[i] &gt; highest) {
+                highest = marks[i];
+            }
+            <span class="tok-k">if</span> (marks[i] &lt; lowest) {
+                lowest = marks[i];
+            }
+        }
+        <span class="tok-k">int</span> target = <span class="tok-n">69</span>;
+        <span class="tok-k">int</span> found = -<span class="tok-n">1</span>;
+        <span class="tok-k">for</span> (<span class="tok-k">int</span> i = <span class="tok-n">0</span>; i &lt; marks.length; i++) {
+            <span class="tok-k">if</span> (marks[i] == target) {
+                found = i;
+                <span class="tok-k">break</span>;
+            }
+        }
+        System.out.println(highest);
+        System.out.println(lowest);
+        System.out.println(found);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>90
+69
+2</code></pre></figure>
 <h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
 <ul><li>Treating index 1 as the first item. Index 0 is first. The second subject is <code>marks[1]</code>.</li><li>Looping with <code>i &lt;= marks.length</code>. The last pass reads a slot that is not there.</li><li>Calling <code>marks.length()</code> with parentheses. <code>length</code> is not a method on an array.</li><li>Expecting <code>marks[5] = 88</code> to grow a length-5 array. It does not. Create a new array and copy.</li></ul>
 <h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
@@ -500,7 +481,7 @@ Meera</code></pre></figure>
 <details class="note qa" id="en-q3"><summary>What happens if you read one past the end?</summary><div class="qa__a prose"><p>The compiler often cannot tell. At run time the JVM throws an index-out-of-bounds exception and <code>main</code> stops unless you handle it. The safe loop test is <code>i &lt; marks.length</code>, not <code>i &lt;= marks.length</code>.</p></div></details>
 <details class="note qa" id="en-q4"><summary>Can you add a sixth element to a length-5 array?</summary><div class="qa__a prose"><p>Not in that array. The length is fixed. You allocate a new longer array and copy the old values across, then add the sixth. <code>ArrayList</code>, a later chapter, does that copy for you when you need a growing row. Use an array when the count is part of the problem.</p></div></details>
 <details class="note qa" id="en-q5"><summary>What is the difference between int[] a = new int[3] and a list of three variables?</summary><div class="qa__a prose"><p><code>new int[3]</code> is one object with three slots and one name, so a loop can visit every slot through an index. Three variables need three names and three separate lines to total. The array's slots start at 0. The variables would each need their own initialiser.</p></div></details></div>
-      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../loops/"><span>Previous</span><strong>Loops</strong></a><span></span></nav>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../loops/"><span>Previous</span><strong>Loops</strong></a><a class="pager__next" href="../marks-report/"><span>Next</span><strong>Project Marks Report</strong></a></nav>
     </div>
       
     </article>

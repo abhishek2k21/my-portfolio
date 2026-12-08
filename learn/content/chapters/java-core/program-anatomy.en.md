@@ -122,6 +122,29 @@ Fee: 18.50
 
 `86` is not printed as `86.00`, because `%d` is a whole number. `18.5` becomes `18.50` because `%.2f` asks for two places. Swap the specifiers and the program fails at run time. The format and the value have to agree.
 
+The words after the class name arrive in `args`. This command is `java SlipArgs Rahul 3`. `args.length` is how many words arrived. `args[0]` is the first word.
+
+```java SlipArgs.java run args:Rahul|3
+public class SlipArgs {
+    public static void main(String[] args) {
+        // args are the words after the class name
+        System.out.println(args.length);
+        System.out.println(args[0]);
+        System.out.println(args[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+Rahul
+3
+```
+
+`Rahul` is not a variable you declared. It is text the launcher put in the array. If you run `java SlipArgs` with no extra words, `args.length` is 0 and `args[0]` does not exist. That is the same bounds idea an array chapter will name. Here, pass the two words.
+
 ## Common mistakes
 
 - Writing `static void public main`. The order of the header is part of the signature the JVM looks up. Follow `public static void main(String[] args)`.

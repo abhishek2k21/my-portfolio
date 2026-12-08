@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Agar `javac` nahi hai, to `HelloCampus.java` class file nahi banegi, aur aage ka har chapter is laptop pe atak jayega. CI job bhi aise fail hoti hai jab image mein runtime ho aur compiler na ho, ya source badla ho aur kisi ne compile na kiya ho. Interviewer JDK 21, public class ka file naam, aur `javac` aur `java` ka farak sunta hai. Printed line proof hai. Sirf version string proof nahi hai.
+Agar `javac` nahi milta, to `HelloCampus.java` class file nahi banegi, aur aage ka har chapter atak jayega. Aam wajah yeh hai ki JDK ka `bin` folder PATH pe nahi hai, ya terminal install se pehle khula tha. Interviewer JDK 21, public class ka file naam, aur do-step `javac` phir `java` sunta hai. Printed line proof hai. Sirf version string proof nahi hai.
 
 ## Definition
 
@@ -45,6 +45,33 @@ Agar `javac` line number de, usi line pe jao. Semicolon bhoolna, `string` ko chh
 ### Run dabane pe IDE kya karti hai
 
 Hara teer file save karta hai, `javac` chalata hai, phir `java`, aur wahi text dikhata hai jo terminal dikhati. Teer fail ho to terminal panel padho. Typo ke liye JDK dobara mat utaro. Asli job mein yeh yahan dikhega: service start nahi hoti, aur pehla sawal yeh hota hai ki project compile hota hai ya nahi, yeh nahi ki kaun sa button hara hai.
+
+### Jab javac na mile
+
+Pehle ek JDK 21 install karo. Phir PATH theek karo. Har change ke baad naya terminal kholo. Purani window purana path pakde rehti hai.
+
+Windows pe aam folder `C:\Program Files\Eclipse Adoptium\jdk-21...` ya `C:\Program Files\Java\jdk-21` hota hai. Us folder ke andar `bin` hona chahiye, aur usme `javac.exe`.
+
+1. Windows key dabao, "Environment Variables" dhoondo, aur "Edit environment variables for your account" kholo.
+2. User variables mein New. Naam: `JAVA_HOME`. Value: JDK folder, `bin` nahi.
+3. `Path` edit karo. Nayi entry: `%JAVA_HOME%\bin`.
+4. Har Command Prompt band karke naya kholo.
+5. `javac -version` aur `java -version` chalao. Dono lines mein 21 hona chahiye.
+
+macOS pe install aksar `/Library/Java/JavaVirtualMachines` ke andar hota hai. Terminal mein:
+
+```bash
+/usr/libexec/java_home -v 21
+```
+
+Agar yeh folder print kare, to `~/.zshrc` mein yeh do lines daalo, phir naya Terminal kholo:
+
+```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+export PATH="$JAVA_HOME/bin:$PATH"
+```
+
+Linux pe folder aksar `/usr/lib/jvm/java-21-openjdk-amd64` hota hai, ya Temurin ka directory `/usr/lib/jvm` ke andar. Wahi do `export` lines `~/.bashrc` mein daalo, `JAVA_HOME` us folder pe, phir naya terminal. Dono `-version` commands se check karo. Agar `java` chale aur `javac` na chale, to `JAVA_HOME/bin` ab bhi `PATH` mein nahi hai.
 
 ### javac aur java
 
@@ -114,7 +141,7 @@ File save karo, `javac HelloCampus.java` phir se chalao, phir `java HelloCampus`
 
 ## Common mistakes
 
-- `java HelloCampus.java` chalana, extension ke saath. Run command ko sirf class ka naam chahiye.
+- `java HelloCampus.java` ko galti samajhna. Java 11 se yeh single-file launch legal hai. Yeh ek file ka shortcut hai. Asli path ab bhi `javac`, phir `java HelloCampus` hai, kyunki asal program mein ek se zyada file hoti hai.
 - Public class `Hello` ko `hello.java` mein save karna. Capital naam ka hissa hai, aur file match karni chahiye.
 - IDE ke teer pe bharosa jab terminal mein `javac` hi nahi. Terminal compile na kare to button setup ki galti chhupa raha hai.
 - Source edit karke bina compile run karna. Purani `.class` file mein purana text hai.

@@ -2,6 +2,10 @@
 
 Use this for every Java Core chapter, including the ones still marked Coming soon. DSA keeps its own template (brute, then better, then optimal). Concept chapters do not.
 
+## Golden rule
+
+A chapter may use only syntax taught in that chapter or earlier. If a later idea is unavoidable, write one line, "you will learn this in chapter N," and do not show the code. Two to four runnable programs are enough. When you warn about a mistake, show the fix as a program with output, not only the warning. After about every ten teaching chapters, add a short project that uses only what came before. The Marks Report after arrays is the first. Later projects stay Coming soon until they are written.
+
 ## One concept
 
 Each chapter teaches one idea. The definition is that idea only: two to four sentences, then an everyday analogy, then a tiny example. Do not stack JDK, JRE, variables, and `main` in one definition. Split the chapter instead.

@@ -39,7 +39,7 @@ The condition must be a `boolean`. `age >= 18` is a boolean. `age = 18` is an as
 | --- | --- | --- |
 | What it is | Tests a boolean, then another if the first was false | Jumps to the case that matches one value |
 | Syntax | `if (age >= 18) { } else if (age >= 13) { }` | `switch (day) { case 2: ... break; }` |
-| When to use | Ranges, and `&&` or `||` | A day code, a status, one of a few exact values |
+| When to use | Ranges, and conditions joined with and / or | A day code, a status, one of a few exact values |
 | Performance or memory | Tests in order; later tests are skipped | A jump; cheap for a handful of cases |
 | Common pitfall | A wide test first, so the narrow one never runs | No `break`, so the next case also runs |
 
@@ -111,6 +111,37 @@ Tuesday: paneer
 :::answer
 "Not yet". `>` does not include 18. The legal voting age in this example is `>= 18`. One symbol changes the door. Read the operator before you blame `else`.
 :::
+
+74 is at least 40, and not yet 75, so the inner `else` runs. The ternary asks the same pass question in one expression.
+
+```java NestedGate.java run
+public class NestedGate {
+    public static void main(String[] args) {
+        // The inner test runs only when the outer one is true
+        int marks = 74;
+        if (marks >= 40) {
+            if (marks >= 75) {
+                System.out.println("pass with merit");
+            } else {
+                System.out.println("pass");
+            }
+        } else {
+            System.out.println("fail");
+        }
+        String result = marks >= 40 ? "pass" : "fail";
+        System.out.println(result);
+    }
+}
+```
+
+**Expected output**
+
+```output
+pass
+pass
+```
+
+The outer test is the gate. The inner test only runs for someone already inside. The ternary is the short form from the operators chapter, for one value, not for a nest of blocks.
 
 ## Common mistakes
 

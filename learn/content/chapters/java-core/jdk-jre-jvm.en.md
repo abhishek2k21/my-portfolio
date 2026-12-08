@@ -32,7 +32,7 @@ The JVM also lays out memory. Objects will live on a heap, and method calls will
 :::diagram
 title: From source to a running main
 caption: javac writes HelloCampus.class from the source file. The java command asks the JVM to start main. The processor never reads the .java text.
-lane: HelloCampus.java | javac | HelloCampus.class | JVM
+lane: Hello.java | javac | Hello.class bytecode | JVM interpreter and JIT | OS and CPU
 :::
 
 ### The JRE is the runtime bundle

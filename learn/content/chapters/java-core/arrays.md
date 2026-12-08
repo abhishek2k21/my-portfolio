@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Paanch alag variables ko ek loop se total nahi kiya ja sakta, aur `marks[marks.length]` compile ho kar crash karta hai kyunki woh index slot nahi hai. Array ko `println` se print karo to `[I@` aur hex identity dikhti hai, marks nahi, isliye batch ka log khali lagta hai jab numbers andar hain. Interviewer index 0, field `length`, default values, array of arrays wali 2D array, aur `java.util.Arrays` sunta hai: `toString`, `sort`, sorted array pe hi `binarySearch`, `fill`, `copyOf`, `equals` versus `==`, aur `asList` ki fixed-size list.
+Paanch alag variables ko ek loop se total nahi kiya ja sakta, aur `marks[marks.length]` compile ho kar crash karta hai kyunki woh index slot nahi hai. Array ko `println` se print karo to `[I@` aur hex identity dikhti hai, marks nahi, isliye batch ka log khali lagta hai jab numbers andar hain. Interviewer index 0, field `length`, default values, array of arrays wali 2D array, aur `java.util.Arrays` sunta hai: `toString`, `sort`, sorted array pe hi `binarySearch`, `fill`, `copyOf`, aur `equals` versus `==`.
 
 ## Definition
 
@@ -41,19 +41,7 @@ caption: Pehla mark index 0 pe hai aur aakhri index 4 pe. length 5 hai aur khud 
 lane: "[0] 72" | "[1] 81" | "[2] 69" | "[3] 90" | "[4] 77"
 :::
 
-### Array aur ArrayList
-
-`ArrayList` agla collections chapter hai. Preview yahan hai taaki aap array ko badhta hua na samjho.
-
-| | array | ArrayList |
-| --- | --- | --- |
-| Kya hai | Ek type ki fixed row | List jo add pe badi row allocate karti hai |
-| Syntax | `int[] marks = new int[3];` | `ArrayList<String> names = new ArrayList<>();` |
-| Kab use karo | Ginti pata ho: paanch subjects, buffer | Ginti badle: naam jab tak user ruke |
-| Speed ya memory | Ek block, index multiply aur add | Add poori row copy kar sakta hai; `get` tez rehta hai |
-| Common pitfall | `marks[marks.length]` crash | Khali list pe `get`, ya iterate karte hue badalna |
-
-Kaun sa chunoon? Jaani hui ginti: array. Badhte naam: baad mein `ArrayList`. Business code mein haath se resize mat karo jab list mil chuki ho.
+Badhti list baad ka chapter hai. Yeh chapter fixed row pe rehta hai.
 
 ### Arrays.equals aur ==
 
@@ -69,7 +57,7 @@ Kaun sa chunoon? Content ke liye `Arrays.equals`. `==` tab jab matlab "yahi row"
 
 ### java.util.Arrays
 
-`length` field hai, method nahi. `Arrays` utility class hai. `toString` values dikhata hai. `sort` row ko usi jagah order karta hai, chhota pehle. `binarySearch` us sort ke baad hi valid hai; unsorted row pe index promise nahi. `fill` har slot mein ek value likhta hai. `copyOf` nayi row banata hai, lambi length pe default se bharta hai. `copyOfRange` slice copy karta hai. End index exclusive hai. `stream` bina haath ke loop ke sum kar sakta hai. `asList` array ko fixed-size list banata hai: `set` chalta hai, `add` throw karta hai. Nayi `int[]` 0 se shuru, `boolean[]` false, `String[]` null. 2D array arrays ki array hai. `deepToString` rows print karta hai. `marks[marks.length]` run time pe `ArrayIndexOutOfBoundsException` deta hai kyunki compiler hamesha index nahi dekh pata.
+`length` field hai, method nahi. `Arrays` utility class hai. `toString` values dikhata hai. `sort` row ko usi jagah order karta hai, chhota pehle. `binarySearch` us sort ke baad hi valid hai. `fill` har slot mein ek value likhta hai. `copyOf` nayi row banata hai. Lambi `int` row 0 se bharti hai. `copyOfRange` slice copy karta hai aur end index exclusive hai. Nayi `int[]` 0 se shuru hoti hai, `boolean[]` false se, `String[]` null se. 2D array arrays ki array hai. `deepToString` rows print karta hai. `int[]` pe `println` numbers nahi dikhata. Woh `[I@` aur ek hex identity dikhata hai jo har run badalti hai, isliye stable line nahi hai. `marks[marks.length]` run pe `ArrayIndexOutOfBoundsException` deta hai kyunki woh index slot nahi hai. Compiler aksar galat index nahi dekh pata, isliye file compile ho sakti hai. Lists aur streams baad mein aayenge. Yahan unhe use mat karo.
 
 ## Example
 
@@ -142,10 +130,7 @@ import java.util.Arrays;
 public class ArrayTools {
     public static void main(String[] args) {
         int[] marks = { 72, 81, 69 };
-        // Identity text changes every run, so keep only the [I@ prefix
-        String raw = String.valueOf(marks);
-        int at = raw.indexOf('@');
-        System.out.println(raw.substring(0, at + 1) + "...");
+        // toString shows the numbers; println on the array itself does not
         System.out.println(Arrays.toString(marks));
         Arrays.sort(marks);
         System.out.println(Arrays.toString(marks));
@@ -158,7 +143,6 @@ public class ArrayTools {
         int[] again = { 69, 72, 81 };
         System.out.println(marks == again);
         System.out.println(Arrays.equals(marks, again));
-        System.out.println(Arrays.stream(marks).sum());
     }
 }
 ```
@@ -166,7 +150,6 @@ public class ArrayTools {
 **Expected output**
 
 ```output
-[I@...
 [72, 81, 69]
 [69, 72, 81]
 1
@@ -175,41 +158,11 @@ public class ArrayTools {
 [69, 72]
 false
 true
-222
 ```
 
-`toString` sort se pehle 72, 81, 69 dikhata hai. `sort` ke baad 72 index 1 pe hai, isliye `binarySearch` 1 deta hai. Length 5 wala `copyOf` 0 se bharta hai. `copyOfRange(marks, 0, 2)` index 2 se pehle rukta hai. `==` false hai kyunki `again` alag object hai. `equals` true hai kyunki values milti hain. Sum 69 + 72 + 81 hai.
+`toString` sort se pehle 72, 81, 69 dikhata hai. `sort` ke baad 72 index 1 pe hai, isliye `binarySearch` 1 deta hai. Length 5 wala `copyOf` 0 se bharta hai. `copyOfRange(marks, 0, 2)` index 2 se pehle rukta hai. `==` false hai kyunki `again` alag object hai. `equals` true hai kyunki values milti hain.
 
-`asList` slot badalne deta hai aur `add` mana karta hai.
-
-```java FixedList.java run
-import java.util.Arrays;
-import java.util.List;
-
-public class FixedList {
-    public static void main(String[] args) {
-        // asList shares the array and refuses add
-        List<String> row = Arrays.asList("Meera", "Arjun");
-        row.set(1, "Neha");
-        System.out.println(row.get(1));
-        try {
-            row.add("Kabir");
-            System.out.println("added");
-        } catch (UnsupportedOperationException ex) {
-            System.out.println("fixed size");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-Neha
-fixed size
-```
-
-Nayi row khali text nahi hai. Woh type ka default hai. End se ek aage bounds exception hai.
+Nayi row khali text nahi hai. Woh type ka default hai. Length 2 ki array pe `nums[2]` run pe `ArrayIndexOutOfBoundsException` deta hai. Woh line neeche ke program mein nahi hai, kyunki build ruk jayega. Legal reads defaults hain.
 
 ```java DefaultSlots.java run
 public class DefaultSlots {
@@ -221,11 +174,6 @@ public class DefaultSlots {
         System.out.println(nums[0]);
         System.out.println(flags[0]);
         System.out.println(names[0]);
-        try {
-            System.out.println(nums[2]);
-        } catch (ArrayIndexOutOfBoundsException ex) {
-            System.out.println("out of bounds");
-        }
     }
 }
 ```
@@ -236,7 +184,6 @@ public class DefaultSlots {
 0
 false
 null
-out of bounds
 ```
 
 2D grid rows ki array hai. `grid[1][0]` doosri row ki pehli value hai.
@@ -263,18 +210,23 @@ public class SeatGrid {
 
 `deepToString` 2D wala `toString` hai. `println(grid)` numbers nahi, `[I@` style identity dikhata.
 
-Enhanced for values dekhta hai. List preview aisi row dikhati hai jo badh sakti hai.
+Pehla number batata hai kitne marks aayenge. Phir woh array mein baithte hain.
 
-```java ForEachDemo.java run
-public class ForEachDemo {
+```java ReadMarksIn.java run stdin:3|70|80|90
+import java.util.Scanner;
+
+public class ReadMarksIn {
     public static void main(String[] args) {
-        // Enhanced for visits each value, not each index
-        int[] marks = { 72, 81, 69 };
-        int total = 0;
-        for (int mark : marks) {
-            total = total + mark;
+        // The first number is how many marks follow
+        Scanner scanner = new Scanner(System.in);
+        int count = scanner.nextInt();
+        int[] marks = new int[count];
+        for (int i = 0; i < marks.length; i++) {
+            marks[i] = scanner.nextInt();
         }
-        System.out.println(total);
+        System.out.println(marks.length);
+        System.out.println(marks[0]);
+        System.out.println(marks[marks.length - 1]);
     }
 }
 ```
@@ -282,20 +234,39 @@ public class ForEachDemo {
 **Expected output**
 
 ```output
-222
+3
+70
+90
 ```
 
-```java ListPreview.java run
-import java.util.ArrayList;
+Is file ka naam `ReadMarksIn` hai taaki pehle wale `ReadMarks` se na takraye, jo sirf ek number padhta tha. Highest, lowest, aur linear search: ek walk, phir doosri walk jo jaldi ruk sakti hai.
 
-public class ListPreview {
+```java MinMaxSearch.java run
+public class MinMaxSearch {
     public static void main(String[] args) {
-        // ArrayList can grow; an array cannot
-        ArrayList<String> names = new ArrayList<>();
-        names.add("Meera");
-        names.add("Arjun");
-        System.out.println(names.size());
-        System.out.println(names.get(0));
+        // Linear search walks every slot until the value is found
+        int[] marks = { 72, 81, 69, 90 };
+        int highest = marks[0];
+        int lowest = marks[0];
+        for (int i = 1; i < marks.length; i++) {
+            if (marks[i] > highest) {
+                highest = marks[i];
+            }
+            if (marks[i] < lowest) {
+                lowest = marks[i];
+            }
+        }
+        int target = 69;
+        int found = -1;
+        for (int i = 0; i < marks.length; i++) {
+            if (marks[i] == target) {
+                found = i;
+                break;
+            }
+        }
+        System.out.println(highest);
+        System.out.println(lowest);
+        System.out.println(found);
     }
 }
 ```
@@ -303,8 +274,9 @@ public class ListPreview {
 **Expected output**
 
 ```output
+90
+69
 2
-Meera
 ```
 
 ## Common mistakes

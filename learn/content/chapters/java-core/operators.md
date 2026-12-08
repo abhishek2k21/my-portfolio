@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-`int` division 100 rupaye ko 3 se baante to 33 deta hai aur baaki gira deta hai, bill kam padta hai aur exception nahi aata. Order service ki discount line wahi karti hai jab `*` , `+` se pehle chale aur aapne yeh order na manga ho. Interviewer integer division, `%`, `=` aur `==` ka farak, aur `double` paise ya boxed `Integer` pe `==` galat sawal kyun hai, yeh sunta hai. Crash aasaan hai. Chhupa rupaya bug hai.
+`int` division 100 rupaye ko 3 se baante to 33 deta hai aur baaki gira deta hai, bill kam padta hai aur exception nahi aata. Order service ki discount line wahi karti hai jab `*` , `+` se pehle chale aur aapne yeh order na manga ho. Interviewer integer division, `%`, `=` aur `==` ka farak, compound assignment, aur ternary sunta hai. Crash aasaan hai. Chhupa rupaya bug hai.
 
 ## Definition
 
@@ -47,7 +47,7 @@ Operator variable nahi badalta jab tak aap result wapas assign na karo. `cups + 
 | Speed ya memory | Slot pe likhai | `int` pe compare; naya object nahi |
 | Common pitfall | Sawal ki jagah store kar dena | `double` paise ya `Integer` pe use karna |
 
-Kaun sa chunoon? Store ke liye `=`. Numbers ko `==` se tab compare karo jab woh primitive hon. Objects ke liye, aur -128 se 127 ke bahar boxed `Integer` ke liye, `equals` use karo. Cache variables wale chapter mein hai.
+Kaun sa chunoon? Store ke liye `=`. Do `int` values ko `==` se compare karo. Object equality, boxed `Integer` samet, baad ke chapter ka kaam hai.
 
 ### / aur %
 
@@ -195,6 +195,68 @@ false
 ```
 
 Dono results false hain. Farak yeh hai ki `hits` badla ya nahi. Isliye null check `&&` ke left pe hota hai: left false ho to right side chalti hi nahi.
+
+Do strings pe `+` unhe jodta hai. Yeh character codes nahi jodta. Naam greet karte waqt yahi use hoga.
+
+```java JoinName.java run
+public class JoinName {
+    public static void main(String[] args) {
+        // + on text joins the pieces into one String
+        String greet = "Hello, " + "Meera";
+        System.out.println(greet);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Hello, Meera
+```
+
+`+=` result store karta hai aur `byte` ke liye us result ko wapas `byte` mein cast karta hai. `byte cups = cups + 1` compile nahi hota, kyunki `cups + 1` `int` hai. `cups += 1` compile hota hai. `%=` remainder usi slot mein rakhta hai.
+
+```java CompoundDemo.java run
+public class CompoundDemo {
+    public static void main(String[] args) {
+        // += casts the sum back to byte; %= keeps the remainder
+        byte cups = 1;
+        cups += 1;
+        int bill = 100;
+        bill %= 3;
+        System.out.println(cups);
+        System.out.println(bill);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+1
+```
+
+Ternary `? :` do values mein se ek chunta hai. Yeh expression hai, kai lines wala branch nahi. Conditionals chapter ise `if` ke saath use karega.
+
+```java TernaryDemo.java run
+public class TernaryDemo {
+    public static void main(String[] args) {
+        // The test picks one of the two values
+        int marks = 30;
+        String result = marks >= 40 ? "pass" : "fail";
+        System.out.println(result);
+    }
+}
+```
+
+**Expected output**
+
+```output
+fail
+```
+
+`>=` isi chapter ka comparison hai. `pass` aur `fail` text hain jo `String` slot mein jaate hain. 30, 40 se kam hai, isliye colon ke baad wali value chunti hai.
 
 ## Common mistakes
 

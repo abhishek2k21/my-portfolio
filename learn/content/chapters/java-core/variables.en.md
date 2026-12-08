@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Put a population in an `int` and the line does not compile, or add one past `Integer.MAX_VALUE` and a counter becomes negative with no exception. An order id past about two billion, or a fee stored in a type with no fractional bits, is that bug in a service. Interviewers expect the bit width and range of each primitive, why the range is `-2^(n-1)` to `2^(n-1)-1`, what `L` and `f` are for, and why `Integer` values of `127` compare with `==` while `128` does not.
+Put a population in an `int` and the line does not compile, or add one past `Integer.MAX_VALUE` and a counter becomes negative with no exception. An order id past about two billion, or a fee stored in a type with no fractional bits, is that bug in a service. Interviewers expect the bit width and range of each primitive, why the range is `-2^(n-1)` to `2^(n-1)-1`, what `L` and `f` are for, and that a narrowing cast truncates. Boxed `Integer` equality waits for Wrapper Classes.
 
 ## Definition
 
@@ -70,7 +70,7 @@ Which one should I pick? `int` for ordinary counts. `long` when the number can p
 | Performance or memory | No object header | An object on the heap; can be `null` |
 | Common pitfall | Expecting `null` in an `int` | Using `==` and comparing identity, not text |
 
-Which one should I pick? A name is a `String`. A count is a primitive. `==` on two `Integer` objects is not numeric equality. Boxing `127` reuses a cached object, so `==` is true. Boxing `128` allocates two objects, so `==` is false. `equals` compares the number. The wrapper chapter covers the cache and the null unbox. Use `equals` for objects from here on.
+Which one should I pick? A name is a `String`. A count is a primitive. Boxed `Integer` equality is a different question. You will meet it in the Wrapper Classes chapter.
 
 ### String is not a primitive
 
@@ -197,19 +197,15 @@ public class CastDemo {
 
 `100` becomes `100.0` because every `int` in this range fits in a `double`. `86.9` becomes `86` because the cast throws away the fraction toward zero. It does not round to 87.
 
-Two boxed 127s share a cached object. Two boxed 128s do not.
+A cast copies into a smaller slot and drops what does not fit. `(int) 86.5` is 86, not 87. It truncates. It does not round. `'A'` as an `int` is 65, the code unit. `(byte) 200` cannot hold 200, so the bits wrap to -56.
 
-```java IntegerCacheDemo.java run
-public class IntegerCacheDemo {
+```java CastMore.java run
+public class CastMore {
     public static void main(String[] args) {
-        // Autoboxing reuses one Integer for -128..127
-        Integer lowA = 127;
-        Integer lowB = 127;
-        Integer highA = 128;
-        Integer highB = 128;
-        System.out.println(lowA == lowB);
-        System.out.println(highA == highB);
-        System.out.println(highA.equals(highB));
+        // A cast toward a smaller type drops what does not fit
+        System.out.println((int) 86.5);
+        System.out.println((int) 'A');
+        System.out.println((byte) 200);
     }
 }
 ```
@@ -217,12 +213,30 @@ public class IntegerCacheDemo {
 **Expected output**
 
 ```output
-true
-false
-true
+86
+65
+-56
 ```
 
-`Integer a = 127` is boxing. `Integer.valueOf` returns one shared object for -128 through 127, so `==` sees one object twice. `128` is outside that cache, so each side is a new object and `==` is false. `equals` is true both times because the number matches. That cache is a library detail, not a rule about `int`. The wrapper chapter will also show the null unbox, which throws. Until then, compare objects with `equals`.
+A `final` slot is set once. The name of a constant is `UPPER_SNAKE_CASE`, so a reader can see it is not a counter.
+
+```java PassMark.java run
+public class PassMark {
+    public static void main(String[] args) {
+        // final means this slot is set once
+        final int PASS_MARK = 40;
+        System.out.println(PASS_MARK);
+    }
+}
+```
+
+**Expected output**
+
+```output
+40
+```
+
+`PASS_MARK = 41` does not compile. The compiler, not the JVM, stops the second assignment. That is the point of `final`.
 
 ## Common mistakes
 

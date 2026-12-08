@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Five separate variables cannot be totalled by one loop, and `marks[marks.length]` compiles and then crashes because that index is not a slot. Printing the array with `println` shows `[I@` and a hex identity, not the marks, so a log of a batch looks empty when the numbers are there. Interviewers expect index 0, `length` as a field, default values, a 2D array as an array of arrays, and `java.util.Arrays`: `toString`, `sort`, `binarySearch` only on a sorted array, `fill`, `copyOf`, `equals` versus `==`, and the fixed-size list from `asList`.
+Five separate variables cannot be totalled by one loop, and `marks[marks.length]` compiles and then crashes because that index is not a slot. Printing the array with `println` shows `[I@` and a hex identity, not the marks, so a log of a batch looks empty when the numbers are there. Interviewers expect index 0, `length` as a field, default values, a 2D array as an array of arrays, and `java.util.Arrays`: `toString`, `sort`, `binarySearch` only on a sorted array, `fill`, `copyOf`, and `equals` versus `==`.
 
 ## Definition
 
@@ -41,19 +41,7 @@ caption: The first mark sits at index 0 and the last at index 4. length is 5 and
 lane: "[0] 72" | "[1] 81" | "[2] 69" | "[3] 90" | "[4] 77"
 :::
 
-### Array and ArrayList
-
-`ArrayList` is the next collections chapter. The preview is here so you do not pretend an array grows.
-
-| | array | ArrayList |
-| --- | --- | --- |
-| What it is | A fixed row of one type | A list that allocates a bigger row when you add |
-| Syntax | `int[] marks = new int[3];` | `ArrayList<String> names = new ArrayList<>();` |
-| When to use | The count is known: five subjects, a buffer | The count changes: names typed until the user stops |
-| Performance or memory | One block, index is a multiply and add | Add may copy the whole row; `get` is still fast |
-| Common pitfall | `marks[marks.length]` crashes | `get` on an empty list, or changing it while iterating |
-
-Which one should I pick? Known count: array. Growing list of names: `ArrayList`, later. Do not resize by hand in business code once you have the list.
+A growing list is a later chapter. This chapter stays with a fixed row.
 
 ### Arrays.equals and ==
 
@@ -69,7 +57,7 @@ Which one should I pick? Compare contents with `Arrays.equals`. Use `==` only wh
 
 ### java.util.Arrays
 
-`length` is a field, already. `Arrays` is the utility class. `toString` shows the values. `sort` orders the row in place, lowest first. `binarySearch` is valid only after that sort; on an unsorted row the index is not a promise. `fill` writes one value into every slot. `copyOf` makes a new row, padding with the default if you ask for a longer length. `copyOfRange` copies a slice. The end index is exclusive. `stream` can sum without a handwritten loop. `asList` wraps an array as a list of fixed size: `set` works, `add` throws. A new `int[]` starts at 0, a `boolean[]` at false, a `String[]` at null. A 2D array is an array of arrays. `deepToString` prints the rows. `marks[marks.length]` throws `ArrayIndexOutOfBoundsException` at run time because the compiler cannot always see the index.
+`length` is a field, already. `Arrays` is the utility class. `toString` shows the values. `sort` orders the row in place, lowest first. `binarySearch` is valid only after that sort; on an unsorted row the index is not a promise. `fill` writes one value into every slot. `copyOf` makes a new row, padding with 0 if you ask for a longer `int` row. `copyOfRange` copies a slice and the end index is exclusive. A new `int[]` starts at 0, a `boolean[]` at false, and a `String[]` at null. A 2D array is an array of arrays. `deepToString` prints the rows. `println` on an `int[]` does not print the numbers. It prints `[I@` and a hex identity that changes every run, so there is no stable line to show. `marks[marks.length]` throws `ArrayIndexOutOfBoundsException` when the program runs, because that index is not a slot. The compiler often cannot see the bad index, so the file can still compile. Lists and streams come later. Do not use them here.
 
 ## Example
 
@@ -142,10 +130,7 @@ import java.util.Arrays;
 public class ArrayTools {
     public static void main(String[] args) {
         int[] marks = { 72, 81, 69 };
-        // Identity text changes every run, so keep only the [I@ prefix
-        String raw = String.valueOf(marks);
-        int at = raw.indexOf('@');
-        System.out.println(raw.substring(0, at + 1) + "...");
+        // toString shows the numbers; println on the array itself does not
         System.out.println(Arrays.toString(marks));
         Arrays.sort(marks);
         System.out.println(Arrays.toString(marks));
@@ -158,7 +143,6 @@ public class ArrayTools {
         int[] again = { 69, 72, 81 };
         System.out.println(marks == again);
         System.out.println(Arrays.equals(marks, again));
-        System.out.println(Arrays.stream(marks).sum());
     }
 }
 ```
@@ -166,7 +150,6 @@ public class ArrayTools {
 **Expected output**
 
 ```output
-[I@...
 [72, 81, 69]
 [69, 72, 81]
 1
@@ -175,41 +158,11 @@ public class ArrayTools {
 [69, 72]
 false
 true
-222
 ```
 
-`toString` shows 72, 81, 69 before the sort. After `sort`, 72 sits at index 1, so `binarySearch` returns 1. `copyOf` to length 5 pads with 0. `copyOfRange(marks, 0, 2)` stops before index 2. `==` is false because `again` is a different object. `equals` is true because the values match. The sum is 69 + 72 + 81.
+`toString` shows 72, 81, 69 before the sort. After `sort`, 72 sits at index 1, so `binarySearch` returns 1. `copyOf` to length 5 pads with 0. `copyOfRange(marks, 0, 2)` stops before index 2. `==` is false because `again` is a different object. `equals` is true because the values match.
 
-`asList` lets you replace a slot and refuses `add`.
-
-```java FixedList.java run
-import java.util.Arrays;
-import java.util.List;
-
-public class FixedList {
-    public static void main(String[] args) {
-        // asList shares the array and refuses add
-        List<String> row = Arrays.asList("Meera", "Arjun");
-        row.set(1, "Neha");
-        System.out.println(row.get(1));
-        try {
-            row.add("Kabir");
-            System.out.println("added");
-        } catch (UnsupportedOperationException ex) {
-            System.out.println("fixed size");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-Neha
-fixed size
-```
-
-A new row is not empty text. It is the default for the type. One step past the end is the bounds exception.
+A new row is not empty text. It is the default for the type. Reading `nums[2]` on a length-2 array throws `ArrayIndexOutOfBoundsException` when you run it. That line is not in the program below, because the build would stop. The legal reads are the defaults.
 
 ```java DefaultSlots.java run
 public class DefaultSlots {
@@ -221,11 +174,6 @@ public class DefaultSlots {
         System.out.println(nums[0]);
         System.out.println(flags[0]);
         System.out.println(names[0]);
-        try {
-            System.out.println(nums[2]);
-        } catch (ArrayIndexOutOfBoundsException ex) {
-            System.out.println("out of bounds");
-        }
     }
 }
 ```
@@ -236,7 +184,6 @@ public class DefaultSlots {
 0
 false
 null
-out of bounds
 ```
 
 A 2D grid is an array of rows. `grid[1][0]` is the first value of the second row.
@@ -263,18 +210,23 @@ public class SeatGrid {
 
 `deepToString` is the 2D form of `toString`. `println(grid)` would show another `[I@` style identity, not the numbers.
 
-The enhanced for visits values. A list preview shows a row that can grow. Both are the "which one" from the tables.
+The first number says how many marks follow. Then they sit in the array.
 
-```java ForEachDemo.java run
-public class ForEachDemo {
+```java ReadMarksIn.java run stdin:3|70|80|90
+import java.util.Scanner;
+
+public class ReadMarksIn {
     public static void main(String[] args) {
-        // Enhanced for visits each value, not each index
-        int[] marks = { 72, 81, 69 };
-        int total = 0;
-        for (int mark : marks) {
-            total = total + mark;
+        // The first number is how many marks follow
+        Scanner scanner = new Scanner(System.in);
+        int count = scanner.nextInt();
+        int[] marks = new int[count];
+        for (int i = 0; i < marks.length; i++) {
+            marks[i] = scanner.nextInt();
         }
-        System.out.println(total);
+        System.out.println(marks.length);
+        System.out.println(marks[0]);
+        System.out.println(marks[marks.length - 1]);
     }
 }
 ```
@@ -282,20 +234,39 @@ public class ForEachDemo {
 **Expected output**
 
 ```output
-222
+3
+70
+90
 ```
 
-```java ListPreview.java run
-import java.util.ArrayList;
+I named this file `ReadMarksIn` so it does not collide with an earlier `ReadMarks` that only parsed one number. Highest, lowest, and a linear search are one walk plus a second walk that can stop early.
 
-public class ListPreview {
+```java MinMaxSearch.java run
+public class MinMaxSearch {
     public static void main(String[] args) {
-        // ArrayList can grow; an array cannot
-        ArrayList<String> names = new ArrayList<>();
-        names.add("Meera");
-        names.add("Arjun");
-        System.out.println(names.size());
-        System.out.println(names.get(0));
+        // Linear search walks every slot until the value is found
+        int[] marks = { 72, 81, 69, 90 };
+        int highest = marks[0];
+        int lowest = marks[0];
+        for (int i = 1; i < marks.length; i++) {
+            if (marks[i] > highest) {
+                highest = marks[i];
+            }
+            if (marks[i] < lowest) {
+                lowest = marks[i];
+            }
+        }
+        int target = 69;
+        int found = -1;
+        for (int i = 0; i < marks.length; i++) {
+            if (marks[i] == target) {
+                found = i;
+                break;
+            }
+        }
+        System.out.println(highest);
+        System.out.println(lowest);
+        System.out.println(found);
     }
 }
 ```
@@ -303,8 +274,9 @@ public class ListPreview {
 **Expected output**
 
 ```output
+90
+69
 2
-Meera
 ```
 
 ## Common mistakes

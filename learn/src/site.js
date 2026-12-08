@@ -48,6 +48,7 @@
     paintLang();
     paintToggle();
     paintReading();
+    if (typeof paintDone === "function") paintDone();
     document.querySelectorAll("[data-placeholder-en]").forEach(function (field) {
         var englishNow = root.getAttribute("data-lang") === "en";
         field.setAttribute("placeholder", field.getAttribute(englishNow ? "data-placeholder-en" : "data-placeholder-hi") || "");
@@ -258,6 +259,152 @@
       });
     });
   });
+
+  var DONE_KEY = "learn-done";
+
+  function readDone() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(DONE_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function writeDone(list) {
+    try {
+      localStorage.setItem(DONE_KEY, JSON.stringify(list));
+    } catch (error) {
+      /* the tick still updates on this page */
+    }
+  }
+
+  function paintDone() {
+    var done = readDone();
+    var english = root.getAttribute("data-lang") === "en";
+    document.querySelectorAll("[data-chapter-link]").forEach(function (link) {
+      var on = done.indexOf(link.getAttribute("data-chapter-link")) !== -1;
+      link.classList.toggle("is-done", on);
+    });
+    document.querySelectorAll("[data-done-toggle]").forEach(function (button) {
+      var on = done.indexOf(button.getAttribute("data-chapter")) !== -1;
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+      var label = button.getAttribute((english ? "data-en-" : "data-hi-") + (on ? "on" : "off")) || "";
+      if (label) button.setAttribute("aria-label", label);
+      button.querySelectorAll("span").forEach(function (span) {
+        var key = (span.classList.contains("lang-en") ? "data-en-" : "data-hi-") + (on ? "on" : "off");
+        var text = button.getAttribute(key);
+        if (text) span.textContent = text;
+      });
+    });
+    document.querySelectorAll("[data-course-progress]").forEach(function (node) {
+      var ids = (node.getAttribute("data-chapters") || "").split(",").filter(Boolean);
+      var count = ids.filter(function (id) { return done.indexOf(id) !== -1; }).length;
+      var hi = count + " / " + ids.length + " ho gaye";
+      var en = count + " / " + ids.length + " done";
+      node.innerHTML = english
+        ? '<span class="lang-en">' + en + "</span>"
+        : '<span class="lang-hi">' + hi + "</span>";
+      var meter = node.nextElementSibling && node.nextElementSibling.querySelector("[data-course-meter]");
+      if (meter) {
+        var pct = ids.length ? Math.round((count / ids.length) * 100) : 0;
+        meter.style.width = pct + "%";
+        meter.parentElement.setAttribute("aria-valuenow", String(count));
+      }
+    });
+    var pathNode = document.getElementById("learn-ready-path");
+    var cont = document.querySelector("[data-continue]");
+    if (pathNode && cont) {
+      var path = [];
+      try { path = JSON.parse(pathNode.textContent || "[]"); } catch (error) { path = []; }
+      var next = path.filter(function (item) { return done.indexOf(item.id) === -1; })[0] || path[path.length - 1];
+      if (next) {
+        cont.setAttribute("href", next.href);
+        var label = cont.querySelector(english ? ".lang-en" : ".lang-hi");
+        if (label && next.title) {
+          label.textContent = english
+            ? "Continue: " + (next.titleEn || next.title)
+            : "Aage: " + next.title;
+        }
+      }
+    }
+  }
+
+  paintDone();
+  document.querySelectorAll("[data-done-toggle]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var id = button.getAttribute("data-chapter");
+      var list = readDone();
+      var at = list.indexOf(id);
+      if (at === -1) list.push(id);
+      else list.splice(at, 1);
+      writeDone(list);
+      paintDone();
+    });
+  });
+
+  var headerSearch = document.querySelector("[data-header-search]");
+  if (headerSearch) {
+    var headerInput = headerSearch.querySelector("[data-header-q]");
+    var headerResults = headerSearch.querySelector("[data-header-results]");
+    var headerItems = null;
+    var headerLoading = false;
+    function headerScore(item, tokens) {
+      var english = root.getAttribute("data-lang") === "en";
+      var title = english ? item.titleEn || item.title : item.title;
+      var headings = english ? item.headingsEn || item.headings : item.headings;
+      var body = english ? item.summaryEn || item.summary : item.summary || "";
+      var matched = 0;
+      var points = 0;
+      tokens.forEach(function (token) {
+        var blob = (title + " " + headings + " " + body).toLowerCase();
+        if (blob.indexOf(token) !== -1) {
+          matched += 1;
+          points += title.toLowerCase().indexOf(token) !== -1 ? 100 : 10;
+        }
+      });
+      return matched ? matched * 1000 + points : -1;
+    }
+    function showHeader(query) {
+      if (!headerItems) return;
+      var tokens = query.toLowerCase().split(/[^a-z0-9+]+/).filter(function (word) {
+        return word && word.length > 1;
+      });
+      if (!tokens.length) {
+        headerResults.hidden = true;
+        headerResults.innerHTML = "";
+        return;
+      }
+      var ranked = headerItems.map(function (item) {
+        return { item: item, score: headerScore(item, tokens) };
+      }).filter(function (row) { return row.score >= 0; });
+      ranked.sort(function (a, b) { return b.score - a.score; });
+      var english = root.getAttribute("data-lang") === "en";
+      var rootUrl = headerSearch.getAttribute("data-root") || "";
+      headerResults.innerHTML = ranked.slice(0, 8).map(function (row) {
+        var title = english ? row.item.titleEn || row.item.title : row.item.title;
+        return '<a href="' + rootUrl + row.item.url + '">' + title + "</a>";
+      }).join("");
+      headerResults.hidden = ranked.length === 0;
+    }
+    function loadHeader() {
+      if (headerItems || headerLoading) return;
+      headerLoading = true;
+      fetch(headerSearch.getAttribute("data-index"))
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
+          headerItems = data;
+          headerLoading = false;
+          showHeader(headerInput.value || "");
+        })
+        .catch(function () { headerLoading = false; });
+    }
+    headerInput.addEventListener("focus", loadHeader);
+    headerInput.addEventListener("input", function () {
+      loadHeader();
+      showHeader(headerInput.value || "");
+    });
+  }
 
   var form = document.querySelector("[data-search]");
   if (!form) return;

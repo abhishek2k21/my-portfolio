@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-Population ko `int` mein daalo to line compile nahi hoti, ya `Integer.MAX_VALUE` se ek aage jodo to counter bina exception ke negative ho jaata hai. Order id jo lagbhag do arab se badi ho, ya fee jis type mein fraction ke bits na hon, service mein wahi bug hai. Interviewer har primitive ki bit width aur range sunta hai, range `-2^(n-1)` se `2^(n-1)-1` kyun hai, `L` aur `f` kyun hain, aur `Integer` 127 pe `==` true kyun hai jab 128 pe false hai.
+Population ko `int` mein daalo to line compile nahi hoti, ya `Integer.MAX_VALUE` se ek aage jodo to counter bina exception ke negative ho jaata hai. Order id jo lagbhag do arab se badi ho, ya fee jis type mein fraction ke bits na hon, service mein wahi bug hai. Interviewer har primitive ki bit width aur range sunta hai, range `-2^(n-1)` se `2^(n-1)-1` kyun hai, `L` aur `f` kyun hain, aur narrowing cast truncate karti hai. Boxed `Integer` ki equality Wrapper Classes ka topic hai.
 
 ## Definition
 
@@ -70,7 +70,7 @@ Kaun sa chunoon? Aam count ke liye `int`. Number do arab ke aage ja sake to `lon
 | Speed ya memory | Object header nahi | Heap pe object; `null` ho sakta hai |
 | Common pitfall | `int` mein `null` ki ummeed | `==` se identity compare, text nahi |
 
-Kaun sa chunoon? Naam `String` hai. Count primitive hai. Do `Integer` objects pe `==` numeric equality nahi hai. `127` box karne pe cached object milta hai, isliye `==` true hai. `128` do naye objects banata hai, isliye `==` false hai. `equals` number compare karta hai. Wrapper chapter cache aur null unbox dono dikhayega. Tab tak objects ke liye `equals` use karo.
+Kaun sa chunoon? Naam `String` hai. Count primitive hai. Boxed `Integer` ki equality alag sawal hai. Woh Wrapper Classes chapter mein aayegi.
 
 ### String primitive nahi hai
 
@@ -197,19 +197,15 @@ public class CastDemo {
 
 `100` `100.0` banta hai kyunki is range ka har `int` `double` mein fit hota hai. `86.9` `86` banta hai kyunki cast fraction zero ki taraf fenk deta hai. Yeh 87 pe round nahi karta.
 
-Do boxed 127 ek cached object share karte hain. Do boxed 128 nahi karte.
+Cast chhote slot mein copy karta hai aur jo fit na ho use gira deta hai. `(int) 86.5` 86 hai, 87 nahi. Yeh truncate karta hai. Round nahi karta. `'A'` as `int` 65 hai, code unit. `(byte) 200` 200 nahi rakh sakta, isliye bits -56 pe lapet jaate hain.
 
-```java IntegerCacheDemo.java run
-public class IntegerCacheDemo {
+```java CastMore.java run
+public class CastMore {
     public static void main(String[] args) {
-        // Autoboxing reuses one Integer for -128..127
-        Integer lowA = 127;
-        Integer lowB = 127;
-        Integer highA = 128;
-        Integer highB = 128;
-        System.out.println(lowA == lowB);
-        System.out.println(highA == highB);
-        System.out.println(highA.equals(highB));
+        // A cast toward a smaller type drops what does not fit
+        System.out.println((int) 86.5);
+        System.out.println((int) 'A');
+        System.out.println((byte) 200);
     }
 }
 ```
@@ -217,12 +213,30 @@ public class IntegerCacheDemo {
 **Expected output**
 
 ```output
-true
-false
-true
+86
+65
+-56
 ```
 
-`Integer a = 127` boxing hai. `Integer.valueOf` -128 se 127 tak ek shared object deta hai, isliye `==` ek object ko do baar dekhta hai. `128` cache ke bahar hai, isliye har side naya object hai aur `==` false hai. `equals` dono baar true hai kyunki number milta hai. Yeh cache library ki detail hai, `int` ka rule nahi. Wrapper chapter null unbox bhi dikhayega, jo throw karta hai. Tab tak objects ko `equals` se compare karo.
+`final` slot ek baar set hota hai. Constant ka naam `UPPER_SNAKE_CASE` hota hai, taaki padhne wala dekhe yeh counter nahi hai.
+
+```java PassMark.java run
+public class PassMark {
+    public static void main(String[] args) {
+        // final means this slot is set once
+        final int PASS_MARK = 40;
+        System.out.println(PASS_MARK);
+    }
+}
+```
+
+**Expected output**
+
+```output
+40
+```
+
+`PASS_MARK = 41` compile nahi hota. Compiler doosri assignment rokta hai, JVM nahi. Yahi `final` ka matlab hai.
 
 ## Common mistakes
 

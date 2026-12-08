@@ -128,6 +128,85 @@ public class DoWhileDemo {
 
 Wahi numbers pe `while` kuch print nahi karta. `do-while` 4 print karta hai, phir dekhta hai 5 `<= 3` nahi, aur rukta hai. Yeh ek extra pass hi ise chunne ki wajah hai.
 
+Nested loop andar ki row khatam karta hai, phir bahar wala counter badhta hai. Line ke end pe space hai kyunki har number ke baad space print hota hai.
+
+```java TimesTable.java run
+public class TimesTable {
+    public static void main(String[] args) {
+        // The inner loop finishes one row before the outer moves on
+        for (int row = 1; row <= 2; row++) {
+            for (int col = 1; col <= 3; col++) {
+                System.out.print(row * col);
+                System.out.print(" ");
+            }
+            System.out.println();
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+1 2 3 
+2 4 6 
+```
+
+Marks tab tak type karo jab tak `-1` na aaye. `-1` rukne ka signal hai. Woh jod mein nahi aata.
+
+```java SentinelSum.java run stdin:10|20|-1
+import java.util.Scanner;
+
+public class SentinelSum {
+    public static void main(String[] args) {
+        // -1 is the signal to stop, not a mark to add
+        Scanner scanner = new Scanner(System.in);
+        int sum = 0;
+        int value = scanner.nextInt();
+        while (value != -1) {
+            sum = sum + value;
+            value = scanner.nextInt();
+        }
+        System.out.println(sum);
+    }
+}
+```
+
+**Expected output**
+
+```output
+30
+```
+
+`continue` 3 ko chhodta hai. `break` 5 print hone se pehle nikal jaata hai.
+
+```java BreakDemo.java run
+public class BreakDemo {
+    public static void main(String[] args) {
+        // break leaves the loop; continue skips the rest of this pass
+        for (int n = 1; n <= 5; n++) {
+            if (n == 3) {
+                continue;
+            }
+            if (n == 5) {
+                break;
+            }
+            System.out.println(n);
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+1
+2
+4
+```
+
+Quit jaisa word `String` comparison maangta hai, jo baad ka chapter hai. `-1` sirf `int` aur `while` use karta hai.
+
 ## Common mistakes
 
 - Overs 1, 2, aur 3 chahiye aur `over < 3` likhna. Aakhri value andar nahi aati.

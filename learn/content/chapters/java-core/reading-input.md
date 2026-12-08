@@ -101,6 +101,33 @@ Aapko pehle age chahiye phir naam, aur aap age ke liye `nextInt` phir naam ke li
 `nextInt` newline ko stream mein chhod deta hai. Agla `nextLine` us bache khali tukde ko padh kar khali string de deta hai. Naam pehle `nextLine` se padho, ya `nextInt` ke baad ek `nextLine` se bachi line phenko aur phir asli naam ke liye `nextLine` dubara bulao.
 :::
 
+Pehle age type karo, Enter, phir naam. `nextInt` 17 padhta hai aur newline chhodta hai. Extra `nextLine` us newline ko khaata hai. Agla `nextLine` Rahul padhta hai. `+` greeting jodta hai, jo operators mein aaya tha.
+
+```java NameAfterAge.java run stdin:17|Rahul
+import java.util.Scanner;
+
+public class NameAfterAge {
+    public static void main(String[] args) {
+        // nextInt leaves the newline; the next nextLine eats it
+        Scanner scanner = new Scanner(System.in);
+        int age = scanner.nextInt();
+        scanner.nextLine();
+        String name = scanner.nextLine();
+        System.out.println("Hello, " + name);
+        System.out.println(age);
+    }
+}
+```
+
+**Expected output**
+
+```output
+Hello, Rahul
+17
+```
+
+Extra `nextLine` chhod do to naam khali aata hai, kyunki woh call sirf bachi newline khaati hai. Fix upar wali extra call hai, doosra scanner nahi.
+
 ## Common mistakes
 
 - `import java.util.Scanner;` bhoolna. Naam `Scanner` default naam mein nahi hai.

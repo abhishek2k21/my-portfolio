@@ -9,7 +9,7 @@ template: concept
 
 ## Why it matters
 
-If `javac` is missing, you cannot turn `HelloCampus.java` into a class file, so every later chapter is stuck on your laptop. A CI job fails the same way when the build image has a runtime and no compiler, or when the source changed and nobody compiled again. Interviewers expect a JDK 21, a public class whose file name matches, and a clear split between `javac` and `java`. The printed line is the proof. The version string alone is not.
+If `javac` is not found, you cannot turn `HelloCampus.java` into a class file, so every later chapter is stuck. The usual cause is that the JDK's `bin` folder is not on PATH, or the terminal was opened before the install. Interviewers expect a JDK 21, a public class whose file name matches, and the two-step `javac` then `java` flow. The printed line is the proof. The version string alone is not.
 
 ## Definition
 
@@ -45,6 +45,33 @@ If `javac` prints a line number, read that line. A missing semicolon, a lowercas
 ### What the IDE is doing when you press Run
 
 The green arrow saves the file, runs `javac`, then runs `java`, and shows the same text the terminal would show. When the arrow fails, open the terminal panel and read the compiler line. Do not reinstall the JDK for a typo. Where you'll see this in a real job: a service will not start, and the first question is still "does this project compile," not "which button is green."
+
+### When javac is not found
+
+Install one JDK 21 first. Then fix PATH. Open a new terminal after every change. Old windows keep the old path.
+
+On Windows, the usual install folder is `C:\Program Files\Eclipse Adoptium\jdk-21...` or `C:\Program Files\Java\jdk-21`. That folder must contain a `bin` directory with `javac.exe`.
+
+1. Press the Windows key, search for "Environment Variables", and open "Edit environment variables for your account".
+2. Under User variables, click New. Name: `JAVA_HOME`. Value: the JDK folder, not the `bin` folder.
+3. Edit `Path`. New entry: `%JAVA_HOME%\bin`.
+4. Close every Command Prompt and open a new one.
+5. Run `javac -version` and `java -version`. Both lines should mention 21.
+
+On macOS, the install is often under `/Library/Java/JavaVirtualMachines`. In Terminal:
+
+```bash
+/usr/libexec/java_home -v 21
+```
+
+If that prints a folder, add these two lines to `~/.zshrc`, then open a new Terminal:
+
+```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+export PATH="$JAVA_HOME/bin:$PATH"
+```
+
+On Linux, the folder is often `/usr/lib/jvm/java-21-openjdk-amd64` or a Temurin directory under `/usr/lib/jvm`. Add the same two `export` lines to `~/.bashrc`, with that folder as `JAVA_HOME`, then open a new terminal. Verify with both `-version` commands. If `java` works and `javac` does not, `JAVA_HOME/bin` is still missing from `PATH`.
 
 ### javac and java
 
@@ -114,7 +141,7 @@ Save the file, run `javac HelloCampus.java` again, then `java HelloCampus`. The 
 
 ## Common mistakes
 
-- Running `java HelloCampus.java` with the extension. The run command wants the class name only.
+- Treating `java HelloCampus.java` as an error. Since Java 11 that single-file launch is legal. It is a shortcut for one file. The main path is still `javac`, then `java HelloCampus`, because a real program has more than one file.
 - A public class `Hello` saved as `hello.java`. Capitals are part of the name, and the file must match.
 - Trusting an IDE arrow while `javac` is missing from the terminal. If the terminal cannot compile, the arrow is hiding a setup bug.
 - Editing the source and running without compiling. The old `.class` file still has the old text.

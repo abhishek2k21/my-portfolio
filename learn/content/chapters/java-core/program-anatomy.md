@@ -122,6 +122,29 @@ Fee: 18.50
 
 `86` `86.00` nahi banta, kyunki `%d` poora number hai. `18.5` `18.50` banta hai kyunki `%.2f` do jagah maangta hai. Specifiers ulta karo to program run time pe fail hota hai. Format aur value milni chahiye.
 
+Class ke naam ke baad ke words `args` mein aate hain. Command `java SlipArgs Rahul 3` hai. `args.length` batata hai kitne words aaye. `args[0]` pehla word hai.
+
+```java SlipArgs.java run args:Rahul|3
+public class SlipArgs {
+    public static void main(String[] args) {
+        // args are the words after the class name
+        System.out.println(args.length);
+        System.out.println(args[0]);
+        System.out.println(args[1]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+Rahul
+3
+```
+
+`Rahul` koi variable nahi jo aapne declare kiya. Yeh text hai jo launcher ne array mein rakha. `java SlipArgs` bina extra words ke chalao to `args.length` 0 hai aur `args[0]` hai hi nahi. Bounds ka idea array chapter naam dega. Yahan do words pass karo.
+
 ## Common mistakes
 
 - `static void public main` likhna. Header ka order us signature ka hissa hai jo JVM dhoondhti hai. `public static void main(String[] args)` follow karo.
