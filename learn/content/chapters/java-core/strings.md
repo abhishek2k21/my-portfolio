@@ -2,120 +2,82 @@
 title: Strings
 slug: strings
 section: java-core
-description: String methods, equals versus ==, immutability, aur StringBuilder.
-tags: [string, equals, stringbuilder]
+description: String text rakhta hai aur badalta nahi. equals letters dekhta hai, == object dekhta hai.
+tags: [string, equals, immutability]
+template: concept
 ---
 
 ## Why it matters
 
-`String` text rakhta hai, lekin yeh primitive nahi hai. Yeh ek class hai. Variable us object ka reference rakhta hai. Double quotes wala literal, jaise `"Abhishek"`, ek `String` object banata hai. Single quotes sirf `char` ke liye hain. `"A"` aur `'A'` same cheez nahi.
-
-Is chapter mein teen sawal hain. `String` immutable kyun hai, aur `trim` purane text ko chhedta kyun nahi? `equals` aur `==` alag sawal kyun poochte hain? Loop mein `+` mahanga kyun padta hai, aur `StringBuilder` us copy ko kaise bachata hai?
-
-Examples ek naam saaf karte hain, phir do alag objects ko compare karte hain, phir ek sheher ka naam jodte hain. Dono files poori hain. Output neeche hai. Methods ko call karke dekho, phir socho: purana variable badla, ya naya object bana?
-
-Backend mein naam, email, aur city har request pe `String` hain. `==` se email compare karoge to kabhi-kabhi sahi dikhega aur kabhi galat. `equals` letters dekhta hai. Yeh chapter wahi farak haath mein deta hai, taaki login ka check bharose layak ho.
+Attendance sheet pe `meera` hai. Gate `  meera  ` padhta hai aur phir bhi reject karta hai, kyunki spaces characters hain aur trim ka result store nahi hua. Do emails pe `==` kabhi literals pe pass ho jata hai aur wahi letters runtime pe banne pe fail. Exception nahi aata. Backend request mein naam, city, aur UPI id hoti hai. Galat compare se galat insaan andar chala jata hai, ya sahi wala bahar reh jata hai. Interviewer immutability, pool, `equals` versus `==`, aur woh methods maangta hai jo naya `String` dete hain. Asli job mein signup form screen pe barabar dikhta hai aur check mein barabar nahi hota.
 
 ## Definition
 
-String ek object hai jo text rakhta hai. Yeh immutable hai: toUpperCase jaisa method naya String lautaata hai aur purana waisa hi chhodta hai. == references compare karta hai, characters nahi. equals characters compare karta hai. StringBuilder woh mutable buffer hai jab aap loop mein bahut saara text jod rahe ho.
+`String` ek object hai jo characters ka fixed sequence rakhta hai. Object banne ke baad uske characters nahi badalte. Jo method edit jaisa dikhe, woh naya `String` deta hai aur purana waisa hi chhodta hai.
+
+Canteen ka printed token socho. Aap uspe naya naam nahi kuredte. Counter se doosra token maangte ho. Pehla token doosre haath mein ab bhi hai, agar aapne use rakha ho.
+
+Chhota example: `"  meera  ".trim()` naya text `meera` hai. Original, spaces samet, ab bhi wahi hai agar koi variable uspe point kare.
+
+## How it works
+
+### Text ek object hai
+
+`String` class hai, `int` jaisa primitive slot nahi. Variable object ka reference rakhta hai. Double quotes `String` banate hain. Single quotes `char` banate hain. `"A"` aur `'A'` alag type hain. `String` `null` ho sakta hai, matlab variable kisi object pe point nahi karta. `null` pe method call throw karti hai. Woh crash neeche ke programs mein nahi hai. Safe aadat: `equals` us text pe call karo jise aap pehle se jaante ho. `"meera".equals(typed)` tab false hai jab `typed` `null` ho, aur crash nahi hota.
+
+`length()` method hai, isliye parentheses hain. Array ki `length` field hai, parentheses nahi. Count mein spaces aate hain. Index `0` pehla character hai, array wala hi rule. `charAt` ek character padhta hai. Woh `String` return nahi karta.
+
+### Characters kyun nahi badalte
+
+Immutability ka matlab object edit nahi hone deta. `trim`, `toUpperCase`, `substring`, aur `replace` purane object ko nahi likhte. Woh naya object banate hain. Agar aap return value chhod do, variable purane text pe hi rehta hai aur gate ko spaces dikhte hain. Naya reference store karo: `String clean = raw.trim();`.
+
+Language ise isliye aise rakhti hai. Kai variables ek hi `String` share kar sakte hain, pool bhi. Agar ek login shared object ke letters badal de, baaki har login bhi badal jaaye. `String` apna hash cache karta hai. Baad ke maps usi pe tikte hain. Maps aage ke chapter ka topic hai. Yahan itna hai ki fixed text share karna safe hai.
+
+`substring` woh characters copy karta hai jo woh rakhta hai. Purani kitaabein kehti hain ki woh parent array share karta hai aur badi text memory mein atak sakti hai. Woh sharing Java 7 update 6 mein khatam hui. JDK 21 pe copy hi rule hai, isliye chhota slice poore parent ko zinda nahi rakhta. End index exclusive hai: `substring(3, 7)` index 3, 4, 5, aur 6 leta hai. `length()` se aage ka end, ya aakhri index ke baad `charAt`, `StringIndexOutOfBoundsException` throw karta hai. Woh calls yahan samjhaye gaye hain, run nahi kiye.
+
+### Pool, intern, aur ==
+
+String literals pool mein jaate hain. Source mein do jagah `"UPI"` likha ho to dono variables ek object pe point karte hain, isliye `==` true hai. `new String("UPI")` letters ko naye object mein copy karta hai jo pooled wala nahi hai. `==` false hai aur `equals` true hai. `intern()` pool se un letters ka shared object maangta hai. `intern()` ke baad literal se `==` phir true hai.
+
+Do literals ka join, `"UP" + "I"`, compiler ek literal bana deta hai, isliye woh bhi pooled hai. Jo join variable use kare, `left + "I"`, program chalte waqt banta hai. Woh result naya `String` hai. Letters `"UPI"` se milte hain aur object nahi milta, isliye `==` false hai. Isliye do literals wala test pass ho jata hai aur baad mein bana hua text fail. `equals` letters poochta hai. Gate ka sawal wahi hai.
+
+| | == | equals |
+| --- | --- | --- |
+| Kya hai | Wahi object hai ya nahi | Wahi characters hain ya nahi |
+| Syntax | `a == b` | `a.equals(b)` |
+| Kab use karo | Sach mein ek object ka sawal ho | Naam, email, city, id |
+| Speed ya memory | Ek reference check | Characters pe chalta hai |
+| Common pitfall | Do literals pe true, baad mein bane letters pe false | Null variable pe call karna |
+
+Kaun sa chunoon? Text ke liye `equals`. `==` tab jab sawal yeh ho ki do variables ek object share karte hain. Woh pool ka lesson hai, login check nahi.
+
+`equalsIgnoreCase` case fold karke compare karta hai. `compareTo` `0` deta hai jab letters milen, negative jab pehla string pehle sort ho, aur positive jab ulta ho. `"meera".compareTo("rahul")` `-5` hai kyunki `m` , `r` se paanch code units pehle hai. Us `-5` ko boolean mat samajhna. Zero ka matlab equal. Baaki sab not equal.
+
+### Fresher se jo methods pooche jaate hain
+
+`trim` dono ends se woh code points hatata hai jo space U+0020 ya usse chhote hon. `strip`, Java 11 se, doosre Unicode spaces bhi hatata hai. Form ka ordinary space ho to `trim` dikhana hai. `isEmpty` sirf `""` pe true hai, length 0. `isBlank` `""` pe bhi true hai aur sirf whitespace wali string pe bhi, isliye `"  ".isEmpty()` false hai aur `"  ".isBlank()` true hai. `contains` sequence dhoondhta hai. `replace` literal sequence badalta hai, pattern nahi. `indexOf` pehla index deta hai, ya `-1` jab piece missing ho. `split` pattern pe kaat-ta hai. Hyphen safe hai. Dot special pattern hai, isliye yeh chapter `-` pe kaat-ta hai aur dot use nahi karta.
+
+`toUpperCase` aur `toLowerCase` naya string dete hain. Woh edit nahi karte. `+` se jodna bhi naya `String` deta hai. Ek greeting jaisa expression theek hai. Loop jo `plus = plus + name` kare, har pass pe naya `String` banata hai aur purana fenk deta hai. Jo buffer woh copies bachata hai, agla chapter hai. `StringBuilder` wahan seekhoge. Is chapter mein buffer nahi banta.
 
 ## Example
 
-Brute force lamba text loop ke andar + se banata hai. Har + ab tak ka text naye String mein copy karta hai. Us loop ke liye better aur optimal tool StringBuilder hai, jo ek buffer mein append karta hai. Ek comparison ke liye optimal check equals hai, == nahi. == woh brute mistake hai jo sirf tab pass hoti hai jab dono variables ek hi object pe point karein.
+Do `"UPI"` literals, ek `new String`, aur ek join jo variable se guzarta hai. Output se pehle har line guess karo. Chauthi line `intern` hai. Paanchvi join hai.
 
-#### 1.1 Immutability
-
-Immutable ka matlab hai: object banne ke baad uske andar ke letters badalte nahi. `trim`, `toLowerCase`, aur `substring` purane `String` ko edit nahi karte. Woh naya `String` return karte hain. Aap naya reference pakad ke rakhte ho. Purana reference purane object pe hi rehta hai.
-
-#### 1.2 Useful methods
-
-`length()` ek method hai, isliye parentheses hain. Array pe `length` field thi. `String` pe method hai. `"Abhishek"` mein `8` characters hain. Index `0` se `7` tak. Space count mein tabhi aata hai jab woh string mein ho. `clean` pe spaces hat chuki hain, isliye length `8` hai, `12` nahi.
-
-`substring(0, 0)` khali string deta hai. `substring(0, 8)` poora `"Abhishek"` deta hai, kyunki end length ke barabar ho sakta hai. `substring(0, 9)` crash karega, `StringIndexOutOfBoundsException`. Length se aage mat jaana. Crash wala call is chapter ke program mein nahi hai.
-
-```java UserName.java run
-public class UserName {
+```java PoolCheck.java run
+public class PoolCheck {
     public static void main(String[] args) {
-        // trim removes spaces on both sides
-        String raw = "  Abhishek  ";
-        String clean = raw.trim();
-        System.out.println(clean);
-        System.out.println(clean.length());
-        System.out.println(clean.toLowerCase());
-        System.out.println(clean.substring(0, 3));
-    }
-}
-```
-
-**Expected output**
-
-```output
-Abhishek
-8
-abhishek
-Abh
-```
-
-Pehli line trimmed text hai, quotes ke bina. Doosri line method `length()` hai. Teesri line naya lower-case string hai. Chauthi line teen characters hain, end index chhod kar. `raw` print nahi hua. Agar use print karte to kinare ke spaces dikhte.
-
-### 2. Comparing text
-
-Do naam same dikhte hain. Sawal yeh hai ki aap letters compare kar rahe ho, ya yeh ki dono variables ek hi object ko point kar rahe hain. Java mein yeh do alag operators aur methods hain.
-
-#### 2.1 equals
-
-`equals` ek method hai. `String` usme letters compare karta hai. Same characters, same order, same length ho to result `true` hota hai. Ek letter alag ho to `false`. Case bhi matter karta hai. `"Java".equals("java")` false hai. Case hatana ho to pehle `toLowerCase()` se naya string lo, phir `equals` karo.
-
-`equals` ko `=` mat samajhna. `=` assign hai. `equals` sawal poochta hai aur `boolean` deta hai. `if` ki condition mein wahi `boolean` chahiye. Naam check, city check, code check, sab `equals` se honge.
-
-#### 2.2 The == trap
-
-```text
-String a = new String("java");
-String b = new String("java");
-boolean sameObject = a == b;
-boolean sameLetters = a.equals(b);
-```
-
-`sameObject` false rahega. `sameLetters` true rahega. Program yeh dono line print karta hai, aur saath mein ek `StringBuilder` bhi chalata hai. Builder agle section mein hai. File wahi pe aayegi, jab append ka reason clear ho.
-
-> Yaad rakho: text compare karna ho to `equals` use karo. `==` poochta hai ki reference same object pe hai ya nahi.
-
-### 3. Building text
-
-Naam jodna, path jodna, aur log line jodna roz ka kaam hai. Chhoti jagah `+` theek hai. Loop mein wahi `+` naye objects ki line laga deta hai.
-
-#### 3.1 Why + in a loop is costly
-
-`String` immutable hai, isliye `line + i` purane `line` ko lamba nahi karta. Woh naya `String` banata hai. Purane saare letters naye object mein copy hote hain, phir naya hissa copy hota hai. Purana object peeche chhoot jaata hai.
-
-```text
-String line = "";
-for (int i = 0; i < 1000; i++) {
-    line = line + i;
-}
-```
-
-Yeh sketch hai, poori file nahi. Har `+` naya `String` hai. `line` har baar naye object ko point karta hai. Purane objects baad mein garbage ho jaate hain. Result sahi hai. Raasta mehnga hai.
-
-#### 3.2 StringBuilder
-
-`println` builder ko print karte waqt uska text le leta hai. Aapko beech mein `toString()` khud likhne ki zaroorat nahi, jab tak aap `String` variable na chahte ho. `String done = city.toString();` likhoge to wahan ek `String` banega, ek baar. Loop ke har chakkar mein nahi.
-
-Compare wala program dono ideas ek saath dikhata hai. Pehle do `String` objects, `==` false, `equals` true. Phir builder se sheher ka naam.
-
-```java CompareNames.java run
-public class CompareNames {
-    public static void main(String[] args) {
-        // two objects, same letters, different references
-        String a = new String("java");
-        String b = new String("java");
+        // literals share one pooled object; new and + do not
+        String a = "UPI";
+        String b = "UPI";
+        String c = new String("UPI");
+        String left = "UP";
+        String built = left + "I";
         System.out.println(a == b);
-        System.out.println(a.equals(b));
-        StringBuilder city = new StringBuilder("Ben");
-        city.append("galuru");
-        System.out.println(city);
+        System.out.println(a == c);
+        System.out.println(a.equals(c));
+        System.out.println(a == c.intern());
+        System.out.println(a == built);
+        System.out.println(a.equals(built));
     }
 }
 ```
@@ -123,148 +85,162 @@ public class CompareNames {
 **Expected output**
 
 ```output
+true
 false
 true
-Bengaluru
+true
+false
+true
 ```
 
-`false` reference ka jawab hai. `true` letters ka jawab hai. `Bengaluru` builder ka buffer hai. Teen line teen sawal hain. Unhe ek result mat samajhna.
+`a` aur `b` wahi pooled object hain, isliye pehli line true hai. `c` alag object hai, letters wahi hain, isliye `==` false hai aur `equals` true hai. `intern` pooled object deta hai, isliye chauthi line true hai. `built` runtime pe banta hai, isliye naya object hai. Letters phir bhi milte hain, aakhri line wahi hai. Login ka fix `equals` hai. Yeh program dono jawab print karta hai taaki dikhe aapne kaun sa sawal poocha.
 
-## Dry run
+Form field mein spaces hain. Raw line guess karo, spaces samet, phir stored results.
 
-UserName Abhishek print karta hai. Yeh us method ke baad ka text hai jo file call karti hai, jaise trim ya case change. Call se pehle wala variable aur printed value ko milao. CompareNames false print karta hai. Characters match nahi hue, ya code ne aisi comparison use ki jo characters nahi dekhti. Use badalne se pehle padho kaun sa method false laaya.
+```java NameClean.java run
+public class NameClean {
+    public static void main(String[] args) {
+        // trim and case methods return a new String
+        String raw = "  meera  ";
+        String clean = raw.trim();
+        String loud = clean.toUpperCase();
+        System.out.println(raw);
+        System.out.println(clean);
+        System.out.println(loud);
+        System.out.println(raw.length());
+        System.out.println(clean.length());
+        System.out.println(clean.equals("meera"));
+        System.out.println(clean.equalsIgnoreCase("MEERA"));
+        System.out.println(clean.contains("ee"));
+        System.out.println(clean.replace("ee", "i"));
+        System.out.println(clean.isEmpty());
+        System.out.println("  ".isEmpty());
+        System.out.println("  ".isBlank());
+        System.out.println(clean.compareTo("rahul"));
+    }
+}
+```
+
+**Expected output**
+
+```output
+  meera  
+meera
+MEERA
+9
+5
+true
+true
+true
+mira
+false
+false
+true
+-5
+```
+
+`raw` nau characters hai: do spaces, paanch letters, do spaces. `trim` `meera` deta hai aur `raw` nahi badalta, isliye pehli line mein spaces ab bhi hain. `loud` teesra object hai. `replace` `mira` deta hai aur `clean` ko edit nahi karta. `isEmpty` `meera` pe bhi false hai aur do spaces pe bhi. `isBlank` do spaces pe true hai. `compareTo` `-5` hai, pass ya fail ka flag nahi. Agar aap `raw.trim();` likh kar `raw` print karte, spaces ab bhi rehti. Fix `clean` mein assignment hai.
+
+Roll number ek `String` hai, hyphens ke saath. Year slice aur aakhri piece guess karo.
+
+```java RollSlice.java run
+public class RollSlice {
+    public static void main(String[] args) {
+        // end index is exclusive; split cuts on the hyphen
+        String roll = "CS-2024-18";
+        System.out.println(roll.length());
+        System.out.println(roll.charAt(0));
+        System.out.println(roll.substring(3, 7));
+        System.out.println(roll.indexOf("2024"));
+        String[] parts = roll.split("-");
+        System.out.println(parts.length);
+        System.out.println(parts[0]);
+        System.out.println(parts[2]);
+    }
+}
+```
+
+**Expected output**
+
+```output
+10
+C
+2024
+3
+3
+CS
+18
+```
+
+Das characters, index 0 `C` hai, aur `substring(3, 7)` `2024` hai kyunki index 7, agla hyphen, shamil nahi. `indexOf` `2024` ko index 3 pe milta hai. `split` teen slots ka array deta hai. Slot 0 course hai, slot 2 `18` hai. `parts[3]` range se bahar hota. Woh call run nahi ki.
+
+Khud try karo. `"  UPI  ".trim().toLowerCase()` `id` mein store hai. `id` kya hai, aur `"upi".equals(id)` kya print karega?
+
+:::answer
+`trim` `UPI` deta hai aur `toLowerCase` `upi` deta hai, isliye `id` `upi` hai. `"upi".equals(id)` `true` print karta hai. Original spaced text nahi badalta agar doosra variable ab bhi uspe point kare. Literal pe `equals` call karna safe hai, chahe doosri side null ho.
+:::
 
 ## Common mistakes
 
-- Text ko == se compare karna aur use equal kehna kyunki pool mein ek baar chal gaya.
-- Yeh expect karna ki toUpperCase original variable badal de. Returned String use karna padta hai.
-- Null String pe method call karna. Yeh NullPointerException deta hai.
-- Badi report loop mein + se banana aur hairaan hona ki yeh slow kyun hai.
+- `trim` ya `toUpperCase` ka return chhod dena aur purana variable print karna.
+- `==` isliye lagana kyunki do literals wale chhote test mein chal gaya.
+- `length` bina parentheses ke likhna. Woh compile nahi hota. Bina parentheses wala array ka field hai.
+- `substring` mein end index shamil samajhna. End exclusive hai.
+- `typed.equals("meera")` jab `typed` null ho sakta hai. `equals` literal pe call karo.
+- `compareTo` ka `-5` boolean padhna. Sirf `0` ka matlab wahi letters hai.
 
 ## Summary
 
-- **1. String is an object.** Jab type class ho, value seedha box mein nahi baithti.
-- **2. Comparing text.** Sawal yeh hai ki aap letters compare kar rahe ho, ya yeh ki dono variables ek hi object ko point kar rahe hain.
-- **3. Building text.** Naam jodna, path jodna, aur log line jodna roz ka kaam hai.
-- text compare karna ho to `equals` use karo. `==` poochta hai ki reference same object pe hai ya nahi.
-- Trace dubara padho, khali input aur ek item ka case bhi.
+- **Fixed text.** `String` nahi badalta. Methods naya object dete hain, aur woh reference store karna padta hai.
+- **Pool.** Literals ek object share karte hain. `new String` aur runtime `+` nahi, jab tak `intern` na ho.
+- **equals.** Letters ke liye `equals` use karo. `==` sirf usi object ke liye.
+- **Indexes.** `length()` characters ginta hai, `charAt` aur `substring` indexes use karte hain, aur end index exclusive hai.
+- **Empty aur blank.** `isEmpty` length 0 hai. `isBlank` tab bhi true hai jab har character whitespace ho.
+
+Aage aap loop mein naam jodoge bina har pass pe poora text copy kiye. Woh buffer `StringBuilder` hai.
 
 ## Practice
 
-1. `raw.trim()` call karke `raw` ko print karo to spaces kyun rehti hain? Result kahan jaata hai?
+1. Gate `id` ko `new String("upi")` rakhta hai aur typed value literal `"upi"` hai. `==` aur `equals` kya print karte hain?
 
 :::answer
-**Jawab:** Spaces `raw` pe isliye rehti hain kyunki `trim` purane text ko edit nahi karta. Result ek naya String hai, aur us call ne use kisi variable mein rakha hi nahi. 1. `raw` ki value `" Abhishek "` hai. Kinare pe do do spaces hain.
-
-```java StrTrimAnswer.java run
-public class StrTrimAnswer {
-    public static void main(String[] args) {
-        // trim returns a new String; raw still points at the old text
-        String raw = "  Abhishek  ";
-        raw.trim();
-        System.out.println(raw);
-        String clean = raw.trim();
-        System.out.println(clean);
-    }
-}
-```
-
-**Expected output**
-
-```output
-  Abhishek  
-Abhishek
-```
+`==` `false` print karta hai kyunki `new String` pooled literal se alag object hai. `equals` `true` print karta hai kyunki letters milte hain. Login ko `equals` chahiye. Stored id pe `intern` `==` ko bhi true bana dega, aur woh pool ki trick hai, form ka check nahi.
 :::
 
-2. `"Abhishek"` pe `substring(0, 3)` `"Abh"` kyun hai? Index `3` include kyun nahi hota?
+2. `String city = "  Pune";` aur agla line `city.trim();` hai, phir `System.out.println(city)`. Kya print hota hai, aur fix kya hai?
 
 :::answer
-**Jawab:** `"Abhishek"` pe `substring(0, 3)` `"Abh"` hai kyunki end index `3` range mein shamil nahi. Indexes `0`, `1`, aur `2` aate hain: `A`, `b`, `h`. 1. String ke characters zero se ginte hain. `A` index `0`, `b` index `1`, `h` index `2`, `i` index `3`. 2.
-
-```java StrSubAnswer.java run
-public class StrSubAnswer {
-    public static void main(String[] args) {
-        // end index 3 is excluded, so only indexes 0, 1, and 2 are copied
-        String name = "Abhishek";
-        System.out.println(name.substring(0, 3));
-        System.out.println(name.charAt(3));
-    }
-}
-```
-
-**Expected output**
-
-```output
-Abh
-i
-```
-:::
-
-3. `length()` parentheses maangta hai, array ka `length` nahi. Dono mein farak kya hai?
-
-:::answer
-**Jawab:** `length()` parentheses maangta hai kyunki String pe yeh method hai. Array ka `length` field hai, isliye `steps.length` parentheses ke bina likhte hain. 1. Method call ka matlab hai: object se kaam karwao aur result lo. `"Abhishek".length()` aath characters gin kar `8` deta hai. 2.
-
-```java StrLenAnswer.java run
-public class StrLenAnswer {
-    public static void main(String[] args) {
-        // length() is a method on the String; length on an array is a field
-        String name = "Abhishek";
-        int[] steps = {3000, 5200, 4100, 8000, 2500, 6000, 7000};
-        System.out.println(name.length());
-        System.out.println(steps.length);
-    }
-}
-```
-
-**Expected output**
-
-```output
-8
-7
-```
+Print `  Pune` hai, do leading spaces ke saath. `trim` ne naya `String` diya aur program ne use chhod diya, isliye `city` purane object pe hi hai. Fix `city = city.trim();` hai, ya naya variable jo return value rakhe. Us assignment ke baad print `Pune` hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-String immutable hone ka matlab kya hai?
+String immutable kyun hai?
 ---
-Immutable ka matlab hai object ke andar ke letters baad mein badalte nahi. `trim` aur `toLowerCase` purane `String` ko edit nahi karte. Woh naya `String` return karte hain. Aap naya reference save karo to naya text milta hai. Purana variable purana text hi dikhata hai.
+Characters fixed hain taaki kai variables, pool samet, ek object safe share kar saken. Agar method un letters ko edit kar sake, baaki har reference ko woh edit dikhe. String apna hash cache kar sakta hai kyunki letters neeche se nahi badalte. trim aur toUpperCase naya object dete hain, aur caller us reference ko tab store karta hai jab naya text hi rakhna ho.
 :::
 
 :::qa
-substring(0, 3) "Abh" kyun deta hai?
+== kab true hota hai jab do strings same dikhte hain?
 ---
-`substring` ka start index andar hota hai aur end index bahar. `0` se shuru, `3` se pehle rukna, iska matlab indexes `0`, `1`, aur `2` hain. `"Abhishek"` mein yeh `A`, `b`, `h` hain. `i` index `3` pe hai, isliye woh is call mein nahi aata. End ko length ke barabar rakh sakte ho, usse aage nahi.
+== tab true hai jab dono variables ek object pe point karein. Same letters ke do literals pool share karte hain, isliye == true hai. new String aur variable wala join alag object banate hain, isliye == false hai aur equals true hai. intern pooled object deta hai. Login equals call kare, kyunki sawal letters ka hai, identity ka nahi.
 :::
 
 :::qa
-equals aur == text pe alag kyun hain?
+substring(3, 7) kya leta hai, aur parent text zinda rehta hai?
 ---
-`equals` letters compare karta hai. `String` is method mein characters, order, aur length dekhta hai. Same text ho to `true`. `==` objects pe reference compare karta hai. Dono variables ek hi object ko point karte hon to `true`. Alag objects, same letters, to `==` false rehta hai aur `equals` true hota hai.
+Yeh index 3, 4, 5, aur 6 leta hai. End index exclusive hai. JDK 21 pe slice un characters ko copy karta hai. Parent ka array share nahi hota. Woh sharing Java 7 update 6 mein hati thi. length se aage ka end StringIndexOutOfBoundsException throw karta hai, aur yeh chapter woh call nahi chalata.
 :::
 
 :::qa
-String pool ko lightly samajhne ka sahi tareeka kya hai?
+isEmpty, isBlank, aur trim mein farak kya hai?
 ---
-Literal `"java"` ko JVM ek pool mein rakh sakti hai, taaki wahi text doosri baar naya object na bane. Do variables bina `new` ke same literal pakadte hain to `==` true ho sakta hai. Yeh sharing hai. Yeh "letters barabar hain" ka proof nahi hai. `new String("java")` pool se alag object bana sakta hai.
+isEmpty sirf tab true hai jab length 0 ho. isBlank empty string pe true hai aur us string pe bhi jiske saare characters whitespace hon, isliye do spaces blank hain aur empty nahi. trim un ends ko hatata hai jinka code point ordinary space ya usse chhota ho. strip doosre Unicode spaces bhi hatata hai. Form ke normal space ke liye trim call karo, aur jo woh return kare use store karo.
 :::
 
 :::qa
-Loop mein + costly kyun padta hai?
+Plus legal hai, phir loop mein plus se lambi line kyun nahi banani chahiye?
 ---
-Har `+` naya `String` banata hai, kyunki purana `String` badal nahi sakta. Naye object mein purane saare letters copy hote hain, phir naya hissa. Loop ka agla chakkar phir se copy karta hai. Chakkar badhte hain to copy bhi badhti hai. Do ya teen hisse jodne mein yeh cost chhoti hai.
+Har plus naya String deta hai. Loop mein plus = plus + name ab tak ka text naye object mein copy karta hai aur purana chhod deta hai. Ek greeting sasti hai. Sau naam ki roll call sasti nahi. Ek buffer rakhne wala tool StringBuilder hai, aur woh agla chapter hai, isliye yeh chapter use banata nahi.
 :::
-
-## Problems
-
-Ab yeh padho. Yeh is chapter ke official pages hain.
-
-1. [Strings](https://docs.oracle.com/javase/tutorial/java/data/strings.html)
-2. [String](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html)
-3. [StringBuilder](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html)
-4. [Comparing strings](https://docs.oracle.com/javase/tutorial/java/data/comparestrings.html)
-5. [Characters](https://docs.oracle.com/javase/tutorial/java/data/characters.html)
-6. [Numbers and strings](https://docs.oracle.com/javase/tutorial/java/data/index.html)

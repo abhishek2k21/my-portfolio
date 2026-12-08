@@ -97,21 +97,17 @@
       "slug": "strings",
       "title": "Strings",
       "titleEn": "Strings",
-      "summary": "String text rakhta hai aur badalta nahi. Methods naya String dete hain.",
-      "summaryEn": "A String holds text and does not change. Methods hand back a new String.",
-      "status": "soon",
-      "cover": "String pool, immutability ki wajah, equals vs ==, intern, length/charAt/substring. Table: String vs StringBuilder vs StringBuffer.",
-      "coverEn": "String pool, why immutability, equals vs ==, intern, length/charAt/substring. Table: String vs StringBuilder vs StringBuffer."
+      "summary": "String text rakhta hai aur badalta nahi. equals letters dekhta hai, == object.",
+      "summaryEn": "A String holds text and does not change. equals compares letters, and == compares the object.",
+      "status": "ready"
     },
     {
       "slug": "string-builder",
       "title": "StringBuilder",
       "titleEn": "StringBuilder",
-      "summary": "Loop mein text jodna ho to StringBuilder copy kam karta hai.",
-      "summaryEn": "StringBuilder joins text in a loop without a new String on every step.",
-      "status": "soon",
-      "cover": "Mutable buffer, loop mein + kyun copy karta hai, capacity, toString. Table: String vs StringBuilder vs StringBuffer.",
-      "coverEn": "Mutable buffer, why + copies in a loop, capacity, toString. Table: String vs StringBuilder vs StringBuffer."
+      "summary": "Loop mein text jodna ho to StringBuilder ek buffer mein likhta hai.",
+      "summaryEn": "StringBuilder joins text in a loop without a new String on every pass.",
+      "status": "ready"
     },
     {
       "slug": "methods",
