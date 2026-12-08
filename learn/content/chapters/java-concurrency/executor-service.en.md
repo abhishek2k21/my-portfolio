@@ -1,58 +1,42 @@
 ---
-title: ExecutorService
+title: "ExecutorService"
 slug: executor-service
 section: java-concurrency
-description: "Learn ExecutorService where a pool reuses a worker and shutdown lets the process stop."
-tags: [executor, future, shutdown]
+description: "A single-thread pool runs tasks in order. shutdown lets the process end. Future.get returns 100."
+tags: ["executor","future","shutdown"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-ExecutorService is a rule you should be able to say out loud in a backend interview. ExecutorService is a queue of tasks plus a pool of workers. You do not construct a new Thread for every job. A picture that helps: two cooks are already in the kitchen. A new cook is not hired for every parcel. By the end you should trace those two numbers without guessing.
+new Thread for every request builds a worker you then have to join, and a forgotten thread can keep the process up. A pool owns the workers. You submit a task. You shut the pool down when no more tasks should be accepted. Future is the handle for a result that is not ready yet. get waits on the caller. It does not run the task on the caller. A single-thread pool also gives you an order: tasks run one at a time, in the order they were submitted. That is why PoolOrder can print first and then second without a lock in the tasks.
 
-The chapter walks four stops: Pool versus a new thread, submit and Future, shutdown, and One worker keeps order. The edge case that should stay in your notes is this: if you forget shutdown, the worker stays a user thread and the program does not end after the print. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. Pool versus a new thread
+Executors.newSingleThreadExecutor() creates a pool with one worker thread. That thread is not a daemon. If you never shut the pool down, the process can stay alive after main returns. PoolResult calls shutdown in a finally block so the worker can exit after the task. shutdown rejects new tasks and still runs tasks that were already submitted. shutdownNow tries to interrupt running tasks and drops tasks that have not started. These files use shutdown, not shutdownNow, because the tasks should finish. submit returns a Future. Future.get waits for the result and returns it. If the task throws, get throws ExecutionException, and the task's exception is the cause. PoolResult's task returns 40 + 60, so get prints 100. PoolOrder submits two prints and then shutdown, then awaitTermination. The single worker runs the first task to completion before the second, so the output is first, then second. awaitTermination returns true here well inside two seconds. The file prints late only if it does not.
 
-Learn the rule by executing it once. A new thread for every task is expensive. A pool keeps the thread alive after the work. The execution is small on purpose: order 12, amount 100. The task for order 12 returns amount 100, and one worker runs it. After that execution, Pool versus a new thread is a thing you did, not a heading you memorised.
+Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
 
-The failure mode is part of the feature. If you leave the pool size unlimited, you are back to too many threads. If you describe only the green case, a reviewer will ask what Pool versus a new thread does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+## Example
 
-### 1.1 Reuse the worker
+Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
 
-Reuse the worker means this in plain words. Reuse means the thread does not die. It waits for the next task. Walk the numbers before you add tool names. Order 12 with amount 100 runs on one worker, and that worker stays until shutdown. If you cannot recompute that by hand, the definition is still foggy.
+submit returns a Future. get waits for 40 + 60. shutdown runs in finally.
 
-The boundary for Reuse the worker is the case people skip. Writing new Thread on every request is not a pool. It is the expensive path again. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
-
-### 1.2 The queue
-
-Start from the sample, then attach the name. Order 12 carries amount 100. Order 12 with amount 100 can run at once on a single worker because the queue is empty. Call this part The queue. The queue matters when every worker is busy. The task stands in line. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. An unbounded queue can eat memory. Choose a reject policy on purpose. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave The queue unfinished if you skip that line.
-
-## 2. submit and Future
-
-Hold the helper story to one order. submit returns a Future immediately. get waits on that Future and brings the result. Do the arithmetic or the status check out loud. The task for order 12 returns 100, and get returns that same 100. That concrete line is the whole point of studying submit and Future with amount 100.
-
-Before you close the page, say the break without looking. get without a timeout can wait forever if the task gets stuck. Then say the success sample again: order 12, amount 100, under the name submit and Future. If either sentence is missing, the revision is not done.
-
-### 2.1 The receipt
-
-Read this as a bug you want to prevent. A Future is a receipt. Whether the work is running or queued, the receipt is in your hand. Amount 100 for order 12 arrives on the receipt when the task returns. That is The receipt with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. If you ignore the Future, an exception inside the task is lost. Keep amount 100 as the good input for The receipt, then show the input that must not follow the same branch. That pair is the answer.
-
-This program shows The receipt with the JDK only. It is real JDK code, and it is not a framework simulation.
-
-```java SingleWorker.java run
-public class SingleWorker {
+```java PoolResult.java run
+// The build checks this run.
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+public class PoolResult {
     public static void main(String[] args) throws Exception {
-        // One worker runs the task. get waits, then shutdown lets the process end.
-        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newSingleThreadExecutor();
-        java.util.concurrent.Future<Integer> future = pool.submit(() -> 100);
-        int amount = future.get();
-        pool.shutdown();
-        System.out.println("order 12 amount " + amount);
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<Integer> future = pool.submit(() -> 40 + 60);
+            System.out.println(future.get());
+        } finally {
+            pool.shutdown();
+        }
     }
 }
 ```
@@ -60,61 +44,25 @@ public class SingleWorker {
 **Expected output**
 
 ```output
-order 12 amount 100
+100
 ```
 
-### 2.2 get, then move on
+One worker runs the queue in submission order, so the lines are first and then second.
 
-Picture a whiteboard. Amount 100 for order 12 comes from get, and then it is printed. On the right write the name get, then move on. get does not go to the next line until the result arrives or an exception does. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. An exception inside the task arrives wrapped in ExecutionException. Do not swallow it empty. Write the bad input under the good one.
-
-## 3. shutdown
-
-Start from the sample, then attach the name. Order 12 carries amount 100. After get returns amount 100 for order 12, shutdown runs and the program can stop. Call this part shutdown. shutdown stops accepting new tasks. It lets the tasks already inside finish. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. shutdownNow interrupts. Use it when you mean to abandon work, not after you still need the result. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave shutdown unfinished if you skip that line.
-
-### 3.1 No new tasks
-
-A reviewer asks what No new tasks changes for a single request. After shutdown, submit can throw RejectedExecutionException. You answer with the sample, not with a diagram full of arrows.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of No new tasks. Then apply this break: shutdown in the middle of business code is the wrong place. It belongs to lifecycle. Both checks belong in the spoken answer.
-
-### 3.2 Let the process stop
-
-Learn the rule by executing it once. Pool threads are user threads. They keep the JVM alive. The execution is small on purpose: order 12, amount 100. If amount 100 for order 12 has printed and shutdown never runs, the terminal does not return. After that execution, Let the process stop is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. shutdown and shutdownNow are different. If you need the result, get first, then a soft shutdown. If you describe only the green case, a reviewer will ask what Let the process stop does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-## 4. One worker keeps order
-
-Picture a whiteboard. If 60 and 40 are added inside one task, the total for order 12 is a fixed 100. On the right write the name One worker keeps order. A single thread executor runs tasks in submit order because there is one worker. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Two workers do not promise order. You still need a lock or an atomic there. Write the bad input under the good one.
-
-### 4.1 Submit order
-
-Separate the word from the effect. The word is Submit order. The effect on the sample is next. One worker empties the queue in order. The second task does not enter in the middle of the first. One task for order 12 adds 60 then 40 and returns total 100.
-
-Put the boundary next to the result. Two separate tasks on two workers can run 40 first. On a single worker they cannot. Do not invent a private metric for a company while you explain it.
-
-This program shows Submit order with the JDK only. It is real JDK code, and it is not a framework simulation.
-
-```java SubmitOrder.java run
-public class SubmitOrder {
+```java PoolOrder.java run
+// The build checks this run.
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+public class PoolOrder {
     public static void main(String[] args) throws Exception {
-        // A single worker runs the two adds in submit order, so the result is 100.
-        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newSingleThreadExecutor();
-        java.util.concurrent.Future<Integer> future = pool.submit(() -> {
-            int total = 0;
-            total += 60;
-            total += 40;
-            return total;
-        });
-        int total = future.get();
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        pool.submit(() -> System.out.println("first"));
+        pool.submit(() -> System.out.println("second"));
         pool.shutdown();
-        System.out.println("total " + total + " order 12");
+        if (!pool.awaitTermination(2, TimeUnit.SECONDS)) {
+            System.out.println("late");
+        }
     }
 }
 ```
@@ -122,170 +70,94 @@ public class SubmitOrder {
 **Expected output**
 
 ```output
-total 100 order 12
+first
+second
 ```
 
-### 4.2 Two workers are different
+PoolResult's caller submits the addition and then blocks in get. The worker computes 100. get returns that 100 to main, which prints it. The finally block then shuts the pool down. If get were omitted, main could print nothing useful and, without shutdown, the worker thread could keep the process running. PoolOrder does not need a Future because the result is the printed word. Submission order is the queue order. The single thread cannot run second before first has returned. A pool of two threads would not give you that promise. awaitTermination is the wait that replaces join when you do not hold the worker Thread yourself.
 
-Hold the helper story to one order. As soon as there is more than one worker, submit order is not result order. Do the arithmetic or the status check out loud. If two workers update amount 100 for order 12, you need an atomic or a lock again. That concrete line is the whole point of studying Two workers are different with amount 100.
+Say the printed number before you say the class name. That number is what the build wrote, and a pencil should reach it. Start at the first assignment and write the value down. Treat start and join as a fence. Code after a successful join may use the worker's writes, and it may not use a write that has not happened yet. Treat a lock as a door. One thread is inside, the other waits, and the door is one object, not the type of the variable. Treat wait as a chair. The thread sits only while the flag is false, and it looks at the flag again when it stands up. Treat an atomic update as one step that either lands or does not. A false compare-and-set is a result. It is not a crash, and it did not store the new number. Treat a pool as a worker you do not hold in your hand. shutdown is how that worker is allowed to leave. get is how the caller receives the value. If you cannot point at the line that prints the output, the chapter is still unfinished. Add the class name after the trace. A label without the trace invites a second run that would not match the fence. Speak the trace once, end on the printed line, and the tool stays tied to a number you computed yourself.
 
-Before you close the page, say the break without looking. Do not treat a single thread executor as the cure for concurrency. It gives order, not scale. Then say the success sample again: order 12, amount 100, under the name Two workers are different. If either sentence is missing, the revision is not done.
+## Dry run
 
-## Speak it
+Result: submit 40 + 60, get returns 100, print 100, shutdown. Order: queue first, queue second, the one worker prints first, then second, shutdown, awaitTermination returns. There is no third line unless the wait exceeds two seconds, and this task does not.
 
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
+## Common mistakes
 
-:::speak
-voice: en-US
-line: Reuse means the thread does not die. It waits for the next task.
-line: The queue matters when every worker is busy. The task stands in line.
-line: A Future is a receipt. Whether the work is running or queued, the receipt is in your hand.
-line: get does not go to the next line until the result arrives or an exception does.
-line: After shutdown, submit can throw RejectedExecutionException.
-line: Pool threads are user threads. They keep the JVM alive.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Forgetting shutdown on a pool of non-daemon threads. The process can stay up.
+- Calling shutdownNow when you still need the queued tasks to run.
+- Expecting two pool threads to print in submission order. Only one worker gives that order.
+- Ignoring ExecutionException from get. The task failed, and the cause is inside it.
 
 ## Summary
 
-- **1. Pool versus a new thread.** Reuse the worker means this in plain words. Reuse means the thread does not die. It waits for the next task. Walk the numbers before you add tool names. Order 12 with amount 100 runs on one worker, and that worker stays until shutdown. If you cannot recompute that by hand, the definition is still foggy.
-- **2. submit and Future.** Read this as a bug you want to prevent. A Future is a receipt. Whether the work is running or queued, the receipt is in your hand. Amount 100 for order 12 arrives on the receipt when the task returns. That is The receipt with the numbers still visible, not a definition floating alone.
-- **3. shutdown.** A reviewer asks what No new tasks changes for a single request. After shutdown, submit can throw RejectedExecutionException. You answer with the sample, not with a diagram full of arrows.
-- **4. One worker keeps order.** Separate the word from the effect. The word is Submit order. The effect on the sample is next. One worker empties the queue in order. The second task does not enter in the middle of the first. One task for order 12 adds 60 then 40 and returns total 100.
-- **5. Edge.** Boundary: Writing new Thread on every request is not a pool. It is the expensive path again. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- A pool owns the worker threads. You submit tasks instead of calling new Thread.
+- shutdown rejects new work and finishes what was already submitted.
+- Future.get waits and returns the value, or throws ExecutionException.
+- One worker runs tasks in submission order. PoolOrder prints first, then second.
+- awaitTermination waits for the pool. It is the join you use when you do not hold the Thread.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: Reuse means the thread does not die. It waits for the next task. Sample: Order 12 with amount 100 runs on one worker, and that worker stays until shutdown.
-
-1. Write the inputs: order id 12 and amount 100. The node Task holds that sample.
-2. Apply the rule: Reuse means the thread does not die. It waits for the next task.
-3. Compute the sample result: Order 12 with amount 100 runs on one worker, and that worker stays until shutdown.
-4. After that, write the boundary: Writing new Thread on every request is not a pool. It is the expensive path again.
-
-**Edges:** Boundary: Writing new Thread on every request is not a pool. It is the expensive path again. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run The queue. Start from order 12 with amount 100. What do you write on the page?
+1. What does PoolResult print, and which call returns the number?
 
 :::answer
-**Answer:** Direct answer: The queue matters when every worker is busy. The task stands in line. Sample: Order 12 with amount 100 can run at once on a single worker because the queue is empty.
-
-1. Write the inputs: order id 12 and amount 100. The node Submit holds that sample.
-2. Apply the rule: The queue matters when every worker is busy. The task stands in line.
-3. Compute the sample result: Order 12 with amount 100 can run at once on a single worker because the queue is empty.
-4. After that, write the boundary: An unbounded queue can eat memory. Choose a reject policy on purpose.
-
-**Edges:** Boundary: An unbounded queue can eat memory. Choose a reject policy on purpose. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+It prints 100. future.get() returns 40 + 60. shutdown is in finally so the worker can exit.
 :::
 
-3. Why does The receipt change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. Why does PoolOrder print first before second?
 
 :::answer
-**Answer:** Direct answer: A Future is a receipt. Whether the work is running or queued, the receipt is in your hand. Sample: Amount 100 for order 12 arrives on the receipt when the task returns.
-
-1. Write the inputs: order id 12 and amount 100. The node Submit holds that sample.
-2. Apply the rule: A Future is a receipt. Whether the work is running or queued, the receipt is in your hand.
-3. Compute the sample result: Amount 100 for order 12 arrives on the receipt when the task returns.
-4. After that, write the boundary: If you ignore the Future, an exception inside the task is lost.
-
-**Edges:** Boundary: If you ignore the Future, an exception inside the task is lost. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The pool has one thread. It finishes the first submitted task before it starts the second.
 :::
 
-4. Walk get, then move on by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. What does shutdown refuse?
 
 :::answer
-**Answer:** Direct answer: get does not go to the next line until the result arrives or an exception does. Sample: Amount 100 for order 12 comes from get, and then it is printed.
-
-1. Write the inputs: order id 12 and amount 100. The node Get holds that sample.
-2. Apply the rule: get does not go to the next line until the result arrives or an exception does.
-3. Compute the sample result: Amount 100 for order 12 comes from get, and then it is printed.
-4. After that, write the boundary: An exception inside the task arrives wrapped in ExecutionException. Do not swallow it empty.
-
-**Edges:** Boundary: An exception inside the task arrives wrapped in ExecutionException. Do not swallow it empty. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+New tasks. Tasks already submitted still run. shutdownNow is the call that tries to stop work instead.
 :::
 
-5. In a code reading of No new tasks, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: After shutdown, submit can throw RejectedExecutionException.
-
-1. Write the inputs: order id 12 and amount 100. The node Running holds that sample.
-2. Apply the rule: After shutdown, submit can throw RejectedExecutionException.
-3.
-4. After that, write the boundary: shutdown in the middle of business code is the wrong place. It belongs to lifecycle.
-
-**Edges:** Boundary: shutdown in the middle of business code is the wrong place. It belongs to lifecycle. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach Let the process stop to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: Pool threads are user threads. They keep the JVM alive. Sample: If amount 100 for order 12 has printed and shutdown never runs, the terminal does not return.
-
-1. Write the inputs: order id 12 and amount 100. The node Worker holds that sample.
-2. Apply the rule: Pool threads are user threads. They keep the JVM alive.
-3. Compute the sample result: If amount 100 for order 12 has printed and shutdown never runs, the terminal does not return.
-4. After that, write the boundary: shutdown and shutdownNow are different. If you need the result, get first, then a soft shutdown.
-
-**Edges:** Boundary: shutdown and shutdownNow are different. If you need the result, get first, then a soft shutdown. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on ExecutorService. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Amazon.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is The receipt, in one definition a fresher can repeat?
+Why can a pool keep the JVM alive?
 ---
-A Future is a receipt. Whether the work is running or queued, the receipt is in your hand. The sample for this answer is order 12 with amount 100. Amount 100 for order 12 arrives on the receipt when the task returns. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If you ignore the Future, an exception inside the task is lost. The success case and the break both belong in the answer.
+The worker from newSingleThreadExecutor is not a daemon. shutdown, or close on the executor, is what lets that worker finish and the process exit.
 :::
 
 :::qa
-How do you dry-run get, then move on on order 12 with amount 100?
+What is the difference between shutdown and shutdownNow?
 ---
-get does not go to the next line until the result arrives or an exception does. The sample for this answer is order 12 with amount 100. Amount 100 for order 12 comes from get, and then it is printed. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. An exception inside the task arrives wrapped in ExecutionException. Do not swallow it empty. The success case and the break both belong in the answer.
+shutdown stops accepting tasks and runs the ones already queued. shutdownNow also tries to interrupt tasks that are running and skips tasks that have not started.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of No new tasks?
+Where does the task run, and where does get run?
 ---
-After shutdown, submit can throw RejectedExecutionException. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. shutdown in the middle of business code is the wrong place. It belongs to lifecycle. The success case and the break both belong in the answer.
+The task runs on the pool thread. get runs on the caller and only waits. Printing inside get's caller is not the same thread as the task.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for Let the process stop?
+What does awaitTermination wait for?
 ---
-Pool threads are user threads. They keep the JVM alive. The sample for this answer is order 12 with amount 100. If amount 100 for order 12 has printed and shutdown never runs, the terminal does not return. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. shutdown and shutdownNow are different. If you need the result, get first, then a soft shutdown. The success case and the break both belong in the answer.
+It waits until existing tasks end after a shutdown, or until the timeout. PoolOrder uses two seconds, and these two prints finish inside that.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining Reuse the worker?
+How do you see a task exception?
 ---
-Reuse means the thread does not die. It waits for the next task. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 runs on one worker, and that worker stays until shutdown. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Writing new Thread on every request is not a pool. It is the expensive path again. The success case and the break both belong in the answer.
+Future.get throws ExecutionException. Call getCause on it to see the exception the task threw. A Future you never read can hide that failure.
 :::
 
-:::qa
-Which small numbers do you write for The queue, and why those numbers?
----
-The queue matters when every worker is busy. The task stands in line. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 can run at once on a single worker because the queue is empty. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. An unbounded queue can eat memory. Choose a reject policy on purpose. The success case and the break both belong in the answer.
-:::
+Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
 
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

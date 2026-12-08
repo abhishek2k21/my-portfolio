@@ -1,62 +1,41 @@
 ---
-description: "ConcurrentHashMap ko ek chhota example se samjho, kyunki alag keys safe rehti hain aur same key ka merge 60 aur 40 ko 100 banata hai."
 title: "Concurrent collections"
 slug: concurrent-collections
 section: java-concurrency
-
-tags: [concurrenthashmap, merge, hashmap]
+description: "merge ek key pe 50 aur 50 jodta hai. putIfAbsent 100 rakhta hai aur null value reject karta hai."
+tags: ["concurrent-hash-map","merge","put-if-absent"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Concurrent collections woh rule hai jo backend interview mein zor se bolna chahiye. Concurrent collection woh data structure hai jise kai threads ek saath use kar sakein bina poora map lock kiye. Ek tasveer jo madad karti hai: do counters alag bills likh sakte hain. Ek hi bill pe dono likhein to koi rule chahiye jo total na khoye. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+HashMap galat shared fridge hai. Do threads jo ek saath put karein entries kho sakte hain, aur JDK saaf exception ka promise nahi karta. ConcurrentHashMap concurrent put, get, aur merge ke liye bana hai. Ek key ka merge atomic hai: do cooks jo dosa ke 50 plates jodte hain woh 100 pe khatam hote hain, phaati hui write pe nahi. Map do keys ki kahani ko atomic nahi banata, aur check-then-act ko safe nahi banata. if (!map.containsKey(k)) map.put(k, v) phir bhi beech mein kat sakta hai. putIfAbsent aur compute woh gap band karte hain. Map null keys aur null values bhi mana karta hai. Woh rejection NullPointerException hai, aur sample use null rejected print karta hai.
 
-Is chapter mein char stops hain: HashMap unsafe hai, ConcurrentHashMap put, merge, Check then act. Jo edge notes mein rehni chahiye woh yeh hai: containsKey ke baad put ab bhi race hai, chahe map concurrent ho. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. HashMap unsafe hai
+ConcurrentHashMap concurrent readers aur writers allow karta hai. Retrievals ek key ka sabse recent completed update dikhate hain. merge(key, value, remapping) value tab insert karta hai jab key absent ho. Jab key present ho, woh purani value ko purani aur nayi value ke function se replace karta hai. Ek key ke liye woh combination atomic hai. MergePlates dosa pe 50 ka Integer.sum do baar merge karta hai aur 100 print karta hai. putIfAbsent value tab store karta hai jab key absent ho, aur previous value return karta hai, ya null jab pehle kuch nahi tha. PutIfAbsent pehli call pe null print karta hai, phir doosri call pe 100, kyunki 100 pehle se stored tha aur 50 ignore hota hai. map.put("idli", null) NullPointerException throw karta hai. catch null rejected print karta hai, aur dosa phir bhi 100 hai. Is map ka iterator weakly consistent hai. Woh ConcurrentModificationException nahi throw karta jaise HashMap ka iterator karta hai, aur iteration ke dauran hone wala update dikhe ya na dikhe. Use snapshot mat kaho.
 
-Rule ko ek baar chala kar seekho. HashMap ke do concurrent put structure ko bigaad sakte hain ya ek update kho sakte hain. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 aur doosri key ko HashMap pe ek saath likhna interview mein galat jawab hai. Uske baad HashMap unsafe hai woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+main ko upar se padho. start runtime se naya thread schedule karwata hai. join tab tak wait karta hai jab tak woh thread khatam na ho, aur thread ke andar ki actions successful join ke baad wali line se pehle happen-before mein aati hain. In files ka counter plates hai. Woh 0 se shuru hota hai, jab tak file koi aur number na de. Aam kahani do baar 50 jodna hai. Build har file ko javac se release 21 ke liye compile karti hai aur ek baar chalati hai. Output fence wahi run hai. Jis program ka agla run alag line print kar sake, woh yahan nahi hai. Deadlock hamesha wait karta hai, isliye lesson use batata hai aur execute nahi karta. Atka hua process build ko fail kar deta hai.
 
-Failure mode feature ka hissa hai. Exception na aaye iska matlab safe nahi. Kabhi data khoya, kabhi loop. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe HashMap unsafe hai kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+## Example
 
-### 1.1 Do put ek saath
+Brute force yeh ummeed hai ki doosra run wahi line print kare. Better step interleaving ko kagaz pe likhta hai, us lost update ke saath jo 50 pe rukta hai. Optimal step woh program hai jo build chalati hai, join ya ek lock ke saath, taaki printed number woh ho jise aap dubara nikaal sako.
 
-Do put ek saath ka matlab yeh hai. HashMap resize aur link update ek thread ke liye likhe gaye hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 aur key 13 ko ek saath HashMap pe rakhna guarantee nahi deta. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Do threads key dosa mein 50 merge karte hain. Map 100 print karta hai.
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. SynchronizedMap poora map lock karta hai. Woh concurrent map se alag tradeoff hai. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Do put ek saath poora nahi hota.
-
-### 1.2 Crash zaroori nahi
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 kabhi dikhe kabhi na dikhe, yeh race ki nishani hai. Is walk ka naam Crash zaroori nahi hai. Bug chup rehta hai. Test ek baar pass ho jata hai aur production pe data galat hota hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Isliye shared map ke liye HashMap mat chuno jab writers ek se zyada hon. Crash zaroori nahi ko edge ke bina chhodna nahi chahiye.
-
-## 2. ConcurrentHashMap put
-
-Ek hi order ki kahani rakho. ConcurrentHashMap alag keys ke put ko ek saath rehne deta hai. Hisaab ya status check zor se bolo. Key 12 pe 100 aur key 13 pe 40 dono join ke baad milte hain. Amount 100 wala yeh concrete line hi ConcurrentHashMap put padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Same key pe do plain put mein last write jeetega. Jodna ho to merge use karo. Phir success sample dobara bolo: order 12, amount 100, naam ConcurrentHashMap put. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 Alag keys
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Alag keys ek doosre ki entry ko replace nahi karti. Order 12 amount 100 aur other 40 dono map mein rehte hain. Yahi Alag keys hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Null key ConcurrentHashMap mein allowed nahi. HashMap mein ek null key hoti hai. Amount 100 ko Alag keys ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-Yeh program Alag keys ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
-
-```java MapTwoKeys.java run
-public class MapTwoKeys {
+```java MergePlates.java run
+// The build checks this run.
+import java.util.concurrent.ConcurrentHashMap;
+public class MergePlates {
     public static void main(String[] args) throws Exception {
-        // Distinct keys on ConcurrentHashMap both remain after the joins.
-        java.util.concurrent.ConcurrentHashMap<Integer, Integer> map = new java.util.concurrent.ConcurrentHashMap<>();
-        Thread a = new Thread(() -> map.put(12, 100));
-        Thread b = new Thread(() -> map.put(13, 40));
+        ConcurrentHashMap<String, Integer> menu = new ConcurrentHashMap<>();
+        Thread a = new Thread(() -> menu.merge("dosa", 50, Integer::sum));
+        Thread b = new Thread(() -> menu.merge("dosa", 50, Integer::sum));
         a.start();
         b.start();
         a.join();
         b.join();
-        System.out.println("order " + map.get(12) + " other " + map.get(13));
+        System.out.println(menu.get("dosa"));
     }
 }
 ```
@@ -64,41 +43,26 @@ public class MapTwoKeys {
 **Expected output**
 
 ```output
-order 100 other 40
+100
 ```
 
-### 2.2 Last put same key
+Pehla putIfAbsent 100 store karta hai aur null return karta hai. Doosra 100 return karta hai. null value reject hoti hai.
 
-Order 12 pe pehle 100 aur phir 80 likho to 80 rehta hai, 180 nahi. Right side pe naam Last put same key likho. Same key pe put replace karta hai, add nahi karta. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Total chahiye to put mat use karo. merge ya compute use karo. Good input ke neeche bad input likho.
-
-## 3. merge
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. 60 aur 40 order 12 pe jude to total 100 hota hai. Is walk ka naam merge hai. merge key na ho to value daalta hai. Key ho to dono values ko function se jodta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Function ko side effect mat do. Woh ek se zyada baar chal sakti hai. merge ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 Atomic jod
-
-Reviewer poochta hai ki Atomic jod ek request pe kya badalta hai. merge ka combine step us key ke liye atomic hota hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe 60 plus 40 total 100 banate hain, chahe kaun pehle chale.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Atomic jod ka happy path hai. Phir yeh break lagao: Integer sum null ko handle karne ka tarika jaan lo. Pehli value seedhi rakhi jati hai. Dono check boli hui answer mein hone chahiye.
-
-Yeh program Atomic jod ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
-
-```java MergeSameKey.java run
-public class MergeSameKey {
-    public static void main(String[] args) throws Exception {
-        // merge adds 60 and 40 for key 12, so the stored total is 100.
-        java.util.concurrent.ConcurrentHashMap<Integer, Integer> map = new java.util.concurrent.ConcurrentHashMap<>();
-        Thread a = new Thread(() -> map.merge(12, 60, Integer::sum));
-        Thread b = new Thread(() -> map.merge(12, 40, Integer::sum));
-        a.start();
-        b.start();
-        a.join();
-        b.join();
-        System.out.println("order 12 total " + map.get(12));
+```java PutIfAbsent.java run
+// The build checks this run.
+import java.util.concurrent.ConcurrentHashMap;
+public class PutIfAbsent {
+    public static void main(String[] args) {
+        ConcurrentHashMap<String, Integer> menu = new ConcurrentHashMap<>();
+        System.out.println(String.valueOf(menu.putIfAbsent("dosa", 100)));
+        System.out.println(menu.putIfAbsent("dosa", 50));
+        try {
+            menu.put("idli", null);
+            System.out.println("stored");
+        } catch (NullPointerException ex) {
+            System.out.println("null rejected");
+        }
+        System.out.println(menu.get("dosa"));
     }
 }
 ```
@@ -106,188 +70,96 @@ public class MergeSameKey {
 **Expected output**
 
 ```output
-order 12 total 100
+null
+100
+null rejected
+100
 ```
 
-### 3.2 Function simple rakho
+Merge is baat pe depend nahi karta ki kaun sa thread pehle jaye. Pehla merge dosa nahi dhoondhta aur 50 store karta hai. Doosra merge 50 dhoondhta hai aur 50 + 50 store karta hai. join print se pehle hota hai, isliye line 100 hai. PutIfAbsent ek thread hai isliye returns ordered hain. Pehle null return ka String.valueOf shabd null print karta hai. Doosri call stored 100 return karti hai, isliye agali line 100 hai. null put map ko nahi badalta. Aakhri line dosa padhti hai aur 100 print karti hai. containsKey ke baad put yeh promise nahi deta. Do threads dono key ko absent dekh sakte hain aur dono put kar sakte hain. putIfAbsent woh call hai jo ek winner rakhta hai.
 
-Rule ko ek baar chala kar seekho. Function sirf do numbers ka naya number de. Woh database call na kare. Execution chhoti hai: order 12, amount 100. Order 12 amount pieces 60 aur 40 ka sum 100 hai, usme mail mat bhejo. Uske baad Function simple rakho woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+Printed number pehle bolo, class ka naam baad mein. Woh number wahi hai jo build ne likha, aur pencil se wahan pahunchna chahiye. Pehle assignment se shuru karo aur value likh lo. start aur join ko baad samjho. Successful join ke baad wala code worker ke writes use kar sakta hai, aur woh write use nahi kar sakta jo abhi hua hi nahi. Lock ko darwaza samjho. Ek thread andar hai, doosra wait karta hai, aur darwaza ek object hai, variable ka type nahi. wait ko kursi samjho. Thread tabhi baithta hai jab flag false ho, aur jab woh uthta hai to flag ko phir dekhta hai. Atomic update ko ek step samjho jo ya to lagta hai ya nahi. false compare-and-set ek result hai. Woh crash nahi hai, aur usne naya number store nahi kiya. Pool ko aisa worker samjho jo tumhare haath mein nahi hai. shutdown us worker ko jaane deta hai. get caller ko value deta hai. Agar aap us line pe ungli na rakh sako jo output print karti hai, to chapter abhi adhoora hai. Trace ke baad class ka naam jodo. Bina trace ke label aise doosre run ko bulaata hai jo fence se nahi milega. Trace ek baar bolo, printed line pe khatam karo, aur tool us number se juda rehta hai jo tumne khud nikala.
 
-Failure mode feature ka hissa hai. Lambi function lock ko der tak pakde rehti hai aur map slow ho jata hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Function simple rakho kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+## Dry run
 
-## 4. Check then act
+merge: absent, 50 store karo, phir present, 100 store karo, 100 print karo. putIfAbsent: koi previous value nahi, null print karo, 100 store karo. Doosra putIfAbsent: previous value 100 hai, 100 print karo, 50 ko unused chhodo. Null put: throw, null rejected print karo. dosa padho: 100 print karo.
 
-Order 12 amount 100 ke liye containsKey false aaya, doosra thread 100 daal chuka, aapka put use mita sakta hai. Right side pe naam Check then act likho. Check then act ka matlab hai pehle dekho phir likho. Dono ke beech doosra thread ghus jata hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
+## Common mistakes
 
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. putIfAbsent ya merge yeh gap band karte hain. Do alag calls nahi. Good input ke neeche bad input likho.
-
-### 4.1 Beech ka gap
-
-Shabd aur asar alag karo. Shabd Beech ka gap hai. Gap isliye hai kyunki containsKey aur put alag atomic calls hain. Order 12 amount 100 is gap mein doosre thread se aa sakta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Dono calls concurrent map pe hon, phir bhi joda atomic nahi hota. Company ka private number mat ghado.
-
-### 4.2 Ek method use karo
-
-Ek hi order ki kahani rakho. Ek method woh race hatata hai kyunki check aur write ek hi operation mein hote hain. Hisaab ya status check zor se bolo. Order 12 pe amount 100 tabhi daalo jab key na ho, putIfAbsent se. Amount 100 wala yeh concrete line hi Ek method use karo padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Manual if ko chhod kar ek method lena hi concurrent collection ka asli fayda hai. Phir success sample dobara bolo: order 12, amount 100, naam Ek method use karo. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: HashMap resize aur link update ek thread ke liye likhe gaye hain.
-line: Bug chup rehta hai. Test ek baar pass ho jata hai aur production pe data galat hota hai.
-line: Alag keys ek doosre ki entry ko replace nahi karti.
-line: Same key pe put replace karta hai, add nahi karta.
-line: merge ka combine step us key ke liye atomic hota hai.
-line: Function sirf do numbers ka naya number de. Woh database call na kare.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- HashMap ko un threads mein share karna jo put karte hain. Class concurrent update ka promise nahi karti.
+- containsKey check karke phir put call karna. Woh pair ConcurrentHashMap pe bhi race hai.
+- null value store karna. ConcurrentHashMap NullPointerException throw karta hai.
+- Iterator ko snapshot maan lena. Woh weakly consistent hai aur concurrent update miss kar sakta hai.
 
 ## Summary
 
-- **1. HashMap unsafe hai.** Do put ek saath ka matlab yeh hai. HashMap resize aur link update ek thread ke liye likhe gaye hain. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 aur key 13 ko ek saath HashMap pe rakhna guarantee nahi deta. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. ConcurrentHashMap put.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Alag keys ek doosre ki entry ko replace nahi karti. Order 12 amount 100 aur other 40 dono map mein rehte hain. Yahi Alag keys hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. merge.** Reviewer poochta hai ki Atomic jod ek request pe kya badalta hai. merge ka combine step us key ke liye atomic hota hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 pe 60 plus 40 total 100 banate hain, chahe kaun pehle chale.
-- **4. Check then act.** Shabd aur asar alag karo. Shabd Beech ka gap hai. Gap isliye hai kyunki containsKey aur put alag atomic calls hain. Order 12 amount 100 is gap mein doosre thread se aa sakta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: SynchronizedMap poora map lock karta hai. Woh concurrent map se alag tradeoff hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- ConcurrentHashMap concurrent put aur get allow karta hai. HashMap woh promise nahi karta.
+- Ek key pe merge atomic hai. 50 ke do merge 100 print karte hain.
+- putIfAbsent pehli baar null return karta hai aur doosri baar purani value.
+- null value NullPointerException throw karti hai. Sample null rejected print karta hai.
+- containsKey phir put phir bhi race hai. Iterator snapshot nahi hai.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: HashMap resize aur link update ek thread ke liye likhe gaye hain. Sample: Order 12 amount 100 aur key 13 ko ek saath HashMap pe rakhna guarantee nahi deta.
-
-1. Inputs likho: order id 12 aur amount 100. Node Put yahi sample hai.
-2. Rule lagao: HashMap resize aur link update ek thread ke liye likhe gaye hain.
-3. Sample ka result nikaalo: Order 12 amount 100 aur key 13 ko ek saath HashMap pe rakhna guarantee nahi deta.
-4. Uske baad boundary likho: SynchronizedMap poora map lock karta hai. Woh concurrent map se alag tradeoff hai.
-
-**Edges:** Boundary: SynchronizedMap poora map lock karta hai. Woh concurrent map se alag tradeoff hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Crash zaroori nahi ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. MergePlates kya print karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Bug chup rehta hai. Test ek baar pass ho jata hai aur production pe data galat hota hai. Sample: Order 12 amount 100 kabhi dikhe kabhi na dikhe, yeh race ki nishani hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Bug yahi sample hai.
-2. Rule lagao: Bug chup rehta hai. Test ek baar pass ho jata hai aur production pe data galat hota hai.
-3. Sample ka result nikaalo: Order 12 amount 100 kabhi dikhe kabhi na dikhe, yeh race ki nishani hai.
-4. Uske baad boundary likho: Isliye shared map ke liye HashMap mat chuno jab writers ek se zyada hon.
-
-**Edges:** Boundary: Isliye shared map ke liye HashMap mat chuno jab writers ek se zyada hon. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+100. Do atomic merge key dosa pe 50 aur 50 jodte hain, aur main dono joins ke baad print karta hai.
 :::
 
-3. Alag keys amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. PutIfAbsent ki chaar lines kya hain?
 
 :::answer
-**Jawab:** Seedha jawab: Alag keys ek doosre ki entry ko replace nahi karti. Sample: Order 12 amount 100 aur other 40 dono map mein rehte hain.
-
-1. Inputs likho: order id 12 aur amount 100. Node 12 yahi sample hai.
-2. Rule lagao: Alag keys ek doosre ki entry ko replace nahi karti.
-3. Sample ka result nikaalo: Order 12 amount 100 aur other 40 dono map mein rehte hain.
-4. Uske baad boundary likho: Null key ConcurrentHashMap mein allowed nahi. HashMap mein ek null key hoti hai.
-
-**Edges:** Boundary: Null key ConcurrentHashMap mein allowed nahi. HashMap mein ek null key hoti hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+null, 100, null rejected, aur 100. Pehle insert ki koi previous value nahi thi. Doosri call ne 100 rakha. null put ne throw kiya. dosa phir bhi 100 hai.
 :::
 
-4. Last put same key ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. containsKey ke baad put phir bhi unsafe kyun hai?
 
 :::answer
-**Jawab:** Seedha jawab: Same key pe put replace karta hai, add nahi karta. Sample: Order 12 pe pehle 100 aur phir 80 likho to 80 rehta hai, 180 nahi.
-
-1. Inputs likho: order id 12 aur amount 100. Node Put yahi sample hai.
-2. Rule lagao: Same key pe put replace karta hai, add nahi karta.
-3. Sample ka result nikaalo: Order 12 pe pehle 100 aur phir 80 likho to 80 rehta hai, 180 nahi.
-4. Uske baad boundary likho: Total chahiye to put mat use karo. merge ya compute use karo.
-
-**Edges:** Boundary: Total chahiye to put mat use karo. merge ya compute use karo. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Dono threads key ko missing dekh sakte hain, aur dono put kar sakte hain. putIfAbsent ya compute us key ka ek faisla rakhta hai.
 :::
 
-5. Atomic jod ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: merge ka combine step us key ke liye atomic hota hai. Sample: Order 12 pe 60 plus 40 total 100 banate hain, chahe kaun pehle chale.
-
-1. Inputs likho: order id 12 aur amount 100. Node 60 yahi sample hai.
-2. Rule lagao: merge ka combine step us key ke liye atomic hota hai.
-3. Sample ka result nikaalo: Order 12 pe 60 plus 40 total 100 banate hain, chahe kaun pehle chale.
-4. Uske baad boundary likho: Integer sum null ko handle karne ka tarika jaan lo. Pehli value seedhi rakhi jati hai.
-
-**Edges:** Boundary: Integer sum null ko handle karne ka tarika jaan lo. Pehli value seedhi rakhi jati hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Function simple rakho sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Function sirf do numbers ka naya number de. Woh database call na kare. Sample: Order 12 amount pieces 60 aur 40 ka sum 100 hai, usme mail mat bhejo.
-
-1. Inputs likho: order id 12 aur amount 100. Node In yahi sample hai.
-2. Rule lagao: Function sirf do numbers ka naya number de. Woh database call na kare.
-3. Sample ka result nikaalo: Order 12 amount pieces 60 aur 40 ka sum 100 hai, usme mail mat bhejo.
-4. Uske baad boundary likho: Lambi function lock ko der tak pakde rehti hai aur map slow ho jata hai.
-
-**Edges:** Boundary: Lambi function lock ko der tak pakde rehti hai aur map slow ho jata hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Concurrent collections pe ek chhota note likho. Kam se kam char line hon, aur Flipkart ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Alag keys kya hai, ek aisi definition mein jo fresher dohra sake?
+HashMap share kyun nahi karte?
 ---
-Alag keys ek doosre ki entry ko replace nahi karti. Order 12 amount 100 aur other 40 dono map mein rehte hain. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Null key ConcurrentHashMap mein allowed nahi. HashMap mein ek null key hoti hai. Happy path aur break dono chahiye.
+HashMap pe concurrent put supported use nahi hai. Entries kho sakti hain. ConcurrentHashMap woh map hai jiska put, get, aur merge concurrent callers ke liye specified hai.
 :::
 
 :::qa
-Last put same key ko ek chhota example pe kaise dry-run karoge?
+merge mein atomic kya hai?
 ---
-Same key pe put replace karta hai, add nahi karta. Order 12 pe pehle 100 aur phir 80 likho to 80 rehta hai, 180 nahi. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Total chahiye to put mat use karo. merge ya compute use karo. Happy path aur break dono chahiye.
+Ek key ka read aur uski replacement ka write. dosa ke do merge us key ko phaad nahi sakte. dosa ka merge aur idli ka merge phir bhi do keys hain.
 :::
 
 :::qa
-Agar team Atomic jod ki boundary ignore kare to kaun sa bug ship hota hai?
+putIfAbsent kya return karta hai?
 ---
-merge ka combine step us key ke liye atomic hota hai. Order 12 pe 60 plus 40 total 100 banate hain, chahe kaun pehle chale. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Integer sum null ko handle karne ka tarika jaan lo. Pehli value seedhi rakhi jati hai. Happy path aur break dono chahiye.
+Previous value, ya null agar key absent thi. null return ka matlab hai is call ne value store ki. Non-null return ka matlab hai map ne purani value rakhi.
 :::
 
 :::qa
-Function simple rakho ke liye sirf happy path interview mein kamzor jawab kyun hai?
+Kya null allowed hain?
 ---
-Function sirf do numbers ka naya number de. Woh database call na kare. Order 12 amount pieces 60 aur 40 ka sum 100 hai, usme mail mat bhejo. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Lambi function lock ko der tak pakde rehti hai aur map slow ho jata hai. Happy path aur break dono chahiye.
+Nahi. null key ya null value NullPointerException throw karti hai. Sample null value ko catch karta hai aur null rejected print karta hai.
 :::
 
 :::qa
-Do put ek saath samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Weakly consistent ka matlab kya hai?
 ---
-HashMap resize aur link update ek thread ke liye likhe gaye hain. Order 12 amount 100 aur key 13 ko ek saath HashMap pe rakhna guarantee nahi deta. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. SynchronizedMap poora map lock karta hai. Woh concurrent map se alag tradeoff hai. Happy path aur break dono chahiye.
+Iterator waise fail nahi hota jaise HashMap ka iterator concurrent change pe fail hota hai, aur woh yeh promise nahi karta ki iteration ke dauran har update dikhega.
 :::
 
-:::qa
-Crash zaroori nahi ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Bug chup rehta hai. Test ek baar pass ho jata hai aur production pe data galat hota hai. Order 12 amount 100 kabhi dikhe kabhi na dikhe, yeh race ki nishani hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Isliye shared map ke liye HashMap mat chuno jab writers ek se zyada hon. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh Java 21 ke pages hain: Thread, wait, happens-before, locks, atomics, pools, concurrent maps, aur virtual threads.
 
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

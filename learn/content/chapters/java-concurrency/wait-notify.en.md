@@ -2,52 +2,57 @@
 title: "wait and notify"
 slug: wait-notify
 section: java-concurrency
-description: "Learn wait and notify where a flag keeps a signal from getting lost."
-tags: [wait, notify, condition]
+description: "wait sleeps only while the flag is false. notifyAll wakes the waiter, who rechecks the flag."
+tags: ["wait","notify","monitor"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-wait and notify is a rule you should be able to say out loud in a backend interview. wait puts a thread to sleep after releasing the lock until someone calls notify. notify wakes a thread sleeping on that lock. A picture that helps: stay at the counter until the slip says ready. Do not trust only the shout. Read the slip. By the end you should trace those two numbers without guessing.
+A server should not burn a core spinning until the cook finishes. wait parks the server and releases the monitor so the cook can enter. notifyAll wakes the parked threads. The wake is not the meal. The server must look at the flag again, because a wake can be spurious and because the cook might have been notifying a different condition. The flag also saves a missed signal. If the cook sets ready before the server waits, the server sees the flag and does not wait at all. Without the flag, a notify that happened too early is gone, and wait can last forever. This build cannot host a forever wait, so both programs finish.
 
-The chapter walks four stops: The condition, The flag, The while loop, and notify and notifyAll. The edge case that should stay in your notes is this: if notify happens before wait and there is no flag, the signal is lost and a later wait can sleep forever. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. The condition
+Object.wait, notify, and notifyAll must be called by a thread that owns that object's monitor. Otherwise the call throws IllegalMonitorStateException. WaitForPlates calls them inside synchronized (box). wait releases the monitor and parks the caller. The cook can then acquire box, store 100, set ready, and call notifyAll. notifyAll does not hand the monitor to the waiter. The cook leaves the synchronized block first. The waiter then reacquires the monitor and returns from wait. The condition is a while loop, not a single if. The JavaDoc for wait says a thread can wake without notify, interrupt, or timeout. That is a spurious wakeup. The loop waits again if ready is still false. FlagBeforeWait starts with ready already true, so the loop body never runs and the program prints already 100. That is the missed-signal case made safe. A notify with no flag, issued before wait, would leave the waiter parked. This chapter does not run that hang.
 
-Learn the rule by executing it once. The condition is the fact you are waiting for, such as the amount already being set. The execution is small on purpose: order 12, amount 100. The worker writes amount 100, sets ready to true, and then main prints order 12. After that execution, The condition is a thing you did, not a heading you memorised.
+Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
 
-The failure mode is part of the feature. Calling wait outside synchronized throws IllegalMonitorStateException. If you describe only the green case, a reviewer will ask what The condition does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+## Example
 
-### 1.1 Until the amount is set
+Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
 
-Until the amount is set means this in plain words. You wait because the condition is false right now. You move on when it becomes true. Walk the numbers before you add tool names. Order 12 is printed only after amount 100 is in the box. If you cannot recompute that by hand, the definition is still foggy.
+The server waits while ready is false. The cook stores 100, sets ready, and calls notifyAll. The print is 100.
 
-The boundary for Until the amount is set is the case people skip. Do not leave the condition only in a comment. Make it a variable so both threads read the same fact. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
-
-This program shows Until the amount is set with the JDK only. It is real JDK code, and it is not a framework simulation.
-
-```java WaitForAmount.java run
-public class WaitForAmount {
+```java WaitForPlates.java run
+// The build checks this run.
+public class WaitForPlates {
+    static final Object box = new Object();
+    static int plates = 0;
+    static boolean ready = false;
     public static void main(String[] args) throws Exception {
-        // The flag closes the missed-signal gap, so main never waits forever.
-        final Object lock = new Object();
-        final int[] amount = {0};
-        final boolean[] ready = {false};
-        Thread worker = new Thread(() -> {
-            synchronized (lock) {
-                amount[0] = 100;
-                ready[0] = true;
-                lock.notifyAll();
+        Thread server = new Thread(() -> {
+            synchronized (box) {
+                while (!ready) {
+                    try {
+                        box.wait();
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
+                System.out.println(plates);
             }
         });
-        worker.start();
-        synchronized (lock) {
-            while (!ready[0]) {
-                lock.wait();
+        Thread cook = new Thread(() -> {
+            synchronized (box) {
+                plates = 100;
+                ready = true;
+                box.notifyAll();
             }
-        }
-        worker.join();
-        System.out.println("order 12 amount " + amount[0]);
+        });
+        server.start();
+        cook.start();
+        server.join();
+        cook.join();
     }
 }
 ```
@@ -55,47 +60,24 @@ public class WaitForAmount {
 **Expected output**
 
 ```output
-order 12 amount 100
+100
 ```
 
-### 1.2 Inside the lock
-
-Start from the sample, then attach the name. Order 12 carries amount 100. The worker for order 12 can write amount 100 only if main releases the lock by waiting. Call this part Inside the lock. wait releases the lock, or the notifier can never enter and both sides stop forever. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. notify does not release the lock immediately. It releases the lock at the end of the synchronized block. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Inside the lock unfinished if you skip that line.
-
-## 2. The flag
-
-Hold the helper story to one order. A flag remembers the condition. If the shout happened while nobody was listening, the flag is still true. Do the arithmetic or the status check out loud. The sender sets ready first and is joined, then main sees the signal already arrived for order 12. That concrete line is the whole point of studying The flag with amount 100.
-
-Before you close the page, say the break without looking. Trusting only notify with no flag lets a late waiter sleep forever. Then say the success sample again: order 12, amount 100, under the name The flag. If either sentence is missing, the revision is not done.
-
-### 2.1 Remember the signal
-
-Read this as a bug you want to prevent. The flag lives on the heap. A thread that arrives after notify can still read the flag. The sender for order 12 sets the signal true, so the later side does not call wait at all. That is Remember the signal with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. Reading and writing the flag outside the lock can bring a visibility bug. Keep both inside the lock. Keep amount 100 as the good input for Remember the signal, then show the input that must not follow the same branch. That pair is the answer.
-
-This program shows Remember the signal with the JDK only. It is real JDK code, and it is not a framework simulation.
+ready is already true, so the while loop never calls wait. The print is already 100.
 
 ```java FlagBeforeWait.java run
+// The build checks this run.
 public class FlagBeforeWait {
     public static void main(String[] args) throws Exception {
-        // join the sender first. The flag is already true, so main does not call wait.
-        final Object lock = new Object();
-        final boolean[] sent = {false};
-        Thread sender = new Thread(() -> {
-            synchronized (lock) {
-                sent[0] = true;
-                lock.notifyAll();
+        final Object box = new Object();
+        boolean ready = true;
+        int plates = 100;
+        synchronized (box) {
+            while (!ready) {
+                box.wait();
             }
-        });
-        sender.start();
-        sender.join();
-        synchronized (lock) {
-            if (!sent[0]) lock.wait(1);
+            System.out.println("already " + plates);
         }
-        System.out.println(sent[0] ? "order 12 got signal" : "missed");
     }
 }
 ```
@@ -103,206 +85,93 @@ public class FlagBeforeWait {
 **Expected output**
 
 ```output
-order 12 got signal
+already 100
 ```
 
-### 2.2 A missed signal
+Either order of the two threads in WaitForPlates ends at 100. If the server enters first, ready is false, so it waits and releases box. The cook sets plates to 100 and ready to true, notifies, and leaves. The server wakes, sees ready, and prints 100. If the cook enters first, the flag is already true when the server acquires the monitor, so the while loop does not wait, and the print is still 100. FlagBeforeWait is that second path with no second thread. The loop condition fails immediately. Calling wait outside synchronized is the exception path. These files stay inside the block, so they print instead of throwing.
 
-Picture a whiteboard. If amount 100 for order 12 is already set and you still enter wait without reading a flag, you can sleep. On the right write the name A missed signal. A missed signal happens when notify runs while nobody is in wait, and there is no flag. The two sides belong together, or the answer is only a slogan.
+Say the printed number before you say the class name. That number is what the build wrote, and a pencil should reach it. Start at the first assignment and write the value down. Treat start and join as a fence. Code after a successful join may use the worker's writes, and it may not use a write that has not happened yet. Treat a lock as a door. One thread is inside, the other waits, and the door is one object, not the type of the variable. Treat wait as a chair. The thread sits only while the flag is false, and it looks at the flag again when it stands up. Treat an atomic update as one step that either lands or does not. A false compare-and-set is a result. It is not a crash, and it did not store the new number. Treat a pool as a worker you do not hold in your hand. shutdown is how that worker is allowed to leave. get is how the caller receives the value. If you cannot point at the line that prints the output, the chapter is still unfinished. Add the class name after the trace. A label without the trace invites a second run that would not match the fence. Speak the trace once, end on the printed line, and the tool stays tied to a number you computed yourself.
 
-A service that only rehearses the success path will ship the bug. Hiding this bug with a timeout only makes the test slow. The flag is the real fix. Write the bad input under the good one.
+## Dry run
 
-## 3. The while loop
+Server path: ready is false, wait, cook writes 100 and ready, notifyAll, server prints 100. Cook-first path: ready is true before the server tests it, the loop does not call wait, the server prints 100. FlagBeforeWait prints already 100 because the flag starts true. No file prints 0, because the print sits after the loop that requires ready.
 
-Start from the sample, then attach the name. Order 12 carries amount 100. While ready is false, main for order 12 keeps waiting. The loop ends after amount 100 arrives. Call this part The while loop. After wait, check the condition again. A spurious wakeup or the wrong notify can wake you too early. A fresher should be able to repeat those two sentences without a slide.
+## Common mistakes
 
-Now break the sample on purpose. Using if and waiting once is wrong, because the condition can be false again after you wake. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave The while loop unfinished if you skip that line.
-
-### 3.1 Check after waking
-
-A reviewer asks what Check after waking changes for a single request. The loop exists because waking up is not a guarantee that the condition is true. You answer with the sample, not with a diagram full of arrows. If you wake without amount 100 for order 12, wait again.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Check after waking. Then apply this break: Forgetting wait inside the loop burns CPU while ready is false. That is a spin, not a wait. Both checks belong in the spoken answer.
-
-### 3.2 if is not enough
-
-Learn the rule by executing it once. if checks once. If the condition is false the next time, you move forward by mistake. The execution is small on purpose: order 12, amount 100. Moving on before amount 100 for order 12 prints the wrong total. After that execution, if is not enough is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. while true with no condition never has to stop. The condition must be the flag. If you describe only the green case, a reviewer will ask what if is not enough does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-## 4. notify and notifyAll
-
-Picture a whiteboard. When amount 100 for order 12 is ready, notifyAll gives every reader a chance to check the condition. On the right write the name notify and notifyAll. notify wakes one waiter, and which one is not guaranteed. notifyAll wakes every waiter. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. If notify wakes the wrong waiter and that waiter does not wait again, the right waiter stays asleep. Write the bad input under the good one.
-
-### 4.1 One waiter
-
-Separate the word from the effect. The word is One waiter. The effect on the sample is next. When you know only one thread is waiting, notify can be enough. If only main is waiting for amount 100 on order 12, one notify wakes it.
-
-Put the boundary next to the result. If you add a second waiter later and keep notify, the bug arrives quietly. Do not invent a private metric for a company while you explain it.
-
-### 4.2 Many waiters
-
-Hold the helper story to one order. notifyAll wakes everyone. Each waiter looks at its own condition again inside the while loop. Do the arithmetic or the status check out loud. On amount 100 for order 12 several readers wake, and only the one whose condition passes moves on. That concrete line is the whole point of studying Many waiters with amount 100.
-
-Before you close the page, say the break without looking. notifyAll looks expensive and is cheaper than the bug of waking the wrong waiter. Then say the success sample again: order 12, amount 100, under the name Many waiters. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: You wait because the condition is false right now. You move on when it becomes true.
-line: wait releases the lock, or the notifier can never enter and both sides stop forever.
-line: The flag lives on the heap. A thread that arrives after notify can still read the flag.
-line: A missed signal happens when notify runs while nobody is in wait, and there is no flag.
-line: The loop exists because waking up is not a guarantee that the condition is true.
-line: if checks once. If the condition is false the next time, you move forward by mistake.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Calling wait or notify without owning the monitor. That throws IllegalMonitorStateException.
+- Using if instead of while. A spurious wake can continue while the flag is still false.
+- Believing notifyAll runs the waiter before the notifier leaves the block.
+- Notifying with no flag. A signal that arrives before wait is lost, and wait can hang.
 
 ## Summary
 
-- **1. The condition.** Until the amount is set means this in plain words. You wait because the condition is false right now. You move on when it becomes true. Walk the numbers before you add tool names. Order 12 is printed only after amount 100 is in the box. If you cannot recompute that by hand, the definition is still foggy.
-- **2. The flag.** Read this as a bug you want to prevent. The flag lives on the heap. A thread that arrives after notify can still read the flag. The sender for order 12 sets the signal true, so the later side does not call wait at all. That is Remember the signal with the numbers still visible, not a definition floating alone.
-- **3. The while loop.** A reviewer asks what Check after waking changes for a single request. The loop exists because waking up is not a guarantee that the condition is true. You answer with the sample, not with a diagram full of arrows. If you wake without amount 100 for order 12, wait again.
-- **4. notify and notifyAll.** Separate the word from the effect. The word is One waiter. The effect on the sample is next. When you know only one thread is waiting, notify can be enough. If only main is waiting for amount 100 on order 12, one notify wakes it.
-- **5. Edge.** Boundary: Do not leave the condition only in a comment. Make it a variable so both threads read the same fact. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- wait, notify, and notifyAll require ownership of that object's monitor.
+- wait releases the monitor. The waiter must acquire it again after the wake.
+- Test the flag in a while loop. An if loses to a spurious wakeup.
+- A flag keeps a notify that happened first from becoming a lost signal.
+- Both programs print a finished 100. Neither one waits forever.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: You wait because the condition is false right now. You move on when it becomes true. Sample: Order 12 is printed only after amount 100 is in the box.
-
-1. Write the inputs: order id 12 and amount 100. The node Wait holds that sample.
-2. Apply the rule: You wait because the condition is false right now. You move on when it becomes true.
-3. Compute the sample result: Order 12 is printed only after amount 100 is in the box.
-4. After that, write the boundary: Do not leave the condition only in a comment. Make it a variable so both threads read the same fact.
-
-**Edges:** Boundary: Do not leave the condition only in a comment. Make it a variable so both threads read the same fact. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run Inside the lock. Start from order 12 with amount 100. What do you write on the page?
+1. What does WaitForPlates print if the server starts first?
 
 :::answer
-**Answer:** Direct answer: wait releases the lock, or the notifier can never enter and both sides stop forever. Sample: The worker for order 12 can write amount 100 only if main releases the lock by waiting.
-
-1. Write the inputs: order id 12 and amount 100. The node Sync holds that sample.
-2. Apply the rule: wait releases the lock, or the notifier can never enter and both sides stop forever.
-3. Compute the sample result: The worker for order 12 can write amount 100 only if main releases the lock by waiting.
-4. After that, write the boundary: notify does not release the lock immediately. It releases the lock at the end of the synchronized block.
-
-**Edges:** Boundary: notify does not release the lock immediately. It releases the lock at the end of the synchronized block. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+100. The server waits while ready is false. The cook sets plates and ready, calls notifyAll, and the server prints after it rechecks the flag.
 :::
 
-3. Why does Remember the signal change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What does FlagBeforeWait print, and why does it not hang?
 
 :::answer
-**Answer:** Direct answer: The flag lives on the heap. A thread that arrives after notify can still read the flag. Sample: The sender for order 12 sets the signal true, so the later side does not call wait at all.
-
-1. Write the inputs: order id 12 and amount 100. The node Set holds that sample.
-2. Apply the rule: The flag lives on the heap. A thread that arrives after notify can still read the flag.
-3. Compute the sample result: The sender for order 12 sets the signal true, so the later side does not call wait at all.
-4. After that, write the boundary: Reading and writing the flag outside the lock can bring a visibility bug. Keep both inside the lock.
-
-**Edges:** Boundary: Reading and writing the flag outside the lock can bring a visibility bug. Keep both inside the lock. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+It prints already 100. ready starts true, so the while condition is false and wait is never called.
 :::
 
-4. Walk A missed signal by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why is the condition a while and not an if?
 
 :::answer
-**Answer:** Direct answer: A missed signal happens when notify runs while nobody is in wait, and there is no flag. Sample: If amount 100 for order 12 is already set and you still enter wait without reading a flag, you can sleep.
-
-1. Write the inputs: order id 12 and amount 100. The node Notify holds that sample.
-2. Apply the rule: A missed signal happens when notify runs while nobody is in wait, and there is no flag.
-3. Compute the sample result: If amount 100 for order 12 is already set and you still enter wait without reading a flag, you can sleep.
-4. After that, write the boundary: Hiding this bug with a timeout only makes the test slow. The flag is the real fix.
-
-**Edges:** Boundary: Hiding this bug with a timeout only makes the test slow. The flag is the real fix. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+wait can return without a notify. The loop looks at ready again and waits if the meal is still not there.
 :::
 
-5. In a code reading of Check after waking, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: The loop exists because waking up is not a guarantee that the condition is true. Sample: If you wake without amount 100 for order 12, wait again.
-
-1. Write the inputs: order id 12 and amount 100. The node Wake holds that sample.
-2. Apply the rule: The loop exists because waking up is not a guarantee that the condition is true.
-3. Compute the sample result: If you wake without amount 100 for order 12, wait again.
-4. After that, write the boundary: Forgetting wait inside the loop burns CPU while ready is false. That is a spin, not a wait.
-
-**Edges:** Boundary: Forgetting wait inside the loop burns CPU while ready is false. That is a spin, not a wait. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach if is not enough to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: if checks once. If the condition is false the next time, you move forward by mistake. Sample: Moving on before amount 100 for order 12 prints the wrong total.
-
-1. Write the inputs: order id 12 and amount 100. The node if holds that sample.
-2. Apply the rule: if checks once. If the condition is false the next time, you move forward by mistake.
-3. Compute the sample result: Moving on before amount 100 for order 12 prints the wrong total.
-4. After that, write the boundary: while true with no condition never has to stop. The condition must be the flag.
-
-**Edges:** Boundary: while true with no condition never has to stop. The condition must be the flag. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on wait and notify. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for IRCTC.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is Remember the signal, in one definition a fresher can repeat?
+What exception do you get from wait outside synchronized?
 ---
-The flag lives on the heap. A thread that arrives after notify can still read the flag. The sample for this answer is order 12 with amount 100. The sender for order 12 sets the signal true, so the later side does not call wait at all. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Reading and writing the flag outside the lock can bring a visibility bug. Keep both inside the lock. The success case and the break both belong in the answer.
+IllegalMonitorStateException. The caller must own the object's monitor. The same rule applies to notify and notifyAll.
 :::
 
 :::qa
-How do you dry-run A missed signal on order 12 with amount 100?
+Does wait keep the lock?
 ---
-A missed signal happens when notify runs while nobody is in wait, and there is no flag. The sample for this answer is order 12 with amount 100. If amount 100 for order 12 is already set and you still enter wait without reading a flag, you can sleep. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Hiding this bug with a timeout only makes the test slow. The flag is the real fix. The success case and the break both belong in the answer.
+No. wait releases the monitor so another thread can enter the synchronized block and make the condition true.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Check after waking?
+Does notifyAll pass the lock to the waiter?
 ---
-The loop exists because waking up is not a guarantee that the condition is true. The sample for this answer is order 12 with amount 100. If you wake without amount 100 for order 12, wait again. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Forgetting wait inside the loop burns CPU while ready is false. That is a spin, not a wait. The success case and the break both belong in the answer.
+No. The notifying thread still holds the monitor until it leaves the block. The waiter acquires it after that and only then returns from wait.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for if is not enough?
+Why keep a boolean next to the signal?
 ---
-if checks once. If the condition is false the next time, you move forward by mistake. The sample for this answer is order 12 with amount 100. Moving on before amount 100 for order 12 prints the wrong total. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. while true with no condition never has to stop. The condition must be the flag. The success case and the break both belong in the answer.
+notify is not remembered. If it happens before wait, and ready is still false, the waiter has nothing to see and can wait forever. The flag is the memory.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining Until the amount is set?
+What is a spurious wakeup?
 ---
-You wait because the condition is false right now. You move on when it becomes true. The sample for this answer is order 12 with amount 100. Order 12 is printed only after amount 100 is in the box. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Do not leave the condition only in a comment. Make it a variable so both threads read the same fact. The success case and the break both belong in the answer.
+A return from wait with no notify, no interrupt, and no timeout. The while loop exists so the thread waits again when the condition is still false.
 :::
 
-:::qa
-Which small numbers do you write for Inside the lock, and why those numbers?
----
-wait releases the lock, or the notifier can never enter and both sides stop forever. The sample for this answer is order 12 with amount 100. The worker for order 12 can write amount 100 only if main releases the lock by waiting. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. notify does not release the lock immediately. It releases the lock at the end of the synchronized block. The success case and the break both belong in the answer.
-:::
+Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
 
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

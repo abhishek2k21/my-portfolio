@@ -1,52 +1,51 @@
 ---
-title: Locks
+title: "Locks"
 slug: locks
 section: java-concurrency
-description: "Learn ReentrantLock with unlock in finally and the same thread locking twice."
-tags: [reentrantlock, unlock, finally]
+description: "ReentrantLock needs lock and unlock. The same thread must unlock once per lock."
+tags: ["reentrant-lock","unlock","hold-count"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Locks is a rule you should be able to say out loud in a backend interview. A lock is an object that gives shared code to one thread. Reentrant means that same thread can lock again without getting stuck. A picture that helps: if one person closes the door twice, that person must open it twice. Everyone else stays outside until then. By the end you should trace those two numbers without guessing.
+synchronized releases the monitor when the block ends, including when the block throws. ReentrantLock does not. You call lock, and you must call unlock, or every later thread waits. The usual shape is lock, try, and unlock in finally. The lock is also reentrant. A method that locks can call another method that locks the same ReentrantLock on the same thread. The hold count goes up, and it must come back down. This chapter prints 100 from two locked adds, then prints the hold count 2, 1, 0 so the second unlock is visible.
 
-The chapter walks four stops: ReentrantLock, Unlock in finally, tryLock, and Fairness in plain words. The edge case that should stay in your notes is this: if you forget unlock, other threads wait on the lock forever, even after an exception. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. ReentrantLock
+new ReentrantLock() builds an unfair lock. Unfair means a barging thread may acquire the lock even if another thread has been waiting. The constructor argument true asks for a fair lock, which favors the longest waiter under contention. Fairness is not the default, and these files use the default. lock() waits until the lock is free, and it is not interruptible while it waits. lockInterruptibly() is the form that can be interrupted. A sample that blocks forever on lock would hang the build, so LockAdds only locks when it can finish, and both threads unlock in finally. After both joins the lock is not held, so isLocked() prints false. getHoldCount() counts holds by the current thread. HoldCount locks twice on main, prints 2, unlocks once, prints 1, unlocks again, and prints 0. One unlock does not clear a hold count of 2. tryLock() returns immediately instead of waiting. It is the tool when you would rather skip the work than block. It is not in these two files.
 
-Learn the rule by executing it once. ReentrantLock is an explicit lock. You call lock and you call unlock. It does not end automatically the way synchronized does. The execution is small on purpose: order 12, amount 100. Two threads add 60 and 40, and the total for order 12 is 100. After that execution, ReentrantLock is a thing you did, not a heading you memorised.
+Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
 
-The failure mode is part of the feature. If an exception arrives after lock and unlock never runs, the lock stays stuck. If you describe only the green case, a reviewer will ask what ReentrantLock does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+## Example
 
-### 1.1 lock and unlock
+Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
 
-lock and unlock means this in plain words. lock is the permission to enter. unlock is giving that permission back. Walk the numbers before you add tool names. On order 12, 60 and 40 are added inside the lock and the printed total is 100. If you cannot recompute that by hand, the definition is still foggy.
+Two threads add 50 under one ReentrantLock. unlock is in finally. The lines are 100 and false.
 
-The boundary for lock and unlock is the case people skip. Calling unlock twice after one lock can throw an error because you do not hold it. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
-
-This program shows lock and unlock with the JDK only. It is real JDK code, and it is not a framework simulation.
-
-```java LockTwoAdds.java run
-public class LockTwoAdds {
+```java LockAdds.java run
+// The build checks this run.
+import java.util.concurrent.locks.ReentrantLock;
+public class LockAdds {
+    static final ReentrantLock lock = new ReentrantLock();
+    static int plates = 0;
     public static void main(String[] args) throws Exception {
-        // ReentrantLock guards 60 plus 40 so the print is 100 after both joins.
-        java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
-        int[] total = {0};
-        Thread a = new Thread(() -> {
-            lock.lock();
-            try { total[0] += 60; }
-            finally { lock.unlock(); }
-        });
-        Thread b = new Thread(() -> {
-            lock.lock();
-            try { total[0] += 40; }
-            finally { lock.unlock(); }
-        });
+        Thread a = new Thread(() -> add(50));
+        Thread b = new Thread(() -> add(50));
         a.start();
         b.start();
         a.join();
         b.join();
-        System.out.println("total " + total[0] + " order 12");
+        System.out.println(plates);
+        System.out.println(lock.isLocked());
+    }
+    static void add(int n) {
+        lock.lock();
+        try {
+            plates += n;
+        } finally {
+            lock.unlock();
+        }
     }
 }
 ```
@@ -54,47 +53,25 @@ public class LockTwoAdds {
 **Expected output**
 
 ```output
-total 100 order 12
+100
+false
 ```
 
-### 1.2 How it differs from synchronized
+The same thread locks twice. The hold count prints 2, then 1, then 0.
 
-Start from the sample, then attach the name. Order 12 carries amount 100. For the small add of amount 100 on order 12, synchronized is enough. Take Lock when you need try or a fairness policy. Call this part How it differs from synchronized. ReentrantLock can offer tryLock and an interruptible wait. synchronized does not offer those choices. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. A fair lock can be slower. Turn it on only when the waiting order is a business rule. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave How it differs from synchronized unfinished if you skip that line.
-
-## 2. Unlock in finally
-
-Hold the helper story to one order. finally is the block that runs whether or not an exception fires. Write unlock there. Do the arithmetic or the status check out loud. The lock for the sample around order 12 is taken twice, stays held after one unlock, and becomes free on the second unlock. That concrete line is the whole point of studying Unlock in finally with amount 100.
-
-Before you close the page, say the break without looking. If you write unlock outside try, an exception will skip that line. Then say the success sample again: order 12, amount 100, under the name Unlock in finally. If either sentence is missing, the revision is not done.
-
-### 2.1 Even on an exception
-
-Read this as a bug you want to prevent. An exception does not unlock for you. You need finally. If a throw happens in the middle of amount 100 for order 12, unlock must still run. That is Even on an exception with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. A new exception inside finally can hide the old one. Keep unlock simple. Keep amount 100 as the good input for Even on an exception, then show the input that must not follow the same branch. That pair is the answer.
-
-### 2.2 Hold count
-
-Picture a whiteboard. After two locks the hold count is 2, after one unlock it is still held, and after the second it is free, with order 12 in the sample. On the right write the name Hold count. The hold count of a reentrant lock says how many times this thread has locked it. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Do not treat one unlock as done when the method locked twice. Write the bad input under the good one.
-
-This program shows Hold count with the JDK only. It is real JDK code, and it is not a framework simulation.
-
-```java LockHoldCount.java run
-public class LockHoldCount {
+```java HoldCount.java run
+// The build checks this run.
+import java.util.concurrent.locks.ReentrantLock;
+public class HoldCount {
     public static void main(String[] args) {
-        // The same thread can lock twice. One unlock leaves it held. The second frees it.
-        java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
+        ReentrantLock lock = new ReentrantLock();
         lock.lock();
         lock.lock();
-        System.out.println("hold " + lock.getHoldCount());
+        System.out.println(lock.getHoldCount());
         lock.unlock();
-        System.out.println("still " + lock.isLocked());
+        System.out.println(lock.getHoldCount());
         lock.unlock();
-        System.out.println("free " + lock.isHeldByCurrentThread() + " order 12");
+        System.out.println(lock.getHoldCount());
     }
 }
 ```
@@ -102,202 +79,95 @@ public class LockHoldCount {
 **Expected output**
 
 ```output
-hold 2
-still true
-free false order 12
+2
+1
+0
 ```
 
-## 3. tryLock
+LockAdds starts at 0. Whichever thread acquires the lock adds 50 and unlocks in finally, even if the add were to throw. The other thread then adds 50. main joins both and prints 100, then prints false because nobody holds the lock. HoldCount never starts a second thread. main locks, locks again, and the count is 2. The first unlock leaves the count at 1, so the same thread still holds the lock. The second unlock leaves 0. If you deleted the second unlock, the count would stay 1 and a later thread that called lock() would wait. That hang is not in the file.
 
-Start from the sample, then attach the name. Order 12 carries amount 100. Do not wait forever. Call this part tryLock. tryLock tells you immediately or after a timeout whether the lock was acquired. If not, you can choose another path. A fresher should be able to repeat those two sentences without a slide.
+Say the printed number before you say the class name. That number is what the build wrote, and a pencil should reach it. Start at the first assignment and write the value down. Treat start and join as a fence. Code after a successful join may use the worker's writes, and it may not use a write that has not happened yet. Treat a lock as a door. One thread is inside, the other waits, and the door is one object, not the type of the variable. Treat wait as a chair. The thread sits only while the flag is false, and it looks at the flag again when it stands up. Treat an atomic update as one step that either lands or does not. A false compare-and-set is a result. It is not a crash, and it did not store the new number. Treat a pool as a worker you do not hold in your hand. shutdown is how that worker is allowed to leave. get is how the caller receives the value. If you cannot point at the line that prints the output, the chapter is still unfinished. Add the class name after the trace. A label without the trace invites a second run that would not match the fence. Speak the trace once, end on the printed line, and the tool stays tied to a number you computed yourself.
 
-Now break the sample on purpose. tryLock returns true on the same thread because the lock is reentrant. That is not the false you get from another thread. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave tryLock unfinished if you skip that line.
+## Dry run
 
-### 3.1 Do not wait forever
+Two adds: 0, then 50, then 100, then isLocked is false. Hold count: lock, lock, print 2, unlock, print 1, unlock, print 0. The false on the second line of LockAdds is not a failed add. It is the lock standing open after both finally blocks.
 
-A reviewer asks what Do not wait forever changes for a single request. tryLock false means someone else holds the lock right now. You do not go to sleep. You answer with the sample, not with a diagram full of arrows.
+## Common mistakes
 
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Do not wait forever. Then apply this break: If you ignore false and write the shared field anyway, the lock no longer means anything. Both checks belong in the spoken answer.
-
-### 3.2 True on the same thread
-
-Learn the rule by executing it once. If the same thread already owns the lock, tryLock returns true and the hold count grows. The execution is small on purpose: order 12, amount 100. A second tryLock inside the method for order 12 does not stop the math on amount 100. The count grows. After that execution, True on the same thread is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. Every true needs one unlock. Forget one and the outside thread cannot enter. If you describe only the green case, a reviewer will ask what True on the same thread does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-## 4. Fairness in plain words
-
-Picture a whiteboard. For the short critical section around amount 100 on order 12, unfair is often enough. On the right write the name Fairness in plain words. A fair lock lets the oldest waiter enter first. An unfair lock can let someone cut in. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. A fair lock can lower throughput because the line is checked every time. Write the bad input under the good one.
-
-### 4.1 Order of the line
-
-Separate the word from the effect. The word is Order of the line. The effect on the sample is next. Fairness means the one who arrived first gets the lock first, so starvation drops. If waiters for order 12 line up for the lock around amount 100, fair mode picks the older one.
-
-Put the boundary next to the result. Fairness is not business fairness. It is only the lock line, not payment priority. Do not invent a private metric for a company while you explain it.
-
-### 4.2 When unfair is fine
-
-Hold the helper story to one order. Unfair is the default because a thread already on the CPU can finish quickly and leave. Do the arithmetic or the status check out loud. That concrete line is the whole point of studying When unfair is fine with amount 100.
-
-Before you close the page, say the break without looking. A long critical section plus unfair locking can leave some thread starving. Then say the success sample again: order 12, amount 100, under the name When unfair is fine. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: lock is the permission to enter. unlock is giving that permission back.
-line: ReentrantLock can offer tryLock and an interruptible wait. synchronized does not offer those choices.
-line: An exception does not unlock for you. You need finally.
-line: The hold count of a reentrant lock says how many times this thread has locked it.
-line: tryLock false means someone else holds the lock right now. You do not go to sleep.
-line: If the same thread already owns the lock, tryLock returns true and the hold count grows.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Calling lock and leaving unlock off the finally path.
+- Unlocking once after locking twice. The hold count is still 1.
+- Assuming new ReentrantLock() is fair. Fairness is the true argument, and it is not the default.
+- Using a blocking lock() in a sample that may never be released. The build would wait with it.
 
 ## Summary
 
-- **1. ReentrantLock.** lock and unlock means this in plain words. lock is the permission to enter. unlock is giving that permission back. Walk the numbers before you add tool names. On order 12, 60 and 40 are added inside the lock and the printed total is 100. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Unlock in finally.** Read this as a bug you want to prevent. An exception does not unlock for you. You need finally. If a throw happens in the middle of amount 100 for order 12, unlock must still run. That is Even on an exception with the numbers still visible, not a definition floating alone.
-- **3. tryLock.** A reviewer asks what Do not wait forever changes for a single request. tryLock false means someone else holds the lock right now. You do not go to sleep. You answer with the sample, not with a diagram full of arrows.
-- **4. Fairness in plain words.** Separate the word from the effect. The word is Order of the line. The effect on the sample is next. Fairness means the one who arrived first gets the lock first, so starvation drops. If waiters for order 12 line up for the lock around amount 100, fair mode picks the older one.
-- **5. Edge.** Boundary: Calling unlock twice after one lock can throw an error because you do not hold it. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- ReentrantLock stays held until unlock. Put unlock in finally.
+- The no-argument constructor is unfair. Fairness is an explicit true.
+- lock waits and does not respond to interrupt. lockInterruptibly does.
+- The same thread may lock twice. HoldCount prints 2, then 1, then 0.
+- LockAdds prints 100 and then false, because both threads unlocked.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: lock is the permission to enter. unlock is giving that permission back. Sample: On order 12, 60 and 40 are added inside the lock and the printed total is 100.
-
-1. Write the inputs: order id 12 and amount 100. The node Lock holds that sample.
-2. Apply the rule: lock is the permission to enter. unlock is giving that permission back.
-3. Compute the sample result: On order 12, 60 and 40 are added inside the lock and the printed total is 100.
-4. After that, write the boundary: Calling unlock twice after one lock can throw an error because you do not hold it.
-
-**Edges:** Boundary: Calling unlock twice after one lock can throw an error because you do not hold it. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run How it differs from synchronized. Start from order 12 with amount 100. What do you write on the page?
+1. What are the two lines from LockAdds?
 
 :::answer
-**Answer:** Direct answer: ReentrantLock can offer tryLock and an interruptible wait. synchronized does not offer those choices. Sample: For the small add of amount 100 on order 12, synchronized is enough. Take Lock when you need try or a fairness policy.
-
-1. Write the inputs: order id 12 and amount 100. The node Explicit holds that sample.
-2. Apply the rule: ReentrantLock can offer tryLock and an interruptible wait. synchronized does not offer those choices.
-3. Compute the sample result: For the small add of amount 100 on order 12, synchronized is enough. Take Lock when you need try or a fairness policy.
-4. After that, write the boundary: A fair lock can be slower. Turn it on only when the waiting order is a business rule.
-
-**Edges:** Boundary: A fair lock can be slower. Turn it on only when the waiting order is a business rule. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+100 and false. The adds total 100. isLocked() is false after both finally blocks unlock.
 :::
 
-3. Why does Even on an exception change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What does HoldCount print after the first unlock?
 
 :::answer
-**Answer:** Direct answer: An exception does not unlock for you. You need finally. Sample: If a throw happens in the middle of amount 100 for order 12, unlock must still run.
-
-1. Write the inputs: order id 12 and amount 100. The node Try holds that sample.
-2. Apply the rule: An exception does not unlock for you. You need finally.
-3. Compute the sample result: If a throw happens in the middle of amount 100 for order 12, unlock must still run.
-4. After that, write the boundary: A new exception inside finally can hide the old one. Keep unlock simple.
-
-**Edges:** Boundary: A new exception inside finally can hide the old one. Keep unlock simple. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+1. Two locks and one unlock leave one hold. The second unlock is what prints 0.
 :::
 
-4. Walk Hold count by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Is a new ReentrantLock fair?
 
 :::answer
-**Answer:** Direct answer: The hold count of a reentrant lock says how many times this thread has locked it. Sample: After two locks the hold count is 2, after one unlock it is still held, and after the second it is free, with order 12 in the sample.
-
-1. Write the inputs: order id 12 and amount 100. The node Twice holds that sample.
-2. Apply the rule: The hold count of a reentrant lock says how many times this thread has locked it.
-3. Compute the sample result: After two locks the hold count is 2, after one unlock it is still held, and after the second it is free, with order 12 in the sample.
-4. After that, write the boundary: Do not treat one unlock as done when the method locked twice.
-
-**Edges:** Boundary: Do not treat one unlock as done when the method locked twice. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+No. The no-argument constructor does not guarantee an order among waiters. Pass true only when you want the fair policy.
 :::
 
-5. In a code reading of Do not wait forever, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: tryLock false means someone else holds the lock right now. You do not go to sleep.
-
-1. Write the inputs: order id 12 and amount 100. The node Try holds that sample.
-2. Apply the rule: tryLock false means someone else holds the lock right now. You do not go to sleep.
-3.
-4. After that, write the boundary: If you ignore false and write the shared field anyway, the lock no longer means anything.
-
-**Edges:** Boundary: If you ignore false and write the shared field anyway, the lock no longer means anything. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach True on the same thread to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: If the same thread already owns the lock, tryLock returns true and the hold count grows. Sample: A second tryLock inside the method for order 12 does not stop the math on amount 100. The count grows.
-
-1. Write the inputs: order id 12 and amount 100. The node Hold holds that sample.
-2. Apply the rule: If the same thread already owns the lock, tryLock returns true and the hold count grows.
-3. Compute the sample result: A second tryLock inside the method for order 12 does not stop the math on amount 100. The count grows.
-4. After that, write the boundary: Every true needs one unlock. Forget one and the outside thread cannot enter.
-
-**Edges:** Boundary: Every true needs one unlock. Forget one and the outside thread cannot enter. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Locks. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Paytm.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is Even on an exception, in one definition a fresher can repeat?
+How is ReentrantLock different from synchronized on the way out?
 ---
-An exception does not unlock for you. You need finally. The sample for this answer is order 12 with amount 100. If a throw happens in the middle of amount 100 for order 12, unlock must still run. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. A new exception inside finally can hide the old one. Keep unlock simple. The success case and the break both belong in the answer.
+synchronized releases the monitor when the block exits, including on an exception. ReentrantLock releases only when you call unlock. finally is how you match that promise.
 :::
 
 :::qa
-How do you dry-run Hold count on order 12 with amount 100?
+What does getHoldCount count?
 ---
-The hold count of a reentrant lock says how many times this thread has locked it. The sample for this answer is order 12 with amount 100. After two locks the hold count is 2, after one unlock it is still held, and after the second it is free, with order 12 in the sample. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Do not treat one unlock as done when the method locked twice. The success case and the break both belong in the answer.
+Holds by the current thread, not holds by every thread. After two locks on main the count is 2. A different thread would see its own count.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Do not wait forever?
+What does isLocked mean in the sample?
 ---
-tryLock false means someone else holds the lock right now. You do not go to sleep. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If you ignore false and write the shared field anyway, the lock no longer means anything. The success case and the break both belong in the answer.
+It is true when any thread holds the lock. LockAdds prints false because both threads have unlocked before the print.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for True on the same thread?
+What is barging?
 ---
-If the same thread already owns the lock, tryLock returns true and the hold count grows. The sample for this answer is order 12 with amount 100. A second tryLock inside the method for order 12 does not stop the math on amount 100. The count grows. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Every true needs one unlock. Forget one and the outside thread cannot enter. The success case and the break both belong in the answer.
+An unfair lock may grant the lock to a thread that just arrived, ahead of a thread that already waits. That is the default ReentrantLock policy.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining lock and unlock?
+When would you choose tryLock?
 ---
-lock is the permission to enter. unlock is giving that permission back. The sample for this answer is order 12 with amount 100. On order 12, 60 and 40 are added inside the lock and the printed total is 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Calling unlock twice after one lock can throw an error because you do not hold it. The success case and the break both belong in the answer.
+When waiting is worse than skipping. tryLock returns false immediately if the lock is held. The adds in this chapter need the lock, so they call lock and unlock.
 :::
 
-:::qa
-Which small numbers do you write for How it differs from synchronized, and why those numbers?
----
-ReentrantLock can offer tryLock and an interruptible wait. synchronized does not offer those choices. The sample for this answer is order 12 with amount 100. For the small add of amount 100 on order 12, synchronized is enough. Take Lock when you need try or a fairness policy. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. A fair lock can be slower. Turn it on only when the waiting order is a business rule. The success case and the break both belong in the answer.
-:::
+Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
 
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

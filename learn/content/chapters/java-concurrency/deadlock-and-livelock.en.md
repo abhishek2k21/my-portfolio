@@ -2,117 +2,48 @@
 title: "Deadlock and livelock"
 slug: deadlock-and-livelock
 section: java-concurrency
-description: "Learn deadlock and livelock where opposite lock order makes a circle and a polite loop stops progress."
-tags: [deadlock, livelock, lock-order]
+description: "One lock order lets both adds finish at 100. A polite step-aside is not progress until someone stops yielding."
+tags: ["deadlock","livelock","lock-order"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Deadlock and livelock is a rule you should be able to say out loud in a backend interview. Deadlock means two threads each wait for a lock the other holds, and nobody moves forward. Livelock means both sides keep stepping aside and the work still does not get done. A picture that helps: two people try to leave through one door, each offers to go second, and both stay standing outside. By the end you should trace those two numbers without guessing.
+Deadlock is two people in a doorway, each holding the side the other wants, each waiting. Thread A holds lock first and waits for lock second. Thread B holds lock second and waits for lock first. Neither call returns. join on either thread would not return, and the build would time out. The cure is a lock order you choose and every thread obeys. SameLockOrder locks first, then second, on both threads, and prints 100. Livelock is different. The threads are not parked. Each keeps stepping aside because the other stepped aside. They burn time and the plate is never served. PoliteOnce is a one-thread picture of one aside, then a stop, then served. A real livelock has no stop unless you add one.
 
-The chapter walks four stops: The deadlock circle, Lock order, Livelock, and How to stop the bow. The edge case that should stay in your notes is this: a real deadlock program does not return. The code on this page checks the order and stops. It does not run the circle. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. The deadlock circle
+Deadlock is a cycle of waits. Each thread holds a lock the next thread wants, and none of them can unlock because each is stuck inside the call that wants the next lock. The JDK does not invent an order for two objects you created. You do. A total order, such as always lock first before second, breaks the cycle because nobody holds the later lock while waiting for the earlier one. SameLockOrder uses that order in both threads. The adds are inside both monitors, then both threads join, and the print is 100. The file does not start a thread that locks second before first. That program would be the deadlock, and it would not finish. Livelock is progress that never arrives. The threads are runnable. Each responds to the other by backing off, so the shared step never happens. PoliteOnce records one aside and then clears the yield. The print is aside 1, then served. Starvation is a third story: a thread stays runnable, or waiting, and other threads keep taking the lock first. This chapter does not run a starvation schedule.
 
-Learn the rule by executing it once. A circle forms when one thread holds a lock and asks for the second, while the other thread does the opposite. The execution is small on purpose: order 12, amount 100. After that execution, The deadlock circle is a thing you did, not a heading you memorised.
+Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
 
-The failure mode is part of the feature. In a circle the CPU is not busy. The threads are asleep. Load can look small while the request still hangs. If you describe only the green case, a reviewer will ask what The deadlock circle does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+## Example
 
-### 1.1 Two locks in opposite order
+Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
 
-Two locks in opposite order means this in plain words. Each thread holds one lock and wants the other. Both are in wait. Walk the numbers before you add tool names. This circle can form before amount 100 for order 12 is written. If you cannot recompute that by hand, the definition is still foggy.
-
-The boundary for Two locks in opposite order is the case people skip. A circle can also form with three locks. Two is only the smallest example. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
-
-### 1.2 Nobody moves forward
-
-Start from the sample, then attach the name. Order 12 carries amount 100. The println of amount 100 for order 12 never runs inside the circle. Call this part Nobody moves forward. Until someone releases a lock, the print is never reached. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. That is why this page does not run the circle. That program would not return. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Nobody moves forward unfinished if you skip that line.
-
-## 2. Lock order
-
-Hold the helper story to one order. One shared order means every thread takes the smaller lock first, then the larger one. Nobody takes the opposite. Do the arithmetic or the status check out loud. When both sides take A then B, order 12 with amount 100 is called safe. That concrete line is the whole point of studying Lock order with amount 100.
-
-Before you close the page, say the break without looking. Writing the order in a comment is not enough. In review, match every new lock to that same order. Then say the success sample again: order 12, amount 100, under the name Lock order. If either sentence is missing, the revision is not done.
-
-### 2.1 A then B
-
-Read this as a bug you want to prevent. The same order makes a line, not a circle. The second thread waits on A and does not grab B early. Amount 100 for order 12 is written only after both locks are taken in that order. That is A then B with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. If one place still takes B first, the circle comes back. Keep amount 100 as the good input for A then B, then show the input that must not follow the same branch. That pair is the answer.
-
-### 2.2 A check that says safe
-
-Picture a whiteboard. On the right write the name A check that says safe. The check compares both sequences. If they are equal, it says safe. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. This check does not break a circle that is already running. It stops new code from using the wrong order. Write the bad input under the good one.
-
-This program shows A check that says safe with the JDK only. It is real JDK code, and it is not a framework simulation.
+Both threads lock first and then second, add 50, and main prints 100. The opposite order is not executed.
 
 ```java SameLockOrder.java run
+// The build checks this run.
 public class SameLockOrder {
-    public static void main(String[] args) {
-        // Both sides take A then B, so this check calls the order safe.
-        String first = "A";
-        String second = "B";
-        String otherFirst = "A";
-        String otherSecond = "B";
-        boolean safe = first.equals(otherFirst) && second.equals(otherSecond);
-        System.out.println(safe ? "safe order 12 amount 100" : "deadlock risk");
+    static final Object first = new Object();
+    static final Object second = new Object();
+    static int plates = 0;
+    public static void main(String[] args) throws Exception {
+        Thread a = new Thread(() -> add(50));
+        Thread b = new Thread(() -> add(50));
+        a.start();
+        b.start();
+        a.join();
+        b.join();
+        System.out.println(plates);
     }
-}
-```
-
-**Expected output**
-
-```output
-safe order 12 amount 100
-```
-
-## 3. Livelock
-
-Start from the sample, then attach the name. Order 12 carries amount 100. Call this part Livelock. In livelock the threads do not stop. They keep giving way to each other and make no progress. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. A real livelock does not stop. The limit here exists so the program returns. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave Livelock unfinished if you skip that line.
-
-### 3.1 Both sides step aside
-
-A reviewer asks what Both sides step aside changes for a single request. Yield means I dropped the lock so you can take it, and you did the same thing. You answer with the sample, not with a diagram full of arrows.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Both sides step aside. Then apply this break: The CPU looks busy in livelock. In deadlock the CPU looks asleep. That difference helps in logs. Both checks belong in the spoken answer.
-
-### 3.2 No progress
-
-Learn the rule by executing it once. Progress means the amount was written. Trying is not progress. The execution is small on purpose: order 12, amount 100. Amount 100 for order 12 is not written until one side stays and keeps the lock. After that execution, No progress is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. Retry without a limit turns livelock into a long race. If you describe only the green case, a reviewer will ask what No progress does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-## 4. How to stop the bow
-
-Picture a whiteboard. On the right write the name How to stop the bow. The way to stop is a limit, or giving one side the right to go first, so the polite loop breaks. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. Random backoff sometimes helps and is not a guarantee. Lock order is closer to a guarantee. Write the bad input under the good one.
-
-### 4.1 Two passes then stop
-
-Separate the word from the effect. The word is Two passes then stop. The effect on the sample is next. The limit exists so the example finishes. In production a real rule should sit beside any limit.
-
-Put the boundary next to the result. If the limit is 0 the loop never runs and you will not see the livelock shape. Do not invent a private metric for a company while you explain it.
-
-This program shows Two passes then stop with the JDK only. It is real JDK code, and it is not a framework simulation.
-
-```java PoliteStop.java run
-public class PoliteStop {
-    public static void main(String[] args) {
-        // Two polite passes are enough in this model. The loop then stops.
-        int bows = 0;
-        boolean bothWant = true;
-        while (bothWant && bows < 2) {
-            bows += 1;
-            if (bows == 2) bothWant = false;
+    static void add(int n) {
+        synchronized (first) {
+            synchronized (second) {
+                plates += n;
+            }
         }
-        System.out.println("bows " + bows + " stopped order 12 amount 100");
     }
 }
 ```
@@ -120,170 +51,119 @@ public class PoliteStop {
 **Expected output**
 
 ```output
-bows 2 stopped order 12 amount 100
+100
 ```
 
-### 4.2 Give one side the first right
+Both sides would step aside. The picture counts one aside, then stops yielding and prints served.
 
-Hold the helper story to one order. Giving one side the first right is like a lock order. The other waits. They do not both step aside. Do the arithmetic or the status check out loud. Amount 100 for order 12 is written when one thread keeps the lock and the other stays in line. That concrete line is the whole point of studying Give one side the first right with amount 100.
+```java PoliteOnce.java run
+// The build checks this run.
+public class PoliteOnce {
+    public static void main(String[] args) {
+        boolean aYields = true;
+        boolean bYields = true;
+        int asides = 0;
+        if (aYields && bYields) {
+            asides += 1;
+            aYields = false;
+        }
+        System.out.println("aside " + asides);
+        System.out.println("served");
+    }
+}
+```
 
-Before you close the page, say the break without looking. Making both equally polite feels kind and eats the progress. Then say the success sample again: order 12, amount 100, under the name Give one side the first right. If either sentence is missing, the revision is not done.
+**Expected output**
 
-## Speak it
+```output
+aside 1
+served
+```
 
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
+Pick the names first and second and refuse the other order in every method. Thread A and thread B both enter first, then second, add 50, and leave second before first. The nested unlock is the end of the synchronized blocks. main sees 100 after both joins. If one thread had nested them the other way, that thread could hold second while the other held first, and both joins would sit there. PoliteOnce is not two threads. It is the story with the hang removed. asides becomes 1, aYields becomes false, and the next line is served. Leaving aYields true forever would be the livelock. The file does not do that, because the lesson has to end.
 
-:::speak
-voice: en-US
-line: Each thread holds one lock and wants the other. Both are in wait.
-line: Until someone releases a lock, the print is never reached.
-line: The same order makes a line, not a circle. The second thread waits on A and does not grab B early.
-line: The check compares both sequences. If they are equal, it says safe.
-line: Yield means I dropped the lock so you can take it, and you did the same thing.
-line: Progress means the amount was written. Trying is not progress.
-:::
+Say the printed number before you say the class name. That number is what the build wrote, and a pencil should reach it. Start at the first assignment and write the value down. Treat start and join as a fence. Code after a successful join may use the worker's writes, and it may not use a write that has not happened yet. Treat a lock as a door. One thread is inside, the other waits, and the door is one object, not the type of the variable. Treat wait as a chair. The thread sits only while the flag is false, and it looks at the flag again when it stands up. Treat an atomic update as one step that either lands or does not. A false compare-and-set is a result. It is not a crash, and it did not store the new number. Treat a pool as a worker you do not hold in your hand. shutdown is how that worker is allowed to leave. get is how the caller receives the value. If you cannot point at the line that prints the output, the chapter is still unfinished. Add the class name after the trace. A label without the trace invites a second run that would not match the fence. Speak the trace once, end on the printed line, and the tool stays tied to a number you computed yourself.
 
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+## Dry run
+
+Lock order: both threads acquire first, then second, add 50 each, release, join, print 100. The forbidden schedule, not run, is one thread in second waiting for first and the other in first waiting for second. Polite picture: both would yield, count one aside, stop yielding, print served.
+
+## Common mistakes
+
+- Running the opposite lock order in CI. The joins never return and the build fails.
+- Assuming the JDK orders two of your objects. You choose the order.
+- Calling livelock a deadlock. Deadlock waits. Livelock keeps moving and does not finish.
+- A polite retry with no bound. Without a stop, the aside can repeat forever.
 
 ## Summary
 
-- **1. The deadlock circle.** Two locks in opposite order means this in plain words. Each thread holds one lock and wants the other. Both are in wait. Walk the numbers before you add tool names. This circle can form before amount 100 for order 12 is written. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Lock order.** Read this as a bug you want to prevent. The same order makes a line, not a circle. The second thread waits on A and does not grab B early. Amount 100 for order 12 is written only after both locks are taken in that order. That is A then B with the numbers still visible, not a definition floating alone.
-- **3. Livelock.** A reviewer asks what Both sides step aside changes for a single request. Yield means I dropped the lock so you can take it, and you did the same thing. You answer with the sample, not with a diagram full of arrows.
-- **4. How to stop the bow.** Separate the word from the effect. The word is Two passes then stop. The effect on the sample is next. The limit exists so the example finishes. In production a real rule should sit beside any limit.
-- **5. Edge.** Boundary: A circle can also form with three locks. Two is only the smallest example. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- Deadlock is a cycle: each thread holds a lock the next thread wants.
+- A single lock order, first then second, breaks that cycle. The sample prints 100.
+- The opposite order is described and not executed, because it would not finish.
+- Livelock is motion without progress. PoliteOnce counts one aside and then serves.
+- Starvation is a thread that keeps losing the lock to others. This chapter does not schedule it.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: Each thread holds one lock and wants the other. Both are in wait. Sample: This circle can form before amount 100 for order 12 is written.
-
-1. Write the inputs: order id 12 and amount 100. The node Hold holds that sample.
-2. Apply the rule: Each thread holds one lock and wants the other. Both are in wait.
-3. Compute the sample result: This circle can form before amount 100 for order 12 is written.
-4. After that, write the boundary: A circle can also form with three locks. Two is only the smallest example.
-
-**Edges:** Boundary: A circle can also form with three locks. Two is only the smallest example. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run Nobody moves forward. Start from order 12 with amount 100. What do you write on the page?
+1. What does SameLockOrder print, and which lock is acquired first?
 
 :::answer
-**Answer:** Direct answer: Until someone releases a lock, the print is never reached. Sample: The println of amount 100 for order 12 never runs inside the circle.
-
-1. Write the inputs: order id 12 and amount 100. The node A waits holds that sample.
-2. Apply the rule: Until someone releases a lock, the print is never reached.
-3. Compute the sample result: The println of amount 100 for order 12 never runs inside the circle.
-4. After that, write the boundary: That is why this page does not run the circle. That program would not return.
-
-**Edges:** Boundary: That is why this page does not run the circle. That program would not return. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+It prints 100. Both threads acquire first and only then second. Each adds 50 inside both locks.
 :::
 
-3. Why does A then B change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. Why is the opposite order absent from the file?
 
 :::answer
-**Answer:** Direct answer: The same order makes a line, not a circle. The second thread waits on A and does not grab B early. Sample: Amount 100 for order 12 is written only after both locks are taken in that order.
-
-1. Write the inputs: order id 12 and amount 100. The node A holds that sample.
-2. Apply the rule: The same order makes a line, not a circle. The second thread waits on A and does not grab B early.
-3. Compute the sample result: Amount 100 for order 12 is written only after both locks are taken in that order.
-4. After that, write the boundary: If one place still takes B first, the circle comes back.
-
-**Edges:** Boundary: If one place still takes B first, the circle comes back. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+That order can deadlock. join would not return, and the build would fail the run. The prose names it so you can still recognize it.
 :::
 
-4. Walk A check that says safe by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. What do the two lines of PoliteOnce mean?
 
 :::answer
-**Answer:** Direct answer: The check compares both sequences. If they are equal, it says safe.
-
-1. Write the inputs: order id 12 and amount 100. The node Left holds that sample.
-2. Apply the rule: The check compares both sequences. If they are equal, it says safe.
-3.
-4. After that, write the boundary: This check does not break a circle that is already running. It stops new code from using the wrong order.
-
-**Edges:** Boundary: This check does not break a circle that is already running. It stops new code from using the wrong order. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+aside 1 is one polite yield. served is the stop. A livelock is the yield with no served line.
 :::
 
-5. In a code reading of Both sides step aside, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: Yield means I dropped the lock so you can take it, and you did the same thing.
-
-1. Write the inputs: order id 12 and amount 100. The node Want holds that sample.
-2. Apply the rule: Yield means I dropped the lock so you can take it, and you did the same thing.
-3.
-4. After that, write the boundary: The CPU looks busy in livelock. In deadlock the CPU looks asleep. That difference helps in logs.
-
-**Edges:** Boundary: The CPU looks busy in livelock. In deadlock the CPU looks asleep. That difference helps in logs. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach No progress to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: Progress means the amount was written. Trying is not progress. Sample: Amount 100 for order 12 is not written until one side stays and keeps the lock.
-
-1. Write the inputs: order id 12 and amount 100. The node Try holds that sample.
-2. Apply the rule: Progress means the amount was written. Trying is not progress.
-3. Compute the sample result: Amount 100 for order 12 is not written until one side stays and keeps the lock.
-4. After that, write the boundary: Retry without a limit turns livelock into a long race.
-
-**Edges:** Boundary: Retry without a limit turns livelock into a long race. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Deadlock and livelock. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Swiggy.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is A then B, in one definition a fresher can repeat?
+How do you recognize a deadlock?
 ---
-The same order makes a line, not a circle. The second thread waits on A and does not grab B early. The sample for this answer is order 12 with amount 100. Amount 100 for order 12 is written only after both locks are taken in that order. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If one place still takes B first, the circle comes back. The success case and the break both belong in the answer.
+Threads are stuck in lock calls, each holding a lock another one needs. Nothing is spinning. The stack would show them waiting on each other's monitors.
 :::
 
 :::qa
-How do you dry-run A check that says safe on order 12 with amount 100?
+How do you recognize a livelock?
 ---
-The check compares both sequences. If they are equal, it says safe. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. This check does not break a circle that is already running. It stops new code from using the wrong order. The success case and the break both belong in the answer.
+Threads stay runnable and keep changing course because of each other. CPU is used. The plate is never taken. There is no monitor wait cycle.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Both sides step aside?
+What lock order does the sample use?
 ---
-Yield means I dropped the lock so you can take it, and you did the same thing. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. The CPU looks busy in livelock. In deadlock the CPU looks asleep. That difference helps in logs. The success case and the break both belong in the answer.
+first, then second, in every thread. Nested synchronized blocks leave in reverse, which is the normal end of the blocks, and the acquire order is what matters.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for No progress?
+Who assigns the order of two new objects?
 ---
-Progress means the amount was written. Trying is not progress. The sample for this answer is order 12 with amount 100. Amount 100 for order 12 is not written until one side stays and keeps the lock. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Retry without a limit turns livelock into a long race. The success case and the break both belong in the answer.
+You do. The identity of the objects does not come with a locking sequence. Write the order down and use it in every method that needs both.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining Two locks in opposite order?
+What is starvation?
 ---
-Each thread holds one lock and wants the other. Both are in wait. The sample for this answer is order 12 with amount 100. This circle can form before amount 100 for order 12 is written. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. A circle can also form with three locks. Two is only the smallest example. The success case and the break both belong in the answer.
+A thread that is ready, or waiting, and other threads keep acquiring the lock ahead of it. Fair locks change the policy. This chapter's sample does not demonstrate a starved thread.
 :::
 
-:::qa
-Which small numbers do you write for Nobody moves forward, and why those numbers?
----
-Until someone releases a lock, the print is never reached. The sample for this answer is order 12 with amount 100. The println of amount 100 for order 12 never runs inside the circle. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. That is why this page does not run the circle. That program would not return. The success case and the break both belong in the answer.
-:::
+Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
 
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

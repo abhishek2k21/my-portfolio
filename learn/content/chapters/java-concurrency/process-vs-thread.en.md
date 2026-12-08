@@ -2,59 +2,64 @@
 title: "Process and thread"
 slug: process-vs-thread
 section: java-concurrency
-description: "Learn process and thread where threads share a heap and a process does not."
-tags: [process, thread, heap]
+description: "Threads in one JVM share the heap. Each thread keeps its own stack."
+tags: ["process","thread","heap","stack"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Process and thread is a rule you should be able to say out loud in a backend interview. A process is a running program with its own memory. A thread is a smaller worker inside that process that shares the heap. A picture that helps: one shop is a process. Two cashiers see the same cash box, but each cashier keeps a private notebook. By the end you should trace those two numbers without guessing.
+A kitchen has one fridge and several cooks. The fridge is the heap. Each cook's cutting board is that thread's stack. If you treat a new Thread as a new operating-system process, you will expect a private plates and you will be wrong. The JVM is one process. Every thread you start lives inside it and can read the same static field. That is why a counter on a class is visible to every request thread, and why a local int is not. This chapter is the picture you need before any lock. Without it, synchronized looks like a spell instead of a rule about shared memory.
 
-The chapter walks four stops: A process, A thread, What they share, and Why the main thread matters. The edge case that should stay in your notes is this: without join, main can print before amount 100 is written, or the process can exit before the worker finishes. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. A process
+A process has its own address space. The operating system does not let one process read another process's memory unless they set up shared memory on purpose. A Java Thread is not that. Thread.start does not call fork. It creates a thread of execution inside the JVM process. Threads in that process share the heap. Static fields live with the class, on that shared heap, so SharedPlates.plates is one int for every thread. Each thread has its own stack. A local variable such as mine is created when that method runs on that thread. The worker's mine and main's mine share a name and nothing else. A lambda that mentions a local captures a copy of a value that is effectively final. It does not hand the other thread your stack slot. The program counter is also per thread, which is why two threads can be in different lines of the same method.
 
-Learn the rule by executing it once. A process means the operating system gave a program its own memory. Another process cannot read that memory directly. The execution is small on purpose: order 12, amount 100. Order 12 with amount 100 lives on this process heap, not on the neighbour process heap. After that execution, A process is a thing you did, not a heading you memorised.
+Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
 
-The failure mode is part of the feature. If one process crashes, the other process keeps running with its own amount 100. If you describe only the green case, a reviewer will ask what A process does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+## Example
 
-### 1.1 Its own memory
+Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
 
-Its own memory means this in plain words. Own memory means another process cannot grab your object through a pointer. Walk the numbers before you add tool names. Order 12 with amount 100 stays inside this process. Another process must send a message. It cannot read the field directly. If you cannot recompute that by hand, the definition is still foggy.
+One static field. The first thread stores 40 and is joined. The second thread adds 60. Both threads used the same plates.
 
-The boundary for Its own memory is the case people skip. A wrong picture is that two Java processes share one static variable. They do not. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
-
-### 1.2 A crash stays inside
-
-Start from the sample, then attach the name. Order 12 carries amount 100. Call this part A crash stays inside. A crash takes down the process where the bug ran. The other process is in a different address space. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. That is why putting everything in one process turns one crash into the whole shop going down. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave A crash stays inside unfinished if you skip that line.
-
-## 2. A thread
-
-Hold the helper story to one order. A thread is cheaper than a process because no new address space is created, but a thread is not free. Do the arithmetic or the status check out loud. Two threads see amount 100 for order 12 in the same heap slot. That concrete line is the whole point of studying A thread with amount 100.
-
-Before you close the page, say the break without looking. Too many threads cost both memory and scheduling. A new thread per request gets expensive. Then say the success sample again: order 12, amount 100, under the name A thread. If either sentence is missing, the revision is not done.
-
-### 2.1 Sharing the heap
-
-Read this as a bug you want to prevent. Sharing the heap means the object is visible to both threads. There is no automatic copy. The box for order 12 holds amount 100, the worker reads it, and after join main prints that same 100. That is Sharing the heap with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. Shared does not mean safe. If both write, a race can appear. Here the worker only reads. Keep amount 100 as the good input for Sharing the heap, then show the input that must not follow the same branch. That pair is the answer.
-
-This program shows Sharing the heap with the JDK only. It is real JDK code, and it is not a framework simulation.
-
-```java SharedHeapRead.java run
-public class SharedHeapRead {
+```java SharedPlates.java run
+// The build checks this run.
+public class SharedPlates {
+    static int plates = 0;
     public static void main(String[] args) throws Exception {
-        // Two threads in one process share this heap slot. The worker only reads.
-        final int[] box = {100};
+        Thread first = new Thread(() -> plates = 40);
+        first.start();
+        first.join();
+        Thread second = new Thread(() -> plates = plates + 60);
+        second.start();
+        second.join();
+        System.out.println(plates);
+    }
+}
+```
+
+**Expected output**
+
+```output
+100
+```
+
+shared is one field. mine inside the worker is a different local from mine in main.
+
+```java TwoStacks.java run
+// The build checks this run.
+public class TwoStacks {
+    static int shared = 1;
+    public static void main(String[] args) throws Exception {
         Thread worker = new Thread(() -> {
-            if (box[0] != 100) box[0] = 100;
+            int mine = 2;
+            System.out.println(shared + mine);
         });
         worker.start();
         worker.join();
-        System.out.println("shared " + box[0] + " order 12");
+        int mine = 3;
+        System.out.println(shared + mine);
     }
 }
 ```
@@ -62,227 +67,94 @@ public class SharedHeapRead {
 **Expected output**
 
 ```output
-shared 100 order 12
+3
+4
 ```
 
-### 2.2 Cheaper, not free
+SharedPlates prints 100. The first thread assigns 40, and main joins it, so the assignment happens-before the second thread starts. The second thread reads that 40 and writes 100. Join is the reason the number is stable. TwoStacks prints 3 and then 4. The worker adds shared 1 and its own 2. main adds the same shared 1 and a different local 3. If plates had been a local inside main and the worker never received it, the worker could not have updated main's stack. The static field is the shared fridge. The locals are the cutting boards.
 
-Picture a whiteboard. Creating a thousand threads to read amount 100 for order 12 does not help. One worker is enough. On the right write the name Cheaper, not free. A thread is cheaper because the OS does not create a new process. Each thread still has a stack and bookkeeping. The two sides belong together, or the answer is only a slogan.
+Say the printed number before you say the class name. That number is what the build wrote, and a pencil should reach it. Start at the first assignment and write the value down. Treat start and join as a fence. Code after a successful join may use the worker's writes, and it may not use a write that has not happened yet. Treat a lock as a door. One thread is inside, the other waits, and the door is one object, not the type of the variable. Treat wait as a chair. The thread sits only while the flag is false, and it looks at the flag again when it stands up. Treat an atomic update as one step that either lands or does not. A false compare-and-set is a result. It is not a crash, and it did not store the new number. Treat a pool as a worker you do not hold in your hand. shutdown is how that worker is allowed to leave. get is how the caller receives the value. If you cannot point at the line that prints the output, the chapter is still unfinished. Add the class name after the trace. A label without the trace invites a second run that would not match the fence. Speak the trace once, end on the printed line, and the tool stays tied to a number you computed yourself.
 
-A service that only rehearses the success path will ship the bug. Treating a thread as free and creating unlimited ones slows the server down. Write the bad input under the good one.
+## Dry run
 
-## 3. What they share
+Start with plates equal to 0. Thread one runs plates = 40 and then ends. main returns from join. Thread two runs plates = plates + 60, which is 40 + 60, and ends. main joins it and prints 100. In the second file, shared is 1. The worker's mine is 2, so the first line is 3. main's mine is 3, so the second line is 4. Nothing in the worker changes main's mine.
 
-Start from the sample, then attach the name. Order 12 carries amount 100. The object for order 12 is on the heap so both threads can see amount 100. A local int inside a method stays on the stack. Call this part What they share. Threads share the heap. Each thread has its own stack, where local variables live. A fresher should be able to repeat those two sentences without a slide.
+## Common mistakes
 
-Now break the sample on purpose. Another thread does not see a local variable unless you put it into an object on the heap. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave What they share unfinished if you skip that line.
-
-### 3.1 Heap yes
-
-A reviewer asks what Heap yes changes for a single request. An object on the heap can be reached by any thread that has a reference. You answer with the sample, not with a diagram full of arrows. Amount 100 for order 12 sits in a heap array, so both the worker and main can see it.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Heap yes. Then apply this break: Passing a reference between threads is sharing. Constructing a new object is not sharing. Both checks belong in the spoken answer.
-
-### 3.2 Stack no
-
-Learn the rule by executing it once. The stack is private. Another thread cannot read the local variable of your method. The execution is small on purpose: order 12, amount 100. If amount 100 is a local inside the method for order 12, only that thread sees it until the method returns. After that execution, Stack no is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. If you put that local into an array on the heap, it becomes shared and the door to a race opens. If you describe only the green case, a reviewer will ask what Stack no does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-## 4. Why the main thread matters
-
-Picture a whiteboard. The worker writes a label, and main prints with amount 100 only after join. On the right write the name Why the main thread matters. Main is a thread too. If it returns while a non-daemon worker is still alive, the process does not stop. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. A daemon thread does not keep the process alive. A user thread does. Write the bad input under the good one.
-
-### 4.1 Main is a thread
-
-Separate the word from the effect. The word is Main is a thread. The effect on the sample is next. Main is the thread the JVM creates for your main method. You can create another one yourself.
-
-Put the boundary next to the result. It is wrong to think everything stops when main ends, if other user threads are still alive. Do not invent a private metric for a company while you explain it.
-
-### 4.2 Join
-
-Hold the helper story to one order. Join means wait until this thread finishes. Start means schedule the work, not wait for it. Do the arithmetic or the status check out loud. The worker writes the label, and after join main prints that label with amount 100 and order 12. That concrete line is the whole point of studying Join with amount 100.
-
-Before you close the page, say the break without looking. Forgetting join can print none, because the worker has not written the label yet. Then say the success sample again: order 12, amount 100, under the name Join. If either sentence is missing, the revision is not done.
-
-This program shows Join with the JDK only. It is real JDK code, and it is not a framework simulation.
-
-```java WorkerLabel.java run
-public class WorkerLabel {
-    public static void main(String[] args) throws Exception {
-        // The worker writes a fixed label, and main joins before printing.
-        String[] label = {"none"};
-        Thread worker = new Thread(() -> label[0] = "worker");
-        worker.start();
-        worker.join();
-        System.out.println(label[0] + " amount 100 order 12");
-    }
-}
-```
-
-**Expected output**
-
-```output
-worker amount 100 order 12
-```
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: Own memory means another process cannot grab your object through a pointer.
-line: A crash takes down the process where the bug ran. The other process is in a different address space.
-line: Sharing the heap means the object is visible to both threads. There is no automatic copy.
-line: A thread is cheaper because the OS does not create a new process. Each thread still has a stack and bookkeeping.
-line: An object on the heap can be reached by any thread that has a reference.
-line: The stack is private. Another thread cannot read the local variable of your method.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Calling new Thread a new process. It is another thread in the same JVM.
+- Expecting a local int to be visible to a second thread. That local lives on the caller's stack.
+- Reading a static field from two threads with no join and no lock, then trusting one lucky 100.
+- Thinking a lambda shares the stack slot. It captures a value, and that value must be effectively final.
 
 ## Summary
 
-- **1. A process.** Its own memory means this in plain words. Own memory means another process cannot grab your object through a pointer. Walk the numbers before you add tool names. Order 12 with amount 100 stays inside this process. Another process must send a message. It cannot read the field directly. If you cannot recompute that by hand, the definition is still foggy.
-- **2. A thread.** Read this as a bug you want to prevent. Sharing the heap means the object is visible to both threads. There is no automatic copy. The box for order 12 holds amount 100, the worker reads it, and after join main prints that same 100. That is Sharing the heap with the numbers still visible, not a definition floating alone.
-- **3. What they share.** A reviewer asks what Heap yes changes for a single request. An object on the heap can be reached by any thread that has a reference. You answer with the sample, not with a diagram full of arrows. Amount 100 for order 12 sits in a heap array, so both the worker and main can see it.
-- **4. Why the main thread matters.** Separate the word from the effect. The word is Main is a thread. The effect on the sample is next. Main is the thread the JVM creates for your main method. You can create another one yourself.
-- **5. Edge.** Boundary: A wrong picture is that two Java processes share one static variable. They do not. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- The JVM is one process. Thread.start does not create an operating-system process.
+- Static fields are on the shared heap. Every thread can see SharedPlates.plates.
+- Each thread has its own stack. Two locals named mine are two variables.
+- A successful join makes the worker's writes visible to the code after join.
+- A lambda captures a value. It does not publish your stack slot.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: Own memory means another process cannot grab your object through a pointer. Sample: Order 12 with amount 100 stays inside this process. Another process must send a message. It cannot read the field directly.
-
-1. Write the inputs: order id 12 and amount 100. The node Program holds that sample.
-2. Apply the rule: Own memory means another process cannot grab your object through a pointer.
-3. Compute the sample result: Order 12 with amount 100 stays inside this process. Another process must send a message. It cannot read the field directly.
-4. After that, write the boundary: A wrong picture is that two Java processes share one static variable. They do not.
-
-**Edges:** Boundary: A wrong picture is that two Java processes share one static variable. They do not. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run A crash stays inside. Start from order 12 with amount 100. What do you write on the page?
+1. What does SharedPlates print, and why is it not 40?
 
 :::answer
-**Answer:** Direct answer: A crash takes down the process where the bug ran. The other process is in a different address space.
-
-1. Write the inputs: order id 12 and amount 100. The node Bug holds that sample.
-2. Apply the rule: A crash takes down the process where the bug ran. The other process is in a different address space.
-3.
-4. After that, write the boundary: That is why putting everything in one process turns one crash into the whole shop going down.
-
-**Edges:** Boundary: That is why putting everything in one process turns one crash into the whole shop going down. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+It prints 100. The first thread stores 40, main joins, and the second thread adds 60. Both threads used the one static field.
 :::
 
-3. Why does Sharing the heap change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. Why does TwoStacks print two different sums?
 
 :::answer
-**Answer:** Direct answer: Sharing the heap means the object is visible to both threads. There is no automatic copy. Sample: The box for order 12 holds amount 100, the worker reads it, and after join main prints that same 100.
-
-1. Write the inputs: order id 12 and amount 100. The node Heap holds that sample.
-2. Apply the rule: Sharing the heap means the object is visible to both threads. There is no automatic copy.
-3. Compute the sample result: The box for order 12 holds amount 100, the worker reads it, and after join main prints that same 100.
-4. After that, write the boundary: Shared does not mean safe. If both write, a race can appear. Here the worker only reads.
-
-**Edges:** Boundary: Shared does not mean safe. If both write, a race can appear. Here the worker only reads. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+shared is 1 for both lines. The worker's local mine is 2, so the line is 3. main's local mine is 3, so the line is 4.
 :::
 
-4. Walk Cheaper, not free by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. What would go wrong if you removed both joins and still expected 100?
 
 :::answer
-**Answer:** Direct answer: A thread is cheaper because the OS does not create a new process. Each thread still has a stack and bookkeeping. Sample: Creating a thousand threads to read amount 100 for order 12 does not help. One worker is enough.
-
-1. Write the inputs: order id 12 and amount 100. The node Process holds that sample.
-2. Apply the rule: A thread is cheaper because the OS does not create a new process. Each thread still has a stack and bookkeeping.
-3. Compute the sample result: Creating a thousand threads to read amount 100 for order 12 does not help. One worker is enough.
-4. After that, write the boundary: Treating a thread as free and creating unlimited ones slows the server down.
-
-**Edges:** Boundary: Treating a thread as free and creating unlimited ones slows the server down. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+The print could run before either write. Join is what makes this run stable. Without it the lesson would be a race, and the build could not trust one output.
 :::
 
-5. In a code reading of Heap yes, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: An object on the heap can be reached by any thread that has a reference. Sample: Amount 100 for order 12 sits in a heap array, so both the worker and main can see it.
-
-1. Write the inputs: order id 12 and amount 100. The node Object holds that sample.
-2. Apply the rule: An object on the heap can be reached by any thread that has a reference.
-3. Compute the sample result: Amount 100 for order 12 sits in a heap array, so both the worker and main can see it.
-4. After that, write the boundary: Passing a reference between threads is sharing. Constructing a new object is not sharing.
-
-**Edges:** Boundary: Passing a reference between threads is sharing. Constructing a new object is not sharing. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach Stack no to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: The stack is private. Another thread cannot read the local variable of your method. Sample: If amount 100 is a local inside the method for order 12, only that thread sees it until the method returns.
-
-1. Write the inputs: order id 12 and amount 100. The node Local holds that sample.
-2. Apply the rule: The stack is private. Another thread cannot read the local variable of your method.
-3. Compute the sample result: If amount 100 is a local inside the method for order 12, only that thread sees it until the method returns.
-4. After that, write the boundary: If you put that local into an array on the heap, it becomes shared and the door to a race opens.
-
-**Edges:** Boundary: If you put that local into an array on the heap, it becomes shared and the door to a race opens. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Process and thread. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Uber.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is Sharing the heap, in one definition a fresher can repeat?
+Does Thread.start create a process?
 ---
-Sharing the heap means the object is visible to both threads. There is no automatic copy. The sample for this answer is order 12 with amount 100. The box for order 12 holds amount 100, the worker reads it, and after join main prints that same 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Shared does not mean safe. If both write, a race can appear. Here the worker only reads. The success case and the break both belong in the answer.
+No. The JVM is already one process. start schedules another thread inside that process. The new thread shares the heap and keeps its own stack.
 :::
 
 :::qa
-How do you dry-run Cheaper, not free on order 12 with amount 100?
+Where does a static int live?
 ---
-A thread is cheaper because the OS does not create a new process. Each thread still has a stack and bookkeeping. The sample for this answer is order 12 with amount 100. Creating a thousand threads to read amount 100 for order 12 does not help. One worker is enough. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Treating a thread as free and creating unlimited ones slows the server down. The success case and the break both belong in the answer.
+It lives with the class, on the heap the threads share. SharedPlates.plates is one int. That is why the second thread can add 60 to the first thread's 40.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Heap yes?
+Where does a local int live?
 ---
-An object on the heap can be reached by any thread that has a reference. The sample for this answer is order 12 with amount 100. Amount 100 for order 12 sits in a heap array, so both the worker and main can see it. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Passing a reference between threads is sharing. Constructing a new object is not sharing. The success case and the break both belong in the answer.
+It lives on the stack of the thread that is running that method. The worker's mine and main's mine are different variables that happen to use the same name.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for Stack no?
+What does a successful join promise?
 ---
-The stack is private. Another thread cannot read the local variable of your method. The sample for this answer is order 12 with amount 100. If amount 100 is a local inside the method for order 12, only that thread sees it until the method returns. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If you put that local into an array on the heap, it becomes shared and the door to a race opens. The success case and the break both belong in the answer.
+Every action in the joined thread happens-before the caller continues. That is why main can print 100 after the second join and the build sees that same line.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining Its own memory?
+What does a lambda capture?
 ---
-Own memory means another process cannot grab your object through a pointer. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 stays inside this process. Another process must send a message. It cannot read the field directly. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. A wrong picture is that two Java processes share one static variable. They do not. The success case and the break both belong in the answer.
+It captures the value of a local that is effectively final. It does not let the other thread write into your stack slot. If you need a shared counter, use a field.
 :::
 
-:::qa
-Which small numbers do you write for A crash stays inside, and why those numbers?
----
-A crash takes down the process where the bug ran. The other process is in a different address space. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. That is why putting everything in one process turns one crash into the whole shop going down. The success case and the break both belong in the answer.
-:::
+Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
 
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

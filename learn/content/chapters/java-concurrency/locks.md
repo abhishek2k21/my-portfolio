@@ -1,53 +1,51 @@
 ---
-description: "ReentrantLock ko ek chhota example se samjho, kyunki lock aur unlock finally mein hote hain aur same thread do baar lock kar sakta hai."
-title: Locks
+title: "Locks"
 slug: locks
 section: java-concurrency
-
-tags: [reentrantlock, unlock, finally]
+description: "ReentrantLock lock aur unlock maangta hai. Wahi thread har lock ke liye ek unlock kare."
+tags: ["reentrant-lock","unlock","hold-count"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Locks woh rule hai jo backend interview mein zor se bolna chahiye. Lock ek object hai jo shared code ko ek thread deta hai. Reentrant ka matlab hai wahi thread bina atke dubara lock kar sakta hai. Ek tasveer jo madad karti hai: ek hi aadmi darwaza do baar band kare to use do baar kholna padta hai. Doosra aadmi tab tak bahar hai. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+synchronized block khatam hone pe monitor chhodta hai, tab bhi jab block throw kare. ReentrantLock nahi chhodta. Aap lock call karte ho, aur unlock call karna hota hai, warna baad ka har thread wait karta hai. Aam shape lock, try, aur finally mein unlock hai. Lock reentrant bhi hai. Jo method lock kare woh doosre method ko call kar sakta hai jo same ReentrantLock ko same thread pe lock kare. Hold count upar jata hai, aur use neeche aana hota hai. Yeh chapter do locked adds se 100 print karta hai, phir hold count 2, 1, 0 print karta hai taaki doosra unlock dikhe.
 
-Is chapter mein char stops hain: ReentrantLock, finally, tryLock, Fairness. Jo edge notes mein rehni chahiye woh yeh hai: unlock bhool gaye to baaki threads hamesha lock pe ruk jayenge, chahe exception aa gayi ho. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. ReentrantLock
+new ReentrantLock() unfair lock banata hai. Unfair ka matlab hai barging thread lock le sakta hai chahe doosra thread wait kar raha ho. Constructor argument true fair lock maangta hai, jo contention pe sabse lambe waiter ko favour karta hai. Fairness default nahi hai, aur yeh files default use karti hain. lock() tab tak wait karta hai jab tak lock free na ho, aur wait ke dauran woh interruptible nahi hai. lockInterruptibly() woh form hai jo interrupt ho sakta hai. Jo sample lock pe hamesha block kare woh build ko hang kar deta, isliye LockAdds tab lock karta hai jab woh khatam ho sake, aur dono threads finally mein unlock karte hain. Dono joins ke baad lock held nahi hai, isliye isLocked() false print karta hai. getHoldCount() current thread ke holds ginta hai. HoldCount main pe do baar lock karta hai, 2 print karta hai, ek baar unlock karta hai, 1 print karta hai, phir unlock karta hai, aur 0 print karta hai. Ek unlock hold count 2 ko clear nahi karta. tryLock() wait karne ki jagah turant return hota hai. Woh tab ka tool hai jab aap block karne se kaam skip karna chahte ho. Woh in do files mein nahi hai.
 
-Rule ko ek baar chala kar seekho. ReentrantLock explicit lock hai. Aap lock call karte ho aur unlock call karte ho. synchronized jaisa automatic end nahi hota. Execution chhoti hai: order 12, amount 100. Do threads 60 aur 40 jodte hain, order 12 ka total 100 hota hai. Uske baad ReentrantLock woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+main ko upar se padho. start runtime se naya thread schedule karwata hai. join tab tak wait karta hai jab tak woh thread khatam na ho, aur thread ke andar ki actions successful join ke baad wali line se pehle happen-before mein aati hain. In files ka counter plates hai. Woh 0 se shuru hota hai, jab tak file koi aur number na de. Aam kahani do baar 50 jodna hai. Build har file ko javac se release 21 ke liye compile karti hai aur ek baar chalati hai. Output fence wahi run hai. Jis program ka agla run alag line print kar sake, woh yahan nahi hai. Deadlock hamesha wait karta hai, isliye lesson use batata hai aur execute nahi karta. Atka hua process build ko fail kar deta hai.
 
-Failure mode feature ka hissa hai. lock ke baad exception aaye aur unlock na ho to lock phansa rehta hai. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe ReentrantLock kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+## Example
 
-### 1.1 lock aur unlock
+Brute force yeh ummeed hai ki doosra run wahi line print kare. Better step interleaving ko kagaz pe likhta hai, us lost update ke saath jo 50 pe rukta hai. Optimal step woh program hai jo build chalati hai, join ya ek lock ke saath, taaki printed number woh ho jise aap dubara nikaal sako.
 
-lock aur unlock ka matlab yeh hai. lock andar jaane ki permission hai. unlock woh permission wapas karna hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+Do threads ek ReentrantLock ke neeche 50 jodte hain. unlock finally mein hai. Lines 100 aur false hain.
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. unlock do baar karna, lock ek baar, IllegalMonitorStateException jaisa error de sakta hai. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se lock aur unlock poora nahi hota.
-
-Yeh program lock aur unlock ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
-
-```java LockTwoAdds.java run
-public class LockTwoAdds {
+```java LockAdds.java run
+// The build checks this run.
+import java.util.concurrent.locks.ReentrantLock;
+public class LockAdds {
+    static final ReentrantLock lock = new ReentrantLock();
+    static int plates = 0;
     public static void main(String[] args) throws Exception {
-        // ReentrantLock guards 60 plus 40 so the print is 100 after both joins.
-        java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
-        int[] total = {0};
-        Thread a = new Thread(() -> {
-            lock.lock();
-            try { total[0] += 60; }
-            finally { lock.unlock(); }
-        });
-        Thread b = new Thread(() -> {
-            lock.lock();
-            try { total[0] += 40; }
-            finally { lock.unlock(); }
-        });
+        Thread a = new Thread(() -> add(50));
+        Thread b = new Thread(() -> add(50));
         a.start();
         b.start();
         a.join();
         b.join();
-        System.out.println("total " + total[0] + " order 12");
+        System.out.println(plates);
+        System.out.println(lock.isLocked());
+    }
+    static void add(int n) {
+        lock.lock();
+        try {
+            plates += n;
+        } finally {
+            lock.unlock();
+        }
     }
 }
 ```
@@ -55,47 +53,25 @@ public class LockTwoAdds {
 **Expected output**
 
 ```output
-total 100 order 12
+100
+false
 ```
 
-### 1.2 synchronized se farak
+Wahi thread do baar lock karta hai. Hold count 2 print hota hai, phir 1, phir 0.
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 ke chhote add ke liye synchronized kaafi hai. Lock tab lo jab try ya fairness chahiye. Is walk ka naam synchronized se farak hai. ReentrantLock tryLock aur interruptible wait de sakta hai. synchronized yeh choices nahi deta. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Fair lock slow ho sakta hai. Use tabhi on karo jab waiting order business rule ho. synchronized se farak ko edge ke bina chhodna nahi chahiye.
-
-## 2. finally
-
-Ek hi order ki kahani rakho. finally woh block hai jo exception ho ya na ho, chalta hai. Unlock yahin likho. Hisaab ya status check zor se bolo. Order 12 ka lock do baar liya, ek unlock ke baad bhi held rehta hai, doosre unlock pe free hota hai. Amount 100 wala yeh concrete line hi finally padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. try ke bahar unlock likhoge to exception us line tak pahunchne nahi degi. Phir success sample dobara bolo: order 12, amount 100, naam finally. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 Exception pe bhi
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Exception lock ko khud unlock nahi karti. Aapko finally chahiye. Order 12 amount 100 ke beech throw ho to bhi unlock hona chahiye. Yahi Exception pe bhi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. finally mein naya exception purane exception ko chhupa sakta hai. Unlock ko simple rakho. Amount 100 ko Exception pe bhi ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-### 2.2 Hold count
-
-Do lock ke baad hold 2 hai, ek unlock ke baad still true hai, doosre ke baad free hai, order 12. Right side pe naam Hold count likho. Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Ek unlock se kaam khatam mat samjho jab method ne lock do baar kiya ho. Good input ke neeche bad input likho.
-
-Yeh program Hold count ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
-
-```java LockHoldCount.java run
-public class LockHoldCount {
+```java HoldCount.java run
+// The build checks this run.
+import java.util.concurrent.locks.ReentrantLock;
+public class HoldCount {
     public static void main(String[] args) {
-        // The same thread can lock twice. One unlock leaves it held. The second frees it.
-        java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
+        ReentrantLock lock = new ReentrantLock();
         lock.lock();
         lock.lock();
-        System.out.println("hold " + lock.getHoldCount());
+        System.out.println(lock.getHoldCount());
         lock.unlock();
-        System.out.println("still " + lock.isLocked());
+        System.out.println(lock.getHoldCount());
         lock.unlock();
-        System.out.println("free " + lock.isHeldByCurrentThread() + " order 12");
+        System.out.println(lock.getHoldCount());
     }
 }
 ```
@@ -103,202 +79,95 @@ public class LockHoldCount {
 **Expected output**
 
 ```output
-hold 2
-still true
-free false order 12
+2
+1
+0
 ```
 
-## 3. tryLock
+LockAdds 0 se shuru hota hai. Jo thread lock acquire karta hai woh 50 jodta hai aur finally mein unlock karta hai, chahe add throw kare. Doosra thread phir 50 jodta hai. main dono ko join karta hai aur 100 print karta hai, phir false print karta hai kyunki lock kisi ke paas nahi hai. HoldCount doosra thread start nahi karta. main lock karta hai, phir lock karta hai, aur count 2 hai. Pehla unlock count ko 1 pe chhodta hai, isliye wahi thread lock ab bhi hold karta hai. Doosra unlock 0 chhodta hai. Agar doosra unlock hata do, count 1 pe rehta aur baad ka thread jo lock() call kare wait karta. Woh hang file mein nahi hai.
 
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 ke liye tryLock false aaye to user ko busy bolo, hamesha wait mat karo. Is walk ka naam tryLock hai. tryLock turant ya timeout pe batata hai lock mila ya nahi. Nahi mila to aap doosra faisla le sakte ho. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
+Printed number pehle bolo, class ka naam baad mein. Woh number wahi hai jo build ne likha, aur pencil se wahan pahunchna chahiye. Pehle assignment se shuru karo aur value likh lo. start aur join ko baad samjho. Successful join ke baad wala code worker ke writes use kar sakta hai, aur woh write use nahi kar sakta jo abhi hua hi nahi. Lock ko darwaza samjho. Ek thread andar hai, doosra wait karta hai, aur darwaza ek object hai, variable ka type nahi. wait ko kursi samjho. Thread tabhi baithta hai jab flag false ho, aur jab woh uthta hai to flag ko phir dekhta hai. Atomic update ko ek step samjho jo ya to lagta hai ya nahi. false compare-and-set ek result hai. Woh crash nahi hai, aur usne naya number store nahi kiya. Pool ko aisa worker samjho jo tumhare haath mein nahi hai. shutdown us worker ko jaane deta hai. get caller ko value deta hai. Agar aap us line pe ungli na rakh sako jo output print karti hai, to chapter abhi adhoora hai. Trace ke baad class ka naam jodo. Bina trace ke label aise doosre run ko bulaata hai jo fence se nahi milega. Trace ek baar bolo, printed line pe khatam karo, aur tool us number se juda rehta hai jo tumne khud nikala.
 
-Ab sample ko jaan boojh kar todo. Same thread pe tryLock true hota hai kyunki lock reentrant hai. Yeh doosre thread wala false nahi hai. tryLock ko edge ke bina chhodna nahi chahiye.
+## Dry run
 
-### 3.1 Wait forever nahi
+Do adds: 0, phir 50, phir 100, phir isLocked false hai. Hold count: lock, lock, print 2, unlock, print 1, unlock, print 0. LockAdds ki doosri line ka false failed add nahi hai. Woh lock hai jo dono finally blocks ke baad khula khada hai.
 
-Reviewer poochta hai ki Wait forever nahi ek request pe kya badalta hai. tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ki screen busy dikha sakti hai jab lock na mile.
+## Common mistakes
 
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Wait forever nahi ka happy path hai. Phir yeh break lagao: False ko ignore karke shared field likh doge to lock ka koi matlab nahi rehta. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 Same thread true
-
-Rule ko ek baar chala kar seekho. Same thread already owner ho to tryLock true hota hai aur hold count badhta hai. Execution chhoti hai: order 12, amount 100. Order 12 ke method ke andar dubara tryLock amount 100 ke hisaab ko rokta nahi, count badhta hai. Uske baad Same thread true woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. Har true pe ek unlock chahiye. Bhool gaye to bahar wala thread andar nahi aayega. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Same thread true kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. Fairness
-
-Order 12 amount 100 ki chhoti critical section pe unfair aksar kaafi hota hai. Right side pe naam Fairness likho. Fair lock sabse purane waiter ko pehle andar aane deta hai. Unfair lock kisi ko pehle jhaankne de sakta hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Fair lock throughput gira sakta hai kyunki har baar line check hoti hai. Good input ke neeche bad input likho.
-
-### 4.1 Line ka order
-
-Shabd aur asar alag karo. Shabd Line ka order hai. Fairness ka matlab hai jo pehle aaya woh pehle lock paye, starvation kam ho. Order 12 ke waiters amount 100 ke lock ke liye line mein lagen to fair mode purane ko chunta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Fairness business fairness nahi hai. Woh sirf lock ki line hai, payment priority nahi. Company ka private number mat ghado.
-
-### 4.2 Kab unfair theek hai
-
-Ek hi order ki kahani rakho. Unfair default isliye hota hai kyunki jo thread already CPU pe hai woh jaldi khatam karke nikal jata hai. Hisaab ya status check zor se bolo. Order 12 amount 100 ka add chhota hai, isliye unfair lock theek rehta hai. Amount 100 wala yeh concrete line hi Kab unfair theek hai padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. Lambi critical section aur unfair mil jayein to koi thread bhookha reh sakta hai. Phir success sample dobara bolo: order 12, amount 100, naam Kab unfair theek hai. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-## Speak it
-
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
-
-:::speak
-voice: en-US
-line: lock andar jaane ki permission hai. unlock woh permission wapas karna hai.
-line: ReentrantLock tryLock aur interruptible wait de sakta hai. synchronized yeh choices nahi deta.
-line: Exception lock ko khud unlock nahi karti. Aapko finally chahiye.
-line: Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai.
-line: tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate.
-line: Same thread already owner ho to tryLock true hota hai aur hold count badhta hai.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- lock call karke unlock ko finally path se hata dena.
+- Do baar lock ke baad ek baar unlock karna. Hold count phir bhi 1 rehta hai.
+- Yeh maan lena ki new ReentrantLock() fair hai. Fairness true argument hai, aur woh default nahi hai.
+- Aise sample mein blocking lock() use karna jo release hi na ho. Build uske saath wait karti rahegi.
 
 ## Summary
 
-- **1. ReentrantLock.** lock aur unlock ka matlab yeh hai. lock andar jaane ki permission hai. unlock woh permission wapas karna hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. finally.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Exception lock ko khud unlock nahi karti. Aapko finally chahiye. Order 12 amount 100 ke beech throw ho to bhi unlock hona chahiye. Yahi Exception pe bhi hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. tryLock.** Reviewer poochta hai ki Wait forever nahi ek request pe kya badalta hai. tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 ki screen busy dikha sakti hai jab lock na mile.
-- **4. Fairness.** Shabd aur asar alag karo. Shabd Line ka order hai. Fairness ka matlab hai jo pehle aaya woh pehle lock paye, starvation kam ho. Order 12 ke waiters amount 100 ke lock ke liye line mein lagen to fair mode purane ko chunta hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: unlock do baar karna, lock ek baar, IllegalMonitorStateException jaisa error de sakta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- ReentrantLock tab tak held rehta hai jab tak unlock na ho. unlock finally mein rakho.
+- Bina argument wala constructor unfair hai. Fairness seedha true hai.
+- lock wait karta hai aur interrupt pe jawab nahi deta. lockInterruptibly deta hai.
+- Wahi thread do baar lock kar sakta hai. HoldCount 2, phir 1, phir 0 print karta hai.
+- LockAdds 100 aur phir false print karta hai, kyunki dono threads ne unlock kiya.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: lock andar jaane ki permission hai. unlock woh permission wapas karna hai. Sample: Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Lock yahi sample hai.
-2. Rule lagao: lock andar jaane ki permission hai. unlock woh permission wapas karna hai.
-3. Sample ka result nikaalo: Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai.
-4. Uske baad boundary likho: unlock do baar karna, lock ek baar, IllegalMonitorStateException jaisa error de sakta hai.
-
-**Edges:** Boundary: unlock do baar karna, lock ek baar, IllegalMonitorStateException jaisa error de sakta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer synchronized se farak ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. LockAdds ki do lines kya hain?
 
 :::answer
-**Jawab:** Seedha jawab: ReentrantLock tryLock aur interruptible wait de sakta hai. synchronized yeh choices nahi deta. Sample: Order 12 amount 100 ke chhote add ke liye synchronized kaafi hai. Lock tab lo jab try ya fairness chahiye.
-
-1. Inputs likho: order id 12 aur amount 100. Node Explicit yahi sample hai.
-2. Rule lagao: ReentrantLock tryLock aur interruptible wait de sakta hai. synchronized yeh choices nahi deta.
-3. Sample ka result nikaalo: Order 12 amount 100 ke chhote add ke liye synchronized kaafi hai. Lock tab lo jab try ya fairness chahiye.
-4. Uske baad boundary likho: Fair lock slow ho sakta hai. Use tabhi on karo jab waiting order business rule ho.
-
-**Edges:** Boundary: Fair lock slow ho sakta hai. Use tabhi on karo jab waiting order business rule ho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+100 aur false. Adds ka total 100 hai. isLocked() false hai jab dono finally blocks unlock kar chuke hon.
 :::
 
-3. Exception pe bhi amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. Pehle unlock ke baad HoldCount kya print karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Exception lock ko khud unlock nahi karti. Aapko finally chahiye. Sample: Order 12 amount 100 ke beech throw ho to bhi unlock hona chahiye.
-
-1. Inputs likho: order id 12 aur amount 100. Node Try yahi sample hai.
-2. Rule lagao: Exception lock ko khud unlock nahi karti. Aapko finally chahiye.
-3. Sample ka result nikaalo: Order 12 amount 100 ke beech throw ho to bhi unlock hona chahiye.
-4. Uske baad boundary likho: finally mein naya exception purane exception ko chhupa sakta hai. Unlock ko simple rakho.
-
-**Edges:** Boundary: finally mein naya exception purane exception ko chhupa sakta hai. Unlock ko simple rakho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+1. Do lock aur ek unlock ek hold chhodte hain. Doosra unlock woh hai jo 0 print karta hai.
 :::
 
-4. Hold count ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. Kya naya ReentrantLock fair hai?
 
 :::answer
-**Jawab:** Seedha jawab: Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai. Sample: Do lock ke baad hold 2 hai, ek unlock ke baad still true hai, doosre ke baad free hai, order 12.
-
-1. Inputs likho: order id 12 aur amount 100. Node Twice yahi sample hai.
-2. Rule lagao: Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai.
-3. Sample ka result nikaalo: Do lock ke baad hold 2 hai, ek unlock ke baad still true hai, doosre ke baad free hai, order 12.
-4. Uske baad boundary likho: Ek unlock se kaam khatam mat samjho jab method ne lock do baar kiya ho.
-
-**Edges:** Boundary: Ek unlock se kaam khatam mat samjho jab method ne lock do baar kiya ho. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Nahi. Bina argument wala constructor waiters ka order promise nahi karta. true tabhi do jab fair policy chahiye.
 :::
 
-5. Wait forever nahi ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate. Sample: Order 12 amount 100 ki screen busy dikha sakti hai jab lock na mile.
-
-1. Inputs likho: order id 12 aur amount 100. Node Try yahi sample hai.
-2. Rule lagao: tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate.
-3. Sample ka result nikaalo: Order 12 amount 100 ki screen busy dikha sakti hai jab lock na mile.
-4. Uske baad boundary likho: False ko ignore karke shared field likh doge to lock ka koi matlab nahi rehta.
-
-**Edges:** Boundary: False ko ignore karke shared field likh doge to lock ka koi matlab nahi rehta. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Same thread true sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Same thread already owner ho to tryLock true hota hai aur hold count badhta hai. Sample: Order 12 ke method ke andar dubara tryLock amount 100 ke hisaab ko rokta nahi, count badhta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Hold yahi sample hai.
-2. Rule lagao: Same thread already owner ho to tryLock true hota hai aur hold count badhta hai.
-3. Sample ka result nikaalo: Order 12 ke method ke andar dubara tryLock amount 100 ke hisaab ko rokta nahi, count badhta hai.
-4. Uske baad boundary likho: Har true pe ek unlock chahiye. Bhool gaye to bahar wala thread andar nahi aayega.
-
-**Edges:** Boundary: Har true pe ek unlock chahiye. Bhool gaye to bahar wala thread andar nahi aayega. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-Locks pe ek chhota note likho. Kam se kam char line hon, aur Paytm ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Exception pe bhi kya hai, ek aisi definition mein jo fresher dohra sake?
+Bahar nikalte waqt ReentrantLock synchronized se kaise alag hai?
 ---
-Exception lock ko khud unlock nahi karti. Aapko finally chahiye. Order 12 amount 100 ke beech throw ho to bhi unlock hona chahiye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. finally mein naya exception purane exception ko chhupa sakta hai. Unlock ko simple rakho. Happy path aur break dono chahiye.
+synchronized block se nikalte hi monitor chhodta hai, exception pe bhi. ReentrantLock tab chhodta hai jab aap unlock call karo. finally us promise ko match karti hai.
 :::
 
 :::qa
-Hold count ko ek chhota example pe kaise dry-run karoge?
+getHoldCount kya ginta hai?
 ---
-Reentrant lock ka hold count batata hai is thread ne kitni baar lock kiya hai. Do lock ke baad hold 2 hai, ek unlock ke baad still true hai, doosre ke baad free hai, order 12. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Ek unlock se kaam khatam mat samjho jab method ne lock do baar kiya ho. Happy path aur break dono chahiye.
+Current thread ke holds, har thread ke holds nahi. main pe do lock ke baad count 2 hai. Doosra thread apna count dekhta.
 :::
 
 :::qa
-Agar team Wait forever nahi ki boundary ignore kare to kaun sa bug ship hota hai?
+Sample mein isLocked ka matlab kya hai?
 ---
-tryLock false ka matlab hai abhi lock kisi aur ke paas hai. Aap so nahi jaate. Order 12 amount 100 ki screen busy dikha sakti hai jab lock na mile. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. False ko ignore karke shared field likh doge to lock ka koi matlab nahi rehta. Happy path aur break dono chahiye.
+Woh true hai jab koi bhi thread lock hold kare. LockAdds false print karta hai kyunki dono threads print se pehle unlock kar chuke hain.
 :::
 
 :::qa
-Same thread true ke liye sirf happy path interview mein kamzor jawab kyun hai?
+Barging kya hai?
 ---
-Same thread already owner ho to tryLock true hota hai aur hold count badhta hai. Order 12 ke method ke andar dubara tryLock amount 100 ke hisaab ko rokta nahi, count badhta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Har true pe ek unlock chahiye. Bhool gaye to bahar wala thread andar nahi aayega. Happy path aur break dono chahiye.
+Unfair lock us thread ko lock de sakta hai jo abhi aaya, us thread se pehle jo pehle se wait kar raha hai. Yahi default ReentrantLock policy hai.
 :::
 
 :::qa
-lock aur unlock samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+tryLock kab chuno ge?
 ---
-lock andar jaane ki permission hai. unlock woh permission wapas karna hai. Order 12 pe 60 aur 40 lock ke andar jodte hain aur total 100 print hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. unlock do baar karna, lock ek baar, IllegalMonitorStateException jaisa error de sakta hai. Happy path aur break dono chahiye.
+Jab wait karna skip karne se bura ho. tryLock turant false return karta hai agar lock held hai. Is chapter ke adds ko lock chahiye, isliye woh lock aur unlock call karte hain.
 :::
 
-:::qa
-synchronized se farak ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-ReentrantLock tryLock aur interruptible wait de sakta hai. synchronized yeh choices nahi deta. Order 12 amount 100 ke chhote add ke liye synchronized kaafi hai. Lock tab lo jab try ya fairness chahiye. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Fair lock slow ho sakta hai. Use tabhi on karo jab waiting order business rule ho. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh Java 21 ke pages hain: Thread, wait, happens-before, locks, atomics, pools, concurrent maps, aur virtual threads.
 
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

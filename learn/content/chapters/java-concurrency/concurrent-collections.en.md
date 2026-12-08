@@ -2,60 +2,40 @@
 title: "Concurrent collections"
 slug: concurrent-collections
 section: java-concurrency
-description: "Learn ConcurrentHashMap where distinct keys stay safe and merge turns 60 plus 40 into 100."
-tags: [concurrenthashmap, merge, hashmap]
+description: "merge adds 50 and 50 on one key. putIfAbsent keeps 100 and rejects a null value."
+tags: ["concurrent-hash-map","merge","put-if-absent"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Concurrent collections is a rule you should be able to say out loud in a backend interview. A concurrent collection is a data structure that many threads can use together without locking the whole map. A picture that helps: two counters can write different bills. If both write the same bill, a rule is needed so the total is not lost. By the end you should trace those two numbers without guessing.
+A HashMap is the wrong shared fridge. Two threads that put at the same time can lose entries, and the JDK does not promise a clean exception. ConcurrentHashMap is built for concurrent put, get, and merge. One key's merge is atomic: two cooks adding 50 plates of dosa end at 100, not at a torn write. The map does not make a story of two keys atomic, and it does not make check-then-act safe. if (!map.containsKey(k)) map.put(k, v) can still interleave. putIfAbsent and compute close that gap. The map also refuses null keys and null values. That rejection is a NullPointerException, and the sample prints it as null rejected.
 
-The chapter walks four stops: Why HashMap is unsafe, ConcurrentHashMap put, merge, and Check then act. The edge case that should stay in your notes is this: containsKey followed by put is still a race, even when the map is concurrent. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. Why HashMap is unsafe
+ConcurrentHashMap allows concurrent readers and writers. Retrievals reflect the most recently completed update for a key. merge(key, value, remapping) inserts value when the key is absent. When the key is present it replaces the old value with the function of the old value and the new one. That combination for one key is atomic. MergePlates merges Integer.sum of 50 twice on dosa and prints 100. putIfAbsent stores the value only when the key is absent and returns the previous value, or null when there was none. PutIfAbsent prints null for the first call, then 100 for the second call, because 100 was already stored and 50 is ignored. map.put("idli", null) throws NullPointerException. The catch prints null rejected, and dosa is still 100. An iterator over this map is weakly consistent. It does not throw ConcurrentModificationException the way HashMap's iterator does, and it may or may not show an update that happens during the iteration. Do not call that a snapshot.
 
-Learn the rule by executing it once. Two concurrent puts on a HashMap can damage the structure or lose an update. The execution is small on purpose: order 12, amount 100. Writing order 12 amount 100 and another key onto a HashMap at the same time is the wrong interview answer. After that execution, Why HashMap is unsafe is a thing you did, not a heading you memorised.
+Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
 
-The failure mode is part of the feature. No exception does not mean safe. Sometimes data is lost, sometimes a loop forms. If you describe only the green case, a reviewer will ask what Why HashMap is unsafe does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+## Example
 
-### 1.1 Two puts at once
+Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
 
-Two puts at once means this in plain words. HashMap resize and link updates were written for one thread. Walk the numbers before you add tool names. Putting order 12 with amount 100 and key 13 at the same time on a HashMap gives no guarantee. If you cannot recompute that by hand, the definition is still foggy.
+Two threads merge 50 into the key dosa. The map prints 100.
 
-The boundary for Two puts at once is the case people skip. SynchronizedMap locks the whole map. That is a different tradeoff from a concurrent map. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
-
-### 1.2 A crash is not required
-
-Start from the sample, then attach the name. Order 12 carries amount 100. Amount 100 for order 12 showing up sometimes and missing sometimes is a sign of a race. Call this part A crash is not required. The bug stays quiet. A test passes once and production data is wrong. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. So do not choose HashMap for a shared map when there is more than one writer. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave A crash is not required unfinished if you skip that line.
-
-## 2. ConcurrentHashMap put
-
-Hold the helper story to one order. ConcurrentHashMap lets puts of different keys stay together. Do the arithmetic or the status check out loud. Key 12 holds 100 and key 13 holds 40, both present after join. That concrete line is the whole point of studying ConcurrentHashMap put with amount 100.
-
-Before you close the page, say the break without looking. Two plain puts on the same key keep the last write. If you need to add, use merge. Then say the success sample again: order 12, amount 100, under the name ConcurrentHashMap put. If either sentence is missing, the revision is not done.
-
-### 2.1 Distinct keys
-
-Read this as a bug you want to prevent. Distinct keys do not replace each other's entries. Order 12 with amount 100 and the other value 40 both remain in the map. That is Distinct keys with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. A null key is not allowed in ConcurrentHashMap. HashMap allows one null key. Keep amount 100 as the good input for Distinct keys, then show the input that must not follow the same branch. That pair is the answer.
-
-This program shows Distinct keys with the JDK only. It is real JDK code, and it is not a framework simulation.
-
-```java MapTwoKeys.java run
-public class MapTwoKeys {
+```java MergePlates.java run
+// The build checks this run.
+import java.util.concurrent.ConcurrentHashMap;
+public class MergePlates {
     public static void main(String[] args) throws Exception {
-        // Distinct keys on ConcurrentHashMap both remain after the joins.
-        java.util.concurrent.ConcurrentHashMap<Integer, Integer> map = new java.util.concurrent.ConcurrentHashMap<>();
-        Thread a = new Thread(() -> map.put(12, 100));
-        Thread b = new Thread(() -> map.put(13, 40));
+        ConcurrentHashMap<String, Integer> menu = new ConcurrentHashMap<>();
+        Thread a = new Thread(() -> menu.merge("dosa", 50, Integer::sum));
+        Thread b = new Thread(() -> menu.merge("dosa", 50, Integer::sum));
         a.start();
         b.start();
         a.join();
         b.join();
-        System.out.println("order " + map.get(12) + " other " + map.get(13));
+        System.out.println(menu.get("dosa"));
     }
 }
 ```
@@ -63,41 +43,26 @@ public class MapTwoKeys {
 **Expected output**
 
 ```output
-order 100 other 40
+100
 ```
 
-### 2.2 The last put on one key
+The first putIfAbsent stores 100 and returns null. The second returns 100. A null value is rejected.
 
-Picture a whiteboard. If you write 100 and then 80 on order 12, 80 remains, not 180. On the right write the name The last put on one key. put on the same key replaces. It does not add. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. If you need a total, do not use put. Use merge or compute. Write the bad input under the good one.
-
-## 3. merge
-
-Start from the sample, then attach the name. Order 12 carries amount 100. 60 and 40 combine on order 12 and the total is 100. Call this part merge. merge inserts the value when the key is absent. When the key exists, it combines the two values with a function. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. Do not put a side effect in the function. It can run more than once. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave merge unfinished if you skip that line.
-
-### 3.1 An atomic add
-
-A reviewer asks what An atomic add changes for a single request. The combine step of merge is atomic for that key. You answer with the sample, not with a diagram full of arrows. On order 12, 60 plus 40 become total 100, no matter which one runs first.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of An atomic add. Then apply this break: Learn how the first value is stored directly and the function runs when a value is already there. Both checks belong in the spoken answer.
-
-This program shows An atomic add with the JDK only. It is real JDK code, and it is not a framework simulation.
-
-```java MergeSameKey.java run
-public class MergeSameKey {
-    public static void main(String[] args) throws Exception {
-        // merge adds 60 and 40 for key 12, so the stored total is 100.
-        java.util.concurrent.ConcurrentHashMap<Integer, Integer> map = new java.util.concurrent.ConcurrentHashMap<>();
-        Thread a = new Thread(() -> map.merge(12, 60, Integer::sum));
-        Thread b = new Thread(() -> map.merge(12, 40, Integer::sum));
-        a.start();
-        b.start();
-        a.join();
-        b.join();
-        System.out.println("order 12 total " + map.get(12));
+```java PutIfAbsent.java run
+// The build checks this run.
+import java.util.concurrent.ConcurrentHashMap;
+public class PutIfAbsent {
+    public static void main(String[] args) {
+        ConcurrentHashMap<String, Integer> menu = new ConcurrentHashMap<>();
+        System.out.println(String.valueOf(menu.putIfAbsent("dosa", 100)));
+        System.out.println(menu.putIfAbsent("dosa", 50));
+        try {
+            menu.put("idli", null);
+            System.out.println("stored");
+        } catch (NullPointerException ex) {
+            System.out.println("null rejected");
+        }
+        System.out.println(menu.get("dosa"));
     }
 }
 ```
@@ -105,188 +70,96 @@ public class MergeSameKey {
 **Expected output**
 
 ```output
-order 12 total 100
+null
+100
+null rejected
+100
 ```
 
-### 3.2 Keep the function simple
+Merge does not depend on which thread enters first. The first merge finds no dosa and stores 50. The second merge finds 50 and stores 50 + 50. join happens before the print, so the line is 100. PutIfAbsent is one thread so the returns are ordered. String.valueOf of the first null return prints the word null. The second call returns the stored 100, so the next line is 100. The null put does not change the map. The last line reads dosa and prints 100. containsKey followed by put would not have this promise. Two threads can both see the key absent and both put. putIfAbsent is the call that keeps one winner.
 
-Learn the rule by executing it once. The function should only turn two numbers into a new number. It should not call a database. The execution is small on purpose: order 12, amount 100. The sum of pieces 60 and 40 for order 12 is 100. Do not send mail inside that function. After that execution, Keep the function simple is a thing you did, not a heading you memorised.
+Say the printed number before you say the class name. That number is what the build wrote, and a pencil should reach it. Start at the first assignment and write the value down. Treat start and join as a fence. Code after a successful join may use the worker's writes, and it may not use a write that has not happened yet. Treat a lock as a door. One thread is inside, the other waits, and the door is one object, not the type of the variable. Treat wait as a chair. The thread sits only while the flag is false, and it looks at the flag again when it stands up. Treat an atomic update as one step that either lands or does not. A false compare-and-set is a result. It is not a crash, and it did not store the new number. Treat a pool as a worker you do not hold in your hand. shutdown is how that worker is allowed to leave. get is how the caller receives the value. If you cannot point at the line that prints the output, the chapter is still unfinished. Add the class name after the trace. A label without the trace invites a second run that would not match the fence. Speak the trace once, end on the printed line, and the tool stays tied to a number you computed yourself.
 
-The failure mode is part of the feature. A long function holds the key lock for too long and the map gets slow. If you describe only the green case, a reviewer will ask what Keep the function simple does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+## Dry run
 
-## 4. Check then act
+merge: absent, store 50, then present, store 100, print 100. putIfAbsent: no previous value, print null, store 100. Second putIfAbsent: previous value is 100, print 100, leave 50 unused. Null put: throw, print null rejected. Read dosa: print 100. The word null on the first line is an empty previous value, not a stored null.
 
-Picture a whiteboard. On the right write the name Check then act. Check then act means look first and write later. Another thread slips in between the two calls. The two sides belong together, or the answer is only a slogan.
+## Common mistakes
 
-A service that only rehearses the success path will ship the bug. putIfAbsent or merge close that gap. Two separate calls do not. Write the bad input under the good one.
-
-### 4.1 The gap in the middle
-
-Separate the word from the effect. The word is The gap in the middle. The effect on the sample is next. The gap exists because containsKey and put are separate atomic calls. Amount 100 for order 12 can arrive from another thread inside that gap.
-
-Put the boundary next to the result. Both calls can be on a concurrent map and the pair is still not atomic. Do not invent a private metric for a company while you explain it.
-
-### 4.2 Use one method
-
-Hold the helper story to one order. One method removes that race because the check and the write are one operation. Do the arithmetic or the status check out loud. Insert amount 100 for order 12 only when the key is absent, using putIfAbsent. That concrete line is the whole point of studying Use one method with amount 100.
-
-Before you close the page, say the break without looking. Replacing a manual if with one method is the real benefit of a concurrent collection. Then say the success sample again: order 12, amount 100, under the name Use one method. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: HashMap resize and link updates were written for one thread.
-line: The bug stays quiet. A test passes once and production data is wrong.
-line: Distinct keys do not replace each other's entries.
-line: put on the same key replaces. It does not add.
-line: The combine step of merge is atomic for that key.
-line: The function should only turn two numbers into a new number. It should not call a database.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Sharing a HashMap across threads that put. The class does not promise a safe concurrent update.
+- Checking containsKey and then calling put. That pair is still a race on ConcurrentHashMap.
+- Storing a null value. ConcurrentHashMap throws NullPointerException.
+- Treating the iterator as a snapshot. It is weakly consistent and may miss a concurrent update.
 
 ## Summary
 
-- **1. Why HashMap is unsafe.** Two puts at once means this in plain words. HashMap resize and link updates were written for one thread. Walk the numbers before you add tool names. Putting order 12 with amount 100 and key 13 at the same time on a HashMap gives no guarantee. If you cannot recompute that by hand, the definition is still foggy.
-- **2. ConcurrentHashMap put.** Read this as a bug you want to prevent. Distinct keys do not replace each other's entries. Order 12 with amount 100 and the other value 40 both remain in the map. That is Distinct keys with the numbers still visible, not a definition floating alone.
-- **3. merge.** A reviewer asks what An atomic add changes for a single request. The combine step of merge is atomic for that key. You answer with the sample, not with a diagram full of arrows. On order 12, 60 plus 40 become total 100, no matter which one runs first.
-- **4. Check then act.** Separate the word from the effect. The word is The gap in the middle. The effect on the sample is next. The gap exists because containsKey and put are separate atomic calls. Amount 100 for order 12 can arrive from another thread inside that gap.
-- **5. Edge.** Boundary: SynchronizedMap locks the whole map. That is a different tradeoff from a concurrent map. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- ConcurrentHashMap allows concurrent put and get. HashMap does not promise that.
+- merge on one key is atomic. Two merges of 50 print 100.
+- putIfAbsent returns null the first time and the old value the second time.
+- A null value throws NullPointerException. The sample prints null rejected.
+- containsKey then put is still a race. The iterator is not a snapshot.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: HashMap resize and link updates were written for one thread. Sample: Putting order 12 with amount 100 and key 13 at the same time on a HashMap gives no guarantee.
-
-1. Write the inputs: order id 12 and amount 100. The node Put holds that sample.
-2. Apply the rule: HashMap resize and link updates were written for one thread.
-3. Compute the sample result: Putting order 12 with amount 100 and key 13 at the same time on a HashMap gives no guarantee.
-4. After that, write the boundary: SynchronizedMap locks the whole map. That is a different tradeoff from a concurrent map.
-
-**Edges:** Boundary: SynchronizedMap locks the whole map. That is a different tradeoff from a concurrent map. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run A crash is not required. Start from order 12 with amount 100. What do you write on the page?
+1. What does MergePlates print?
 
 :::answer
-**Answer:** Direct answer: The bug stays quiet. A test passes once and production data is wrong. Sample: Amount 100 for order 12 showing up sometimes and missing sometimes is a sign of a race.
-
-1. Write the inputs: order id 12 and amount 100. The node Bug holds that sample.
-2. Apply the rule: The bug stays quiet. A test passes once and production data is wrong.
-3. Compute the sample result: Amount 100 for order 12 showing up sometimes and missing sometimes is a sign of a race.
-4. After that, write the boundary: So do not choose HashMap for a shared map when there is more than one writer.
-
-**Edges:** Boundary: So do not choose HashMap for a shared map when there is more than one writer. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+100. Two atomic merges add 50 and 50 on the key dosa, and main prints after both joins.
 :::
 
-3. Why does Distinct keys change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What are the four lines from PutIfAbsent?
 
 :::answer
-**Answer:** Direct answer: Distinct keys do not replace each other's entries. Sample: Order 12 with amount 100 and the other value 40 both remain in the map.
-
-1. Write the inputs: order id 12 and amount 100. The node 12 holds that sample.
-2. Apply the rule: Distinct keys do not replace each other's entries.
-3. Compute the sample result: Order 12 with amount 100 and the other value 40 both remain in the map.
-4. After that, write the boundary: A null key is not allowed in ConcurrentHashMap. HashMap allows one null key.
-
-**Edges:** Boundary: A null key is not allowed in ConcurrentHashMap. HashMap allows one null key. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+null, 100, null rejected, and 100. The first insert had no previous value. The second call kept 100. The null put threw. dosa is still 100.
 :::
 
-4. Walk The last put on one key by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Why is containsKey followed by put still unsafe?
 
 :::answer
-**Answer:** Direct answer: put on the same key replaces. It does not add. Sample: If you write 100 and then 80 on order 12, 80 remains, not 180.
-
-1. Write the inputs: order id 12 and amount 100. The node Put holds that sample.
-2. Apply the rule: put on the same key replaces. It does not add.
-3. Compute the sample result: If you write 100 and then 80 on order 12, 80 remains, not 180.
-4. After that, write the boundary: If you need a total, do not use put. Use merge or compute.
-
-**Edges:** Boundary: If you need a total, do not use put. Use merge or compute. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+Both threads can see the key missing, and both can put. putIfAbsent or compute keeps a single decision for that key.
 :::
 
-5. In a code reading of An atomic add, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: The combine step of merge is atomic for that key. Sample: On order 12, 60 plus 40 become total 100, no matter which one runs first.
-
-1. Write the inputs: order id 12 and amount 100. The node 60 holds that sample.
-2. Apply the rule: The combine step of merge is atomic for that key.
-3. Compute the sample result: On order 12, 60 plus 40 become total 100, no matter which one runs first.
-4. After that, write the boundary: Learn how the first value is stored directly and the function runs when a value is already there.
-
-**Edges:** Boundary: Learn how the first value is stored directly and the function runs when a value is already there. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach Keep the function simple to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: The function should only turn two numbers into a new number. It should not call a database. Sample: The sum of pieces 60 and 40 for order 12 is 100. Do not send mail inside that function.
-
-1. Write the inputs: order id 12 and amount 100. The node In holds that sample.
-2. Apply the rule: The function should only turn two numbers into a new number. It should not call a database.
-3. Compute the sample result: The sum of pieces 60 and 40 for order 12 is 100. Do not send mail inside that function.
-4. After that, write the boundary: A long function holds the key lock for too long and the map gets slow.
-
-**Edges:** Boundary: A long function holds the key lock for too long and the map gets slow. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Concurrent collections. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Flipkart.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is Distinct keys, in one definition a fresher can repeat?
+Why not share a HashMap?
 ---
-Distinct keys do not replace each other's entries. The sample for this answer is order 12 with amount 100. Order 12 with amount 100 and the other value 40 both remain in the map. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. A null key is not allowed in ConcurrentHashMap. HashMap allows one null key. The success case and the break both belong in the answer.
+Concurrent put on HashMap is not a supported use. Entries can be lost. ConcurrentHashMap is the map whose put, get, and merge are specified for concurrent callers.
 :::
 
 :::qa
-How do you dry-run The last put on one key on order 12 with amount 100?
+What is atomic in merge?
 ---
-put on the same key replaces. It does not add. The sample for this answer is order 12 with amount 100. If you write 100 and then 80 on order 12, 80 remains, not 180. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If you need a total, do not use put. Use merge or compute. The success case and the break both belong in the answer.
+The read of one key and the write of its replacement. Two merges of dosa cannot tear that key. A merge of dosa and a merge of idli are still two keys.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of An atomic add?
+What does putIfAbsent return?
 ---
-The combine step of merge is atomic for that key. The sample for this answer is order 12 with amount 100. On order 12, 60 plus 40 become total 100, no matter which one runs first. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Learn how the first value is stored directly and the function runs when a value is already there. The success case and the break both belong in the answer.
+The previous value, or null if the key was absent. A null return means this call stored the value. A non-null return means the map kept the old one.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for Keep the function simple?
+Are nulls allowed?
 ---
-The function should only turn two numbers into a new number. It should not call a database. The sample for this answer is order 12 with amount 100. The sum of pieces 60 and 40 for order 12 is 100. Do not send mail inside that function. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. A long function holds the key lock for too long and the map gets slow. The success case and the break both belong in the answer.
+No. A null key or a null value throws NullPointerException. The sample catches the null value and prints null rejected.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining Two puts at once?
+What does weakly consistent mean?
 ---
-HashMap resize and link updates were written for one thread. The sample for this answer is order 12 with amount 100. Putting order 12 with amount 100 and key 13 at the same time on a HashMap gives no guarantee. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. SynchronizedMap locks the whole map. That is a different tradeoff from a concurrent map. The success case and the break both belong in the answer.
+The iterator does not fail the way HashMap's iterator fails on a concurrent change, and it does not promise to show every update that happens while you iterate.
 :::
 
-:::qa
-Which small numbers do you write for A crash is not required, and why those numbers?
----
-The bug stays quiet. A test passes once and production data is wrong. The sample for this answer is order 12 with amount 100. Amount 100 for order 12 showing up sometimes and missing sometimes is a sign of a race. That small dry run should come before any big architecture word, so the listener can see the rule.
+## Problems
 
-Then say the boundary. So do not choose HashMap for a shared map when there is more than one writer. The success case and the break both belong in the answer.
-:::
+Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
 
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

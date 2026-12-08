@@ -2,44 +2,41 @@
 title: "Virtual threads and CompletableFuture"
 slug: virtual-threads-and-futures
 section: java-concurrency
-description: "Learn virtual threads and CompletableFuture where join is still required and a future result is certain only when it is complete."
-tags: [virtual-threads, completablefuture, join]
+description: "A virtual thread prints true and returns 100. A future adds 40 and 60, and join prints 100."
+tags: ["virtual-thread","completable-future","carrier"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-Virtual threads and CompletableFuture is a rule you should be able to say out loud in a backend interview. A virtual thread is a lightweight thread from Java 21 that runs on a carrier platform thread. A CompletableFuture is a result that can become ready later, with more work attached to it. A picture that helps: a small token records the work at the counter, but you do not read the receipt until the token is complete. By the end you should trace those two numbers without guessing.
+A platform thread is a wrapper around an operating-system thread. You cannot afford one of those per blocked request. A virtual thread is still a java.lang.Thread, scheduled by the JVM onto a carrier platform thread. Blocking IO can unmount the virtual thread so the carrier runs something else. That is the reason to use them for waits, not for a tight CPU loop. CompletableFuture is a different tool. It is a pipeline: a value arrives, a function runs, join waits. Forgetting join prints nothing useful and lets the caller race the stage. This last chapter runs both tools, then answers the questions the earlier chapters opened.
 
-The chapter walks four stops: Platform and virtual, Join is still required, CompletableFuture, and CPU work and IO. The edge case that should stay in your notes is this: without join, main can print before amount 100 is written. Thousands of virtual threads do not help CPU heavy work. A correct answer names the happy path and that edge. Skip the edge and the answer sounds memorised instead of ready.
+## Definition
 
-## 1. Platform and virtual
+The Java 21 virtual-thread page says a platform thread runs on its OS thread, and a virtual thread is mounted on a carrier platform thread. After some code, the virtual thread can unmount, usually on blocking IO, and the carrier is free. In Java 21 a virtual thread is pinned to its carrier when it runs inside synchronized or in a native method or a foreign function. Pinning does not make the program incorrect. It can limit how many virtual threads make progress, because the carrier cannot unmount. A long blocking call inside synchronized is the case to shorten or to move onto a ReentrantLock, which does not pin in that way. VirtualPlate uses newVirtualThreadPerTaskExecutor. The task prints Thread.currentThread().isVirtual(), which is true, and returns 100. future.get prints 100. try-with-resources calls close, which shuts the executor down and waits. CompletableFuture.supplyAsync without an executor uses the common pool. thenApply receives 40 and returns 100. join waits and throws CompletionException, unchecked, if the stage failed. get throws the checked ExecutionException instead. The sample joins, so the print is after the addition. Passing a virtual-thread executor to supplyAsync is allowed. This file uses the default pool so the two ideas stay in two programs.
 
-Learn the rule by executing it once. A platform thread is an OS thread. A virtual thread is a lightweight thread scheduled on top of it. The execution is small on purpose: order 12, amount 100. Amount 100 for order 12 is written on a virtual thread and printed after join. After that execution, Platform and virtual is a thing you did, not a heading you memorised.
+Read main from the top. start asks the runtime to schedule a new thread. join waits until that thread has finished, and the actions inside the thread happen-before the line after a successful join. The counter in these files is named plates. It starts at 0 unless the file sets another number. Two adds of 50 are the usual story. The build compiles each file with javac for release 21 and runs it once. The output fence is that run. A program whose next run could print a different line is not used here. A deadlock waits forever, so the lesson describes it and does not execute it. A stuck process would fail the build.
 
-The failure mode is part of the feature. A blocking call is cheap on a virtual thread. For a long CPU calculation a small platform pool stays better. If you describe only the green case, a reviewer will ask what Platform and virtual does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
+## Example
 
-### 1.1 An OS thread
+Brute force is hoping a second run prints the same line. The better step writes the interleaving on paper, including the lost update that stays at 50. The optimal step is the program the build runs, with join or one lock so the printed number is the one you can recompute.
 
-An OS thread means this in plain words. A platform thread has its own OS identity. Creating a great many of them is expensive. Walk the numbers before you add tool names. If you cannot recompute that by hand, the definition is still foggy.
+The task runs on a virtual thread, prints true, and returns 100. get prints that 100. close waits for the executor.
 
-The boundary for An OS thread is the case people skip. Keep the pool size near the CPU count when the work is calculation. Say that failing case in the same breath as the success case for order 12 with amount 100. A happy path alone sounds memorised.
-
-### 1.2 A lightweight thread
-
-Start from the sample, then attach the name. Order 12 carries amount 100. The virtual thread that writes amount 100 for order 12 gives the number to main only after join. Call this part A lightweight thread. When a virtual thread blocks, it can leave the carrier so another virtual thread can run on it. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. A long block inside synchronized can pin the carrier. Keep the lock short. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave A lightweight thread unfinished if you skip that line.
-
-This program shows A lightweight thread with the JDK only. It is real JDK code, and it is not a framework simulation.
-
-```java VirtualAmount.java run
-public class VirtualAmount {
+```java VirtualPlate.java run
+// The build checks this run.
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+public class VirtualPlate {
     public static void main(String[] args) throws Exception {
-        // A virtual thread still needs join, or main could print before the write.
-        int[] amount = {0};
-        Thread worker = Thread.ofVirtual().start(() -> amount[0] = 100);
-        worker.join();
-        System.out.println("order 12 amount " + amount[0]);
+        try (ExecutorService exec = Executors.newVirtualThreadPerTaskExecutor()) {
+            Future<Integer> future = exec.submit(() -> {
+                System.out.println(Thread.currentThread().isVirtual());
+                return 40 + 60;
+            });
+            System.out.println(future.get());
+        }
     }
 }
 ```
@@ -47,55 +44,21 @@ public class VirtualAmount {
 **Expected output**
 
 ```output
-order 12 amount 100
+true
+100
 ```
 
-## 2. Join is still required
+supplyAsync returns 40. thenApply adds 60. join waits and the print is 100.
 
-Hold the helper story to one order. Being virtual does not remove the need for join. start still returns immediately. Do the arithmetic or the status check out loud. Without join, order 12 can print 0 before amount 100 is stored. That concrete line is the whole point of studying Join is still required with amount 100.
-
-Before you close the page, say the break without looking. Do not assume a daemon style ending. Write join when you need the result. Then say the success sample again: order 12, amount 100, under the name Join is still required. If either sentence is missing, the revision is not done.
-
-### 2.1 start is still early
-
-Read this as a bug you want to prevent. The contract of start is the same on a virtual thread: the work is scheduled, not finished. Read amount 100 for order 12 after join. That is start is still early with the numbers still visible, not a definition floating alone.
-
-Interviews stall on the edge, not on the definition. Do not order a virtual thread with sleep either. That becomes a flaky test. Keep amount 100 as the good input for start is still early, then show the input that must not follow the same branch. That pair is the answer.
-
-### 2.2 Print after the result
-
-Picture a whiteboard. The line for order 12 is stable at amount 100 only after join has returned. On the right write the name Print after the result. Put the print after the side effect. Let the writer finish first. The two sides belong together, or the answer is only a slogan.
-
-A service that only rehearses the success path will ship the bug. If you have a future, you can use its join or get instead of thread join. Both are waits. Write the bad input under the good one.
-
-## 3. CompletableFuture
-
-Start from the sample, then attach the name. Order 12 carries amount 100. On id 12, thenApply returns amount 100. Call this part CompletableFuture. CompletableFuture is a box for a result. completedFuture is already full. thenApply attaches the next calculation. A fresher should be able to repeat those two sentences without a slide.
-
-Now break the sample on purpose. supplyAsync uses the common pool. Shutting that pool down is a separate topic, so this demo uses an already completed future. Order 12 with amount 100 can still be the success row in your notes, but the boundary shows what the code must refuse or redo. Leave CompletableFuture unfinished if you skip that line.
-
-### 3.1 Already complete
-
-A reviewer asks what Already complete changes for a single request. In a completedFuture the result is already there. join does not block. You answer with the sample, not with a diagram full of arrows. Amount 100 for order 12 is available at once because the future is complete.
-
-Check the rule twice. First with amount 100 on order 12, which should pass the happy path of Already complete. Then apply this break: join on an empty future can wait forever. Do not forget to complete it or to set a timeout. Both checks belong in the spoken answer.
-
-### 3.2 thenApply
-
-Learn the rule by executing it once. thenApply takes the previous result and builds a new result. It returns a new future. The execution is small on purpose: order 12, amount 100. When the id is 12, amount 100 comes back, otherwise 0. After that execution, thenApply is a thing you did, not a heading you memorised.
-
-The failure mode is part of the feature. An exception inside thenApply completes the future exceptionally. join will throw it. If you describe only the green case, a reviewer will ask what thenApply does when the input is missing, empty, zero, late, or repeated. Use the break you just read, not a vague promise.
-
-This program shows thenApply with the JDK only. It is real JDK code, and it is not a framework simulation.
-
-```java CompletedAmount.java run
-public class CompletedAmount {
+```java NextPlate.java run
+// The build checks this run.
+import java.util.concurrent.CompletableFuture;
+public class NextPlate {
     public static void main(String[] args) {
-        // completedFuture is already done. thenApply reads id 12 and returns 100.
-        java.util.concurrent.CompletableFuture<Integer> future =
-            java.util.concurrent.CompletableFuture.completedFuture(12)
-                .thenApply(id -> id == 12 ? 100 : 0);
-        System.out.println("order 12 amount " + future.join());
+        int plates = CompletableFuture.supplyAsync(() -> 40)
+            .thenApply(n -> n + 60)
+            .join();
+        System.out.println(plates);
     }
 }
 ```
@@ -103,182 +66,159 @@ public class CompletedAmount {
 **Expected output**
 
 ```output
-order 12 amount 100
+100
 ```
 
-## 4. CPU work and IO
+VirtualPlate's task cannot print true on main. isVirtual is true only for the worker the executor started. get on main waits for that return, so the second line is 100 and it cannot appear before true. close then waits for the executor to terminate. NextPlate has no printed true. The common pool runs the supplier and the function, join blocks main, and main prints 100. If you removed join, main could finish the method before the function ran, and the process might exit with no line, because common-pool threads are daemons. The sample keeps join. A virtual thread does not replace happens-before. start, join, unlock, and volatile still mean what the earlier chapters said. Pinning does not cancel a lock. It only sticks a carrier under a virtual thread for the length of the pin.
 
-Picture a whiteboard. A thousand virtual threads do not make it faster. On the right write the name CPU work and IO. A virtual thread is a good fit for IO wait because the carrier can do other work. On CPU work a virtual thread is not magic. The two sides belong together, or the answer is only a slogan.
 
-A service that only rehearses the success path will ship the bug. Putting blocking tasks on the common pool fills platform threads. Think of a separate pool or virtual threads. Write the bad input under the good one.
 
-### 4.1 Virtual for IO
+## Dry run
 
-Separate the word from the effect. The word is Virtual for IO. The effect on the sample is next. A database or HTTP wait is cheap on a virtual thread because an OS thread does not stay stuck on that one call.
+Virtual task: the carrier runs the lambda, isVirtual prints true, the lambda returns 100, get prints 100, close returns. Future: supplier returns 40, thenApply adds 60, join returns 100, main prints 100. Neither file prints 40. The 40 is an input to the next step, not a line.
 
-Put the boundary next to the result. Still set a timeout. A virtual thread does not fix an infinite wait. Do not invent a private metric for a company while you explain it.
+## Common mistakes
 
-### 4.2 A small pool for CPU
-
-Hold the helper story to one order. CPU work does not get faster with more threads than cores. Context switches grow. Do the arithmetic or the status check out loud. That concrete line is the whole point of studying A small pool for CPU with amount 100.
-
-Before you close the page, say the break without looking. If you mix them, the IO benefit gets lost in a CPU queue. Then say the success sample again: order 12, amount 100, under the name A small pool for CPU. If either sentence is missing, the revision is not done.
-
-## Speak it
-
-Shadowing means you hear a line and speak with it, a little behind the voice. Do not wait for the whole paragraph. Five to ten lines is one sitting. Say them at 0.75× first if you freeze, then at 1×.
-
-:::speak
-voice: en-US
-line: A platform thread has its own OS identity. Creating a great many of them is expensive.
-line: When a virtual thread blocks, it can leave the carrier so another virtual thread can run on it.
-line: The contract of start is the same on a virtual thread: the work is scheduled, not finished.
-line: Put the print after the side effect. Let the writer finish first.
-line: In a completedFuture the result is already there. join does not block.
-line: thenApply takes the previous result and builds a new result. It returns a new future.
-:::
-
-Checklist for this drill: pace (not a race), a pause at the comma, stress on the important word, no long umm, and the sound you usually swap. One note on the phone is enough. Then stop.
+- Using virtual threads to speed a CPU loop. They help when the work blocks.
+- Leaving a long block inside synchronized on a virtual thread. In Java 21 that pins the carrier.
+- Reading pinning as a wrong answer. The page says the program can still be correct.
+- Dropping join or get. The caller then races the stage, and a daemon pool may exit first.
 
 ## Summary
 
-- **1. Platform and virtual.** An OS thread means this in plain words. A platform thread has its own OS identity. Creating a great many of them is expensive. Walk the numbers before you add tool names. If you cannot recompute that by hand, the definition is still foggy.
-- **2. Join is still required.** Read this as a bug you want to prevent. The contract of start is the same on a virtual thread: the work is scheduled, not finished. Read amount 100 for order 12 after join. That is start is still early with the numbers still visible, not a definition floating alone.
-- **3. CompletableFuture.** A reviewer asks what Already complete changes for a single request. In a completedFuture the result is already there. join does not block. You answer with the sample, not with a diagram full of arrows. Amount 100 for order 12 is available at once because the future is complete.
-- **4. CPU work and IO.** Separate the word from the effect. The word is Virtual for IO. The effect on the sample is next. A database or HTTP wait is cheap on a virtual thread because an OS thread does not stay stuck on that one call.
-- **5. Edge.** Boundary: Keep the pool size near the CPU count when the work is calculation. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+- A platform thread wraps an OS thread. A virtual thread mounts on a carrier.
+- Java 21 pins a virtual thread inside synchronized and in native code. Pinning is a scalability limit.
+- VirtualPlate prints true and then 100. close shuts the executor down and waits.
+- supplyAsync, thenApply, and join print 100. join waits. Without it the caller races the stage.
+- Virtual threads do not replace join, locks, or volatile. Those rules still hold.
 
-## Practice Questions
+## Practice
 
-1. What is the direct result, and what breaks at the boundary?
-
-:::answer
-**Answer:** Direct answer: A platform thread has its own OS identity. Creating a great many of them is expensive.
-
-1. Write the inputs: order id 12 and amount 100. The node OS holds that sample.
-2. Apply the rule: A platform thread has its own OS identity. Creating a great many of them is expensive.
-3.
-4. After that, write the boundary: Keep the pool size near the CPU count when the work is calculation.
-
-**Edges:** Boundary: Keep the pool size near the CPU count when the work is calculation. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-2. A reviewer asks you to dry-run A lightweight thread. Start from order 12 with amount 100. What do you write on the page?
+1. What does VirtualPlate print, and why is the first line true?
 
 :::answer
-**Answer:** Direct answer: When a virtual thread blocks, it can leave the carrier so another virtual thread can run on it. Sample: The virtual thread that writes amount 100 for order 12 gives the number to main only after join.
-
-1. Write the inputs: order id 12 and amount 100. The node Virtual holds that sample.
-2. Apply the rule: When a virtual thread blocks, it can leave the carrier so another virtual thread can run on it.
-3. Compute the sample result: The virtual thread that writes amount 100 for order 12 gives the number to main only after join.
-4. After that, write the boundary: A long block inside synchronized can pin the carrier. Keep the lock short.
-
-**Edges:** Boundary: A long block inside synchronized can pin the carrier. Keep the lock short. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+true, then 100. The task calls isVirtual on the thread the virtual-thread executor started. get prints the returned 100.
 :::
 
-3. Why does start is still early change the outcome for amount 100 on order 12, and which input must be treated differently?
+2. What does NextPlate print, and which call waits?
 
 :::answer
-**Answer:** Direct answer: The contract of start is the same on a virtual thread: the work is scheduled, not finished. Sample: Read amount 100 for order 12 after join.
-
-1. Write the inputs: order id 12 and amount 100. The node Start holds that sample.
-2. Apply the rule: The contract of start is the same on a virtual thread: the work is scheduled, not finished.
-3. Compute the sample result: Read amount 100 for order 12 after join.
-4. After that, write the boundary: Do not order a virtual thread with sleep either. That becomes a flaky test.
-
-**Edges:** Boundary: Do not order a virtual thread with sleep either. That becomes a flaky test. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+100. join waits for thenApply to add 60 to 40. The 40 is not its own output line.
 :::
 
-4. Walk Print after the result by hand. The id is 12 and the amount is 100. Where can this still fail?
+3. Does pinning make the locked program wrong?
 
 :::answer
-**Answer:** Direct answer: Put the print after the side effect. Let the writer finish first. Sample: The line for order 12 is stable at amount 100 only after join has returned.
-
-1. Write the inputs: order id 12 and amount 100. The node Write holds that sample.
-2. Apply the rule: Put the print after the side effect. Let the writer finish first.
-3. Compute the sample result: The line for order 12 is stable at amount 100 only after join has returned.
-4. After that, write the boundary: If you have a future, you can use its join or get instead of thread join. Both are waits.
-
-**Edges:** Boundary: If you have a future, you can use its join or get instead of thread join. Both are waits. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
+No. The Java 21 page says pinning does not make an application incorrect. It can stop a carrier from running another virtual thread until the pin ends.
 :::
 
-5. In a code reading of Already complete, what happens to order 12, and what do you say about the bad input?
-
-:::answer
-**Answer:** Direct answer: In a completedFuture the result is already there. join does not block. Sample: Amount 100 for order 12 is available at once because the future is complete.
-
-1. Write the inputs: order id 12 and amount 100. The node Done holds that sample.
-2. Apply the rule: In a completedFuture the result is already there. join does not block.
-3. Compute the sample result: Amount 100 for order 12 is available at once because the future is complete.
-4. After that, write the boundary: join on an empty future can wait forever. Do not forget to complete it or to set a timeout.
-
-**Edges:** Boundary: join on an empty future can wait forever. Do not forget to complete it or to set a timeout. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-6. Teach thenApply to a fresher with one success case, order 12 with amount 100, and one failure.
-
-:::answer
-**Answer:** Direct answer: thenApply takes the previous result and builds a new result. It returns a new future. Sample: When the id is 12, amount 100 comes back, otherwise 0.
-
-1. Write the inputs: order id 12 and amount 100. The node Id holds that sample.
-2. Apply the rule: thenApply takes the previous result and builds a new result. It returns a new future.
-3. Compute the sample result: When the id is 12, amount 100 comes back, otherwise 0.
-4. After that, write the boundary: An exception inside thenApply completes the future exceptionally. join will throw it.
-
-**Edges:** Boundary: An exception inside thenApply completes the future exceptionally. join will throw it. Do not treat a zero, missing, empty, or repeated input as the success path. Order 12 with amount 100 is only the happy path.
-:::
-
-## Assignment
-
-Write a short note on Virtual threads and CompletableFuture. Trace order 12 with amount 100, then name one boundary where the input is missing, zero, late, or repeated. Use at least four lines, and do not invent a private number for Netflix.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-What is start is still early, in one definition a fresher can repeat?
+What is a platform thread?
 ---
-The contract of start is the same on a virtual thread: the work is scheduled, not finished. The sample for this answer is order 12 with amount 100. Read amount 100 for order 12 after join. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Do not order a virtual thread with sleep either. That becomes a flaky test. The success case and the break both belong in the answer.
+A platform thread is a java.lang.Thread implemented as a thin wrapper around an operating-system thread. It runs Java code on that OS thread.
 :::
 
 :::qa
-How do you dry-run Print after the result on order 12 with amount 100?
+What is a virtual thread?
 ---
-Put the print after the side effect. Let the writer finish first. The sample for this answer is order 12 with amount 100. The line for order 12 is stable at amount 100 only after join has returned. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. If you have a future, you can use its join or get instead of thread join. Both are waits. The success case and the break both belong in the answer.
+A virtual thread is also a java.lang.Thread. The JVM mounts it on a carrier platform thread and can unmount it, usually when it blocks on IO.
 :::
 
 :::qa
-What bug ships if the team ignores the boundary of Already complete?
+When does Java 21 pin a virtual thread?
 ---
-In a completedFuture the result is already there. join does not block. The sample for this answer is order 12 with amount 100. Amount 100 for order 12 is available at once because the future is complete. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. join on an empty future can wait forever. Do not forget to complete it or to set a timeout. The success case and the break both belong in the answer.
+It pins the virtual thread to its carrier inside a synchronized block or method, and inside a native method or a foreign function. Pinning does not make the program incorrect.
 :::
 
 :::qa
-Why is the happy path alone a weak interview answer for thenApply?
+What does VirtualPlate print?
 ---
-thenApply takes the previous result and builds a new result. It returns a new future. The sample for this answer is order 12 with amount 100. When the id is 12, amount 100 comes back, otherwise 0. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. An exception inside thenApply completes the future exceptionally. join will throw it. The success case and the break both belong in the answer.
+The task prints true because isVirtual is true on that worker. get then prints 100, which is 40 plus 60.
 :::
 
 :::qa
-What must you refuse to invent about a real company while explaining An OS thread?
+What does close do on an ExecutorService?
 ---
-A platform thread has its own OS identity. Creating a great many of them is expensive. The sample for this answer is order 12 with amount 100. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. Keep the pool size near the CPU count when the work is calculation. The success case and the break both belong in the answer.
+try-with-resources calls close. close shuts the executor down and waits for submitted tasks. The sample also calls get before the block ends.
 :::
 
 :::qa
-Which small numbers do you write for A lightweight thread, and why those numbers?
+What does CompletableFuture.join wait for?
 ---
-When a virtual thread blocks, it can leave the carrier so another virtual thread can run on it. The sample for this answer is order 12 with amount 100. The virtual thread that writes amount 100 for order 12 gives the number to main only after join. That small dry run should come before any big architecture word, so the listener can see the rule.
-
-Then say the boundary. A long block inside synchronized can pin the carrier. Keep the lock short. The success case and the break both belong in the answer.
+It waits for the stage to complete and returns the value. NextPlate's stage is 40, then 60 added, so join's caller prints 100.
 :::
 
+:::qa
+How is join different from Future.get?
+---
+join throws the unchecked CompletionException if the stage failed. get throws the checked ExecutionException. Both wait.
+:::
+
+:::qa
+Why does the future sample call join?
+---
+Without join the caller can continue while the stage is still running. Common-pool threads are daemons, so the process can exit before the print.
+:::
+
+:::qa
+Does a virtual thread replace a lock?
+---
+No. Mutual exclusion and happens-before still come from synchronized, from ReentrantLock, from volatile, and from join. A virtual thread is a scheduler choice.
+:::
+
+:::qa
+Where does a static field live?
+---
+On the heap shared by every thread in the process, including virtual threads. A local still lives on the stack of the thread that is running that method.
+:::
+
+:::qa
+What does start do that run does not?
+---
+start schedules the task on a new thread. run calls the task on the caller. StartVersusRun prints task main and then task Thread-0 for that reason.
+:::
+
+:::qa
+Why did the lost update print 50?
+---
+Both reads captured 0, so both writes stored 50. The second write replaced the first. A lock around the whole add is what lets LockedAdds print 100.
+:::
+
+:::qa
+Why is the wait condition a loop?
+---
+wait can return without notify. The loop tests the flag again. A flag also saves a notify that happened before wait, which would otherwise be lost.
+:::
+
+:::qa
+What does a false compareAndSet mean?
+---
+The value was not the expected one, so the update was not stored. CasPlates prints false and leaves the int at 100.
+:::
+
+:::qa
+Why must a pool be shut down?
+---
+newSingleThreadExecutor uses a non-daemon worker. shutdown lets submitted work finish and then lets the process exit. Forgetting it can keep the JVM alive.
+:::
+
+:::qa
+Why does putIfAbsent print null and then 100?
+---
+The first call stores 100 and returns null because the key was absent. The second call finds 100 and returns it, so 50 is not stored.
+:::
+
+## Problems
+
+Read these next. They are the Java 21 pages for Thread, wait, happens-before, locks, atomics, pools, concurrent maps, and virtual threads.
+
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)

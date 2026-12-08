@@ -1,59 +1,42 @@
 ---
-description: "ExecutorService ko ek chhota example se samjho, kyunki pool worker reuse karta hai aur shutdown ke bina process rukta nahi."
-title: ExecutorService
+title: "ExecutorService"
 slug: executor-service
 section: java-concurrency
-
-tags: [executor, future, shutdown]
+description: "Single-thread pool tasks ko order mein chalata hai. shutdown process ko khatam hone deta hai. Future.get 100 return karta hai."
+tags: ["executor","future","shutdown"]
+code: java
 ---
 
-## Introduction
+## Why it matters
 
-ExecutorService woh rule hai jo backend interview mein zor se bolna chahiye. ExecutorService tasks ki queue aur workers ka pool hai. Aap har kaam pe naya Thread nahi banate. Ek tasveer jo madad karti hai: do cooks pehle se kitchen mein hain. Har parcel ke liye naya cook hire nahi hota. Aakhir mein yeh do number bina guess ke trace hone chahiye.
+Har request ke liye new Thread ek worker banata hai jise aapko join karna hota hai, aur bhoola hua thread process ko upar rakh sakta hai. Pool workers ka maalik hai. Aap task submit karte ho. Aap pool ko shut down karte ho jab aur tasks accept nahi hone chahiye. Future us result ka handle hai jo abhi ready nahi. get caller pe wait karta hai. Woh task caller pe nahi chalata. Single-thread pool order bhi deta hai: tasks ek samay pe ek chalte hain, jis order mein submit hue. Isliye PoolOrder tasks mein lock ke bina pehle first aur phir second print kar sakta hai.
 
-Is chapter mein char stops hain: Pool aur naya thread, submit aur Future, shutdown, Ek worker ka order. Jo edge notes mein rehni chahiye woh yeh hai: shutdown bhool gaye to worker user thread zinda rehta hai aur program print ke baad bhi band nahi hota. Sahi jawab happy path aur us edge dono ko naam deta hai. Edge chhodo ge to jawab yaad kiya hua lagega, samjha hua nahi.
+## Definition
 
-## 1. Pool aur naya thread
+Executors.newSingleThreadExecutor() ek worker thread wala pool banata hai. Woh thread daemon nahi hai. Agar aap pool ko shut down na karo, process main return ke baad bhi zinda reh sakta hai. PoolResult finally block mein shutdown call karta hai taaki task ke baad worker exit kar sake. shutdown naye tasks ko reject karta hai aur jo tasks pehle se submit ho chuke hain unhe chalata hai. shutdownNow chal rahe tasks ko interrupt karne ki koshish karta hai aur jo tasks start nahi hue unhe chhod deta hai. Yeh files shutdown use karti hain, shutdownNow nahi, kyunki tasks khatam hone chahiye. submit Future return karta hai. Future.get result ka wait karta hai aur use return karta hai. Agar task throw kare, get ExecutionException throw karta hai, aur task ka exception cause hota hai. PoolResult ka task 40 + 60 return karta hai, isliye get 100 print karta hai. PoolOrder do prints submit karta hai aur phir shutdown, phir awaitTermination. Single worker pehla task poora karke doosra chalata hai, isliye output pehle first hai, phir second. awaitTermination yahan do second ke andar true return karta hai. File late tab print karti hai jab woh na kare.
 
-Rule ko ek baar chala kar seekho. Naya thread har task pe mehnga hai. Pool thread ko kaam ke baad zinda rakhta hai. Execution chhoti hai: order 12, amount 100. Order 12 ki task amount 100 return karti hai, ek hi worker use chalata hai. Uske baad Pool aur naya thread woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
+main ko upar se padho. start runtime se naya thread schedule karwata hai. join tab tak wait karta hai jab tak woh thread khatam na ho, aur thread ke andar ki actions successful join ke baad wali line se pehle happen-before mein aati hain. In files ka counter plates hai. Woh 0 se shuru hota hai, jab tak file koi aur number na de. Aam kahani do baar 50 jodna hai. Build har file ko javac se release 21 ke liye compile karti hai aur ek baar chalati hai. Output fence wahi run hai. Jis program ka agla run alag line print kar sake, woh yahan nahi hai. Deadlock hamesha wait karta hai, isliye lesson use batata hai aur execute nahi karta. Atka hua process build ko fail kar deta hai.
 
-Failure mode feature ka hissa hai. Pool size unlimited chhod doge to phir se bahut threads ban jayenge. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Pool aur naya thread kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
+## Example
 
-### 1.1 Reuse
+Brute force yeh ummeed hai ki doosra run wahi line print kare. Better step interleaving ko kagaz pe likhta hai, us lost update ke saath jo 50 pe rukta hai. Optimal step woh program hai jo build chalati hai, join ya ek lock ke saath, taaki printed number woh ho jise aap dubara nikaal sako.
 
-Reuse ka matlab yeh hai. Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
+submit Future return karta hai. get 40 + 60 ka wait karta hai. shutdown finally mein chalta hai.
 
-Boundary alag se bolo, kyunki happy path aadha jawab hota hai. Har request pe new Thread likhna pool nahi hai. Woh wahi mehnga raasta hai. Order 12 amount 100 wala success case aur yeh fail case ek hi saans mein chahiye. Sirf green path se Reuse poora nahi hota.
-
-### 1.2 Queue
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 single worker pe turant chal sakta hai kyunki queue khali hai. Is walk ka naam Queue hai. Queue tab kaam aati hai jab saare workers busy hon. Task line mein khadi rehti hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. Unbounded queue memory kha sakti hai. Reject policy soch kar chuno. Queue ko edge ke bina chhodna nahi chahiye.
-
-## 2. submit aur Future
-
-Ek hi order ki kahani rakho. submit turant Future deta hai. get us Future pe wait karta hai aur result lata hai. Hisaab ya status check zor se bolo. Order 12 ki task 100 return karti hai aur get wahi 100 deta hai. Amount 100 wala yeh concrete line hi submit aur Future padhne ka matlab hai.
-
-Page band karne se pehle break bina dekhe bolo. get bina timeout ke hamesha ruk sakta hai agar task atak jaye. Phir success sample dobara bolo: order 12, amount 100, naam submit aur Future. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
-
-### 2.1 Receipt
-
-Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai. Order 12 amount 100 receipt pe likha aata hai jab task return karti hai. Yahi Receipt hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-
-Interview definition pe nahi, edge pe atakta hai. Future ko ignore kar doge to exception task ke andar kho jayegi. Amount 100 ko Receipt ka good input rakho, phir woh input dikhao jo same branch pe nahi jaana chahiye. Yahi pair asli jawab hai.
-
-Yeh program Receipt ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
-
-```java SingleWorker.java run
-public class SingleWorker {
+```java PoolResult.java run
+// The build checks this run.
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+public class PoolResult {
     public static void main(String[] args) throws Exception {
-        // One worker runs the task. get waits, then shutdown lets the process end.
-        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newSingleThreadExecutor();
-        java.util.concurrent.Future<Integer> future = pool.submit(() -> 100);
-        int amount = future.get();
-        pool.shutdown();
-        System.out.println("order 12 amount " + amount);
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            Future<Integer> future = pool.submit(() -> 40 + 60);
+            System.out.println(future.get());
+        } finally {
+            pool.shutdown();
+        }
     }
 }
 ```
@@ -61,61 +44,25 @@ public class SingleWorker {
 **Expected output**
 
 ```output
-order 12 amount 100
+100
 ```
 
-### 2.2 get phir aage
+Ek worker queue ko submission order mein chalata hai, isliye lines pehle first hain aur phir second.
 
-Order 12 ka amount 100 get se milta hai, phir print hota hai. Right side pe naam get phir aage likho. get tab tak agle line pe nahi jata jab tak result na aa jaye ya exception na ho. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Task ke andar exception ExecutionException mein lapet kar aati hai. Use khali mat nigalna. Good input ke neeche bad input likho.
-
-## 3. shutdown
-
-Pehle sample chalao, phir naam yaad karo. Order 12 hai aur amount 100 hai. Order 12 amount 100 get ke baad shutdown hota hai aur program ruk jata hai. Is walk ka naam shutdown hai. shutdown nayi task lena band karta hai. Jo andar hai use khatam hone deta hai. Dono line interview mein seedha bolni chahiye, kyunki slogan akela kaafi nahi hota.
-
-Ab sample ko jaan boojh kar todo. shutdownNow interrupt karta hai. Use tabhi lo jab kaam chhodna ho, result ke baad nahi. shutdown ko edge ke bina chhodna nahi chahiye.
-
-### 3.1 Nayi task nahi
-
-Reviewer poochta hai ki Nayi task nahi ek request pe kya badalta hai. Shutdown ke baad submit RejectedExecutionException de sakta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 wala result pehle le lo, phir door band karo.
-
-Rule ko do baar check karo. Pehle amount 100 order 12 pe, yeh Nayi task nahi ka happy path hai. Phir yeh break lagao: Business code ke beech mein shutdown galat jagah hai. Woh lifecycle ka kaam hai. Dono check boli hui answer mein hone chahiye.
-
-### 3.2 Process ruk sake
-
-Rule ko ek baar chala kar seekho. Pool ke threads user threads hote hain. Woh JVM ko zinda rakhte hain. Execution chhoti hai: order 12, amount 100. Order 12 amount 100 print ho chuka ho aur shutdown na ho to terminal wapas nahi aata. Uske baad Process ruk sake woh cheez hai jo aapne ki, sirf yaad ki hui heading nahi.
-
-Failure mode feature ka hissa hai. shutdown aur shutdownNow alag hain. Result chahiye to pehle get, phir soft shutdown. Agar sirf green case bolo ge to reviewer poochega ki missing, empty, zero, late, ya repeat pe Process ruk sake kya karta hai. Wahi break bolo jo abhi padha, vague promise nahi.
-
-## 4. Ek worker ka order
-
-60 aur 40 ek hi task mein jude to order 12 ka total 100 fixed hai. Right side pe naam Ek worker ka order likho. Single thread executor tasks ko submit order mein chalata hai kyunki worker ek hai. Dono side saath mein chahiye, nahi to jawab sirf ek heading hai.
-
-Jo service sirf success path rehearse karti hai, woh bug ship karti hai. Do workers pe order ka wada nahi hota. Wahan lock ya atomic alag se chahiye. Good input ke neeche bad input likho.
-
-### 4.1 Submit order
-
-Shabd aur asar alag karo. Shabd Submit order hai. Ek worker queue ko order mein khali karta hai. Doosra task pehle wale ke beech mein nahi ghushta. Order 12 ki ek task 60 phir 40 jodti hai aur total 100 deti hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-
-Result ke bagal mein boundary rakho. Do alag tasks do workers pe ho to 40 pehle chal sakta hai. Single worker pe nahi. Company ka private number mat ghado.
-
-Yeh program Submit order ko JDK se dikhata hai. Yeh asli JDK code hai, framework ki acting nahi.
-
-```java SubmitOrder.java run
-public class SubmitOrder {
+```java PoolOrder.java run
+// The build checks this run.
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+public class PoolOrder {
     public static void main(String[] args) throws Exception {
-        // A single worker runs the two adds in submit order, so the result is 100.
-        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newSingleThreadExecutor();
-        java.util.concurrent.Future<Integer> future = pool.submit(() -> {
-            int total = 0;
-            total += 60;
-            total += 40;
-            return total;
-        });
-        int total = future.get();
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        pool.submit(() -> System.out.println("first"));
+        pool.submit(() -> System.out.println("second"));
         pool.shutdown();
-        System.out.println("total " + total + " order 12");
+        if (!pool.awaitTermination(2, TimeUnit.SECONDS)) {
+            System.out.println("late");
+        }
     }
 }
 ```
@@ -123,170 +70,94 @@ public class SubmitOrder {
 **Expected output**
 
 ```output
-total 100 order 12
+first
+second
 ```
 
-### 4.2 Do workers alag baat
+PoolResult ka caller addition submit karta hai aur phir get mein block hota hai. Worker 100 nikalta hai. get woh 100 main ko return karta hai, jo use print karta hai. finally block phir pool shut down karta hai. Agar get na ho, main kuch useful print nahi kar pata aur, shutdown ke bina, worker thread process ko chala sakta hai. PoolOrder ko Future nahi chahiye kyunki result printed word hai. Submission order queue ka order hai. Single thread second ko tab tak nahi chala sakta jab tak first return na ho. Do threads ka pool woh promise nahi deta. awaitTermination woh wait hai jo join ki jagah hai jab worker Thread aapke haath mein na ho.
 
-Ek hi order ki kahani rakho. Jaise hi workers ek se zyada hue, submit order result order nahi rehta. Hisaab ya status check zor se bolo. Order 12 amount 100 ko do workers update karen to atomic ya lock wapas chahiye. Amount 100 wala yeh concrete line hi Do workers alag baat padhne ka matlab hai.
+Printed number pehle bolo, class ka naam baad mein. Woh number wahi hai jo build ne likha, aur pencil se wahan pahunchna chahiye. Pehle assignment se shuru karo aur value likh lo. start aur join ko baad samjho. Successful join ke baad wala code worker ke writes use kar sakta hai, aur woh write use nahi kar sakta jo abhi hua hi nahi. Lock ko darwaza samjho. Ek thread andar hai, doosra wait karta hai, aur darwaza ek object hai, variable ka type nahi. wait ko kursi samjho. Thread tabhi baithta hai jab flag false ho, aur jab woh uthta hai to flag ko phir dekhta hai. Atomic update ko ek step samjho jo ya to lagta hai ya nahi. false compare-and-set ek result hai. Woh crash nahi hai, aur usne naya number store nahi kiya. Pool ko aisa worker samjho jo tumhare haath mein nahi hai. shutdown us worker ko jaane deta hai. get caller ko value deta hai. Agar aap us line pe ungli na rakh sako jo output print karti hai, to chapter abhi adhoora hai. Trace ke baad class ka naam jodo. Bina trace ke label aise doosre run ko bulaata hai jo fence se nahi milega. Trace ek baar bolo, printed line pe khatam karo, aur tool us number se juda rehta hai jo tumne khud nikala.
 
-Page band karne se pehle break bina dekhe bolo. Single thread executor ko concurrency ka ilaaj mat samjho. Woh sirf order deta hai, scale nahi. Phir success sample dobara bolo: order 12, amount 100, naam Do workers alag baat. Agar koi ek line gayab hai to revision adhoori hai, kyunki interview mein dono chahiye.
+## Dry run
 
-## Speak it
+Result: 40 + 60 submit karo, get 100 return karta hai, 100 print karo, shutdown. Order: pehle first queue karo, phir second, ek worker first print karta hai, phir second, shutdown, awaitTermination return hota hai. Teesri line nahi hai jab tak wait do second se aage na badhe, aur yeh task aisa nahi karta.
 
-Shadowing ka matlab hai line suno aur uske saath bolo, awaaz se thoda peeche. Poora paragraph khatam hone ka wait mat karo. Paanch se dus line ek sitting hai. Agar freeze ho to pehle 0.75×, phir 1×.
+## Common mistakes
 
-:::speak
-voice: en-US
-line: Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai.
-line: Queue tab kaam aati hai jab saare workers busy hon. Task line mein khadi rehti hai.
-line: Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai.
-line: get tab tak agle line pe nahi jata jab tak result na aa jaye ya exception na ho.
-line: Shutdown ke baad submit RejectedExecutionException de sakta hai.
-line: Pool ke threads user threads hote hain. Woh JVM ko zinda rakhte hain.
-:::
-
-Is drill ki checklist: pace race nahi, comma pe pause, important word pe stress, lamba umm nahi, aur woh sound jo aap aksar badal dete ho. Phone pe ek note kaafi hai. Phir ruk jao.
+- Non-daemon threads ke pool pe shutdown bhoolna. Process upar reh sakta hai.
+- shutdownNow call karna jab queued tasks ko chalna ab bhi chahiye.
+- Do pool threads se submission order mein print expect karna. Woh order ek worker deta hai.
+- get ki ExecutionException ko ignore karna. Task fail hua, aur cause uske andar hai.
 
 ## Summary
 
-- **1. Pool aur naya thread.** Reuse ka matlab yeh hai. Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai. Numbers chhote rakho, kyunki bade number dimagh mein ghum jaate hain. Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai. Is dry run ko ek baar likhna chahiye, phir definition dobara bolni chahiye.
-- **2. submit aur Future.** Is rule ko ek bug ki tarah padho jo aap rokna chahte ho. Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai. Order 12 amount 100 receipt pe likha aata hai jab task return karti hai. Yahi Receipt hai, numbers ke saath, kyunki definition akeli adhoori rehti hai.
-- **3. shutdown.** Reviewer poochta hai ki Nayi task nahi ek request pe kya badalta hai. Shutdown ke baad submit RejectedExecutionException de sakta hai. Jawab sample se do, arrow wale diagram se nahi. Order 12 amount 100 wala result pehle le lo, phir door band karo.
-- **4. Ek worker ka order.** Shabd aur asar alag karo. Shabd Submit order hai. Ek worker queue ko order mein khali karta hai. Doosra task pehle wale ke beech mein nahi ghushta. Order 12 ki ek task 60 phir 40 jodti hai aur total 100 deti hai. Jo insaan sirf shabd bolta hai aur order 12 amount 100 nahi dikha pata, woh interview ke liye taiyaar nahi hota.
-- **5. Edge.** Boundary: Har request pe new Thread likhna pool nahi hai. Woh wahi mehnga raasta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+- Pool worker threads ka maalik hai. Aap new Thread ki jagah tasks submit karte ho.
+- shutdown naya kaam reject karta hai aur jo pehle se submit hai use khatam karta hai.
+- Future.get wait karta hai aur value return karta hai, ya ExecutionException throw karta hai.
+- Ek worker tasks ko submission order mein chalata hai. PoolOrder pehle first, phir second print karta hai.
+- awaitTermination pool ka wait karta hai. Yahi join hai jab Thread aapke haath mein na ho.
 
-## Practice Questions
+## Practice
 
-1. Seedha result kya hai, aur boundary pe kya toot ta hai?
-
-:::answer
-**Jawab:** Seedha jawab: Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai. Sample: Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Task yahi sample hai.
-2. Rule lagao: Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai.
-3. Sample ka result nikaalo: Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai.
-4. Uske baad boundary likho: Har request pe new Thread likhna pool nahi hai. Woh wahi mehnga raasta hai.
-
-**Edges:** Boundary: Har request pe new Thread likhna pool nahi hai. Woh wahi mehnga raasta hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-2. Reviewer Queue ka dry run maangta hai. Order 12 amount 100 se shuru karo. Page pe kya likhoge?
+1. PoolResult kya print karta hai, aur kaun si call number return karti hai?
 
 :::answer
-**Jawab:** Seedha jawab: Queue tab kaam aati hai jab saare workers busy hon. Task line mein khadi rehti hai. Sample: Order 12 amount 100 single worker pe turant chal sakta hai kyunki queue khali hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Submit yahi sample hai.
-2. Rule lagao: Queue tab kaam aati hai jab saare workers busy hon. Task line mein khadi rehti hai.
-3. Sample ka result nikaalo: Order 12 amount 100 single worker pe turant chal sakta hai kyunki queue khali hai.
-4. Uske baad boundary likho: Unbounded queue memory kha sakti hai. Reject policy soch kar chuno.
-
-**Edges:** Boundary: Unbounded queue memory kha sakti hai. Reject policy soch kar chuno. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Woh 100 print karta hai. future.get() 40 + 60 return karta hai. shutdown finally mein hai taaki worker exit kar sake.
 :::
 
-3. Receipt amount 100 wali order 12 ka result kyun badalta hai, aur kaun sa input alag treat hona chahiye?
+2. PoolOrder second se pehle first kyun print karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai. Sample: Order 12 amount 100 receipt pe likha aata hai jab task return karti hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Submit yahi sample hai.
-2. Rule lagao: Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai.
-3. Sample ka result nikaalo: Order 12 amount 100 receipt pe likha aata hai jab task return karti hai.
-4. Uske baad boundary likho: Future ko ignore kar doge to exception task ke andar kho jayegi.
-
-**Edges:** Boundary: Future ko ignore kar doge to exception task ke andar kho jayegi. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Pool mein ek thread hai. Woh pehla submitted task khatam karta hai, phir doosra shuru karta hai.
 :::
 
-4. get phir aage ko haath se chalao. Id 12 hai aur amount 100 hai. Yeh phir bhi kahan fail ho sakta hai?
+3. shutdown kya refuse karta hai?
 
 :::answer
-**Jawab:** Seedha jawab: get tab tak agle line pe nahi jata jab tak result na aa jaye ya exception na ho. Sample: Order 12 ka amount 100 get se milta hai, phir print hota hai.
-
-1. Inputs likho: order id 12 aur amount 100. Node Get yahi sample hai.
-2. Rule lagao: get tab tak agle line pe nahi jata jab tak result na aa jaye ya exception na ho.
-3. Sample ka result nikaalo: Order 12 ka amount 100 get se milta hai, phir print hota hai.
-4. Uske baad boundary likho: Task ke andar exception ExecutionException mein lapet kar aati hai. Use khali mat nigalna.
-
-**Edges:** Boundary: Task ke andar exception ExecutionException mein lapet kar aati hai. Use khali mat nigalna. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
+Naye tasks. Jo tasks pehle se submit hain woh chalte hain. shutdownNow woh call hai jo kaam rokne ki koshish karti hai.
 :::
 
-5. Nayi task nahi ka code padhte waqt order 12 ka kya hota hai, aur bad input pe kya bolte ho?
-
-:::answer
-**Jawab:** Seedha jawab: Shutdown ke baad submit RejectedExecutionException de sakta hai. Sample: Order 12 amount 100 wala result pehle le lo, phir door band karo.
-
-1. Inputs likho: order id 12 aur amount 100. Node Running yahi sample hai.
-2. Rule lagao: Shutdown ke baad submit RejectedExecutionException de sakta hai.
-3. Sample ka result nikaalo: Order 12 amount 100 wala result pehle le lo, phir door band karo.
-4. Uske baad boundary likho: Business code ke beech mein shutdown galat jagah hai. Woh lifecycle ka kaam hai.
-
-**Edges:** Boundary: Business code ke beech mein shutdown galat jagah hai. Woh lifecycle ka kaam hai. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-6. Ek fresher ko Process ruk sake sikhao: ek success order 12 amount 100, aur ek failure. Dono bolo.
-
-:::answer
-**Jawab:** Seedha jawab: Pool ke threads user threads hote hain. Woh JVM ko zinda rakhte hain. Sample: Order 12 amount 100 print ho chuka ho aur shutdown na ho to terminal wapas nahi aata.
-
-1. Inputs likho: order id 12 aur amount 100. Node Worker yahi sample hai.
-2. Rule lagao: Pool ke threads user threads hote hain. Woh JVM ko zinda rakhte hain.
-3. Sample ka result nikaalo: Order 12 amount 100 print ho chuka ho aur shutdown na ho to terminal wapas nahi aata.
-4. Uske baad boundary likho: shutdown aur shutdownNow alag hain. Result chahiye to pehle get, phir soft shutdown.
-
-**Edges:** Boundary: shutdown aur shutdownNow alag hain. Result chahiye to pehle get, phir soft shutdown. Zero, missing, empty, ya repeat input ko success mat maan lena. Order 12 amount 100 sirf happy path hai.
-:::
-
-## Assignment
-
-ExecutorService pe ek chhota note likho. Kam se kam char line hon, aur Amazon ka koi private number mat likhna.
-
-## Q&A
+## Interview Q&A
 
 :::qa
-Receipt kya hai, ek aisi definition mein jo fresher dohra sake?
+Pool JVM ko zinda kyun rakh sakta hai?
 ---
-Future ek receipt hai. Kaam abhi chalu ho ya queue mein ho, receipt haath mein hai. Order 12 amount 100 receipt pe likha aata hai jab task return karti hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Future ko ignore kar doge to exception task ke andar kho jayegi. Happy path aur break dono chahiye.
+newSingleThreadExecutor ka worker daemon nahi hai. shutdown, ya executor pe close, woh hai jo worker ko khatam hone deta hai aur process ko exit.
 :::
 
 :::qa
-get phir aage ko ek chhota example pe kaise dry-run karoge?
+shutdown aur shutdownNow mein kya farak hai?
 ---
-get tab tak agle line pe nahi jata jab tak result na aa jaye ya exception na ho. Order 12 ka amount 100 get se milta hai, phir print hota hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Task ke andar exception ExecutionException mein lapet kar aati hai. Use khali mat nigalna. Happy path aur break dono chahiye.
+shutdown naye tasks lena band karta hai aur jo queue mein hain unhe chalata hai. shutdownNow chal rahe tasks ko interrupt karne ki koshish bhi karta hai aur jo start nahi hue unhe chhod deta hai.
 :::
 
 :::qa
-Agar team Nayi task nahi ki boundary ignore kare to kaun sa bug ship hota hai?
+Task kahan chalta hai, aur get kahan?
 ---
-Shutdown ke baad submit RejectedExecutionException de sakta hai. Order 12 amount 100 wala result pehle le lo, phir door band karo. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Business code ke beech mein shutdown galat jagah hai. Woh lifecycle ka kaam hai. Happy path aur break dono chahiye.
+Task pool thread pe chalta hai. get caller pe chalta hai aur sirf wait karta hai. get ke caller ke andar print task wala thread nahi hai.
 :::
 
 :::qa
-Process ruk sake ke liye sirf happy path interview mein kamzor jawab kyun hai?
+awaitTermination kis ka wait karta hai?
 ---
-Pool ke threads user threads hote hain. Woh JVM ko zinda rakhte hain. Order 12 amount 100 print ho chuka ho aur shutdown na ho to terminal wapas nahi aata. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. shutdown aur shutdownNow alag hain. Result chahiye to pehle get, phir soft shutdown. Happy path aur break dono chahiye.
+Woh tab tak wait karta hai jab tak shutdown ke baad maujood tasks khatam na hon, ya timeout na ho. PoolOrder do second use karta hai, aur yeh do prints uske andar khatam hote hain.
 :::
 
 :::qa
-Reuse samjhate waqt asli company ke baare mein kya gadhna nahi chahiye?
+Task exception kaise dikhta hai?
 ---
-Reuse ka matlab hai thread mar nahi jata. Woh agli task ka wait karta hai. Order 12 amount 100 ek worker pe chalta hai aur woh worker shutdown tak rehta hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
-
-Boundary alag se bolo. Har request pe new Thread likhna pool nahi hai. Woh wahi mehnga raasta hai. Happy path aur break dono chahiye.
+Future.get ExecutionException throw karta hai. getCause call karo taaki woh exception dikhe jo task ne throw kiya. Jo Future aap kabhi na padho woh failure chhupa sakta hai.
 :::
 
-:::qa
-Queue ke liye kaun se chhote number likhte ho, aur wohi kyun?
----
-Queue tab kaam aati hai jab saare workers busy hon. Task line mein khadi rehti hai. Order 12 amount 100 single worker pe turant chal sakta hai kyunki queue khali hai. Yahi woh chhota dry run hai jo interview mein pehle bolna chahiye, kyunki bade architecture ke shabd se pehle rule dikhna chahiye.
+## Problems
 
-Boundary alag se bolo. Unbounded queue memory kha sakti hai. Reject policy soch kar chuno. Happy path aur break dono chahiye.
-:::
+Ab yeh padho. Yeh Java 21 ke pages hain: Thread, wait, happens-before, locks, atomics, pools, concurrent maps, aur virtual threads.
 
+1. [Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)
+2. [Object.wait](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html)
+3. [Happens-before](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html)
+4. [ReentrantLock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html)
+5. [AtomicInteger](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html)
+6. [ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html)
+7. [ConcurrentHashMap](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html)
+8. [Virtual threads](https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html)
