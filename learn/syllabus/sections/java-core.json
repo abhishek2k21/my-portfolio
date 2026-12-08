@@ -217,11 +217,9 @@
       "slug": "exceptions",
       "title": "Exceptions",
       "titleEn": "Exceptions",
-      "summary": "try, catch, throw, checked aur unchecked.",
-      "summaryEn": "try, catch, throw, checked and unchecked.",
-      "status": "soon",
-      "cover": "try, catch, finally, try-with-resources. Swallow mat karo. Table: checked vs unchecked.",
-      "coverEn": "try, catch, finally, try-with-resources. Do not swallow. Table: checked vs unchecked."
+      "summary": "try, catch, finally. Checked declare hoti hai. Unchecked nahi. Khali catch mat chhodo.",
+      "summaryEn": "try, catch, finally. Checked must be declared. Unchecked need not. Do not swallow the catch.",
+      "status": "ready"
     },
     {
       "slug": "wrapper-classes",

@@ -2,183 +2,147 @@
 title: Exceptions
 slug: exceptions
 section: java-core
-description: try, catch, throw, checked exceptions, aur unchecked exceptions.
-tags: [exceptions, try, catch]
+description: Exception woh failure hai jise pakda ja sake. Checked failure declare honi chahiye. Unchecked ko zaroorat nahi. finally aur close phir bhi chalte hain.
+tags: [exceptions, try, checked]
+template: concept
 ---
 
 ## Why it matters
 
-Exception ek aisi khabar hai jo method ke normal return ko beech mein kaat deti hai. Abhishek, `take` jab balance se zyada amount dekhta hai, to woh minus balance return nahi karta. Woh exception phenkta hai. Caller ya to use pakadta hai, ya program stack trace ke saath ruk jaata hai. Yeh ordinary `return` se alag rasta hai.
-
-Is chapter mein teen hisse hain. Pehle exception kya hai, aur `Exception` aur `Error` alag kyun hain. Phir `try`, `catch`, aur `finally`. Ant mein `throw` aur `throws`, unchecked exception, checked exception, aur ek chhoti custom class. Beech mein ek rule baar baar aayega: khali `catch` se exception ko mat nigal jaana.
-
-Backend mein yeh khabar hi payment ko safe rakhti hai. UPI se 140 nikalna jab balance 100 hai, to "ok" print hona jhoot hai. Card charge tab tak aage nahi badhna chahiye jab tak rule pass na ho. Exception us jhoot ko chup rehne nahi deta, bas tab, jab aap use pakad ke dikhao. Pakad ke khaali chhod doge to jhoot wapas aa jaata hai, bina line ke.
+Fee method jo bure amount pe `-1` return kare, har caller ko woh magic number yaad rakhna padta hai, aur ek caller us `-1` ko total mein jod dega. Throw hui failure galti se jud nahi sakti. Caller use sambhale ya program ek naam wali jagah pe ruke. Interviewer checked aur unchecked, `throw` aur `throws`, apni chhoti type, aur `finally` ya try-with-resources chahta hai taaki gate phir bhi band ho. Asli job mein payment call negative amount ko naam wali failure se mana karti hai, aise sentinel se nahi jise agli line jod le.
 
 ## Definition
 
-Exception ek object hai jo normal path ko rokta hai. try risky call ko gherata hai. catch ek type sambhalta hai. finally chalta hai chahe try safal ho ya na ho. throw exception uthata hai. throws ek checked exception declare karta hai jise caller ko sambhalna hai. RuntimeException unchecked hai. SLF4J logging API hai: aapka code Logger se maangta hai, aur slf4j-simple jaisa binding line likhta hai.
+Exception woh object hai jiska matlab yeh operation fail hua. `throw` use bhejta hai. `try` block dekhta hai. `catch` ek type sambhalta hai. `finally` baad mein chalta hai, chahe try safal ho ya catch chala ho.
+
+Library ki desk socho. Bhari shelf pehle `false` return karti thi. Exception clerk ka line rokna hai aur likhi hui wajah dena, woh chupka false nahi jise aap ignore kar do. Note ka kya karna hai, woh phir bhi aap faisla karte ho.
+
+Chhota example: `pay(-5)` `BadFee` throw karti hai, catch `negative` print karta hai, aur `finally` `done` print karta hai.
+
+## How it works
+
+### throw aur do parivaar
+
+`throw new BadFee("negative")` object banata hai aur method turant chhod deta hai. Us method ki baad ki lines nahi chalti. `BadFee extends Exception`, isliye yeh checked hai. Method ko `throws BadFee` likhna padta hai, aur caller ko catch karna padta hai ya `throws` declare karna padta hai. Compiler yeh zabardasti karta hai. Bhool jao to compile nahi hota. Checked ka point yahi hai: failure jise caller chup rehkar ignore na kar sake.
+
+`BadSlot extends RuntimeException`, isliye yeh unchecked hai. `at` `throws` nahi kehti. Caller catch kar sakta hai, aur compiler catch pe majboor nahi karta. Unchecked us toote hue use ke liye hai, jaise end ke baad ka index, jahan bug theek hona chahiye, har line pe handle nahi. Checked us failure ke liye hai jise sambhalne wale caller ko saamna karna hai, jaise negative fee jo galat input hai, loop ka bug nahi.
+
+`Exception` catch karke kuch na karna mat. Khali catch wajah nigal jata hai aur program aise chalta hai jaise fee theek ho. Programs `getMessage()` print karte hain. Yahi sabse chhota imaan daar handler hai. Asli desk message likh sakti hai. Woh message fenkti nahi.
+
+| | checked | unchecked |
+| --- | --- | --- |
+| Kya hai | Failure jise caller saamna kare | Failure jo aksar bug hai |
+| Syntax | `extends Exception`, aur `throws` | `extends RuntimeException`, `throws` zaroori nahi |
+| Kab use karo | Galat input jo caller theek kar sake | Toota index ya null jo aap bhejte hi nahi |
+| Speed ya memory | Object, sirf failure pe | Object, sirf failure pe |
+| Common pitfall | Har method pe `throws Exception` | Khali catch jo use chhupa de |
+
+Kaun sa chunoon? Negative fee checked hai, kyunki caller ko faisla karna hai. Shelf ke baad ka index unchecked hai, kyunki caller poochta hi nahi. Programming mistake pe checked mat use karo, aur jab `throw` hai to return code mat use karo.
+
+### finally aur close
+
+`finally` try ke baad chalta hai, aur catch ke baad bhi agar catch chala ho. `FeeCheck` `negative` print karta hai phir `done`. Use us step ke liye jo dono taraf hona chahiye. Doosra jawab return karne ke liye mat use karo. `finally` ke andar `return` asli result chhupa deta hai. Yeh programs `finally` se return nahi karte.
+
+Try-with-resources us value ke liye hai jise band hona hi hai. `try (Gate gate = new Gate())` block khatam hone pe `gate.close()` call karta hai, tab bhi jab block throw kare. `Gate implements AutoCloseable`, jo interfaces wale chapter ka interface hai, aur `close` `closed` print karta hai. Aap sirf `close` ke liye `finally` nahi likhte. Language karti hai. `AutoCloseable` ka `close` checked exception throw kar sakta hai. Yeh `close` nahi karta, isliye try ko catch nahi chahiye. Baad ka file chapter asli files aise band karega. Yeh chapter gate band karta hai taaki idea dikhe, disk ke bina.
+
+Library card bhari shelf pe `false` return karti thi. Woh theek chunav hai jab na ek aam jawab ho. `throw` tab use karo jab aage badhna jhoot ho, jaise negative fee dena. Har `if` ko try mein mat lapeto. False return jise caller check kare, nigla hua exception nahi. Khali catch hai.
 
 ## Example
 
-Brute force stack trace print karke aage badhta hai, ya Exception pakad kar type chhupa deta hai. Better step specific type pakadta hai, message rakhta hai, aur anjaan failure ko nikalne deta hai. Handled failure ka optimal record SLF4J se ek log line hai, business result mein mila hua System.out nahi. API wahi rehti hai agar baad mein binding badlo.
+Negative fee. Dono lines guess karo, `finally` samet.
 
-#### 1.1 Not a normal return
-
-Woh object ek exception hai. Is program mein type `IllegalArgumentException` hai, aur message `"not enough"` hai. `throw` ke baad us method ki baaki lines nahi chalti. Caller ke `try` ki baaki lines bhi nahi chalti. Control seedha matching `catch` pe jaata hai. Isliye `Withdraw` mein `"ok"` kabhi print nahi hota.
-
-```java Withdraw.java run
-public class Withdraw {
-    static int take(int balance, int amount) {
-        if (amount > balance) {
-            throw new IllegalArgumentException("not enough");
-        }
-        return balance - amount;
-    }
-
+```java FeeCheck.java run
+public class FeeCheck {
     public static void main(String[] args) {
-        // a too-big amount is caught instead of crashing the main flow
-        System.out.println(take(100, 40));
+        // the catch prints the reason; finally still runs
         try {
-            take(100, 140);
-            System.out.println("ok");
-        } catch (IllegalArgumentException ex) {
-            System.out.println("blocked");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-60
-blocked
-```
-
-#### 1.2 Exception versus Error
-
-`Throwable` ko catch karna aur bhi bada jaal hai, kyunki `Error` bhi usme aa jaati hai. Use chhod do. Aapko business ka rasta `Exception` se milta hai. JVM ki aakhri haalat `Error` se milti hai. Dono ko ek `catch` mein mat milaao.
-
-#### 2.1 catch the type you expect
-
-`ReadAge` doosra style dikhata hai. Yahan exception ko `blocked` jaisa word nahi milta. Method ek sentinel `-1` return karta hai. `"21"` number ban jaata hai. `"ab"` number nahi hai, isliye `parseInt` `NumberFormatException` phenkta hai, aur catch `-1` de deta hai.
-
-```java ReadAge.java run
-public class ReadAge {
-    static int parse(String text) {
-        try {
-            return Integer.parseInt(text);
-        } catch (NumberFormatException ex) {
-            return -1;
+            System.out.println(pay(-5));
+        } catch (BadFee e) {
+            System.out.println(e.getMessage());
+        } finally {
+            System.out.println("done");
         }
     }
 
-    public static void main(String[] args) {
-        // "ab" is not a number
-        System.out.println(parse("21"));
-        System.out.println(parse("ab"));
+    static int pay(int rupees) throws BadFee {
+        if (rupees < 0) {
+            throw new BadFee("negative");
+        }
+        return rupees;
     }
 }
-```
 
-**Expected output**
-
-```output
-21
--1
-```
-
-Ek se zyada catch ho sakte hain. Child type wala catch upar likho, parent neeche. Ulta likhoge to upar wala catch neeche wale ko kabhi mauka nahi dega, aur compiler unreachable catch bolega. Is chapter ke programs ko ek catch kaafi hai.
-
-Khali catch exception nigal jaata hai.
-
-```text
-try {
-    take(100, 140);
-} catch (IllegalArgumentException ex) {
-}
-```
-
-#### 2.2 finally
-
-```text
-try {
-    openFile();
-} catch (IOException ex) {
-    System.out.println("read failed");
-} finally {
-    closeFile();
-}
-```
-
-`finally` ke andar naya `return` mat rakho. Woh try ka return ya asli exception ko dhak sakta hai. Saaf karo, aur jawab try ya catch ko dene do. `System.exit` ya JVM ka crash `finally` ko mauka nahi deta. Ordinary exception aur ordinary return dono `finally` tak pahunchte hain.
-
-#### 3.1 Unchecked
-
-`throw` abhi exception banata aur bhejta hai. `throws` method ke signature pe likha hota hai aur caller ko batata hai ki yeh method woh exception nikaal sakta hai. Dono spelling paas mein hain. Kaam alag hai. `throw` ek line ka action hai. `throws` poore method ka wada hai.
-
-Unchecked exception `RuntimeException` ki family hai. `IllegalArgumentException` unchecked hai. `Withdraw.take` pe `throws` nahi likha, aur `main` pehle call ko try mein bhi nahi daalta. Compiler naraz nahi hota. Doosri call ko humne khud try mein daala, kyunki hamein `blocked` print karna tha, compiler ne zabardasti nahi ki.
-
-`ReadAge` bhi unchecked ko pakadta hai. `parseInt` `throws` ki maang `parse` pe nahi karta. Humne phir bhi catch likha, kyunki `"ab"` ek expected kharab input hai, crash nahi. Expected kharab input aur unexpected bug mein farak rakho. Expected ko naam wale catch se pakdo. Unexpected ko khaali catch mein mat daalo.
-
-#### 3.2 Checked and a custom exception
-
-Checked exception `Exception` ko extend karti hai aur `RuntimeException` ko nahi. Compiler caller se kehta hai: pakdo, ya apne `throws` mein likho. `LowBalance` aisi class hai. `take` pe `throws LowBalance` likha hai. `main` try ke bina compile nahi hoga, jab tak `main` khud `throws LowBalance` na likhe.
-
-```java SafeWithdraw.java run
-class LowBalance extends Exception {
-    LowBalance(String message) {
+class BadFee extends Exception {
+    BadFee(String message) {
         super(message);
     }
 }
+```
 
-public class SafeWithdraw {
-    static int take(int balance, int amount) throws LowBalance {
-        if (amount > balance) {
-            throw new LowBalance("low");
-        }
-        return balance - amount;
-    }
+**Expected output**
 
+```output
+negative
+done
+```
+
+`pay(-5)` return se pehle throw karti hai. `println(pay(-5))` nahi chalta, isliye `-5` print nahi hota aur kisi cheez mein judta nahi. Catch `BadFee` se milta hai kyunki wahi type throw hui. `getMessage()` woh string hai jo `super` ko mili. `finally` catch ke baad `done` print karta hai. Catch hata do to yeh file compile nahi hogi, kyunki `BadFee` checked hai. Fix yeh catch hai, `-1` ka return nahi.
+
+End ke baad ka index unchecked hai. Line guess karo.
+
+```java SlotCheck.java run
+public class SlotCheck {
     public static void main(String[] args) {
-        // LowBalance is checked, so main must catch it
+        // unchecked: no throws on at, the catch is a choice
         try {
-            System.out.println(take(80, 30));
-            take(80, 90);
-        } catch (LowBalance ex) {
-            System.out.println(ex.getMessage());
+            System.out.println(at(2));
+        } catch (BadSlot e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    static int at(int index) {
+        if (index > 1) {
+            throw new BadSlot("past end");
+        }
+        return index;
+    }
+}
+
+class BadSlot extends RuntimeException {
+    BadSlot(String message) {
+        super(message);
+    }
+}
+```
+
+**Expected output**
+
+```output
+past end
+```
+
+`at` `throws` declare nahi karti. Compiler `main` ko bina try call karne deta hai. Yeh `main` phir bhi catch karti hai, isliye program rukne ki jagah message print karta hai. Woh catch chunav hai. Do slots ki shelf (index 0 aur 1) pe index 2 caller ka bug hai. Caller ko theek karna hamesha catch karne se behtar hai. Message se aap seekhte hue bug dekhte ho.
+
+Gate khud band hoti hai. Dono lines guess karo.
+
+```java CloseGate.java run
+public class CloseGate {
+    public static void main(String[] args) {
+        // close runs when the try block ends
+        try (Gate gate = new Gate()) {
+            System.out.println(gate.pass());
         }
     }
 }
-```
 
-**Expected output**
+class Gate implements AutoCloseable {
+    String pass() {
+        return "in";
+    }
 
-```output
-50
-low
-```
-
-Custom class tab banao jab bana-banaaya type galat baat kare. `IllegalArgumentException` "argument kharab hai" kehta hai. `LowBalance` "balance kam hai" kehta hai. Naam hi document hai. Constructor mein `super(message)` bhoologe to `getMessage()` null dega, chahe aapne `"low"` socha ho. Parent ke paas message pahunchna chahiye.
-
-> Yaad rakho: throw normal return nahi hai. Jo exception expect karte ho usi ko catch karo, aur khaali catch se use mat niglo.
-
-### Logging with SLF4J
-
-SLF4J is the API. The simple binding writes the line. Set the log file to standard output before the first logger is created, or the line goes to the error stream and the check misses it.
-
-```java LogDemo.java run
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-public class LogDemo {
-    public static void main(String[] args) {
-        // point the simple binding at stdout before the first logger
-        System.setProperty("org.slf4j.simpleLogger.logFile", "System.out");
-        System.setProperty("org.slf4j.simpleLogger.showDateTime", "false");
-        Logger log = LoggerFactory.getLogger(LogDemo.class);
-        log.info("order saved");
-        log.warn("retry once");
+    public void close() {
+        System.out.println("closed");
     }
 }
 ```
@@ -186,164 +150,79 @@ public class LogDemo {
 **Expected output**
 
 ```output
-[main] INFO LogDemo - order saved
-[main] WARN LogDemo - retry once
+in
+closed
 ```
 
+`pass` pehle print hota hai. Block chhodte hi `close` chalti hai, isliye `closed` doosra hai. Aapne `finally` nahi likha. `try` ke baad parentheses resource hain. Agar `pass` throw karti, `close` phir bhi chalti, aur exception aage badhti. Yeh `pass` throw nahi karti. Is try ke around khali catch nigalna hota. Yahan catch nahi kyunki safalta ko handler nahi chahiye.
 
-## Dry run
+Khud try karo. `pay(40)` usi try aur catch mein hai jo `FeeCheck` ka hai. Kya print hota hai, aur kya `finally` phir bhi chalta hai?
 
-Withdraw 60 print karta hai, safal change ke baad ka balance. ReadAge 21 print karta hai jab text parse hua. SafeWithdraw 50 print karta hai jab guard ne risky path mana kiya ya pichhla balance chhoda. LogDemo standard output pe do lines print karta hai: [main] INFO LogDemo - order saved aur [main] WARN LogDemo - retry once. Level aur message arguments hain. Binding ne thread name aur logger name likha.
+:::answer
+pay 40 return karti hai, isliye try 40 print karta hai. BadFee throw nahi hoti, isliye catch nahi chalta. finally phir bhi done print karta hai. Dono lines 40 aur done hain. finally sirf failure ke raaste ke liye nahi hai.
+:::
 
 ## Common mistakes
 
-- Khaali catch. Failure gayab ho jaati hai aur agli line safal dikhti hai.
-- Exception object kho kar log karna. Throwable logger ko do.
-- Logger us system property se pehle banana jo simple binding ko standard output pe point karti hai.
-- Programming bug ke liye checked exception, jaise null jise aap test kar chuke hone chahiye.
+- Buri fee pe `-1` return karna aur agli line ko use jodne dena.
+- Catch karke kuch na karna, taaki failure gayab ho.
+- Har method pe `throws Exception` taaki compiler chup rahe. Woh type likho jo aap sach mein throw karte ho.
+- Index ke bug pe checked exception. Woh unchecked hai.
+- `finally` ke andar `return`, jo try ka result chhupa deta hai.
+- `close` sirf safalta pe call karna aur try ke throw pe chhod dena. Try-with-resources dono taraf band karta hai.
 
 ## Summary
 
-- **1. What an exception is.** Normal return method ka planned jawab hai.
-- **2. try catch finally.** `try` un lines ko gher leta hai jahan se exception aa sakti hai.
-- **3. throw and throws.** `throw` abhi exception banata aur bhejta hai.
-- throw normal return nahi hai. Jo exception expect karte ho usi ko catch karo, aur khaali catch se use mat niglo.
-- Trace dubara padho, khali input aur ek item ka case bhi.
+- **throw.** Yeh method ko failure object ke saath chhodta hai. Caller ko normal return nahi milta.
+- **checked.** `extends Exception` `throws` aur catch ya doosra `throws` majboor karta hai.
+- **unchecked.** `extends RuntimeException` woh majboori nahi lagata. Tooti call ke liye use karo.
+- **finally.** Yeh try aur catch ke baad chalta hai. Isse return mat karo.
+- **close.** Try-with-resources block khatam hone pe `AutoCloseable` ka `close` call karta hai.
+
+Aage `int` ko object ka roop milta hai. `Integer` null ho sakta hai, aur do boxed values pe `==` do ints pe `==` jaisa sawal nahi. Woh cache wrapper chapter hai.
 
 ## Practice
 
-1. `take(100, 40)` 60 kyun deta hai, aur `take(100, 140)` ke baad `"ok"` print kyun nahi hota?
+1. `pay(-5)` message `negative` ke saath `BadFee` throw karti hai, aur caller ke paas pehle program wala try, catch, aur finally hai. Lines kya hain?
 
 :::answer
-**Jawab:** `take(100, 40)` 60 deta hai kyunki 100 mein se 40 nikalna valid hai. `take(100, 140)` ke baad `"ok"` isliye nahi chhapta kyunki amount balance se bada hai, `throw` call ko tod deta hai, aur control seedha `catch` pe jaata hai. `throw` normal return nahi hai.
-
-```java TakeBalanceAnswer.java run
-public class TakeBalanceAnswer {
-    static int take(int balance, int amount) {
-        if (amount > balance) {
-            throw new IllegalArgumentException("not enough");
-        }
-        return balance - amount;
-    }
-
-    public static void main(String[] args) {
-        // 140 is above 100, so the ok line never runs
-        System.out.println(take(100, 40));
-        try {
-            take(100, 140);
-            System.out.println("ok");
-        } catch (IllegalArgumentException ex) {
-            System.out.println("blocked");
-        }
-    }
-}
-```
-
-**Expected output**
-
-```output
-60
-blocked
-```
+negative, phir done. pay return nahi karti, isliye -5 print nahi hota. Catch getMessage print karta hai. finally catch ke baad chalta hai. Catch hataane se compile nahi hota, kyunki BadFee checked hai. Khali catch compile ho jata aur negative shabd chhupa deta. Yahi nigalna hai.
 :::
 
-2. `Exception` aur `Error` mein farak kya hai? `OutOfMemoryError` ko business catch mein kyun nahi rakhte?
+2. `at(2)` `BadSlot` throw karti hai, jo `RuntimeException` extend karti hai. `at` `throws` kyun chhod sakti hai, aur `SlotCheck` ka catch kya print karta hai?
 
 :::answer
-**Jawab:** `Exception` woh cheez hai jise program soch kar pakad sakta hai, jaise galat amount. `Error` JVM ki haalat batati hai, jaise `OutOfMemoryError`. Business catch mein `Error` nahi rakhte, kyunki memory khatam hone pe ek catch se payment theek nahi hoti. `Throwable` dono ka parent hai.
-
-```java ExceptionFamilyAnswer.java run
-public class ExceptionFamilyAnswer {
-    public static void main(String[] args) {
-        // Error and Exception are different branches under Throwable
-        System.out.println(RuntimeException.class.isAssignableFrom(IllegalArgumentException.class));
-        System.out.println(Exception.class.isAssignableFrom(OutOfMemoryError.class));
-        System.out.println(Error.class.isAssignableFrom(OutOfMemoryError.class));
-    }
-}
-```
-
-**Expected output**
-
-```output
-true
-false
-true
-```
-:::
-
-3. `ReadAge` `"ab"` pe `-1` kyun deta hai? Yeh sentinel kab kharab padega?
-
-:::answer
-**Jawab:** `ReadAge` `"ab"` pe `-1` deta hai kyunki `Integer.parseInt` us text ko number nahi bana pata, `NumberFormatException` phenkta hai, aur catch sentinel `-1` return karta hai.
-
-```java AgeSentinelAnswer.java run
-public class AgeSentinelAnswer {
-    static int parse(String text) {
-        try {
-            return Integer.parseInt(text);
-        } catch (NumberFormatException ex) {
-            return -1;
-        }
-    }
-
-    public static void main(String[] args) {
-        // -1 is both the failure flag and a real parse of the text "-1"
-        System.out.println(parse("21"));
-        System.out.println(parse("ab"));
-        System.out.println(parse("-1"));
-    }
-}
-```
-
-**Expected output**
-
-```output
-21
--1
--1
-```
+RuntimeException unchecked hai, isliye compiler throws ya catch pe majboor nahi karta. Catch optional hai aur yeh program use karta hai. Yeh past end print karta hai. Lambi marammat yeh hai ki at(2) us shelf pe na call karo jiska aakhri index 1 hai. Message se woh call dikhti hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-Exception normal return se alag kaise hai?
+Checked aur unchecked mein farak kya hai?
 ---
-Normal return woh number ya object hai jo method ne plan karke diya. `take(100, 40)` 60 deta hai. Exception us plan ko todti hai. `take(100, 140)` minus balance nahi deta. Woh `IllegalArgumentException` throw karta hai, aur try ki agli line `"ok"` skip ho jaati hai. Catch `blocked` print karta hai.
+Checked exception Exception extend karti hai, RuntimeException nahi. Jo method use throw kare use throws declare karna padta hai, aur caller ko catch karna padta hai ya throws declare karna padta hai. Compiler yeh zabardasti karta hai. Unchecked exception RuntimeException extend karti hai. Compiler catch pe majboor nahi karta. Checked tab jab caller ko galat input ka saamna ho, jaise negative fee. Unchecked tab jab call khud bug ho, jaise end ke baad ka index.
 :::
 
 :::qa
-Exception aur Error mein kya farak hai?
+Buri fee pe -1 return kyun nahi?
 ---
-Dono `Throwable` ke neeche hain. `Exception` aapke program ke rule aur input ki baat karti hai: kam balance, kharab text, band file. Inhe soch kar pakda ja sakta hai. `Error` JVM ki haalat hai, jaise memory khatam ya stack bhar jaana. Use ek business catch se theek nahi kiya jaata. `catch (Exception ex)` `Error` ko nahi pakadta.
+-1 normal int hai. Agli line use total mein jod sakti hai aur bug chhote number jaisa dikhta hai, failure nahi. throw new BadFee method ko bina return chhodta hai, isliye println bura amount jodta hi nahi. Catch message print karta hai. Jo caller catch bhool jaaye, checked type pe compile nahi hota. Magic return value compile hoti hai aur phir jhoot bolti hai.
 :::
 
 :::qa
-Checked aur unchecked exception ka farak kya hai?
+finally kab chalta hai?
 ---
-Unchecked exception `RuntimeException` ki family hai. `IllegalArgumentException` aur `NumberFormatException` unchecked hain. Compiler `try` ya `throws` ki maang nahi karta. `Withdraw.take` bina `throws` ke compile hota hai. Aap catch tab likhte ho jab aapka jawab ho, jaise `blocked` ya `-1`. Checked exception `Exception` ko extend karti hai aur `RuntimeException` ko nahi. `LowBalance` checked hai.
+Try ke baad, aur catch ke baad agar catch chala ho. FeeCheck catch se negative print karta hai aur finally se done. Agar pay(40) safal ho, try 40 print karta hai aur finally phir bhi done print karta hai. finally se return mat karo. Woh return try ya catch ki value ki jagah le leta hai. Jo step dono taraf hona ho, jaise log ki line, finally mein hai. Resource band karna try-with-resources mein hai.
 :::
 
 :::qa
-Khali catch exception ko kaise nigal jaata hai?
+try-with-resources kya jodta hai?
 ---
-Khaali braces wala catch compiler ko bolta hai ki exception handle ho gayi. Program agli line pe chala jaata hai. Na print, na log, na aage throw. `take(100, 140)` jaisa case gayab ho jaata hai. Baad mein lagta hai payment theek tha. Bug ka koi nishaan nahi bachta. `Withdraw` catch `blocked` print karta hai.
+try (Gate gate = new Gate()) block khatam hone pe close call karta hai, safalta pe bhi aur failure pe bhi. Gate AutoCloseable implement karti hai, woh interface jiski close method hook hai. Aap sirf band karne wala finally nahi likhte. CloseGate in print karta hai phir closed. Agar close khud checked exception throw kare to use sambhalna padta hai. Yeh close throw nahi karta, isliye try mein catch nahi. Asli files baad ke chapter mein yahi shape use karti hain.
 :::
 
 :::qa
-throw aur throws mein kya farak hai?
+Khali catch mein kya galat hai?
 ---
-`throw` ek line hai jo exception ka object banati aur abhi bhejti hai. `throw new LowBalance("low")` usi waqt method se bahar nikal jaata hai. Uske baad ki return line nahi chalti. `throws` method ke naam ke baad likha hota hai. Woh caller ko batata hai ki yeh checked exception nikal sakti hai.
+Exception banta hai, throw hota hai, aur phir fenk diya jata hai. Program aise chalta hai jaise pay chala ho. Message ki wajah gayab hai, isliye agla bug mushkil hai. Message print karo, ya exception ko jaane do, ya call theek karo. main ke upar Exception sirf isliye mat pakdo ki program chup rahe. FeeCheck BadFee pakadta hai, woh type jise woh samajhta hai, aur negative print karta hai.
 :::
-
-## Problems
-
-Ab yeh padho. Yeh is chapter ke official pages hain.
-
-1. [Exceptions](https://docs.oracle.com/javase/tutorial/essential/exceptions/index.html)
-2. [Catching exceptions](https://docs.oracle.com/javase/tutorial/essential/exceptions/catch.html)
-3. [The catch or specify requirement](https://docs.oracle.com/javase/tutorial/essential/exceptions/catchOrDeclare.html)
-4. [Throwable](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html)
-5. [SLF4J manual](https://www.slf4j.org/manual.html)
-6. [Try-with-resources](https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html)
