@@ -161,21 +161,17 @@
       "slug": "inheritance",
       "title": "Inheritance",
       "titleEn": "Inheritance",
-      "summary": "extends child ko parent ka behaviour deta hai.",
-      "summaryEn": "extends gives the child the parent's behaviour.",
-      "status": "soon",
-      "cover": "extends, super, constructors inherit nahi hote. Table: inheritance vs composition, chhota.",
-      "coverEn": "extends, super, constructors are not inherited. A short inheritance vs composition note."
+      "summary": "extends child ko parent ke methods deta hai. Constructors inherit nahi hote.",
+      "summaryEn": "extends gives the child the parent's methods. Constructors are not inherited.",
+      "status": "ready"
     },
     {
       "slug": "polymorphism",
       "title": "Polymorphism",
       "titleEn": "Polymorphism",
-      "summary": "Parent type ka reference child object pe child ki method chalata hai.",
-      "summaryEn": "A parent-type reference runs the child method on a child object.",
-      "status": "soon",
-      "cover": "Parent reference pe kaun si method chalti hai. Field hiding polymorphic nahi hoti.",
-      "coverEn": "Which method runs on a parent reference. Field hiding is not polymorphic."
+      "summary": "Parent variable child object pe child ki method chalata hai. Field nahi.",
+      "summaryEn": "A parent variable runs the child method. A field does not follow the object.",
+      "status": "ready"
     },
     {
       "slug": "project-library-card",
@@ -191,21 +187,17 @@
       "slug": "abstract-classes",
       "title": "Abstract classes",
       "titleEn": "Abstract Classes",
-      "summary": "Abstract class aadha blueprint hai. new seedha nahi hota.",
-      "summaryEn": "An abstract class is a half blueprint. You do not call new on it directly.",
-      "status": "soon",
-      "cover": "new seedha nahi. Abstract method child ko majboor karta hai. Table: abstract class vs interface.",
-      "coverEn": "No direct new. An abstract method forces the child. Table: abstract class vs interface."
+      "summary": "Abstract class aadha parent hai. new seedha nahi hota, aur child fare bharta hai.",
+      "summaryEn": "An abstract class is a half parent. You do not call new on it, and the child fills the fare.",
+      "status": "ready"
     },
     {
       "slug": "interfaces",
       "title": "Interfaces",
       "titleEn": "Interfaces",
-      "summary": "Interface method ke naam ka contract hai. Class implements karti hai.",
-      "summaryEn": "An interface is a contract of method names. A class implements it.",
-      "status": "soon",
-      "cover": "Contract, kai interfaces, default method sirf chhota. Table: abstract class vs interface.",
-      "coverEn": "A contract, many interfaces, a short note on default methods. Table: abstract class vs interface."
+      "summary": "Interface methods ka contract hai. Class kai contracts implement kar sakti hai.",
+      "summaryEn": "An interface is a contract of methods. A class can implement more than one.",
+      "status": "ready"
     },
     {
       "slug": "packages-and-access",

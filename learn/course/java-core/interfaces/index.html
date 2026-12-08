@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Interfaces — Java Core" data-title-en="Interfaces — Java Core" data-desc-hi="Interface methods ka contract hai. Class kai interfaces implement kar sakti hai, aur default method chhoti body rakh sakti hai." data-desc-en="An interface is a contract of methods. A class can implement several, and a default method can carry a small body." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Interfaces — Java Core</title>
+  <meta name="description" content="Interface methods ka contract hai. Class kai interfaces implement kar sakti hai, aur default method chhoti body rakh sakti hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a><ol class="chapter-nav"><li><a href="../../../course/java-core/what-is-java/" data-chapter-link="java-core/what-is-java"><span class="num">01</span><span class="lang-hi">Java kya hai</span><span class="lang-en">What Java Is</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/setup-hello-world/" data-chapter-link="java-core/setup-hello-world"><span class="num">02</span><span class="lang-hi">Setup aur Hello World</span><span class="lang-en">Setup and Hello World</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/jdk-jre-jvm/" data-chapter-link="java-core/jdk-jre-jvm"><span class="num">03</span><span class="lang-hi">JDK, JRE, aur JVM</span><span class="lang-en">JDK, JRE, and the JVM</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/program-anatomy/" data-chapter-link="java-core/program-anatomy"><span class="num">04</span><span class="lang-hi">Program ka shape</span><span class="lang-en">The Shape of a Program</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/variables/" data-chapter-link="java-core/variables"><span class="num">05</span><span class="lang-hi">Variables aur types</span><span class="lang-en">Variables and Types</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/operators/" data-chapter-link="java-core/operators"><span class="num">06</span><span class="lang-hi">Operators</span><span class="lang-en">Operators</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/reading-input/" data-chapter-link="java-core/reading-input"><span class="num">07</span><span class="lang-hi">Input padhna</span><span class="lang-en">Reading Input</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/conditionals/" data-chapter-link="java-core/conditionals"><span class="num">08</span><span class="lang-hi">Conditionals</span><span class="lang-en">Conditionals</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/loops/" data-chapter-link="java-core/loops"><span class="num">09</span><span class="lang-hi">Loops</span><span class="lang-en">Loops</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/arrays/" data-chapter-link="java-core/arrays"><span class="num">10</span><span class="lang-hi">Arrays</span><span class="lang-en">Arrays</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/marks-report/" data-chapter-link="java-core/marks-report"><span class="num">11</span><span class="lang-hi">Project Marks Report</span><span class="lang-en">Project Marks Report</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/strings/" data-chapter-link="java-core/strings"><span class="num">12</span><span class="lang-hi">Strings</span><span class="lang-en">Strings</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/string-builder/" data-chapter-link="java-core/string-builder"><span class="num">13</span><span class="lang-hi">StringBuilder</span><span class="lang-en">StringBuilder</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/methods/" data-chapter-link="java-core/methods"><span class="num">14</span><span class="lang-hi">Methods</span><span class="lang-en">Methods</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/classes-and-objects/" data-chapter-link="java-core/classes-and-objects"><span class="num">15</span><span class="lang-hi">Classes aur objects</span><span class="lang-en">Classes and Objects</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/constructors/" data-chapter-link="java-core/constructors"><span class="num">16</span><span class="lang-hi">Constructors</span><span class="lang-en">Constructors</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/this-keyword/" data-chapter-link="java-core/this-keyword"><span class="num">17</span><span class="lang-hi">this</span><span class="lang-en">The this Keyword</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/static-members/" data-chapter-link="java-core/static-members"><span class="num">18</span><span class="lang-hi">static</span><span class="lang-en">Static Members</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/encapsulation/" data-chapter-link="java-core/encapsulation"><span class="num">19</span><span class="lang-hi">Encapsulation</span><span class="lang-en">Encapsulation</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/inheritance/" data-chapter-link="java-core/inheritance"><span class="num">20</span><span class="lang-hi">Inheritance</span><span class="lang-en">Inheritance</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/polymorphism/" data-chapter-link="java-core/polymorphism"><span class="num">21</span><span class="lang-hi">Polymorphism</span><span class="lang-en">Polymorphism</span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">22</span><span class="lang-hi">Project: Library card</span><span class="lang-en">Project: Library Card</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/java-core/abstract-classes/" data-chapter-link="java-core/abstract-classes"><span class="num">23</span><span class="lang-hi">Abstract classes</span><span class="lang-en">Abstract Classes</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/interfaces/" aria-current="page" data-chapter-link="java-core/interfaces"><span class="num">24</span><span class="lang-hi">Interfaces</span><span class="lang-en">Interfaces</span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">25</span><span class="lang-hi">Packages aur access</span><span class="lang-en">Packages and Access</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">26</span><span class="lang-hi">Exceptions</span><span class="lang-en">Exceptions</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">27</span><span class="lang-hi">Wrapper classes</span><span class="lang-en">Wrapper Classes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">28</span><span class="lang-hi">Lists</span><span class="lang-en">Lists</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">29</span><span class="lang-hi">Sets</span><span class="lang-en">Sets</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">30</span><span class="lang-hi">Maps</span><span class="lang-en">Maps</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">31</span><span class="lang-hi">Comparable aur Comparator</span><span class="lang-en">Comparable and Comparator</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">32</span><span class="lang-hi">Generics</span><span class="lang-en">Generics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">33</span><span class="lang-hi">Project: Order book</span><span class="lang-en">Project: Order Book</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">34</span><span class="lang-hi">File I/O</span><span class="lang-en">File I/O</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">35</span><span class="lang-hi">Lambdas</span><span class="lang-en">Lambdas</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">36</span><span class="lang-hi">Functional interfaces</span><span class="lang-en">Functional Interfaces</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">37</span><span class="lang-hi">Streams</span><span class="lang-en">Streams</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">38</span><span class="lang-hi">Optional</span><span class="lang-en">Optional</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">39</span><span class="lang-hi">Multithreading</span><span class="lang-en">Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">40</span><span class="lang-hi">Concurrency basics</span><span class="lang-en">Concurrency Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">41</span><span class="lang-hi">JVM memory aur GC</span><span class="lang-en">JVM Memory and GC</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">42</span><span class="lang-hi">var</span><span class="lang-en">Local var</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">43</span><span class="lang-hi">Records</span><span class="lang-en">Records</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">44</span><span class="lang-hi">Project: Service notes</span><span class="lang-en">Project: Service Notes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">45</span><span class="lang-hi">Switch expressions</span><span class="lang-en">Switch Expressions</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">46</span><span class="lang-hi">Text blocks</span><span class="lang-en">Text Blocks</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">47</span><span class="lang-hi">Sealed classes</span><span class="lang-en">Sealed Classes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><span class="soon">Spring Boot <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Basics <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Case Studies <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Low Level Design &amp; Design Patterns <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Java Concurrency &amp; Multithreading <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">NoSQL, Redis &amp; Kafka <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">CS Fundamentals for Interviews <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-done-toggle data-chapter="java-core/interfaces" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Interfaces</span><span class="lang-en">Interfaces</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 24 of 47</p>
+      <p class="lede">Interface methods ka contract hai. Class kai interfaces implement kar sakti hai, aur default method chhoti body rakh sakti hai.</p>
+      <ul class="meta">
+        <li>9 min read</li>
+        <li><a class="tag" href="../../../search/?tag=interface">interface</a> <a class="tag" href="../../../search/?tag=implements">implements</a> <a class="tag" href="../../../search/?tag=default">default</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-implements-aur-public">implements, aur public</a></li><li><a href="#hi-default-aur-constant">default aur constant</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Bus ticket ke paas fare hai aur label hai. Woh do vaade hain, fields se bhara ek parent nahi. Agar dono vaade abstract classes hon, ticket dono ko extend nahi kar sakta, kyunki class ka ek parent hota hai. Woh dono interfaces implement kar sakta hai, aur gate ticket ko <code>Payable</code> ki tarah pakad sakti hai bina yeh jaane ki woh <code>Named</code> bhi hai. Interviewer woh baant chahta hai, aur yeh ki interface ka field asal mein kya hai. Asli job mein payment call ko sirf <code>fare()</code> chahiye, jo bus ticket aur baad ka koi card share kare jo ticket ho hi nahi.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Interface methods ke naam ka contract hai. Class contract <code>implements</code> karti hai aur bodies likhti hai. Interface construct nahi hota. Interface type ka variable kisi bhi class pe point kar sakta hai jo use implement kare.</p>
+<p>Ek ticket pe do mohar socho. Ek mohar kehti hai &quot;iske paise liye ja sakte hain&quot;. Doosri kehti hai &quot;iska label hai&quot;. Ticket mohar ki subclass nahi. Woh dono uthaye hai.</p>
+<p>Chhota example: <code>bus.fare()</code> <code>25</code> hai, <code>bus.label()</code> <code>bus</code> hai, aur <code>bus.slip()</code> <code>fare 25</code> hai, default method se.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-implements-aur-public"><a href="#hi-implements-aur-public">implements, aur public</a></h3>
+<p>Interface ki method public hoti hai. Class mein kamzor method mat likho. <code>public</code> ke bina <code>int fare()</code> implementation ki tarah compile nahi hoti, kyunki class ki method doosri classes se chhupi rehti jab contract kehta hai koi bhi call kar sake. Programs <code>public int fare()</code> likhte hain. Interface khud shabd <code>public</code> chhod sakta hai. Woh maan liya jata hai.</p>
+<p>Class ek class extend karti hai aur kai interfaces implement kar sakti hai. <code>BusTicket implements Payable, Named</code> legal hai. <code>extends Ticket</code> aur <code>extends Gate</code> saath legal nahi. Wahi limit hai jis wajah se fare ka vaada abstract class se hata jab doosra vaada aaya. Abstract class sahi parent rehti hai jab fields aur constructor chahiye. <code>Ticket</code> ne naam store kiya aur <code>super</code> chalaya. <code>Payable</code> dono nahi rakhta. Woh sirf <code>fare()</code> maangta hai.</p>
+<p><code>Payable card = new BusTicket()</code> wahi polymorphism hai jo parent variable ka tha. <code>card.fare()</code> aur <code>card.slip()</code> compile hote hain kyunki woh <code>Payable</code> pe hain. <code>card.label()</code> us variable pe compile nahi hota, kyunki <code>label</code> <code>Named</code> pe hai, <code>Payable</code> pe nahi. Object ke paas dono hain. Variable ek contract dekhta hai. Program mein cast nahi.</p>
+<h3 id="hi-default-aur-constant"><a href="#hi-default-aur-constant">default aur constant</a></h3>
+<p><code>default</code> method ki body interface pe hoti hai. <code>slip()</code> <code>&quot;fare &quot; + fare()</code> return karti hai. Jo class <code>slip</code> na likhe, uske paas phir bhi hai. Apni <code>slip</code> tab likho jab us ticket ka vakya alag hona chahiye. Default isliye hai taaki chhota shared vakya abstract class pe majboor na kare. Yeh user state ke fields chhupane ki jagah nahi. Static wale chapter ne pehle hi kaha tha user ka naam ek shared slot mein nahi hota.</p>
+<p>Interface ka field <code>public static final</code> hota hai chahe aap sirf <code>int BUS = 25</code> likho. Interface pe ek <code>BUS</code> hai, har ticket pe ek nahi. <code>Fare.BUS</code> <code>25</code> print karta hai. <code>Fare.BUS = 30</code> compile nahi hota. Yeh constant hai, variables wale chapter ka <code>final</code> aur static wale chapter ka ek slot. Yeh instance field nahi. Agar har ticket ka apna fare number alag ho sake, woh number <code>fare()</code> ka return hai, ya class ka field, interface ka field nahi.</p>
+<table><thead><tr><th></th><th>abstract class</th><th>interface</th></tr></thead><tbody><tr><td>Kya hai</td><td>Parent jisme fields, constructor, aur methods hon, kuch abstract</td><td>Methods ka contract, instance fields ke bina</td></tr><tr><td>Syntax</td><td><code>abstract class Ticket</code> aur <code>class BusTicket extends Ticket</code></td><td><code>interface Payable</code> aur <code>class BusTicket implements Payable, Named</code></td></tr><tr><td>Kab use karo</td><td>Shared naam, <code>super</code>, aur ek is-a parent</td><td>Ek capability, aur uske saath doosri</td></tr><tr><td>Speed ya memory</td><td>Object ke fields us parent pe rehte hain</td><td>Interface khud per-object field nahi deta</td></tr><tr><td>Common pitfall</td><td>Do ko extend karna, jo compile nahi hota</td><td><code>int BUS = 25</code> ko har ticket ka field samajhna</td></tr></tbody></table>
+<p>Kaun sa chunoon? Ek parent jo naam aur constructor ka malik ho, abstract class hai. Fare jo aisi cheez pe lag sake jo ticket na ho, interface hai. Jab dono chahiye, ek class extend karo aur interfaces implement karo. <code>label</code> ke liye doosra parent mat banao.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Ek class, do interfaces, aur default slip. Teen lines guess karo.</p>
+<figure class="code"><figcaption><span>PaySlip.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PaySlip {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one class, two interfaces, and a default slip</span>
+        BusTicket bus = <span class="tok-k">new</span> BusTicket();
+        System.out.println(bus.fare());
+        System.out.println(bus.label());
+        System.out.println(bus.slip());
+    }
+}
+
+<span class="tok-k">interface</span> Payable {
+    <span class="tok-k">int</span> fare();
+
+    <span class="tok-k">default</span> String slip() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;fare &quot;</span> + fare();
+    }
+}
+
+<span class="tok-k">interface</span> Named {
+    String label();
+}
+
+<span class="tok-k">class</span> BusTicket <span class="tok-k">implements</span> Payable, Named {
+    <span class="tok-k">public</span> <span class="tok-k">int</span> fare() {
+        <span class="tok-k">return</span> <span class="tok-n">25</span>;
+    }
+
+    <span class="tok-k">public</span> String label() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;bus&quot;</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>25
+bus
+fare 25</code></pre></figure>
+<p><code>fare</code> aur <code>label</code> do contract hain, isliye class pe dono methods <code>public</code> hain. <code>slip</code> <code>BusTicket</code> pe likhi nahi. Default usi object pe <code>fare()</code> call karti hai aur <code>fare 25</code> banati hai. Jo class <code>fare</code> pe <code>public</code> bhool jaaye, woh compile nahi hogi. Fix method pe shabd <code>public</code> hai, jo program mein pehle se hai. Class ne doosra parent extend nahi kiya.</p>
+<p>Variable interface hai. Dono lines guess karo. Yahan <code>label</code> call nahi hoti.</p>
+<figure class="code"><figcaption><span>PayRef.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PayRef {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the variable is the interface; fare and slip are on it</span>
+        Payable card = <span class="tok-k">new</span> BusTicket();
+        System.out.println(card.fare());
+        System.out.println(card.slip());
+    }
+}
+
+<span class="tok-k">interface</span> Payable {
+    <span class="tok-k">int</span> fare();
+
+    <span class="tok-k">default</span> String slip() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;fare &quot;</span> + fare();
+    }
+}
+
+<span class="tok-k">class</span> BusTicket <span class="tok-k">implements</span> Payable {
+    <span class="tok-k">public</span> <span class="tok-k">int</span> fare() {
+        <span class="tok-k">return</span> <span class="tok-n">25</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>25
+fare 25</code></pre></figure>
+<p><code>card</code> <code>Payable</code> hai. Dono calls us contract pe hain, isliye compile hoti hain, aur object <code>fare</code> deta hai. <code>slip</code> phir default hai. Call <code>card.label()</code> is file mein nahi kyunki is <code>Payable</code> pe <code>label</code> nahi, aur compiler use mana kar deta. <code>Named</code> variable ke type mein jodo jab label chahiye. Cast mat karo.</p>
+<p><code>BUS</code> ek constant hai. Dono numbers guess karo.</p>
+<figure class="code"><figcaption><span>FareBoard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FareBoard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// BUS is a public static final constant on the interface</span>
+        System.out.println(Fare.BUS);
+        BusTicket bus = <span class="tok-k">new</span> BusTicket();
+        System.out.println(bus.fare());
+    }
+}
+
+<span class="tok-k">interface</span> Fare {
+    <span class="tok-k">int</span> BUS = <span class="tok-n">25</span>;
+
+    <span class="tok-k">int</span> fare();
+}
+
+<span class="tok-k">class</span> BusTicket <span class="tok-k">implements</span> Fare {
+    <span class="tok-k">public</span> <span class="tok-k">int</span> fare() {
+        <span class="tok-k">return</span> BUS;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>25
+25</code></pre></figure>
+<p><code>Fare.BUS</code> constant hai. <code>fare()</code> wahi number return karti hai, isliye dono lines <code>25</code> hain. Doosri ticket class jo <code>40</code> return kare, <code>BUS</code> nahi badlega. Constant ticket ka field nahi. <code>Fare.BUS = 30</code> compile nahi hota, kyunki field final hai. Har ticket ke number ka fix class ka field hai ya alag return, <code>BUS</code> pe assignment nahi.</p>
+<p>Khud try karo. <code>Payable card = new BusTicket()</code> jaise <code>PayRef</code> mein, aur <code>Named</code> doosra interface hai jise class implement nahi karti. Kya <code>card.slip()</code> compile hota hai, aur kya <code>card.label()</code> compile hota hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>card.slip() compile hota hai aur fare 25 print karta hai, kyunki slip Payable pe default hai aur fare 25 return karti hai. card.label() compile nahi hota. label Payable pe nahi, aur yeh class Named implement nahi karti. Variable sirf woh contract dekhta hai jis se woh declare hua hai. Named implement karo aur object ko Named variable mein, ya class type mein, rakho jab label chahiye.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Class ki method bina <code>public</code> likhna. Contract public hai, isliye body public honi chahiye.</li><li>Do classes extend karna kyunki do contract chahiye the. Do interfaces implement karo.</li><li><code>new Payable()</code> call karna. Interface construct nahi hota. Class ko <code>new</code> karo.</li><li><code>int BUS = 25</code> ko har object ka fare samajhna. Yeh ek final constant hai.</li><li><code>Payable</code> variable pe <code>label</code> call karna. Variable sirf <code>Payable</code> dekhta hai.</li><li>User ka naam default method ke chhupe static slot mein rakhna. Default method <code>fare()</code> call kar sakti hai. Use yeh store nahi karna chahiye ki user kaun hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Contract.</strong> Interface methods ke naam rakhta hai. Class bodies likhti hai aur <code>public</code> use karti hai.</li><li><strong>Kai mohar.</strong> Class ek class extend karti hai aur kai interfaces implement kar sakti hai.</li><li><strong>Variable.</strong> <code>Payable</code> variable <code>fare</code> aur <code>slip</code> call kar sakta hai. <code>label</code> tabhi jab woh method <code>Payable</code> pe ho.</li><li><strong>default.</strong> Chhoti body interface pe reh sakti hai. Class use leti hai jab tak apni na likhe.</li><li><strong>Constant.</strong> Interface ka field <code>public static final</code> hai. Yeh har object ka fare nahi.</li></ul>
+<p>Library card wala project Coming soon rehta hai. Likha jaayega to strings, classes, aur <code>equals</code> versus <code>==</code> use karega. Us project ke baad packages aur access hain, jo abhi bhi Coming soon hain.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>BusTicket</code> <code>Payable</code> aur <code>Named</code> implement karti hai. <code>fare</code> <code>25</code> return karti hai aur <code>label</code> <code>bus</code>. <code>slip</code> default hai. Teen calls kya print karti hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>25, phir bus, phir fare 25. fare aur label class ki methods hain, dono public. slip class pe likhi nahi. Default fare() call karti hai aur aage shabd fare jodti hai. new Payable() compile nahi hota. new BusTicket() hota hai.</p></div></details>
+<ol start="2"><li>Interface kehti hai <code>int BUS = 25</code>. <code>Fare.BUS</code> kya print karta hai, aur kya hota hai agar line <code>Fare.BUS = 30</code> assign kare?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Fare.BUS 25 print karta hai. Assignment compile nahi hoti. Interface ka field public, static, aur final hai, isliye ek BUS hai aur woh badal nahi sakta. Ticket jo 40 charge kare, fare() se 40 return kare. Woh BUS mein nahi likhta. Woh constant share hai, static final ki tarah, har object ke field ki tarah nahi.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Interface kab chunoge, abstract class kyun nahi?</summary><div class="qa__a prose"><p>Interface us capability ke liye chuno jo ek se zyada tarah ki class ke paas ho sake, khaas kar jab un classes ka parent pehle se ho. Class ek class extend karti hai aur kai interfaces implement kar sakti hai. Payable fare maangta hai aur bus ticket pe reh sakta hai ya us cheez pe jo Ticket nahi. Abstract class woh parent hai jo fields aur constructor ka malik ho, jo Ticket ne name aur super ke saath kiya. label uthane ke liye doosri class extend mat karo.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Implement karne wali method public kyun honi chahiye?</summary><div class="qa__a prose"><p>Interface ki method public hoti hai chahe interface shabd na likhe. Class ki method bina public apne package ke bahar chhupi rehti hai, jo contract se kamzor hai, isliye compile nahi hoti. PaySlip public int fare() aur public String label() likhta hai. Compile error ka fix woh shabd hai, interface ko badalna nahi. Call bus.fare() phir main se legal hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>default method kya jodti hai?</summary><div class="qa__a prose"><p>Woh interface pe body jodti hai taaki class chhota vakya inherit kar sake. slip fare aur fare() ka number return karti hai, aur BusTicket slip nahi likhti. Use tab override karo jab ek class ko alag vakya chahiye. Default method instance fields ki jagah nahi. Interface ke paas ab bhi nahi. User state object pe rehti hai, jo static wale chapter ka niyam bhi tha.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Interface pe declare hua field kya hai?</summary><div class="qa__a prose"><p>Woh public, static, aur final hai. int BUS = 25 ek constant hai, Fare.BUS se padha jata hai, aur uspe assignment compile nahi hoti. Yeh har BusTicket pe store hua fare nahi. Do classes jo Fare implement karein wahi ek BUS share karti hain. Jo number har object pe alag ho, woh return value hai ya class ka field. FareBoard 25 do baar print karta hai kyunki fare BUS return karti hai, isliye nahi ki har object ki copy ho.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Payable variable label kyun nahi call kar sakta?</summary><div class="qa__a prose"><p>Compiler variable ka type dekhta hai. Payable ke paas fare aur slip hain. Named ke paas label hai. PayRef object ko Payable ki tarah rakhta hai, isliye fare aur slip compile hote hain aur label nahi hota. Object dono implement kar sakta hai, jaise PaySlip ka BusTicket, aur phir BusTicket variable ya Named variable label call kar sakta hai. Cast use nahi hoti. Variable ka type us contract tak kholo jise aap sach mein call karte ho.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../abstract-classes/"><span>Pichla</span><strong>Abstract classes</strong></a><span></span></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 24 of 47</p>
+      <p class="lede">An interface is a contract of methods. A class can implement several, and a default method can carry a small body.</p>
+      <ul class="meta">
+        <li>9 min read</li>
+        <li><a class="tag" href="../../../search/?tag=interface">interface</a> <a class="tag" href="../../../search/?tag=implements">implements</a> <a class="tag" href="../../../search/?tag=default">default</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-implements-and-public">implements, and public</a></li><li><a href="#en-default-and-the-constant">default and the constant</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>A bus ticket has a fare and a label. Those are two promises, not one parent full of fields. If both promises are abstract classes, the ticket cannot extend both, because a class has one parent. It can implement both interfaces, and the gate can hold the ticket as <code>Payable</code> without knowing it is also <code>Named</code>. Interviewers want that split, and what a field on an interface actually is. Where you'll see this in a real job: a payment call that only needs <code>fare()</code>, shared by a bus ticket and a later card that is not a ticket at all.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>An interface is a contract of method names. A class <code>implements</code> the contract and writes the bodies. The interface is not constructed. A variable of the interface type can point at any class that implements it.</p>
+<p>Think of two stamps on one ticket. One stamp says &quot;this can be charged&quot;. The other says &quot;this has a label&quot;. The ticket is not a subclass of the stamp. It carries both.</p>
+<p>Tiny example: <code>bus.fare()</code> is <code>25</code>, <code>bus.label()</code> is <code>bus</code>, and <code>bus.slip()</code> is <code>fare 25</code> from a default method.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-implements-and-public"><a href="#en-implements-and-public">implements, and public</a></h3>
+<p>An interface method is public. You do not write a weaker method in the class. <code>int fare()</code> without <code>public</code> does not compile as the implementation, because the class method would be hidden from other classes while the contract says anyone can call it. The programs write <code>public int fare()</code>. The interface itself can omit the word <code>public</code>. It is implied.</p>
+<p>A class extends one class and can implement many interfaces. <code>BusTicket implements Payable, Named</code> is legal. <code>extends Ticket</code> and <code>extends Gate</code> together is not. That limit is why the fare promise moved off the abstract class when a second promise appeared. The abstract class remains the right parent when you need fields and a constructor. <code>Ticket</code> stored a name and ran <code>super</code>. <code>Payable</code> stores neither. It only demands <code>fare()</code>.</p>
+<p><code>Payable card = new BusTicket()</code> is the same polymorphism as a parent variable. <code>card.fare()</code> and <code>card.slip()</code> compile because they are on <code>Payable</code>. <code>card.label()</code> does not compile on that variable, because <code>label</code> is on <code>Named</code>, not on <code>Payable</code>. The object has both. The variable sees one contract. There is no cast in the program.</p>
+<h3 id="en-default-and-the-constant"><a href="#en-default-and-the-constant">default and the constant</a></h3>
+<p>A <code>default</code> method has a body on the interface. <code>slip()</code> returns <code>&quot;fare &quot; + fare()</code>. A class that does not write <code>slip</code> still has it. You write your own <code>slip</code> only when that ticket's sentence should differ. The default exists so a small shared sentence does not force an abstract class. It is not a place to hide fields of user state. The static chapter already said a user's name does not belong in one shared slot.</p>
+<p>A field on an interface is <code>public static final</code> even when you write only <code>int BUS = 25</code>. There is one <code>BUS</code> on the interface, not one per ticket. <code>Fare.BUS</code> prints <code>25</code>. <code>Fare.BUS = 30</code> does not compile. That is a constant, the <code>final</code> from the variables chapter plus the one slot from the static chapter. It is not an instance field. If each ticket has its own fare number that can differ, that number is the return of <code>fare()</code>, or a field on the class, not a field on the interface.</p>
+<table><thead><tr><th></th><th>abstract class</th><th>interface</th></tr></thead><tbody><tr><td>What it is</td><td>A parent with fields, a constructor, and methods, some abstract</td><td>A contract of methods, with no instance fields</td></tr><tr><td>Syntax</td><td><code>abstract class Ticket</code> and <code>class BusTicket extends Ticket</code></td><td><code>interface Payable</code> and <code>class BusTicket implements Payable, Named</code></td></tr><tr><td>When to use</td><td>Shared name, <code>super</code>, and one is-a parent</td><td>A capability, and a second capability beside it</td></tr><tr><td>Performance or memory</td><td>The object's fields live on that parent</td><td>No per-object field from the interface itself</td></tr><tr><td>Common pitfall</td><td>Extending two of them, which does not compile</td><td>Treating <code>int BUS = 25</code> as a field of each ticket</td></tr></tbody></table>
+<p>Which one should you pick? One parent that owns the name and the constructor is an abstract class. A fare you might stick on something that is not a ticket is an interface. When you need both, extend the one class and implement the interfaces. Do not invent a second parent to hold <code>label</code>.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>One class, two interfaces, and a default slip. Guess the three lines.</p>
+<figure class="code"><figcaption><span>PaySlip.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PaySlip {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// one class, two interfaces, and a default slip</span>
+        BusTicket bus = <span class="tok-k">new</span> BusTicket();
+        System.out.println(bus.fare());
+        System.out.println(bus.label());
+        System.out.println(bus.slip());
+    }
+}
+
+<span class="tok-k">interface</span> Payable {
+    <span class="tok-k">int</span> fare();
+
+    <span class="tok-k">default</span> String slip() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;fare &quot;</span> + fare();
+    }
+}
+
+<span class="tok-k">interface</span> Named {
+    String label();
+}
+
+<span class="tok-k">class</span> BusTicket <span class="tok-k">implements</span> Payable, Named {
+    <span class="tok-k">public</span> <span class="tok-k">int</span> fare() {
+        <span class="tok-k">return</span> <span class="tok-n">25</span>;
+    }
+
+    <span class="tok-k">public</span> String label() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;bus&quot;</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>25
+bus
+fare 25</code></pre></figure>
+<p><code>fare</code> and <code>label</code> are the two contracts, so both methods are <code>public</code> on the class. <code>slip</code> is not written on <code>BusTicket</code>. The default calls <code>fare()</code> on the same object and builds <code>fare 25</code>. A class that forgot <code>public</code> on <code>fare</code> would not compile. The fix is the word <code>public</code> on the method, which the program already has. The class did not extend a second parent.</p>
+<p>The variable is the interface. Guess the two lines. <code>label</code> is not called here.</p>
+<figure class="code"><figcaption><span>PayRef.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> PayRef {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the variable is the interface; fare and slip are on it</span>
+        Payable card = <span class="tok-k">new</span> BusTicket();
+        System.out.println(card.fare());
+        System.out.println(card.slip());
+    }
+}
+
+<span class="tok-k">interface</span> Payable {
+    <span class="tok-k">int</span> fare();
+
+    <span class="tok-k">default</span> String slip() {
+        <span class="tok-k">return</span> <span class="tok-s">&quot;fare &quot;</span> + fare();
+    }
+}
+
+<span class="tok-k">class</span> BusTicket <span class="tok-k">implements</span> Payable {
+    <span class="tok-k">public</span> <span class="tok-k">int</span> fare() {
+        <span class="tok-k">return</span> <span class="tok-n">25</span>;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>25
+fare 25</code></pre></figure>
+<p><code>card</code> is <code>Payable</code>. Both calls are on that contract, so they compile, and the object supplies <code>fare</code>. <code>slip</code> is the default again. A call <code>card.label()</code> is not in this file because this <code>Payable</code> has no <code>label</code>, and the compiler would reject it. Add <code>Named</code> to the variable's type, or to the call's variable, when you need the label. Do not cast.</p>
+<p><code>BUS</code> is one constant. Guess both numbers.</p>
+<figure class="code"><figcaption><span>FareBoard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> FareBoard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// BUS is a public static final constant on the interface</span>
+        System.out.println(Fare.BUS);
+        BusTicket bus = <span class="tok-k">new</span> BusTicket();
+        System.out.println(bus.fare());
+    }
+}
+
+<span class="tok-k">interface</span> Fare {
+    <span class="tok-k">int</span> BUS = <span class="tok-n">25</span>;
+
+    <span class="tok-k">int</span> fare();
+}
+
+<span class="tok-k">class</span> BusTicket <span class="tok-k">implements</span> Fare {
+    <span class="tok-k">public</span> <span class="tok-k">int</span> fare() {
+        <span class="tok-k">return</span> BUS;
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>25
+25</code></pre></figure>
+<p><code>Fare.BUS</code> is the constant. <code>fare()</code> returns that same number, so both lines are <code>25</code>. A second ticket class that returned <code>40</code> would not change <code>BUS</code>. The constant is not the ticket's field. <code>Fare.BUS = 30</code> does not compile, because the field is final. The fix for a per-ticket number is a field on the class or a different return, not an assignment to <code>BUS</code>.</p>
+<p>Try it yourself. <code>Payable card = new BusTicket()</code> as in <code>PayRef</code>, and <code>Named</code> is a second interface the class does not implement. Does <code>card.slip()</code> compile, and does <code>card.label()</code> compile?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>card.slip() compiles and prints fare 25, because slip is a default on Payable and fare returns 25. card.label() does not compile. label is not on Payable, and this class does not implement Named. The variable only sees the contract it is declared as. Implement Named and hold the object in a Named variable, or in the class type, when you need label.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Writing the class method without <code>public</code>. The contract is public, so the body must be public.</li><li>Extending two classes because you wanted two contracts. Implement two interfaces instead.</li><li>Calling <code>new Payable()</code>. An interface is not constructed. <code>new</code> the class.</li><li>Treating <code>int BUS = 25</code> as each object's fare. It is one final constant.</li><li>Calling <code>label</code> on a <code>Payable</code> variable. The variable sees <code>Payable</code> only.</li><li>Putting a user's name in a default method's hidden static slot. A default method may call <code>fare()</code>. It should not store who the user is.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>A contract.</strong> An interface names methods. The class writes the bodies and uses <code>public</code>.</li><li><strong>Many stamps.</strong> A class extends one class and can implement several interfaces.</li><li><strong>The variable.</strong> A <code>Payable</code> variable can call <code>fare</code> and <code>slip</code>. It cannot call <code>label</code> unless that method is on <code>Payable</code>.</li><li><strong>default.</strong> A small body can live on the interface. The class inherits it unless it writes its own.</li><li><strong>The constant.</strong> An interface field is <code>public static final</code>. It is not a per-object fare.</li></ul>
+<p>The library-card project stays Coming soon. It will use the strings, the classes, and <code>equals</code> against <code>==</code> once it is written. The next teaching chapter after that project is packages and access, which is also still Coming soon.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li><code>BusTicket</code> implements <code>Payable</code> and <code>Named</code>. <code>fare</code> returns <code>25</code> and <code>label</code> returns <code>bus</code>. <code>slip</code> is the default. What do the three calls print?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>25, then bus, then fare 25. fare and label are the class methods, both public. slip is not written on the class. The default calls fare() and joins the word fare in front. new Payable() does not compile. new BusTicket() does.</p></div></details>
+<ol start="2"><li>The interface says <code>int BUS = 25</code>. What does <code>Fare.BUS</code> print, and what happens if a line assigns <code>Fare.BUS = 30</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Fare.BUS prints 25. The assignment does not compile. An interface field is public, static, and final, so there is one BUS and it cannot be changed. A ticket that should charge 40 returns 40 from fare(). It does not write into BUS. That constant is shared, like a static final, not like a field on each object.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>When do you choose an interface instead of an abstract class?</summary><div class="qa__a prose"><p>Choose an interface for a capability that more than one kind of class might have, especially when those classes already have a parent. A class extends one class and can implement many interfaces. Payable demands fare and can live on a bus ticket or on something that is not a Ticket. An abstract class is the parent that owns fields and a constructor, which is what Ticket did with name and super. Do not extend a second class just to pick up label.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why must the implementing method be public?</summary><div class="qa__a prose"><p>An interface method is public even if the interface does not write the word. A class method without public is invisible outside its package, which is weaker than the contract, so it does not compile. PaySlip writes public int fare() and public String label(). The fix for the compile error is that word, not a change to the interface. The call bus.fare() is then legal from main.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What does a default method add?</summary><div class="qa__a prose"><p>It adds a body on the interface so a class can inherit a small sentence. slip returns fare plus the number from fare(), and BusTicket does not write slip. You override it only when one class needs a different sentence. A default method is not a place for instance fields. The interface still has none. User state stays on the object, which was the static chapter's rule as well.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What is a field declared on an interface?</summary><div class="qa__a prose"><p>It is public, static, and final. int BUS = 25 is one constant, read as Fare.BUS, and an assignment to it does not compile. It is not a fare stored on each BusTicket. Two classes that implement Fare share that one BUS. A number that differs per object is a return value or a field on the class. FareBoard prints 25 twice because fare returns BUS, not because each object has a copy.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Why can a Payable variable not call label?</summary><div class="qa__a prose"><p>The compiler looks at the variable type. Payable has fare and slip. Named has label. PayRef holds the object as Payable, so fare and slip compile and label would not. The object may implement both, as PaySlip's BusTicket does, and then a BusTicket variable or a Named variable can call label. A cast is not used. Widen the variable's type to the contract you actually call.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../abstract-classes/"><span>Previous</span><strong>Abstract Classes</strong></a><span></span></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>
