@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Project: Gate register — Java Core" data-title-en="Project: Gate Register — Java Core" data-desc-hi="Swipes list mein aate hain. Set har naam ek baar rakhta hai. Map fee rakhta hai. Collections.sort receipt order karta hai, phir total walk hai." data-desc-en="Swipes land in a list. A set keeps each name once. A map holds the fee. Collections.sort orders the receipt, then the total is a walk." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Project: Gate register — Java Core</title>
+  <meta name="description" content="Swipes list mein aate hain. Set har naam ek baar rakhta hai. Map fee rakhta hai. Collections.sort receipt order karta hai, phir total walk hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a><ol class="chapter-nav"><li><a href="../../../course/java-core/what-is-java/" data-chapter-link="java-core/what-is-java"><span class="num">01</span><span class="lang-hi">Java kya hai</span><span class="lang-en">What Java Is</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/setup-hello-world/" data-chapter-link="java-core/setup-hello-world"><span class="num">02</span><span class="lang-hi">Setup aur Hello World</span><span class="lang-en">Setup and Hello World</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/jdk-jre-jvm/" data-chapter-link="java-core/jdk-jre-jvm"><span class="num">03</span><span class="lang-hi">JDK, JRE, aur JVM</span><span class="lang-en">JDK, JRE, and the JVM</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/program-anatomy/" data-chapter-link="java-core/program-anatomy"><span class="num">04</span><span class="lang-hi">Program ka shape</span><span class="lang-en">The Shape of a Program</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/variables/" data-chapter-link="java-core/variables"><span class="num">05</span><span class="lang-hi">Variables aur types</span><span class="lang-en">Variables and Types</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/operators/" data-chapter-link="java-core/operators"><span class="num">06</span><span class="lang-hi">Operators</span><span class="lang-en">Operators</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/reading-input/" data-chapter-link="java-core/reading-input"><span class="num">07</span><span class="lang-hi">Input padhna</span><span class="lang-en">Reading Input</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/conditionals/" data-chapter-link="java-core/conditionals"><span class="num">08</span><span class="lang-hi">Conditionals</span><span class="lang-en">Conditionals</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/loops/" data-chapter-link="java-core/loops"><span class="num">09</span><span class="lang-hi">Loops</span><span class="lang-en">Loops</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/arrays/" data-chapter-link="java-core/arrays"><span class="num">10</span><span class="lang-hi">Arrays</span><span class="lang-en">Arrays</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/marks-report/" data-chapter-link="java-core/marks-report"><span class="num">11</span><span class="lang-hi">Project Marks Report</span><span class="lang-en">Project Marks Report</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/strings/" data-chapter-link="java-core/strings"><span class="num">12</span><span class="lang-hi">Strings</span><span class="lang-en">Strings</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/string-builder/" data-chapter-link="java-core/string-builder"><span class="num">13</span><span class="lang-hi">StringBuilder</span><span class="lang-en">StringBuilder</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/methods/" data-chapter-link="java-core/methods"><span class="num">14</span><span class="lang-hi">Methods</span><span class="lang-en">Methods</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/classes-and-objects/" data-chapter-link="java-core/classes-and-objects"><span class="num">15</span><span class="lang-hi">Classes aur objects</span><span class="lang-en">Classes and Objects</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/constructors/" data-chapter-link="java-core/constructors"><span class="num">16</span><span class="lang-hi">Constructors</span><span class="lang-en">Constructors</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/this-keyword/" data-chapter-link="java-core/this-keyword"><span class="num">17</span><span class="lang-hi">this</span><span class="lang-en">The this Keyword</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/static-members/" data-chapter-link="java-core/static-members"><span class="num">18</span><span class="lang-hi">static</span><span class="lang-en">Static Members</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/encapsulation/" data-chapter-link="java-core/encapsulation"><span class="num">19</span><span class="lang-hi">Encapsulation</span><span class="lang-en">Encapsulation</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/inheritance/" data-chapter-link="java-core/inheritance"><span class="num">20</span><span class="lang-hi">Inheritance</span><span class="lang-en">Inheritance</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/polymorphism/" data-chapter-link="java-core/polymorphism"><span class="num">21</span><span class="lang-hi">Polymorphism</span><span class="lang-en">Polymorphism</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/abstraction/" data-chapter-link="java-core/abstraction"><span class="num">22</span><span class="lang-hi">Abstraction</span><span class="lang-en">Abstraction</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-library-card/" data-chapter-link="java-core/project-library-card"><span class="num">23</span><span class="lang-hi">Project: Library card</span><span class="lang-en">Project: Library Card</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/abstract-classes/" data-chapter-link="java-core/abstract-classes"><span class="num">24</span><span class="lang-hi">Abstract classes</span><span class="lang-en">Abstract Classes</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/interfaces/" data-chapter-link="java-core/interfaces"><span class="num">25</span><span class="lang-hi">Interfaces</span><span class="lang-en">Interfaces</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/packages-and-access/" data-chapter-link="java-core/packages-and-access"><span class="num">26</span><span class="lang-hi">Packages aur access</span><span class="lang-en">Packages and Access</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/exceptions/" data-chapter-link="java-core/exceptions"><span class="num">27</span><span class="lang-hi">Exceptions</span><span class="lang-en">Exceptions</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/wrapper-classes/" data-chapter-link="java-core/wrapper-classes"><span class="num">28</span><span class="lang-hi">Wrapper classes</span><span class="lang-en">Wrapper Classes</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/lists/" data-chapter-link="java-core/lists"><span class="num">29</span><span class="lang-hi">Lists</span><span class="lang-en">Lists</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/sets/" data-chapter-link="java-core/sets"><span class="num">30</span><span class="lang-hi">Sets</span><span class="lang-en">Sets</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/maps/" data-chapter-link="java-core/maps"><span class="num">31</span><span class="lang-hi">Maps</span><span class="lang-en">Maps</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/collections-class/" data-chapter-link="java-core/collections-class"><span class="num">32</span><span class="lang-hi">Collections class</span><span class="lang-en">The Collections Class</span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/java-core/project-gate-register/" aria-current="page" data-chapter-link="java-core/project-gate-register"><span class="num">33</span><span class="lang-hi">Project: Gate register</span><span class="lang-en">Project: Gate Register</span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">34</span><span class="lang-hi">Comparable aur Comparator</span><span class="lang-en">Comparable and Comparator</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">35</span><span class="lang-hi">Generics</span><span class="lang-en">Generics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">36</span><span class="lang-hi">Project: Order book</span><span class="lang-en">Project: Order Book</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">37</span><span class="lang-hi">File I/O</span><span class="lang-en">File I/O</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">38</span><span class="lang-hi">Lambdas</span><span class="lang-en">Lambdas</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">39</span><span class="lang-hi">Functional interfaces</span><span class="lang-en">Functional Interfaces</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">40</span><span class="lang-hi">Streams</span><span class="lang-en">Streams</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">41</span><span class="lang-hi">Optional</span><span class="lang-en">Optional</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">42</span><span class="lang-hi">Multithreading</span><span class="lang-en">Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">43</span><span class="lang-hi">Concurrency basics</span><span class="lang-en">Concurrency Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">44</span><span class="lang-hi">JVM memory aur GC</span><span class="lang-en">JVM Memory and GC</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">45</span><span class="lang-hi">var</span><span class="lang-en">Local var</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">46</span><span class="lang-hi">Records</span><span class="lang-en">Records</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">47</span><span class="lang-hi">Project: Service notes</span><span class="lang-en">Project: Service Notes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">48</span><span class="lang-hi">Switch expressions</span><span class="lang-en">Switch Expressions</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">49</span><span class="lang-hi">Text blocks</span><span class="lang-en">Text Blocks</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">50</span><span class="lang-hi">Sealed classes</span><span class="lang-en">Sealed Classes</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><span class="soon">Spring Boot <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Basics <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">System Design Case Studies <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Low Level Design &amp; Design Patterns <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">Java Concurrency &amp; Multithreading <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">NoSQL, Redis &amp; Kafka <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon">CS Fundamentals for Interviews <span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-done-toggle data-chapter="java-core/project-gate-register" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Project: Gate register</span><span class="lang-en">Project: Gate Register</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 33 of 50</p>
+      <p class="lede">Swipes list mein aate hain. Set har naam ek baar rakhta hai. Map fee rakhta hai. Collections.sort receipt order karta hai, phir total walk hai.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=list">list</a> <a class="tag" href="../../../search/?tag=map">map</a> <a class="tag" href="../../../search/?tag=set">set</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Jo gate har swipe jod de, Rahul ko do baar charge karegi jab woh card do baar hilaye. Jo gate sirf set rakhe, receipt ka order bhool sakti hai, aur fee store nahi karegi. Register ko teenon chahiye: raw swipes, unique naam, aur har naam ki amount. Interviewer ko yeh isliye pasand hai kyunki aap sawal ke hisaab se holder chunte ho, har cheez ke liye ek list nahi. Asli job mein desk har insaan ki ek line aur total print karti hai, aur doosri swipe ka bill nahi banati.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Yeh project swipes ki list ko sorted receipt banata hai. <code>HashSet</code> har naam ek baar rakhta hai. <code>ArrayList</code> un unique naam ko rakhti hai taaki sort ho sakein. <code>HashMap</code> fee rakhta hai. Total sorted naam pe <code>get</code> ka jod hai.</p>
+<p>Lunch pe mess gate socho. Swipe log har hilaana hai. Receipt har student ki ek line hai. Price board map hai. Aap Rahul ke 40 ko do baar nahi jodte kyunki log ne use do baar likha.</p>
+<p>Chhota example: swipes Rahul, Meera, Rahul, Aman teen naam aur total 130 ban jaate hain.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<p>Swipes <code>ArrayList</code> mein padho. Yahan order arrival hai, duplicate Rahul samet. Us list ka <code>size</code> 4 hai. Is list ko sort mat karo agar ab bhi dekhna ho ki doosra Rahul hua. Log aur receipt alag sawal hain.</p>
+<p>Log ko ek baar chalo. <code>seen.add(name)</code> pehli baar true deta hai aur doosri baar false. Sirf true wala case <code>unique</code> mein append hota hai. Yahi set chapter hai: <code>add</code> ka boolean &quot;kya yeh naya tha&quot; ka jawab hai. Walk ke baad <code>unique.size()</code> 3 hai. Rahul unique list mein ek baar hai, apni pehli swipe ki jagah pe.</p>
+<p><code>Collections.sort(unique)</code> receipt order karta hai. Strings letters se sort hoti hain, isliye Aman, phir Meera, phir Rahul. Unique list sort karo, raw log nahi. Log sort karne se do Rahul tab tak rehte hain jab tak ek hata na do. Set woh pehle hi kar chuka hai.</p>
+<p>Fee map <code>HashMap&lt;String, Integer&gt;</code> hai. Print se pehle Aman 40, Meera 50, Rahul 40 put karo, warna <code>get</code> null hota aur unbox throw karta. Jo naam print karo woh key hona chahiye. <code>get</code> <code>Integer</code> return karta hai. Use <code>int</code> mein assign karo aur unbox safe hai kyunki aapne value put ki hai. Use <code>total</code> mein jodo, jo 0 se shuru hone wala <code>int</code> hai. <code>name + &quot; &quot; + amount</code> print karo taaki line stable ho. <code>total</code> aakhir mein print karo.</p>
+<table><thead><tr><th></th><th>swipes ki list</th><th>naam ka set</th><th>fees ka map</th></tr></thead><tbody><tr><td>Kya hai</td><td>Har hilaana, duplicates samet</td><td>Har insaan ek baar</td><td>Naam ki amount</td></tr><tr><td>Syntax</td><td><code>swipes.add(name)</code></td><td><code>seen.add(name)</code></td><td><code>fee.put(name, 40)</code></td></tr><tr><td>Kab use karo</td><td>Doosri swipe khona nahi</td><td>Do baar bill nahi</td><td>Price dhoondhna</td></tr><tr><td>Speed ya memory</td><td>ArrayList ki tarah badhti hai</td><td>Hash lookup</td><td>Hash lookup</td></tr><tr><td>Common pitfall</td><td>Sort karke phir bhi do baar bill</td><td>Arrival khona jab chahiye ho</td><td>Jo naam put na kiya uska <code>get</code></td></tr></tbody></table>
+<p>Kaun sa chunoon? Teenon rakho. Log list hai. &quot;Pehle se dekha&quot; set hai. Price map hai. <code>Collections.sort</code> sirf receipt list ke liye hai.</p>
+<p>File nahi, thread nahi, aur custom comparison nahi. Naam strings hain. Fees <code>Integer</code> hain kyunki map objects rakhta hai. Total <code>int</code> hai taaki jod null na ho sake.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Chaar swipes, teen log. Sizes, teen lines, aur total guess karo.</p>
+<figure class="code"><figcaption><span>GateRegister.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.Collections;
+<span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.HashSet;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> GateRegister {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the second Rahul is in the log and not on the receipt</span>
+        ArrayList&lt;String&gt; swipes = <span class="tok-k">new</span> ArrayList&lt;String&gt;();
+        swipes.add(<span class="tok-s">&quot;Rahul&quot;</span>);
+        swipes.add(<span class="tok-s">&quot;Meera&quot;</span>);
+        swipes.add(<span class="tok-s">&quot;Rahul&quot;</span>);
+        swipes.add(<span class="tok-s">&quot;Aman&quot;</span>);
+        HashSet&lt;String&gt; seen = <span class="tok-k">new</span> HashSet&lt;String&gt;();
+        ArrayList&lt;String&gt; unique = <span class="tok-k">new</span> ArrayList&lt;String&gt;();
+        <span class="tok-k">for</span> (String name : swipes) {
+            <span class="tok-k">if</span> (seen.add(name)) {
+                unique.add(name);
+            }
+        }
+        System.out.println(swipes.size());
+        System.out.println(unique.size());
+        Collections.sort(unique);
+        HashMap&lt;String, Integer&gt; fee = <span class="tok-k">new</span> HashMap&lt;String, Integer&gt;();
+        fee.put(<span class="tok-s">&quot;Aman&quot;</span>, <span class="tok-n">40</span>);
+        fee.put(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">50</span>);
+        fee.put(<span class="tok-s">&quot;Rahul&quot;</span>, <span class="tok-n">40</span>);
+        <span class="tok-k">int</span> total = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (String name : unique) {
+            <span class="tok-k">int</span> amount = fee.get(name);
+            total = total + amount;
+            System.out.println(name + <span class="tok-s">&quot; &quot;</span> + amount);
+        }
+        System.out.println(total);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
+3
+Aman 40
+Meera 50
+Rahul 40
+130</code></pre></figure>
+<p>Log mein chaar swipes hain. Set Rahul ko ek baar leta hai, isliye unique list mein teen naam hain. Sort Aman, Meera, Rahul print karta hai, arrival order nahi. Meera ki fee 50 hai. Baaki 40 hain. 40 + 50 + 40 = 130. Doosre Rahul ne aur 40 nahi joda. <code>fee.get</code> safe hai kyunki har printed naam put ho chuka tha.</p>
+<p><code>add</code> ka boolean hi poora gate faisla hai. Dono lines guess karo.</p>
+<figure class="code"><figcaption><span>SecondSwipe.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> SecondSwipe {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// false means this person is already in the set</span>
+        HashSet&lt;String&gt; seen = <span class="tok-k">new</span> HashSet&lt;String&gt;();
+        System.out.println(seen.add(<span class="tok-s">&quot;Rahul&quot;</span>));
+        System.out.println(seen.add(<span class="tok-s">&quot;Rahul&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p>Pehli swipe nayi hai. Doosri nahi. <code>GateRegister</code> us false se <code>unique.add</code> chhodta hai. Boolean yahan print karna rule dikhata hai, baaki receipt ke bina. List ka <code>add</code> dono baar true deta aur dono Rahul rakhta.</p>
+<p>Khud try karo. Fees 40, 50, aur 40 rehti hain, aur unique sorted naam Aman, Meera, Rahul hain. Total kya hai agar Meera ki fee 50 ki jagah 60 put ho?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol start="140"><li>Aman 40 aur Meera 60 aur Rahul 40. Doosra Rahul phir bhi chauthi line nahi jodta. Log ka size 4 rehta hai aur unique list ka size 3. Sirf map ki value badli. get us key ki aakhri put value return karta hai.</li></ol></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Raw swipe list ka jod, taaki Rahul ka 40 do baar jude.</li><li>Log sort karke sochna ki duplicate gaya. Sort list ko unique nahi karta.</li><li>Jo naam put nahi hua uska <code>get</code>, phir null unbox.</li><li>Receipt ki tarah <code>HashSet</code> print karna aur A-to-Z ki ummeed. <code>ArrayList</code> sort karo.</li><li>Naam pe <code>==</code>. Set <code>equals</code> use karta hai, jo strings ke liye sahi hai.</li><li><code>Collections.sort</code> bhool kar arrival ko receipt order maan lena. Yeh receipt jaan boojh kar sorted hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Log.</strong> <code>ArrayList</code> har swipe rakhti hai, doosra Rahul samet. Size 4 hai.</li><li><strong>Ek baar.</strong> <code>HashSet.add</code> doosri baar false hai, isliye unique list ka size 3 hai.</li><li><strong>Price.</strong> Naam se <code>Integer</code> tak <code>HashMap</code>. Same key fee badal deti.</li><li><strong>Receipt.</strong> <code>Collections.sort</code> phir walk jo <code>get</code> ko <code>int</code> total mein jode.</li><li><strong>130.</strong> 40 + 50 + 40. Duplicate swipe doosra bill nahi.</li></ul>
+<p>Aage type apna sort order likh sakti hai. Woh <code>Comparable</code> aur <code>Comparator</code> hain. Is register ne strings sort ki, jo apna order pehle se jaanti hain.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li>Swipes Rahul, Meera, Rahul, Aman hain. Do sizes kya hain, aur total 170 ki jagah 130 kyun hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Log ka size 4 hai. Unique ka size 3 hai. 170 hota 40 + 50 + 40 + 40, Rahul do baar. Set ka doosra add false deta hai, isliye unique mein ek Rahul hai. 40 + 50 + 40 = 130. Sorted lines Aman 40, Meera 50, Rahul 40 hain.</p></div></details>
+<ol start="2"><li>Khali <code>HashSet</code> pe <code>seen.add(&quot;Rahul&quot;)</code> do baar chalta hai. Do booleans kya hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>true, phir false. Pehla add Rahul daalta hai. Doosra equal string dhoondh kar nahi daalta. GateRegister us false se unique.add chhodta hai. List ka add dono baar true deta. Set woh tool hai jo doosri swipe ko na banata hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Swipes sirf set mein kyun na rakhein?</summary><div class="qa__a prose"><p>Set har naam ek baar rakhta, jo bill ke liye sahi hai, aur yeh bhool jata ki Rahul ne do baar swipe kiya. Log ArrayList hai taaki size 4 dikhe. Set doosra holder hai jo walk ke dauran use hota hai. Ek collection &quot;kitni waves&quot; aur &quot;kitne log&quot; dono ka jawab nahi de sakti jab tak aap na chuno kya ginnna hai. Yeh project dono numbers rakhta hai aur print karta hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Unique list sort kyun, log kyun nahi?</summary><div class="qa__a prose"><p>Receipt har insaan ki ek line hai. Log sort karna chaar swipes order karta aur do Rahul chhod deta. Set pehle duplicate hatata hai. Collections.sort phir teen naam order karta hai. Arrival order original swipes list mein hai agar chahiye. Printed receipt alphabetical hai jaan boojh kar, taaki reader Aman, Meera, Rahul bina dhoondhe check kar sake.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Total int kyun hai aur fee Integer?</summary><div class="qa__a prose"><p>Map objects rakhta hai, isliye fee Integer hai. get woh object return karta hai. int mein assign karna unbox hai. Total 0 se shuru hota hai aur sirf asli amounts jodta hai, isliye use null hone ki zaroorat nahi. Yahan unbox safe hai kyunki har naam get se pehle put hua. Gayab key get ko null deti aur unbox throw karta. Isliye puts loop se pehle hote hain.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Rahul ki fee ka doosra put kya karta?</summary><div class="qa__a prose"><p>Same key ka put value badalta hai. Agar Rahul 40 put ho aur baad mein 70, get 70 deta aur total 70 ek baar use karta. Woh 40 aur 70 nahi jodta. Yahi pichhle chapter ka map rule hai. Duplicate swipe alag sawal hai, set sambhalta hai, fee do baar put karna nahi.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Is file mein chapters kahan dikhte hain?</summary><div class="qa__a prose"><p>ArrayList log aur unique naam rakhti hai. HashSet.add batata hai swipe nayi hai. HashMap fee rakhta hai. Collections.sort receipt order karta hai. for-each walks wahi iterator hain jo aap use kar chuke ho, for (String name : unique) ki tarah likhe. File nahi, thread nahi, aur custom compareTo nahi. Strings khud sort hoti hain. Total 130 woh check hai ki doosra Rahul bill nahi hua.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../collections-class/"><span>Pichla</span><strong>Collections class</strong></a><span></span></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Java Core</a> · Chapter 33 of 50</p>
+      <p class="lede">Swipes land in a list. A set keeps each name once. A map holds the fee. Collections.sort orders the receipt, then the total is a walk.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=list">list</a> <a class="tag" href="../../../search/?tag=map">map</a> <a class="tag" href="../../../search/?tag=set">set</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>A gate that appends every swipe will charge Rahul twice when he waves the card twice. A gate that only keeps a set will forget the order you might want on a receipt, and it will not store the fee. The register needs all three: the raw swipes, the unique names, and the amount per name. Interviewers like this because it shows you pick the holder for the question, not one list for everything. Where you'll see this in a real job: a desk that prints one line per person and a total, and does not bill a second swipe.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>This project turns a list of swipes into a sorted receipt. A <code>HashSet</code> keeps each name once. An <code>ArrayList</code> holds those unique names so they can be sorted. A <code>HashMap</code> holds the fee. The total is the sum of <code>get</code> on the sorted names.</p>
+<p>Think of the mess gate at lunch. The swipe log is every wave. The receipt is one line per student. The price board is the map. You do not add Rahul's 40 twice because the log mentioned him twice.</p>
+<p>Tiny example: swipes Rahul, Meera, Rahul, Aman become three names and a total of 130.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<p>Read the swipes into an <code>ArrayList</code>. Order here is arrival, including the duplicate Rahul. <code>size</code> of that list is 4. Do not sort this list if you still want to see that the second Rahul happened. The log and the receipt are different questions.</p>
+<p>Walk the log once. <code>seen.add(name)</code> returns true the first time and false the second. Only the true case appends to <code>unique</code>. That is the set chapter: the boolean from <code>add</code> is the &quot;was this new&quot; answer. After the walk, <code>unique.size()</code> is 3. Rahul is in the unique list once, in the position of his first swipe.</p>
+<p><code>Collections.sort(unique)</code> orders the receipt. Strings sort by letters, so Aman, then Meera, then Rahul. Sort the unique list, not the raw log. Sorting the log would still leave two Rahuls unless you removed one first. The set already did that.</p>
+<p>The fee map is <code>HashMap&lt;String, Integer&gt;</code>. Put Aman 40, Meera 50, Rahul 40 before the print, or the <code>get</code> would be null and the unbox would throw. Every name you print must be a key. <code>get</code> returns the <code>Integer</code>. Assign it to an <code>int</code> and the unbox is safe because you just put a value. Add it into <code>total</code>, which is an <code>int</code> starting at 0. Print <code>name + &quot; &quot; + amount</code> so the line is stable. Print <code>total</code> last.</p>
+<table><thead><tr><th></th><th>list of swipes</th><th>set of names</th><th>map of fees</th></tr></thead><tbody><tr><td>What it is</td><td>Every wave, duplicates included</td><td>Each person once</td><td>Amount for a name</td></tr><tr><td>Syntax</td><td><code>swipes.add(name)</code></td><td><code>seen.add(name)</code></td><td><code>fee.put(name, 40)</code></td></tr><tr><td>When to use</td><td>You must not lose a second swipe</td><td>You must not bill twice</td><td>You look up a price</td></tr><tr><td>Performance or memory</td><td>Grows like an ArrayList</td><td>Hash lookup</td><td>Hash lookup</td></tr><tr><td>Common pitfall</td><td>Sorting it and still billing twice</td><td>Losing arrival if you needed it</td><td><code>get</code> of a name you never put</td></tr></tbody></table>
+<p>Which one should you pick? Keep all three. The log is the list. The &quot;already seen&quot; test is the set. The price is the map. <code>Collections.sort</code> is only for the receipt list.</p>
+<p>There is no file, no thread, and no custom comparison. Names are strings. Fees are <code>Integer</code> because a map stores objects. The total is an <code>int</code> so the sum cannot be null.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Four swipes, three people. Guess the sizes, the three lines, and the total.</p>
+<figure class="code"><figcaption><span>GateRegister.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.Collections;
+<span class="tok-k">import</span> java.util.HashMap;
+<span class="tok-k">import</span> java.util.HashSet;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> GateRegister {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the second Rahul is in the log and not on the receipt</span>
+        ArrayList&lt;String&gt; swipes = <span class="tok-k">new</span> ArrayList&lt;String&gt;();
+        swipes.add(<span class="tok-s">&quot;Rahul&quot;</span>);
+        swipes.add(<span class="tok-s">&quot;Meera&quot;</span>);
+        swipes.add(<span class="tok-s">&quot;Rahul&quot;</span>);
+        swipes.add(<span class="tok-s">&quot;Aman&quot;</span>);
+        HashSet&lt;String&gt; seen = <span class="tok-k">new</span> HashSet&lt;String&gt;();
+        ArrayList&lt;String&gt; unique = <span class="tok-k">new</span> ArrayList&lt;String&gt;();
+        <span class="tok-k">for</span> (String name : swipes) {
+            <span class="tok-k">if</span> (seen.add(name)) {
+                unique.add(name);
+            }
+        }
+        System.out.println(swipes.size());
+        System.out.println(unique.size());
+        Collections.sort(unique);
+        HashMap&lt;String, Integer&gt; fee = <span class="tok-k">new</span> HashMap&lt;String, Integer&gt;();
+        fee.put(<span class="tok-s">&quot;Aman&quot;</span>, <span class="tok-n">40</span>);
+        fee.put(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">50</span>);
+        fee.put(<span class="tok-s">&quot;Rahul&quot;</span>, <span class="tok-n">40</span>);
+        <span class="tok-k">int</span> total = <span class="tok-n">0</span>;
+        <span class="tok-k">for</span> (String name : unique) {
+            <span class="tok-k">int</span> amount = fee.get(name);
+            total = total + amount;
+            System.out.println(name + <span class="tok-s">&quot; &quot;</span> + amount);
+        }
+        System.out.println(total);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>4
+3
+Aman 40
+Meera 50
+Rahul 40
+130</code></pre></figure>
+<p>The log has four swipes. The set accepts Rahul once, so the unique list has three names. Sort prints Aman, Meera, Rahul, not the arrival order. Meera's fee is 50. The others are 40. 40 + 50 + 40 is 130. The second Rahul did not add another 40. <code>fee.get</code> is safe because every printed name was put.</p>
+<p>The boolean from <code>add</code> is the whole gate decision. Guess both lines.</p>
+<figure class="code"><figcaption><span>SecondSwipe.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">import</span> java.util.HashSet;
+
+<span class="tok-k">public</span> <span class="tok-k">class</span> SecondSwipe {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// false means this person is already in the set</span>
+        HashSet&lt;String&gt; seen = <span class="tok-k">new</span> HashSet&lt;String&gt;();
+        System.out.println(seen.add(<span class="tok-s">&quot;Rahul&quot;</span>));
+        System.out.println(seen.add(<span class="tok-s">&quot;Rahul&quot;</span>));
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>true
+false</code></pre></figure>
+<p>The first swipe is new. The second is not. <code>GateRegister</code> uses that false to skip <code>unique.add</code>. Printing the boolean here makes the rule visible without the rest of the receipt. A list's <code>add</code> would have returned true both times and kept both Rahuls.</p>
+<p>Try it yourself. The fees stay 40, 50, and 40, and the unique sorted names are Aman, Meera, Rahul. What is the total if Meera's fee is put as 60 instead of 50?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol start="140"><li>Aman 40 plus Meera 60 plus Rahul 40. The second Rahul still does not add a fourth line. size of the log stays 4 and size of the unique list stays 3. Only the map value changed. get returns whatever was put last for that key.</li></ol></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Summing the raw swipe list, so Rahul's 40 is added twice.</li><li>Sorting the log and thinking the duplicate disappeared. Sort does not unique the list.</li><li><code>get</code> of a name that was never put, then unboxing null.</li><li>Printing a <code>HashSet</code> as the receipt and expecting A-to-Z. Sort the <code>ArrayList</code>.</li><li>Using <code>==</code> on the names. The set uses <code>equals</code>, which is what you want for strings.</li><li>Forgetting <code>Collections.sort</code> and treating arrival order as the receipt order. This receipt is sorted on purpose.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>The log.</strong> An <code>ArrayList</code> keeps every swipe, including the second Rahul. Its size is 4.</li><li><strong>Once.</strong> <code>HashSet.add</code> is false the second time, so the unique list's size is 3.</li><li><strong>The price.</strong> A <code>HashMap</code> from name to <code>Integer</code>. The same key would replace the fee.</li><li><strong>The receipt.</strong> <code>Collections.sort</code> then a walk that adds <code>get</code> into an <code>int</code> total.</li><li><strong>130.</strong> 40 + 50 + 40. The duplicate swipe is not a second bill.</li></ul>
+<p>Next, a type can define its own sort order. That is <code>Comparable</code> and <code>Comparator</code>. This register sorted strings, which already know their order.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>Swipes are Rahul, Meera, Rahul, Aman. What are the two sizes, and why is the total 130 rather than 170?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The log size is 4. The unique size is 3. 170 would be 40 + 50 + 40 + 40, counting Rahul twice. The set's second add returns false, so unique has one Rahul. 40 + 50 + 40 is 130. The sorted lines are Aman 40, Meera 50, Rahul 40.</p></div></details>
+<ol start="2"><li><code>seen.add(&quot;Rahul&quot;)</code> is called twice on an empty <code>HashSet</code>. What are the two booleans?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>true, then false. The first add inserts Rahul. The second finds an equal string and does not insert. GateRegister uses that false to skip unique.add. A list add would return true both times. The set is the tool that makes the second swipe a no.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why not store the swipes only in a set?</summary><div class="qa__a prose"><p>A set would keep each name once, which is right for the bill, and it would drop the fact that Rahul swiped twice. The log is an ArrayList so size 4 is still visible. The set is a second holder used during the walk. One collection cannot answer &quot;how many waves&quot; and &quot;how many people&quot; without you choosing what to count. This project keeps both numbers and prints them.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why sort the unique list and not the log?</summary><div class="qa__a prose"><p>The receipt is one line per person. Sorting the log would order four swipes and still contain two Rahuls. The set removes the duplicate first. Collections.sort then orders the three names. Arrival order is still in the original swipes list if you needed it. The printed receipt is alphabetical on purpose, so a reader can check Aman, Meera, Rahul without hunting.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why is the total an int and the fee an Integer?</summary><div class="qa__a prose"><p>The map stores objects, so the fee is an Integer. get returns that object. Assigning it to an int unboxes it. The total starts at 0 and only adds real amounts, so it never needs to be null. Unboxing is safe here because every name was put before get. A missing key would make get return null and the unbox would throw. That is why the puts happen before the loop.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What would a second put of Rahul's fee do?</summary><div class="qa__a prose"><p>put of the same key replaces the value. If Rahul were put as 40 and later as 70, get would return 70 and the total would use 70 once. It would not add 40 and 70. That is the map rule from the previous chapter. The duplicate swipe is a different question, handled by the set, not by putting the fee twice.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Where do the chapters show up in this file?</summary><div class="qa__a prose"><p>ArrayList holds the log and the unique names. HashSet.add tells you the swipe is new. HashMap holds the fee. Collections.sort orders the receipt. The for-each walks are the iterator you already used, written as for (String name : unique). No file, no thread, and no custom compareTo. Strings sort themselves. The total 130 is the check that the second Rahul was not billed.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../collections-class/"><span>Previous</span><strong>The Collections Class</strong></a><span></span></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

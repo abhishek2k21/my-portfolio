@@ -254,6 +254,22 @@
       "status": "ready"
     },
     {
+      "slug": "collections-class",
+      "title": "Collections class",
+      "titleEn": "The Collections Class",
+      "summary": "Collections list ko sort aur search karta hai. binarySearch ko sorted list chahiye.",
+      "summaryEn": "Collections sorts and searches a list. binarySearch needs that list to stay sorted.",
+      "status": "ready"
+    },
+    {
+      "slug": "project-gate-register",
+      "title": "Project: Gate register",
+      "titleEn": "Project: Gate Register",
+      "summary": "Swipes list mein, unique naam set mein, fee map mein. Total duplicate swipe nahi jodta.",
+      "summaryEn": "Swipes in a list, unique names in a set, fees in a map. The total does not bill a second swipe.",
+      "status": "ready"
+    },
+    {
       "slug": "comparable-comparator",
       "title": "Comparable aur Comparator",
       "titleEn": "Comparable and Comparator",
