@@ -235,11 +235,9 @@
       "slug": "lists",
       "title": "Lists",
       "titleEn": "Lists",
-      "summary": "ArrayList grow karti hai. LinkedList alag trade-off hai.",
-      "summaryEn": "ArrayList grows. LinkedList is a different trade-off.",
-      "status": "soon",
-      "cover": "ArrayList growth lagbhag 1.5x, LinkedList trade-off, ConcurrentModificationException, asList fixed size. Table: ArrayList vs LinkedList.",
-      "coverEn": "ArrayList growth about 1.5x, LinkedList trade-offs, ConcurrentModificationException, asList fixed-size caveat. Table: ArrayList vs LinkedList."
+      "summary": "ArrayList badhti hai. LinkedList ends pe sasti hai. Iterator.remove surakshit delete hai.",
+      "summaryEn": "ArrayList grows. LinkedList is cheap at the ends. Iterator.remove is the safe delete.",
+      "status": "ready"
     },
     {
       "slug": "sets",
