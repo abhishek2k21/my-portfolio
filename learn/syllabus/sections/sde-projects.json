@@ -1,0 +1,101 @@
+{
+  "id": "sde-projects",
+  "track": "sde",
+  "order": 110,
+  "title": "SDE Projects",
+  "blurb": "Das portfolio guides, aasan se mushkil. Java, DSA, SQL, Spring, aur System Design ek saath.",
+  "blurbEn": "Ten portfolio guides, easy to hard. Java, DSA, SQL, Spring, and System Design together.",
+  "status": "secondary",
+  "chapters": [
+    {
+      "slug": "canteen-token",
+      "title": "Canteen token desk",
+      "titleEn": "Canteen token desk",
+      "summary": "Ek student ka ek khula token. Counter sabse purana token serve karta hai.",
+      "summaryEn": "One open token per student. The counter serves the oldest token.",
+      "status": "ready",
+      "group": "Easy"
+    },
+    {
+      "slug": "gate-log",
+      "title": "Gate log",
+      "titleEn": "Gate log",
+      "summary": "Entry aur exit ka log. Abhi kaun andar hai.",
+      "summaryEn": "A log of entries and exits. Who is inside right now.",
+      "status": "ready",
+      "group": "Easy"
+    },
+    {
+      "slug": "fee-ledger",
+      "title": "Fee ledger",
+      "titleEn": "Fee ledger",
+      "summary": "Payment key ek baar likhi jaati hai. Dues unpaid sum hai.",
+      "summaryEn": "A payment key is written once. Dues are the unpaid sum.",
+      "status": "ready",
+      "group": "Easy"
+    },
+    {
+      "slug": "exam-seating",
+      "title": "Exam seating",
+      "titleEn": "Exam seating",
+      "summary": "Ek seat ek hold. Expire hone pe seat wapas.",
+      "summaryEn": "One seat, one hold. When it expires, the seat comes back.",
+      "status": "ready",
+      "group": "Medium"
+    },
+    {
+      "slug": "notice-feed",
+      "title": "Notice feed",
+      "titleEn": "Notice feed",
+      "summary": "Chhote group ka fanout. Bade group ka pull aur cursor.",
+      "summaryEn": "A small group fans out. A large group pulls with a cursor.",
+      "status": "ready",
+      "group": "Medium"
+    },
+    {
+      "slug": "shuttle-board",
+      "title": "Shuttle board",
+      "titleEn": "Shuttle board",
+      "summary": "Stop se stop hops. Agli departure timetable se.",
+      "summaryEn": "Hops from stop to stop. The next departure comes from the timetable.",
+      "status": "ready",
+      "group": "Medium"
+    },
+    {
+      "slug": "mess-split",
+      "title": "Mess bill split",
+      "titleEn": "Mess bill split",
+      "summary": "Bill ke shares ka sum total ke barabar. Balance har student ka.",
+      "summaryEn": "The shares sum to the bill. Each student has a balance.",
+      "status": "ready",
+      "group": "Medium"
+    },
+    {
+      "slug": "placement-slots",
+      "title": "Placement slots",
+      "titleEn": "Placement slots",
+      "summary": "Ek student ek overlapping slot. Doosri booking 409.",
+      "summaryEn": "One student, one overlapping slot. A second booking is 409.",
+      "status": "ready",
+      "group": "Hard"
+    },
+    {
+      "slug": "kitchen-tickets",
+      "title": "Kitchen tickets",
+      "titleEn": "Kitchen tickets",
+      "summary": "State new, cooking, ready. Ready dobara no-op.",
+      "summaryEn": "States are new, cooking, and ready. Ready again is a no-op.",
+      "status": "ready",
+      "group": "Hard"
+    },
+    {
+      "slug": "campus-dispatch",
+      "title": "Campus dispatch",
+      "titleEn": "Campus dispatch",
+      "summary": "Ek seat ek rider. Doosra assign 409.",
+      "summaryEn": "One seat, one rider. The second assign is 409.",
+      "status": "ready",
+      "group": "Hard"
+    }
+  ]
+}

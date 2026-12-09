@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="hi" data-title-hi="SDE Projects — Course" data-title-en="SDE Projects — Course" data-desc-hi="Das portfolio guides, aasan se mushkil. Java, DSA, SQL, Spring, aur System Design ek saath." data-desc-en="Das portfolio guides, aasan se mushkil. Java, DSA, SQL, Spring, aur System Design ek saath.">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>SDE Projects — Course</title>
+  <meta name="description" content="Das portfolio guides, aasan se mushkil. Java, DSA, SQL, Spring, aur System Design ek saath.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../">Home</a><a href="../../blog/">Blog</a><a href="../../course/" aria-current="page">Course</a><a href="../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../search-index.json" data-root="../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../">Home</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../course/" aria-current="page">Course</a></li><li><a href="../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../course/java-core/">Java Core</a></li><li><a href="../../course/dsa/">DSA in Java</a></li><li><a href="../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../course/spring/">Spring Boot</a></li><li><a href="../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../course/sde-projects/" aria-current="page">SDE Projects</a><ol class="chapter-nav"><li><a href="../../course/sde-projects/canteen-token/" data-chapter-link="sde-projects/canteen-token"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Canteen token desk</span><span class="lang-en">Canteen token desk</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/sde-projects/gate-log/" data-chapter-link="sde-projects/gate-log"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Gate log</span><span class="lang-en">Gate log</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/sde-projects/fee-ledger/" data-chapter-link="sde-projects/fee-ledger"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Fee ledger</span><span class="lang-en">Fee ledger</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/sde-projects/exam-seating/" data-chapter-link="sde-projects/exam-seating"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Exam seating</span><span class="lang-en">Exam seating</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/sde-projects/notice-feed/" data-chapter-link="sde-projects/notice-feed"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Notice feed</span><span class="lang-en">Notice feed</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/sde-projects/shuttle-board/" data-chapter-link="sde-projects/shuttle-board"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Shuttle board</span><span class="lang-en">Shuttle board</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/sde-projects/mess-split/" data-chapter-link="sde-projects/mess-split"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Mess bill split</span><span class="lang-en">Mess bill split</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/sde-projects/placement-slots/" data-chapter-link="sde-projects/placement-slots"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Placement slots</span><span class="lang-en">Placement slots</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/sde-projects/kitchen-tickets/" data-chapter-link="sde-projects/kitchen-tickets"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Kitchen tickets</span><span class="lang-en">Kitchen tickets</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../course/sde-projects/campus-dispatch/" data-chapter-link="sde-projects/campus-dispatch"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Campus dispatch</span><span class="lang-en">Campus dispatch</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li></ol>
+    </aside>
+    <main id="main">
+      <header class="page-head">
+      <p class="kicker">SDE</p>
+      <h1>SDE Projects</h1>
+      <p class="lede"><span class="lang-hi">Das portfolio guides, aasan se mushkil. Java, DSA, SQL, Spring, aur System Design ek saath.</span><span class="lang-en">Ten portfolio guides, easy to hard. Java, DSA, SQL, Spring, and System Design together.</span></p>
+      <p class="progress-label"><span class="lang-hi">10 / 10 chapters poori standard pe hain. Baaki Coming soon hain.</span><span class="lang-en">10 / 10 chapters meet the full standard. The rest are Coming soon.</span></p>
+      
+      <p class="progress-label" data-course-progress data-chapters="sde-projects/canteen-token,sde-projects/gate-log,sde-projects/fee-ledger,sde-projects/exam-seating,sde-projects/notice-feed,sde-projects/shuttle-board,sde-projects/mess-split,sde-projects/placement-slots,sde-projects/kitchen-tickets,sde-projects/campus-dispatch"><span class="lang-hi">0 / 10 ho gaye</span><span class="lang-en">0 / 10 done</span></p><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-label="Chapters you marked done"><span data-course-meter style="width:0"></span></div><p class="continue-row"><a class="btn btn--ghost" data-continue-course="sde-projects" href="canteen-token/"><span class="lang-hi">Aage</span><span class="lang-en">Continue</span></a></p><script type="application/json" data-course-path="sde-projects">[{"id":"sde-projects/canteen-token","href":"canteen-token/","title":"Canteen token desk","titleEn":"Canteen token desk"},{"id":"sde-projects/gate-log","href":"gate-log/","title":"Gate log","titleEn":"Gate log"},{"id":"sde-projects/fee-ledger","href":"fee-ledger/","title":"Fee ledger","titleEn":"Fee ledger"},{"id":"sde-projects/exam-seating","href":"exam-seating/","title":"Exam seating","titleEn":"Exam seating"},{"id":"sde-projects/notice-feed","href":"notice-feed/","title":"Notice feed","titleEn":"Notice feed"},{"id":"sde-projects/shuttle-board","href":"shuttle-board/","title":"Shuttle board","titleEn":"Shuttle board"},{"id":"sde-projects/mess-split","href":"mess-split/","title":"Mess bill split","titleEn":"Mess bill split"},{"id":"sde-projects/placement-slots","href":"placement-slots/","title":"Placement slots","titleEn":"Placement slots"},{"id":"sde-projects/kitchen-tickets","href":"kitchen-tickets/","title":"Kitchen tickets","titleEn":"Kitchen tickets"},{"id":"sde-projects/campus-dispatch","href":"campus-dispatch/","title":"Campus dispatch","titleEn":"Campus dispatch"}]</script>
+    </header>
+    <h2 class="level-label">Easy</h2><ol class="chapter-list"><li><a href="canteen-token/" data-chapter-link="sde-projects/canteen-token"><span class="num">01</span><span><strong><span class="lang-hi">Canteen token desk</span><span class="lang-en">Canteen token desk</span></strong><span class="summary"><span class="lang-hi">Ek student ka ek khula token. Counter sabse purana token serve karta hai.</span><span class="lang-en">One open token per student. The counter serves the oldest token.</span></span></span><span class="tick" aria-hidden="true"></span><span class="badge badge--ready"><span class="lang-hi">Taiyaar</span><span class="lang-en">Ready</span></span></a></li><li><a href="gate-log/" data-chapter-link="sde-projects/gate-log"><span class="num">02</span><span><strong><span class="lang-hi">Gate log</span><span class="lang-en">Gate log</span></strong><span class="summary"><span class="lang-hi">Entry aur exit ka log. Abhi kaun andar hai.</span><span class="lang-en">A log of entries and exits. Who is inside right now.</span></span></span><span class="tick" aria-hidden="true"></span><span class="badge badge--ready"><span class="lang-hi">Taiyaar</span><span class="lang-en">Ready</span></span></a></li><li><a href="fee-ledger/" data-chapter-link="sde-projects/fee-ledger"><span class="num">03</span><span><strong><span class="lang-hi">Fee ledger</span><span class="lang-en">Fee ledger</span></strong><span class="summary"><span class="lang-hi">Payment key ek baar likhi jaati hai. Dues unpaid sum hai.</span><span class="lang-en">One payment key is written once. Dues are per student.</span></span></span><span class="tick" aria-hidden="true"></span><span class="badge badge--ready"><span class="lang-hi">Taiyaar</span><span class="lang-en">Ready</span></span></a></li></ol><h2 class="level-label">Medium</h2><ol class="chapter-list"><li><a href="exam-seating/" data-chapter-link="sde-projects/exam-seating"><span class="num">04</span><span><strong><span class="lang-hi">Exam seating</span><span class="lang-en">Exam seating</span></strong><span class="summary"><span class="lang-hi">Ek seat ek hold. Expire hone pe seat wapas.</span><span class="lang-en">One seat, one student. A short hold, then confirm or release.</span></span></span><span class="tick" aria-hidden="true"></span><span class="badge badge--ready"><span class="lang-hi">Taiyaar</span><span class="lang-en">Ready</span></span></a></li><li><a href="notice-feed/" data-chapter-link="sde-projects/notice-feed"><span class="num">05</span><span><strong><span class="lang-hi">Notice feed</span><span class="lang-en">Notice feed</span></strong><span class="summary"><span class="lang-hi">Chhote group ka fanout. Bade group ka pull aur cursor.</span><span class="lang-en">A small hostel notice is copied into each member list. A large notice is stored once and pulled.</span></span></span><span class="tick" aria-hidden="true"></span><span class="badge badge--ready"><span class="lang-hi">Taiyaar</span><span class="lang-en">Ready</span></span></a></li><li><a href="shuttle-board/" data-chapter-link="sde-projects/shuttle-board"><span class="num">06</span><span><strong><span class="lang-hi">Shuttle board</span><span class="lang-en">Shuttle board</span></strong><span class="summary"><span class="lang-hi">Stop se stop hops. Agli departure timetable se.</span><span class="lang-en">How many hops from stop to stop. The next shuttle on the timetable.</span></span></span><span class="tick" aria-hidden="true"></span><span class="badge badge--ready"><span class="lang-hi">Taiyaar</span><span class="lang-en">Ready</span></span></a></li><li><a href="mess-split/" data-chapter-link="sde-projects/mess-split"><span class="num">07</span><span><strong><span class="lang-hi">Mess bill split</span><span class="lang-en">Mess bill split</span></strong><span class="summary"><span class="lang-hi">Bill ke shares ka sum total ke barabar. Balance har student ka.</span><span class="lang-en">One bill across many students. Balances and a settlement.</span></span></span><span class="tick" aria-hidden="true"></span><span class="badge badge--ready"><span class="lang-hi">Taiyaar</span><span class="lang-en">Ready</span></span></a></li></ol><h2 class="level-label">Hard</h2><ol class="chapter-list"><li><a href="placement-slots/" data-chapter-link="sde-projects/placement-slots"><span class="num">08</span><span><strong><span class="lang-hi">Placement slots</span><span class="lang-en">Placement slots</span></strong><span class="summary"><span class="lang-hi">Ek student ek overlapping slot. Doosri booking 409.</span><span class="lang-en">One student, one slot. A second booking is a conflict.</span></span></span><span class="tick" aria-hidden="true"></span><span class="badge badge--ready"><span class="lang-hi">Taiyaar</span><span class="lang-en">Ready</span></span></a></li><li><a href="kitchen-tickets/" data-chapter-link="sde-projects/kitchen-tickets"><span class="num">09</span><span><strong><span class="lang-hi">Kitchen tickets</span><span class="lang-en">Kitchen tickets</span></strong><span class="summary"><span class="lang-hi">State new, cooking, ready. Ready dobara no-op.</span><span class="lang-en">The counter creates a ticket. The kitchen changes state. One ticket is not cooked twice.</span></span></span><span class="tick" aria-hidden="true"></span><span class="badge badge--ready"><span class="lang-hi">Taiyaar</span><span class="lang-en">Ready</span></span></a></li><li><a href="campus-dispatch/" data-chapter-link="sde-projects/campus-dispatch"><span class="num">10</span><span><strong><span class="lang-hi">Campus dispatch</span><span class="lang-en">Campus dispatch</span></strong><span class="summary"><span class="lang-hi">Ek seat ek rider. Doosra assign 409.</span><span class="lang-en">One shuttle seat, one request. A second request does not get that seat.</span></span></span><span class="tick" aria-hidden="true"></span><span class="badge badge--ready"><span class="lang-hi">Taiyaar</span><span class="lang-en">Ready</span></span></a></li></ol>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../">Portfolio</a> · <a href="../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../assets/site.js" defer></script>
+</body>
+</html>

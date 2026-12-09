@@ -1095,7 +1095,7 @@ function validateVisualPolicy(file, blocks, lang) {
     errors.push("circle step diagrams (:::steps) are not allowed");
   }
   if (diagrams.length > 3) errors.push(`has ${diagrams.length} diagrams, the maximum is 3`);
-  if (diagrams.length && !DIAGRAM_CHAPTERS.has(key)) {
+  if (diagrams.length && !DIAGRAM_CHAPTERS.has(key) && !key.startsWith("sde-projects/")) {
     errors.push("a diagram is only allowed where the idea needs a picture (arrays, lists, trees, graphs, stacks, queues, hash buckets, request flow, transactions, Kafka, Redis, microservices, system design)");
   }
   for (const block of diagrams) {
@@ -1550,12 +1550,67 @@ async function springTestClasspath() {
   return fs.readFileSync(out, "utf8").trim();
 }
 
+function validateGuideTemplate(file, blocks, lang) {
+  const errors = [];
+  const h2 = blocks
+    .filter((block) => block.type === "heading" && block.level === 2)
+    .map((block) => block.text.trim().toLowerCase());
+  const expect = [
+    "why it matters",
+    "features",
+    "chapters",
+    "architecture",
+    "data and api",
+    "milestones",
+    "hints",
+    "testing and deployment",
+    "resume",
+    "interview q&a",
+    "pitfalls",
+  ];
+  expect.forEach((title, index) => {
+    if (h2[index] !== title) errors.push(`guide heading ${index + 1} must be "## ${title}"`);
+  });
+  if (h2.length !== expect.length) errors.push(`a project guide must have exactly ${expect.length} level-2 headings`);
+  const words = wordCount(plainText(blocks.filter((block) => block.type !== "code"), { skipCompanyHi: lang === "en" }));
+  if (words < 1100 || words > 2800) errors.push(`project guide is ${words} words; keep it between 1100 and 2800`);
+  if (!blocks.some((block) => block.type === "table")) errors.push("a project guide needs a comparison table");
+  if (!blocks.some((block) => block.type === "diagram")) errors.push("a project guide needs an architecture diagram");
+  const chapters = sectionBlocks(blocks, "chapters");
+  const chapterText = chapters ? plainText(chapters) : "";
+  const links = chapterText.match(/\]\(\.\.\/\.\.\//g) || [];
+  if (links.length < 4) errors.push("Chapters needs at least 4 links to earlier courses");
+  const milestones = sectionBlocks(blocks, "milestones");
+  const mileText = milestones ? plainText(milestones) : "";
+  const donePhrase = lang === "en" ? /done when/gi : /ho gaya jab/gi;
+  const doneCount = (mileText.match(donePhrase) || []).length;
+  if (doneCount < 3) errors.push("Milestones needs at least 3 done-when checks");
+  const resume = sectionBlocks(blocks, "resume");
+  const resumeText = resume ? plainText(resume) : "";
+  if (!resumeText.includes("[")) errors.push("Resume bullets need a [placeholder] the learner fills in");
+  if (/\b\d+(\.\d+)?\s*%|\bmillion users\b|\breduced latency by \d+/i.test(resumeText)) {
+    errors.push("Resume bullets must not invent a metric");
+  }
+  const pitfalls = sectionBlocks(blocks, "pitfalls");
+  const pitCount = pitfalls
+    ? pitfalls.filter((block) => block.type === "ul").reduce((sum, block) => sum + block.items.length, 0)
+    : 0;
+  if (pitCount < 3 || pitCount > 6) errors.push(`Pitfalls needs 3 to 6 points, found ${pitCount}`);
+  const qa = sectionBlocks(blocks, "interview q&a");
+  const qaCount = qa ? qa.filter((block) => block.type === "qa").length : 0;
+  if (qaCount < 3 || qaCount > 5) errors.push(`Interview Q&A needs 3 to 5 :::qa answers, found ${qaCount}`);
+  return errors;
+}
+
 function validateChapter(file, blocks, codeKind, lang = "hi", template = "") {
   const errors = [];
   const courseKey = chapterKeyFromFile(file);
   const usesConcept = template === "concept";
-  const usesCourseTemplate = !usesConcept && (courseKey.startsWith("dsa/") || courseKey.startsWith("java-core/") || courseKey.startsWith("spring/") || courseKey.startsWith("sql/") || courseKey.startsWith("java-concurrency/") || courseKey.startsWith("system-design/") || courseKey.startsWith("system-design-cases/") || courseKey.startsWith("lld/"));
-  if (usesConcept) {
+  const usesGuide = template === "guide";
+  const usesCourseTemplate = !usesConcept && !usesGuide && (courseKey.startsWith("dsa/") || courseKey.startsWith("java-core/") || courseKey.startsWith("spring/") || courseKey.startsWith("sql/") || courseKey.startsWith("java-concurrency/") || courseKey.startsWith("system-design/") || courseKey.startsWith("system-design-cases/") || courseKey.startsWith("lld/"));
+  if (usesGuide) {
+    errors.push(...validateGuideTemplate(file, blocks, lang));
+  } else if (usesConcept) {
     errors.push(...validateConceptTemplate(file, blocks, lang));
   } else if (usesCourseTemplate) {
     errors.push(...validateCourseTemplate(file, blocks));
@@ -1592,17 +1647,17 @@ function validateChapter(file, blocks, codeKind, lang = "hi", template = "") {
   }
 
   const qaBlocks = blocks.filter((block) => block.type === "qa");
-  if (!usesConcept && qaBlocks.length < 5) errors.push("need at least 5 :::qa interview answers");
+  if (!usesConcept && !usesGuide && qaBlocks.length < 5) errors.push("need at least 5 :::qa interview answers");
   qaBlocks.forEach((block, index) => {
     if (!block.question) errors.push(`Q&A ${index + 1} has an empty question`);
     if (block.answer.length < 80) errors.push(`Q&A ${index + 1} answer is too short`);
   });
 
   const prose = plainText(blocks.filter((block) => block.type !== "code"), { skipCompanyHi: lang === "en" });
-  if (!usesCourseTemplate && wordCount(prose) < 700) errors.push(`chapter is too short (${wordCount(prose)} words, need 700)`);
+  if (!usesCourseTemplate && !usesGuide && wordCount(prose) < 700) errors.push(`chapter is too short (${wordCount(prose)} words, need 700)`);
   errors.push(...validateVisualPolicy(file, blocks, lang));
   errors.push(...validateSpeak(blocks, lang));
-  errors.push(...validateSummary(blocks));
+  if (!usesGuide) errors.push(...validateSummary(blocks));
   if (/order 12 (?:aur|and) amount 100|order id 12 hai aur amount 100|order id is 12 and the amount is 100/i.test(prose)) {
     errors.push("repeated formula: order 12 and amount 100");
   }
@@ -2644,7 +2699,7 @@ function renderHome(sections, posts) {
   const main = `<section class="hero">
       <p class="kicker">Learn</p>
       <h1><span class="lang-hi">Pehle Java Core. Baaki baad mein.</span><span class="lang-en">Java Core first. The rest can wait.</span></h1>
-      <p class="lede"><span class="lang-hi">Java Core poora hai. DSA, SQL, Spring Boot, aur System Design khule hain. Baaki courses Coming soon hain. Unhe Ready mat samajhna.</span><span class="lang-en">Java Core is complete. DSA, SQL, Spring Boot, and System Design are open. The other courses say Coming soon. Do not treat those as finished.</span></p>
+      <p class="lede"><span class="lang-hi">Java Core poora hai. DSA, SQL, Spring Boot, aur System Design khule hain. SDE Projects unke baad hai. Baaki courses Coming soon hain. Unhe Ready mat samajhna.</span><span class="lang-en">Java Core is complete. DSA, SQL, Spring Boot, and System Design are open. SDE Projects comes after them. The other courses say Coming soon. Do not treat those as finished.</span></p>
       <div class="actions">
         <a class="btn" href="${esc(startHref)}"><span class="lang-hi">Yahin se shuru</span><span class="lang-en">Start here</span></a>
         <a class="btn btn--ghost" href="blog/"><span class="lang-hi">Blog kholo</span><span class="lang-en">Open the blog</span></a>
@@ -2793,7 +2848,7 @@ function renderCourseIndex(sections) {
   const main = `<header class="page-head">
       <p class="kicker">Course</p>
       <h1><span class="lang-hi">Role ke hisaab se path</span><span class="lang-en">Paths by role</span></h1>
-      <p class="lede"><span class="lang-hi">Java Core featured course hai. DSA, SQL, Spring Boot, aur System Design saath mein khule hain. Baaki cards Coming soon hain aur click nahi hote.</span><span class="lang-en">Java Core is the featured course. DSA, SQL, Spring Boot, and System Design stay open beside it. The other cards say Coming soon and do not open.</span></p>
+      <p class="lede"><span class="lang-hi">Java Core featured course hai. DSA, SQL, Spring Boot, aur System Design saath mein khule hain. SDE Projects unke baad aata hai. Baaki cards Coming soon hain aur click nahi hote.</span><span class="lang-en">Java Core is the featured course. DSA, SQL, Spring Boot, and System Design stay open beside it. SDE Projects comes after them. The other cards say Coming soon and do not open.</span></p>
     </header>
     ${blocks}`;
   return layout({

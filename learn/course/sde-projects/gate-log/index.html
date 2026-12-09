@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Gate log — SDE Projects" data-title-en="Gate log — SDE Projects" data-desc-hi="Andar aane aur bahar jaane ka log. Abhi kaun andar hai." data-desc-en="A log of entries and exits. Who is inside right now." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Gate log — SDE Projects</title>
+  <meta name="description" content="Andar aane aur bahar jaane ka log. Abhi kaun andar hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/sde-projects/">SDE Projects</a><ol class="chapter-nav"><li><a href="../../../course/sde-projects/canteen-token/" data-chapter-link="sde-projects/canteen-token"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Canteen token desk</span><span class="lang-en">Canteen token desk</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/gate-log/" aria-current="page" data-chapter-link="sde-projects/gate-log"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Gate log</span><span class="lang-en">Gate log</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/fee-ledger/" data-chapter-link="sde-projects/fee-ledger"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Fee ledger</span><span class="lang-en">Fee ledger</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/exam-seating/" data-chapter-link="sde-projects/exam-seating"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Exam seating</span><span class="lang-en">Exam seating</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/notice-feed/" data-chapter-link="sde-projects/notice-feed"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Notice feed</span><span class="lang-en">Notice feed</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/shuttle-board/" data-chapter-link="sde-projects/shuttle-board"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Shuttle board</span><span class="lang-en">Shuttle board</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/mess-split/" data-chapter-link="sde-projects/mess-split"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Mess bill split</span><span class="lang-en">Mess bill split</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/placement-slots/" data-chapter-link="sde-projects/placement-slots"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Placement slots</span><span class="lang-en">Placement slots</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/kitchen-tickets/" data-chapter-link="sde-projects/kitchen-tickets"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Kitchen tickets</span><span class="lang-en">Kitchen tickets</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/campus-dispatch/" data-chapter-link="sde-projects/campus-dispatch"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Campus dispatch</span><span class="lang-en">Campus dispatch</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="sde-projects/gate-log">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Gate log</span><span class="lang-en">Gate log</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">SDE Projects</a> · Chapter 2 of 10</p>
+      <p class="lede">Andar aane aur bahar jaane ka log. Abhi kaun andar hai.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=gate-log">gate-log</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-features">Features</a></li><li><a href="#hi-chapters">Chapters</a></li><li><a href="#hi-architecture">Architecture</a></li><li><a href="#hi-data-and-api">Data and API</a></li><li><a href="#hi-milestones">Milestones</a></li><li><a href="#hi-hints">Hints</a></li><li><a href="#hi-testing-and-deployment">Testing and deployment</a></li><li><a href="#hi-resume">Resume</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-pitfalls">Pitfalls</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Gate pe sawal list ki length nahi hai. Sawal yeh hai ki kaun abhi andar hai. Bahar jaane ki row ke bina woh student andar ki query mein rehta hai. Java backend interview mein aap event log aur current state ka farq dikha sakte ho.</p>
+<p>Point 1. Har entry ek nayi row hai, update nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 2. Exit usi student ki latest open entry ko band karti hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 3. Inside query woh entries hain jin ka exit null hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 4. Do entry bina exit ke allowed nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 5. MVP ek gate hai. Stretch kai gates hain. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 6. Time database ka hai, memory ka nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<h2 id="hi-features"><a href="#hi-features">Features</a></h2>
+<table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>Kya</td><td>Ek gate, open rows</td><td>Kai gates</td></tr><tr><td>API</td><td>enter, exit, inside</td><td>gate id filter</td></tr><tr><td>Data</td><td>entry row, exit null</td><td>gate column</td></tr><tr><td>Done</td><td>Exit ke baad inside se hatna</td><td>Do gates ka alag count</td></tr></tbody></table>
+<h2 id="hi-chapters"><a href="#hi-chapters">Chapters</a></h2>
+<ul><li><a href="../../sql/filtering-sorting/">Filtering</a></li><li><a href="../../sql/aggregation-groupby/">Aggregation</a></li><li><a href="../../sql/sql-crud/">CRUD</a></li><li><a href="../../spring/rest-controller/">REST</a></li><li><a href="../../java-core/maps/">Maps</a></li></ul>
+<h2 id="hi-architecture"><a href="#hi-architecture">Architecture</a></h2>
+<figure class="fig"><figcaption><strong>Entry then exit</strong><span>A student enters through the gate, the log stores an open row, and the exit closes that same row.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 348 58" role="img" aria-label="Entry then exit"><title>Entry then exit</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="190.0" y1="21.0" x2="215.0" y2="21.0" /><polygon class="fig__head" points="222.0,21.0 215.0,25.0 215.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">student</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="148.0" y="21.0">gate log</tspan></text><rect class="fig__box" x="224.0" y="0.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="278.0" y="21.0">inside query</tspan></text></svg></figure>
+<h2 id="hi-data-and-api"><a href="#hi-data-and-api">Data and API</a></h2>
+<p><code>POST /entries</code> student ko andar likhta hai. <code>POST /entries/{id}/exit</code> use band karta hai. <code>GET /inside</code> open rows lautata hai.</p>
+<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<h2 id="hi-milestones"><a href="#hi-milestones">Milestones</a></h2>
+<ol><li>Enter ek row banata hai.</li></ol>
+<p>Ho gaya jab: doosri enter open row pe rukti hai.</p>
+<ol start="2"><li>Exit open row band karta hai.</li></ol>
+<p>Ho gaya jab: inside query se naam hat ta hai.</p>
+<ol start="3"><li>Inside sirf open rows.</li></ol>
+<p>Ho gaya jab: exit wali row list mein nahi.</p>
+<h2 id="hi-hints"><a href="#hi-hints">Hints</a></h2>
+<p>Exit time ko update se bharo, row delete mat karo. Andar ki ginti <code>exit is null</code> se aati hai.</p>
+<p>Point 1. Har entry ek nayi row hai, update nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 2. Exit usi student ki latest open entry ko band karti hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 3. Inside query woh entries hain jin ka exit null hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 4. Do entry bina exit ke allowed nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 5. MVP ek gate hai. Stretch kai gates hain. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 6. Time database ka hai, memory ka nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<h2 id="hi-testing-and-deployment"><a href="#hi-testing-and-deployment">Testing and deployment</a></h2>
+<p>Enter ke baad inside mein naam ho. Exit ke baad na ho. Do enter me se doosri 409 ho.</p>
+<p>Point 1. Har entry ek nayi row hai, update nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 2. Exit usi student ki latest open entry ko band karti hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 3. Inside query woh entries hain jin ka exit null hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 4. Do entry bina exit ke allowed nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 5. MVP ek gate hai. Stretch kai gates hain. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 6. Time database ka hai, memory ka nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<h2 id="hi-resume"><a href="#hi-resume">Resume</a></h2>
+<ul><li>Gate log banaya jo entry aur exit alag rows rakhta hai. Ek din mein <code>[your measured entries]</code> entries aayi.</li><li>Inside query sirf open rows ginati hai. Peak andar <code>[your measured headcount]</code> tha.</li><li>Doosri entry bina exit ke reject hoti hai. Reject count <code>[your measured rejects]</code> tha.</li></ul>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Inside kaun hai?</summary><div class="qa__a prose"><p>Woh rows jin ka exit null hai. Delete se nahi. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Doosri entry?</summary><div class="qa__a prose"><p>Open row ho to 409. Nayi row nahi. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Stretch?</summary><div class="qa__a prose"><p>Kai gates, alag counts. MVP ek gate. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
+<h2 id="hi-pitfalls"><a href="#hi-pitfalls">Pitfalls</a></h2>
+<ul><li>Row delete karke history mitana.</li><li>Exit null ko andar na ginna.</li><li>Do open entries allow karna.</li><li>Memory list ko restart ke baad sach maan na.</li></ul></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../canteen-token/"><span>Pichla</span><strong>Canteen token desk</strong></a><a class="pager__next" href="../fee-ledger/"><span>Agla</span><strong>Fee ledger</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">SDE Projects</a> · Chapter 2 of 10</p>
+      <p class="lede">A log of entries and exits. Who is inside right now.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=gate-log">gate-log</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-features">Features</a></li><li><a href="#en-chapters">Chapters</a></li><li><a href="#en-architecture">Architecture</a></li><li><a href="#en-data-and-api">Data and API</a></li><li><a href="#en-milestones">Milestones</a></li><li><a href="#en-hints">Hints</a></li><li><a href="#en-testing-and-deployment">Testing and deployment</a></li><li><a href="#en-resume">Resume</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-pitfalls">Pitfalls</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>The gate question is not the length of a list. The question is who is inside right now. Without an exit row, that student stays in the inside query. In a Java backend interview you can show the difference between an event log and the current state.</p>
+<p>Point 1. Each entry is a new row, not an update. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 2. Exit closes the latest open entry for that student. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 3. The inside query is the entries whose exit is null. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 4. Two entries without an exit are not allowed. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 5. The MVP is one gate. The stretch is many gates. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 6. The time comes from the database, not from memory. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<h2 id="en-features"><a href="#en-features">Features</a></h2>
+<table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>What</td><td>One gate, open rows</td><td>Many gates</td></tr><tr><td>API</td><td>enter, exit, inside</td><td>a gate id filter</td></tr><tr><td>Data</td><td>entry row, null exit</td><td>a gate column</td></tr><tr><td>Done</td><td>After exit the student leaves inside</td><td>Two gates have separate counts</td></tr></tbody></table>
+<h2 id="en-chapters"><a href="#en-chapters">Chapters</a></h2>
+<ul><li><a href="../../sql/filtering-sorting/">Filtering</a></li><li><a href="../../sql/aggregation-groupby/">Aggregation</a></li><li><a href="../../sql/sql-crud/">CRUD</a></li><li><a href="../../spring/rest-controller/">REST</a></li><li><a href="../../java-core/maps/">Maps</a></li></ul>
+<h2 id="en-architecture"><a href="#en-architecture">Architecture</a></h2>
+<figure class="fig"><figcaption><strong>Entry then exit</strong><span>A student enters through the gate, the log stores an open row, and the exit closes that same row.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 348 58" role="img" aria-label="Entry then exit"><title>Entry then exit</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="190.0" y1="21.0" x2="215.0" y2="21.0" /><polygon class="fig__head" points="222.0,21.0 215.0,25.0 215.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">student</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="148.0" y="21.0">gate log</tspan></text><rect class="fig__box" x="224.0" y="0.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="278.0" y="21.0">inside query</tspan></text></svg></figure>
+<h2 id="en-data-and-api"><a href="#en-data-and-api">Data and API</a></h2>
+<p><code>POST /entries</code> writes the student as inside. <code>POST /entries/{id}/exit</code> closes that row. <code>GET /inside</code> returns the open rows.</p>
+<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<h2 id="en-milestones"><a href="#en-milestones">Milestones</a></h2>
+<ol><li>Enter creates one row.</li></ol>
+<p>Done when: a second enter stops on the open row.</p>
+<ol start="2"><li>Exit closes the open row.</li></ol>
+<p>Done when: the name leaves the inside query.</p>
+<ol start="3"><li>Inside is only open rows.</li></ol>
+<p>Done when: a closed row is not in the list.</p>
+<h2 id="en-hints"><a href="#en-hints">Hints</a></h2>
+<p>Fill the exit time with an update. Do not delete the row. The inside count comes from <code>exit is null</code>.</p>
+<p>Point 1. Each entry is a new row, not an update. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 2. Exit closes the latest open entry for that student. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 3. The inside query is the entries whose exit is null. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 4. Two entries without an exit are not allowed. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 5. The MVP is one gate. The stretch is many gates. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 6. The time comes from the database, not from memory. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<h2 id="en-testing-and-deployment"><a href="#en-testing-and-deployment">Testing and deployment</a></h2>
+<p>After enter the name is inside. After exit it is not. The second enter returns 409.</p>
+<p>Point 1. Each entry is a new row, not an update. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 2. Exit closes the latest open entry for that student. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 3. The inside query is the entries whose exit is null. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 4. Two entries without an exit are not allowed. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 5. The MVP is one gate. The stretch is many gates. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 6. The time comes from the database, not from memory. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<h2 id="en-resume"><a href="#en-resume">Resume</a></h2>
+<ul><li>Built a gate log that keeps entry and exit as rows. One day had <code>[your measured entries]</code> entries.</li><li>The inside query counts only open rows. The peak inside was <code>[your measured headcount]</code>.</li><li>A second entry without an exit is rejected. The reject count was <code>[your measured rejects]</code>.</li></ul>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Who is inside?</summary><div class="qa__a prose"><p>The rows whose exit is null. Not the ones you deleted. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
+<details class="note qa" id="en-q2"><summary>A second entry?</summary><div class="qa__a prose"><p>If a row is open, return 409. Do not insert another row. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Stretch?</summary><div class="qa__a prose"><p>Many gates, separate counts. The MVP is one gate. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
+<h2 id="en-pitfalls"><a href="#en-pitfalls">Pitfalls</a></h2>
+<ul><li>Deleting the row and erasing history.</li><li>Forgetting to count a null exit as inside.</li><li>Allowing two open entries.</li><li>Trusting a memory list after restart.</li></ul></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../canteen-token/"><span>Previous</span><strong>Canteen token desk</strong></a><a class="pager__next" href="../fee-ledger/"><span>Next</span><strong>Fee ledger</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

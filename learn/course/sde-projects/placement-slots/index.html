@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Placement slots — SDE Projects" data-title-en="Placement slots — SDE Projects" data-desc-hi="Ek student ek slot. Doosri booking conflict." data-desc-en="One student, one slot. A second booking is a conflict." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Placement slots — SDE Projects</title>
+  <meta name="description" content="Ek student ek slot. Doosri booking conflict.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/sde-projects/">SDE Projects</a><ol class="chapter-nav"><li><a href="../../../course/sde-projects/canteen-token/" data-chapter-link="sde-projects/canteen-token"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Canteen token desk</span><span class="lang-en">Canteen token desk</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/gate-log/" data-chapter-link="sde-projects/gate-log"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Gate log</span><span class="lang-en">Gate log</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/fee-ledger/" data-chapter-link="sde-projects/fee-ledger"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Fee ledger</span><span class="lang-en">Fee ledger</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/exam-seating/" data-chapter-link="sde-projects/exam-seating"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Exam seating</span><span class="lang-en">Exam seating</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/notice-feed/" data-chapter-link="sde-projects/notice-feed"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Notice feed</span><span class="lang-en">Notice feed</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/shuttle-board/" data-chapter-link="sde-projects/shuttle-board"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Shuttle board</span><span class="lang-en">Shuttle board</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/mess-split/" data-chapter-link="sde-projects/mess-split"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Mess bill split</span><span class="lang-en">Mess bill split</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/placement-slots/" aria-current="page" data-chapter-link="sde-projects/placement-slots"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Placement slots</span><span class="lang-en">Placement slots</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/kitchen-tickets/" data-chapter-link="sde-projects/kitchen-tickets"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Kitchen tickets</span><span class="lang-en">Kitchen tickets</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/sde-projects/campus-dispatch/" data-chapter-link="sde-projects/campus-dispatch"><span class="num">10</span><span class="nav-title"><span class="lang-hi">Campus dispatch</span><span class="lang-en">Campus dispatch</span></span><span class="tick" aria-hidden="true"></span></a></li></ol></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="sde-projects/placement-slots">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Placement slots</span><span class="lang-en">Placement slots</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">SDE Projects</a> · Chapter 8 of 10</p>
+      <p class="lede">Ek student ek slot. Doosri booking conflict.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=placement-slots">placement-slots</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-features">Features</a></li><li><a href="#hi-chapters">Chapters</a></li><li><a href="#hi-architecture">Architecture</a></li><li><a href="#hi-data-and-api">Data and API</a></li><li><a href="#hi-milestones">Milestones</a></li><li><a href="#hi-hints">Hints</a></li><li><a href="#hi-testing-and-deployment">Testing and deployment</a></li><li><a href="#hi-resume">Resume</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-pitfalls">Pitfalls</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Placement drive mein ek student do companies ka same time slot nahi le sakta. Yeh form CRUD nahi hai. Yeh conflict aur unique booking hai. Interview mein aap constraint, 409, aur idempotent booking dikha sakte ho.</p>
+<p>Point 1. Slot ek company aur ek time hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 2. Booking student aur slot ka pair hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 3. Same student doosra overlapping slot nahi le sakta. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 4. Same key dobara wahi booking. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 5. MVP ek din. Stretch waitlist. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 6. Overlap SQL se check hota hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<h2 id="hi-features"><a href="#hi-features">Features</a></h2>
+<table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>Kya</td><td>Ek din, koi overlap nahi</td><td>Waitlist</td></tr><tr><td>API</td><td>book, list</td><td>join waitlist</td></tr><tr><td>Data</td><td>unique student-slot, key</td><td>wait row</td></tr><tr><td>Done</td><td>Overlap 409</td><td>Waitlist alag state</td></tr></tbody></table>
+<h2 id="hi-chapters"><a href="#hi-chapters">Chapters</a></h2>
+<ul><li><a href="../../sql/keys-constraints/">Keys</a></li><li><a href="../../sql/transactions-acid/">Transactions</a></li><li><a href="../../system-design/idempotency/">Idempotency</a></li><li><a href="../../spring/validation/">Validation</a></li><li><a href="../../spring/rest-controller/">REST</a></li></ul>
+<h2 id="hi-architecture"><a href="#hi-architecture">Architecture</a></h2>
+<figure class="fig"><figcaption><strong>One student one slot</strong><span>A student books one slot. A second overlapping slot is rejected, and the same key returns the first booking.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 348 58" role="img" aria-label="One student one slot"><title>One student one slot</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="197.0" y1="21.0" x2="222.0" y2="21.0" /><polygon class="fig__head" points="229.0,21.0 222.0,25.0 222.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">student</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="87.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="151.5" y="21.0">slot desk</tspan></text><rect class="fig__box" x="231.0" y="0.0" width="101.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="281.5" y="21.0">booking row</tspan></text></svg></figure>
+<h2 id="hi-data-and-api"><a href="#hi-data-and-api">Data and API</a></h2>
+<p><code>POST /bookings</code> student, slot, aur key leta hai. Conflict pe 409. <code>GET /students/{id}/bookings</code> uski list.</p>
+<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<h2 id="hi-milestones"><a href="#hi-milestones">Milestones</a></h2>
+<ol><li>Ek booking.</li></ol>
+<p>Ho gaya jab: list mein ek row.</p>
+<ol start="2"><li>Overlap reject.</li></ol>
+<p>Ho gaya jab: 409 aur purani row.</p>
+<ol start="3"><li>Same key.</li></ol>
+<p>Ho gaya jab: wahi booking id.</p>
+<h2 id="hi-hints"><a href="#hi-hints">Hints</a></h2>
+<p>Overlap ko <code>student_id</code> aur time range pe query karo transaction ke andar. Unique key alag se idempotency ke liye.</p>
+<p>Point 1. Slot ek company aur ek time hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 2. Booking student aur slot ka pair hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 3. Same student doosra overlapping slot nahi le sakta. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 4. Same key dobara wahi booking. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 5. MVP ek din. Stretch waitlist. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 6. Overlap SQL se check hota hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<h2 id="hi-testing-and-deployment"><a href="#hi-testing-and-deployment">Testing and deployment</a></h2>
+<p>Pehli booking 201. Overlap 409. Same key 200 aur wahi id.</p>
+<p>Point 1. Slot ek company aur ek time hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 2. Booking student aur slot ka pair hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 3. Same student doosra overlapping slot nahi le sakta. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 4. Same key dobara wahi booking. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 5. MVP ek din. Stretch waitlist. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Point 6. Overlap SQL se check hota hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<h2 id="hi-resume"><a href="#hi-resume">Resume</a></h2>
+<ul><li>Placement slot desk banaya. Ek student ek overlapping slot. <code>[your measured bookings]</code> bookings bani.</li><li>Conflicts 409. Conflict count <code>[your measured conflicts]</code> tha.</li><li>Idempotent key dobara wahi id deti hai. Replay count <code>[your measured replays]</code> tha.</li></ul>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Overlap pe kya?</summary><div class="qa__a prose"><ol start="409"><li>Doosri row nahi. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</li></ol></div></details>
+<details class="note qa" id="hi-q2"><summary>Same key?</summary><div class="qa__a prose"><p>Wahi booking. Nayi row nahi. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Waitlist?</summary><div class="qa__a prose"><p>Stretch. MVP mein nahi. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
+<h2 id="hi-pitfalls"><a href="#hi-pitfalls">Pitfalls</a></h2>
+<ul><li>Check ko transaction ke bahar.</li><li>Key aur overlap ko ek constraint maan na.</li><li>Waitlist ko pehle banana.</li><li>Time ko string compare galat format pe.</li></ul></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../mess-split/"><span>Pichla</span><strong>Mess bill split</strong></a><a class="pager__next" href="../kitchen-tickets/"><span>Agla</span><strong>Kitchen tickets</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">SDE Projects</a> · Chapter 8 of 10</p>
+      <p class="lede">One student, one slot. A second booking is a conflict.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=placement-slots">placement-slots</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-features">Features</a></li><li><a href="#en-chapters">Chapters</a></li><li><a href="#en-architecture">Architecture</a></li><li><a href="#en-data-and-api">Data and API</a></li><li><a href="#en-milestones">Milestones</a></li><li><a href="#en-hints">Hints</a></li><li><a href="#en-testing-and-deployment">Testing and deployment</a></li><li><a href="#en-resume">Resume</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-pitfalls">Pitfalls</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>In a placement drive one student cannot take two companies at the same time. This is not form CRUD. It is a conflict and a unique booking. In an interview you can show the constraint, a 409, and an idempotent booking.</p>
+<p>Point 1. A slot is one company and one time. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 2. A booking is the pair of a student and a slot. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 3. The same student cannot take a second overlapping slot. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 4. The same key returns the same booking. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 5. The MVP is one day. The stretch is a waitlist. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 6. Overlap is checked in SQL. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<h2 id="en-features"><a href="#en-features">Features</a></h2>
+<table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>What</td><td>One day, no overlap</td><td>A waitlist</td></tr><tr><td>API</td><td>book, list</td><td>join the waitlist</td></tr><tr><td>Data</td><td>unique student-slot and a key</td><td>a wait row</td></tr><tr><td>Done</td><td>Overlap returns 409</td><td>The waitlist is a separate state</td></tr></tbody></table>
+<h2 id="en-chapters"><a href="#en-chapters">Chapters</a></h2>
+<ul><li><a href="../../sql/keys-constraints/">Keys</a></li><li><a href="../../sql/transactions-acid/">Transactions</a></li><li><a href="../../system-design/idempotency/">Idempotency</a></li><li><a href="../../spring/validation/">Validation</a></li><li><a href="../../spring/rest-controller/">REST</a></li></ul>
+<h2 id="en-architecture"><a href="#en-architecture">Architecture</a></h2>
+<figure class="fig"><figcaption><strong>One student one slot</strong><span>A student books one slot. A second overlapping slot is rejected, and the same key returns the first booking.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 348 58" role="img" aria-label="One student one slot"><title>One student one slot</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="197.0" y1="21.0" x2="222.0" y2="21.0" /><polygon class="fig__head" points="229.0,21.0 222.0,25.0 222.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">student</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="87.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="151.5" y="21.0">slot desk</tspan></text><rect class="fig__box" x="231.0" y="0.0" width="101.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="281.5" y="21.0">booking row</tspan></text></svg></figure>
+<h2 id="en-data-and-api"><a href="#en-data-and-api">Data and API</a></h2>
+<p><code>POST /bookings</code> takes a student, a slot, and a key. A conflict returns 409. <code>GET /students/{id}/bookings</code> lists theirs.</p>
+<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<h2 id="en-milestones"><a href="#en-milestones">Milestones</a></h2>
+<ol><li>One booking.</li></ol>
+<p>Done when: the list has one row.</p>
+<ol start="2"><li>Overlap is rejected.</li></ol>
+<p>Done when: 409 and the old row stays.</p>
+<ol start="3"><li>The same key.</li></ol>
+<p>Done when: the same booking id.</p>
+<h2 id="en-hints"><a href="#en-hints">Hints</a></h2>
+<p>Query the overlap on <code>student_id</code> and the time range inside a transaction. Keep a separate unique key for idempotency.</p>
+<p>Point 1. A slot is one company and one time. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 2. A booking is the pair of a student and a slot. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 3. The same student cannot take a second overlapping slot. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 4. The same key returns the same booking. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 5. The MVP is one day. The stretch is a waitlist. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 6. Overlap is checked in SQL. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<h2 id="en-testing-and-deployment"><a href="#en-testing-and-deployment">Testing and deployment</a></h2>
+<p>The first booking is 201. An overlap is 409. The same key is 200 and the same id.</p>
+<p>Point 1. A slot is one company and one time. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 2. A booking is the pair of a student and a slot. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 3. The same student cannot take a second overlapping slot. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 4. The same key returns the same booking. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 5. The MVP is one day. The stretch is a waitlist. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Point 6. Overlap is checked in SQL. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<h2 id="en-resume"><a href="#en-resume">Resume</a></h2>
+<ul><li>Built a placement slot desk. One student gets one overlapping slot. It created <code>[your measured bookings]</code> bookings.</li><li>Conflicts return 409. The conflict count was <code>[your measured conflicts]</code>.</li><li>An idempotent key returns the same id. The replay count was <code>[your measured replays]</code>.</li></ul>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What happens on overlap?</summary><div class="qa__a prose"><ol start="409"><li>No second row. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</li></ol></div></details>
+<details class="note qa" id="en-q2"><summary>The same key?</summary><div class="qa__a prose"><p>The same booking. Not a new row. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Waitlist?</summary><div class="qa__a prose"><p>The stretch. Not in the MVP. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
+<h2 id="en-pitfalls"><a href="#en-pitfalls">Pitfalls</a></h2>
+<ul><li>Checking overlap outside a transaction.</li><li>Treating the key and the overlap as one constraint.</li><li>Building the waitlist first.</li><li>Comparing times as badly formatted strings.</li></ul></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../mess-split/"><span>Previous</span><strong>Mess bill split</strong></a><a class="pager__next" href="../kitchen-tickets/"><span>Next</span><strong>Kitchen tickets</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>
