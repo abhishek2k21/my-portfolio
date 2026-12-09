@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="html-css/box-model">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -205,6 +210,7 @@
 <p>Display badalne se tag ka HTML meaning nahi badalta. Link block ban kar bhi link rehta hai. Screen reader ko chahiye content ke liye none mat use karo.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>overflow hidden sirf clip kyun nahi karta?</summary><div class="qa__a prose"><p>hidden extra content kaat-ta hai, aur parent-child margin collapse bhi rokta hai kyunki visible ke alawa overflow naya block formatting context banata hai.</p>
 <p>Agar aapne use sirf collapse fix karne ke liye lagaya, dropdown kat sakta hai. Collapse ke liye padding seedha fix hai. Ellipsis alag properties maangta hai: hidden, nowrap, aur limited width.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../css-selectors/"><span>Pichla</span><strong>CSS selectors</strong></a><a class="pager__next" href="../layout-flex/"><span>Agla</span><strong>Flex layout</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -331,6 +337,7 @@
 <p>Changing display does not change the HTML meaning of the tag. A link stays a link even as a block. Do not use none for content a screen reader should still reach.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why does overflow hidden not only clip?</summary><div class="qa__a prose"><p>hidden clips extra content, and it also stops parent-child margin collapse, because overflow other than visible creates a new block formatting context.</p>
 <p>If you used it only to fix collapse, a dropdown can get clipped. Padding is the direct fix for collapse. An ellipsis asks for separate properties: hidden, nowrap, and a limited width.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../css-selectors/"><span>Previous</span><strong>CSS selectors</strong></a><a class="pager__next" href="../layout-flex/"><span>Next</span><strong>Flex layout</strong></a></nav>
     </div>
       

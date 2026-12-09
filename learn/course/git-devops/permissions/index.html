@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="git-devops/permissions">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -193,6 +198,7 @@ ls -l &quot;$HOME/demo-notes/deploy.sh&quot;</code></pre></figure>
 <p>Yeh demo rule hai. Kisi company ki file ka mode maine measure nahi kiya. SSH private key loose mode pe reject hoti hai. Wahi instinct har token pe use karo. Mode theek karna chmod hai, file delete karna nahi.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>chown normal user kyun nahi kar paata?</summary><div class="qa__a prose"><p>Owner badalna file ko doosre user ke haath de deta hai. Normal user yeh nahi kar sakta, warna woh quota ya access ko doosre pe daal sakta hai. Root chown kar sakta hai. Group ko aap un groups mein badal sakte ho jinme aap khud ho, chown :group ya chgrp se.</p>
 <p>Pehle id aur ls -l dekho. Galat sudo chown aapko file se lock kar sakta hai. Setgid directory nayi files ko folder ka group de sakti hai. Woh umask se alag cheez hai. Ownership aur mode ko alag bolo.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../linux-files/"><span>Pichla</span><strong>Linux Files</strong></a><a class="pager__next" href="../processes/"><span>Agla</span><strong>Processes</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -307,6 +313,7 @@ ls -l &quot;$HOME/demo-notes/deploy.sh&quot;</code></pre></figure>
 <p>This is a demo rule. I did not measure the mode of a company file. SSH rejects a private key with a loose mode. Use the same instinct for every token. The fix for the mode is chmod, not deleting the file.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why can a normal user not chown a file to someone else?</summary><div class="qa__a prose"><p>Changing the owner hands the file to another user. A normal user cannot do that, or they could push quota or access onto someone else. Root can chown. You can change the group to a group you belong to, with chown :group or chgrp.</p>
 <p>Look at id and ls -l first. A wrong sudo chown can lock you out of the file. A setgid directory can give new files the folder's group. That is separate from umask. Say ownership and mode apart.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../linux-files/"><span>Previous</span><strong>Linux Files</strong></a><a class="pager__next" href="../processes/"><span>Next</span><strong>Processes</strong></a></nav>
     </div>
       

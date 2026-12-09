@@ -261,11 +261,37 @@
   });
 
   var DONE_KEY = "learn-done";
+  var autoBlocked = {};
 
   function readDone() {
     try {
-      var parsed = JSON.parse(localStorage.getItem(DONE_KEY) || "[]");
-      return Array.isArray(parsed) ? parsed : [];
+      var raw = localStorage.getItem(DONE_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      var list = [];
+      if (Array.isArray(parsed)) list = parsed;
+      else if (parsed && typeof parsed === "object") {
+        Object.keys(parsed).forEach(function (key) {
+          if (parsed[key]) list.push(key);
+        });
+      }
+      var changed = !Array.isArray(parsed);
+      var seen = {};
+      var out = [];
+      list.forEach(function (id) {
+        if (typeof id !== "string" || !id) return;
+        var next = id;
+        if (next.indexOf("/") === -1) {
+          next = "java-core/" + next;
+          changed = true;
+        }
+        if (!seen[next]) {
+          seen[next] = true;
+          out.push(next);
+        }
+      });
+      if (changed) writeDone(out);
+      return out;
     } catch (error) {
       return [];
     }
@@ -279,6 +305,26 @@
     }
   }
 
+  function setDone(id, on) {
+    var list = readDone();
+    var at = list.indexOf(id);
+    if (on && at === -1) list.push(id);
+    if (!on && at !== -1) list.splice(at, 1);
+    writeDone(list);
+    paintDone();
+  }
+
+  function coursePath(id) {
+    var node = document.querySelector('script[data-course-path="' + id + '"]');
+    if (!node) return [];
+    try {
+      var path = JSON.parse(node.textContent || "[]");
+      return Array.isArray(path) ? path : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
   function paintDone() {
     var done = readDone();
     var english = root.getAttribute("data-lang") === "en";
@@ -286,16 +332,9 @@
       var on = done.indexOf(link.getAttribute("data-chapter-link")) !== -1;
       link.classList.toggle("is-done", on);
     });
-    document.querySelectorAll("[data-done-toggle]").forEach(function (button) {
-      var on = done.indexOf(button.getAttribute("data-chapter")) !== -1;
-      button.setAttribute("aria-pressed", on ? "true" : "false");
-      var label = button.getAttribute((english ? "data-en-" : "data-hi-") + (on ? "on" : "off")) || "";
-      if (label) button.setAttribute("aria-label", label);
-      button.querySelectorAll("span").forEach(function (span) {
-        var key = (span.classList.contains("lang-en") ? "data-en-" : "data-hi-") + (on ? "on" : "off");
-        var text = button.getAttribute(key);
-        if (text) span.textContent = text;
-      });
+    document.querySelectorAll("[data-done-status]").forEach(function (node) {
+      var on = done.indexOf(node.getAttribute("data-chapter")) !== -1;
+      node.classList.toggle("is-done", on);
     });
     document.querySelectorAll("[data-course-progress]").forEach(function (node) {
       var ids = (node.getAttribute("data-chapters") || "").split(",").filter(Boolean);
@@ -312,36 +351,75 @@
         meter.parentElement.setAttribute("aria-valuenow", String(count));
       }
     });
-    var pathNode = document.getElementById("learn-ready-path");
-    var cont = document.querySelector("[data-continue]");
-    if (pathNode && cont) {
-      var path = [];
-      try { path = JSON.parse(pathNode.textContent || "[]"); } catch (error) { path = []; }
+    document.querySelectorAll("[data-continue-course]").forEach(function (cont) {
+      var path = coursePath(cont.getAttribute("data-continue-course"));
+      if (!path.length) return;
       var next = path.filter(function (item) { return done.indexOf(item.id) === -1; })[0] || path[path.length - 1];
-      if (next) {
-        cont.setAttribute("href", next.href);
-        var label = cont.querySelector(english ? ".lang-en" : ".lang-hi");
-        if (label && next.title) {
-          label.textContent = english
-            ? "Continue: " + (next.titleEn || next.title)
-            : "Aage: " + next.title;
-        }
+      if (!next) return;
+      cont.setAttribute("href", next.href);
+      var label = cont.querySelector(english ? ".lang-en" : ".lang-hi");
+      if (label && (next.title || next.titleEn)) {
+        label.textContent = english
+          ? "Continue: " + (next.titleEn || next.title)
+          : "Aage: " + next.title;
       }
-    }
+    });
   }
 
   paintDone();
-  document.querySelectorAll("[data-done-toggle]").forEach(function (button) {
+  document.querySelectorAll("[data-done-mark]").forEach(function (button) {
     button.addEventListener("click", function () {
-      var id = button.getAttribute("data-chapter");
-      var list = readDone();
-      var at = list.indexOf(id);
-      if (at === -1) list.push(id);
-      else list.splice(at, 1);
-      writeDone(list);
-      paintDone();
+      var id = button.closest("[data-done-status]").getAttribute("data-chapter");
+      delete autoBlocked[id];
+      setDone(id, true);
     });
   });
+  document.querySelectorAll("[data-done-undo]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var id = button.closest("[data-done-status]").getAttribute("data-chapter");
+      autoBlocked[id] = true;
+      setDone(id, false);
+    });
+  });
+
+  var readEnd = document.querySelector("[data-read-end]");
+  var doneStatus = document.querySelector("[data-done-status]");
+  if (readEnd && doneStatus && "IntersectionObserver" in window) {
+    var chapterId = doneStatus.getAttribute("data-chapter");
+    var seenEnd = false;
+    var visibleMs = 0;
+    var visibleSince = document.visibilityState === "visible" ? Date.now() : 0;
+    function addVisible() {
+      if (document.visibilityState !== "visible") {
+        visibleSince = 0;
+        return;
+      }
+      if (!visibleSince) visibleSince = Date.now();
+      visibleMs += Date.now() - visibleSince;
+      visibleSince = Date.now();
+    }
+    function maybeAutoDone() {
+      if (autoBlocked[chapterId] || !seenEnd || visibleMs < 30000) return;
+      if (readDone().indexOf(chapterId) !== -1) return;
+      setDone(chapterId, true);
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") addVisible();
+      else visibleSince = Date.now();
+    });
+    window.setInterval(function () {
+      addVisible();
+      maybeAutoDone();
+    }, 1000);
+    var ends = document.querySelectorAll("[data-read-end]");
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) seenEnd = true;
+      });
+      maybeAutoDone();
+    }, { threshold: 0.5 });
+    ends.forEach(function (node) { observer.observe(node); });
+  }
 
   var headerSearch = document.querySelector("[data-header-search]");
   if (headerSearch) {

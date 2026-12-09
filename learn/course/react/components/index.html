@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="react/components">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -201,6 +206,7 @@ Idli,Dosa</code></pre></figure>
 <p>Edge bhi bolo. Render ke andar network call screen ko har baar badal sakti hai. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Data props se aaye. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab data bahar se chahiye, use render ke bahar rakho.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Parent aur child ko kaise pehchanoge?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Jo component doosre ko call kare woh parent hai, aur jo call ho woh child hai. ShowList parent hai. Netflix jaisa chhota scene yeh point pakad leta hai. Line child hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
 <p>Edge bhi bolo. Child ko parent ke private variables seedha nahi milte. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Children array mein dono labels hain. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab data neeche bhejna ho, props se bhejo.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../jsx/"><span>Agla</span><strong>JSX</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -323,6 +329,7 @@ Idli,Dosa</code></pre></figure>
 <p>Name the edge as well. A network call during render can change the screen on every pass. It matters because a later review gets stuck on this part. Let the data come from props. If that part is missing, the happy path still sounds fine and the review fails later. When you need outside data, keep that work outside the render itself.</p></div></details>
 <details class="note qa" id="en-q6"><summary>How do you recognise a parent and a child?</summary><div class="qa__a prose"><p>The direct answer is this. The component that calls another one is the parent, and the one that is called is the child. ShowList is the parent. A small Netflix scene makes the point concrete. Line is the child. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
 <p>Name the edge as well. A child does not receive the parent's private variables directly. It matters because a later review gets stuck on this part. Both labels sit in the children array. If that part is missing, the happy path still sounds fine and the review fails later. When data must go down, send it through props.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../jsx/"><span>Next</span><strong>JSX</strong></a></nav>
     </div>
       

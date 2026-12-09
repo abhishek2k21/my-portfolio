@@ -477,14 +477,44 @@ main,
 
 .track-courses { list-style: none; margin: 0.75rem 0 0; padding: 0; }
 
-.track-courses a {
+.track-courses > li { border-top: 1px solid var(--line); padding: 0.55rem 0 0.75rem; }
+
+.home-course > a:first-child {
   display: flex;
   gap: 0.7rem;
   align-items: baseline;
-  padding: 0.55rem 0;
-  border-top: 1px solid var(--line);
   text-decoration: none;
 }
+
+.home-course .continue-row { margin: 0.45rem 0 0; }
+.home-course .meter { margin-top: 0.35rem; }
+
+.done-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.done-status .done-on,
+.done-status .done-undo,
+.done-status.is-done .done-off,
+.done-status.is-done .done-mark { display: none; }
+.done-status.is-done .done-on,
+.done-status.is-done .done-undo { display: inline; }
+.done-link {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  min-height: 44px;
+}
+.read-end { height: 1px; }
 
 .track-courses .num {
   color: var(--accent);

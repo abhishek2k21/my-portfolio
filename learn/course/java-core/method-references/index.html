@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      <button type="button" class="tool" data-done-toggle data-chapter="java-core/method-references" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <p class="done-status" data-done-status data-chapter="java-core/method-references">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -160,6 +165,7 @@ Meera</code></pre></figure>
 <details class="note qa" id="hi-q3"><summary>Yahan forEach ka order stable kyun hai?</summary><div class="qa__a prose"><p>Naam ArrayList mein hain. forEach index 0, phir 1 chalta hai. Aman pehle add hua, isliye Aman pehle print hota hai. HashSet ka forEach order ka vaada nahi karta, jo sets wale chapter ne kaha. List ko set se mat badlo aur wahi expected lines mat rakho. Reference sort nahi karta. Collection ki walk karti hai.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>Lambda kab saaf hai?</summary><div class="qa__a prose"><p>Jab body shuddh call na ho. name -&gt; name == null ? 0 : name.length() lambda hai. String::length null check nahi kehta. extra -&gt; fee + extra local capture karta hai aur jodta hai. Koi ek method poora expression nahi hai. Reference boring forward ke liye hai. Lambda extra shabd ke liye.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>Kya method reference nayi tarah ka object banata hai?</summary><div class="qa__a prose"><p>Woh lambda ki tarah compile hota hai. Compiler phir bhi class banata hai jo functional interface implement kare. Aap woh class nahi dekhte. Run time pe string lookup nahi. String::length file compile hote waqt String se check hota hai. Isliye gayab method compile error hai, line chalte waqt ka surprise nahi.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../functional-interfaces/"><span>Pichla</span><strong>Functional interfaces</strong></a><a class="pager__next" href="../streams/"><span>Agla</span><strong>Streams</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -241,6 +247,7 @@ Meera</code></pre></figure>
 <details class="note qa" id="en-q3"><summary>Why is forEach order stable here?</summary><div class="qa__a prose"><p>The names sit in an ArrayList. forEach walks index 0, then 1. Aman was added first, so Aman prints first. A HashSet forEach does not promise order, which the sets chapter already said. Do not switch the list for a set and keep the same expected lines. The reference does not sort. The collection's walk does.</p></div></details>
 <details class="note qa" id="en-q4"><summary>When is a lambda clearer?</summary><div class="qa__a prose"><p>When the body is not a pure call. name -&gt; name == null ? 0 : name.length() is a lambda. String::length does not express the null check. extra -&gt; fee + extra captures a local and adds. There is no single method that is that whole expression. The reference is for the boring forward. The lambda is for the extra word.</p></div></details>
 <details class="note qa" id="en-q5"><summary>Does a method reference allocate a new kind of object?</summary><div class="qa__a prose"><p>It is compiled like a lambda. The compiler still produces a class that implements the functional interface. You do not see that class. There is no string lookup at run time. String::length is checked against String when the file compiles. That is why a missing method is a compile error, not a surprise when the line runs.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../functional-interfaces/"><span>Previous</span><strong>Functional Interfaces</strong></a><a class="pager__next" href="../streams/"><span>Next</span><strong>Streams</strong></a></nav>
     </div>
       

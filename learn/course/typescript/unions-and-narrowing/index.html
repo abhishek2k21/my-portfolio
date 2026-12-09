@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="typescript/unions-and-narrowing">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -207,6 +212,7 @@ rejected</code></pre></figure>
 <p>Edge bhi bolo. Jo helper paid maan le, jabki caller ke paas wide union ho, woh galat fields padhta hai. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Proof doosre function mein leak nahi hota jab tak call branch ke andar na ho ya helper dubara test kare. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab receipt helper call karo, use paid branch ke andar karo ya aisi value bhejo jise aap test kar chuke ho.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Narrow block ke bahar kyun khatam ho jaata hai?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Test apne block ki pehredari karta hai. Block ke baad checker phir se union ka har member dekhta hai. Jo field andar safe thi woh block chhodte hi baaki members pe missing ho sakti hai. PhonePe jaisa chhota scene yeh point pakad leta hai. Receipt payment id ko paid block ke andar format kar sakti hai aur block khatam hote hi rukna chahiye. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
 <p>Edge bhi bolo. Jo kaam if ke neeche ho lekin braces ke bahar, woh protected nahi hai. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Safe area wahi hai jise test control kare, yahi rule price ko number check ke andar jodne ka hai. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab review karo, block ke gird box banao aur har risky read ko us box mein lao.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../basic-types/"><span>Pichla</span><strong>Basic types</strong></a><a class="pager__next" href="../interfaces-and-types/"><span>Agla</span><strong>Interfaces aur types</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -335,6 +341,7 @@ rejected</code></pre></figure>
 <p>Name the edge as well. A helper that assumes paid, while the caller still holds the wide union, reads the wrong fields. It matters because a later review gets stuck on this part. The proof does not leak into another function unless the call sits inside the branch or the helper tests again. If that part is missing, the happy path still sounds fine and the review fails later. When you call a receipt helper, do it inside the paid branch or pass a value you already tested.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why does a narrow end outside its block?</summary><div class="qa__a prose"><p>The direct answer is this. The test guards its block. After the block, the checker again sees every member of the union. A field that was safe inside can be missing on the other members once you leave the block. A small PhonePe scene makes the point concrete. A receipt may format a payment id inside the paid block and must stop when the block ends. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
 <p>Name the edge as well. Work that sits under the if, but outside the braces, is not protected. It matters because a later review gets stuck on this part. The safe region is the region the test controls, which is the same rule as adding a price inside a number check. If that part is missing, the happy path still sounds fine and the review fails later. When you review, draw a box around the block and move every risky read into that box.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../basic-types/"><span>Previous</span><strong>Basic types</strong></a><a class="pager__next" href="../interfaces-and-types/"><span>Next</span><strong>Interfaces and types</strong></a></nav>
     </div>
       

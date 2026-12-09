@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      <button type="button" class="tool" data-done-toggle data-chapter="java-core/file-io" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <p class="done-status" data-done-status data-chapter="java-core/file-io">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -160,6 +165,7 @@ Rahul</code></pre></figure>
 <details class="note qa" id="hi-q3"><summary>Reader try-with-resources mein kyun hai?</summary><div class="qa__a prose"><p>Exceptions chapter ne yeh form har AutoCloseable ke liye sikhaya. BufferedReader ek hai. Close tab chalta hai jab block khatam hota hai, normal path pe bhi aur throw pe bhi. Sirf close call karne wala finally usi idea ki purani spelling hai. Band na hua reader file handle pakde rehta hai. Jo service har request pe ek khole aur close bhool jaaye, aakhir mein fail hoti hai. Sample ka block chhota hai aur phir bhi yeh form use karta hai, taaki aadat dikhe.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>main Exception throw kyun karta hai?</summary><div class="qa__a prose"><p>writeString, readString, aur newBufferedReader checked IOException throw karte hain. Kisi ko use catch karna hai ya declare karna hai. Sample main pe throws Exception likhta hai taaki chapter path aur lines pe focus kare. Service catch karti, log karti, aur decide karti ki retry karna hai ya nahi. Khali catch se exception nigal lena missing file chhupa deta. Exceptions chapter woh galti pehle se cover kar chuka hai.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>Path relative kyun hai?</summary><div class="qa__a prose"><p>Path.of(&quot;note.txt&quot;) working directory ke against resolve hota hai. Is site pe har program apni temp directory mein chalta hai, isliye file wahan banti hai aur uske saath mit jaati hai. Home folder jaisa absolute path build machine pe fail hoga, jahan woh folder hai hi nahi. Relative naam sample ko imaan daar bhi rakhte hain: path woh naam hai jo aapne chuna, woh machine nahi jisme aap login ho.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../date-time/"><span>Pichla</span><strong>Date aur time</strong></a><a class="pager__next" href="../project-reading-log/"><span>Agla</span><strong>Project: Reading log</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -241,6 +247,7 @@ Rahul</code></pre></figure>
 <details class="note qa" id="en-q3"><summary>Why is the reader in try-with-resources?</summary><div class="qa__a prose"><p>The exceptions chapter taught that form for any AutoCloseable. BufferedReader is one. The close runs when the block ends, on the normal path and on a throw. A finally that only calls close is the older spelling of the same idea. An unclosed reader holds a file handle. A service that opens one per request and forgets close eventually fails. The sample's block is small and still uses the form, so the habit is visible.</p></div></details>
 <details class="note qa" id="en-q4"><summary>Why does main throw Exception?</summary><div class="qa__a prose"><p>writeString, readString, and newBufferedReader throw the checked IOException. Something must catch it or declare it. The sample declares throws Exception on main so the chapter can focus on the path and the lines. A service would catch, log, and decide whether to retry. Swallowing the exception with an empty catch would hide a missing file. The exceptions chapter already covered that mistake.</p></div></details>
 <details class="note qa" id="en-q5"><summary>Why is the path relative?</summary><div class="qa__a prose"><p>Path.of(&quot;note.txt&quot;) is resolved against the working directory. Each program on this site runs in its own temp directory, so the file appears there and disappears with it. An absolute path such as a home folder would fail on the build machine, where that folder does not exist. Relative names also keep the sample honest: the path is a name you chose, not a machine you happen to be logged into.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../date-time/"><span>Previous</span><strong>Date and time</strong></a><a class="pager__next" href="../project-reading-log/"><span>Next</span><strong>Project: Reading log</strong></a></nav>
     </div>
       

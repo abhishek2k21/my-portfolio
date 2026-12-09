@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="nextjs/app-router">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -206,6 +211,7 @@ page</code></pre></figure>
 <p>Edge bhi bolo. Har error ko not-found mat kaho. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Home alag route hai. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab order id invalid ho, not-found dikhao.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Naye projects folder-based app directory kyun use karte hain?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. App router folders se routes banata hai aur layouts, loading, aur error files ko usi tree mein rakhta hai. page.js screen hai. Myntra jaisa chhota scene yeh point pakad leta hai. loading.js wait UI hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
 <p>Edge bhi bolo. Purane pages folder ko is chapter ka rule mat samjho. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. layout agle chapter ka topic hai. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab naya app ho, app directory use karo.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../layouts/"><span>Agla</span><strong>Layouts</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -333,6 +339,7 @@ page</code></pre></figure>
 <p>Name the edge as well. Do not call every error not-found. It matters because a later review gets stuck on this part. Home is a different route. If that part is missing, the happy path still sounds fine and the review fails later. When the order id is invalid, show not-found.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why do new projects use the folder-based app directory?</summary><div class="qa__a prose"><p>The direct answer is this. The app router builds routes from folders and keeps layouts, loading, and error files in that same tree. page.js is the screen. A small Myntra scene makes the point concrete. loading.js is the wait UI. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
 <p>Name the edge as well. Do not apply this chapter's rule to an old pages folder. It matters because a later review gets stuck on this part. A layout is the next chapter's topic. If that part is missing, the happy path still sounds fine and the review fails later. When the app is new, use the app directory.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../layouts/"><span>Next</span><strong>Layouts</strong></a></nav>
     </div>
       

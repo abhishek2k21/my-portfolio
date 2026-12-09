@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="docker/debugging">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -192,6 +197,7 @@ status=exited exit=137 oom=false</code></pre></figure>
 <p>Policy hatao ya stop karo, ek baar logs padho, phir image ya env theek karo. Kubernetes CrashLoop yahi sawal hai. Policy health ka replacement nahi hai.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Team ko inspect JSON kyun nahi bhejte?</summary><div class="qa__a prose"><p>Usme env variables ho sakte hain, secrets ke saath. Kaafi hai: exit code, OOMKilled, aur aakhri useful log line.</p>
 <p>Local pe same image se reproduce karo. Sirf unke host pe ho to limit ya env alag hai. Company crash dump is assignment mein nahi aata. Permanent fix nayi image hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../multi-stage/"><span>Pichla</span><strong>Multi-stage Builds</strong></a><span></span></nav>
     </div>
       <div class="lang-en">
@@ -305,6 +311,7 @@ status=exited exit=137 oom=false</code></pre></figure>
 <p>Remove the policy or stop, read the logs once, then fix the image or env. A Kubernetes CrashLoop is the same question. A policy is not a replacement for health.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why do you not send the team the inspect JSON?</summary><div class="qa__a prose"><p>It can contain env variables, including secrets. Enough is: the exit code, OOMKilled, and the last useful log line.</p>
 <p>Reproduce locally with the same image. If it happens only on their host, the limit or env differs. A company crash dump does not belong in the assignment. The permanent fix is a new image.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../multi-stage/"><span>Previous</span><strong>Multi-stage Builds</strong></a><span></span></nav>
     </div>
       

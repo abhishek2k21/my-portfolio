@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="cs-fundamentals/cpu-scheduling">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -220,6 +225,7 @@ job 2 6-&gt;7 left=0</code></pre></figure>
 <p>Is trace mein disk nahi hai. Switch cost 0 hai. Ek CPU hai. Do cores ka timeline yahan nahi.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Starvation kahan hoti hai?</summary><div class="qa__a prose"><p>FCFS aur round robin mein baari aati hai. Priority scheduling mein oonchi priority aati rahe to neecha job bhooka reh sakta hai. Aging dheere priority badhati hai.</p>
 <p>Aging ka code yahan nahi hai. Naam kaafi hai. Random priority bhi nahi, isliye output fixed hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../process-and-thread/"><span>Pichla</span><strong>Process aur thread</strong></a><a class="pager__next" href="../virtual-memory/"><span>Agla</span><strong>Virtual memory</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -361,6 +367,7 @@ job 2 6-&gt;7 left=0</code></pre></figure>
 <p>This trace has no disk. The switch cost is 0. There is one CPU. A two-core timeline is not here.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Where does starvation happen?</summary><div class="qa__a prose"><p>In FCFS and round robin a turn arrives. In priority scheduling, if high priority keeps arriving, a low job can stay hungry. Aging raises priority slowly.</p>
 <p>The aging code is not here. The name is enough. There is no random priority either, so the output is fixed.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../process-and-thread/"><span>Previous</span><strong>Process and thread</strong></a><a class="pager__next" href="../virtual-memory/"><span>Next</span><strong>Virtual memory</strong></a></nav>
     </div>
       

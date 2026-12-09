@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      <button type="button" class="tool" data-done-toggle data-chapter="java-core/project-order-book" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <p class="done-status" data-done-status data-chapter="java-core/project-order-book">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -186,6 +191,7 @@ C 15
 <details class="note qa" id="hi-q3"><summary>Total int kyun hai?</summary><div class="qa__a prose"><p>Jod hamesha maujood hai. Woh 0 se shuru hota hai aur har order ke rupaye jodta hai. Integer total null ho sakta tha aur agla add unbox pe throw karta. Map values Integer hain kyunki map objects rakhta hai. get ko int mein assign karna us value ko unbox karta hai jo aapne put ki. getOrDefault missing key ke liye yeh bachata hai. 25 + 40 + 15 = 80, aur har order loop mein ek baar hai.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>Is file mein generics kya hain?</summary><div class="qa__a prose"><p>ArrayList&lt;Order&gt; aur HashMap&lt;String, Integer&gt; aur Comparable&lt;Order&gt;. Type arguments generics chapter ka check hain. Raw ArrayList Order ke saath String le leti aur phir jo cast chahiye wahan fail hoti. compareTo Order leta hai, Object nahi. Isliye interface Comparable&lt;Order&gt; hai.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>Duplicate id total ka kya karti?</summary><div class="qa__a prose"><p>List do orders rakhti aur loop dono amounts jodta. sort unhe bagal mein rakhta aur milata nahi. Ids ka set, jaise gate register, doosra add dikhata hai. Yeh sample A, B, aur C ek baar use karta hai. Desk ko repeat id mana karni ho to add se pehle HashSet check karo. Total 80 teen alag orders maanta hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../generics/"><span>Pichla</span><strong>Generics</strong></a><a class="pager__next" href="../enums/"><span>Agla</span><strong>Enums</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -293,6 +299,7 @@ C 15
 <details class="note qa" id="en-q3"><summary>Why is the total an int?</summary><div class="qa__a prose"><p>The sum always exists. It starts at 0 and adds each order's rupees. An Integer total could be null and the next add would throw on unbox. The map values are Integer because a map stores objects. Assigning get to an int unboxes a value you put. getOrDefault avoids that for a missing key. 25 + 40 + 15 is 80, and each order is in the loop once.</p></div></details>
 <details class="note qa" id="en-q4"><summary>What generics are in this file?</summary><div class="qa__a prose"><p>ArrayList&lt;Order&gt; and HashMap&lt;String, Integer&gt; and Comparable&lt;Order&gt;. The type arguments are the check from the generics chapter. A raw ArrayList would accept a String beside an Order and fail at the cast you would then need. compareTo takes Order, not Object. That is why the interface is Comparable&lt;Order&gt;.</p></div></details>
 <details class="note qa" id="en-q5"><summary>What would a duplicate id do to the total?</summary><div class="qa__a prose"><p>The list would hold two orders and the loop would add both amounts. sort would place them next to each other and would not merge them. A set of ids, as in the gate register, is how you notice the second add. This sample uses A, B, and C once. If the desk must reject a repeated id, check a HashSet before add. The total 80 assumes three distinct orders.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../generics/"><span>Previous</span><strong>Generics</strong></a><a class="pager__next" href="../enums/"><span>Next</span><strong>Enums</strong></a></nav>
     </div>
       

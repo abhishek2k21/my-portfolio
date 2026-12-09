@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      <button type="button" class="tool" data-done-toggle data-chapter="java-core/string-builder" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <p class="done-status" data-done-status data-chapter="java-core/string-builder">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -207,6 +212,7 @@ gate A</code></pre></figure>
 <details class="note qa" id="hi-q3"><summary>StringBuffer kab chunoge, StringBuilder kyun nahi?</summary><div class="qa__a prose"><p>StringBuffer tab chuno jab do threads wahi ek buffer share karein, kyunki uski edits synchronized hain. Methods StringBuilder se milte hain: append, insert, delete, reverse, aur toString. Ek thread pe lock sirf cost hai, isliye receipt ka loop StringBuilder use kare. Threads khud aage ka chapter hain. Jab tak buffer share na karo, lock nahi chahiye.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>Kya toString builder ko khali karta hai?</summary><div class="qa__a prose"><p>Nahi. toString current characters ko naye String mein copy karta hai aur buffer ko jaisa tha waisa chhodta hai. Beech mein edit na ho to doosra toString wahi line print karta hai. Jo String aap le chuke ho, woh nahi badalta. Aage ke appends sirf baad ke toString mein dikhte hain. Khali buffer chahiye to setLength(0) ya naya builder, aur is chapter ke programs ko uski zaroorat nahi.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>delete(0, 6) chhe characters index 1 se kyun nahi hain?</summary><div class="qa__a prose"><p>Indexes 0 se shuru hote hain, aur end exclusive hai, substring wala hi rule. delete(0, 6) index 0 se 5 tak hatata hai. Jo builder paneer se shuru ho, insert(0, &quot;extra &quot;) aage chhe characters rakhta hai, aur delete(0, 6) woh prefix hata deta hai. Delete ke baad bhi variable usi builder pe point karta hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../strings/"><span>Pichla</span><strong>Strings</strong></a><a class="pager__next" href="../methods/"><span>Agla</span><strong>Methods</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -335,6 +341,7 @@ gate A</code></pre></figure>
 <details class="note qa" id="en-q3"><summary>When would you pick StringBuffer over StringBuilder?</summary><div class="qa__a prose"><p>Pick StringBuffer when two threads share that one buffer, because its edits are synchronized. The methods match StringBuilder: append, insert, delete, reverse, and toString. On one thread the lock is only cost, so a receipt loop should use StringBuilder. Threads themselves are a later chapter. Until you share a buffer, you do not need the lock.</p></div></details>
 <details class="note qa" id="en-q4"><summary>Does toString clear the builder?</summary><div class="qa__a prose"><p>No. toString copies the current characters into a new String and leaves the buffer as it was. A second toString with no edit between them prints the same line. The String you already took cannot change. Further appends appear only in a later toString. If you wanted an empty buffer you would setLength(0) or construct a new builder, and this chapter's programs do not need that.</p></div></details>
 <details class="note qa" id="en-q5"><summary>Why is delete(0, 6) not six characters starting at 1?</summary><div class="qa__a prose"><p>Indexes start at 0, and the end is exclusive, the same rule as substring. delete(0, 6) removes indexes 0 through 5. On a builder that starts with paneer, insert(0, &quot;extra &quot;) puts six characters in front, and delete(0, 6) takes that prefix off again. The variable still points at the same builder after the delete.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../strings/"><span>Previous</span><strong>Strings</strong></a><a class="pager__next" href="../methods/"><span>Next</span><strong>Methods</strong></a></nav>
     </div>
       

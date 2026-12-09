@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="nosql-kafka/mongodb-documents">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -206,6 +211,7 @@ second read returns city name=Pune</code></pre></figure>
 <p>Bill par sahi shehar zaroori ho to ek source rakho. Copy ko reference mat bolo. Trade chhupa hai to bug ban jaata hai.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Yeh chapter MongoDB ka driver kyun nahi hai?</summary><div class="qa__a prose"><p>Koi server nahi, koi port nahi. Java objects shape dikhate hain. Comment concept-model hai. Cluster join karne ka claim jhoot hoga.</p>
 <p>Faisla phir bhi asli hai: chhota apna menu embed, shared city reference. Jab aap Mongo lagao, yahi sawal documents par lagana. Index baad mein.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../nosql-kinds/"><span>Pichla</span><strong>NoSQL ke chaar roop</strong></a><a class="pager__next" href="../mongodb-queries/"><span>Agla</span><strong>Filter aur projection</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -333,6 +339,7 @@ second read returns city name=Pune</code></pre></figure>
 <p>If a bill needs the correct city, keep one source. Do not call a copy a reference. If the trade is hidden, it becomes a bug.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why is this chapter not a MongoDB driver?</summary><div class="qa__a prose"><p>There is no server and no port. Java objects show the shape. The comment says concept-model. A claim that we joined a cluster would be false.</p>
 <p>The decision is still real: embed a small owned menu, reference a shared city. When you install Mongo, ask this on the documents. Indexes come later.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../nosql-kinds/"><span>Previous</span><strong>Four kinds of NoSQL</strong></a><a class="pager__next" href="../mongodb-queries/"><span>Next</span><strong>Filter and projection</strong></a></nav>
     </div>
       

@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="cicd/jenkins-agents">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -195,6 +200,7 @@ Finished: SUCCESS</code></pre></figure>
 <p>Ilaaj yeh hai ki agent ko wahi label do jo file maangti hai. Controller pe build daal dena ilaaj nahi hai. Pehle pool theek karo, phir command badlo.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Agent block ko stage ke andar kyun nahi rakhte shuruat mein?</summary><div class="qa__a prose"><p>Shuruat mein ek hi machine poori pipeline ke liye kaafi hai. Agent ko bahar rakhoge to shape seedha dikhta hai: pehle machine, phir stages. Padhna aasan rehta hai.</p>
 <p>Baad mein alag stage ko alag label de sakte ho, jaise deploy ko doosri machine. Woh tab karna jab pehli file braces samet kar clear ho. Abhi sample mein agent stages se pehle hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../jenkinsfile/"><span>Pichla</span><strong>The Jenkinsfile</strong></a><a class="pager__next" href="../stages/"><span>Agla</span><strong>Stages and when</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -311,6 +317,7 @@ Finished: SUCCESS</code></pre></figure>
 <p>The fix is to give an agent the same label the file asks for. Dumping the build on the controller is not the fix. Repair the pool first, then change the command.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why do you not put the agent block inside the stage at the start?</summary><div class="qa__a prose"><p>At the start, one machine is enough for the whole pipeline. If you keep the agent outside, the shape reads straight: machine first, then stages. It stays easy to read.</p>
 <p>Later you can give a different stage a different label, such as a deploy on another machine. Do that after the first file is clear, including braces. In the sample, agent comes before stages.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../jenkinsfile/"><span>Previous</span><strong>The Jenkinsfile</strong></a><a class="pager__next" href="../stages/"><span>Next</span><strong>Stages and when</strong></a></nav>
     </div>
       

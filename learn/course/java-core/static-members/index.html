@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      <button type="button" class="tool" data-done-toggle data-chapter="java-core/static-members" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <p class="done-status" data-done-status data-chapter="java-core/static-members">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -195,6 +200,7 @@ Rahul</code></pre></figure>
 <details class="note qa" id="hi-q3"><summary>static field sahi design kab hai?</summary><div class="qa__a prose"><p>Jab poori class ke liye sach mein ek value ho: gate ki ginti, limit, shared constant. Yeh galat design hai jab har object ka apna data ho. SharedName failure dikhata hai. Meera store hoti hai, phir Rahul use badal deta hai, aur print Rahul hai, exception ke bina. Fix object pe field hai, constructor mein this.name se set.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>Kya a.inside ka matlab hai ki object ka apna inside hai?</summary><div class="qa__a prose"><p>Nahi. Compiler a.inside ko Visitor.inside likhne ka doosra tareeka maanta hai. Teen enter ke baad dono 3 print karte hain. Class ke naam wali shakal sach bolti hai. Log a.inside ko &quot;A ki ginti&quot; padhte hain aur phir ummeed karte hain ki b.inside alag hogi. Woh alag nahi. name woh field hai jo alag hai.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>main static kyun hai?</summary><div class="qa__a prose"><p>JVM program main ko call karke shuru karti hai jab koi object pehle se bana na ho. Static method us haal mein chal sakti hai. main se aap objects new karte ho aur phir unpe instance methods call karte ho. Students ke fields static isliye mat banao ki main bina variable unhe dekh sake. Usse har student ek slot mein gir jata hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../this-keyword/"><span>Pichla</span><strong>this</strong></a><a class="pager__next" href="../encapsulation/"><span>Agla</span><strong>Encapsulation</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -311,6 +317,7 @@ Rahul</code></pre></figure>
 <details class="note qa" id="en-q3"><summary>When is a static field the right design?</summary><div class="qa__a prose"><p>When there is truly one value for the whole class: a gate count, a limit, a shared constant. It is the wrong design when each object has its own data. SharedName shows the failure mode. Meera is stored, then Rahul replaces her, and the print is Rahul with no exception. The fix is a field on the object, set with this.name in the constructor.</p></div></details>
 <details class="note qa" id="en-q4"><summary>Does a.inside mean the object has its own inside?</summary><div class="qa__a prose"><p>No. The compiler accepts a.inside as another way to write Visitor.inside. Both print 3 after three enters. The form with the class name is the one that tells the truth. People read a.inside as &quot;A's count&quot; and then expect b.inside to be separate. It is not separate. name is the field that is separate.</p></div></details>
 <details class="note qa" id="en-q5"><summary>Why is main static?</summary><div class="qa__a prose"><p>The JVM starts the program by calling main with no object already built. A static method can run in that situation. From main you new the objects and then call instance methods on them. You do not make the students' fields static just so main can see them without a variable. That would collapse every student into one slot.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../this-keyword/"><span>Previous</span><strong>The this Keyword</strong></a><a class="pager__next" href="../encapsulation/"><span>Next</span><strong>Encapsulation</strong></a></nav>
     </div>
       

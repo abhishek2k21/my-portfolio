@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="observability/otel-tracing">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -200,6 +205,7 @@ trace-demo-1 is a placeholder</code></pre></figure>
 <p>Secret file mein nahi hai.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Pipeline sirf traces kyun?</summary><div class="qa__a prose"><p>Taaki span aur trace clear rahein. Metrics aur logs baad mein. Galat naam se pipeline nahi chalti, lekin yahan chalegi hi nahi.</p>
 <p>Uber ke volume ka number nahi hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../jaeger/"><span>Agla</span><strong>Jaeger</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -321,6 +327,7 @@ trace-demo-1 is a placeholder</code></pre></figure>
 <p>There is no secret in the file.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why is the pipeline traces only?</summary><div class="qa__a prose"><p>So span and trace stay clear. Metrics and logs come later. A wrong name means the pipeline would not run, but it will not run here anyway.</p>
 <p>There is no number for Uber's volume.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../jaeger/"><span>Next</span><strong>Jaeger</strong></a></nav>
     </div>
       

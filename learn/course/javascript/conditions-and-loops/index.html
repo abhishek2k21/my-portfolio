@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="javascript/conditions-and-loops">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -207,6 +212,7 @@ while (left &gt; 0) {
 <p>for mein update continue ke baad bhi chalta hai. while mein update continue se pehle hona chahiye, warna infinite loop.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Loop kab infinite ho jata hai?</summary><div class="qa__a prose"><p>Jab test kabhi false na ho. while mein counter na ghate, ya for mein i += 1 ki jagah i + 1 ho. Process atak jata hai.</p>
 <p>Kill karke update line dekho. Off-by-one alag bug hai: i &lt;= length ek extra undefined padhta hai. &lt; length rakho.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../operators/"><span>Pichla</span><strong>Operators</strong></a><a class="pager__next" href="../functions/"><span>Agla</span><strong>Functions</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -335,6 +341,7 @@ while (left &gt; 0) {
 <p>In a for, the update still runs after continue. In a while, the update must happen before continue, or the loop is infinite.</p></div></details>
 <details class="note qa" id="en-q6"><summary>When does a loop become infinite?</summary><div class="qa__a prose"><p>When the test never becomes false. The counter never decreases in a while, or a for has i + 1 instead of i += 1. The process stalls.</p>
 <p>Kill it and look at the update line. Off-by-one is a different bug: i &lt;= length reads one extra undefined. Keep &lt; length.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../operators/"><span>Previous</span><strong>Operators</strong></a><a class="pager__next" href="../functions/"><span>Next</span><strong>Functions</strong></a></nav>
     </div>
       

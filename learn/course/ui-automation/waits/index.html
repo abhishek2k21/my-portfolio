@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="ui-automation/waits">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -220,6 +225,7 @@ click</code></pre></figure>
 <p>Import mat karna, compile tootega. Naam wahi rakhna jo baad mein real body le sake, jaise click when visible. Output fixed rakho.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Ek wait mein do conditions kyun nahi rakhte?</summary><div class="qa__a prose"><p>Fail yeh nahi batata visible nahi tha ya text nahi aaya. Play visible alag hai, title text alag hai.</p>
 <p>Page object inhe method ke andar rakhega. Test sirf action bolega. Har screen ka apna wait hota hai. Data row ke hisaab se limit mat badalna jab tak requirement na kahe.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../locators/"><span>Pichla</span><strong>Locators</strong></a><a class="pager__next" href="../page-object/"><span>Agla</span><strong>Page Object</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -361,6 +367,7 @@ click</code></pre></figure>
 <p>Do not import them. The compile would fail. Keep a name that can later take a real body, such as click when visible. Keep the output fixed.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why do you avoid two conditions in one wait?</summary><div class="qa__a prose"><p>The fail would not say whether visible was missing or the text never arrived. Play visible is separate from title text.</p>
 <p>A page object will keep these inside methods. The test only names the action. Each screen has its own wait. Do not change the limit per data row unless the requirement says so.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../locators/"><span>Previous</span><strong>Locators</strong></a><a class="pager__next" href="../page-object/"><span>Next</span><strong>Page Object</strong></a></nav>
     </div>
       

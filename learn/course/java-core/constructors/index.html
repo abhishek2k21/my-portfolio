@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      <button type="button" class="tool" data-done-toggle data-chapter="java-core/constructors" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <p class="done-status" data-done-status data-chapter="java-core/constructors">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -185,6 +190,7 @@ Rahul 3</code></pre></figure>
 <details class="note qa" id="hi-q3"><summary>Kya constructors overload ho sakte hain, aur kaun chunta hai?</summary><div class="qa__a prose"><p>Haan. Alag parameter lists wale do constructors overload hain, wahi rule jo fee(int) aur fee(int, int) ka hai. new Student(&quot;Meera&quot;) ek-argument wali body chalata hai aur year 1 rakh sakta hai. new Student(&quot;Rahul&quot;, 3) doosri chalata hai. Compiler new ke arguments se chunta hai. Sirf return type se alag hona yahan mumkin nahi, kyunki constructor ka return type hota hi nahi.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>Yeh chapter parameter ka naam name kyun nahi rakhta?</summary><div class="qa__a prose"><p>Agar parameter aur field ka naam ek ho, name = name parameter ko khud assign karta hai aur field default pe rehta hai. Yeh chapter parameter ko studentName kehta hai taaki left side saaf field ho. Keyword this.name tab fix hai jab naam milen, aur woh agla chapter hai. Yahan ke programs bina uske compile hote hain aur fields set karte hain.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>Khali new ke baad fields main mein kyun na set karein?</summary><div class="qa__a prose"><p>Khali new object ko defaults ke saath bahar nikalne deta hai: marks 0 aur name null. main ki baad ki line marks bhool sakti hai, aur 0 asli score jaisa dikhta hai. Constructor har baar chalta hai jab new chale, isliye shuruaati values optional nahi. Baad ke badlav, jaise rename, methods hain. Janm ki values constructor hain.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../classes-and-objects/"><span>Pichla</span><strong>Classes aur objects</strong></a><a class="pager__next" href="../this-keyword/"><span>Agla</span><strong>this</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -291,6 +297,7 @@ Rahul 3</code></pre></figure>
 <details class="note qa" id="en-q3"><summary>Can you overload constructors, and what picks one?</summary><div class="qa__a prose"><p>Yes. Two constructors with different parameter lists are an overload, the same rule as fee(int) and fee(int, int). new Student(&quot;Meera&quot;) runs the one-argument body and can store year 1. new Student(&quot;Rahul&quot;, 3) runs the other. The compiler picks from the arguments at the new. Differing only by a return type is impossible here, because a constructor has no return type.</p></div></details>
 <details class="note qa" id="en-q4"><summary>Why does this chapter avoid the parameter name name?</summary><div class="qa__a prose"><p>If the parameter and the field share a name, name = name assigns the parameter to itself and the field stays at its default. This chapter calls the parameter studentName so the left side is clearly the field. The keyword this.name is the fix when the names match, and that is the next chapter. The programs here compile and set the fields without it.</p></div></details>
 <details class="note qa" id="en-q5"><summary>Why not set the fields in main after an empty new?</summary><div class="qa__a prose"><p>An empty new lets the object escape with defaults: marks 0 and name null. A later line in main can forget the marks, and 0 looks like a real score. The constructor runs every time new runs, so the starting values are not optional. Later changes, such as a rename, are methods. Birth values are the constructor.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../classes-and-objects/"><span>Previous</span><strong>Classes and Objects</strong></a><a class="pager__next" href="../this-keyword/"><span>Next</span><strong>The this Keyword</strong></a></nav>
     </div>
       

@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="html-css/text-and-links">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -208,6 +213,7 @@ img {
 <p>Sirf weight ya color chahiye to CSS use karo. Poori line ko strong mat banao. Screen reader strong aur em ko alag treat kar sakta hai, ek bold span ko nahi.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Image ka alt kaise likhte ho?</summary><div class="qa__a prose"><p>alt text alternative hai, caption nahi. Jo picture mein informational hai, use chhote words mein likho. 'A plate of idli with chutney' tab sahi hai jab yahi scene ho. 'photo' ya file naam sahi nahi.</p>
 <p>Decorative image ka alt khali string hota hai, taaki screen reader skip kare. Attribute ko hatao mat. Figure aur figcaption caption ke liye hain jab aapko visible caption chahiye.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../documents-and-tags/"><span>Pichla</span><strong>Documents aur tags</strong></a><a class="pager__next" href="../forms/"><span>Agla</span><strong>Forms</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -337,6 +343,7 @@ img {
 <p>If you only want weight or color, use CSS. Do not make a whole line strong. A screen reader can treat strong and em differently, and it will not do that for a span that is only bold.</p></div></details>
 <details class="note qa" id="en-q6"><summary>How do you write alt text for an image?</summary><div class="qa__a prose"><p>alt is a text alternative, not a caption. Write, in short words, what is informational in the picture. A plate of idli with chutney is right when that is the scene. photo or a file name is not.</p>
 <p>A decorative image gets an empty alt string, so a screen reader skips it. Do not remove the attribute. figure and figcaption are for a caption when you want one that is visible.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../documents-and-tags/"><span>Previous</span><strong>Documents and tags</strong></a><a class="pager__next" href="../forms/"><span>Next</span><strong>Forms</strong></a></nav>
     </div>
       

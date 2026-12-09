@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="browser-a11y/semantics-and-aria">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -206,6 +211,7 @@ off</code></pre></figure>
 <p>Edge bhi bolo. Do fields ek hi label share na karein. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Sirf laal border kaafi nahi. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab amount input ho, label Amount rakho.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Pehle HTML phir ARIA kyun?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Agar button ya link kaam kare to ARIA mat lagao. ARIA tab hai jab native element na ho, aur tab keyboard bhi tum likho. Pehle native control dhoondo. Paytm jaisa chhota scene yeh point pakad leta hai. Role tabhi lagao jab element na ho. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
 <p>Edge bhi bolo. Galat role asli button se bura ho sakta hai. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Role ke saath keys likho. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab shaq ho, native element rakho.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../keyboard-and-focus/"><span>Pichla</span><strong>Keyboard and focus</strong></a><a class="pager__next" href="../performance-and-inp/"><span>Agla</span><strong>Performance and INP</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -333,6 +339,7 @@ off</code></pre></figure>
 <p>Name the edge as well. Two fields should not share one label. It matters because a later review gets stuck on this part. A red border alone is not enough. If that part is missing, the happy path still sounds fine and the review fails later. When there is an amount input, keep the label Amount.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why HTML first, then ARIA?</summary><div class="qa__a prose"><p>The direct answer is this. If a button or a link does the job, do not add ARIA. ARIA is for when no native element exists, and then you also write the keyboard. Look for a native control first. A small Paytm scene makes the point concrete. Add a role only when the element does not exist. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
 <p>Name the edge as well. A wrong role can be worse than a real button. It matters because a later review gets stuck on this part. Write the keys along with the role. If that part is missing, the happy path still sounds fine and the review fails later. When you are unsure, keep the native element.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../keyboard-and-focus/"><span>Previous</span><strong>Keyboard and focus</strong></a><a class="pager__next" href="../performance-and-inp/"><span>Next</span><strong>Performance and INP</strong></a></nav>
     </div>
       

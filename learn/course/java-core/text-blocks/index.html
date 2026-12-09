@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      <button type="button" class="tool" data-done-toggle data-chapter="java-core/text-blocks" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <p class="done-status" data-done-status data-chapter="java-core/text-blocks">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -153,6 +158,7 @@ from card</code></pre></figure>
 <details class="note qa" id="hi-q3"><summary>Kya text block variables daalta hai?</summary><div class="qa__a prose"><p>Nahi. $name aur {name} characters hain. JSON sample {&quot;name&quot;:&quot;Meera&quot;} isliye print karta hai kyunki woh characters source mein hain, isliye nahi ki variable substitute hua. Value concatenate karo, ya string ke bagal mein pass karo. Student ka type kiya naam SQL block mein mat paste karo. Us naam mein quote query badal deta. Samples fixed literals hain, unme input nahi.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>Yeh file se alag kaise hai?</summary><div class="qa__a prose"><p>Text block source hai jo class load hone pe String banta hai. Use badalna recompile karna hai. File chapter ki file working directory mein bytes hain, Files.writeString se likhi aur readString ya BufferedReader se padhi. Jo note user save kare woh file mein hai. Jo query program hamesha chalaye woh block mein reh sakti hai. Block immutable hai, jaise koi bhi String.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>Teen quotes aur newline kyun?</summary><div class="qa__a prose"><p>&quot;&quot;&quot; block shuru karta hai, aur uske baad ka line break content shuru karta hai. Closing &quot;&quot;&quot; use khatam karta hai. Ek quote ordinary string hai aur \n ke bina lines pe nahi fail sakti. Block isliye hai taaki query query jaisi dikhe. Escapes tab bhi chalte hain jab quote ya continued line chahiye, aur JSON sample ko escape nahi chahiye kyunki andar ke quotes delimiter nahi. Delimiter apni line pe teen quotes hain.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../switch-expressions/"><span>Pichla</span><strong>Switch expressions</strong></a><a class="pager__next" href="../sealed-classes/"><span>Agla</span><strong>Sealed classes</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -227,6 +233,7 @@ from card</code></pre></figure>
 <details class="note qa" id="en-q3"><summary>Does a text block insert variables?</summary><div class="qa__a prose"><p>No. $name and {name} are characters. The JSON sample prints {&quot;name&quot;:&quot;Meera&quot;} because those characters are in the source, not because a variable was substituted. Concatenate a value, or pass it beside the string. Do not paste a student-typed name into a SQL block. A quote in that name would change the query. The samples are fixed literals with no input in them.</p></div></details>
 <details class="note qa" id="en-q4"><summary>How is this different from a file?</summary><div class="qa__a prose"><p>A text block is source that becomes a String when the class is loaded. Changing it means recompiling. A file from the file chapter is bytes in the working directory, written with Files.writeString and read back with readString or a BufferedReader. A note the user saves belongs in a file. A query the program always runs can live in a block. The block is immutable, like any other String.</p></div></details>
 <details class="note qa" id="en-q5"><summary>Why three quotes and a newline?</summary><div class="qa__a prose"><p>&quot;&quot;&quot; starts the block, and the line break after it starts the content. A closing &quot;&quot;&quot; ends it. One quote is an ordinary string and cannot span lines without \n. The block exists so the query can look like the query. Escapes still work if you need a quote or a continued line, and the JSON sample does not need an escape because the inner quotes are not the delimiter. The delimiter is the three quotes on their own line.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../switch-expressions/"><span>Previous</span><strong>Switch expressions</strong></a><a class="pager__next" href="../sealed-classes/"><span>Next</span><strong>Sealed classes</strong></a></nav>
     </div>
       

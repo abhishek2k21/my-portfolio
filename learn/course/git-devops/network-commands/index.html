@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="git-devops/network-commands">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -188,6 +193,7 @@ LISTEN 0      128        127.0.0.1:8080      0.0.0.0:*    users:((&quot;demo&quo
 <p>Yeh config change hai, ping se nahi hota. Pehle ss se address confirm karo. Phir usi machine pe curl 127.0.0.1 se 200 dekho. Phir door se try karo. Timeout door se aaye to firewall ya bind address dono suspect hain.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>DNS fail ko port fail se kaise alag karte ho?</summary><div class="qa__a prose"><p>curl Could not resolve host kahe to naam address nahi bana. getent hosts ya dig se resolver check karo. Agar address mil jaaye aur curl connection refused de, to DNS theek hai aur listener nahi hai. Timeout ho to rasta ya firewall.</p>
 <p>Ping bhi naam use karta hai, isliye DNS fail pe ping bhi fail hoga. Use HTTP ka proof mat banana. Layer yaad rakho: naam, phir address, phir port, phir HTTP status.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../shell-scripting/"><span>Pichla</span><strong>Shell Scripting</strong></a><a class="pager__next" href="../ssh/"><span>Agla</span><strong>SSH</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -297,6 +303,7 @@ LISTEN 0      128        127.0.0.1:8080      0.0.0.0:*    users:((&quot;demo&quo
 <p>That is a config change, not a ping. First confirm the address with ss. Then on the same machine, curl 127.0.0.1 and look for 200. Then try from far away. If the far side times out, both the firewall and the bind address are suspects.</p></div></details>
 <details class="note qa" id="en-q6"><summary>How do you separate a DNS failure from a port failure?</summary><div class="qa__a prose"><p>If curl says Could not resolve host, the name did not become an address. Check the resolver with getent hosts or dig. If you get an address and curl says connection refused, DNS is fine and there is no listener. A timeout points at the path or a firewall.</p>
 <p>Ping uses the name too, so a DNS failure fails ping as well. Do not use it as proof of HTTP. Remember the layers: name, then address, then port, then HTTP status.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../shell-scripting/"><span>Previous</span><strong>Shell Scripting</strong></a><a class="pager__next" href="../ssh/"><span>Next</span><strong>SSH</strong></a></nav>
     </div>
       

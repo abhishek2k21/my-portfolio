@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="nextjs/data-fetching">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -207,6 +212,7 @@ ready:idli</code></pre></figure>
 <p>Edge bhi bolo. Har keystroke pe poora server page reload karna bhaari hai. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Secret dono mein browser pe nahi jana chahiye. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab search live ho, client request rakho aur pehli list server pe.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Do requests mein purani list kyun na dikhao?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Jo request baad mein shuru hui uska jawab jeetna chahiye, pehle wali stale hai. User naya filter lagata hai. Swiggy jaisa chhota scene yeh point pakad leta hai. Purana jawab ignore hota hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
 <p>Edge bhi bolo. Slow response zyada sahi nahi hota. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Empty naya sach ho sakta hai. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab doosri request shuru ho, pehli ko apply mat karo.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../server-and-client/"><span>Pichla</span><strong>Server aur client</strong></a><a class="pager__next" href="../routing-and-params/"><span>Agla</span><strong>Routing aur params</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -335,6 +341,7 @@ ready:idli</code></pre></figure>
 <p>Name the edge as well. Reloading the whole server page on each keystroke is heavy. It matters because a later review gets stuck on this part. A secret should not reach the browser in either case. If that part is missing, the happy path still sounds fine and the review fails later. When search is live, keep a client request and leave the first list on the server.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why not show the older list when two requests are in flight?</summary><div class="qa__a prose"><p>The direct answer is this. The request that started later should win, and the earlier one is stale. The user applies a new filter. A small Swiggy scene makes the point concrete. The older answer is ignored. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
 <p>Name the edge as well. A slow response is not more correct. It matters because a later review gets stuck on this part. Empty can be the new truth. If that part is missing, the happy path still sounds fine and the review fails later. When a second request starts, do not apply the first.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../server-and-client/"><span>Previous</span><strong>Server and client</strong></a><a class="pager__next" href="../routing-and-params/"><span>Next</span><strong>Routing and params</strong></a></nav>
     </div>
       

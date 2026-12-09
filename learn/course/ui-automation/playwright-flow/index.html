@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="ui-automation/playwright-flow">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -210,6 +215,7 @@ fail not visible</code></pre></figure>
 <p>Auto-wait timing kam karta hai. Animation aur shared data alag chapter mein hain. Same build, do results, yahi signal hai.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Aap Playwright jar kyun nahi chalata?</summary><div class="qa__a prose"><p>Woh is machine pe course ke CI mein nahi hai. Import compile tod dega. Model if se wahi faisla print karta hai.</p>
 <p>Sach yeh hai ki maine model chalaya. Real project mein docs se version lunga. Unki site automate karne ka jhooth nahi bolunga.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../selenium-flow/"><span>Pichla</span><strong>A Selenium Flow</strong></a><a class="pager__next" href="../framework-shape/"><span>Agla</span><strong>Framework Shape</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -341,6 +347,7 @@ fail not visible</code></pre></figure>
 <p>Auto-wait reduces timing trouble. Animation and shared data are another chapter. Same build, two results: that is the signal.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why do you not run the Playwright jar?</summary><div class="qa__a prose"><p>It is not part of this course's CI on this machine. An import would break the compile. A model if prints the same decision.</p>
 <p>The truth is that I ran the model. In a real project I will take the version from the docs. I will not claim I automated their site.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../selenium-flow/"><span>Previous</span><strong>A Selenium Flow</strong></a><a class="pager__next" href="../framework-shape/"><span>Next</span><strong>Framework Shape</strong></a></nav>
     </div>
       

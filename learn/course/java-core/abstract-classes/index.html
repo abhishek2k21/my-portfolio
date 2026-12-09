@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      <button type="button" class="tool" data-done-toggle data-chapter="java-core/abstract-classes" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <p class="done-status" data-done-status data-chapter="java-core/abstract-classes">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -200,6 +205,7 @@ Rahul 40</code></pre></figure>
 <details class="note qa" id="hi-q3"><summary>Kya class bina abstract methods ke abstract ho sakti hai?</summary><div class="qa__a prose"><p>Haan. Gate ke paas sirf label aur constructor hai, aur new Gate(&quot;north&quot;) phir bhi compile nahi hota. NorthGate use extend karti hai, super(name) call karti hai, aur label north print karta hai. Aisa tab karo jab type category ho jise aap kabhi akela na pakdo. Abstract method tab jodo jab har child ko chhed bharnna ho, jo fare hai, tab nahi jab aap sirf new rokna chahte ho.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>Concrete child ko kya karna padta hai?</summary><div class="qa__a prose"><p>Use har abstract method ki body likhni padti hai jo inherit ho, aur parent ka woh constructor call karna padta hai jo parent ke paas hai. BusTicket fare likhti hai aur super(name) call karti hai. Agar fare chhoot jaaye, woh compile nahi hoti jab tak aap BusTicket ko bhi abstract na mark karo, aur phir uspe bhi new nahi. Concrete class woh hai jise aap construct kar sako. Abstract ka matlab aap nahi kar sakte.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>Parent ki line child ka fare kaise dekhti hai?</summary><div class="qa__a prose"><p>line fare() call karti hai. Variable Ticket hai aur object BusTicket ya MetroTicket, isliye call child ki body use karti hai, jo polymorphism wale chapter ka rule hai. Parent method mein class ke naam ka switch nahi. Teesra ticket ka matlab naya child apne fare ke saath, aur jo loop line call karti hai woh nahi badalti. Interface waisa hi vaada bina fields ke rakh sakta hai, aur woh agla chapter hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-library-card/"><span>Pichla</span><strong>Project: Library card</strong></a><a class="pager__next" href="../interfaces/"><span>Agla</span><strong>Interfaces</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -321,6 +327,7 @@ Rahul 40</code></pre></figure>
 <details class="note qa" id="en-q3"><summary>Can a class be abstract with no abstract methods?</summary><div class="qa__a prose"><p>Yes. Gate has only label and a constructor, and new Gate(&quot;north&quot;) still does not compile. NorthGate extends it, calls super(name), and label prints north. You do this when the type is a category you would never hold by itself. You add an abstract method when every child must fill a hole, which is fare, not when you only want to block new.</p></div></details>
 <details class="note qa" id="en-q4"><summary>What must a concrete child do?</summary><div class="qa__a prose"><p>It must write a body for every abstract method it inherits, and it must call the parent constructor the parent actually has. BusTicket writes fare and calls super(name). If it skips fare, it does not compile unless you mark BusTicket abstract too, and then you cannot new that either. A concrete class is one you are allowed to construct. Abstract means you are not.</p></div></details>
 <details class="note qa" id="en-q5"><summary>How does line on the parent see the child's fare?</summary><div class="qa__a prose"><p>line calls fare(). The variable is Ticket and the object is BusTicket or MetroTicket, so the call uses the child's body, which is polymorphism from the polymorphism chapter. The parent method does not contain a switch on the class name. Adding a third ticket means a new child with its own fare, and the loop that calls line does not change. An interface can hold the same kind of promise without fields, and that is the next chapter.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-library-card/"><span>Previous</span><strong>Project: Library Card</strong></a><a class="pager__next" href="../interfaces/"><span>Next</span><strong>Interfaces</strong></a></nav>
     </div>
       

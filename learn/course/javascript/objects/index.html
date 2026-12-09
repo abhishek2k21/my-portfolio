@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="javascript/objects">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -200,6 +205,7 @@ console.log(cart.add(1));</code></pre></figure>
 <p>map nayi list bana kar sirf matched row ko naya object de sakti hai. Do orders ko ek items array share nahi karni chahiye.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>JSON methods ko kyun nahi le jata?</summary><div class="qa__a prose"><p>stringify functions, undefined, aur symbol gira deta hai. parse data object deta hai, methods nahi. Behavior server pe alag likha jata hai.</p>
 <p>Data aur method ko ek blob mat banao. Sample data fields aur ek method rakhti hai, stringify nahi karti. API pe sirf data bhejo.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../arrays/"><span>Pichla</span><strong>Arrays</strong></a><a class="pager__next" href="../dom-idea/"><span>Agla</span><strong>DOM ka idea</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -321,6 +327,7 @@ console.log(cart.add(1));</code></pre></figure>
 <p>map can build a new list and give a new object only to the matched row. Two orders should not share one items array.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why does JSON not carry methods?</summary><div class="qa__a prose"><p>stringify drops functions, undefined, and symbols. parse gives a data object, not methods. Behavior is written again on the server.</p>
 <p>Do not make one blob of data and methods. The sample keeps data fields and one method. It does not stringify. Send only data on an API.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../arrays/"><span>Previous</span><strong>Arrays</strong></a><a class="pager__next" href="../dom-idea/"><span>Next</span><strong>The idea of the DOM</strong></a></nav>
     </div>
       

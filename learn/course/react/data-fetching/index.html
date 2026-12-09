@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="react/data-fetching">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -213,6 +218,7 @@ empty</code></pre></figure>
 <p>Edge bhi bolo. Har refresh pe poori screen spinner karna jhatka deta hai. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Error aaye to purana data reh sakta hai aur message dikhe. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab balance refresh ho, purani rows rakho.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Do requests mein se kaun si jeetni chahiye?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Jo request sabse baad shuru hui woh jeetni chahiye, usse pehle wali stale hai. start id badhati hai. PhonePe jaisa chhota scene yeh point pakad leta hai. purani id stale return karti hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
 <p>Edge bhi bolo. Response time order start order nahi hota. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. nayi id screen ka status likhti hai. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab doosra fetch shuru ho, pehle wale apply ko ignore karo.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../routing/"><span>Pichla</span><strong>Routing</strong></a><a class="pager__next" href="../context/"><span>Agla</span><strong>Context</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -347,6 +353,7 @@ empty</code></pre></figure>
 <p>Name the edge as well. A full-screen spinner on every refresh feels like a jump. It matters because a later review gets stuck on this part. If an error arrives, old data can stay and a message can show. If that part is missing, the happy path still sounds fine and the review fails later. When the balance refreshes, keep the old rows.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Which of two requests should win?</summary><div class="qa__a prose"><p>The direct answer is this. The request that started last should win, and the one that started earlier is stale. start increases the id. A small PhonePe scene makes the point concrete. The older id returns stale. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
 <p>Name the edge as well. Response time order is not start order. It matters because a later review gets stuck on this part. The newer id writes the screen status. If that part is missing, the happy path still sounds fine and the review fails later. When a second fetch starts, ignore the apply from the first.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../routing/"><span>Previous</span><strong>Routing</strong></a><a class="pager__next" href="../context/"><span>Next</span><strong>Context</strong></a></nav>
     </div>
       

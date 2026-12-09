@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      <button type="button" class="tool" data-done-toggle data-chapter="java-core/maps" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <p class="done-status" data-done-status data-chapter="java-core/maps">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -191,6 +196,7 @@ false
 <details class="note qa" id="hi-q3"><summary>HashMap print karke entries kyun na dikhayein?</summary><div class="qa__a prose"><p>Iteration order contract ka hissa nahi. Do runs, ya do JDK, bus ko lab se pehle ya ulta print kar sakte hain. Jo test unme se ek line expect kare, woh galat hai chahe aaj pass ho. LinkedHashMap insertion order print karta hai. TreeMap key order print karta hai. Unhe tab use karo jab line hi point ho. HashMap tab jab sirf get aur containsKey maayne rakhein, aur wahi print karo.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>Hashtable HashMap se alag kaise hai?</summary><div class="qa__a prose"><p>Hashtable har call synchronize karta hai aur null keys aur null values mana karta hai. HashMap lock nahi karta aur ek null key allow karta hai. Ek thread pe lock sirf cost hai, isliye OldTable namuna hai, copy karne wali type nahi. ConcurrentHashMap baad ka map hai un threads ke liye jo use sach mein share karein. Naya code jo ek thread ho HashMap use karta hai, ya LinkedHashMap ya TreeMap jab order maayne rakhe.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>Gayab key ka get khatarnak kyun ho sakta hai?</summary><div class="qa__a prose"><p>get null deta hai jab key kabhi put na hui ho, aur tab bhi jab stored value null ho. Us null ko int total mein unbox karna NullPointerException throw karta hai. containsKey batata hai key maujood hai. getOrDefault(&quot;Aman&quot;, 0) bina null ke 0 deta hai. MarkBook Aman ke liye false aur 0 print karta hai. Default tab use karo jab gayab hona number banna chahiye. containsKey tab jab null asli stored value ho jise gayab se milana galat ho.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../sets/"><span>Pichla</span><strong>Sets</strong></a><a class="pager__next" href="../collections-class/"><span>Agla</span><strong>Collections class</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -303,6 +309,7 @@ false
 <details class="note qa" id="en-q3"><summary>Why not print a HashMap to show the entries?</summary><div class="qa__a prose"><p>Iteration order is not part of the contract. Two runs, or two JDKs, may print bus before lab or the other way. Tests that expect one of those lines are wrong even when they pass today. LinkedHashMap prints in insertion order. TreeMap prints in key order. Use those when the line is the point. Use HashMap when only get and containsKey matter, and print those.</p></div></details>
 <details class="note qa" id="en-q4"><summary>How is Hashtable different from HashMap?</summary><div class="qa__a prose"><p>Hashtable synchronizes each call and rejects null keys and null values. HashMap does not lock and allows one null key. On one thread the lock is only cost, which is why OldTable is a demonstration and not the type to copy. ConcurrentHashMap is the later map for threads that really share it. New code that is one thread uses HashMap, or LinkedHashMap or TreeMap when order matters.</p></div></details>
 <details class="note qa" id="en-q5"><summary>Why can get of a missing key be dangerous?</summary><div class="qa__a prose"><p>get returns null when the key was never put, and also when the stored value is null. Unboxing that null in an int total throws NullPointerException. containsKey tells you the key exists. getOrDefault(&quot;Aman&quot;, 0) returns 0 without a null. MarkBook prints false and 0 for Aman. Use the default when absence should become a number. Use containsKey when null is a real stored value you must not confuse with absence.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../sets/"><span>Previous</span><strong>Sets</strong></a><a class="pager__next" href="../collections-class/"><span>Next</span><strong>The Collections Class</strong></a></nav>
     </div>
       

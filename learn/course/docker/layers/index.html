@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="docker/layers">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -193,6 +198,7 @@ abc123def456   2 minutes ago  ENTRYPOINT [&quot;java&quot; &quot;-jar&quot; &quo
 <p>Agar ENV mein password ho to image leak hai. Rotate karo. History container start kiye bina padhi ja sakti hai. Yeh Git diff nahi hai. Yeh image ka audit hai.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Cache hone ka matlab container update ho gaya, kyun galat hai?</summary><div class="qa__a prose"><p>Cache nayi image jaldi banati hai. Purana container purani layers pe hi rehta hai. Naya code dekhne ke liye naya run chahiye. Bind mount dev mein source ko live dikha sakta hai, woh alag mechanism hai.</p>
 <p>Same tag dubara build purani image ID chhod sakti hai. Prune unhe hata sakti hai aur saath mein useful cache bhi. Pehle docker system df ya images list dekho.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../dockerfile-practices/"><span>Pichla</span><strong>Dockerfile Practices</strong></a><a class="pager__next" href="../volumes/"><span>Agla</span><strong>Volumes</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -307,6 +313,7 @@ abc123def456   2 minutes ago  ENTRYPOINT [&quot;java&quot; &quot;-jar&quot; &quo
 <p>If ENV holds a password, the image is a leak. Rotate it. History can be read without starting a container. This is not a Git diff. It is an audit of the image.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why is it wrong to think a cache means the container updated?</summary><div class="qa__a prose"><p>The cache builds a new image faster. The old container stays on the old layers. You need a new run to see new code. A bind mount can show source live in dev. That is a different mechanism.</p>
 <p>Building the same tag again can leave the old image id behind. Prune can remove those and also a useful cache. Look at docker system df or the images list first.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../dockerfile-practices/"><span>Previous</span><strong>Dockerfile Practices</strong></a><a class="pager__next" href="../volumes/"><span>Next</span><strong>Volumes</strong></a></nav>
     </div>
       

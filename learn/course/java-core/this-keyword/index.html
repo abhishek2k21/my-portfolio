@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      <button type="button" class="tool" data-done-toggle data-chapter="java-core/this-keyword" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <p class="done-status" data-done-status data-chapter="java-core/this-keyword">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -208,6 +213,7 @@ Rahul 3</code></pre></figure>
 <details class="note qa" id="hi-q3"><summary>this() pehli line kyun honi chahiye?</summary><div class="qa__a prose"><p>this(...) usi class ka doosra constructor chalata hai, aur us constructor ko fields set karne chahiye usse pehle ke yeh constructor kuch aur kare. Uske upar statement compile nahi hoti. ChainStart ka ek-argument wala constructor sirf this(name, 1) hai. Do-argument wala assignments karta hai. Pehle assign karke baad mein chain nahi karte.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>this kab optional hai?</summary><div class="qa__a prose"><p>Jab koi parameter ya local field ko na chhupaye, nanga naam pehle se field hai, yani this.field. line name ya this.name print kar sakti hai aur output milta hai. this assignment ke left pe tab zaroori hai jab parameter wahi shabd use kare. Yahi tareeka hai poora object doosri method ko dene ka.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>this(...) dohri assignments kaise hatata hai?</summary><div class="qa__a prose"><p>Constructors wale chapter ne name = studentName do bodies mein likha tha. Yahan ek-argument wala constructor this(name, 1) call karta hai aur assign nahi karta. Do-argument wala this.name aur this.year ek baar assign karta hai. new Student(&quot;Meera&quot;) aur new Student(&quot;Rahul&quot;, 3) dono usi ek body mein khatam hote hain. Year 1 woh default hai jo aage bhejne wala constructor chunta hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../constructors/"><span>Pichla</span><strong>Constructors</strong></a><a class="pager__next" href="../static-members/"><span>Agla</span><strong>static</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -337,6 +343,7 @@ Rahul 3</code></pre></figure>
 <details class="note qa" id="en-q3"><summary>Why must this() be the first line?</summary><div class="qa__a prose"><p>this(...) runs another constructor of the same class, and that constructor is supposed to set the fields before the rest of this constructor does anything. A statement above it does not compile. The one-argument constructor in ChainStart is only this(name, 1). The two-argument constructor does the assignments. You do not assign first and chain second.</p></div></details>
 <details class="note qa" id="en-q4"><summary>When is this optional?</summary><div class="qa__a prose"><p>When no parameter or local hides the field, the bare name already means the field, which is this.field. line can print name or this.name and the output matches. this is required on the left of the assignment when the parameter uses the same word. It is also how you pass the whole object to another method.</p></div></details>
 <details class="note qa" id="en-q5"><summary>How does this(...) remove the duplicated assignments?</summary><div class="qa__a prose"><p>The constructors chapter wrote name = studentName in two bodies. Here the one-argument constructor calls this(name, 1) and does not assign. The two-argument constructor assigns this.name and this.year once. Both new Student(&quot;Meera&quot;) and new Student(&quot;Rahul&quot;, 3) end in that one body. The year 1 is the default the forwarding constructor chooses.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../constructors/"><span>Previous</span><strong>Constructors</strong></a><a class="pager__next" href="../static-members/"><span>Next</span><strong>Static Members</strong></a></nav>
     </div>
       

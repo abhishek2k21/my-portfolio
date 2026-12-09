@@ -2408,8 +2408,8 @@ function oneTrackSidebar(sections, depth, trackId, currentSectionId, currentSlug
               const label = `<span class="nav-title">${bi(chapter.title, chapter.enTitle || chapter.title)}</span>`;
               if (!chapter.written) return `<li><span class="soon"><span class="num">${num}</span>${label}<span class="badge">${bi("Abhi nahi", "Coming soon")}</span></span></li>`;
               const here = currentSlug === chapter.slug ? ' aria-current="page"' : "";
-              const mark = chapter.status === "ready" ? ` data-chapter-link="${esc(`${section.id}/${chapter.slug}`)}"` : "";
-              const tick = chapter.status === "ready" ? `<span class="tick" aria-hidden="true"></span>` : "";
+              const mark = ` data-chapter-link="${esc(`${section.id}/${chapter.slug}`)}"`;
+              const tick = `<span class="tick" aria-hidden="true"></span>`;
               return `<li><a href="${esc(rel(depth, chapter.url))}"${here}${mark}><span class="num">${num}</span>${label}${tick}</a></li>`;
             })
             .join("")}</ol>`
@@ -2445,6 +2445,22 @@ function chapterSidebar(sections, depth, current) {
   return blocks;
 }
 
+function writtenPath(section, hrefFor) {
+  return section.chapters.filter((chapter) => chapter.written).map((chapter) => ({
+    id: `${section.id}/${chapter.slug}`,
+    href: hrefFor(chapter),
+    title: chapter.title,
+    titleEn: chapter.enTitle || chapter.title,
+  }));
+}
+
+function progressWidgets(section, hrefFor) {
+  const path = writtenPath(section, hrefFor);
+  if (!path.length) return "";
+  const ids = path.map((item) => item.id).join(",");
+  return `<p class="progress-label" data-course-progress data-chapters="${esc(ids)}">${bi(`0 / ${path.length} ho gaye`, `0 / ${path.length} done`)}</p><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${path.length}" aria-valuenow="0" aria-label="Chapters you marked done"><span data-course-meter style="width:0"></span></div><p class="continue-row"><a class="btn btn--ghost" data-continue-course="${esc(section.id)}" href="${esc(path[0].href)}">${bi("Aage", "Continue")}</a></p><script type="application/json" data-course-path="${esc(section.id)}">${JSON.stringify(path)}</script>`;
+}
+
 function courseListItem(section, index) {
   const num = `<span class="num">${index + 1}</span>`;
   const name = esc(section.title);
@@ -2454,7 +2470,8 @@ function courseListItem(section, index) {
   const note = courseStatus(section) === "featured"
     ? `<span class="badge badge--ready">${bi("Shuru yahin se", "Start here")}</span>`
     : `<span class="badge">${bi("Khola hai", "Also open")}</span>`;
-  return `<li><a href="course/${esc(section.id)}/">${num}${name}${note}</a></li>`;
+  const progress = progressWidgets(section, (chapter) => `course/${section.id}/${chapter.slug}/`);
+  return `<li class="home-course"><a href="course/${esc(section.id)}/">${num}${name}${note}</a>${progress}</li>`;
 }
 
 function renderHome(sections, posts) {
@@ -2473,18 +2490,11 @@ function renderHome(sections, posts) {
           <a class="btn" href="${esc(startHref)}">${bi("Pehla chapter", "First chapter")}</a>
           <a class="btn btn--ghost" href="course/${esc(featured.id)}/">${bi("Poori list", "Full list")}</a>
         </div>
+        ${progressWidgets(featured, (chapter) => `course/${featured.id}/${chapter.slug}/`)}
       </article>`
     : "";
   const openSections = sections.filter((section) => courseStatus(section) !== "soon");
   const openCards = openSections.map((section, index) => courseListItem(section, index)).join("");
-  const readyPath = featured
-    ? featured.chapters.filter((chapter) => chapterIsReady(chapter)).map((chapter) => ({
-        id: `${featured.id}/${chapter.slug}`,
-        href: `course/${featured.id}/${chapter.slug}/`,
-        title: chapter.title,
-        titleEn: chapter.enTitle || chapter.title,
-      }))
-    : [];
   const roadmap = tracks
     .map((track) => {
       const soon = track.sections.filter((section) => courseStatus(section) === "soon");
@@ -2510,8 +2520,7 @@ function renderHome(sections, posts) {
       </div>
     </section>
     ${featuredBlock}
-    <p class="continue-row"><a class="btn btn--ghost" data-continue href="${esc(startHref)}"><span class="lang-hi">Jahan chhoda tha, wahan se</span><span class="lang-en">Continue where you left off</span></a></p>
-    <script type="application/json" id="learn-ready-path">${JSON.stringify(readyPath)}</script>
+    <p class="continue-row"><a class="btn btn--ghost" data-continue data-continue-course="${esc(featured ? featured.id : "")}" href="${esc(startHref)}"><span class="lang-hi">Jahan chhoda tha, wahan se</span><span class="lang-en">Continue where you left off</span></a></p>
     <section class="track-block">
       <h2><span class="lang-hi">Jo abhi khula hai</span><span class="lang-en">Open now</span></h2>
       <ol class="track-courses">${openCards}</ol>
@@ -2697,8 +2706,8 @@ function renderSection(section, depth = 2) {
           const badge = chapterIsReady(chapter)
             ? `<span class="badge badge--ready">${bi("Taiyaar", "Ready")}</span>`
             : `<span class="badge">${bi("Note", "Notes")}</span>`;
-          const mark = chapterIsReady(chapter) ? ` data-chapter-link="${esc(`${section.id}/${chapter.slug}`)}"` : "";
-          const tick = chapterIsReady(chapter) ? `<span class="tick" aria-hidden="true"></span>` : "";
+          const mark = ` data-chapter-link="${esc(`${section.id}/${chapter.slug}`)}"`;
+          const tick = `<span class="tick" aria-hidden="true"></span>`;
           return `<li><a href="${esc(chapter.slug)}/"${mark}><span class="num">${num}</span><span>${title}</span>${tick}${badge}</a></li>`;
         })
         .join("");
@@ -2718,10 +2727,7 @@ function renderSection(section, depth = 2) {
       : ready > 0
         ? bi(`${ready} / ${total} chapters poori standard pe hain. Baaki Coming soon hain.`, `${ready} / ${total} chapters meet the full standard. The rest are Coming soon.`)
         : bi("Yeh course khula hai. Ready chapters abhi nahi hain.", "This course is open. It has no Ready chapters yet.");
-  const readyIds = section.chapters.filter((chapter) => chapterIsReady(chapter)).map((chapter) => `${section.id}/${chapter.slug}`);
-  const personal = readyIds.length
-    ? `<p class="progress-label" data-course-progress data-chapters="${esc(readyIds.join(","))}">${bi(`0 / ${readyIds.length} ho gaye`, `0 / ${readyIds.length} done`)}</p><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${readyIds.length}" aria-valuenow="0" aria-label="Chapters you marked done"><span data-course-meter style="width:0"></span></div>`
-    : "";
+  const personal = courseStatus(section) === "soon" ? "" : progressWidgets(section, (chapter) => `${chapter.slug}/`);
   const meter = status === "featured"
     ? `<div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${pct}%"><span style="width:${pct}%"></span></div>`
     : "";
@@ -2765,6 +2771,7 @@ function chapterView(section, chapter, index, lang) {
       </ul>
       ${renderToc(buildToc(blocks))}
       <div class="prose">${renderBlocks(blocks, { lang })}</div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       ${pager(
         prev ? { href: `../${prev.slug}/`, label: prevLabel, title: titleOf(prev) } : null,
         next ? { href: `../${next.slug}/`, label: nextLabel, title: titleOf(next) } : null,
@@ -2773,9 +2780,13 @@ function chapterView(section, chapter, index, lang) {
 }
 
 function doneButton(section, chapter) {
-  if (!chapterIsReady(chapter)) return "";
   const id = `${section.id}/${chapter.slug}`;
-  return `<button type="button" class="tool" data-done-toggle data-chapter="${esc(id)}" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>`;
+  return `<p class="done-status" data-done-status data-chapter="${esc(id)}">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>`;
 }
 
 function readingTools(section, chapter) {

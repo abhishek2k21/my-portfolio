@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      <button type="button" class="tool" data-done-toggle data-chapter="java-core/inheritance" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <p class="done-status" data-done-status data-chapter="java-core/inheritance">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -229,6 +234,7 @@ south</code></pre></figure>
 <details class="note qa" id="hi-q3"><summary>Field behtar tool kab hai?</summary><div class="qa__a prose"><p>Jab rishta has-a ho. Desk ka naam String desk mein hai. MessCard extend karna is-a ke liye hai: staff card mess card ki tarah use ho sake aur label de. Sirf ek method churaane ke liye extend karna child ko parent ke har aane wale badlav se jod deta hai. Agar aap yeh nahi kahoge ki child parent hai, extends mat likho.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>Kya do subclasses parent ke fields share karte hain?</summary><div class="qa__a prose"><p>Nahi. name MessCard pe instance field hai, private. Har new StaffCard super apni string se chalata hai, isliye Meera aur Aman ke do naam hain. Woh label ka method code share karte hain. Value tab share karte jab field static ho, jo pichhle chapter ki warning thi. Inheritance har card ke liye ek slot banane ka tareeka nahi hai.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>Child name kyun nahi padh sakta agar woh class extend karta hai?</summary><div class="qa__a prose"><p>private encapsulation wale chapter ki class boundary hai. StaffCard alag class hai, isliye name wahan dikhta nahi chahe StaffCard object mein woh field ho. label MessCard ke andar chalta hai, jahan field dikhta hai, aur text return karta hai. main mein card.name bhi compile nahi hota. Method darwaza hai. Us method ko override karna agla chapter hai, aur yeh chapter use replace nahi karta.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../encapsulation/"><span>Pichla</span><strong>Encapsulation</strong></a><a class="pager__next" href="../polymorphism/"><span>Agla</span><strong>Polymorphism</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -379,6 +385,7 @@ south</code></pre></figure>
 <details class="note qa" id="en-q3"><summary>When is a field the better tool?</summary><div class="qa__a prose"><p>When the relationship is has-a. A desk name belongs in String desk. Extending MessCard is for is-a: a staff card must be usable as a mess card and must answer label. Extending a class only to steal one method couples the child to every future change in the parent. If you would not say the child is the parent, do not write extends.</p></div></details>
 <details class="note qa" id="en-q4"><summary>Do two subclasses share the parent's fields?</summary><div class="qa__a prose"><p>No. name is an instance field, private on MessCard. Each new StaffCard runs super with its own string, so Meera and Aman have two names. They share the method code of label. They would share a value only if that field were static, which was the previous chapter's warning. Inheritance is not a way to make one slot for every card.</p></div></details>
 <details class="note qa" id="en-q5"><summary>Why can the child not read name if it extends the class?</summary><div class="qa__a prose"><p>private is the class boundary from the encapsulation chapter. StaffCard is a different class, so name is invisible there even though a StaffCard object contains that field. label runs inside MessCard, where the field is visible, and returns the text. card.name in main does not compile either. The method is the door. Overriding that method is the next chapter, and this chapter does not replace it.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../encapsulation/"><span>Previous</span><strong>Encapsulation</strong></a><a class="pager__next" href="../polymorphism/"><span>Next</span><strong>Polymorphism</strong></a></nav>
     </div>
       

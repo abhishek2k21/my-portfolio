@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="typescript/why-types">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -201,6 +206,7 @@ narrowed:219</code></pre></figure>
 <p>Edge bhi bolo. Strict mode ko har bug ka finder kehna, server ke galat data samet, galat picture hai. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Checker aur runtime alag facts dekhte hain, aur strict mode sirf pehle wale ko mazboot karta hai. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab value boundary paar kare, runtime narrowing jodo chahe strict mode on ho.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Interview mein types ko ek line mein kaise samjhaoge?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Types pehle check hote hain, bundle se erase ho jaate hain, aur browser baad mein plain JavaScript chalata hai. Yeh order batata hai ki failure kahan rehti hai, bina har compiler flag ke tour ke. Swiggy jaisa chhota scene yeh point pakad leta hai. Cart price editor mein mark hoti hai, bundle mein gayab hoti hai, aur guard ke baad hi judti hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
 <p>Edge bhi bolo. Jo speech sirf run kahe woh checker chhod deti hai, aur jo sirf check kahe woh naya input chhod deti hai. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Bahar ki values ko runtime test chahiye rehta hai, kyunki erasure ne annotations hata di hain. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab woh case maangen, text 199 plus 20 ki fee chalao, aur 19920 ko 219 ke saamne dikhao.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../basic-types/"><span>Agla</span><strong>Basic types</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -323,6 +329,7 @@ narrowed:219</code></pre></figure>
 <p>Name the edge as well. Calling strict mode a finder of every bug, including bad server data, is the wrong picture. It matters because a later review gets stuck on this part. The checker and the runtime see different facts, and strict mode only strengthens the first one. If that part is missing, the happy path still sounds fine and the review fails later. When a value crosses a boundary, add a runtime narrowing even if strict mode is on.</p></div></details>
 <details class="note qa" id="en-q6"><summary>How would you explain types in one interview line?</summary><div class="qa__a prose"><p>The direct answer is this. Types are checked first, erased from the bundle, and the browser later runs plain JavaScript. That order answers where a failure lives without a tour of every compiler flag. A small Swiggy scene makes the point concrete. A cart price is marked in the editor, missing from the bundle, and added only after a guard. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
 <p>Name the edge as well. A speech that only says run misses the checker, and a speech that only says check misses fresh input. It matters because a later review gets stuck on this part. Outside values still need a runtime test, because erasure removed the annotations. If that part is missing, the happy path still sounds fine and the review fails later. When they ask for a case, walk text 199 plus a fee of 20, and show 19920 against 219.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../basic-types/"><span>Next</span><strong>Basic types</strong></a></nav>
     </div>
       

@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="cs-fundamentals/dns">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -203,6 +208,7 @@ answer NXDOMAIN</code></pre></figure>
 <p>Extra type ka code mat banao jab question A ho. Case Java mein matter karti hai, asli DNS aksar nahi. Yeh farq bolo.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Is map ko Google ka DNS kyun nahi kehte?</summary><div class="qa__a prose"><p>Output mein unka naam nahi, unka TTL nahi, unka zone file nahi. Company sirf yeh kehti hai ki bada system resolve kar sakta hai. Address documentation hai.</p>
 <p>Split horizon aur private zone yahan nahi. Ek map, ek jawab. Agla chapter TCP handshake hai. DNS ka number usse pehle chahiye.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../http-and-https/"><span>Pichla</span><strong>HTTP aur HTTPS</strong></a><a class="pager__next" href="../tcp-vs-udp/"><span>Agla</span><strong>TCP aur UDP</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -327,6 +333,7 @@ answer NXDOMAIN</code></pre></figure>
 <p>Do not build extra types when the question is A. Case matters in Java, and real DNS often ignores it. Say that difference.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why is this map not called Google's DNS?</summary><div class="qa__a prose"><p>Their name is not in the output, their TTL is not, and their zone file is not. The company only says a large system can resolve a name. The address is documentation.</p>
 <p>Split horizon and a private zone are not here. One map, one answer. The next chapter is the TCP handshake. The DNS number is needed before that.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../http-and-https/"><span>Previous</span><strong>HTTP and HTTPS</strong></a><a class="pager__next" href="../tcp-vs-udp/"><span>Next</span><strong>TCP and UDP</strong></a></nav>
     </div>
       

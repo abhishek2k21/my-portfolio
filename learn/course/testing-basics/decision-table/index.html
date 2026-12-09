@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="testing-basics/decision-table">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -224,6 +229,7 @@ open deny</code></pre></figure>
 <p>Screen alag ho to ya case fail hai ya map galat hai. Map ko requirement badalne pe update karo, green chhupane ke liye nahi. Table action ka naam stable rakhti hai.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Column se test case kaise banta hai?</summary><div class="qa__a prose"><p>Preconditions mein true flags, steps mein submit, expected mein action. Column ka naam case ka title ban sakta hai. Char columns char cases hain.</p>
 <p>Unhe ek exploratory session mein mat milao. Build id likho. Real passenger id mat daalo. Lesson accounts fake hain. Same action ho to bhi alag cause alag case rehta hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../equivalence-partition/"><span>Pichla</span><strong>Equivalence Partitioning</strong></a><a class="pager__next" href="../bug-lifecycle/"><span>Agla</span><strong>Bug Life Cycle</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -369,6 +375,7 @@ open deny</code></pre></figure>
 <p>If the screen differs, either the case failed or the map is wrong. Update the map when the requirement changes, not to hide a fail. The table keeps the action name stable.</p></div></details>
 <details class="note qa" id="en-q6"><summary>How does a column become a test case?</summary><div class="qa__a prose"><p>True flags go in the preconditions, submit goes in the steps, and the action is the expected result. The column name can become the title. Four columns are four cases.</p>
 <p>Do not mix them into one exploratory session. Write the build id. Leave out a real passenger id. The lesson accounts are fake. Even when the action matches, a different cause stays a different case.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../equivalence-partition/"><span>Previous</span><strong>Equivalence Partitioning</strong></a><a class="pager__next" href="../bug-lifecycle/"><span>Next</span><strong>Bug Life Cycle</strong></a></nav>
     </div>
       

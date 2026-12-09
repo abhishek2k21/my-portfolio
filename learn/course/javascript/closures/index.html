@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="javascript/closures">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -214,6 +219,7 @@ console.log(withVar());</code></pre></figure>
 <p>Do next ek hi object pakden to privacy khatam. Class baad mein syntax degi. Closure bina class ke private state hai.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Closure aur prototype alag kaise hain?</summary><div class="qa__a prose"><p>Closure variable pakadti hai jo function banne waqt scope mein tha. Prototype ek doosra object hai jahan missing key dhoondhi jati hai.</p>
 <p>Dono baad mein kaam aate hain, lekin ek function ki yaad hai aur doosra lookup hai. Agle chapter mein lookup print hoga. Yahan 11, 12 aur loop numbers hain.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../events/"><span>Pichla</span><strong>Events</strong></a><a class="pager__next" href="../prototypes/"><span>Agla</span><strong>Prototypes</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -349,6 +355,7 @@ console.log(withVar());</code></pre></figure>
 <p>If two next functions hold one object, the privacy is gone. A class will give syntax later. A closure is private state without a class.</p></div></details>
 <details class="note qa" id="en-q6"><summary>How are a closure and a prototype different?</summary><div class="qa__a prose"><p>A closure holds a variable that was in scope when the function was created. A prototype is another object where a missing key is looked up.</p>
 <p>Both matter later, and one is a function's memory and the other is a lookup. The next chapter will print a lookup. Here the numbers are 11, 12, and the loop.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../events/"><span>Previous</span><strong>Events</strong></a><a class="pager__next" href="../prototypes/"><span>Next</span><strong>Prototypes</strong></a></nav>
     </div>
       

@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="nosql-kafka/mongodb-queries">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -206,6 +211,7 @@ project name=idli price=40</code></pre></figure>
 <p>Projection security ka poora tarika nahi, kyunki doosri query chef maang sakti hai. Phir bhi default response chhota rakho. Hamara print include hai.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Yeh find asli Mongo query kyun nahi hai?</summary><div class="qa__a prose"><p>Arrays aur if hain. Port nahi khula. Comment concept-model hai. Syntax baad mein aayega. Pehle rows, fields, aur number 250.</p>
 <p>Jab shell chalao, filter wahi condition hogi. String join mat karna user text ke saath. Equals ya filter object rakho. Company ki query copy nahi hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../mongodb-documents/"><span>Pichla</span><strong>Document aur embed</strong></a><a class="pager__next" href="../redis-types/"><span>Agla</span><strong>Redis ke types</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -333,6 +339,7 @@ project name=idli price=40</code></pre></figure>
 <p>A projection is not a complete security method, because another query can ask for the chef. Even so, keep the default response small. Our print is include.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Why is this find not a real Mongo query?</summary><div class="qa__a prose"><p>There are arrays and an if. No port opened. The comment says concept-model. Syntax comes later. First the rows, the fields, and the number 250.</p>
 <p>When you run a shell, the filter will be this same condition. Do not join strings with the user text. Keep equals or a filter object. This is not a copy of a company's query.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../mongodb-documents/"><span>Previous</span><strong>Documents and embed</strong></a><a class="pager__next" href="../redis-types/"><span>Next</span><strong>Redis types</strong></a></nav>
     </div>
       

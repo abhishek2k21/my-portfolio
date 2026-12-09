@@ -1,126 +1,234 @@
 ---
-title: "Validation"
+title: Validation
 slug: validation
 section: spring
-description: "Learn bean validation and by rejecting a bad amount before save."
-tags: ["validation","bean-validation","input"]
-code: none
+description: "@Valid and @NotBlank reject a blank name before the method runs. The status is 400. A real name is 200. The error body is the next chapter."
+tags: [validation, notblank, valid]
+template: concept
+code: java
 ---
 
 ## Why it matters
 
-The food-order API is one Spring Boot project, and this chapter is the piece named OrderRequest.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
+A card with an empty name is not a student. If the method runs anyway, the store keeps a blank and the bug shows up later. Interviewers want `@Valid`, `@NotBlank`, and status 400. Where you'll see this in a real job: a blank name is rejected with 400, and Meera with fee 40 is accepted with 200, before any custom error text.
 
 ## Definition
 
-Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. OrderRequest.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
+Bean validation checks an object before your method runs. `@NotBlank` means the string is not null and not only spaces. `@Valid` on the argument tells Boot to run those checks. Failure is status 400. Success is your method, status 200.
+
+Think of the desk refusing a form with an empty name line. You do not file the form and then notice. The form stops at the window.
+
+Tiny example: JSON `{"name":"","fee":40}` is 400. `{"name":"Meera","fee":40}` is 200.
+
+## How it works
+
+### The check is outside the method
+
+`Card` is a record. `@NotBlank` sits on `name`. `fee` is an int with no rule in this sample. `@PostMapping` takes `@Valid @RequestBody Card`. `@RequestBody` is Jackson, from the last chapter. `@Valid` is the new part. Boot builds the record, then runs the blank check. If the name is `""`, `card()` does not run. The status is 400. `ValidCard` prints that status, then posts Meera and prints 200. It does not print the error body. Boot's default body includes a timestamp, so a test cannot lock the text. The next chapter replaces that body. This chapter only locks the status.
+
+`GoodCard` posts only the valid JSON and prints the status and the name. The method returns `card.name()`, which is Meera. The lines are 200 and Meera. That is the path the check lets through.
+
+A missing `@Valid` is the mistake. The annotation on the record does nothing until something asks for it. Without `@Valid`, a blank name enters the method and can be stored. The fix is the parameter you see: `@Valid @RequestBody`. Both programs have it.
+
+`@Min` on a number is the same idea for a fee that must be at least 1. The sample does not send a zero fee, so the output does not depend on it. The name is the check that runs.
+
+### What you do not print
+
+The default 400 body looks like a JSON error with a time. Do not assert it. Do not log it into the sample output. Status 400 is the contract of this chapter. The words `{"error":"name"}` are the advice chapter. Showing them here would use `@RestControllerAdvice` before that lesson.
+
+The content type is `application/json` because the body is a record. The path is `/card`. Port 0, logs off, same as the REST chapters.
+
+| | @NotBlank | @Min | no @Valid |
+| --- | --- | --- | --- |
+| What it is | The string must have a non-space character | The number must be at least the value | The annotations never run |
+| Syntax | `@NotBlank String name` | `@Min(1) int fee` | a bare `@RequestBody Card` |
+| When to use | A student name | A fee that cannot be zero | Never, if the record has checks |
+| Performance or memory | One check before the method | One check before the method | The method runs on bad input |
+| Common pitfall | Forgetting @Valid | A fee of 0 that you meant to reject | Storing a blank name |
+
+Which one should you pick? Put `@NotBlank` on the name, `@Valid` on the argument, and read the status. Leave the error sentence to the advice chapter. Do not reimplement the blank check with `if` inside the method and also forget the annotation. One place.
 
 ## Example
 
-Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
+A blank name, then a real one. Guess the statuses. The second program prints the name too.
 
-```java project:src/main/java/dev/learn/foodorder/order/OrderRequest.java
-package dev.learn.foodorder.order;
+```java ValidCard.java run
+package dev.learn.library;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.Size;
-import java.util.List;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
-public record OrderRequest(
-        @NotBlank @Size(max = 80) String dish,
-        @Positive int priceRupees,
-        @NotEmpty List<@NotBlank @Size(max = 80) String> items) {
+@SpringBootApplication
+@RestController
+public class ValidCard {
+    public static void main(String[] args) throws Exception {
+        // blank name is 400, Meera is 200, bodies of the error are not printed
+        System.setProperty("server.port", "0");
+        System.setProperty("spring.main.banner-mode", "off");
+        System.setProperty("logging.level.root", "OFF");
+        System.setProperty("spring.main.log-startup-info", "false");
+        try (var ctx = SpringApplication.run(ValidCard.class, args)) {
+            String port = ctx.getEnvironment().getProperty("local.server.port");
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest bad = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/card"))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"name\":\"\",\"fee\":40}"))
+                    .build();
+            HttpRequest ok = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/card"))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"name\":\"Meera\",\"fee\":40}"))
+                    .build();
+            System.out.println(client.send(bad, HttpResponse.BodyHandlers.ofString()).statusCode());
+            System.out.println(client.send(ok, HttpResponse.BodyHandlers.ofString()).statusCode());
+        }
+    }
+
+    @PostMapping("/card")
+    String card(@Valid @RequestBody Card card) {
+        return card.name();
+    }
 }
+
+record Card(@NotBlank String name, int fee) {}
 ```
 
-Read OrderRequest.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
+**Expected output**
 
-The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
+```output
+400
+200
+```
 
-Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
+```java GoodCard.java run
+package dev.learn.library;
 
-Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. OrderRequest.java is on that path even when the method you are reading is not the one that throws.
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
-## Dry run
+@SpringBootApplication
+@RestController
+public class GoodCard {
+    public static void main(String[] args) throws Exception {
+        // the check lets Meera through
+        System.setProperty("server.port", "0");
+        System.setProperty("spring.main.banner-mode", "off");
+        System.setProperty("logging.level.root", "OFF");
+        System.setProperty("spring.main.log-startup-info", "false");
+        try (var ctx = SpringApplication.run(GoodCard.class, args)) {
+            String port = ctx.getEnvironment().getProperty("local.server.port");
+            HttpRequest ok = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/card"))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"name\":\"Meera\",\"fee\":40}"))
+                    .build();
+            HttpResponse<String> res = HttpClient.newHttpClient().send(ok, HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+            System.out.println(res.body());
+        }
+    }
 
-Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
+    @PostMapping("/card")
+    String card(@Valid @RequestBody Card card) {
+        return card.name();
+    }
+}
+
+record Card(@NotBlank String name, int fee) {}
+```
+
+**Expected output**
+
+```output
+200
+Meera
+```
+
+The blank name never becomes a stored card. The method is not called. Status 400 is Boot's answer. Meera passes, the method returns the name, and the status is 200. `GoodCard` prints that name so you can see the method did run. Neither program prints Boot's error document.
+
+Try it yourself. What status does `{"name":"","fee":40}` get?
+
+:::answer
+400. @NotBlank fails on the empty string. @Valid makes the check run. The method card() does not run. The sample prints the status and not the error body, because that body includes a timestamp.
+:::
 
 ## Common mistakes
 
-- Editing OrderRequest.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
-- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
-- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
-- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
+- `@NotBlank` without `@Valid`. The blank name walks into the method.
+- Printing the default 400 JSON. It has a timestamp.
+- Checking the name with `if` and also forgetting the annotation, so two rules drift.
+- A space-only name. `@NotBlank` rejects that too. The sample uses `""`.
+- Forgetting `Content-Type: application/json`, so the body is not a `Card` and the failure is not the blank check.
+- Treating 400 as 500. Validation is the caller's mistake, not a broken server.
 
 ## Summary
 
-- OrderRequest.java is source in the food-order Maven project, and the site build runs that project's tests.
-- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
-- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
-- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
-- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
+- **Check.** `@NotBlank` on the name, `@Valid` on the argument.
+- **Blank.** `{"name":"","fee":40}` is status 400. The method does not run.
+- **Good.** Meera is status 200 and the body is Meera.
+- **Body.** The default error document is not printed. It contains a timestamp.
+- **One place.** The annotation is the rule. Do not keep a second copy in the method.
+
+Next, advice turns that 400 into `{"error":"name"}` with no clock in the text.
 
 ## Practice
 
-1. What does the food-order test prove about OrderRequest.java?
+1. `ValidCard` posts a blank name, then Meera. What are the two lines?
 
 :::answer
-The Maven test boots the Spring context and calls the API. OrderRequest.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
+400, then 200. The blank name fails @NotBlank before card() runs. Meera passes and the method returns the name, which this program does not print. Only the statuses are printed, so a timestamp in the error document cannot break the sample.
 :::
 
-2. What is the status when the token is missing, and when the dish is blank?
+2. `GoodCard` posts Meera. What is printed?
 
 :::answer
-A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
-:::
-
-3. Why does the page of orders include item names?
-
-:::answer
-OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
+200, then Meera. The check passes. card() returns card.name(). The status is the normal 200. The JSON content type is set so Jackson builds the record before validation runs.
 :::
 
 ## Interview Q&A
 
 :::qa
-Where does OrderRequest.java live?
+What does @Valid do?
 ---
-It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
+It asks Boot to run the constraint annotations on the object after Jackson builds it and before your method. ValidCard posts {"name":"","fee":40} and prints 400 because @NotBlank fails. The method is not entered. A second post of Meera prints 200. Without @Valid, @NotBlank sits on the record and does nothing. The blank name would be returned or stored.
 :::
 
 :::qa
-Which annotations does this project actually use?
+Why not print the 400 body?
 ---
-OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
+Boot's default error JSON includes a timestamp. A sample that expects the whole document fails tomorrow. This chapter's contract is the status: 400 for a blank name, 200 for Meera. The next chapter writes a body you control, {"error":"name"}, with no clock. Until that advice exists, print the number only.
 :::
 
 :::qa
-What does Flyway do here?
+Where do the annotations sit?
 ---
-V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
+@NotBlank is on the record component name. @Valid is on the controller argument, next to @RequestBody. Jackson still needs Content-Type application/json. Validation does not parse JSON. It checks the object Jackson already built. @Min(1) on a fee is the same pattern for a number. The sample's failing case is the name, which is the field a library form cannot leave empty.
 :::
 
 :::qa
-How does the JWT filter decide?
+Is a blank name a 500?
 ---
-It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
+No. 500 means the server threw something you did not handle as a client error. Validation is 400. The caller sent a name that is empty. GoodCard shows the happy path is still 200 and Meera. If you throw inside the method for a blank name, you have replaced a 400 with a 500. Leave the check on the annotation.
 :::
 
 :::qa
-What fails on a stale version?
+What does @NotBlank reject besides empty quotes?
 ---
-KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
+Null and a string of spaces. A name of three spaces is blank. The sample uses the empty string because that is the JSON a form sends when the line is left empty. The method does not trim or substitute guest. A rejected name is not stored. The fix is a real name, which GoodCard sends.
 :::
-
-## Problems
-
-Read these next. They are the official pages for the libraries this project uses.
-
-1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
-2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
-3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
-4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
-5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
-6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

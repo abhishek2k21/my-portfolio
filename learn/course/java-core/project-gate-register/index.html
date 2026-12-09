@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      <button type="button" class="tool" data-done-toggle data-chapter="java-core/project-gate-register" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <p class="done-status" data-done-status data-chapter="java-core/project-gate-register">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -182,6 +187,7 @@ false</code></pre></figure>
 <details class="note qa" id="hi-q3"><summary>Total int kyun hai aur fee Integer?</summary><div class="qa__a prose"><p>Map objects rakhta hai, isliye fee Integer hai. get woh object return karta hai. int mein assign karna unbox hai. Total 0 se shuru hota hai aur sirf asli amounts jodta hai, isliye use null hone ki zaroorat nahi. Yahan unbox safe hai kyunki har naam get se pehle put hua. Gayab key get ko null deti aur unbox throw karta. Isliye puts loop se pehle hote hain.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>Rahul ki fee ka doosra put kya karta?</summary><div class="qa__a prose"><p>Same key ka put value badalta hai. Agar Rahul 40 put ho aur baad mein 70, get 70 deta aur total 70 ek baar use karta. Woh 40 aur 70 nahi jodta. Yahi pichhle chapter ka map rule hai. Duplicate swipe alag sawal hai, set sambhalta hai, fee do baar put karna nahi.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>Is file mein chapters kahan dikhte hain?</summary><div class="qa__a prose"><p>ArrayList log aur unique naam rakhti hai. HashSet.add batata hai swipe nayi hai. HashMap fee rakhta hai. Collections.sort receipt order karta hai. for-each walks wahi iterator hain jo aap use kar chuke ho, for (String name : unique) ki tarah likhe. File nahi, thread nahi, aur custom compareTo nahi. Strings khud sort hoti hain. Total 130 woh check hai ki doosra Rahul bill nahi hua.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../collections-class/"><span>Pichla</span><strong>Collections class</strong></a><a class="pager__next" href="../object-class/"><span>Agla</span><strong>Object class</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -285,6 +291,7 @@ false</code></pre></figure>
 <details class="note qa" id="en-q3"><summary>Why is the total an int and the fee an Integer?</summary><div class="qa__a prose"><p>The map stores objects, so the fee is an Integer. get returns that object. Assigning it to an int unboxes it. The total starts at 0 and only adds real amounts, so it never needs to be null. Unboxing is safe here because every name was put before get. A missing key would make get return null and the unbox would throw. That is why the puts happen before the loop.</p></div></details>
 <details class="note qa" id="en-q4"><summary>What would a second put of Rahul's fee do?</summary><div class="qa__a prose"><p>put of the same key replaces the value. If Rahul were put as 40 and later as 70, get would return 70 and the total would use 70 once. It would not add 40 and 70. That is the map rule from the previous chapter. The duplicate swipe is a different question, handled by the set, not by putting the fee twice.</p></div></details>
 <details class="note qa" id="en-q5"><summary>Where do the chapters show up in this file?</summary><div class="qa__a prose"><p>ArrayList holds the log and the unique names. HashSet.add tells you the swipe is new. HashMap holds the fee. Collections.sort orders the receipt. The for-each walks are the iterator you already used, written as for (String name : unique). No file, no thread, and no custom compareTo. Strings sort themselves. The total 130 is the check that the second Rahul was not billed.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../collections-class/"><span>Previous</span><strong>The Collections Class</strong></a><a class="pager__next" href="../object-class/"><span>Next</span><strong>The Object Class</strong></a></nav>
     </div>
       

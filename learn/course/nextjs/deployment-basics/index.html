@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="nextjs/deployment-basics">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -201,6 +206,7 @@ server:PAY_KEY</code></pre></figure>
 <p>Edge bhi bolo. Chat mein paste ki hui key bhi leak hai. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Preview aur production alag values rakh sakte hain. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab value secret ho, use host env mein rakho.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Naya build toot jaaye to traffic kahan jaata hai?</summary><div class="qa__a prose"><p>Seedha jawab yeh hai. Rollback pichhle working build pe wapas jaana hai, taaki logon ka page na toote. Naya build tabhi traffic leta hai jab health ok ho. Amazon jaisa chhota scene yeh point pakad leta hai. Fail pe purana build rehta hai. Agar interviewer sir hila de to yahin ruk jao, aur example tab do jab woh ek case maange.</p>
 <p>Edge bhi bolo. Migration jo data mita de, code rollback se nahi lautegi. Yeh isliye matter karta hai kyunki baad ka review isi pe atakta hai. Database change alag soch hai, code rollback use undo nahi karta. Agar yeh hissa chhoot gaya to happy path sahi lagega aur review baad mein fail hoga. Jab schema badlo, rollback plan alag likho.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../caching/"><span>Pichla</span><strong>Caching</strong></a><span></span></nav>
     </div>
       <div class="lang-en">
@@ -323,6 +329,7 @@ server:PAY_KEY</code></pre></figure>
 <p>Name the edge as well. A key pasted into chat is a leak too. It matters because a later review gets stuck on this part. Preview and production can hold different values. If that part is missing, the happy path still sounds fine and the review fails later. When the value is a secret, keep it in the host env.</p></div></details>
 <details class="note qa" id="en-q6"><summary>Where does traffic go if the new build breaks?</summary><div class="qa__a prose"><p>The direct answer is this. Rollback means going back to the previous working build so people's pages do not stay broken. The new build takes traffic only when health is ok. A small Amazon scene makes the point concrete. On failure the old build stays. Stop there if the interviewer nods, and add the scene only when they ask for a case.</p>
 <p>Name the edge as well. A migration that deletes data will not come back from a code rollback. It matters because a later review gets stuck on this part. A database change is a separate thought. A code rollback does not undo it. If that part is missing, the happy path still sounds fine and the review fails later. When you change the schema, write the rollback plan separately.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../caching/"><span>Previous</span><strong>Caching</strong></a><span></span></nav>
     </div>
       

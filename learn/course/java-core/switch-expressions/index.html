@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      <button type="button" class="tool" data-done-toggle data-chapter="java-core/switch-expressions" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <p class="done-status" data-done-status data-chapter="java-core/switch-expressions">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -161,6 +166,7 @@
 <details class="note qa" id="hi-q3"><summary>default kab chhod sakte ho?</summary><div class="qa__a prose"><p>Jab selector ke type ki values aapne poori likh di hon. MON aur TUE wala enum Day un do arms se cover hai, isliye DaySwitch mein default nahi aur Tuesday dal print karta hai. int band set nahi hai, isliye GradeSwitch ko default chahiye. Enum mein constant jodoge to jo switch pehle complete tha woh compile rukega jab tak arm na jodo. Woh failure hi feature hai.</p></div></details>
 <details class="note qa" id="hi-q4"><summary>86 B kyun hai A nahi?</summary><div class="qa__a prose"><p>Switch marks / 10 pe hai, aur 86 ko 10 se integer division 8 hai. case 8 B se milta hai. case 9 aur case 10 A se milte hain, jo 90 se upar ke marks honge. Remainder switch se pehle gir jata hai. case 86 -&gt; &quot;B&quot; bhi B print karta, aur woh poore band ko group nahi karta. Sample das ke hisaab se group karta hai aur 86 ke liye B print karta hai.</p></div></details>
 <details class="note qa" id="hi-q5"><summary>Yeh chapter baad ke liye kya chhodta hai?</summary><div class="qa__a prose"><p>Jo switch type se mile, jaise case Student student -&gt; student.name(), use sealed type chahiye taaki compiler permitted set jaane. Woh sealed chapter hai. Yeh chapter int pe aur enum constant pe switch karta hai. Result String hai jise aap print karte ho. Pattern variables in programs mein nahi hain. Arrow aur yield woh tools hain jo aap aage le jaate ho.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../records/"><span>Pichla</span><strong>Records</strong></a><a class="pager__next" href="../text-blocks/"><span>Agla</span><strong>Text blocks</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -243,6 +249,7 @@
 <details class="note qa" id="en-q3"><summary>When can you omit default?</summary><div class="qa__a prose"><p>When the selector's type has a set of values you listed completely. An enum Day with MON and TUE is covered by those two arms, so DaySwitch has no default and Tuesday prints dal. An int is not a closed set, so GradeSwitch needs default. If you add a constant to the enum, the switch that used to be complete stops compiling until you add an arm. That failure is the feature.</p></div></details>
 <details class="note qa" id="en-q4"><summary>Why is 86 a B and not an A?</summary><div class="qa__a prose"><p>The switch is on marks / 10, and integer division of 86 by 10 is 8. case 8 maps to B. case 9 and case 10 map to A, which would be marks from 90 up. The remainder is discarded before the switch. Writing case 86 -&gt; &quot;B&quot; would also print B, and it would not group a whole band. The sample groups by tens and prints B for 86.</p></div></details>
 <details class="note qa" id="en-q5"><summary>What does this chapter leave for later?</summary><div class="qa__a prose"><p>A switch that matches a type, such as case Student student -&gt; student.name(), needs a sealed type so the compiler knows the permitted set. That is the sealed chapter. This chapter switches on an int and on an enum constant. The result is a String you print. Pattern variables are not in these programs. Arrow and yield are the tools you take forward.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../records/"><span>Previous</span><strong>Records</strong></a><a class="pager__next" href="../text-blocks/"><span>Next</span><strong>Text blocks</strong></a></nav>
     </div>
       

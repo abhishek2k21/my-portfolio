@@ -76,7 +76,12 @@
     <main id="main">
       <article class="doc">
       <div class="read-tools" role="toolbar" aria-label="Reading tools">
-      
+      <p class="done-status" data-done-status data-chapter="ui-automation/locators">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
       <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
       <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
     </div>
@@ -213,6 +218,7 @@ keep stable id</code></pre></figure>
 <p>String phir bhi wahi hai jo baad mein driver ko doge. Comment yeh kehta hai ki yeh natak hai, jhootha locator nahi. Output fixed hai.</p></div></details>
 <details class="note qa" id="hi-q6"><summary>Dynamic id ko stable id se kaise alag karoge?</summary><div class="qa__a prose"><p>Do baar page kholo. Number badla to dynamic hai, jaise input-8492. Stable id dono runs mein same rehti hai.</p>
 <p>Dynamic ko copy mat karo. data-test maango. Program abhi yeh case nahi chalata. Aap use notebook ke judge mein likh sakte ho, nayi class mein.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../waits/"><span>Agla</span><strong>Waits</strong></a></nav>
     </div>
       <div class="lang-en">
@@ -347,6 +353,7 @@ keep stable id</code></pre></figure>
 <p>The string is still the one you will later hand to a driver. The comment says this is a model, not a fake locator. The output is fixed.</p></div></details>
 <details class="note qa" id="en-q6"><summary>How do you tell a dynamic id from a stable id?</summary><div class="qa__a prose"><p>Open the page twice. If the number changed, it is dynamic, such as input-8492. A stable id stays the same on both runs.</p>
 <p>Do not copy a dynamic id. Ask for a data-test. The program does not run that case yet. You can write it as a notebook judge, in a new class.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../waits/"><span>Next</span><strong>Waits</strong></a></nav>
     </div>
       
