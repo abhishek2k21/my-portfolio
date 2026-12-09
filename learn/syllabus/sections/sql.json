@@ -84,6 +84,14 @@
       "status": "ready"
     },
     {
+      "slug": "project-college-office",
+      "title": "Project: College office",
+      "summary": "Java ki 2 seats aur fee 80. Chennai running 10, 50, 90.",
+      "summaryEn": "Java has 2 seats and fee 80. Chennai's running total is 10, then 50, then 90.",
+      "status": "ready",
+      "group": "Capstone"
+    },
+    {
       "slug": "jdbc",
       "title": "JDBC",
       "summary": "Java se database connect karna.",

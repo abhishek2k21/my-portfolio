@@ -66,6 +66,14 @@
       "status": "ready"
     },
     {
+      "slug": "project-mess-counter",
+      "title": "Project: Mess counter",
+      "summary": "Slips 40, 20, 40, 10. Count 2, adjacent best 60, sorted pair milta hai.",
+      "summaryEn": "Slips 40, 20, 40, 10. The count is 2, the best adjacent sum is 60, and the sorted pair is found.",
+      "status": "ready",
+      "group": "Capstone"
+    },
+    {
       "slug": "linked-list",
       "title": "Linked List",
       "summary": "Singly linked list, reverse, aur slow-fast pointer.",
@@ -126,6 +134,14 @@
       "title": "Shortest Path",
       "summary": "Unweighted BFS distance aur weighted path idea.",
       "status": "ready"
+    },
+    {
+      "slug": "project-campus-paths",
+      "title": "Project: Campus paths",
+      "summary": "Do unions do parts chhodte hain. Gate se lab do hop hai.",
+      "summaryEn": "Two unions leave two parts. The lab is two hops from the gate.",
+      "status": "ready",
+      "group": "Capstone"
     },
     {
       "slug": "greedy",
