@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Exam seating — SDE Projects" data-title-en="Exam seating — SDE Projects" data-desc-hi="Ek seat ek student. Hold thodi der, phir confirm ya release." data-desc-en="One seat, one student. A short hold, then confirm or release." data-chapter="true">
+<html lang="hi" data-title-hi="Exam seating — SDE Projects" data-title-en="Exam seating — SDE Projects" data-desc-hi="Ek seat ek student leti hai, thodi der ke hold ke baad confirm ya release hota hai." data-desc-en="One seat takes one student, with a short hold that then becomes confirm or release." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Exam seating — SDE Projects</title>
-  <meta name="description" content="Ek seat ek student. Hold thodi der, phir confirm ya release.">
+  <meta name="description" content="Ek seat ek student leti hai, thodi der ke hold ke baad confirm ya release hota hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,121 +88,141 @@
       <h1><span class="lang-hi">Exam seating</span><span class="lang-en">Exam seating</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 4 of 10</p>
-      <p class="lede">Ek seat ek student. Hold thodi der, phir confirm ya release.</p>
+      <p class="lede">Ek seat ek student leti hai, thodi der ke hold ke baad confirm ya release hota hai.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=exam-seating">exam-seating</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-features">Features</a></li><li><a href="#hi-chapters">Chapters</a></li><li><a href="#hi-architecture">Architecture</a></li><li><a href="#hi-data-and-api">Data and API</a></li><li><a href="#hi-milestones">Milestones</a></li><li><a href="#hi-hints">Hints</a></li><li><a href="#hi-testing-and-deployment">Testing and deployment</a></li><li><a href="#hi-resume">Resume</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Exam hall mein do students ek seat nahi le sakte. Yeh movie ticket ki copy nahi hai. Yeh college ki seating hai jisme hold expire hota hai. Interview mein aap lock, expiry, aur unique seat dikha sakte ho.</p>
-<p>Point 1. Hold seat ko student ke naam thodi der karta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Confirm payment jaisa final karta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Expire hold ko release karta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Do hold ek seat pe nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek hall. Stretch kai halls. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Time database column hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Exam hall mein do students ek seat nahi le sakte. Seat ka number ek hai. Do hold ek saath chalenge to roll number slip pe do naam aa jaayenge.</p>
+<p>Hold ka matlab hai seat ko thodi der ke liye ek student ke naam karna. Woh der <code>until</code> column mein likhi hai. Der khatam ho aur confirm na ho to seat wapas khali ho jaati hai. Is khatam hone ko expiry kehte hain.</p>
+<p>Confirm hold ko final karta hai. Confirm ke baad release seat ko khali nahi karta. Student ka naam us seat pe rehna chahiye, kyunki exam ka plan ban chuka hai.</p>
+<p>Doosra student usi seat pe hold maange to use <code>409</code> milta hai. <code>409</code> ka matlab hai conflict. Seat pe pehle se holder hai, isliye doosri row nahi banti.</p>
+<p>MVP ek hall hai. Stretch kai halls hain, aur har hall ki seats alag hain. Time database ka column hai. Memory ka timer restart pe mit jaata hai, aur seat hamesha ke liye atak sakti hai.</p>
+<p>Interview mein aap lock, expiry, aur unique seat alag se keh sakte ho. Yeh kisi ticket app ki copy nahi hai. Yeh aapke hall ki seating hai.</p>
 <h2 id="hi-features"><a href="#hi-features">Features</a></h2>
+<p>Is section mein ek hall ka hold pehle aata hai. Kai halls tab aate hain jab ek hall ke tests pass hon.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>Kya</td><td>Ek hall, hold aur confirm</td><td>Kai halls</td></tr><tr><td>API</td><td>hold, confirm, release</td><td>hall filter</td></tr><tr><td>Data</td><td>seat state, holder, until</td><td>hall id</td></tr><tr><td>Done</td><td>Doosra hold 409</td><td>Alag hall alag seat</td></tr></tbody></table>
+<p>MVP tab khatam hai jab doosra hold <code>409</code> de. Stretch tab khatam hai jab doosre hall ki seat pehle hall ki seat se alag rahe.</p>
 <h2 id="hi-chapters"><a href="#hi-chapters">Chapters</a></h2>
+<p>In links se sirf woh idea lo jo seat ke rule mein lagta hai.</p>
 <ul><li><a href="../../system-design/ticket-booking/">Ticket booking</a></li><li><a href="../../sql/transactions-acid/">Transactions</a></li><li><a href="../../dsa/hashing/">Hashing</a></li><li><a href="../../spring/rest-controller/">REST</a></li><li><a href="../../sql/keys-constraints/">Keys</a></li></ul>
+<p>Ticket booking se hold aur confirm ka order lo. Wahan bhi ek seat thodi der rukti hai, phir final hoti hai. Yahan payment nahi hai. Final ka matlab confirm hai, paisa nahi.</p>
+<p>Transactions se doosra hold ek saath aane pe rok lo. Read aur update ek transaction mein hon, warna do students ek hi seat pakad lenge.</p>
+<p>Hashing se seat id ko jaldi dhoondhna yaad karo. Har hold pe poori hall ki list mat ghumao.</p>
+<p>REST se hold, confirm, aur release alag path hon. Ek hi post mein state ka string mat bhejo, kyunki galat state client se aa jaayegi.</p>
+<p>Keys se unique holder wala rule lo. Jab state held ya confirmed ho, ek seat pe ek hi student ho.</p>
 <h2 id="hi-architecture"><a href="#hi-architecture">Architecture</a></h2>
+<p>Diagram mein student seat hold karta hai. Confirm use final karta hai. Expiry seat ko doosre student ke liye wapas rakh deti hai.</p>
 <figure class="fig"><figcaption><strong>Hold then confirm</strong><span>A student holds one seat, confirm makes it final, and expiry puts the seat back for someone else.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 334 58" role="img" aria-label="Hold then confirm"><title>Hold then confirm</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="197.0" y1="21.0" x2="222.0" y2="21.0" /><polygon class="fig__head" points="229.0,21.0 222.0,25.0 222.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">student</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="87.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="151.5" y="21.0">seat hold</tspan></text><rect class="fig__box" x="231.0" y="0.0" width="87.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="274.5" y="21.0">hall desk</tspan></text></svg></figure>
+<p>Student hold pe apna id aur seat id bhejta hai. Desk dekhti hai ki seat free hai, ya purana hold expire ho chuka hai. Hai to holder aur until likhti hai. Nahi hai to <code>409</code> deti hai.</p>
+<p>Confirm usi student se aata hai jisne hold kiya tha. State final ho jaata hai. Until ab matter nahi karta, kyunki seat pakki hai.</p>
+<p>Release do jagah kaam karta hai. Hold abhi final nahi hai aur student khud chhodta hai, to seat free ho jaati hai. Confirm ke baad release seat ko nahi kholta.</p>
+<p>Expiry koi alag button nahi hai. Jab koi naya hold aata hai, desk <code>until</code> ko ab ke time se compare karti hai. Until guzar chuka ho aur state abhi hold ho, to seat free maani jaati hai. Memory ka scheduled task is sach ka source nahi hai.</p>
 <h2 id="hi-data-and-api"><a href="#hi-data-and-api">Data and API</a></h2>
-<p><code>POST /seats/{id}/hold</code> student id leta hai. <code>POST /seats/{id}/confirm</code> final karta hai. <code>POST /seats/{id}/release</code> wapas karta hai.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>POST /seats/{id}/hold</code> student id leta hai. Seat free ho to state held, holder, aur until likhta hai. Seat kisi aur ke hold ya confirm pe ho to <code>409</code> aata hai. Same student dubara hold kare to wahi hold lautao, naya until mat banao jab tak purana until zinda hai.</p>
+<p><code>POST /seats/{id}/confirm</code> state ko final karta hai. Sirf wahi student confirm kar sakta hai jo holder hai. Koi holder na ho to confirm fail hota hai.</p>
+<p><code>POST /seats/{id}/release</code> seat ko free karta hai jab state hold ho aur caller wahi holder ho. Confirmed seat pe release state nahi badalta.</p>
+<p>Seat table ki columns yeh hain. Seat id, state, holder student id, until time. State free, held, ya confirmed hota hai. Until tab kaam aata hai jab state held ho. Hall id stretch ka column hai.</p>
+<p>Ek case chalao. Seat 12 free hai. Meera hold karti hai. Arun usi seat pe hold karta hai aur <code>409</code> paata hai. Meera confirm karti hai. Release ke baad bhi seat Meera ki rehti hai. Doosri seat pe Kabir hold karta hai aur confirm nahi karta. Until ke baad woh seat free dikhti hai, aur Meera use hold kar sakti hai.</p>
+<p>Until ko request ke time se compare karo. Timer thread ko sach mat maano. Process soya to timer nahi chala, lekin column ab bhi purana hai.</p>
 <h2 id="hi-milestones"><a href="#hi-milestones">Milestones</a></h2>
-<ol><li>Hold ek seat.</li></ol>
-<p>Ho gaya jab: doosra student 409 paata hai.</p>
-<ol start="2"><li>Confirm final.</li></ol>
-<p>Ho gaya jab: release ke baad bhi seat usi ki.</p>
-<ol start="3"><li>Expiry release.</li></ol>
-<p>Ho gaya jab: until ke baad seat khali.</p>
+<p>Har check tab sach hai jab aapne response aur row dono dekhe hon.</p>
+<ol><li>Hold ek seat. Ho gaya jab: doosra student 409 paata hai.</li><li>Confirm final hai. Ho gaya jab: release ke baad bhi seat usi student ki rehti hai.</li><li>Expiry seat chhodti hai. Ho gaya jab: until ke baad seat khali dikhti hai.</li></ol>
+<p>Pehle check mein do students ko ek seat pe hold karo. Ek row held ho, doosri call <code>409</code> ho. Doosre check mein confirm ke baad release bhejo. Holder na badle. Teesre check mein until ko past mein rakho aur seat free dikhe, taaki naya hold chal sake.</p>
 <h2 id="hi-hints"><a href="#hi-hints">Hints</a></h2>
-<p>Until ko column mein likho. Request time se compare karo, memory timer se nahi.</p>
-<p>Point 1. Hold seat ko student ke naam thodi der karta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Confirm payment jaisa final karta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Expire hold ko release karta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Do hold ek seat pe nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek hall. Stretch kai halls. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Time database column hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Until ko column mein likho. Request ka time database se lo, apni memory ki ghadi se nahi. Dono process alag ghadi pe hon to expiry jhoothi ho jaati hai.</p>
+<p>Hold ka update tabhi ek row badle jab state free ho, ya held ho aur until pehle hi guzar chuka ho. Yeh condition SQL ke update pe rakho. Pehle padh kar baad mein update karoge to do hold beech mein ghus jaate hain.</p>
+<p>Confirm ke baad until ko ignore karo. Koi job purane until dekh kar confirmed seat ko free na kar de. Expiry sirf held state pe lagti hai.</p>
+<p>Same student ka dobara hold naya row nahi hai. Seat ki ek hi row hai. Aap state badalte ho, doosri seat row insert nahi karte.</p>
+<p>Stretch ka hall id tab jodo jab ek hall pass ho. Filter mein hall id lagana aasaan hai. Galat hall ki seat ko is hall ka free dikhana bug hai, isliye pehle ek hall ke state machine ko pakka karo. State machine ka matlab hai seat sirf allowed state badalti hai. Free se held, held se confirmed, held se free. Confirmed se free nahi.</p>
 <h2 id="hi-testing-and-deployment"><a href="#hi-testing-and-deployment">Testing and deployment</a></h2>
-<p>Do hold me se doosra 409. Confirm ke baad state final. Purani until wali seat khali dikhe.</p>
-<p>Point 1. Hold seat ko student ke naam thodi der karta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Confirm payment jaisa final karta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Expire hold ko release karta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Do hold ek seat pe nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek hall. Stretch kai halls. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Time database column hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>Do hold mein se doosra <code>409</code> de. Confirm ke baad state final ho. Release us confirmed seat ko free na kare. Purani until wali held seat khali dikhe, aur uspe naya hold <code>409</code> na de.</p>
+<p>Same student ka doosra hold <code>409</code> na ho. Woh pehle se holder hai. Use wahi seat dikhao.</p>
+<p>Har test apni until khud set kare. Aaj ki ghadi pe depend mat karo, warna kal test toot jaayega. Past until aur future until alag rows pe rakho.</p>
+<p>Local pe ek database file rakho. Docker tab jab stretch mein kai hall process ek hi table likhein. Health check tab pass hai jab restart ke baad confirmed seat usi student pe ho. Memory ka lock restart pe gir jaata hai, column nahi girta.</p>
 <h2 id="hi-resume"><a href="#hi-resume">Resume</a></h2>
+<p>Bracket tab bharo jab aapne holds khud gine hon.</p>
 <ul><li>Exam seating banayi jisme ek seat ek hold leti hai. <code>[your measured holds]</code> holds bane.</li><li>Double hold reject hota hai. Reject count <code>[your measured conflicts]</code> tha.</li><li>Expired holds release hote hain. Released count <code>[your measured releases]</code> tha.</li></ul>
+<p>Pehli ginati un holds ki hai jo held state tak pahunche. Doosri un calls ki hai jinhone <code>409</code> diya. Teesri un seats ki hai jo until ke baad free hui. In numbers ko andaza mat banao.</p>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Doosra hold?</summary><div class="qa__a prose"><ol start="409"><li>Seat pe ek holder. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</li></ol></div></details>
-<details class="note qa" id="hi-q2"><summary>Confirm ke baad?</summary><div class="qa__a prose"><p>State final. Release use nahi kholta. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Expiry?</summary><div class="qa__a prose"><p>Until ke baad seat khali. Naya hold chalega. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
+<details class="note qa" id="hi-q1"><summary>Doosra hold pe kya hota hai?</summary><div class="qa__a prose"><p>Doosra student <code>409</code> paata hai. Seat pe ek hi holder hota hai. Update tabhi lagta hai jab seat free ho ya purana hold expire ho chuka ho. Do requests ek saath aayein to yeh condition SQL ke update pe honi chahiye, sirf pehle wale read pe nahi. Warna dono hold safal dikhte hain aur slip pe do naam aa jaate hain.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Confirm ke baad release kya karta hai?</summary><div class="qa__a prose"><p>Release confirmed seat ko nahi kholta. Confirm ka matlab hai exam ka plan ban chuka hai, isliye seat usi student ki rehti hai. Release tab kaam karta hai jab state abhi held ho aur wahi holder chhod raha ho. Confirmed se free seedha rasta nahi hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Expiry kaise chalti hai?</summary><div class="qa__a prose"><p>Expiry ek memory timer nahi hai. Until column hai, aur har hold request us column ko ab ke time se compare karti hai. Until guzar chuka ho aur state held ho to seat free maani jaati hai. Process soya rahe tab bhi column purana hi rehta hai, isliye timer ke bharose seat atak nahi jaati.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Kai halls MVP mein kyun nahi hain?</summary><div class="qa__a prose"><p>MVP ek hall hai. Stretch mein har hall ki apni seats hain, isliye hall id column aur filter chahiye. Pehle ek hall pe hold, confirm, aur expiry pass karo. Hall id pehle jodoge to aap yeh nahi pehchan paoge ki bug state mein hai ya galat hall ki seat mein.</p></div></details>
 <h2 id="hi-pitfalls"><a href="#hi-pitfalls">Pitfalls</a></h2>
-<ul><li>Memory lock jo restart pe gir jaaye.</li><li>Confirm ke baad bhi release allow.</li><li>Until ko check na karna.</li><li>Kai halls ko MVP mein laana.</li></ul></div>
+<ul><li>Memory ka lock jo restart pe gir jaaye. Seat database ki row pe atki honi chahiye.</li><li>Confirm ke baad bhi release ko seat kholne dena. Plan ban chuka hai.</li><li>Until ko check na karna. Purana hold hamesha ke liye seat rok leta hai.</li><li>Expiry ko confirmed seat pe laga dena. Final seat until se free nahi hoti.</li><li>Kai halls ko MVP mein laana. Ek hall ka state rule toot jaaye to bug chhup jaata hai.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../fee-ledger/"><span>Pichla</span><strong>Fee ledger</strong></a><a class="pager__next" href="../notice-feed/"><span>Agla</span><strong>Notice feed</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 4 of 10</p>
-      <p class="lede">One seat, one student. A short hold, then confirm or release.</p>
+      <p class="lede">One seat takes one student, with a short hold that then becomes confirm or release.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=exam-seating">exam-seating</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-features">Features</a></li><li><a href="#en-chapters">Chapters</a></li><li><a href="#en-architecture">Architecture</a></li><li><a href="#en-data-and-api">Data and API</a></li><li><a href="#en-milestones">Milestones</a></li><li><a href="#en-hints">Hints</a></li><li><a href="#en-testing-and-deployment">Testing and deployment</a></li><li><a href="#en-resume">Resume</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Two students cannot take one exam seat. This is not a copy of a movie ticket app. It is college seating where a hold expires. In an interview you can show the lock, the expiry, and the unique seat.</p>
-<p>Point 1. A hold puts the seat in a student's name for a short time. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. Confirm makes it final. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. Expiry releases the hold. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. Two holds cannot take one seat. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one hall. The stretch is many halls. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The time is a database column. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Two students in an exam hall must not take the same seat. The seat number is one number. Two holds at the same time put two names on the slip.</p>
+<p>A hold means the seat is in one student's name for a short time. That time is written in the <code>until</code> column. If the time ends and there is no confirm, the seat becomes free again. That ending is called expiry.</p>
+<p>Confirm makes the hold final. After confirm, release does not free the seat. The student's name has to stay on that seat, because the exam plan is already set.</p>
+<p>If a second student asks to hold the same seat, the answer is <code>409</code>. <code>409</code> means conflict. The seat already has a holder, so a second row is not created.</p>
+<p>The MVP is one hall. The stretch is many halls, and each hall has its own seats. Time is a database column. A timer in memory disappears on restart, and a seat can stay stuck forever.</p>
+<p>In an interview you can talk about the lock, the expiry, and the unique seat as separate points. This is not a copy of a ticket app. It is the seating for your hall.</p>
 <h2 id="en-features"><a href="#en-features">Features</a></h2>
+<p>This section puts one hall's hold first. Many halls come after the tests for one hall pass.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>What</td><td>One hall, hold and confirm</td><td>Many halls</td></tr><tr><td>API</td><td>hold, confirm, release</td><td>a hall filter</td></tr><tr><td>Data</td><td>seat state, holder, until</td><td>a hall id</td></tr><tr><td>Done</td><td>The second hold is 409</td><td>Another hall has its own seat</td></tr></tbody></table>
+<p>The MVP is finished when the second hold returns <code>409</code>. The stretch is finished when a seat in the second hall stays separate from a seat in the first hall.</p>
 <h2 id="en-chapters"><a href="#en-chapters">Chapters</a></h2>
+<p>From these links, take only the idea that applies to the seat rule.</p>
 <ul><li><a href="../../system-design/ticket-booking/">Ticket booking</a></li><li><a href="../../sql/transactions-acid/">Transactions</a></li><li><a href="../../dsa/hashing/">Hashing</a></li><li><a href="../../spring/rest-controller/">REST</a></li><li><a href="../../sql/keys-constraints/">Keys</a></li></ul>
+<p>From ticket booking, take the order of hold and confirm. There, too, a seat waits for a short time and then becomes final. There is no payment here. Final means confirm, not money.</p>
+<p>From transactions, stop a second hold that arrives at the same moment. The read and the update belong in one transaction, or two students will grab the same seat.</p>
+<p>From hashing, remember how to find a seat id quickly. Do not walk the whole hall list on every hold.</p>
+<p>From REST, hold, confirm, and release are separate paths. Do not accept a state string on one post, because a bad state will arrive from the client.</p>
+<p>From keys, take the one-holder rule. While the state is held or confirmed, a seat has one student.</p>
 <h2 id="en-architecture"><a href="#en-architecture">Architecture</a></h2>
+<p>In the diagram a student holds a seat. Confirm makes it final. Expiry puts the seat back for someone else.</p>
 <figure class="fig"><figcaption><strong>Hold then confirm</strong><span>A student holds one seat, confirm makes it final, and expiry puts the seat back for someone else.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 334 58" role="img" aria-label="Hold then confirm"><title>Hold then confirm</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="197.0" y1="21.0" x2="222.0" y2="21.0" /><polygon class="fig__head" points="229.0,21.0 222.0,25.0 222.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">student</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="87.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="151.5" y="21.0">seat hold</tspan></text><rect class="fig__box" x="231.0" y="0.0" width="87.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="274.5" y="21.0">hall desk</tspan></text></svg></figure>
+<p>On hold, the student sends an id and a seat id. The desk checks that the seat is free, or that the old hold has already expired. If it is free, the desk writes the holder and the until time. If it is not, the desk returns <code>409</code>.</p>
+<p>Confirm comes from the same student who held the seat. The state becomes final. Until no longer matters, because the seat is fixed.</p>
+<p>Release works in one place. If the hold is not final yet and the student gives it up, the seat becomes free. After confirm, release does not open the seat.</p>
+<p>Expiry is not a separate button. When a new hold arrives, the desk compares <code>until</code> with the time now. If until has passed and the state is still held, the seat counts as free. A scheduled task in memory is not the source of this truth.</p>
 <h2 id="en-data-and-api"><a href="#en-data-and-api">Data and API</a></h2>
-<p><code>POST /seats/{id}/hold</code> takes a student id. <code>POST /seats/{id}/confirm</code> makes it final. <code>POST /seats/{id}/release</code> gives it back.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>POST /seats/{id}/hold</code> takes a student id. If the seat is free, it writes state held, the holder, and until. If the seat is on someone else's hold or confirm, the answer is <code>409</code>. If the same student holds again, return the same hold. Do not write a new until while the old until is still alive.</p>
+<p><code>POST /seats/{id}/confirm</code> makes the state final. Only the student who is the holder can confirm. If there is no holder, confirm fails.</p>
+<p><code>POST /seats/{id}/release</code> frees the seat when the state is held and the caller is that holder. On a confirmed seat, release does not change the state.</p>
+<p>The seat table has these columns: seat id, state, holder student id, and until time. The state is free, held, or confirmed. Until matters while the state is held. Hall id is the stretch column.</p>
+<p>Run one case. Seat 12 is free. Meera holds it. Arun holds the same seat and receives <code>409</code>. Meera confirms. After release, the seat is still Meera's. On a second seat Kabir holds and does not confirm. After until, that seat shows as free, and Meera can hold it.</p>
+<p>Compare until with the time on the request. Do not treat a timer thread as the truth. If the process sleeps, the timer does not run, and the column is still old.</p>
 <h2 id="en-milestones"><a href="#en-milestones">Milestones</a></h2>
-<ol><li>Hold one seat.</li></ol>
-<p>Done when: the second student gets 409.</p>
-<ol start="2"><li>Confirm is final.</li></ol>
-<p>Done when: the seat stays taken after a release attempt.</p>
-<ol start="3"><li>Expiry releases.</li></ol>
-<p>Done when: after until, the seat is free.</p>
+<p>Each check is true only after you have looked at both the response and the row.</p>
+<ol><li>Hold one seat. Done when: the second student receives 409.</li><li>Confirm is final. Done when: after release, the seat still belongs to the same student.</li><li>Expiry frees the seat. Done when: after until, the seat shows as free.</li></ol>
+<p>For the first check, two students hold one seat. One row is held, and the second call is <code>409</code>. For the second check, send release after confirm. The holder does not change. For the third check, put until in the past and the seat shows as free, so a new hold can succeed.</p>
 <h2 id="en-hints"><a href="#en-hints">Hints</a></h2>
-<p>Store until in a column. Compare it with the request time, not with a memory timer.</p>
-<p>Point 1. A hold puts the seat in a student's name for a short time. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. Confirm makes it final. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. Expiry releases the hold. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. Two holds cannot take one seat. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one hall. The stretch is many halls. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The time is a database column. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Write until in a column. Take the request time from the database, not from a clock in your memory. Two processes on two clocks make expiry a lie.</p>
+<p>The hold update should change a row only when the state is free, or when it is held and until has already passed. Put that condition on the SQL update. If you read first and update later, two holds slip in between.</p>
+<p>After confirm, ignore until. A job must not see an old until and free a confirmed seat. Expiry applies only to the held state.</p>
+<p>A second hold by the same student is not a new row. A seat has one row. You change the state. You do not insert a second seat row.</p>
+<p>Add the stretch hall id after one hall passes. Putting hall id in the filter is easy. Showing another hall's seat as free in this hall is a bug, so make the state machine solid for one hall first. A state machine means the seat changes only along allowed states. Free to held, held to confirmed, held to free. Confirmed does not go to free.</p>
 <h2 id="en-testing-and-deployment"><a href="#en-testing-and-deployment">Testing and deployment</a></h2>
-<p>The second of two holds returns 409. After confirm the state is final. A seat past until shows free.</p>
-<p>Point 1. A hold puts the seat in a student's name for a short time. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. Confirm makes it final. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. Expiry releases the hold. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. Two holds cannot take one seat. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one hall. The stretch is many halls. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The time is a database column. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>The second of two holds returns <code>409</code>. After confirm, the state is final. Release does not free that confirmed seat. A held seat with an old until shows as free, and a new hold on it does not return <code>409</code>.</p>
+<p>A second hold from the same student is not <code>409</code>. That student is already the holder. Show the same seat.</p>
+<p>Each test sets its own until. Do not depend on today's clock, or the test will break tomorrow. Keep a past until and a future until on different rows.</p>
+<p>Keep one database file on your machine. Use Docker when the stretch has many hall processes writing one table. The health check passes when, after a restart, a confirmed seat is still on the same student. A lock in memory falls over on restart. The column does not.</p>
 <h2 id="en-resume"><a href="#en-resume">Resume</a></h2>
-<ul><li>Built exam seating where one seat takes one hold. It created <code>[your measured holds]</code> holds.</li><li>A double hold is rejected. The conflict count was <code>[your measured conflicts]</code>.</li><li>Expired holds are released. The released count was <code>[your measured releases]</code>.</li></ul>
+<p>Fill the brackets after you have counted the holds yourself.</p>
+<ul><li>Built exam seating where one seat takes one hold. It created <code>[your measured holds]</code> holds.</li><li>A double hold is rejected. The reject count was <code>[your measured conflicts]</code>.</li><li>Expired holds are released. The released count was <code>[your measured releases]</code>.</li></ul>
+<p>The first blank counts holds that reached the held state. The second counts calls that returned <code>409</code>. The third counts seats that became free after until. Do not turn these into guesses.</p>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>A second hold?</summary><div class="qa__a prose"><ol start="409"><li>One holder on the seat. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</li></ol></div></details>
-<details class="note qa" id="en-q2"><summary>After confirm?</summary><div class="qa__a prose"><p>The state is final. Release does not open it. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Expiry?</summary><div class="qa__a prose"><p>After until the seat is free. A new hold works. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
+<details class="note qa" id="en-q1"><summary>What happens on a second hold?</summary><div class="qa__a prose"><p>The second student receives <code>409</code>. A seat has one holder. The update applies only when the seat is free, or when the old hold has already expired. If two requests arrive together, that condition has to sit on the SQL update, not only on the earlier read. Otherwise both holds look successful and the slip gets two names.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What does release do after confirm?</summary><div class="qa__a prose"><p>Release does not open a confirmed seat. Confirm means the exam plan is already set, so the seat stays with that student. Release works when the state is still held and the same holder is giving it up. There is no direct path from confirmed to free.</p></div></details>
+<details class="note qa" id="en-q3"><summary>How does expiry work?</summary><div class="qa__a prose"><p>Expiry is not a timer in memory. Until is a column, and each hold request compares that column with the time now. If until has passed and the state is held, the seat counts as free. Even if the process is asleep, the column is still old, so a seat does not stay stuck because a timer failed to run.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why are many halls not in the MVP?</summary><div class="qa__a prose"><p>The MVP is one hall. In the stretch each hall has its own seats, so you need a hall id column and a filter. First pass hold, confirm, and expiry on one hall. If you add the hall id earlier, you cannot tell whether the bug is in the state or in a seat from the wrong hall.</p></div></details>
 <h2 id="en-pitfalls"><a href="#en-pitfalls">Pitfalls</a></h2>
-<ul><li>A memory lock that dies on restart.</li><li>Allowing release after confirm.</li><li>Not checking until.</li><li>Bringing many halls into the MVP.</li></ul></div>
+<ul><li>A lock in memory that falls over on restart. The seat has to be stuck on a database row.</li><li>Letting release open the seat after confirm. The plan is already set.</li><li>Never checking until. An old hold then blocks the seat forever.</li><li>Applying expiry to a confirmed seat. A final seat does not become free because of until.</li><li>Bringing many halls into the MVP. If the one-hall state rule breaks, the bug stays hidden.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../fee-ledger/"><span>Previous</span><strong>Fee ledger</strong></a><a class="pager__next" href="../notice-feed/"><span>Next</span><strong>Notice feed</strong></a></nav>
     </div>

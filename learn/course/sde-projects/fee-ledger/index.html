@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Fee ledger — SDE Projects" data-title-en="Fee ledger — SDE Projects" data-desc-hi="Ek payment key ek baar likhi jaati hai. Dues student ke hisaab se." data-desc-en="One payment key is written once. Dues are per student." data-chapter="true">
+<html lang="hi" data-title-hi="Fee ledger — SDE Projects" data-title-en="Fee ledger — SDE Projects" data-desc-hi="Ek payment key ek hi baar likhi jaati hai, aur dues us student ki unpaid rows ka sum hota hai." data-desc-en="One payment key is written once, and dues are the sum of that student's unpaid rows." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Fee ledger — SDE Projects</title>
-  <meta name="description" content="Ek payment key ek baar likhi jaati hai. Dues student ke hisaab se.">
+  <meta name="description" content="Ek payment key ek hi baar likhi jaati hai, aur dues us student ki unpaid rows ka sum hota hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,121 +88,139 @@
       <h1><span class="lang-hi">Fee ledger</span><span class="lang-en">Fee ledger</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 3 of 10</p>
-      <p class="lede">Ek payment key ek baar likhi jaati hai. Dues student ke hisaab se.</p>
+      <p class="lede">Ek payment key ek hi baar likhi jaati hai, aur dues us student ki unpaid rows ka sum hota hai.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=fee-ledger">fee-ledger</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-features">Features</a></li><li><a href="#hi-chapters">Chapters</a></li><li><a href="#hi-architecture">Architecture</a></li><li><a href="#hi-data-and-api">Data and API</a></li><li><a href="#hi-milestones">Milestones</a></li><li><a href="#hi-hints">Hints</a></li><li><a href="#hi-testing-and-deployment">Testing and deployment</a></li><li><a href="#hi-resume">Resume</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Fee desk pe wahi payment do baar click hone se do baar nahi katni chahiye. Yeh list CRUD nahi hai. Yeh idempotent post hai aur dues ka sum hai. Interview mein aap key, transaction, aur validation dikha sakte ho.</p>
-<p>Point 1. Payment key client bhejta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Same key doosri baar wahi row lautati hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Dues unpaid rows ka sum hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Transaction ke bina aadha write mat chhodo. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek student ka ledger. Stretch receipt pdf. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Amount positive hona chahiye. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Fee desk pe wahi payment do baar click ho sakti hai. Doosri click se doosra charge nahi katna chahiye. Student ka paisa ek baar kata, record bhi ek baar hona chahiye.</p>
+<p>Client ek payment key bhejta hai. Key ek id hai jo client ne is click ke liye chuni. Same key doosri baar aaye to wahi purani payment row lautni chahiye. Nayi row nahi. Is behaviour ko idempotent kehte hain. Idempotent ka matlab hai doosri same call ka naya asar nahi hota.</p>
+<p>Dues ka matlab hai abhi kitna baaki hai. Woh unpaid rows ka sum hai. Paid row table mein rehti hai, taaki pata rahe payment hui thi, lekin sum mein nahi judti.</p>
+<p>Payment likhna aur due ko paid mark karna ek saath hona chahiye. Beech mein process ruk gaya to aadha likha record galat dues dikhata hai. Is group of writes ko transaction kehte hain. Transaction ka matlab hai saari writes commit hon, ya ek bhi na bache.</p>
+<p>Amount positive hona chahiye. Negative amount pe row nahi banti. MVP ek student ka ledger hai. Stretch receipt ki file hai, jo alag se save hoti hai.</p>
+<p>Interview mein aap key, transaction, aur validation alag se keh sakte ho.</p>
 <h2 id="hi-features"><a href="#hi-features">Features</a></h2>
+<p>Is section mein pehla ledger aur baad ki receipt file alag hai. MVP payment aur dues hai. Receipt tab banao jab same key aur dues ke tests pass hon.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>Kya</td><td>Idempotent payment</td><td>Receipt file</td></tr><tr><td>API</td><td>post payment, get dues</td><td>download receipt</td></tr><tr><td>Data</td><td>payment key unique</td><td>file id</td></tr><tr><td>Done</td><td>Same key same id</td><td>File alag se save</td></tr></tbody></table>
+<p>MVP tab khatam hai jab same key wahi payment id de. Stretch tab khatam hai jab receipt ki file database ki row se alag store ho, aur row pe sirf file id ho.</p>
 <h2 id="hi-chapters"><a href="#hi-chapters">Chapters</a></h2>
+<p>In classes se woh hissa lo jo is desk pe lagta hai.</p>
 <ul><li><a href="../../system-design/idempotency/">Idempotency</a></li><li><a href="../../sql/transactions-acid/">Transactions</a></li><li><a href="../../spring/validation/">Validation</a></li><li><a href="../../spring/rest-controller/">REST</a></li><li><a href="../../spring/transactions/">Spring transactions</a></li></ul>
+<p>Idempotency se yeh line lo. Client ki key doosri baar purana result deti hai. Aap naya charge nahi banate.</p>
+<p>Transactions se commit aur rollback lo. Payment row aur due ka update ek transaction mein hon. Ek fail ho to dono hat jayein.</p>
+<p>Validation se amount ka rule lo. Positive na ho to request row tak pahunchti hi nahi. Galat amount ko database ke bharose mat chhodo.</p>
+<p>REST se do path alag rakho. Payment post alag hai. Dues get alag hai. Download baad mein teesra path hoga.</p>
+<p>Spring transactions se <code>@Transactional</code> jaisa boundary yaad karo, lekin pehle SQL wala chapter samajh lo ki commit hota kya hai. Annotation akela aadhe write ko nahi rokta agar aap do alag calls bahar se karte ho.</p>
 <h2 id="hi-architecture"><a href="#hi-architecture">Architecture</a></h2>
+<p>Diagram mein student desk ko key deta hai. Desk row ek baar likhti hai. Dues query us paid row ko sum mein nahi leti.</p>
 <figure class="fig"><figcaption><strong>One payment key</strong><span>The desk receives a payment key, writes the row once, and the dues query ignores that paid row.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 334 58" role="img" aria-label="One payment key"><title>One payment key</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="190.0" y1="21.0" x2="215.0" y2="21.0" /><polygon class="fig__head" points="222.0,21.0 215.0,25.0 215.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">student</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="148.0" y="21.0">fee desk</tspan></text><rect class="fig__box" x="224.0" y="0.0" width="94.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="271.0" y="21.0">dues query</tspan></text></svg></figure>
+<p>Student amount aur key bhejta hai. Desk pehle key dhoondhti hai. Key mili to purani payment lautati hai. Key nahi mili to nayi payment likhti hai aur jis due ko yeh payment kaat rahi hai use paid mark karti hai. Dono likhai ek transaction mein hoti hain.</p>
+<p>Dues query unpaid rows ka sum karti hai. Paid row history ke liye padi rehti hai. Query use add nahi karti.</p>
+<p>Receipt stretch hai. File desk ke baad likhi jaati hai, payment ki sachai file nahi hai. Sachai payment row hai. File id us row pe tab aata hai jab file save ho chuki ho.</p>
 <h2 id="hi-data-and-api"><a href="#hi-data-and-api">Data and API</a></h2>
-<p><code>POST /payments</code> key aur amount leta hai. <code>GET /students/{id}/dues</code> unpaid sum deta hai.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>POST /payments</code> key aur amount leta hai. Pehli sahi call nayi payment id deti hai aur due ko paid karti hai. Same key dubara aaye to wahi id aata hai, doosra charge nahi banta.</p>
+<p><code>GET /students/{id}/dues</code> unpaid rows ka sum deta hai. Paid rows is number mein nahi hain. Koi unpaid row na ho to sum zero hota hai, koi error nahi.</p>
+<p>Payment table ki columns yeh hain. Id, student id, amount, key, aur status. Key unique hai. Status paid ya unpaid hota hai, ya aap alag due table rakhte ho jiska status badalta hai. Dono tarah chalengi agar sum sirf unpaid ko gine aur key ek hi baar likhe.</p>
+<p>Amount zero ya negative ho to <code>400</code> do aur koi row mat likho. <code>400</code> ka matlab hai request galat hai. Client ko dubara sahi amount bhejna hai, wahi key phir se bhejne se bhi galat amount sahi nahi hota.</p>
+<p>Ek chhota case chalao. Meera ke dues 500 hain, ek unpaid row. Woh key <code>k1</code> aur amount 500 bhejti hai. Dues zero ho jaate hain. Payment id 7 banti hai. Wahi <code>k1</code> dubara aati hai. Id 7 hi aata hai. Dues zero hi rehte hain. Amount <code>-1</code> pe koi nayi row nahi banti.</p>
+<p>Transaction ke bina yeh ho sakta hai ki payment row ban jaaye aur due unpaid reh jaaye. Tab student ka paisa kata dikhe aur dues bhi baaki dikhein. Isliye dono writes ek commit hain.</p>
 <h2 id="hi-milestones"><a href="#hi-milestones">Milestones</a></h2>
-<ol><li>Payment ek baar likho.</li></ol>
-<p>Ho gaya jab: same key same id deti hai.</p>
-<ol start="2"><li>Dues unpaid sum.</li></ol>
-<p>Ho gaya jab: paid row sum mein nahi.</p>
-<ol start="3"><li>Negative amount reject.</li></ol>
-<p>Ho gaya jab: 400 aata hai, row nahi.</p>
+<p>Neeche wali line tab sach hai jab aapne call karke dekha ho.</p>
+<ol><li>Payment ek baar likho. Ho gaya jab: same key same id deti hai.</li><li>Dues unpaid sum hain. Ho gaya jab: paid row sum mein nahi aati.</li><li>Negative amount reject hota hai. Ho gaya jab: 400 aata hai, aur row nahi banti.</li></ol>
+<p>Pehle check mein same key do baar bhejo. Table mein ek payment ho. Doosre check mein dues us payment se pehle aur baad mein padho. Paid row judni nahi chahiye. Teesre check mein negative amount ke baad row count wahi rahe.</p>
 <h2 id="hi-hints"><a href="#hi-hints">Hints</a></h2>
-<p>Key ko header ya body mein lo aur unique column banao. Conflict pe existing row padho.</p>
-<p>Point 1. Payment key client bhejta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Same key doosri baar wahi row lautati hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Dues unpaid rows ka sum hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Transaction ke bina aadha write mat chhodo. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek student ka ledger. Stretch receipt pdf. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Amount positive hona chahiye. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Key ko body mein lo aur unique column banao. Header bhi chalega, lekin ek hi jagah choose karo aur wahi document karo. Do jagah se key lene se do alag keys ban jaati hain.</p>
+<p>Conflict pe existing row padho. Unique error ko naya insert mat samajhna. Purani payment ka id lautao. Status dubara paid mat karna, warna aap due ko do baar kaatoge.</p>
+<p>Amount ko integer paise mein rakho. Float se ek paisa idhar udhar ho jaata hai aur sum dues se match nahi karta. Validation integer pe karo, string pe nahi.</p>
+<p>Due update aur payment insert ek transaction hon. Catch block mein aadha kaam commit mat kar dena. Rollback ka matlab hai dono changes wapas.</p>
+<p>Receipt file ko MVP ke transaction mein mat ghusaao. File likhna fail ho to payment bhi atak jaayegi. Stretch mein pehle payment commit karo, phir file likho, phir file id update karo. File na bane to payment phir bhi sach hai, aur aap file baad mein dubara bana sakte ho.</p>
 <h2 id="hi-testing-and-deployment"><a href="#hi-testing-and-deployment">Testing and deployment</a></h2>
-<p>Same key do baar bhejo, ek row ho. Dues uske baad ghaten. Amount -1 pe 400.</p>
-<p>Point 1. Payment key client bhejta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Same key doosri baar wahi row lautati hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Dues unpaid rows ka sum hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Transaction ke bina aadha write mat chhodo. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek student ka ledger. Stretch receipt pdf. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Amount positive hona chahiye. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>Same key do baar bhejo. Ek payment row ho, aur dono jawab ka id same ho. Dues us payment ke baad ghaten, aur doosri call pe dubara na ghaten.</p>
+<p>Amount <code>-1</code> pe <code>400</code> aaye aur row count na badhe. Amount zero pe bhi wahi, kyunki zero charge bhi payment nahi hai.</p>
+<p>Beech mein fail ka test likho agar aap transaction check kar rahe ho. Due update fail ho to payment row bhi na bache. Yeh test aapka rollback dikhata hai.</p>
+<p>Local pe ek database file rakho. Docker tab jab stretch mein file store aur app do process hon. Health check tab pass hai jab restart ke baad wahi payment id aur wahi dues dikhein. Memory ka sum restart ke baad sach nahi hai.</p>
 <h2 id="hi-resume"><a href="#hi-resume">Resume</a></h2>
+<p>Bracket aap tab bharte ho jab number aapke run se aaya ho.</p>
 <ul><li>Fee ledger banaya jisme payment key ek baar likhi jaati hai. <code>[your measured payments]</code> payments record hue.</li><li>Duplicate key par naya charge nahi banta. Duplicate count <code>[your measured duplicates]</code> tha.</li><li>Dues unpaid rows ka sum hai. Closing dues <code>[your measured dues]</code> the.</li></ul>
+<p>Pehli ginati insert hui payments ki hai. Doosri un calls ki hai jinhone same key pe naya insert nahi kiya. Teesri us student ke unpaid sum ki hai jab aapne ledger band kiya. Andaze wala number in lines mein mat likho.</p>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Same key dobara?</summary><div class="qa__a prose"><p>Wahi payment row. Doosra charge nahi. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Dues kya hai?</summary><div class="qa__a prose"><p>Unpaid rows ka sum. Paid rows bahar. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Transaction kyun?</summary><div class="qa__a prose"><p>Payment aur due update ek saath commit. Aadha nahi. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
+<details class="note qa" id="hi-q1"><summary>Same key dobara aaye to kya hota hai?</summary><div class="qa__a prose"><p>Wahi payment row wapas aati hai. Doosra charge nahi banta, aur dues dubara kam nahi hote. Unique column key ko do baar likhne se rokta hai. Error aaye to aap purani row padh kar uska id dete ho. Sirf if check kaafi nahi, kyunki do clicks ek saath dono ko naya maan sakti hain.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Dues kya hai?</summary><div class="qa__a prose"><p>Dues unpaid rows ka sum hai. Paid row table mein rehti hai taaki history bache, lekin sum mein nahi judti. Koi unpaid row na ho to sum zero hota hai. Sum ko memory mein rakhoge to restart ke baad woh number purana ho sakta hai, isliye sum query se aata hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Transaction kyun chahiye?</summary><div class="qa__a prose"><p>Payment insert aur due ka paid update ek saath commit hote hain. Beech mein process ruk jaaye to aadha record nahi bachna chahiye. Aadha record yeh dikhata hai ki paisa kata aur due abhi bhi baaki hai, ya due kat gaya aur payment ki row gayab hai. Rollback dono changes hata deta hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Receipt MVP mein kyun nahi hai?</summary><div class="qa__a prose"><p>Receipt ek file hai. File alag store mein save hoti hai, aur payment row pe sirf file id aati hai. File likhna slow ya fail ho sakta hai. Use payment ke transaction mein daal doge to ek fail file poori payment rok degi. Pehle key aur dues sahi karo. File uske baad banti hai.</p></div></details>
 <h2 id="hi-pitfalls"><a href="#hi-pitfalls">Pitfalls</a></h2>
-<ul><li>Key ke bina do charges.</li><li>Dues ko memory mein rakhna.</li><li>Negative amount allow karna.</li><li>Stretch receipt ko MVP mein daalna.</li></ul></div>
+<ul><li>Key ke bina do charges likh dena. Doosri click student se do baar kaat leti hai.</li><li>Dues ko memory mein rakhna. Restart ke baad sum purana reh jaata hai.</li><li>Negative amount ko row bana lene dena. Validation request ko pehle hi rokta hai.</li><li>Payment aur due update ko alag commit kar dena. Aadha write galat dues chhod deta hai.</li><li>Receipt file ko MVP mein daal dena. File ka fail payment ko bhi fail bana deta hai.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../gate-log/"><span>Pichla</span><strong>Gate log</strong></a><a class="pager__next" href="../exam-seating/"><span>Agla</span><strong>Exam seating</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 3 of 10</p>
-      <p class="lede">One payment key is written once. Dues are per student.</p>
+      <p class="lede">One payment key is written once, and dues are the sum of that student's unpaid rows.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=fee-ledger">fee-ledger</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-features">Features</a></li><li><a href="#en-chapters">Chapters</a></li><li><a href="#en-architecture">Architecture</a></li><li><a href="#en-data-and-api">Data and API</a></li><li><a href="#en-milestones">Milestones</a></li><li><a href="#en-hints">Hints</a></li><li><a href="#en-testing-and-deployment">Testing and deployment</a></li><li><a href="#en-resume">Resume</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>The same payment click on a fee desk must not charge twice. This is not list CRUD. It is an idempotent post and a sum of dues. In an interview you can show the key, the transaction, and validation.</p>
-<p>Point 1. The client sends the payment key. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. The same key returns the same row the second time. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. Dues are the sum of unpaid rows. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. Do not leave a half write without a transaction. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one student's ledger. The stretch is a receipt pdf. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The amount has to be positive. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>The same payment can be clicked twice at the fee desk. The second click must not take the money twice. The student was charged once, so the record must exist once.</p>
+<p>The client sends a payment key. The key is an id the client chose for this click. If the same key arrives again, the old payment row must come back. A new row must not. That behaviour is called idempotent. Idempotent means a second identical call does not create a new effect.</p>
+<p>Dues means what is still unpaid. It is the sum of the unpaid rows. A paid row stays in the table so you can see that the payment happened, and it is not added into the sum.</p>
+<p>Writing the payment and marking the due as paid must happen together. If the process stops in the middle, a half-written record shows the wrong dues. That group of writes is a transaction. A transaction means every write commits, or none of them remain.</p>
+<p>The amount must be positive. A negative amount creates no row. The MVP is one student's ledger. The stretch is a receipt file, stored on its own.</p>
+<p>In an interview you can talk about the key, the transaction, and the validation as three separate points.</p>
 <h2 id="en-features"><a href="#en-features">Features</a></h2>
+<p>This section keeps the first ledger apart from the later receipt file. The MVP is the payment and the dues. Build the receipt after the same-key tests and the dues tests pass.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>What</td><td>Idempotent payment</td><td>A receipt file</td></tr><tr><td>API</td><td>post payment, get dues</td><td>download the receipt</td></tr><tr><td>Data</td><td>unique payment key</td><td>a file id</td></tr><tr><td>Done</td><td>Same key, same id</td><td>The file is stored separately</td></tr></tbody></table>
+<p>The MVP is finished when the same key returns the same payment id. The stretch is finished when the receipt file is stored apart from the database row, and the row holds only a file id.</p>
 <h2 id="en-chapters"><a href="#en-chapters">Chapters</a></h2>
+<p>Take the part of each lesson that this desk actually uses.</p>
 <ul><li><a href="../../system-design/idempotency/">Idempotency</a></li><li><a href="../../sql/transactions-acid/">Transactions</a></li><li><a href="../../spring/validation/">Validation</a></li><li><a href="../../spring/rest-controller/">REST</a></li><li><a href="../../spring/transactions/">Spring transactions</a></li></ul>
+<p>From idempotency, take this line. The client's key returns the old result the second time. You do not create a new charge.</p>
+<p>From transactions, take commit and rollback. The payment row and the due update belong in one transaction. If one fails, both go away.</p>
+<p>From validation, take the rule on the amount. If it is not positive, the request never reaches a row. Do not leave a bad amount for the database to notice.</p>
+<p>From REST, keep two paths separate. Posting a payment is one path. Reading dues is another. Download becomes a third path later.</p>
+<p>From Spring transactions, remember a boundary such as <code>@Transactional</code>, but read the SQL lesson first so you know what a commit is. An annotation alone does not stop a half write if you make two separate calls from the outside.</p>
 <h2 id="en-architecture"><a href="#en-architecture">Architecture</a></h2>
+<p>In the diagram the student gives the desk a key. The desk writes the row once. The dues query does not add that paid row into the sum.</p>
 <figure class="fig"><figcaption><strong>One payment key</strong><span>The desk receives a payment key, writes the row once, and the dues query ignores that paid row.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 334 58" role="img" aria-label="One payment key"><title>One payment key</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="190.0" y1="21.0" x2="215.0" y2="21.0" /><polygon class="fig__head" points="222.0,21.0 215.0,25.0 215.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">student</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="148.0" y="21.0">fee desk</tspan></text><rect class="fig__box" x="224.0" y="0.0" width="94.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="271.0" y="21.0">dues query</tspan></text></svg></figure>
+<p>The student sends an amount and a key. The desk looks up the key first. If the key exists, the desk returns the old payment. If the key does not exist, the desk writes a new payment and marks the due that this payment covers as paid. Both writes sit in one transaction.</p>
+<p>The dues query sums the unpaid rows. The paid row stays for history. The query does not add it.</p>
+<p>The receipt is the stretch. The file is written after the desk, and the file is not the truth of the payment. The payment row is the truth. A file id lands on that row only after the file has been saved.</p>
 <h2 id="en-data-and-api"><a href="#en-data-and-api">Data and API</a></h2>
-<p><code>POST /payments</code> takes a key and an amount. <code>GET /students/{id}/dues</code> returns the unpaid sum.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>POST /payments</code> takes a key and an amount. The first valid call returns a new payment id and marks the due paid. If the same key arrives again, the same id comes back, and a second charge is not created.</p>
+<p><code>GET /students/{id}/dues</code> returns the sum of the unpaid rows. Paid rows are not in that number. If there is no unpaid row, the sum is zero, and that is not an error.</p>
+<p>The payment table has these columns: id, student id, amount, key, and status. The key is unique. The status is paid or unpaid, or you keep a separate due table whose status changes. Either shape works if the sum counts only unpaid rows and the key is written once.</p>
+<p>If the amount is zero or negative, return <code>400</code> and write no row. <code>400</code> means the request is wrong. The client must send a valid amount. Sending the same key again does not make a bad amount valid.</p>
+<p>Run one small case. Meera's dues are 500, in one unpaid row. She sends key <code>k1</code> and amount 500. The dues become zero. The payment id is 7. The same <code>k1</code> arrives again. The id is still 7. The dues stay zero. An amount of <code>-1</code> creates no new row.</p>
+<p>Without a transaction, the payment row can exist while the due stays unpaid. Then the ledger says the money was taken and also says the due is still open. That is why both writes are one commit.</p>
 <h2 id="en-milestones"><a href="#en-milestones">Milestones</a></h2>
-<ol><li>Write a payment once.</li></ol>
-<p>Done when: the same key returns the same id.</p>
-<ol start="2"><li>Dues are the unpaid sum.</li></ol>
-<p>Done when: a paid row is not in the sum.</p>
-<ol start="3"><li>Reject a negative amount.</li></ol>
-<p>Done when: the status is 400 and there is no row.</p>
+<p>The line below is true only after you have made the call and looked.</p>
+<ol><li>Write a payment once. Done when: the same key returns the same id.</li><li>Dues are the unpaid sum. Done when: a paid row is not in the sum.</li><li>A negative amount is rejected. Done when: the answer is 400, and no row is created.</li></ol>
+<p>For the first check, send the same key twice. The table has one payment. For the second check, read the dues before and after that payment. The paid row must not be added. For the third check, the row count stays the same after a negative amount.</p>
 <h2 id="en-hints"><a href="#en-hints">Hints</a></h2>
-<p>Take the key from the header or the body and make it a unique column. On conflict, read the existing row.</p>
-<p>Point 1. The client sends the payment key. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. The same key returns the same row the second time. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. Dues are the sum of unpaid rows. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. Do not leave a half write without a transaction. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one student's ledger. The stretch is a receipt pdf. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The amount has to be positive. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Take the key from the body and make it a unique column. A header also works, but choose one place and document it. Reading the key from two places creates two different keys.</p>
+<p>On a conflict, read the existing row. Do not treat a unique error as a fresh insert. Return the id of the old payment. Do not mark the status paid a second time, or you will cut the due twice.</p>
+<p>Store the amount as integer paise. A float drifts by a paisa and the sum no longer matches the dues. Validate the integer, not a string.</p>
+<p>The due update and the payment insert belong in one transaction. Do not commit half the work from a catch block. Rollback means both changes go back.</p>
+<p>Do not put the receipt file inside the MVP transaction. If writing the file fails, the payment gets stuck with it. In the stretch, commit the payment first, then write the file, then update the file id. If the file is missing, the payment is still the truth, and you can build the file again later.</p>
 <h2 id="en-testing-and-deployment"><a href="#en-testing-and-deployment">Testing and deployment</a></h2>
-<p>Send the same key twice and there is one row. Dues drop after it. Amount -1 returns 400.</p>
-<p>Point 1. The client sends the payment key. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. The same key returns the same row the second time. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. Dues are the sum of unpaid rows. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. Do not leave a half write without a transaction. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one student's ledger. The stretch is a receipt pdf. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The amount has to be positive. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>Send the same key twice. There is one payment row, and both answers carry the same id. The dues drop after that payment, and they do not drop again on the second call.</p>
+<p>An amount of <code>-1</code> returns <code>400</code> and the row count does not grow. Zero does the same, because a zero charge is not a payment either.</p>
+<p>Write a failure test if you are checking the transaction. If the due update fails, the payment row must not remain. That test shows your rollback.</p>
+<p>Keep one database file on your machine. Use Docker when the stretch splits the file store and the app into two processes. The health check passes when, after a restart, the same payment id and the same dues show up. A sum kept in memory is not the truth after a restart.</p>
 <h2 id="en-resume"><a href="#en-resume">Resume</a></h2>
-<ul><li>Built a fee ledger that writes a payment key once. It recorded <code>[your measured payments]</code> payments.</li><li>A duplicate key does not create a new charge. The duplicate count was <code>[your measured duplicates]</code>.</li><li>Dues are the sum of unpaid rows. Closing dues were <code>[your measured dues]</code>.</li></ul>
+<p>You fill the brackets when the number comes from your own run.</p>
+<ul><li>Built a fee ledger where a payment key is written once. It recorded <code>[your measured payments]</code> payments.</li><li>A duplicate key does not create a new charge. The duplicate count was <code>[your measured duplicates]</code>.</li><li>Dues are the sum of unpaid rows. The closing dues were <code>[your measured dues]</code>.</li></ul>
+<p>The first blank counts inserted payments. The second counts calls that did not insert a new row for a key already seen. The third is that student's unpaid sum when you closed the ledger. Do not write a guessed number in these lines.</p>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>The same key again?</summary><div class="qa__a prose"><p>The same payment row. Not a second charge. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
-<details class="note qa" id="en-q2"><summary>What are dues?</summary><div class="qa__a prose"><p>The sum of unpaid rows. Paid rows stay out. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why a transaction?</summary><div class="qa__a prose"><p>The payment and the due update commit together. Not halfway. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
+<details class="note qa" id="en-q1"><summary>What happens when the same key arrives again?</summary><div class="qa__a prose"><p>The same payment row comes back. A second charge is not created, and the dues do not drop again. The unique column stops the key from being written twice. On that error you read the old row and return its id. An if-check alone is not enough, because two clicks at the same moment can both look new.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What are dues?</summary><div class="qa__a prose"><p>Dues are the sum of the unpaid rows. A paid row stays in the table so the history remains, and it is not added into the sum. If no row is unpaid, the sum is zero. If you keep the sum in memory, it can be stale after a restart, so the sum comes from the query.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why do you need a transaction?</summary><div class="qa__a prose"><p>The payment insert and the paid update on the due commit together. If the process stops in the middle, a half record must not remain. A half record says the money was taken while the due is still open, or it says the due was cleared while the payment row is missing. Rollback removes both changes.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is the receipt not in the MVP?</summary><div class="qa__a prose"><p>A receipt is a file. The file is saved in a separate store, and the payment row holds only a file id. Writing a file can be slow or it can fail. If you put that write inside the payment transaction, one failed file stops the whole payment. Make the key and the dues correct first. The file comes after that.</p></div></details>
 <h2 id="en-pitfalls"><a href="#en-pitfalls">Pitfalls</a></h2>
-<ul><li>Two charges because the key is missing.</li><li>Keeping dues only in memory.</li><li>Allowing a negative amount.</li><li>Putting the receipt stretch into the MVP.</li></ul></div>
+<ul><li>Writing two charges because the key is missing. The second click takes the student's money twice.</li><li>Keeping dues in memory. After a restart the sum is stale.</li><li>Letting a negative amount become a row. Validation stops that request first.</li><li>Committing the payment and the due update separately. A half write leaves the wrong dues.</li><li>Putting the receipt file into the MVP. A failed file then fails the payment as well.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../gate-log/"><span>Previous</span><strong>Gate log</strong></a><a class="pager__next" href="../exam-seating/"><span>Next</span><strong>Exam seating</strong></a></nav>
     </div>

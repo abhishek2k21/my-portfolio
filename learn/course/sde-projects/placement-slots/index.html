@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Placement slots — SDE Projects" data-title-en="Placement slots — SDE Projects" data-desc-hi="Ek student ek slot. Doosri booking conflict." data-desc-en="One student, one slot. A second booking is a conflict." data-chapter="true">
+<html lang="hi" data-title-hi="Placement slots — SDE Projects" data-title-en="Placement slots — SDE Projects" data-desc-hi="Ek student ek time pe ek hi slot le sakta hai, aur doosri overlapping booking conflict hai." data-desc-en="One student can hold one slot at a time, and a second overlapping booking is a conflict." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Placement slots — SDE Projects</title>
-  <meta name="description" content="Ek student ek slot. Doosri booking conflict.">
+  <meta name="description" content="Ek student ek time pe ek hi slot le sakta hai, aur doosri overlapping booking conflict hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,121 +88,139 @@
       <h1><span class="lang-hi">Placement slots</span><span class="lang-en">Placement slots</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 8 of 10</p>
-      <p class="lede">Ek student ek slot. Doosri booking conflict.</p>
+      <p class="lede">Ek student ek time pe ek hi slot le sakta hai, aur doosri overlapping booking conflict hai.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=placement-slots">placement-slots</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-features">Features</a></li><li><a href="#hi-chapters">Chapters</a></li><li><a href="#hi-architecture">Architecture</a></li><li><a href="#hi-data-and-api">Data and API</a></li><li><a href="#hi-milestones">Milestones</a></li><li><a href="#hi-hints">Hints</a></li><li><a href="#hi-testing-and-deployment">Testing and deployment</a></li><li><a href="#hi-resume">Resume</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Placement drive mein ek student do companies ka same time slot nahi le sakta. Yeh form CRUD nahi hai. Yeh conflict aur unique booking hai. Interview mein aap constraint, 409, aur idempotent booking dikha sakte ho.</p>
-<p>Point 1. Slot ek company aur ek time hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Booking student aur slot ka pair hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Same student doosra overlapping slot nahi le sakta. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Same key dobara wahi booking. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek din. Stretch waitlist. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Overlap SQL se check hota hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Placement drive mein ek student do companies ke same time pe nahi pahunch sakta. Slot ek company aur ek time range hai. Booking us student aur us slot ka pair hai.</p>
+<p>Agar do slots ka time overlap karta hai, doosri booking nahi banni chahiye. Overlap ka matlab hai dono ranges ka kuch samay saath hai. <code>10</code> se <code>11</code> aur <code>10:30</code> se <code>11:30</code> overlap hain. Jo slot theek us minute shuru ho jab pehla khatam ho, use overlap mat maano. Student ek se nikal kar doosre mein jaa sakta hai. Yeh rule code ke comment mein likho.</p>
+<p>Conflict pe jawab <code>409</code> hai. Purani booking wali row rehti hai. Nayi row nahi banti.</p>
+<p>Same key dobara aaye to wahi booking lautni chahiye. Key client ki hai, is click ke liye. Isse doosri click naya slot nahi bana deti jab pehli click safal ho chuki ho. Is behaviour ko idempotent kehte hain. Idempotent ka matlab hai doosri same call ka naya asar nahi.</p>
+<p>Overlap ka check aur key ka unique rule alag hain. Ek hi constraint dono kaam nahi kar sakta. Key same request ko pehchanti hai. Overlap do alag slots ko rokta hai.</p>
+<p>MVP ek din hai, bina waitlist ke. Stretch waitlist hai, jo alag state hai. Waitlist booking nahi hai.</p>
+<p>Interview mein aap constraint, <code>409</code>, aur idempotent booking alag se keh sakte ho.</p>
 <h2 id="hi-features"><a href="#hi-features">Features</a></h2>
+<p>Is section mein pehle ek din ki booking banti hai. Waitlist tab aati hai jab overlap aur same key dono test se pass hon.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>Kya</td><td>Ek din, koi overlap nahi</td><td>Waitlist</td></tr><tr><td>API</td><td>book, list</td><td>join waitlist</td></tr><tr><td>Data</td><td>unique student-slot, key</td><td>wait row</td></tr><tr><td>Done</td><td>Overlap 409</td><td>Waitlist alag state</td></tr></tbody></table>
+<p>MVP tab khatam hai jab overlap <code>409</code> de aur purani row bachi rahe. Stretch tab khatam hai jab waitlist ki row booking ki list mein na aaye.</p>
 <h2 id="hi-chapters"><a href="#hi-chapters">Chapters</a></h2>
+<p>In links se constraint aur key ka hissa lo.</p>
 <ul><li><a href="../../sql/keys-constraints/">Keys</a></li><li><a href="../../sql/transactions-acid/">Transactions</a></li><li><a href="../../system-design/idempotency/">Idempotency</a></li><li><a href="../../spring/validation/">Validation</a></li><li><a href="../../spring/rest-controller/">REST</a></li></ul>
+<p>Keys se do alag rules lo. Unique key idempotency key pe hai. Student aur slot ka unique pair doosri same booking rokta hai. Overlap in dono se alag query hai, kyunki do alag slot ids bhi time mein takra sakti hain.</p>
+<p>Transactions se overlap check aur insert ek saath lo. Bahar check karke andar insert karoge to do bookings ek saath ghus jaati hain.</p>
+<p>Idempotency se same key pe purani row lo. Naya insert mat karo.</p>
+<p>Validation se time ka order lo. End start se pehle ho to <code>400</code>, aur koi row nahi. Key khali ho to bhi <code>400</code>.</p>
+<p>REST se book aur list alag path hon. Waitlist baad mein teesra path hoga. Use book ke andar chhipa kar <code>201</code> mat de do.</p>
 <h2 id="hi-architecture"><a href="#hi-architecture">Architecture</a></h2>
+<p>Diagram mein student ek slot book karta hai. Doosra overlapping slot reject hota hai. Same key pehli booking wapas laati hai.</p>
 <figure class="fig"><figcaption><strong>One student one slot</strong><span>A student books one slot. A second overlapping slot is rejected, and the same key returns the first booking.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 348 58" role="img" aria-label="One student one slot"><title>One student one slot</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="197.0" y1="21.0" x2="222.0" y2="21.0" /><polygon class="fig__head" points="229.0,21.0 222.0,25.0 222.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">student</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="87.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="151.5" y="21.0">slot desk</tspan></text><rect class="fig__box" x="231.0" y="0.0" width="101.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="281.5" y="21.0">booking row</tspan></text></svg></figure>
+<p>Student apna id, slot id, aur key bhejta hai. Desk pehle key dhoondhti hai. Key mili to wahi booking lautati hai, chahe slot wahi ho. Key nahi mili to desk us student ki us din ki bookings padhti hai aur time compare karti hai. Overlap ho to <code>409</code>. Nahi ho to nayi row likhti hai.</p>
+<p>Yeh padhai aur likhai ek transaction mein hai. Do requests ek saath aayein to dono ko slot khali na dikhe.</p>
+<p>Waitlist is desk ka stretch hai. Full slot pe booking nahi banti. Alag wait row banti hai, jise list wali call booking nahi kehti. MVP mein <code>409</code> kaafi hai.</p>
 <h2 id="hi-data-and-api"><a href="#hi-data-and-api">Data and API</a></h2>
-<p><code>POST /bookings</code> student, slot, aur key leta hai. Conflict pe 409. <code>GET /students/{id}/bookings</code> uski list.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>POST /bookings</code> student, slot, aur key leta hai. Pehli sahi booking <code>201</code> deti hai aur id lautati hai. Overlap pe <code>409</code> aata hai aur purani row waise hi rehti hai. Same key pe <code>200</code> aata hai aur wahi booking id aata hai.</p>
+<p><code>GET /students/{id}/bookings</code> us student ki bookings ki list deti hai. Wait rows is list mein nahi aati.</p>
+<p>Slot table mein id, company id, start time, aur end time. Booking table mein id, student id, slot id, aur key. Key unique hai. Student aur slot ka pair bhi unique hai. Wait table stretch mein alag hai, state ke naam pe booking mein mat gholo.</p>
+<p>Time ko database ke time type mein rakho. String compare galat format pe <code>9:00</code> ko <code>10:00</code> ke baad dikha sakta hai. Overlap ki condition yeh hai. Naya start purane end se pehle hai, aur naya end purane start ke baad hai. Barabar end aur start overlap nahi hai.</p>
+<p>Ek case chalao. Meera <code>10</code> se <code>11</code> book karti hai. Wahi key dubara aati hai. Id wahi hai. Arun ka slot <code>10:30</code> se <code>11:30</code> hai aur Meera use book karti hai. <code>409</code> aata hai. Meera ki pehli row rehti hai. <code>11</code> se <code>12</code> overlap nahi hai, kyunki pehla slot <code>11</code> pe khatam hai. Woh booking ban sakti hai.</p>
 <h2 id="hi-milestones"><a href="#hi-milestones">Milestones</a></h2>
-<ol><li>Ek booking.</li></ol>
-<p>Ho gaya jab: list mein ek row.</p>
-<ol start="2"><li>Overlap reject.</li></ol>
-<p>Ho gaya jab: 409 aur purani row.</p>
-<ol start="3"><li>Same key.</li></ol>
-<p>Ho gaya jab: wahi booking id.</p>
+<p>Har line tab sach hai jab status code aur row dono dekhe hon.</p>
+<ol><li>Ek booking. Ho gaya jab: list mein ek row ho.</li><li>Overlap reject. Ho gaya jab: 409 aaye aur purani row bachi rahe.</li><li>Same key. Ho gaya jab: wahi booking id aaye.</li></ol>
+<p>Pehle check mein <code>201</code> ke baad list mein ek id ho. Doosre check mein overlapping slot ke baad rows ek hi hon. Teesre check mein same key do baar bhejo aur id same ho, row count na badhe.</p>
 <h2 id="hi-hints"><a href="#hi-hints">Hints</a></h2>
-<p>Overlap ko <code>student_id</code> aur time range pe query karo transaction ke andar. Unique key alag se idempotency ke liye.</p>
-<p>Point 1. Slot ek company aur ek time hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Booking student aur slot ka pair hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Same student doosra overlapping slot nahi le sakta. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Same key dobara wahi booking. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek din. Stretch waitlist. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Overlap SQL se check hota hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Overlap ko <code>student id</code> aur time range pe query karo, transaction ke andar. Unique key alag se idempotency ke liye rakho. Dono ko ek constraint mat banao. Unique pair same slot ko do baar rokta hai. Woh <code>10</code> aur <code>10:30</code> wale do slots ko nahi rokta.</p>
+<p>Insert se pehle key padho. Unique error aaye to bhi purani row padh kar id lautao. Do clicks ek saath dono ko naya maan sakti hain.</p>
+<p>End time ko start se compare karne ka rule ek jagah likho. Test usi rule pe chalega. Barabar wale minute ko overlap bana doge to <code>11</code> se <code>12</code> wali sahi booking <code>409</code> ho jaayegi.</p>
+<p>Waitlist ko booking table mein status se mat jodo jab tak MVP pass na ho. List query bhool kar wait row ko confirmed dikha degi, aur student do jagah expect karega.</p>
+<p>String time ko chhod do. Agar client string bheje to use time type mein parse karo. Parse fail ho to <code>400</code>.</p>
 <h2 id="hi-testing-and-deployment"><a href="#hi-testing-and-deployment">Testing and deployment</a></h2>
-<p>Pehli booking 201. Overlap 409. Same key 200 aur wahi id.</p>
-<p>Point 1. Slot ek company aur ek time hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Booking student aur slot ka pair hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Same student doosra overlapping slot nahi le sakta. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Same key dobara wahi booking. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek din. Stretch waitlist. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Overlap SQL se check hota hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>Pehli booking <code>201</code>. Overlap <code>409</code>, aur list mein pehli id hi ho. Same key <code>200</code> aur wahi id. <code>11</code> se <code>12</code>, jab pehla <code>10</code> se <code>11</code> ho, <code>201</code> hona chahiye.</p>
+<p>End jo start se pehle ho, <code>400</code>, row nahi. Doosre student ki booking pehle student ko <code>409</code> na de. Overlap usi student ke andar hai.</p>
+<p>Har test apna din saaf kare. Purani booking agle test ko jhootha conflict de deti hai.</p>
+<p>Local pe ek database file rakho. Docker tab jab stretch mein waitlist alag process ho. Health check tab pass hai jab restart ke baad wahi booking id list mein ho. Memory ki list restart pe khali hai, aur student ko lagta hai slot abhi khali hai.</p>
 <h2 id="hi-resume"><a href="#hi-resume">Resume</a></h2>
-<ul><li>Placement slot desk banaya. Ek student ek overlapping slot. <code>[your measured bookings]</code> bookings bani.</li><li>Conflicts 409. Conflict count <code>[your measured conflicts]</code> tha.</li><li>Idempotent key dobara wahi id deti hai. Replay count <code>[your measured replays]</code> tha.</li></ul>
+<p>Bracket tab bharo jab aapne apne run se gin liya ho.</p>
+<ul><li>Placement slot desk banaya. Ek student ek overlapping slot. <code>[your measured bookings]</code> bookings bani.</li><li>Conflicts 409 dete hain. Conflict count <code>[your measured conflicts]</code> tha.</li><li>Idempotent key dobara wahi id deti hai. Replay count <code>[your measured replays]</code> tha.</li></ul>
+<p>Pehli ginati <code>201</code> wali rows ki hai. Doosri <code>409</code> wali calls ki hai. Teesri un calls ki hai jinhone same key pe naya insert nahi kiya. Andaza mat likho.</p>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Overlap pe kya?</summary><div class="qa__a prose"><ol start="409"><li>Doosri row nahi. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</li></ol></div></details>
-<details class="note qa" id="hi-q2"><summary>Same key?</summary><div class="qa__a prose"><p>Wahi booking. Nayi row nahi. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Waitlist?</summary><div class="qa__a prose"><p>Stretch. MVP mein nahi. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
+<details class="note qa" id="hi-q1"><summary>Overlap pe kya hota hai?</summary><div class="qa__a prose"><p>Jawab <code>409</code> hota hai aur doosri row nahi banti. Purani booking usi student aur usi slot pe rehti hai. Check transaction ke andar time range se hota hai, sirf slot id ke unique se nahi. Do alag slots bhi ek hi samay pe ho sakte hain. <code>10</code> se <code>11</code> aur <code>10:30</code> se <code>11:30</code> isi liye rukte hain. Jo slot theek end pe shuru ho, use overlap nahi maante.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Same key pe kya hota hai?</summary><div class="qa__a prose"><p>Wahi booking wapas aati hai aur nayi row nahi banti. Key unique hai, isliye doosri click doosra insert nahi kar paati. Error aaye to purani row ka id dete ho. Yeh overlap se alag rule hai. Same key wahi slot hai. Nayi key aur overlapping slot <code>409</code> hai, purani id nahi.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Waitlist MVP mein kyun nahi hai?</summary><div class="qa__a prose"><p>Waitlist alag state hai, booking nahi. Full slot pe MVP <code>409</code> deta hai, taaki student ko pata chale seat nahi mili. Wait row ko booking ki list mein daal doge to student maan lega ki slot uska hai. Pehle overlap aur same key pass karo. Waitlist uske baad alag table aur alag path pe aati hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Time ko string kyun nahi rakhte?</summary><div class="qa__a prose"><p>String compare format bigadte hi galat order de deta hai. <code>9:00</code> aur <code>10:00</code> text mein us order mein nahi aate jis order mein ghadi chalti hai, agar aap unhe number ki tarah na padho. Database ka time type overlap ki condition sahi chalata hai. Client string bheje to parse karo, aur parse fail pe <code>400</code> do, row mat likho.</p></div></details>
 <h2 id="hi-pitfalls"><a href="#hi-pitfalls">Pitfalls</a></h2>
-<ul><li>Check ko transaction ke bahar.</li><li>Key aur overlap ko ek constraint maan na.</li><li>Waitlist ko pehle banana.</li><li>Time ko string compare galat format pe.</li></ul></div>
+<ul><li>Overlap check ko transaction ke bahar rakhna. Do bookings ek saath ek hi samay pe likh jaati hain.</li><li>Key aur overlap ko ek hi constraint maan lena. Same slot ruk jaata hai, doosra overlapping slot nahi rukta.</li><li>Waitlist ko pehle bana dena. Student wait row ko confirmed booking samajh leta hai.</li><li>Time ko galat string format pe compare karna. <code>409</code> tab aata hai jab aana nahi chahiye.</li><li>End aur start ke barabar minute ko overlap kar dena. Agli company ki sahi booking ruk jaati hai.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../mess-split/"><span>Pichla</span><strong>Mess bill split</strong></a><a class="pager__next" href="../kitchen-tickets/"><span>Agla</span><strong>Kitchen tickets</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 8 of 10</p>
-      <p class="lede">One student, one slot. A second booking is a conflict.</p>
+      <p class="lede">One student can hold one slot at a time, and a second overlapping booking is a conflict.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=placement-slots">placement-slots</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-features">Features</a></li><li><a href="#en-chapters">Chapters</a></li><li><a href="#en-architecture">Architecture</a></li><li><a href="#en-data-and-api">Data and API</a></li><li><a href="#en-milestones">Milestones</a></li><li><a href="#en-hints">Hints</a></li><li><a href="#en-testing-and-deployment">Testing and deployment</a></li><li><a href="#en-resume">Resume</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>In a placement drive one student cannot take two companies at the same time. This is not form CRUD. It is a conflict and a unique booking. In an interview you can show the constraint, a 409, and an idempotent booking.</p>
-<p>Point 1. A slot is one company and one time. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. A booking is the pair of a student and a slot. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. The same student cannot take a second overlapping slot. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. The same key returns the same booking. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one day. The stretch is a waitlist. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. Overlap is checked in SQL. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>In a placement drive, one student cannot be at two companies at the same time. A slot is one company and one time range. A booking is the pair of that student and that slot.</p>
+<p>If two slots overlap in time, the second booking must not be created. Overlap means the two ranges share some time. <code>10</code> to <code>11</code> and <code>10:30</code> to <code>11:30</code> overlap. A slot that starts at the exact minute the first one ends is not an overlap. The student can leave one and enter the other. Write that rule in a comment in the code.</p>
+<p>On a conflict the answer is <code>409</code>. The old booking row stays. A new row is not created.</p>
+<p>If the same key arrives again, the same booking must come back. The key belongs to the client, for this click. A second click must not create a new slot when the first click already succeeded. That behaviour is called idempotent. Idempotent means a second identical call does not create a new effect.</p>
+<p>The overlap check and the unique rule on the key are different. One constraint cannot do both jobs. The key identifies the same request. The overlap stops two different slots.</p>
+<p>The MVP is one day, with no waitlist. The stretch is a waitlist, and it is a separate state. A waitlist is not a booking.</p>
+<p>In an interview you can talk about the constraint, <code>409</code>, and the idempotent booking as separate points.</p>
 <h2 id="en-features"><a href="#en-features">Features</a></h2>
+<p>This section builds one day's booking first. The waitlist comes after both the overlap test and the same-key test pass.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>What</td><td>One day, no overlap</td><td>A waitlist</td></tr><tr><td>API</td><td>book, list</td><td>join the waitlist</td></tr><tr><td>Data</td><td>unique student-slot and a key</td><td>a wait row</td></tr><tr><td>Done</td><td>Overlap returns 409</td><td>The waitlist is a separate state</td></tr></tbody></table>
+<p>The MVP is finished when an overlap returns <code>409</code> and the old row remains. The stretch is finished when a waitlist row does not appear in the booking list.</p>
 <h2 id="en-chapters"><a href="#en-chapters">Chapters</a></h2>
+<p>From these links, take the constraint and the key.</p>
 <ul><li><a href="../../sql/keys-constraints/">Keys</a></li><li><a href="../../sql/transactions-acid/">Transactions</a></li><li><a href="../../system-design/idempotency/">Idempotency</a></li><li><a href="../../spring/validation/">Validation</a></li><li><a href="../../spring/rest-controller/">REST</a></li></ul>
+<p>From keys, take two separate rules. The unique key sits on the idempotency key. A unique pair of student and slot stops a second booking of that same slot. Overlap is a different query, because two different slot ids can still collide in time.</p>
+<p>From transactions, take the overlap check and the insert together. If you check outside and insert inside, two bookings slip in at the same moment.</p>
+<p>From idempotency, take the old row on the same key. Do not insert again.</p>
+<p>From validation, take the order of the times. If the end is before the start, return <code>400</code> and no row. An empty key is also <code>400</code>.</p>
+<p>From REST, book and list are separate paths. The waitlist is a third path later. Do not hide it inside book and return <code>201</code>.</p>
 <h2 id="en-architecture"><a href="#en-architecture">Architecture</a></h2>
+<p>In the diagram a student books one slot. A second overlapping slot is rejected. The same key brings the first booking back.</p>
 <figure class="fig"><figcaption><strong>One student one slot</strong><span>A student books one slot. A second overlapping slot is rejected, and the same key returns the first booking.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 348 58" role="img" aria-label="One student one slot"><title>One student one slot</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="197.0" y1="21.0" x2="222.0" y2="21.0" /><polygon class="fig__head" points="229.0,21.0 222.0,25.0 222.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">student</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="87.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="151.5" y="21.0">slot desk</tspan></text><rect class="fig__box" x="231.0" y="0.0" width="101.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="281.5" y="21.0">booking row</tspan></text></svg></figure>
+<p>The student sends an id, a slot id, and a key. The desk looks up the key first. If the key exists, the desk returns that booking, for that same slot. If the key does not exist, the desk reads that student's bookings for the day and compares the times. On an overlap it returns <code>409</code>. Otherwise it writes a new row.</p>
+<p>That read and that write are one transaction. If two requests arrive together, both must not see the slot as free.</p>
+<p>The waitlist is the stretch of this desk. A full slot does not become a booking. A separate wait row is written, and the list call does not call it a booking. In the MVP, <code>409</code> is enough.</p>
 <h2 id="en-data-and-api"><a href="#en-data-and-api">Data and API</a></h2>
-<p><code>POST /bookings</code> takes a student, a slot, and a key. A conflict returns 409. <code>GET /students/{id}/bookings</code> lists theirs.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>POST /bookings</code> takes a student, a slot, and a key. The first valid booking returns <code>201</code> and an id. An overlap returns <code>409</code> and the old row stays as it was. The same key returns <code>200</code> and the same booking id.</p>
+<p><code>GET /students/{id}/bookings</code> returns that student's bookings. Wait rows are not in this list.</p>
+<p>The slot table has id, company id, start time, and end time. The booking table has id, student id, slot id, and key. The key is unique. The pair of student and slot is unique too. The wait table is separate in the stretch. Do not mix it into the booking by a status name.</p>
+<p>Store time in the database time type. A string compare in a bad format can show <code>9:00</code> as later than <code>10:00</code>. The overlap condition is this. The new start is before the old end, and the new end is after the old start. An end that equals the next start is not an overlap.</p>
+<p>Run one case. Meera books <code>10</code> to <code>11</code>. The same key arrives again. The id is the same. Arun's slot is <code>10:30</code> to <code>11:30</code> and Meera books it. The answer is <code>409</code>. Meera's first row remains. <code>11</code> to <code>12</code> is not an overlap, because the first slot ends at <code>11</code>. That booking can be created.</p>
 <h2 id="en-milestones"><a href="#en-milestones">Milestones</a></h2>
-<ol><li>One booking.</li></ol>
-<p>Done when: the list has one row.</p>
-<ol start="2"><li>Overlap is rejected.</li></ol>
-<p>Done when: 409 and the old row stays.</p>
-<ol start="3"><li>The same key.</li></ol>
-<p>Done when: the same booking id.</p>
+<p>Each line is true only after you have seen both the status code and the row.</p>
+<ol><li>One booking. Done when: the list contains one row.</li><li>Overlap is rejected. Done when: the answer is 409 and the old row remains.</li><li>The same key. Done when: the same booking id comes back.</li></ol>
+<p>For the first check, after <code>201</code> the list has one id. For the second check, after an overlapping slot there is still one row. For the third check, send the same key twice and the id matches, and the row count does not grow.</p>
 <h2 id="en-hints"><a href="#en-hints">Hints</a></h2>
-<p>Query the overlap on <code>student_id</code> and the time range inside a transaction. Keep a separate unique key for idempotency.</p>
-<p>Point 1. A slot is one company and one time. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. A booking is the pair of a student and a slot. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. The same student cannot take a second overlapping slot. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. The same key returns the same booking. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one day. The stretch is a waitlist. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. Overlap is checked in SQL. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Query the overlap on <code>student id</code> and the time range, inside the transaction. Keep the unique key separate, for idempotency. Do not make them one constraint. The unique pair stops the same slot twice. It does not stop the two slots at <code>10</code> and at <code>10:30</code>.</p>
+<p>Read the key before you insert. If a unique error arrives, still read the old row and return the id. Two clicks at the same moment can both look new.</p>
+<p>Write the rule that compares end with start in one place. The test will follow that same rule. If you treat the equal minute as an overlap, the valid booking from <code>11</code> to <code>12</code> becomes <code>409</code>.</p>
+<p>Do not attach the waitlist to the booking table with a status until the MVP passes. A list query will forget and show the wait row as confirmed, and the student will expect to be in two places.</p>
+<p>Drop string times. If the client sends a string, parse it into the time type. If the parse fails, return <code>400</code>.</p>
 <h2 id="en-testing-and-deployment"><a href="#en-testing-and-deployment">Testing and deployment</a></h2>
-<p>The first booking is 201. An overlap is 409. The same key is 200 and the same id.</p>
-<p>Point 1. A slot is one company and one time. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. A booking is the pair of a student and a slot. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. The same student cannot take a second overlapping slot. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. The same key returns the same booking. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one day. The stretch is a waitlist. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. Overlap is checked in SQL. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>The first booking is <code>201</code>. An overlap is <code>409</code>, and the list still has the first id. The same key is <code>200</code> and the same id. <code>11</code> to <code>12</code>, when the first slot is <code>10</code> to <code>11</code>, should be <code>201</code>.</p>
+<p>An end that is before the start returns <code>400</code> and no row. Another student's booking does not return <code>409</code> for the first student. Overlap is inside one student.</p>
+<p>Each test clears its own day. An old booking gives the next test a false conflict.</p>
+<p>Keep one database file on your machine. Use Docker when the stretch runs the waitlist as a separate process. The health check passes when, after a restart, the same booking id is on the list. A list in memory is empty after a restart, and the student thinks the slot is still free.</p>
 <h2 id="en-resume"><a href="#en-resume">Resume</a></h2>
-<ul><li>Built a placement slot desk. One student gets one overlapping slot. It created <code>[your measured bookings]</code> bookings.</li><li>Conflicts return 409. The conflict count was <code>[your measured conflicts]</code>.</li><li>An idempotent key returns the same id. The replay count was <code>[your measured replays]</code>.</li></ul>
+<p>Fill the brackets after you have counted them from your own run.</p>
+<ul><li>Built a placement slot desk. One student, one overlapping slot. <code>[your measured bookings]</code> bookings were created.</li><li>Conflicts return 409. The conflict count was <code>[your measured conflicts]</code>.</li><li>The idempotent key returns the same id again. The replay count was <code>[your measured replays]</code>.</li></ul>
+<p>The first blank counts rows that returned <code>201</code>. The second counts calls that returned <code>409</code>. The third counts calls that did not insert a new row for a key already seen. Do not write a guess.</p>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What happens on overlap?</summary><div class="qa__a prose"><ol start="409"><li>No second row. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</li></ol></div></details>
-<details class="note qa" id="en-q2"><summary>The same key?</summary><div class="qa__a prose"><p>The same booking. Not a new row. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Waitlist?</summary><div class="qa__a prose"><p>The stretch. Not in the MVP. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
+<details class="note qa" id="en-q1"><summary>What happens on an overlap?</summary><div class="qa__a prose"><p>The answer is <code>409</code> and a second row is not created. The old booking stays on that student and that slot. The check runs inside a transaction on the time range, not only on a unique slot id. Two different slots can still sit at the same time. That is why <code>10</code> to <code>11</code> and <code>10:30</code> to <code>11:30</code> stop. A slot that starts exactly at the end is not treated as an overlap.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What happens on the same key?</summary><div class="qa__a prose"><p>The same booking comes back and a new row is not created. The key is unique, so the second click cannot insert again. On that error you return the id of the old row. This rule is separate from overlap. The same key is the same slot. A new key and an overlapping slot is <code>409</code>, not the old id.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why is the waitlist not in the MVP?</summary><div class="qa__a prose"><p>A waitlist is a separate state, not a booking. On a full slot the MVP returns <code>409</code>, so the student can see they did not get the seat. If you put a wait row into the booking list, the student will believe the slot is theirs. First pass overlap and the same key. The waitlist comes after that, on its own table and its own path.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why do you not store time as a string?</summary><div class="qa__a prose"><p>A string compare gives the wrong order as soon as the format drifts. <code>9:00</code> and <code>10:00</code> do not sort in clock order when you treat them as text and do not read them as numbers. The database time type runs the overlap condition correctly. If the client sends a string, parse it, and on a failed parse return <code>400</code> and write no row.</p></div></details>
 <h2 id="en-pitfalls"><a href="#en-pitfalls">Pitfalls</a></h2>
-<ul><li>Checking overlap outside a transaction.</li><li>Treating the key and the overlap as one constraint.</li><li>Building the waitlist first.</li><li>Comparing times as badly formatted strings.</li></ul></div>
+<ul><li>Keeping the overlap check outside the transaction. Two bookings are then written for the same time.</li><li>Treating the key and the overlap as one constraint. The same slot stops, and a second overlapping slot does not.</li><li>Building the waitlist first. The student reads a wait row as a confirmed booking.</li><li>Comparing time as a string in a bad format. <code>409</code> arrives when it should not.</li><li>Treating the minute where end equals start as an overlap. A valid booking at the next company then stops.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../mess-split/"><span>Previous</span><strong>Mess bill split</strong></a><a class="pager__next" href="../kitchen-tickets/"><span>Next</span><strong>Kitchen tickets</strong></a></nav>
     </div>

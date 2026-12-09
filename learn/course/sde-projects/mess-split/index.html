@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Mess bill split — SDE Projects" data-title-en="Mess bill split — SDE Projects" data-desc-hi="Ek bill kai students mein. Balance aur settlement." data-desc-en="One bill across many students. Balances and a settlement." data-chapter="true">
+<html lang="hi" data-title-hi="Mess bill split — SDE Projects" data-title-en="Mess bill split — SDE Projects" data-desc-hi="Ek bill kai students ke equal hisse mein banta hai, aur balance batata hai kaun kitna deta hai." data-desc-en="One bill becomes equal shares across many students, and the balance says who owes what." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Mess bill split — SDE Projects</title>
-  <meta name="description" content="Ek bill kai students mein. Balance aur settlement.">
+  <meta name="description" content="Ek bill kai students ke equal hisse mein banta hai, aur balance batata hai kaun kitna deta hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,121 +88,141 @@
       <h1><span class="lang-hi">Mess bill split</span><span class="lang-en">Mess bill split</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 7 of 10</p>
-      <p class="lede">Ek bill kai students mein. Balance aur settlement.</p>
+      <p class="lede">Ek bill kai students ke equal hisse mein banta hai, aur balance batata hai kaun kitna deta hai.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=mess-split">mess-split</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-features">Features</a></li><li><a href="#hi-chapters">Chapters</a></li><li><a href="#hi-architecture">Architecture</a></li><li><a href="#hi-data-and-api">Data and API</a></li><li><a href="#hi-milestones">Milestones</a></li><li><a href="#hi-hints">Hints</a></li><li><a href="#hi-testing-and-deployment">Testing and deployment</a></li><li><a href="#hi-resume">Resume</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Hostel bill ko barabar baantna list CRUD nahi hai. Sawal yeh hai ki kaun kisko kitna deta hai, aur write aadha na rahe. Interview mein aap map balance, transaction, aur sum dikha sakte ho.</p>
-<p>Point 1. Bill ek row hai aur shares alag rows. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Balance har student ka sum hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Settlement sabse bade debtor se creditor ko suggest karta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Transaction ke bina aadha share mat likho. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek bill. Stretch kai bills ka mahina. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Amount paise integer mein. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Hostel ka bill ek student pura bhar deta hai. Baaki students ko apna hissa dena hota hai. Sawal yeh nahi hai ki bill ki ek row bana do. Sawal yeh hai ki hisse ka sum total ke barabar ho, aur har student ka balance sahi ho.</p>
+<p>Bill ek row hai. Shares alag rows hain. Share ka matlab hai us student pe kitna hissa pada. Sum of shares total ke barabar hona chahiye. Ek paisa bhi kam ya zyada ho to koi na koi student galat pay karega.</p>
+<p>Paise integer mein rakho. Float se sum kabhi total se hat jaata hai. Last share ko remainder do, taaki sum exact rahe. Remainder woh paisa hai jo equal hissa ke baad bachta hai.</p>
+<p>Balance har student ka hisaab hai. Jo student ne bill bhara, uske balance mein paid amount judta hai. Har student ke balance mein se uska share kat jaata hai. Positive balance ka matlab hai hostel use paisa deta hai. Negative ka matlab hai woh abhi dena baaki hai.</p>
+<p>Settlement stretch hai. Woh sabse bade debtor se sabse bade creditor ko ek payment suggest karta hai. Debtor woh hai jiska balance negative hai. Creditor woh hai jiska balance positive hai. MVP mein yeh list nahi banti.</p>
+<p>Transaction ke bina aadha share mat likho. Bill row aur saari share rows ek saath commit hoti hain.</p>
+<p>Interview mein aap map jaisa balance, transaction, aur exact sum alag se dikha sakte ho.</p>
 <h2 id="hi-features"><a href="#hi-features">Features</a></h2>
+<p>Is section mein pehle ek bill aur uske balance aate hain. Mahine ka hisaab aur settlement tab aate hain jab ek bill ka sum exact ho.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>Kya</td><td>Ek bill, equal split</td><td>Mahine ka hisaab</td></tr><tr><td>API</td><td>post bill, get balances</td><td>settlement list</td></tr><tr><td>Data</td><td>bill, shares</td><td>month id</td></tr><tr><td>Done</td><td>Sum shares total ke barabar</td><td>Do bills ka combined balance</td></tr></tbody></table>
+<p>MVP tab khatam hai jab shares ka sum bill ke total ke barabar ho. Stretch tab khatam hai jab do bills ka balance ek saath dikhe.</p>
 <h2 id="hi-chapters"><a href="#hi-chapters">Chapters</a></h2>
+<p>In links se sum aur commit ka hissa lo.</p>
 <ul><li><a href="../../dsa/hashing/">Hashing</a></li><li><a href="../../sql/aggregation-groupby/">Aggregation</a></li><li><a href="../../sql/transactions-acid/">Transactions</a></li><li><a href="../../spring/transactions/">Spring transactions</a></li><li><a href="../../spring/rest-controller/">REST</a></li></ul>
+<p>Hashing se student id se balance dhoondhna lo. Aap har student ka ek number rakhte ho. Do students ki key mix mat hone dena.</p>
+<p>Aggregation se <code>sum</code> aur <code>group by student</code> lo. Balance query yahi hai. Use haath se mat gino jab rows badhen.</p>
+<p>Transactions se bill aur shares ka ek commit lo. Beech mein fail ho to koi share na bache aur bill bhi na bache.</p>
+<p>Spring transactions se boundary yaad karo, lekin SQL wala commit pehle samajh lo. Annotation tab kaam karta hai jab saari writes usi boundary ke andar hon.</p>
+<p>REST se post bill aur get balances alag path hon. Settlement baad mein teesra path hoga. Use MVP ke get mein mat chhipao.</p>
 <h2 id="hi-architecture"><a href="#hi-architecture">Architecture</a></h2>
+<p>Diagram mein jisne paisa diya woh bill banwata hai. Bill shares mein toot jaata hai. Har student ka balance map mein aata hai, aur settlement baad mein kehti hai kaun kise de.</p>
 <figure class="fig"><figcaption><strong>Bill then balances</strong><span>A bill is split into shares, each student gets a balance, and one settlement suggests who pays whom.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 341 58" role="img" aria-label="Bill then balances"><title>Bill then balances</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="190.0" y1="21.0" x2="215.0" y2="21.0" /><polygon class="fig__head" points="222.0,21.0 215.0,25.0 215.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">payer</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="148.0" y="21.0">bill row</tspan></text><rect class="fig__box" x="224.0" y="0.0" width="101.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="274.5" y="21.0">balance map</tspan></text></svg></figure>
+<p>Payer total aur student ids bhejta hai. Desk ek bill row likhti hai, payer ki id ke saath. Phir har student ki share row likhti hai. Last student ko remainder milta hai. Yeh saari rows ek transaction hain.</p>
+<p>Balance map query se banta hai, memory se nahi. Har student ke liye paid minus shares. Payer ke paid mein total hai. Baaki ke paid zero hai, jab tak unhone koi bill na bhara ho.</p>
+<p>Settlement is map ko padhti hai. Sabse zyada negative wala, sabse zyada positive wale ko ek rakaam deta hai. Yeh suggestion hai, payment khud nahi. MVP mein is box ko chhod do. Diagram use dikhata hai taaki aap jaano stretch kahan lagega.</p>
 <h2 id="hi-data-and-api"><a href="#hi-data-and-api">Data and API</a></h2>
-<p><code>POST /bills</code> total aur student ids leta hai. <code>GET /balances</code> har student ka sum deta hai.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>POST /bills</code> total aur student ids leta hai. Total positive integer hai, paise mein. Students ki list khali nahi honi chahiye. Jawab mein bill id aur har share ka amount aata hai.</p>
+<p><code>GET /balances</code> har student ka balance deta hai. Item mein student id aur number hota hai. Number positive, negative, ya zero ho sakta hai.</p>
+<p>Bill table mein id, payer id, total, aur baad mein month id. Share table mein bill id, student id, aur amount. Month id stretch hai.</p>
+<p>Equal hissa <code>total / count</code> hai, integer divide. Remainder <code>total % count</code> hai. Pehle <code>count - 1</code> shares ko hissa milta hai. Aakhri share ko hissa plus remainder milta hai. Isse sum hamesha total hota hai.</p>
+<p>Ek case chalao. Total <code>100</code> paise, teen students, Meera ne bhara. Shares <code>34</code>, <code>33</code>, aur <code>33</code> ho sakte hain. Sum <code>100</code> hai. Meera ka balance <code>100 - 34</code>, yaani <code>66</code>, agar uska share <code>34</code> hai. Arun ka balance <code>0 - 33</code>, yaani <code>-33</code>. Kabir ka balance <code>-33</code>. Teen balance ka sum zero hona chahiye. Paisa gayab nahi hota, sirf hissa badalta hai.</p>
+<p>Doosra bill aaye to balance query dono bills ke shares jodti hai. MVP mein ek bill kaafi hai. Stretch mein month id se filter hota hai.</p>
 <h2 id="hi-milestones"><a href="#hi-milestones">Milestones</a></h2>
-<ol><li>Bill aur shares.</li></ol>
-<p>Ho gaya jab: shares ka sum total ke barabar.</p>
-<ol start="2"><li>Balances.</li></ol>
-<p>Ho gaya jab: har student ka sum.</p>
-<ol start="3"><li>Settlement.</li></ol>
-<p>Ho gaya jab: ek debtor ek creditor ko suggest.</p>
+<p>Har line tab sach hai jab aapne sum nikal kar dekha ho.</p>
+<ol><li>Bill aur shares. Ho gaya jab: shares ka sum total ke barabar ho.</li><li>Balances. Ho gaya jab: har student ka apna sum aa jaaye.</li><li>Settlement. Ho gaya jab: ek debtor ek creditor ko ek payment suggest kare.</li></ol>
+<p>Pehle check <code>100</code> aur teen students pe chalao. Sum <code>100</code> ho. Doosre check mein teen balance aayein aur unka sum zero ho. Teesra check stretch hai. Sabse negative student, sabse positive student ko pay kare. MVP pass hone ke baad hi ise likho.</p>
 <h2 id="hi-hints"><a href="#hi-hints">Hints</a></h2>
-<p>Paise integer rakho. Float se 0.01 ka farq aayega. Last share ko remainder do taaki sum exact rahe.</p>
-<p>Point 1. Bill ek row hai aur shares alag rows. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Balance har student ka sum hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Settlement sabse bade debtor se creditor ko suggest karta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Transaction ke bina aadha share mat likho. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek bill. Stretch kai bills ka mahina. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Amount paise integer mein. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Paise integer rakho. Float se woh chhota farq aata hai jis se sum total se hat jaata hai. Last share ko remainder do. Remainder ko pehle share pe daalna bhi chalega, lekin ek hi share pe daalo aur test mein wahi expect karo. Do shares pe baant doge to sum phir bigad sakta hai.</p>
+<p>Khali student list pe bill mat banao. Zero se divide hoga. Validation <code>400</code> de aur koi row na likhe.</p>
+<p>Transaction mein bill insert aur share inserts ek saath hon. Loop ke beech commit mat karo. Teen mein se do shares bach jaayein to balance jhootha hai.</p>
+<p>Balance ko cache mein rakhoge to har naye bill pe use hatao. Purana cache doosra bill bhool jaata hai. MVP mein cache mat rakho. Query sasti hai jab bills kam hon. Sasti ka number aap tab likhoge jab aapne khud naapa ho.</p>
+<p>Settlement ko paid mat mark kar dena. Woh sirf suggestion hai. Asli payment alag bill hai, warna aap balance do baar kaat doge.</p>
 <h2 id="hi-testing-and-deployment"><a href="#hi-testing-and-deployment">Testing and deployment</a></h2>
-<p>100 ko 3 logon mein. Shares 34, 33, 33 ya aisa hi sum 100. Balance teen rows.</p>
-<p>Point 1. Bill ek row hai aur shares alag rows. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Balance har student ka sum hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Settlement sabse bade debtor se creditor ko suggest karta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Transaction ke bina aadha share mat likho. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek bill. Stretch kai bills ka mahina. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Amount paise integer mein. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p><code>100</code> ko <code>3</code> students mein baanto. Shares <code>34</code>, <code>33</code>, <code>33</code> hon, ya koi aur order jiska sum <code>100</code> ho. Balance teen rows hon. Unka sum zero ho.</p>
+<p><code>1</code> ko <code>3</code> students mein baanto. Shares <code>1</code>, <code>0</code>, <code>0</code> hon. Sum <code>1</code> ho. Zero share allowed hai, kyunki remainder chhota total pe yahi karta hai. Student ko list se mat hatao.</p>
+<p>Negative total pe <code>400</code> aaye aur row na bane. Khali list pe bhi <code>400</code>.</p>
+<p>Local pe ek database file rakho. Docker tab jab stretch mein mahine ki report alag process ho. Health check tab pass hai jab restart ke baad wahi shares aur wahi balance dikhein. Memory ka map restart pe khali hai.</p>
 <h2 id="hi-resume"><a href="#hi-resume">Resume</a></h2>
-<ul><li>Mess bill split banaya. Shares ka sum bill ke barabar. <code>[your measured bills]</code> bills split hue.</li><li>Balance har student ka sum hai. Largest balance <code>[your measured balance]</code> tha.</li><li>Remainder last share ko milta hai. Rounding gap <code>[your measured gap]</code> tha, target 0.</li></ul>
+<p>Bracket tab bharo jab aapne apne bills se gin liya ho. Gap zero hona chahiye. Jo gap aapke run mein aaye, wahi likho.</p>
+<ul><li>Mess bill split banaya. Shares ka sum bill ke barabar. <code>[your measured bills]</code> bills split hue.</li><li>Balance har student ka sum hai. Largest balance <code>[your measured balance]</code> tha.</li><li>Remainder aakhri share ko milta hai. Rounding gap <code>[your measured gap]</code> tha.</li></ul>
+<p>Pehli ginati un bills ki hai jin ke shares ka sum total se mila. Doosri us student ka balance hai jiska number sabse door zero se tha. Teesri shares ke sum aur total ka farq hai. Farq zero hona chahiye. Jo aapke test ne dikhaya, wahi bracket mein aata hai.</p>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Sum kyun exact?</summary><div class="qa__a prose"><p>Integer paise aur remainder last share pe. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Balance kya hai?</summary><div class="qa__a prose"><p>Us student ki shares ka sum. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Transaction kyun?</summary><div class="qa__a prose"><p>Bill aur saari shares ek commit. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
+<details class="note qa" id="hi-q1"><summary>Sum exact kyun rehta hai?</summary><div class="qa__a prose"><p>Amount integer paise mein hai, float mein nahi. Hissa <code>total / count</code> hai aur remainder <code>total % count</code> hai. Remainder aakhri share pe judta hai, isliye saare shares ka sum total ke barabar hota hai. Float se yahi sum kabhi ek paisa hat jaata hai, aur koi student kam ya zyada de deta hai. Test mein <code>100</code> aur teen students ka sum <code>100</code> hi aana chahiye.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Balance kya hai?</summary><div class="qa__a prose"><p>Balance us student ka paid amount minus uske shares ka sum hai. Jisne bill bhara, uske paid mein total hai. Jisne nahi bhara, uske paid zero hain. Positive ka matlab hai use paisa milna hai. Negative ka matlab hai use dena hai. Saare balance ka sum zero hota hai, kyunki paisa group ke andar hi rehta hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Transaction kyun chahiye?</summary><div class="qa__a prose"><p>Bill ki row aur saari share rows ek commit hain. Beech mein process ruk jaaye to aadhi shares nahi bachni chahiye. Aadhi shares se sum total se kam ho jaata hai aur balance jhootha ho jaata hai. Rollback bill aur shares dono hata deta hai. Loop ke andar alag commit yahi aadha write banata hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Settlement MVP mein kyun nahi hai?</summary><div class="qa__a prose"><p>Settlement ek suggestion hai ki sabse bada debtor sabse bade creditor ko kitna de. Yeh payment khud nahi hai. Use bill ki tarah save kar doge to balance do baar katega. Pehle ek bill ka exact sum aur balance pass karo. Suggestion uske baad likho, alag path pe.</p></div></details>
 <h2 id="hi-pitfalls"><a href="#hi-pitfalls">Pitfalls</a></h2>
-<ul><li>Float rupee.</li><li>Aadha share commit.</li><li>Settlement ko MVP se pehle.</li><li>Balance ko cache mein bina invalidate.</li></ul></div>
+<ul><li>Rupee ko float mein rakhna. Sum total se hat jaata hai aur koi student galat hissa deta hai.</li><li>Aadhi shares commit kar dena. Bill bach jaata hai aur sum kam reh jaata hai.</li><li>Settlement ko MVP se pehle bana dena. Suggestion aur asli payment ek ho jaati hain.</li><li>Balance ko cache mein rakhna aur naya bill aane pe cache na hatana.</li><li>Remainder ko do shares pe baant dena. Sum phir total se nahi milta.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../shuttle-board/"><span>Pichla</span><strong>Shuttle board</strong></a><a class="pager__next" href="../placement-slots/"><span>Agla</span><strong>Placement slots</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 7 of 10</p>
-      <p class="lede">One bill across many students. Balances and a settlement.</p>
+      <p class="lede">One bill becomes equal shares across many students, and the balance says who owes what.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=mess-split">mess-split</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-features">Features</a></li><li><a href="#en-chapters">Chapters</a></li><li><a href="#en-architecture">Architecture</a></li><li><a href="#en-data-and-api">Data and API</a></li><li><a href="#en-milestones">Milestones</a></li><li><a href="#en-hints">Hints</a></li><li><a href="#en-testing-and-deployment">Testing and deployment</a></li><li><a href="#en-resume">Resume</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Splitting a hostel bill evenly is not list CRUD. The question is who owes whom, and the write must not stop halfway. In an interview you can show a balance map, a transaction, and a sum.</p>
-<p>Point 1. A bill is one row and the shares are separate rows. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. A balance is each student's sum. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. A settlement suggests a payment from the largest debtor to a creditor. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. Do not write a half share without a transaction. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one bill. The stretch is a month of bills. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. Store the amount as integer paise. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>One student pays the whole hostel bill. The other students still owe their share. The question is not how to insert one bill row. The question is how the shares add up to the total, and how each student's balance stays right.</p>
+<p>The bill is one row. The shares are separate rows. A share means the part that lands on that student. The sum of the shares must equal the total. If it is off by one paisa, some student pays the wrong amount.</p>
+<p>Store the money as an integer. A float sometimes drifts away from the total. Give the last share the remainder, so the sum stays exact. The remainder is the money left after the equal part.</p>
+<p>A balance is each student's account. The student who paid the bill gets that amount added to their balance. Each student's share is then taken off their balance. A positive balance means the hostel owes them money. A negative balance means they still owe.</p>
+<p>Settlement is the stretch. It suggests one payment from the biggest debtor to the biggest creditor. A debtor has a negative balance. A creditor has a positive balance. The MVP does not build this list.</p>
+<p>Do not write a partial share without a transaction. The bill row and all share rows commit together.</p>
+<p>In an interview you can show a balance you can look up like a map, the transaction, and the exact sum as separate points.</p>
 <h2 id="en-features"><a href="#en-features">Features</a></h2>
+<p>This section starts with one bill and its balances. A month of bills and the settlement come after one bill sums exactly.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>What</td><td>One bill, equal split</td><td>A month of bills</td></tr><tr><td>API</td><td>post bill, get balances</td><td>a settlement list</td></tr><tr><td>Data</td><td>bill and shares</td><td>a month id</td></tr><tr><td>Done</td><td>The shares sum to the total</td><td>Two bills combine into one balance</td></tr></tbody></table>
+<p>The MVP is finished when the shares sum to the bill total. The stretch is finished when two bills show as one combined balance.</p>
 <h2 id="en-chapters"><a href="#en-chapters">Chapters</a></h2>
+<p>From these links, take the sum and the commit.</p>
 <ul><li><a href="../../dsa/hashing/">Hashing</a></li><li><a href="../../sql/aggregation-groupby/">Aggregation</a></li><li><a href="../../sql/transactions-acid/">Transactions</a></li><li><a href="../../spring/transactions/">Spring transactions</a></li><li><a href="../../spring/rest-controller/">REST</a></li></ul>
+<p>From hashing, take the lookup from student id to balance. You keep one number for each student. Do not let two students' keys mix.</p>
+<p>From aggregation, take <code>sum</code> and <code>group by student</code>. That is the balance query. Do not add the rows by hand once there are many of them.</p>
+<p>From transactions, take one commit for the bill and the shares. If the middle fails, no share remains and the bill does not remain either.</p>
+<p>From Spring transactions, remember the boundary, and understand the SQL commit first. The annotation works when every write sits inside that boundary.</p>
+<p>From REST, posting a bill and getting balances are separate paths. Settlement is a third path later. Do not hide it inside the MVP get.</p>
 <h2 id="en-architecture"><a href="#en-architecture">Architecture</a></h2>
+<p>In the diagram the person who paid creates the bill. The bill breaks into shares. Each student lands in the balance map, and later a settlement says who pays whom.</p>
 <figure class="fig"><figcaption><strong>Bill then balances</strong><span>A bill is split into shares, each student gets a balance, and one settlement suggests who pays whom.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 341 58" role="img" aria-label="Bill then balances"><title>Bill then balances</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="190.0" y1="21.0" x2="215.0" y2="21.0" /><polygon class="fig__head" points="222.0,21.0 215.0,25.0 215.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">payer</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="148.0" y="21.0">bill row</tspan></text><rect class="fig__box" x="224.0" y="0.0" width="101.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="274.5" y="21.0">balance map</tspan></text></svg></figure>
+<p>The payer sends the total and the student ids. The desk writes one bill row, with the payer's id. Then it writes a share row for each student. The last student receives the remainder. All of these rows are one transaction.</p>
+<p>The balance map comes from a query, not from memory. For each student it is paid minus shares. The payer's paid amount is the total. Everyone else's paid amount is zero, until they pay a bill of their own.</p>
+<p>Settlement reads this map. The most negative student pays one amount to the most positive student. That is a suggestion, not the payment itself. Leave this box out of the MVP. The diagram shows it so you know where the stretch will attach.</p>
 <h2 id="en-data-and-api"><a href="#en-data-and-api">Data and API</a></h2>
-<p><code>POST /bills</code> takes a total and student ids. <code>GET /balances</code> returns each student's sum.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>POST /bills</code> takes a total and student ids. The total is a positive integer, in paise. The student list must not be empty. The answer includes the bill id and each share amount.</p>
+<p><code>GET /balances</code> returns each student's balance. An item has a student id and a number. The number can be positive, negative, or zero.</p>
+<p>The bill table has id, payer id, total, and later a month id. The share table has bill id, student id, and amount. Month id is the stretch.</p>
+<p>The equal part is <code>total / count</code>, as integer division. The remainder is <code>total % count</code>. The first <code>count - 1</code> shares receive the equal part. The last share receives the equal part plus the remainder. The sum is then always the total.</p>
+<p>Run one case. The total is <code>100</code> paise, three students, and Meera paid. The shares can be <code>34</code>, <code>33</code>, and <code>33</code>. The sum is <code>100</code>. Meera's balance is <code>100 - 34</code>, which is <code>66</code>, if her share is <code>34</code>. Arun's balance is <code>0 - 33</code>, which is <code>-33</code>. Kabir's balance is <code>-33</code>. The three balances must sum to zero. The money does not vanish. Only the share moves.</p>
+<p>When a second bill arrives, the balance query adds the shares of both bills. One bill is enough for the MVP. In the stretch, month id is the filter.</p>
 <h2 id="en-milestones"><a href="#en-milestones">Milestones</a></h2>
-<ol><li>A bill and shares.</li></ol>
-<p>Done when: the shares sum to the total.</p>
-<ol start="2"><li>Balances.</li></ol>
-<p>Done when: a sum per student.</p>
-<ol start="3"><li>A settlement.</li></ol>
-<p>Done when: one debtor is suggested to one creditor.</p>
+<p>Each line is true only after you have computed the sum and looked.</p>
+<ol><li>The bill and the shares. Done when: the shares sum to the total.</li><li>The balances. Done when: each student gets their own sum.</li><li>The settlement. Done when: one debtor is suggested to pay one creditor.</li></ol>
+<p>Run the first check on <code>100</code> and three students. The sum is <code>100</code>. For the second check, three balances come back and their sum is zero. The third check is the stretch. The most negative student pays the most positive student. Write it only after the MVP passes.</p>
 <h2 id="en-hints"><a href="#en-hints">Hints</a></h2>
-<p>Keep paise as integers. A float will drift by a paisa. Give the remainder to the last share so the sum stays exact.</p>
-<p>Point 1. A bill is one row and the shares are separate rows. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. A balance is each student's sum. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. A settlement suggests a payment from the largest debtor to a creditor. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. Do not write a half share without a transaction. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one bill. The stretch is a month of bills. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. Store the amount as integer paise. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Store paise as integers. A float brings the small drift that pulls the sum off the total. Give the remainder to the last share. Putting the remainder on the first share also works, but put it on one share only and expect that same share in the test. If you spread it over two shares, the sum can break again.</p>
+<p>Do not create a bill for an empty student list. That divides by zero. Validation returns <code>400</code> and writes no row.</p>
+<p>Inside the transaction, the bill insert and the share inserts happen together. Do not commit in the middle of the loop. If two shares out of three remain, the balance is a lie.</p>
+<p>If you keep the balance in a cache, drop it on every new bill. An old cache forgets the second bill. Do not keep a cache in the MVP. The query is cheap while the bills are few. You write a number for that cost only after you have measured it yourself.</p>
+<p>Do not mark a settlement as paid. It is only a suggestion. A real payment is a separate bill, or you will cut the balance twice.</p>
 <h2 id="en-testing-and-deployment"><a href="#en-testing-and-deployment">Testing and deployment</a></h2>
-<p>Split 100 across 3 people. Shares such as 34, 33, 33 still sum to 100. Balances are three rows.</p>
-<p>Point 1. A bill is one row and the shares are separate rows. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. A balance is each student's sum. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. A settlement suggests a payment from the largest debtor to a creditor. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. Do not write a half share without a transaction. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one bill. The stretch is a month of bills. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. Store the amount as integer paise. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>Split <code>100</code> across <code>3</code> students. The shares are <code>34</code>, <code>33</code>, and <code>33</code>, or another order whose sum is <code>100</code>. There are three balance rows. Their sum is zero.</p>
+<p>Split <code>1</code> across <code>3</code> students. The shares are <code>1</code>, <code>0</code>, and <code>0</code>. The sum is <code>1</code>. A zero share is allowed, because that is what a remainder does on a small total. Do not drop the student from the list.</p>
+<p>A negative total returns <code>400</code> and creates no row. An empty list does the same.</p>
+<p>Keep one database file on your machine. Use Docker when the stretch runs the month report as a separate process. The health check passes when, after a restart, the same shares and the same balances show up. A map in memory is empty after a restart.</p>
 <h2 id="en-resume"><a href="#en-resume">Resume</a></h2>
-<ul><li>Built a mess bill split. The shares sum to the bill. It split <code>[your measured bills]</code> bills.</li><li>A balance is each student's sum. The largest balance was <code>[your measured balance]</code>.</li><li>The remainder goes to the last share. The rounding gap was <code>[your measured gap]</code>, with a target of 0.</li></ul>
+<p>Fill the brackets after you have counted them from your own bills. The gap should be zero. Write the gap your run actually produced.</p>
+<ul><li>Built a mess bill split. The shares sum to the bill. <code>[your measured bills]</code> bills were split.</li><li>The balance is each student's sum. The largest balance was <code>[your measured balance]</code>.</li><li>The last share receives the remainder. The rounding gap was <code>[your measured gap]</code>.</li></ul>
+<p>The first blank counts bills whose shares matched the total. The second is the balance farthest from zero. The third is the gap between the share sum and the total. That gap should be zero. Whatever your test showed is what goes in the bracket.</p>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>Why is the sum exact?</summary><div class="qa__a prose"><p>Integer paise, and the remainder sits on the last share. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
-<details class="note qa" id="en-q2"><summary>What is a balance?</summary><div class="qa__a prose"><p>The sum of that student's shares. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Why a transaction?</summary><div class="qa__a prose"><p>The bill and every share are one commit. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
+<details class="note qa" id="en-q1"><summary>Why does the sum stay exact?</summary><div class="qa__a prose"><p>The amount is integer paise, not a float. The share is <code>total / count</code> and the remainder is <code>total % count</code>. The remainder is added to the last share, so the sum of all shares equals the total. With a float, that same sum sometimes drifts by a paisa, and some student pays too little or too much. In the test, <code>100</code> across three students must still sum to <code>100</code>.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What is a balance?</summary><div class="qa__a prose"><p>A balance is that student's paid amount minus the sum of their shares. The student who paid the bill has the total in paid. A student who did not pay has zero in paid. Positive means they are owed money. Negative means they owe money. All balances sum to zero, because the money stays inside the group.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why do you need a transaction?</summary><div class="qa__a prose"><p>The bill row and all share rows are one commit. If the process stops in the middle, a partial set of shares must not remain. Partial shares make the sum smaller than the total and make the balance a lie. Rollback removes both the bill and the shares. A separate commit inside the loop is the same half write.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is settlement not in the MVP?</summary><div class="qa__a prose"><p>Settlement is a suggestion of how much the biggest debtor pays the biggest creditor. It is not the payment itself. If you save it like a bill, the balance is cut twice. First pass an exact sum and a balance for one bill. Write the suggestion after that, on its own path.</p></div></details>
 <h2 id="en-pitfalls"><a href="#en-pitfalls">Pitfalls</a></h2>
-<ul><li>A float rupee.</li><li>Committing a half share.</li><li>Building settlement before the MVP.</li><li>Caching a balance without invalidating it.</li></ul></div>
+<ul><li>Storing rupees as a float. The sum drifts off the total and some student pays the wrong share.</li><li>Committing partial shares. The bill remains and the sum stays short.</li><li>Building settlement before the MVP. The suggestion and the real payment get mixed together.</li><li>Keeping the balance in a cache and not dropping the cache when a new bill arrives.</li><li>Spreading the remainder across two shares. The sum then no longer matches the total.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../shuttle-board/"><span>Previous</span><strong>Shuttle board</strong></a><a class="pager__next" href="../placement-slots/"><span>Next</span><strong>Placement slots</strong></a></nav>
     </div>

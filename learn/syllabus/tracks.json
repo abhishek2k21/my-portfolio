@@ -3,8 +3,8 @@
     {
       "id": "sde",
       "title": "SDE",
-      "blurb": "Backend engineer path: Java, DSA, SQL, Spring, system design, aur interviews ke CS fundamentals.",
-      "blurbEn": "The backend engineer path: Java, DSA, SQL, Spring, system design, and the CS fundamentals interviews ask for."
+      "blurb": "App ka woh hissa jo screen ke peeche chalta hai: Java se program, DSA se tez aur slow tareeke, SQL se tables, Spring se web app, bade system ka design, aur interview ke computer basics.",
+      "blurbEn": "The part of an app that runs behind the screen: programs in Java, fast and slow methods, tables in SQL, a web app in Spring, the design of a large system, and the computer basics interviews ask for."
     },
     {
       "id": "sdet",

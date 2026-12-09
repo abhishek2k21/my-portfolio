@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Campus dispatch — SDE Projects" data-title-en="Campus dispatch — SDE Projects" data-desc-hi="Ek shuttle seat ek request. Doosri request ko wahi seat nahi." data-desc-en="One shuttle seat, one request. A second request does not get that seat." data-chapter="true">
+<html lang="hi" data-title-hi="Campus dispatch — SDE Projects" data-title-en="Campus dispatch — SDE Projects" data-desc-hi="Ek shuttle seat ek request leti hai, aur doosri request ko wahi seat nahi milti." data-desc-en="One shuttle seat takes one request, and a second request does not receive that same seat." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Campus dispatch — SDE Projects</title>
-  <meta name="description" content="Ek shuttle seat ek request. Doosri request ko wahi seat nahi.">
+  <meta name="description" content="Ek shuttle seat ek request leti hai, aur doosri request ko wahi seat nahi milti.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,121 +88,139 @@
       <h1><span class="lang-hi">Campus dispatch</span><span class="lang-en">Campus dispatch</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 10 of 10</p>
-      <p class="lede">Ek shuttle seat ek request. Doosri request ko wahi seat nahi.</p>
+      <p class="lede">Ek shuttle seat ek request leti hai, aur doosri request ko wahi seat nahi milti.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=campus-dispatch">campus-dispatch</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-features">Features</a></li><li><a href="#hi-chapters">Chapters</a></li><li><a href="#hi-architecture">Architecture</a></li><li><a href="#hi-data-and-api">Data and API</a></li><li><a href="#hi-milestones">Milestones</a></li><li><a href="#hi-hints">Hints</a></li><li><a href="#hi-testing-and-deployment">Testing and deployment</a></li><li><a href="#hi-resume">Resume</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Campus shuttle pe ek seat do riders ko nahi milni chahiye. Yeh ride company ka clone nahi hai. Yeh ek campus desk hai jisme nearby count aur lock hai. Interview mein aap supply, lock, aur double assign dikha sakte ho.</p>
-<p>Point 1. Nearby count us stop ki free seats hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Assign ek seat ko ek request se jodta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Doosri request us seat pe 409. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Lock database row pe hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek stop. Stretch kai stops. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Rate limit assign pe lag sakta hai, stretch. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Campus shuttle pe ek seat do riders ko nahi milni chahiye. Rider stop pe khada hai. Desk dekhti hai kitni seats khali hain, phir ek seat us request se jodti hai.</p>
+<p>Free count us stop ki woh seats hain jinka state <code>free</code> hai. Count ek alag number nahi hai jo aap memory mein rakhte ho. Count query hai. Assign ke baad wahi query chhoti ginti dikhati hai, kyunki ek seat ab <code>locked</code> hai.</p>
+<p>Assign ek seat ko ek request se jodta hai. Doosri request usi seat pe <code>409</code> paati hai. <code>409</code> ka matlab hai conflict. Seat pehle hi kisi aur ko mil chuki hai.</p>
+<p>Lock database ki row pe hai. Lock ka matlab hai transaction ke andar woh row tab tak doosri request ko nahi milti jab tak pehli request commit na ho jaaye. Memory ka lock restart pe gir jaata hai, aur doosri request wahi seat le jaati hai.</p>
+<p>MVP ek stop hai. Stretch kai stops hain, aur assign pe rate limit hai. Rate limit ka matlab hai ek rider bahut si assign calls ek saath na bhej sake. Yeh limit MVP ka kaam nahi hai.</p>
+<p>Yeh kisi ride company ka copy nahi hai. Yeh aapka campus desk hai. Interview mein unke andar ke design ko fact mat banao. Aap apna lock aur apna free count batao.</p>
 <h2 id="hi-features"><a href="#hi-features">Features</a></h2>
+<p>Is section mein pehle ek stop ka assign banta hai. Kai stops aur rate limit tab aate hain jab ek seat ka <code>409</code> pass ho.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>Kya</td><td>Ek stop, ek seat ek rider</td><td>Kai stops aur rate limit</td></tr><tr><td>API</td><td>free count, assign</td><td>limit header</td></tr><tr><td>Data</td><td>seat state locked</td><td>stop id</td></tr><tr><td>Done</td><td>Doosra assign 409</td><td>Do stops alag count</td></tr></tbody></table>
+<p>MVP tab khatam hai jab doosra assign <code>409</code> de. Stretch tab khatam hai jab do stops ki free ginti alag rahe.</p>
 <h2 id="hi-chapters"><a href="#hi-chapters">Chapters</a></h2>
+<p>In links se lock aur count ka hissa lo, kisi company ki kahani nahi.</p>
 <ul><li><a href="../../system-design/ride-hailing/">Ride dispatch</a></li><li><a href="../../dsa/hashing/">Hashing</a></li><li><a href="../../sql/transactions-acid/">Transactions</a></li><li><a href="../../system-design/rate-limiting/">Rate limiting</a></li><li><a href="../../spring/rest-controller/">REST</a></li></ul>
+<p>Ride dispatch se yeh idea lo ki supply ek seat hai aur demand ek request hai. Wahan jo company example ho, use apne campus ka fact mat bana dena. Aapka MVP ek stop hai.</p>
+<p>Hashing se request id se seat dhoondhna lo. Ek request do seats pe na jud jaaye.</p>
+<p>Transactions se row lock lo. Free seat padho, lock karo, request id likho, phir commit. Do transactions ek hi seat na lein.</p>
+<p>Rate limiting se stretch ka header lo. MVP mein yeh check mat lagao. Pehle sahi assign banao, phir limit.</p>
+<p>REST se free count get hai aur assign post hai. Inhe ek method mein mat gholo. Count padhna seat ko lock nahi karta.</p>
 <h2 id="hi-architecture"><a href="#hi-architecture">Architecture</a></h2>
+<p>Diagram mein rider desk se seat maangta hai. Desk ek free seat lock karti hai. Doosra rider usi seat ko nahi paata.</p>
 <figure class="fig"><figcaption><strong>One seat one rider</strong><span>A rider asks the desk, the desk locks one free seat, and a second rider does not receive that same seat.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 356 58" role="img" aria-label="One seat one rider"><title>One seat one rider</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="226.0" y1="21.0" x2="251.0" y2="21.0" /><polygon class="fig__head" points="258.0,21.0 251.0,25.0 251.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">rider</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="116.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="166.0" y="21.0">dispatch desk</tspan></text><rect class="fig__box" x="260.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="300.0" y="21.0">seat row</tspan></text></svg></figure>
+<p>Rider stop id aur apni request id bhejta hai. Desk us stop ki ek <code>free</code> seat choose karti hai. Transaction ke andar row lock hoti hai, state <code>locked</code> hota hai, aur request id us row pe likhi jaati hai. Commit ke baad hi doosri request us row ko dekh sakti hai, aur tab state free nahi hota.</p>
+<p>Free count isi table ko ginata hai. Locked rows count mein nahi aati. Cache mein count rakhoge to assign ke baad purana number dikhega. MVP mein cache mat rakho.</p>
+<p>Doosra stop stretch mein alag rows hai. Bina stop id ke aap doosre stop ki seat is rider ko de doge. Rate limit assign path pe baad mein lagti hai. Limit fail ho to seat lock hi mat karo.</p>
 <h2 id="hi-data-and-api"><a href="#hi-data-and-api">Data and API</a></h2>
-<p><code>GET /stops/{id}/free</code> count deta hai. <code>POST /assign</code> seat aur request jodta hai.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>GET /stops/{id}/free</code> us stop ki free seats ki ginti deta hai. Yeh number rows ka <code>count</code> hai jahan state <code>free</code> hai. Koi free seat na ho to <code>0</code> aata hai, error nahi.</p>
+<p><code>POST /assign</code> request id leta hai aur ek free seat se jodta hai. Pehli call <code>200</code> deti hai, seat id ke saath, aur state <code>locked</code> kar deti hai. Doosri call usi seat pe <code>409</code> deti hai. Free seat bachi na ho to bhi <code>409</code> aata hai, koi locked seat dobara nahi milti.</p>
+<p>Seat table mein id, stop id, state, aur request id. State <code>free</code> ya <code>locked</code> hota hai. Request id tab bhara hota hai jab state locked ho. MVP mein stop id ek hi value hai, lekin column rakho taaki stretch mein filter likhna padhe, naya table nahi.</p>
+<p>Ek case chalao. Stop pe ek seat hai. Free count <code>1</code> hai. Meera assign karti hai aur <code>200</code> paati hai. Free count <code>0</code> ho jaata hai. Arun assign karta hai aur <code>409</code> paata hai. Meera ki request id us seat pe rehti hai. Arun ki id wahan nahi likhti.</p>
+<p>Same request id dubara aaye to wahi seat lautao. Doosri seat mat do. Rider ne button do baar dabaya, do seats nahi chahiye.</p>
 <h2 id="hi-milestones"><a href="#hi-milestones">Milestones</a></h2>
-<ol><li>Free count.</li></ol>
-<p>Ho gaya jab: khali seats ki ginti.</p>
-<ol start="2"><li>Assign ek seat.</li></ol>
-<p>Ho gaya jab: state locked.</p>
-<ol start="3"><li>Doosra assign.</li></ol>
-<p>Ho gaya jab: 409 aur pehli request.</p>
+<p>Har line tab sach hai jab count aur state dono dekhe hon.</p>
+<ol><li>Free count. Ho gaya jab: khali seats ki ginti aa jaaye.</li><li>Assign ek seat. Ho gaya jab: state locked ho aur request id us row pe ho.</li><li>Doosra assign. Ho gaya jab: 409 aaye aur pehli request usi seat pe bachi rahe.</li></ol>
+<p>Pehle check mein ek free seat pe count <code>1</code> ho, aur locked ke baad <code>0</code>. Doosre check mein assign ke baad state aur request id padho. Teesre check mein doosri request <code>409</code> de aur pehli id na badle.</p>
 <h2 id="hi-hints"><a href="#hi-hints">Hints</a></h2>
-<p>Assign ko transaction mein karo: free seat padho, lock karo, request id likho. Do transactions ek hi seat na lein.</p>
-<p>Point 1. Nearby count us stop ki free seats hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Assign ek seat ko ek request se jodta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Doosri request us seat pe 409. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Lock database row pe hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek stop. Stretch kai stops. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Rate limit assign pe lag sakta hai, stretch. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Assign ko transaction mein karo. Free seat padho, row lock karo, request id likho, state <code>locked</code> karo, phir commit. Lock ke bina do transactions ek hi <code>free</code> row padh leti hain aur dono <code>200</code> de deti hain.</p>
+<p><code>select ... for update</code> us row ko doosri transaction ke liye rokta hai jab tak pehli commit na ho. Sirf <code>update</code> bhi tabhi jeetta hai jab <code>where state = 'free'</code> ho. Dono rakho. Read lock batata hai kaun si seat chuni. Where condition doosri likhai ko rokta hai.</p>
+<p>Count ko cache mat karo. Har get query se aaye. Cache ko assign ke baad hatana bhool jaate hain, aur rider ko <code>1</code> dikhta hai jab seat locked hai.</p>
+<p>Same request id ko unique rakho jab woh null na ho. Doosri assign us id se purani seat dhoondh kar wahi lautati hai.</p>
+<p>Rate limit ko MVP se pehle mat lagao. Limit ka galat header asli <code>409</code> ko chhupa deta hai. Pehle lock pass karo. Limit baad mein assign se pehle chalti hai, seat chunne se pehle.</p>
+<p>Kisi ride company ka andar ka matching fact mat likho. Aapke paas ek stop aur ek row lock hai. Wahi batao.</p>
 <h2 id="hi-testing-and-deployment"><a href="#hi-testing-and-deployment">Testing and deployment</a></h2>
-<p>Free count 1. Pehla assign 200. Doosra 409. Free count 0.</p>
-<p>Point 1. Nearby count us stop ki free seats hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Assign ek seat ko ek request se jodta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Doosri request us seat pe 409. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Lock database row pe hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek stop. Stretch kai stops. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Rate limit assign pe lag sakta hai, stretch. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>Free count <code>1</code>. Pehla assign <code>200</code>. Doosra <code>409</code>. Free count <code>0</code>. Pehli request id seat pe ho. Doosri request id kisi seat pe na ho.</p>
+<p>Same request id do baar bhejo. Dono baar wahi seat id aaye. Free count do baar na ghate. Ek baar ghatna kaafi hai.</p>
+<p>Do stops ka test stretch ka hai. Ek stop ki seat doosre stop ke count mein na aaye. MVP ke test mein ek hi stop rakho.</p>
+<p>Local pe ek database file rakho. Docker tab jab stretch mein kai stops alag process se assign hon. Health check tab pass hai jab restart ke baad locked seat locked hi dikhe aur free count wahi ho. Memory ka lock restart pe girta hai aur seat dubara free dikhti hai.</p>
 <h2 id="hi-resume"><a href="#hi-resume">Resume</a></h2>
-<ul><li>Campus dispatch desk banaya. Ek seat ek rider. <code>[your measured assigns]</code> assigns hue.</li><li>Double assign 409. Conflict count <code>[your measured conflicts]</code> tha.</li><li>Free count lock ke baad ghat ta hai. Peak free seats <code>[your measured free seats]</code> the.</li></ul>
+<p>Bracket tab bharo jab aapne apne run se gin liya ho.</p>
+<ul><li>Campus dispatch desk banaya. Ek seat ek rider. <code>[your measured assigns]</code> assigns hue.</li><li>Double assign 409 deta hai. Conflict count <code>[your measured conflicts]</code> tha.</li><li>Free count lock ke baad ghat jaata hai. Peak free seats <code>[your measured free seats]</code> the.</li></ul>
+<p>Pehli ginati <code>200</code> wali assign calls ki hai. Doosri <code>409</code> wali calls ki hai. Teesri us pal ki free seats hain jab ginti sabse zyada thi. Andaza mat likho, aur kisi company ka number yahan mat laao.</p>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Doosra rider?</summary><div class="qa__a prose"><ol start="409"><li>Seat locked hai. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</li></ol></div></details>
-<details class="note qa" id="hi-q2"><summary>Free count?</summary><div class="qa__a prose"><p>Jin seats ka state free hai. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Company clone?</summary><div class="qa__a prose"><p>Nahi. Campus desk, ek stop MVP. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
+<details class="note qa" id="hi-q1"><summary>Doosra rider ko kya milta hai?</summary><div class="qa__a prose"><p>Doosra rider <code>409</code> paata hai. Seat <code>locked</code> hai aur pehli request id us row pe hai. Doosri id wahan nahi likhti. Yeh tabhi pakka hai jab assign transaction ke andar row lock kare aur update sirf <code>free</code> state pe jeete. Bina lock ke dono riders <code>200</code> dekh lete hain aur ek seat do logon ko mil jaati hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Free count kya hai?</summary><div class="qa__a prose"><p>Free count un seats ki ginti hai jinka state <code>free</code> hai, usi stop pe. Yeh alag se rakha hua number nahi hai. Query <code>count</code> karti hai. Assign seat ko <code>locked</code> karta hai, isliye agla count ek kam hota hai. Count ko cache mein rakhoge to purana number dikhega. Koi free seat na ho to jawab <code>0</code> hai, error nahi.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Yeh ride company ka clone kyun nahi hai?</summary><div class="qa__a prose"><p>Yeh campus ka ek stop hai. Supply us stop ki free seats hain aur demand ek request hai. Matching ka matlab yahan ek row lock hai. Isse yeh nahi pata chalta ki koi ride company apne andar seats kaise jodti hai. Interview mein apna <code>409</code>, apna free count, aur apna transaction batao. Unka internal design mat bolo.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Rate limit MVP mein kyun nahi hai?</summary><div class="qa__a prose"><p>Rate limit assign calls ki ginti rokta hai, seat ka conflict nahi suljhaata. Galat limit asli double assign ko chhupa deti hai, kyunki request seat tak pahunchti hi nahi. Pehle lock se <code>409</code> pass karo. Stretch mein limit header assign se pehle chalti hai, aur limit fail pe aap seat lock nahi karte.</p></div></details>
 <h2 id="hi-pitfalls"><a href="#hi-pitfalls">Pitfalls</a></h2>
-<ul><li>Lock ke bina do assign.</li><li>Count ko cache karke stale rakhna.</li><li>Ride company ka internal claim.</li><li>Rate limit ko MVP se pehle.</li></ul></div>
+<ul><li>Lock ke bina do assign kar dena. Ek seat do riders ko mil jaati hai.</li><li>Free count ko cache karke purana chhod dena. Rider ko khali seat dikhti hai jo locked hai.</li><li>Kisi ride company ka internal matching fact bol dena. Yeh aapka ek stop hai.</li><li>Rate limit ko MVP se pehle laga dena. Asli <code>409</code> request tak pahunchta hi nahi.</li><li>Same request id ko doosri seat de dena. Button do baar dabane se do seats nahi milni chahiye.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../kitchen-tickets/"><span>Pichla</span><strong>Kitchen tickets</strong></a><span></span></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 10 of 10</p>
-      <p class="lede">One shuttle seat, one request. A second request does not get that seat.</p>
+      <p class="lede">One shuttle seat takes one request, and a second request does not receive that same seat.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=campus-dispatch">campus-dispatch</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-features">Features</a></li><li><a href="#en-chapters">Chapters</a></li><li><a href="#en-architecture">Architecture</a></li><li><a href="#en-data-and-api">Data and API</a></li><li><a href="#en-milestones">Milestones</a></li><li><a href="#en-hints">Hints</a></li><li><a href="#en-testing-and-deployment">Testing and deployment</a></li><li><a href="#en-resume">Resume</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>One campus shuttle seat must not go to two riders. This is not a clone of a ride company. It is a campus desk with a nearby count and a lock. In an interview you can show supply, the lock, and a double assign.</p>
-<p>Point 1. The nearby count is the free seats at that stop. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. Assign joins one seat to one request. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. A second request on that seat is 409. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. The lock is on the database row. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one stop. The stretch is many stops. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. A rate limit on assign can be a stretch. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>One seat on the campus shuttle must not go to two riders. The rider is standing at a stop. The desk looks at how many seats are free, then joins one seat to that request.</p>
+<p>The free count is the seats at that stop whose state is <code>free</code>. The count is not a separate number you keep in memory. The count is a query. After assign, the same query shows a smaller count, because one seat is now <code>locked</code>.</p>
+<p>Assign joins one seat to one request. A second request on that same seat receives <code>409</code>. <code>409</code> means conflict. The seat has already gone to someone else.</p>
+<p>The lock sits on the database row. A lock means that, inside a transaction, the row is not given to a second request until the first request commits. A lock in memory falls over on restart, and the second request takes the same seat.</p>
+<p>The MVP is one stop. The stretch is many stops, and a rate limit on assign. A rate limit means one rider cannot send a flood of assign calls at once. That limit is not the MVP's job.</p>
+<p>This is not a copy of a ride company. This is your campus desk. In an interview, do not turn their internal design into a fact. Talk about your lock and your free count.</p>
 <h2 id="en-features"><a href="#en-features">Features</a></h2>
+<p>This section builds assign for one stop first. Many stops and the rate limit come after the <code>409</code> for one seat passes.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>What</td><td>One stop, one seat one rider</td><td>Many stops and a rate limit</td></tr><tr><td>API</td><td>free count, assign</td><td>a limit header</td></tr><tr><td>Data</td><td>locked seat state</td><td>a stop id</td></tr><tr><td>Done</td><td>The second assign is 409</td><td>Two stops have separate counts</td></tr></tbody></table>
+<p>The MVP is finished when the second assign returns <code>409</code>. The stretch is finished when two stops keep separate free counts.</p>
 <h2 id="en-chapters"><a href="#en-chapters">Chapters</a></h2>
+<p>From these links, take the lock and the count, not a company story.</p>
 <ul><li><a href="../../system-design/ride-hailing/">Ride dispatch</a></li><li><a href="../../dsa/hashing/">Hashing</a></li><li><a href="../../sql/transactions-acid/">Transactions</a></li><li><a href="../../system-design/rate-limiting/">Rate limiting</a></li><li><a href="../../spring/rest-controller/">REST</a></li></ul>
+<p>From ride dispatch, take the idea that supply is one seat and demand is one request. If that lesson uses a company as an example, do not turn the example into a fact about your campus. Your MVP is one stop.</p>
+<p>From hashing, take the lookup from request id to seat. One request must not join two seats.</p>
+<p>From transactions, take the row lock. Read a free seat, lock it, write the request id, then commit. Two transactions must not take the same seat.</p>
+<p>From rate limiting, take the stretch header. Do not add this check in the MVP. Build a correct assign first, then the limit.</p>
+<p>From REST, the free count is a get and assign is a post. Do not mix them into one method. Reading the count does not lock a seat.</p>
 <h2 id="en-architecture"><a href="#en-architecture">Architecture</a></h2>
+<p>In the diagram a rider asks the desk for a seat. The desk locks one free seat. A second rider does not receive that same seat.</p>
 <figure class="fig"><figcaption><strong>One seat one rider</strong><span>A rider asks the desk, the desk locks one free seat, and a second rider does not receive that same seat.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 356 58" role="img" aria-label="One seat one rider"><title>One seat one rider</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="226.0" y1="21.0" x2="251.0" y2="21.0" /><polygon class="fig__head" points="258.0,21.0 251.0,25.0 251.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">rider</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="116.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="166.0" y="21.0">dispatch desk</tspan></text><rect class="fig__box" x="260.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="300.0" y="21.0">seat row</tspan></text></svg></figure>
+<p>The rider sends a stop id and their request id. The desk chooses one <code>free</code> seat at that stop. Inside the transaction the row is locked, the state becomes <code>locked</code>, and the request id is written on that row. Only after commit can a second request see the row, and by then the state is not free.</p>
+<p>The free count counts this same table. Locked rows are not in the count. If you keep the count in a cache, the old number shows after assign. Do not keep a cache in the MVP.</p>
+<p>A second stop is separate rows in the stretch. Without a stop id you will give this rider a seat from another stop. The rate limit lands on the assign path later. If the limit fails, do not lock a seat at all.</p>
 <h2 id="en-data-and-api"><a href="#en-data-and-api">Data and API</a></h2>
-<p><code>GET /stops/{id}/free</code> returns the count. <code>POST /assign</code> joins a seat and a request.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>GET /stops/{id}/free</code> returns the count of free seats at that stop. The number is a <code>count</code> of rows whose state is <code>free</code>. If no seat is free, the answer is <code>0</code>, and that is not an error.</p>
+<p><code>POST /assign</code> takes a request id and joins it to one free seat. The first call returns <code>200</code>, with the seat id, and sets the state to <code>locked</code>. The second call on that same seat returns <code>409</code>. If no free seat remains, the answer is also <code>409</code>. A locked seat is not given out again.</p>
+<p>The seat table has id, stop id, state, and request id. The state is <code>free</code> or <code>locked</code>. The request id is filled when the state is locked. In the MVP the stop id is a single value, but keep the column so the stretch adds a filter, not a new table.</p>
+<p>Run one case. The stop has one seat. The free count is <code>1</code>. Meera assigns and receives <code>200</code>. The free count becomes <code>0</code>. Arun assigns and receives <code>409</code>. Meera's request id stays on that seat. Arun's id is not written there.</p>
+<p>If the same request id arrives again, return the same seat. Do not give a second seat. The rider pressed the button twice, and they do not need two seats.</p>
 <h2 id="en-milestones"><a href="#en-milestones">Milestones</a></h2>
-<ol><li>A free count.</li></ol>
-<p>Done when: the number of empty seats.</p>
-<ol start="2"><li>Assign one seat.</li></ol>
-<p>Done when: the state is locked.</p>
-<ol start="3"><li>A second assign.</li></ol>
-<p>Done when: 409 and the first request stays.</p>
+<p>Each line is true only after you have seen both the count and the state.</p>
+<ol><li>The free count. Done when: the count of empty seats comes back.</li><li>Assign one seat. Done when: the state is locked and the request id is on that row.</li><li>The second assign. Done when: the answer is 409 and the first request remains on that same seat.</li></ol>
+<p>For the first check, one free seat has count <code>1</code>, and after lock the count is <code>0</code>. For the second check, read the state and the request id after assign. For the third check, a second request returns <code>409</code> and the first id does not change.</p>
 <h2 id="en-hints"><a href="#en-hints">Hints</a></h2>
-<p>Do assign inside a transaction: read a free seat, lock it, write the request id. Two transactions must not take the same seat.</p>
-<p>Point 1. The nearby count is the free seats at that stop. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. Assign joins one seat to one request. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. A second request on that seat is 409. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. The lock is on the database row. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one stop. The stretch is many stops. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. A rate limit on assign can be a stretch. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Do assign inside a transaction. Read a free seat, lock the row, write the request id, set the state to <code>locked</code>, then commit. Without the lock, two transactions read the same <code>free</code> row and both return <code>200</code>.</p>
+<p><code>select ... for update</code> holds that row against a second transaction until the first commit. An <code>update</code> also wins only when <code>where state = 'free'</code>. Keep both. The read lock says which seat was chosen. The where condition stops the second write.</p>
+<p>Do not cache the count. Each get should come from the query. You forget to drop the cache after assign, and the rider sees <code>1</code> when the seat is locked.</p>
+<p>Keep the request id unique when it is not null. A second assign finds the old seat by that id and returns the same one.</p>
+<p>Do not add the rate limit before the MVP. A wrong header hides a real <code>409</code>, because the request never reaches the seat. Pass the lock first. The limit runs later, before assign chooses a seat.</p>
+<p>Do not write an internal matching fact about a ride company. You have one stop and one row lock. Talk about those.</p>
 <h2 id="en-testing-and-deployment"><a href="#en-testing-and-deployment">Testing and deployment</a></h2>
-<p>The free count is 1. The first assign is 200. The second is 409. The free count is 0.</p>
-<p>Point 1. The nearby count is the free seats at that stop. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. Assign joins one seat to one request. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. A second request on that seat is 409. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. The lock is on the database row. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one stop. The stretch is many stops. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. A rate limit on assign can be a stretch. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>The free count is <code>1</code>. The first assign is <code>200</code>. The second is <code>409</code>. The free count is <code>0</code>. The first request id is on the seat. The second request id is not on any seat.</p>
+<p>Send the same request id twice. Both times the same seat id comes back. The free count does not drop twice. Dropping once is enough.</p>
+<p>A test of two stops belongs to the stretch. A seat at one stop must not appear in the other stop's count. Keep a single stop in the MVP test.</p>
+<p>Keep one database file on your machine. Use Docker when the stretch assigns many stops from separate processes. The health check passes when, after a restart, a locked seat still shows as locked and the free count is the same. A lock in memory falls over on restart and the seat looks free again.</p>
 <h2 id="en-resume"><a href="#en-resume">Resume</a></h2>
-<ul><li>Built a campus dispatch desk. One seat goes to one rider. It completed <code>[your measured assigns]</code> assigns.</li><li>A double assign returns 409. The conflict count was <code>[your measured conflicts]</code>.</li><li>The free count drops after the lock. Peak free seats were <code>[your measured free seats]</code>.</li></ul>
+<p>Fill the brackets after you have counted them from your own run.</p>
+<ul><li>Built a campus dispatch desk. One seat, one rider. <code>[your measured assigns]</code> assigns ran.</li><li>A double assign returns 409. The conflict count was <code>[your measured conflicts]</code>.</li><li>The free count drops after the lock. The peak free seats were <code>[your measured free seats]</code>.</li></ul>
+<p>The first blank counts assign calls that returned <code>200</code>. The second counts calls that returned <code>409</code>. The third is the free seats at the moment the count was highest. Do not write a guess, and do not bring in a company's number.</p>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>A second rider?</summary><div class="qa__a prose"><ol start="409"><li>The seat is locked. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</li></ol></div></details>
-<details class="note qa" id="en-q2"><summary>Free count?</summary><div class="qa__a prose"><p>The seats whose state is free. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
-<details class="note qa" id="en-q3"><summary>A company clone?</summary><div class="qa__a prose"><p>No. A campus desk, with one stop in the MVP. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
+<details class="note qa" id="en-q1"><summary>What does the second rider receive?</summary><div class="qa__a prose"><p>The second rider receives <code>409</code>. The seat is <code>locked</code> and the first request id is on that row. The second id is not written there. This holds only when assign locks the row inside a transaction and the update wins only on the <code>free</code> state. Without the lock, both riders see <code>200</code> and one seat goes to two people.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What is the free count?</summary><div class="qa__a prose"><p>The free count is the number of seats whose state is <code>free</code>, at that stop. It is not a number stored on the side. The query runs <code>count</code>. Assign sets the seat to <code>locked</code>, so the next count is one smaller. If you keep the count in a cache, the old number shows. If no seat is free, the answer is <code>0</code>, and that is not an error.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why is this not a clone of a ride company?</summary><div class="qa__a prose"><p>This is one stop on a campus. Supply is the free seats at that stop and demand is one request. Matching here means one row lock. That does not tell you how a ride company joins seats internally. In an interview, talk about your <code>409</code>, your free count, and your transaction. Do not describe their internal design.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is the rate limit not in the MVP?</summary><div class="qa__a prose"><p>A rate limit stops a flood of assign calls. It does not solve a seat conflict. A wrong limit hides a real double assign, because the request never reaches the seat. First pass <code>409</code> from the lock. In the stretch the limit header runs before assign, and on a failed limit you do not lock a seat.</p></div></details>
 <h2 id="en-pitfalls"><a href="#en-pitfalls">Pitfalls</a></h2>
-<ul><li>Two assigns without a lock.</li><li>Caching the count until it is stale.</li><li>Claiming a ride company's internals.</li><li>Building the rate limit before the MVP.</li></ul></div>
+<ul><li>Assigning twice without a lock. One seat then goes to two riders.</li><li>Caching the free count and leaving it stale. The rider sees a free seat that is locked.</li><li>Stating a ride company's internal matching as a fact. This is your one stop.</li><li>Adding the rate limit before the MVP. A real <code>409</code> never reaches the request.</li><li>Giving the same request id a second seat. Pressing the button twice must not produce two seats.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../kitchen-tickets/"><span>Previous</span><strong>Kitchen tickets</strong></a><span></span></nav>
     </div>

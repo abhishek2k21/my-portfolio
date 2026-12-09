@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Canteen token desk — SDE Projects" data-title-en="Canteen token desk — SDE Projects" data-desc-hi="Ek student ka ek khula token. Counter sabse purana token serve karta hai." data-desc-en="One open token per student. The counter serves the oldest token." data-chapter="true">
+<html lang="hi" data-title-hi="Canteen token desk — SDE Projects" data-title-en="Canteen token desk — SDE Projects" data-desc-hi="Ek student ka ek khula token hota hai, aur counter sabse purana token pehle serve karta hai." data-desc-en="One student has one open token, and the counter serves the oldest token first." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Canteen token desk — SDE Projects</title>
-  <meta name="description" content="Ek student ka ek khula token. Counter sabse purana token serve karta hai.">
+  <meta name="description" content="Ek student ka ek khula token hota hai, aur counter sabse purana token pehle serve karta hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,121 +88,151 @@
       <h1><span class="lang-hi">Canteen token desk</span><span class="lang-en">Canteen token desk</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 1 of 10</p>
-      <p class="lede">Ek student ka ek khula token. Counter sabse purana token serve karta hai.</p>
+      <p class="lede">Ek student ka ek khula token hota hai, aur counter sabse purana token pehle serve karta hai.</p>
       <ul class="meta">
-        <li>7 min read</li>
+        <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=canteen-token">canteen-token</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-features">Features</a></li><li><a href="#hi-chapters">Chapters</a></li><li><a href="#hi-architecture">Architecture</a></li><li><a href="#hi-data-and-api">Data and API</a></li><li><a href="#hi-milestones">Milestones</a></li><li><a href="#hi-hints">Hints</a></li><li><a href="#hi-testing-and-deployment">Testing and deployment</a></li><li><a href="#hi-resume">Resume</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Canteen pe do log ek hi plate nahi le sakte, aur line ka order dikhna chahiye. Yeh CRUD list nahi hai. Yeh ek queue hai jisme ek student ka ek open token hota hai. Java backend interview mein aap FIFO, idempotent issue, aur ek SQL unique key dikha sakte ho.</p>
-<p>Point 1. Token tabhi naya banta hai jab us student ka koi open token na ho. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Serve hamesha sabse purane open token pe hota hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Dobara issue dabane se doosra token nahi banta. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Cancel sirf open token ko band karta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. SQL unique key student aur open state pe lagti hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. MVP mein ek counter hai. Stretch mein kai counters hain. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Canteen mein line lagti hai. Har student ko ek token milta hai. Token ek row hai jo kehti hai ki yeh student abhi plate ka intezaar kar raha hai.</p>
+<p>Jab tak woh token open hai, usi student ka doosra token nahi banna chahiye. Do open token hon to counter ko pata nahi chalta kaun pehle aaya. Plate galat haath mein chali jaati hai.</p>
+<p>Serve ka matlab hai sabse purana open token band karna aur plate dena. Jo pehle aaya, woh pehle jaata hai. Is tarah ki line ko FIFO kehte hain. FIFO ka matlab hai first in, first out.</p>
+<p>Issue ka button dobara dabne se naya token nahi banna chahiye. Wahi purana open token wapas aana chahiye. Is behaviour ko idempotent kehte hain. Idempotent ka matlab hai doosri same call ka naya asar nahi hota.</p>
+<p>Cancel sirf open token ko band karta hai. Cancel ke baad wahi student naya token le sakta hai. Served token ko cancel se dubara kholna nahi hai.</p>
+<p>Yeh plain list nahi hai jisme aap sirf row jodte ho. Interview mein aap teen baatein alag se keh sakte ho. Ek student ka ek open token. Sabse purana token pehle. Dobara issue pe wahi id.</p>
 <h2 id="hi-features"><a href="#hi-features">Features</a></h2>
+<p>Is section mein aap pehla version aur baad ka extra kaam alag karte ho. MVP pehla chhota version hai jo ek counter pe chalega. Stretch woh extra hai jo MVP ke baad aata hai. Pehle MVP banao. Kai counters tab jodna jab ek counter ka rule test se pass ho.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>Kya</td><td>Ek counter, ek open token</td><td>Kai counters</td></tr><tr><td>API</td><td>issue, next, cancel</td><td>counter id ke saath next</td></tr><tr><td>Data</td><td>token row, unique open student</td><td>counter column</td></tr><tr><td>Done</td><td>Dobara issue same id</td><td>Do counters ek token na serve karen</td></tr></tbody></table>
+<p>Table ki aakhri row batati hai ki version kab khatam maana jaaye. MVP tab khatam hai jab doosri issue call wahi id de. Stretch tab khatam hai jab do counters ek hi token ko serve na karen.</p>
 <h2 id="hi-chapters"><a href="#hi-chapters">Chapters</a></h2>
+<p>In links mein woh purani classes hain jin ka idea is desk mein kaam aata hai. Poori class dobara mat padho. Sirf woh hissa lo jo niche likha hai.</p>
 <ul><li><a href="../../dsa/queue-deque/">Queues</a></li><li><a href="../../dsa/hashing/">Hashing</a></li><li><a href="../../sql/sql-crud/">SQL CRUD</a></li><li><a href="../../sql/keys-constraints/">Keys</a></li><li><a href="../../spring/rest-controller/">REST controller</a></li><li><a href="../../system-design/idempotency/">Idempotency</a></li></ul>
+<p>Queue wale chapter se line ka order lo. Jo pehle insert hua, woh pehle nikalta hai. Yahan order memory ki list se nahi aata. Order created time se aata hai, kyunki process restart pe memory ki list mit jaati hai.</p>
+<p>Hashing se student id ko dhoondhne ka tarika yaad karo. Aapko ek student ka open token jaldi chahiye. Poori table har call pe aankh se mat gino.</p>
+<p>SQL CRUD se row insert, read, aur update karna aata hai. Token delete mat karna. State badlo, taaki baad mein pata rahe token hua kya.</p>
+<p>Keys wale chapter se unique rule lo. Unique key database ko doosri open row likhne se rokta hai. Aapka if check akela kaafi nahi, kyunki do requests ek saath aa sakti hain.</p>
+<p>REST controller se teen calls ko alag path do. Issue, next, aur cancel ek hi method mein mat gholo.</p>
+<p>Idempotency wale chapter se yeh line lo. Same kaam do baar karne pe naya asar nahi. Yahan same kaam ka matlab hai usi student ka dobara issue.</p>
 <h2 id="hi-architecture"><a href="#hi-architecture">Architecture</a></h2>
+<p>Diagram mein teen log hain. Student token maangta hai. Desk row likhti hai. Counter sabse purana open token uthata hai.</p>
 <figure class="fig"><figcaption><strong>One open token</strong><span>The student asks the desk. The desk writes one open token, and the counter serves the oldest one.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 326 58" role="img" aria-label="One open token"><title>One open token</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="204.0" y1="21.0" x2="229.0" y2="21.0" /><polygon class="fig__head" points="236.0,21.0 229.0,25.0 229.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">student</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="94.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="155.0" y="21.0">token desk</tspan></text><rect class="fig__box" x="238.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="274.0" y="21.0">counter</tspan></text></svg></figure>
+<p>Student sirf apna id bhejta hai. Woh token number khud nahi banata. Desk database mein dekhti hai ki is student ka koi open token hai ya nahi. Hai to wahi row lautati hai. Nahi hai to ek nayi row likhti hai jiska state open hai.</p>
+<p>Counter next maangta hai. Desk open rows ko created time se sort karti hai aur sabse purani row ko served kar deti hai. Counter ko list ka poora dump nahi chahiye. Use ek token chahiye.</p>
+<p>Cancel student ki taraf se aata hai. Desk us id ki row tabhi cancelled karti hai jab state abhi open ho. Served row pe cancel kuch nahi badalta.</p>
+<p>Memory mein ek queue rakhna diagram ka hissa nahi hai. Sach row hai. Process band hokar khule to open token wahi rehne chahiye.</p>
 <h2 id="hi-data-and-api"><a href="#hi-data-and-api">Data and API</a></h2>
-<p><code>POST /tokens</code> student id leta hai aur wahi open token lautata hai. <code>POST /tokens/next</code> sabse purana open token serve karta hai. <code>POST /tokens/{id}/cancel</code> use band karta hai.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>POST /tokens</code> student id leta hai. Jawab mein open token aata hai. Pehli call nayi row banati hai. Doosri call, jab tak woh row open hai, wahi id deti hai.</p>
+<p><code>POST /tokens/next</code> sabse purana open token serve karta hai. Open row na ho to khali jawab do, koi purana served token mat uthana. Jawab mein token id aur student id hona chahiye, taaki counter ko pata ho plate kisko deni hai.</p>
+<p><code>POST /tokens/{id}/cancel</code> us token ko band karta hai. Sirf open state pe kaam karta hai. Cancel ke baad us student ka naya <code>POST /tokens</code> naya id dega.</p>
+<p>Token table ki columns yeh hain. Id, student id, state, created time. State teen values mein se ek hota hai. Open, served, ya cancelled. Created time database likhta hai, aapki memory ki ghadi nahi.</p>
+<p>Unique rule student id aur open state pe lagta hai. Matlab ek student ki ek hi open row ho sakti hai. Served aur cancelled rows kai ho sakti hain, kyunki kal ka token aur aaj ka token alag hain.</p>
+<p>Ek chhota din seedha chalao. Meera issue karti hai aur id 1 paati hai. Meera dubara issue karti hai aur phir id 1 paati hai. Arun issue karta hai aur id 2 paata hai. Next id 1 ko served karta hai, kyunki Meera pehle aayi thi. Meera cancel nahi kar sakti ab, kyunki state served hai. Arun cancel karta hai. Arun phir issue karta hai aur naya id paata hai.</p>
+<p>Stretch mein counter id aata hai. Tab table mein counter column jodna. Do counters ek hi open row ko served na karen. Woh lock ya unique update se aata hai. MVP mein yeh column mat jodo.</p>
 <h2 id="hi-milestones"><a href="#hi-milestones">Milestones</a></h2>
-<ol><li>Issue ek open token.</li></ol>
-<p>Ho gaya jab: doosri call wahi id deti hai.</p>
-<ol start="2"><li>Next purana token serve karta hai.</li></ol>
-<p>Ho gaya jab: do students mein pehla pehle aata hai.</p>
-<ol start="3"><li>Cancel ke baad naya token.</li></ol>
-<p>Ho gaya jab: cancel ke baad issue naya id deta hai.</p>
+<p>Har milestone ek chhota kaam hai. Neeche wali line tabhi sach hai jab aapne call karke dekha ho. Andaza kaafi nahi.</p>
+<ol><li>Issue ek open token. Ho gaya jab: doosri call wahi id deti hai.</li><li>Next purana token serve karta hai. Ho gaya jab: do students mein pehle aane wala pehle serve hota hai.</li><li>Cancel ke baad naya token. Ho gaya jab: cancel ke baad issue naya id deta hai.</li></ol>
+<p>Pehle milestone ke liye ek hi student id do baar bhejo. Body ka id same hona chahiye. Table mein open rows ek honi chahiye.</p>
+<p>Doosre milestone ke liye do students ko order mein issue karo. Beech mein next mat chhedo. Phir next ek baar chalao. Jo student pehle likha gaya tha, uska id aana chahiye. Doosri next call doosre student ko de.</p>
+<p>Teesre milestone ke liye open token cancel karo. Phir usi student se issue karo. Naya id aana chahiye. Purani row cancelled padi rehni chahiye, delete nahi.</p>
 <h2 id="hi-hints"><a href="#hi-hints">Hints</a></h2>
-<p>Token id database se lo. Memory list restart pe gayab ho jaati hai. Unique constraint ko error se pehchano, doosri row mat banao.</p>
-<p>Point 1. Token tabhi naya banta hai jab us student ka koi open token na ho. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Serve hamesha sabse purane open token pe hota hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Dobara issue dabane se doosra token nahi banta. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Cancel sirf open token ko band karta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. SQL unique key student aur open state pe lagti hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. MVP mein ek counter hai. Stretch mein kai counters hain. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Token id database se lo. Memory ki list restart pe gayab ho jaati hai. Isliye id ko <code>ArrayList</code> mein rakhna source of truth nahi hai.</p>
+<p>Pehle padho, phir likho. Agar open row mil jaaye to wahi lautao. Insert tabhi karo jab open row na ho. Do requests ek saath insert karein to unique key ek ko rok degi. Us error ko pehchano. Doosri row mat banao. Jo row pehle se hai, use padh kar lautao.</p>
+<p>Created time ko <code>ORDER BY</code> mein use karo. List ke index pe bharosa mat karo. Index us order ko yaad nahi rakhta jis order mein log aaye the, agar aap beech mein cancel karte ho.</p>
+<p>Cancel mein state ka check SQL ke update ke saath rakho. Pehle padh kar phir alag query se update karoge to beech mein next usi row ko serve kar sakta hai. Update tabhi ek row badle jab state abhi open ho.</p>
+<p>Stretch ka counter id abhi mat likho. MVP ki teen calls test se pass hon, tab column jodna. Warna aap ek hi bug ko do jagah dhoondhte rahoge.</p>
 <h2 id="hi-testing-and-deployment"><a href="#hi-testing-and-deployment">Testing and deployment</a></h2>
-<p>Ek student ko do baar issue karo aur body ka id same ho. Do students ke baad next pehle wale ko de. Cancel ke baad wahi student naya token le sake.</p>
-<p>Point 1. Token tabhi naya banta hai jab us student ka koi open token na ho. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Serve hamesha sabse purane open token pe hota hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Dobara issue dabane se doosra token nahi banta. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Cancel sirf open token ko band karta hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. SQL unique key student aur open state pe lagti hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. MVP mein ek counter hai. Stretch mein kai counters hain. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>Test mein wahi teen calls chalao jo counter chalata hai. Ek student ko do baar issue karo aur body ka id same ho. Do students ke baad next pehle wale ko de. Cancel ke baad wahi student naya token le sake.</p>
+<p>Har test se pehle table saaf karo, ya naya database file lo. Purane open token agle test ko jhootha fail kara dete hain.</p>
+<p>Jo case fail hona chahiye, use bhi likho. Served token pe cancel se state na badle. Khali queue pe next koi purana id na de. Doosre student ka token pehle na aaye jab woh baad mein issue hua ho.</p>
+<p>Local pe ek database file rakho. Aapka laptop wahi file padhega. Docker tab jab stretch mein ek se zyada process ho, kyunki tab do process ek hi file ko galat tarah se pakad sakte hain. Health check tab pass hai jab process band karke kholo to open token wahi id pe pada ho.</p>
+<p>Log mein token id likho. Student ka naam log mein mat bikhrao. Id kaafi hai bug dhoondhne ke liye.</p>
 <h2 id="hi-resume"><a href="#hi-resume">Resume</a></h2>
+<p>Resume ki line wahi kaam bolti hai jo aapne chalaya hai. Bracket ke andar ka hissa aap bharte ho, jab aapne khud gin liya ho. Andaze wala number mat likho.</p>
 <ul><li>Canteen token desk banaya jisme ek student ka ek open token hota hai. Lunch pe <code>[your measured tokens]</code> tokens issue hue.</li><li>Dobara issue pe naya row nahi banta. Is measurement ko <code>[your duplicate-issue count]</code> se bharo.</li><li>Counter FIFO serve karta hai. Average wait <code>[your measured minutes]</code> tha.</li></ul>
+<p>Pehli line mein ginati un rows ki hai jo state open se aage badhi. Doosri line mein un calls ki ginati hai jinhone naya insert nahi kiya. Teesri line mein wait ka matlab hai created time se served time tak ka farq. Teenon numbers tab likho jab woh aapke run se aaye hon.</p>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Dobara issue pe kya hota hai?</summary><div class="qa__a prose"><p>Wahi open token laut ta hai. Nayi row unique key se rukti hai. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Next kis token ko leta hai?</summary><div class="qa__a prose"><p>Sabse purane open token ko. Memory order nahi, created time. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Stretch kya hai?</summary><div class="qa__a prose"><p>Kai counters. MVP ek counter hai. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
+<details class="note qa" id="hi-q1"><summary>Dobara issue pe kya hota hai?</summary><div class="qa__a prose"><p>Wahi open token wapas aata hai. Nayi row nahi banti. Unique key student aur open state pe lagi hoti hai, isliye doosri open row database rok deta hai. Aap us error pe purani row padh kar wahi id dete ho. Yeh tab kaam karta hai jab do requests ek saath aayein aur aapka pehle wala if check dono ko naya lagne de.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Next kis token ko leta hai?</summary><div class="qa__a prose"><p>Sabse purane open token ko. Order memory ki list ka index nahi hai. Order created time hai, jo database mein pada hai. Served aur cancelled rows is call mein nahi aati. Open row na ho to aap koi purana token dobara serve nahi karte.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Cancel aur served mein farq kya hai?</summary><div class="qa__a prose"><p>Served ka matlab counter ne plate de di. Cancel ka matlab student ne token chhod diya, plate nahi li. Dono state ke baad woh row line mein nahi rehti. Farq yeh hai ki cancel ke baad wahi student naya token le sakta hai. Served row ko cancel se wapas open nahi karte.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Stretch kya hai, aur use MVP mein kyun nahi laate?</summary><div class="qa__a prose"><p>Stretch kai counters hain. MVP ek counter hai. Kai counters tab mushkil hote hain jab dono next ek hi open row ko served kar dein. Pehle ek counter ka idempotent issue aur FIFO next test se pakka karo. Uske baad counter column aur lock jodna, warna aap do alag bugs ko ek saath debug karoge.</p></div></details>
 <h2 id="hi-pitfalls"><a href="#hi-pitfalls">Pitfalls</a></h2>
-<ul><li>Memory queue ko source of truth maan lena.</li><li>Unique key ke bina do open tokens.</li><li>Cancel ke baad bhi next us token ko dena.</li><li>Stretch ke kai counters ko MVP mein ghusa dena.</li></ul></div>
+<ul><li>Memory ki queue ko sach maan lena. Restart ke baad open token gayab ho jaata hai, aur counter galat student ko plate de deta hai.</li><li>Unique key ke bina sirf if check rakhna. Do ek saath ki issue calls do open rows bana deti hain.</li><li>Cancel ke baad bhi next usi token ko dena. Next ko sirf open state dikhni chahiye.</li><li>Served token ko cancel se dubara open kar dena. Plate mil chuki hai, line mein wapas nahi aani chahiye.</li><li>Kai counters ko MVP mein ghusa dena. Ek counter ka rule toot jaaye to aapko pata nahi chalega bug kahan hai.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../gate-log/"><span>Agla</span><strong>Gate log</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 1 of 10</p>
-      <p class="lede">One open token per student. The counter serves the oldest token.</p>
+      <p class="lede">One student has one open token, and the counter serves the oldest token first.</p>
       <ul class="meta">
-        <li>7 min read</li>
+        <li>10 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=canteen-token">canteen-token</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-features">Features</a></li><li><a href="#en-chapters">Chapters</a></li><li><a href="#en-architecture">Architecture</a></li><li><a href="#en-data-and-api">Data and API</a></li><li><a href="#en-milestones">Milestones</a></li><li><a href="#en-hints">Hints</a></li><li><a href="#en-testing-and-deployment">Testing and deployment</a></li><li><a href="#en-resume">Resume</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Two people in a canteen must not take the same plate, and the line order has to be visible. This is not a CRUD list. It is a queue where one student has one open token. In a Java backend interview you can show FIFO, an idempotent issue, and one SQL unique key.</p>
-<p>Point 1. A new token is created only when that student has no open token. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. Serve always takes the oldest open token. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. Pressing issue again does not create a second token. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. Cancel closes only an open token. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The SQL unique key sits on the student and the open state. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The MVP has one counter. The stretch has many counters. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>A canteen has a line. Each student gets a token. The token is a row that says this student is waiting for a plate.</p>
+<p>While that token is open, the same student must not get a second token. Two open tokens leave the counter unsure who came first. The plate goes to the wrong person.</p>
+<p>Serve means closing the oldest open token and handing over the plate. The student who arrived first is served first. That order is called FIFO, which means first in, first out.</p>
+<p>Pressing issue again must not create a new token. The same open token must come back. That behaviour is called idempotent. Idempotent means a second identical call does not create a new effect.</p>
+<p>Cancel closes only an open token. After cancel, that student can take a new token. A served token is not opened again by cancel.</p>
+<p>This is not a plain list where you only add rows. In an interview you can say three rules on their own. One open token for each student. The oldest token goes first. A repeated issue returns the same id.</p>
 <h2 id="en-features"><a href="#en-features">Features</a></h2>
+<p>This section splits the first version from the extra work. The MVP is the small version that runs on one counter. The stretch is what you add after the MVP works. Build the MVP first. Add many counters only after the one-counter rules pass their tests.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>What</td><td>One counter, one open token</td><td>Many counters</td></tr><tr><td>API</td><td>issue, next, cancel</td><td>next with a counter id</td></tr><tr><td>Data</td><td>token row, unique open student</td><td>a counter column</td></tr><tr><td>Done</td><td>A second issue returns the same id</td><td>Two counters do not serve one token</td></tr></tbody></table>
+<p>The last row of the table says when a version is finished. The MVP is finished when a second issue returns the same id. The stretch is finished when two counters do not serve the same token.</p>
 <h2 id="en-chapters"><a href="#en-chapters">Chapters</a></h2>
+<p>These links are earlier lessons whose ideas show up at this desk. Do not reread a whole lesson. Take only the part named under the list.</p>
 <ul><li><a href="../../dsa/queue-deque/">Queues</a></li><li><a href="../../dsa/hashing/">Hashing</a></li><li><a href="../../sql/sql-crud/">SQL CRUD</a></li><li><a href="../../sql/keys-constraints/">Keys</a></li><li><a href="../../spring/rest-controller/">REST controller</a></li><li><a href="../../system-design/idempotency/">Idempotency</a></li></ul>
+<p>From the queue lesson, take the order of a line. The first insert is the first removal. Here the order does not come from a list in memory. It comes from the created time, because a restart wipes a memory list.</p>
+<p>From hashing, remember how you find one student id quickly. You need that student's open token. Do not scan the whole table by eye on every call.</p>
+<p>From SQL CRUD, you already know how to insert, read, and update a row. Do not delete a token. Change the state, so you can still see what happened to it.</p>
+<p>From the keys lesson, take the unique rule. A unique key stops the database from writing a second open row. Your own if-check is not enough, because two requests can arrive together.</p>
+<p>From the REST controller lesson, give the three calls separate paths. Do not mix issue, next, and cancel into one method.</p>
+<p>From the idempotency lesson, take this line. Doing the same work twice does not create a new effect. Here the same work means issuing again for the same student.</p>
 <h2 id="en-architecture"><a href="#en-architecture">Architecture</a></h2>
+<p>The diagram has three parts. The student asks for a token. The desk writes a row. The counter takes the oldest open token.</p>
 <figure class="fig"><figcaption><strong>One open token</strong><span>The student asks the desk. The desk writes one open token, and the counter serves the oldest one.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 326 58" role="img" aria-label="One open token"><title>One open token</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="204.0" y1="21.0" x2="229.0" y2="21.0" /><polygon class="fig__head" points="236.0,21.0 229.0,25.0 229.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">student</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="94.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="155.0" y="21.0">token desk</tspan></text><rect class="fig__box" x="238.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="274.0" y="21.0">counter</tspan></text></svg></figure>
+<p>The student sends only an id. The student does not invent the token number. The desk looks in the database for an open token for that student. If one exists, the desk returns that row. If none exists, the desk writes a new row whose state is open.</p>
+<p>The counter asks for next. The desk sorts open rows by created time and marks the oldest one served. The counter does not need a dump of the whole list. It needs one token.</p>
+<p>Cancel comes from the student. The desk marks that id cancelled only when the state is still open. Cancel does not change a served row.</p>
+<p>A queue kept in memory is not part of this picture. The row is the truth. After the process stops and starts, the open token must still be there.</p>
 <h2 id="en-data-and-api"><a href="#en-data-and-api">Data and API</a></h2>
-<p><code>POST /tokens</code> takes a student id and returns the same open token. <code>POST /tokens/next</code> serves the oldest open token. <code>POST /tokens/{id}/cancel</code> closes it.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>POST /tokens</code> takes a student id. The answer is the open token. The first call creates a row. The second call, while that row is open, returns the same id.</p>
+<p><code>POST /tokens/next</code> serves the oldest open token. If there is no open row, return an empty answer. Do not pick up an old served token. The answer should include the token id and the student id, so the counter knows who gets the plate.</p>
+<p><code>POST /tokens/{id}/cancel</code> closes that token. It works only on the open state. After cancel, a new <code>POST /tokens</code> for that student returns a new id.</p>
+<p>The token table has these columns: id, student id, state, and created time. The state is one of three values: open, served, or cancelled. The database writes the created time. A clock in memory does not.</p>
+<p>The unique rule sits on the student id together with the open state. That means one student can have only one open row. Served and cancelled rows can repeat, because yesterday's token and today's token are different rows.</p>
+<p>Run a short day instead of guessing. Meera issues and receives id 1. Meera issues again and receives id 1 again. Arun issues and receives id 2. Next marks id 1 served, because Meera arrived first. Meera cannot cancel now, because the state is served. Arun cancels. Arun issues again and receives a new id.</p>
+<p>In the stretch, a counter id arrives. Then you add a counter column. Two counters must not mark the same open row served. That needs a lock or an update that only one caller can win. Do not add this column in the MVP.</p>
 <h2 id="en-milestones"><a href="#en-milestones">Milestones</a></h2>
-<ol><li>Issue one open token.</li></ol>
-<p>Done when: the second call returns the same id.</p>
-<ol start="2"><li>Next serves the older token.</li></ol>
-<p>Done when: with two students the earlier one comes first.</p>
-<ol start="3"><li>A new token after cancel.</li></ol>
-<p>Done when: after cancel, issue returns a new id.</p>
+<p>Each milestone is a small piece of work. The line under it is true only after you have made the call and looked at the result.</p>
+<ol><li>Issue one open token. Done when: the second call returns the same id.</li><li>Next serves the older token. Done when: with two students, the one who arrived first is served first.</li><li>A new token after cancel. Done when: after cancel, issue returns a new id.</li></ol>
+<p>For the first milestone, send one student id twice. The id in the body must match. The table must contain one open row.</p>
+<p>For the second milestone, issue for two students in order. Do not call next in between. Then call next once. The student who was written first must come back. A second next call must return the other student.</p>
+<p>For the third milestone, cancel the open token. Then issue for the same student. A new id must come back. The old row must stay cancelled. Do not delete it.</p>
 <h2 id="en-hints"><a href="#en-hints">Hints</a></h2>
-<p>Take the token id from the database. A memory list disappears on restart. Recognise the unique constraint as the signal to return the existing row.</p>
-<p>Point 1. A new token is created only when that student has no open token. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. Serve always takes the oldest open token. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. Pressing issue again does not create a second token. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. Cancel closes only an open token. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The SQL unique key sits on the student and the open state. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The MVP has one counter. The stretch has many counters. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Take the token id from the database. A list in memory disappears on restart. That is why an <code>ArrayList</code> is not the source of truth.</p>
+<p>Read first, then write. If an open row is already there, return it. Insert only when no open row exists. If two requests insert together, the unique key stops one of them. Treat that error as a signal. Do not build a second row. Read the row that is already there and return it.</p>
+<p>Use created time in <code>ORDER BY</code>. Do not trust the index of a list. The index forgets the arrival order once you cancel a row in the middle.</p>
+<p>Keep the state check on the cancel update itself. If you read first and update in a later query, next can serve that same row in between. The update should change a row only when the state is still open.</p>
+<p>Do not write the stretch counter id yet. Let the three MVP calls pass their tests, then add the column. Otherwise you will hunt one bug in two places.</p>
 <h2 id="en-testing-and-deployment"><a href="#en-testing-and-deployment">Testing and deployment</a></h2>
-<p>Issue twice for one student and the body id stays the same. After two students, next returns the earlier one. After cancel, that student can take a new token.</p>
-<p>Point 1. A new token is created only when that student has no open token. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. Serve always takes the oldest open token. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. Pressing issue again does not create a second token. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. Cancel closes only an open token. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The SQL unique key sits on the student and the open state. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The MVP has one counter. The stretch has many counters. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>In tests, call the same three paths the counter uses. Issue twice for one student and the id in the body stays the same. After two students, next returns the earlier one. After cancel, that student can take a new token.</p>
+<p>Clear the table before each test, or use a fresh database file. Old open tokens make the next test fail for a false reason.</p>
+<p>Also write the cases that must fail. Cancel on a served token must not change the state. Next on an empty queue must not return an old id. The second student's token must not come out first when that student issued later.</p>
+<p>Keep one database file on your machine. Your laptop reads that file. Use Docker when the stretch has more than one process, because two processes can grab one file in a bad way. The health check passes when you stop the process, start it, and the open token is still on the same id.</p>
+<p>Log the token id. Do not scatter the student's name through the log. The id is enough to find a bug.</p>
 <h2 id="en-resume"><a href="#en-resume">Resume</a></h2>
+<p>A resume line should say only what you ran. The text inside the brackets is a blank. You fill it after you count the result yourself. Do not write a guessed number.</p>
 <ul><li>Built a canteen token desk where one student has one open token. At lunch it issued <code>[your measured tokens]</code> tokens.</li><li>A repeated issue does not insert a new row. Fill this with <code>[your duplicate-issue count]</code>.</li><li>The counter serves FIFO. The average wait was <code>[your measured minutes]</code>.</li></ul>
+<p>The first blank counts rows that moved on from the open state. The second blank counts calls that did not insert a new row. The third blank is the gap from created time to served time. Write all three numbers only when they come from your own run.</p>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>What happens on a second issue?</summary><div class="qa__a prose"><p>The same open token comes back. The unique key stops a new row. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Which token does next take?</summary><div class="qa__a prose"><p>The oldest open token. Not memory order, the created time. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
-<details class="note qa" id="en-q3"><summary>What is the stretch?</summary><div class="qa__a prose"><p>Many counters. The MVP is one counter. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
+<details class="note qa" id="en-q1"><summary>What happens on a second issue?</summary><div class="qa__a prose"><p>The same open token comes back. A new row is not created. The unique key sits on the student and the open state, so the database stops a second open row. On that error you read the old row and return the same id. This still works when two requests arrive together and your earlier if-check would have treated both as new.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Which token does next take?</summary><div class="qa__a prose"><p>Next takes the oldest open token. The order is not the index of a list in memory. The order is the created time stored in the database. Served and cancelled rows are not part of this call. If no row is open, you do not serve an old token again.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What is the difference between cancel and served?</summary><div class="qa__a prose"><p>Served means the counter handed over the plate. Cancel means the student gave up the token and did not take a plate. After either state, that row is no longer in the line. The difference is that after cancel the same student can take a new token. You do not open a served row again through cancel.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What is the stretch, and why does it stay out of the MVP?</summary><div class="qa__a prose"><p>The stretch is many counters. The MVP is one counter. Many counters become hard when both of them mark the same open row served. First make idempotent issue and FIFO next solid for one counter. After that, add the counter column and the lock. If you add them earlier, you will debug two bugs at the same time.</p></div></details>
 <h2 id="en-pitfalls"><a href="#en-pitfalls">Pitfalls</a></h2>
-<ul><li>Treating a memory queue as the source of truth.</li><li>Allowing two open tokens because the unique key is missing.</li><li>Letting next serve a token after cancel.</li><li>Pulling many counters into the MVP.</li></ul></div>
+<ul><li>Treating a memory queue as the truth. After a restart the open token is gone, and the counter gives the plate to the wrong student.</li><li>Relying on an if-check without a unique key. Two issue calls at the same moment create two open rows.</li><li>Letting next return a token after cancel. Next should see only the open state.</li><li>Opening a served token again through cancel. The plate was already given, so that token must not rejoin the line.</li><li>Pulling many counters into the MVP. If the one-counter rule breaks, you cannot tell where the bug is.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><span></span><a class="pager__next" href="../gate-log/"><span>Next</span><strong>Gate log</strong></a></nav>
     </div>

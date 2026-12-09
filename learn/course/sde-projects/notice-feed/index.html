@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Notice feed — SDE Projects" data-title-en="Notice feed — SDE Projects" data-desc-hi="Chhote hostel ka notice har member ki list mein. Bada notice ek baar, pull se." data-desc-en="A small hostel notice is copied into each member list. A large notice is stored once and pulled." data-chapter="true">
+<html lang="hi" data-title-hi="Notice feed — SDE Projects" data-title-en="Notice feed — SDE Projects" data-desc-hi="Chhote hostel mein notice har member ki list mein copy hota hai, aur bade hostel mein notice ek baar save hota hai." data-desc-en="In a small hostel the notice is copied into each member list, and in a large hostel the notice is saved once." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Notice feed — SDE Projects</title>
-  <meta name="description" content="Chhote hostel ka notice har member ki list mein. Bada notice ek baar, pull se.">
+  <meta name="description" content="Chhote hostel mein notice har member ki list mein copy hota hai, aur bade hostel mein notice ek baar save hota hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,121 +88,139 @@
       <h1><span class="lang-hi">Notice feed</span><span class="lang-en">Notice feed</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 5 of 10</p>
-      <p class="lede">Chhote hostel ka notice har member ki list mein. Bada notice ek baar, pull se.</p>
+      <p class="lede">Chhote hostel mein notice har member ki list mein copy hota hai, aur bade hostel mein notice ek baar save hota hai.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=notice-feed">notice-feed</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-features">Features</a></li><li><a href="#hi-chapters">Chapters</a></li><li><a href="#hi-architecture">Architecture</a></li><li><a href="#hi-data-and-api">Data and API</a></li><li><a href="#hi-milestones">Milestones</a></li><li><a href="#hi-hints">Hints</a></li><li><a href="#hi-testing-and-deployment">Testing and deployment</a></li><li><a href="#hi-resume">Resume</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Notice board pe har post ko har bande ki list mein copy karna mehnga ho jaata hai jab hostel bada ho. Chhote group mein fanout theek hai. Bade group mein ek copy aur pull. Yeh news feed ka chhota roop hai, kisi company ka clone nahi.</p>
-<p>Point 1. Chhote group mein har member ki inbox row. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Bada group ek notice row aur cursor. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Pagination cursor se, offset gehra nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Read cursor alag column hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP chhota group. Stretch bada group pull. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Author id notice pe hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Notice board pe ek post ko har member ki list mein copy karna tab theek hai jab group chhota ho. Hostel bada ho to wahi copy mehngi ho jaati hai. Ek notice bahut si rows ban jaati hai, aur ek likhai ruk jaati hai.</p>
+<p>Chhote group ka tarika fanout hai. Fanout ka matlab hai notice ki ek copy har member ki inbox row mein likhna. Member apni list padhta hai. Use poore hostel ki notices mein se apni nahi chhantni padti.</p>
+<p>Bade group ka tarika pull hai. Notice ek baar save hota hai. Har member agla page khud maangta hai. Page ka cursor last notice id hai jo member ne dekhi. Cursor ka matlab hai yahin tak main padh chuka hoon. Agla page us id ke baad ki notices hai.</p>
+<p>Offset se gehra page mat lo. Offset ka matlab hai itni rows chhod kar aage padho. Beech mein nayi notice aa jaaye to page ki shuruaat hil jaati hai, aur gehra number dheere padhta hai.</p>
+<p>Read cursor alag column hai. Use notice ki row mein mat gholo. Har member ka padha hua hissa alag hota hai.</p>
+<p>MVP chhota group hai. Stretch bada group ka pull hai. Yeh aapke hostel ka board hai. Kisi company ke feed ke andar ka design yahan claim mat karo.</p>
 <h2 id="hi-features"><a href="#hi-features">Features</a></h2>
+<p>Is section mein pehle chhota group banta hai. Bada group tab aata hai jab fanout ka test pass ho.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>Kya</td><td>Chhota group fanout</td><td>Bada group pull</td></tr><tr><td>API</td><td>post notice, get feed</td><td>cursor page</td></tr><tr><td>Data</td><td>inbox rows</td><td>one notice plus cursor</td></tr><tr><td>Done</td><td>Har member ko ek row</td><td>Bada group ek write</td></tr></tbody></table>
+<p>MVP tab khatam hai jab har member ki ek inbox row ban jaaye. Stretch tab khatam hai jab bada group ek notice likhe, har member ki copy nahi.</p>
 <h2 id="hi-chapters"><a href="#hi-chapters">Chapters</a></h2>
+<p>In links se feed ka hissa lo, company ki kahani nahi.</p>
 <ul><li><a href="../../system-design/news-feed/">News feed</a></li><li><a href="../../system-design/pagination/">Pagination</a></li><li><a href="../../sql/indexes/">Indexes</a></li><li><a href="../../spring/rest-controller/">REST</a></li><li><a href="../../dsa/queue-deque/">Queues</a></li></ul>
+<p>News feed se fanout aur pull ka farq lo. Chhote group mein copy. Bade group mein ek row aur padhne wala khud aata hai. Wahan jo company example ho, use apne hostel ka fact mat bana dena.</p>
+<p>Pagination se cursor lo. Last id ke baad ki rows agla page hain. Offset ka gehra page yahan mat laao.</p>
+<p>Indexes se woh column lo jis par feed query chalti hai. Inbox ke liye member id aur notice id. Pull ke liye group id aur notice id. Bina index ke har page poori table ghumegi.</p>
+<p>REST se post aur get alag rakho. Page ka cursor query string mein aata hai, body mein nahi.</p>
+<p>Queues se order yaad karo. Nayi notice purani ke peeche nahi aani chahiye. Order created time ya id ka hai, memory ki list ka nahi.</p>
 <h2 id="hi-architecture"><a href="#hi-architecture">Architecture</a></h2>
+<p>Diagram mein author notice likhta hai. Chhote hostel mein store har inbox mein copy karta hai. Bade hostel mein ek notice rehti hai, aur member agla page khinchta hai.</p>
 <figure class="fig"><figcaption><strong>Copy or pull</strong><span>A small hostel copies the notice into each inbox. A large hostel stores one notice and each member pulls the next page.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 376 58" role="img" aria-label="Copy or pull"><title>Copy or pull</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="218.0" y1="21.0" x2="243.0" y2="21.0" /><polygon class="fig__head" points="250.0,21.0 243.0,25.0 243.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">author</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="162.0" y="21.0">notice store</tspan></text><rect class="fig__box" x="252.0" y="0.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="306.0" y="21.0">member inbox</tspan></text></svg></figure>
+<p>Author text aur group id bhejta hai. Store group ka size dekhta hai. Size aapke code ki constant se chhota ho to har member ki inbox row likhti hai. Constant se bada ho to sirf notice ki ek row likhti hai. Yeh constant aap choose karte ho aur comment mein likhte ho. Koi fixed universal number nahi hai.</p>
+<p>Member feed maangta hai. Chhote group mein jawab uski inbox rows hain. Bade group mein jawab us group ki notices hain jo uske cursor ke baad aati hain. Dono shapes ek hi get se aa sakti hain, lekin andar ka query alag hai. Client ko page ka next cursor milta hai.</p>
+<p>Read cursor member ki apni row pe hai. Notice ki row pe nahi. Do members ek hi notice ko alag time pe padh sakte hain.</p>
 <h2 id="hi-data-and-api"><a href="#hi-data-and-api">Data and API</a></h2>
-<p><code>POST /notices</code> text aur group id leta hai. <code>GET /feed?cursor=</code> agla page deta hai.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>POST /notices</code> text aur group id leta hai. Author id notice pe likha jaata hai, body se aane wale kisi bhi naam pe bharosa mat karo jab aapke paas login ka user ho. MVP mein author id seedha bhej sakte ho, lekin column notice pe hi hai.</p>
+<p><code>GET /feed?cursor=</code> agla page deta hai. Cursor khali ho to pehla page. Cursor ho to us id ke baad ki notices. Page ka size chhota rakho aur use constant banao. Jawab mein notices aur agla cursor hota hai. Agla page na ho to cursor khali hota hai.</p>
+<p>Chhote group ki tables yeh hain. Notice mein id, author id, group id, text, created time. Inbox mein member id aur notice id. Bade group mein inbox rows nahi banti. Read cursor alag table mein member id aur last notice id hai.</p>
+<p>Cutoff code mein ek named constant hai. Comment mein likho ki is se chhota group fanout hai aur is se bada pull hai. Resume pe woh number tab aayega jab aapne use choose kiya ho. Yahan koi company ka number mat likho.</p>
+<p>Ek chhota case chalao. Group mein Meera aur Arun hain. Aap notice post karte ho. Inbox mein do rows hoti hain. Meera feed bina cursor ke pehla page leti hai. Woh last id ko cursor bana kar dubara feed maangti hai. Doosra page pehli notice ko top pe nahi laata. Read cursor save ho to wahi notice dubara top pe nahi aati.</p>
 <h2 id="hi-milestones"><a href="#hi-milestones">Milestones</a></h2>
-<ol><li>Chhote group mein fanout.</li></ol>
-<p>Ho gaya jab: har member ki ek inbox row.</p>
-<ol start="2"><li>Feed page.</li></ol>
-<p>Ho gaya jab: cursor ke baad agla page.</p>
-<ol start="3"><li>Read cursor.</li></ol>
-<p>Ho gaya jab: dubara wahi notice top pe nahi.</p>
+<p>Har line tab sach hai jab aapne rows gin li hon.</p>
+<ol><li>Chhote group mein fanout. Ho gaya jab: har member ki ek inbox row ho.</li><li>Feed ka page. Ho gaya jab: cursor ke baad agla page aaye.</li><li>Read cursor. Ho gaya jab: wahi notice dubara top pe na aaye.</li></ol>
+<p>Pehle check mein do members pe ek post ke baad inbox rows do hon. Doosre check mein pehle page ka last id cursor ban kar doosra page de, aur pehli notice doosre page mein na ho. Teesre check mein read cursor save karo aur feed dubara lo. Padhi hui notice top pe na ho.</p>
 <h2 id="hi-hints"><a href="#hi-hints">Hints</a></h2>
-<p>Cursor ko last id banao. Offset 100000 mat chhodo. Group size ka cutoff code mein constant rakho aur comment karo.</p>
-<p>Point 1. Chhote group mein har member ki inbox row. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Bada group ek notice row aur cursor. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Pagination cursor se, offset gehra nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Read cursor alag column hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP chhota group. Stretch bada group pull. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Author id notice pe hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Cursor ko last id banao. <code>offset</code> mein bada number mat chhodo. Nayi row beech mein aaye to offset wala page do notice chhod sakta hai ya ek notice do baar dikha sakta hai. Id ke baad wali query stable rehti hai jab id badhti ho.</p>
+<p>Group size ka cutoff ek constant rakho. Har request pe magic number mat likho. Comment mein likho ki number aapne practice ke liye choose kiya hai. Baad mein badalna ho to ek jagah badlega.</p>
+<p>Fanout ko ek transaction mein likho. Notice row aur saari inbox rows ek saath commit hon. Aadha fanout yeh dikhata hai ki kuch members ko notice mili aur kuch ko nahi.</p>
+<p>Read cursor ko notice update mat banao. <code>last_read_id</code> member ki row pe ho. Notice ki row sab members mein same rehti hai.</p>
+<p>Bade group ko MVP ke bina mat shuru karo. Pehle do members ki inbox sahi ho. Phir cutoff ke upar ek notice aur zero inbox rows check karo.</p>
+<p>Index member id pe aur group id plus notice id pe rakho. Bina index ke feed theek dikhegi aur dheere hogi, lekin dheere hone ka number aap tab likhoge jab aapne khud naapa ho.</p>
 <h2 id="hi-testing-and-deployment"><a href="#hi-testing-and-deployment">Testing and deployment</a></h2>
-<p>Do members pe post ke baad do inbox rows. Cursor ke bina pehla page. Cursor ke saath doosra.</p>
-<p>Point 1. Chhote group mein har member ki inbox row. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Bada group ek notice row aur cursor. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Pagination cursor se, offset gehra nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Read cursor alag column hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP chhota group. Stretch bada group pull. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Author id notice pe hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>Do members pe post ke baad do inbox rows. Cursor ke bina pehla page, usi order mein jis order mein notices bani. Cursor ke saath doosra page, bina pehli notice ke.</p>
+<p>Ek member ka read doosre member ka page na badle. Read cursor alag hai.</p>
+<p>Cutoff se bade group pe post ke baad notice rows ek hon aur inbox rows zero hon. Yeh stretch ka test hai. MVP pass hone se pehle ise fail mat maano.</p>
+<p>Local pe ek database file rakho. Docker tab jab stretch mein padhne wale aur likhne wale alag process hon. Health check tab pass hai jab restart ke baad wahi notices aur wahi inbox rows dikhein. Memory ki feed restart pe khali ho jaati hai.</p>
 <h2 id="hi-resume"><a href="#hi-resume">Resume</a></h2>
+<p>Bracket tab bharo jab aapne apne run se gin liya ho. Cutoff woh number hai jo aapne constant mein choose kiya, koi bahar ka claim nahi.</p>
 <ul><li>Hostel notice feed banaya. Chhote group mein fanout. <code>[your measured notices]</code> notices gaye.</li><li>Feed cursor pagination use karta hai. Typical page <code>[your measured page size]</code> tha.</li><li>Bade group ka stretch ek copy rakhta hai. Cutoff <code>[your chosen member cutoff]</code> members tha.</li></ul>
+<p>Pehli ginati post hui notices ki hai. Doosri us page size ki hai jo aapne constant mein rakha aur test mein dekha. Teesri woh cutoff hai jo aapne code mein likha. Inhe andaza mat banao.</p>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Fanout kab?</summary><div class="qa__a prose"><p>Jab members kam hon. Har ek ki row. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Pull kab?</summary><div class="qa__a prose"><p>Jab group cutoff se bada ho. Ek notice row. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Cursor kya hai?</summary><div class="qa__a prose"><p>Akhri id. Offset nahi. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
+<details class="note qa" id="hi-q1"><summary>Fanout kab use karte ho?</summary><div class="qa__a prose"><p>Fanout tab use hota hai jab group chhota ho. Har member ki ek inbox row likhi jaati hai, isliye member apni list seedha padh leta hai. Group bada ho to yeh copy har post pe bahut si rows banati hai. Cutoff aapke code ki constant hai, jise aapne khud choose kiya hai. Kisi company ka andar ka number yahan mat batao.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Pull kab use karte ho?</summary><div class="qa__a prose"><p>Pull tab use hota hai jab group cutoff se bada ho. Notice ek baar likhi jaati hai. Har member feed maangta hai aur cursor ke baad ka page leta hai. Inbox ki copy nahi banti. Isse ek post ek write rehti hai. Member ka padha hua hissa alag read cursor mein hai, notice ki row mein nahi.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Cursor kya hai, aur offset kyun nahi?</summary><div class="qa__a prose"><p>Cursor aakhri notice ki id hai jo is page pe gayi. Agla page us id ke baad ki rows hai. Offset itni rows chhod kar padhta hai. Beech mein nayi notice aa jaaye to offset wala page hil jaata hai, aur bahut bada offset dheere chalta hai. Id badhti rahe to cursor wali query wahi notices dobara top pe nahi laati.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Yeh kisi company ka feed kyun nahi hai?</summary><div class="qa__a prose"><p>Yeh aapke hostel ka notice board hai. Fanout aur pull do tarike hain jo aapne chhote aur bade group ke liye choose kiye. Inse yeh nahi pata chalta ki koi company apna feed andar se kaise rakhti hai. Interview mein apna cutoff, apna cursor, aur apni inbox row batao. Unka internal design mat bolo.</p></div></details>
 <h2 id="hi-pitfalls"><a href="#hi-pitfalls">Pitfalls</a></h2>
-<ul><li>Har group pe fanout.</li><li>Offset se gehra page.</li><li>Read cursor ko notice row mein gholna.</li><li>Company feed ka internal claim.</li></ul></div>
+<ul><li>Har group pe fanout kar dena. Bada group ek post ko bahut si rows bana deta hai.</li><li>Offset se gehra page nikalna. Nayi notice aate hi page hil jaata hai.</li><li>Read cursor ko notice ki row mein ghol dena. Har member ka padha hua hissa alag hota hai.</li><li>Kisi company ke feed ka internal design fact ki tarah bol dena. Yeh aapka hostel board hai.</li><li>Aadha fanout commit kar dena. Kuch members ko notice milti hai aur kuch ko nahi.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../exam-seating/"><span>Pichla</span><strong>Exam seating</strong></a><a class="pager__next" href="../shuttle-board/"><span>Agla</span><strong>Shuttle board</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 5 of 10</p>
-      <p class="lede">A small hostel notice is copied into each member list. A large notice is stored once and pulled.</p>
+      <p class="lede">In a small hostel the notice is copied into each member list, and in a large hostel the notice is saved once.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=notice-feed">notice-feed</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-features">Features</a></li><li><a href="#en-chapters">Chapters</a></li><li><a href="#en-architecture">Architecture</a></li><li><a href="#en-data-and-api">Data and API</a></li><li><a href="#en-milestones">Milestones</a></li><li><a href="#en-hints">Hints</a></li><li><a href="#en-testing-and-deployment">Testing and deployment</a></li><li><a href="#en-resume">Resume</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>Copying every notice into every person's list gets expensive when the hostel is large. Fanout is fine for a small group. A large group stores one copy and pulls. This is a small form of a news feed, not a clone of a company.</p>
-<p>Point 1. A small group gets an inbox row per member. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. A large group stores one notice row and a cursor. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. Pagination uses a cursor, not a deep offset. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. The read cursor is a separate column. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is the small group. The stretch is the large-group pull. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The author id sits on the notice. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Copying one post into every member's list is fine while the group is small. When the hostel is large, that copy gets expensive. One notice becomes a huge number of rows, and one write stalls.</p>
+<p>The small-group way is fanout. Fanout means writing one copy of the notice into each member's inbox row. The member reads their own list. They do not have to pick their notices out of the whole hostel.</p>
+<p>The large-group way is pull. The notice is saved once. Each member asks for the next page. The page cursor is the last notice id the member has seen. A cursor means I have read up to here. The next page is the notices after that id.</p>
+<p>Do not take a deep page with an offset. An offset means skip this many rows and then read. If a new notice arrives in the middle, the start of the page moves, and a deep number reads slowly.</p>
+<p>The read cursor is a separate column. Do not mix it into the notice row. What each member has read is different.</p>
+<p>The MVP is the small group. The stretch is pull for a large group. This is your hostel board. Do not claim the internal design of a company's feed.</p>
 <h2 id="en-features"><a href="#en-features">Features</a></h2>
+<p>This section builds the small group first. The large group comes after the fanout test passes.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>What</td><td>Small-group fanout</td><td>Large-group pull</td></tr><tr><td>API</td><td>post notice, get feed</td><td>a cursor page</td></tr><tr><td>Data</td><td>inbox rows</td><td>one notice plus a cursor</td></tr><tr><td>Done</td><td>Each member gets one row</td><td>A large group is one write</td></tr></tbody></table>
+<p>The MVP is finished when each member has one inbox row. The stretch is finished when a large group writes one notice, not a copy for each member.</p>
 <h2 id="en-chapters"><a href="#en-chapters">Chapters</a></h2>
+<p>From these links, take the feed idea, not a company story.</p>
 <ul><li><a href="../../system-design/news-feed/">News feed</a></li><li><a href="../../system-design/pagination/">Pagination</a></li><li><a href="../../sql/indexes/">Indexes</a></li><li><a href="../../spring/rest-controller/">REST</a></li><li><a href="../../dsa/queue-deque/">Queues</a></li></ul>
+<p>From the news feed lesson, take the difference between fanout and pull. A small group gets a copy. A large group gets one row, and the reader comes to it. If that lesson uses a company as an example, do not turn the example into a fact about your hostel.</p>
+<p>From pagination, take the cursor. The rows after the last id are the next page. Do not bring a deep offset page in here.</p>
+<p>From indexes, take the column the feed query uses. For an inbox, that is member id and notice id. For pull, that is group id and notice id. Without an index, every page walks the whole table.</p>
+<p>From REST, keep post and get apart. The page cursor arrives on the query string, not in the body.</p>
+<p>From queues, remember the order. A new notice should not appear behind an old one. The order is created time or id, not a list in memory.</p>
 <h2 id="en-architecture"><a href="#en-architecture">Architecture</a></h2>
+<p>In the diagram the author writes a notice. In a small hostel the store copies it into each inbox. In a large hostel one notice stays, and the member pulls the next page.</p>
 <figure class="fig"><figcaption><strong>Copy or pull</strong><span>A small hostel copies the notice into each inbox. A large hostel stores one notice and each member pulls the next page.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 376 58" role="img" aria-label="Copy or pull"><title>Copy or pull</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="218.0" y1="21.0" x2="243.0" y2="21.0" /><polygon class="fig__head" points="250.0,21.0 243.0,25.0 243.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">author</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="162.0" y="21.0">notice store</tspan></text><rect class="fig__box" x="252.0" y="0.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="306.0" y="21.0">member inbox</tspan></text></svg></figure>
+<p>The author sends text and a group id. The store looks at the group size. If the size is under the constant in your code, it writes an inbox row for each member. If the size is over the constant, it writes only one notice row. You choose that constant and you write it in a comment. There is no fixed universal number.</p>
+<p>The member asks for the feed. In a small group the answer is that member's inbox rows. In a large group the answer is the notices in that group that come after the member's cursor. Both shapes can arrive from one get, and the query inside is different. The client receives the next cursor for the page. If there is no next page, the cursor is empty.</p>
+<p>The read cursor sits on the member's own row. It does not sit on the notice row. Two members can read the same notice at different times.</p>
 <h2 id="en-data-and-api"><a href="#en-data-and-api">Data and API</a></h2>
-<p><code>POST /notices</code> takes text and a group id. <code>GET /feed?cursor=</code> returns the next page.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>POST /notices</code> takes text and a group id. The author id is written on the notice. Do not trust a name from the body once you have a logged-in user. In the MVP you may send the author id directly, and the column still lives on the notice.</p>
+<p><code>GET /feed?cursor=</code> returns the next page. An empty cursor means the first page. A cursor means the notices after that id. Keep the page size small and make it a constant. The answer contains the notices and the next cursor. If there is no next page, the cursor is empty.</p>
+<p>The small-group tables are these. A notice has id, author id, group id, text, and created time. An inbox has member id and notice id. A large group does not get inbox rows. The read cursor is a separate table with member id and last notice id.</p>
+<p>The cutoff is one named constant in code. The comment says a group under it is fanout and a group over it is pull. That number reaches the resume only after you have chosen it. Do not write a company's number here.</p>
+<p>Run one small case. The group has Meera and Arun. You post a notice. The inbox has two rows. Meera takes the first page with no cursor. She uses the last id as the cursor and asks for the feed again. The second page does not put the first notice at the top. Once the read cursor is saved, that notice does not sit at the top again.</p>
 <h2 id="en-milestones"><a href="#en-milestones">Milestones</a></h2>
-<ol><li>Fanout in a small group.</li></ol>
-<p>Done when: each member has one inbox row.</p>
-<ol start="2"><li>A feed page.</li></ol>
-<p>Done when: the next page follows the cursor.</p>
-<ol start="3"><li>A read cursor.</li></ol>
-<p>Done when: the same notice is not stuck at the top.</p>
+<p>Each line is true only after you have counted the rows.</p>
+<ol><li>Fanout in a small group. Done when: each member has one inbox row.</li><li>A page of the feed. Done when: the next page arrives after the cursor.</li><li>The read cursor. Done when: the same notice does not sit at the top again.</li></ol>
+<p>For the first check, one post to two members leaves two inbox rows. For the second check, the last id of the first page becomes the cursor and returns the second page, and the first notice is not in that second page. For the third check, save the read cursor and load the feed again. A notice already read is not at the top.</p>
 <h2 id="en-hints"><a href="#en-hints">Hints</a></h2>
-<p>Make the cursor the last id. Do not skip with a huge offset. Keep the group-size cutoff as a named constant and comment it.</p>
-<p>Point 1. A small group gets an inbox row per member. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. A large group stores one notice row and a cursor. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. Pagination uses a cursor, not a deep offset. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. The read cursor is a separate column. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is the small group. The stretch is the large-group pull. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The author id sits on the notice. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Make the cursor the last id. Do not leave a large number in <code>offset</code>. If a new row arrives in the middle, an offset page can skip two notices or show one notice twice. A query for rows after an id stays stable while ids increase.</p>
+<p>Keep the group-size cutoff as one constant. Do not write a magic number on every request. The comment says you chose the number for this exercise. If you change it later, you change one place.</p>
+<p>Write fanout in one transaction. The notice row and all inbox rows commit together. A half fanout shows that some members got the notice and some did not.</p>
+<p>Do not turn the read cursor into an update of the notice. <code>last_read_id</code> belongs on the member's row. The notice row stays the same for every member.</p>
+<p>Do not start the large group before the MVP. First the inbox for two members is correct. Then, above the cutoff, check one notice and zero inbox rows.</p>
+<p>Put an index on member id, and on group id plus notice id. Without an index the feed can look right and run slowly, and you write a slowness number only after you have measured it yourself.</p>
 <h2 id="en-testing-and-deployment"><a href="#en-testing-and-deployment">Testing and deployment</a></h2>
-<p>After a post to two members there are two inbox rows. Without a cursor you get the first page. With a cursor you get the next.</p>
-<p>Point 1. A small group gets an inbox row per member. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. A large group stores one notice row and a cursor. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. Pagination uses a cursor, not a deep offset. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. The read cursor is a separate column. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is the small group. The stretch is the large-group pull. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The author id sits on the notice. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>After a post to two members, there are two inbox rows. With no cursor, the first page arrives in the order the notices were created. With a cursor, the second page arrives without the first notice.</p>
+<p>One member's read does not change another member's page. The read cursor is separate.</p>
+<p>After a post to a group over the cutoff, there is one notice row and there are zero inbox rows. That is the stretch test. Do not treat it as a failure before the MVP passes.</p>
+<p>Keep one database file on your machine. Use Docker when the stretch splits readers and writers into separate processes. The health check passes when, after a restart, the same notices and the same inbox rows show up. A feed kept in memory is empty after a restart.</p>
 <h2 id="en-resume"><a href="#en-resume">Resume</a></h2>
-<ul><li>Built a hostel notice feed. A small group uses fanout. It sent <code>[your measured notices]</code> notices.</li><li>The feed uses cursor pagination. A typical page was <code>[your measured page size]</code>.</li><li>The large-group stretch stores one copy. The cutoff was <code>[your chosen member cutoff]</code> members.</li></ul>
+<p>Fill the brackets after you have counted them from your own run. The cutoff is the number you chose in the constant, not a claim from outside.</p>
+<ul><li>Built a hostel notice feed. Small groups use fanout. <code>[your measured notices]</code> notices were posted.</li><li>The feed uses cursor pagination. A typical page was <code>[your measured page size]</code>.</li><li>The large-group stretch keeps one copy. The cutoff was <code>[your chosen member cutoff]</code> members.</li></ul>
+<p>The first blank counts posted notices. The second is the page size you kept in the constant and saw in the test. The third is the cutoff you wrote in code. Do not turn them into guesses.</p>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>When fanout?</summary><div class="qa__a prose"><p>When the members are few. One row each. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
-<details class="note qa" id="en-q2"><summary>When pull?</summary><div class="qa__a prose"><p>When the group is past the cutoff. One notice row. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
-<details class="note qa" id="en-q3"><summary>What is the cursor?</summary><div class="qa__a prose"><p>The last id. Not an offset. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
+<details class="note qa" id="en-q1"><summary>When do you use fanout?</summary><div class="qa__a prose"><p>Fanout is used when the group is small. One inbox row is written for each member, so the member reads their own list directly. When the group is large, that copy creates a great many rows on every post. The cutoff is a constant in your code, which you chose yourself. Do not quote a company's internal number here.</p></div></details>
+<details class="note qa" id="en-q2"><summary>When do you use pull?</summary><div class="qa__a prose"><p>Pull is used when the group is over the cutoff. The notice is written once. Each member asks for the feed and takes the page after the cursor. An inbox copy is not created. One post stays one write. What the member has read lives in a separate read cursor, not on the notice row.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What is a cursor, and why not an offset?</summary><div class="qa__a prose"><p>A cursor is the id of the last notice that went on this page. The next page is the rows after that id. An offset reads by skipping a count of rows. If a new notice arrives in the middle, the offset page moves, and a very large offset runs slowly. While ids keep increasing, the cursor query does not put the same notices back at the top.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is this not a company's feed?</summary><div class="qa__a prose"><p>This is your hostel notice board. Fanout and pull are two ways you chose for a small group and a large group. They do not tell you how a company stores its feed internally. In an interview, talk about your cutoff, your cursor, and your inbox row. Do not describe their internal design.</p></div></details>
 <h2 id="en-pitfalls"><a href="#en-pitfalls">Pitfalls</a></h2>
-<ul><li>Fanout for every group.</li><li>A deep page through offset.</li><li>Mixing the read cursor into the notice row.</li><li>Claiming a company's feed internals.</li></ul></div>
+<ul><li>Using fanout for every group. A large group turns one post into a great many rows.</li><li>Taking a deep page with an offset. The page moves as soon as a new notice arrives.</li><li>Mixing the read cursor into the notice row. What each member has read is different.</li><li>Stating a company's internal feed design as a fact. This is your hostel board.</li><li>Committing a half fanout. Some members get the notice and some do not.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../exam-seating/"><span>Previous</span><strong>Exam seating</strong></a><a class="pager__next" href="../shuttle-board/"><span>Next</span><strong>Shuttle board</strong></a></nav>
     </div>

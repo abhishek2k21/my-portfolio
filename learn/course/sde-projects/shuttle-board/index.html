@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Shuttle board — SDE Projects" data-title-en="Shuttle board — SDE Projects" data-desc-hi="Stop se stop kitne hop. Agli shuttle ka time table." data-desc-en="How many hops from stop to stop. The next shuttle on the timetable." data-chapter="true">
+<html lang="hi" data-title-hi="Shuttle board — SDE Projects" data-title-en="Shuttle board — SDE Projects" data-desc-hi="Board batata hai do stops ke beech kitne hop hain, aur agli shuttle kab chhutegi." data-desc-en="The board says how many hops sit between two stops, and when the next shuttle leaves." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Shuttle board — SDE Projects</title>
-  <meta name="description" content="Stop se stop kitne hop. Agli shuttle ka time table.">
+  <meta name="description" content="Board batata hai do stops ke beech kitne hop hain, aur agli shuttle kab chhutegi.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,121 +88,143 @@
       <h1><span class="lang-hi">Shuttle board</span><span class="lang-en">Shuttle board</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 6 of 10</p>
-      <p class="lede">Stop se stop kitne hop. Agli shuttle ka time table.</p>
+      <p class="lede">Board batata hai do stops ke beech kitne hop hain, aur agli shuttle kab chhutegi.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>8 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=shuttle-board">shuttle-board</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-features">Features</a></li><li><a href="#hi-chapters">Chapters</a></li><li><a href="#hi-architecture">Architecture</a></li><li><a href="#hi-data-and-api">Data and API</a></li><li><a href="#hi-milestones">Milestones</a></li><li><a href="#hi-hints">Hints</a></li><li><a href="#hi-testing-and-deployment">Testing and deployment</a></li><li><a href="#hi-resume">Resume</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Campus shuttle ka sawal CRUD stops ki list nahi hai. Sawal yeh hai ki gate se lab kitne hop hain aur agli gaadi ka time kya hai. Interview mein aap BFS distance aur ek SQL timetable dikha sakte ho.</p>
-<p>Point 1. Stops graph ke nodes hain. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Edge ek hop hai, weight nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Next shuttle time table se aata hai, ab se baad ka pehla. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. MVP ek route. Stretch kai routes. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. Distance -1 matlab raasta nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Time column database mein hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Campus shuttle ka sawal stops ki list nahi hai. Sawal yeh hai ki gate se lab kitne hop hain, aur agli gaadi kis time chhutegi.</p>
+<p>Stop graph ka node hai. Do stops ke beech ki line edge hai. Yahan har edge ek hop hai. Weight nahi hai. Weight tab hota hai jab ek line doosri se lambi ya mehengi ho. Yahan aap sirf gaadi badalne ki ginti chahte ho.</p>
+<p>Hop ginne ka tarika BFS hai. BFS ka matlab hai breadth-first search. Pehle paas wale stops, phir unke aage wale. Jo stop pehle milta hai, wahi sabse kam hop ka raasta hai, kyunki har edge ek jaisa hai.</p>
+<p>Raasta na ho to jawab <code>-1</code> hai. <code>-1</code> zero nahi hai. Zero tab hota hai jab from aur to ek hi stop hon. Aap pehle se wahan ho, isliye hop zero hain. <code>-1</code> ka matlab hai koi edge aapko wahan le hi nahi jaati.</p>
+<p>Agli shuttle time table se aati hai. Ab ke time ke baad ki pehli departure. Jo gaadi nikal chuki hai, woh next nahi hai.</p>
+<p>MVP ek route hai. Stretch kai routes hain, aur unke hop alag rehte hain. Time database ke column mein hai.</p>
+<p>Interview mein aap BFS distance aur ek SQL timetable alag se dikha sakte ho.</p>
 <h2 id="hi-features"><a href="#hi-features">Features</a></h2>
+<p>Is section mein pehle ek route ka board banta hai. Kai routes tab aate hain jab hop aur next dono test se pass hon.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>Kya</td><td>Ek route, hops aur next</td><td>Kai routes</td></tr><tr><td>API</td><td>hops, next</td><td>route id</td></tr><tr><td>Data</td><td>edges, departures</td><td>route column</td></tr><tr><td>Done</td><td>Known path pe hop, no path -1</td><td>Do routes alag</td></tr></tbody></table>
+<p>MVP tab khatam hai jab pata raasta hop de aur bina raaste ke <code>-1</code> aaye. Stretch tab khatam hai jab do routes ki ginti ek doosre mein na ghusen.</p>
 <h2 id="hi-chapters"><a href="#hi-chapters">Chapters</a></h2>
+<p>In links se graph aur time table ka hissa lo.</p>
 <ul><li><a href="../../dsa/shortest-path/">Shortest path</a></li><li><a href="../../dsa/graphs-bfs-dfs/">Graphs</a></li><li><a href="../../sql/joins/">Joins</a></li><li><a href="../../sql/filtering-sorting/">Filtering</a></li><li><a href="../../spring/rest-controller/">REST</a></li></ul>
+<p>Shortest path se yeh farq lo. Jab har edge ka weight alag ho to Dijkstra chalta hai. Jab har edge ek hop ho to BFS kaafi hai. Yahan Dijkstra mat lagao. Woh zyada kaam karega aur jawab wahi hoga, lekin aap galat tool dikhaoge.</p>
+<p>Graphs se BFS ka order lo. Queue mein stop daalo, visited mark karo, neighbour baad mein daalo. Visited ke bina ek hi stop ghumti rehti hai.</p>
+<p>Joins se departure ko stop se jodo. Next query stop ki row aur uske departures ek saath padhti hai.</p>
+<p>Filtering se <code>depart_at &gt; now</code> lo. Sort se sabse chhoti aane wali time upar aati hai. Limit ek row rakhta hai.</p>
+<p>REST se hops aur next alag path hon. Dono ko ek response mein mat gholo. Rider kabhi sirf hop maangta hai, kabhi sirf time.</p>
 <h2 id="hi-architecture"><a href="#hi-architecture">Architecture</a></h2>
+<p>Diagram mein rider board se hop maangta hai. Hop counter edges ginata hai. Timetable agli departure padhti hai.</p>
 <figure class="fig"><figcaption><strong>Hops then the next bus</strong><span>The board counts hops between stops, then reads the timetable for the next departure after now.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 348 58" role="img" aria-label="Hops then the next bus"><title>Hops then the next bus</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="211.0" y1="21.0" x2="236.0" y2="21.0" /><polygon class="fig__head" points="243.0,21.0 236.0,25.0 236.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">rider</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="101.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="158.5" y="21.0">hop counter</tspan></text><rect class="fig__box" x="245.0" y="0.0" width="87.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="288.5" y="21.0">timetable</tspan></text></svg></figure>
+<p>Rider from aur to bhejta hai. Hop counter edges ki table se graph banata hai. Woh graph har request pe code mein likha hua nahi hota. Table badlegi to hop bhi badlega, bina naye deploy ke.</p>
+<p>Counter BFS chalata hai. From se shuru karta hai. Har edge ek hop jodti hai. To milte hi woh number jawab hai. To na mile to <code>-1</code>.</p>
+<p>Timetable alag table hai. Next us stop ki woh departure hai jo ab se baad hai aur sabse paas hai. Hop count is time ko nahi badalta. Do sawal hain. Kitne hop. Kab ki gaadi.</p>
+<p>Stretch mein route id edge aur departure dono pe hai. BFS sirf us route ki edges uthata hai. MVP mein route column mat jodo.</p>
 <h2 id="hi-data-and-api"><a href="#hi-data-and-api">Data and API</a></h2>
-<p><code>GET /hops?from=&amp;to=</code> distance deta hai. <code>GET /next?stop=</code> agli departure deta hai.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>GET /hops?from=&amp;to=</code> distance deta hai. Dono query param stop id hain. From aur to same hon to <code>0</code>. Raasta ho to hop ka number. Raasta na ho to <code>-1</code>.</p>
+<p><code>GET /next?stop=</code> agli departure deta hai. Jawab mein time aur stop id hona chahiye. Ab se pehle ki koi row is jawab mein nahi aati. Koi aane wali row na ho to khali jawab do, <code>-1</code> mat do. <code>-1</code> hop ka signal hai, time ka nahi.</p>
+<p>Tables yeh hain. Stops mein id aur naam. Edges mein from stop aur to stop. Departures mein stop id aur depart time. Stretch mein dono tables pe route id aata hai.</p>
+<p>Graph ko edges se banao. Request ke andar stops ki list hard-code mat karo. Hard-code ka matlab hai code mein <code>0, 1, 3</code> likh dena. Test ke liye aap rows insert karte ho, code mein nahi.</p>
+<p>Ek sample jo aap test data mein daaloge. Edge <code>0</code> se <code>1</code>, aur <code>1</code> se <code>3</code>. <code>0</code> se <code>3</code> do hop hain. <code>0</code> se <code>0</code> zero hop hain. <code>0</code> se <code>9</code> tab <code>-1</code> hai jab <code>9</code> tak koi edge na ho.</p>
+<p>Next ke liye departures rakho. Ek row ab se pehle, ek row ab se baad. Jawab baad wali row hai. Pehle wali row next nahi kehlati.</p>
 <h2 id="hi-milestones"><a href="#hi-milestones">Milestones</a></h2>
-<ol><li>Hops ek path pe.</li></ol>
-<p>Ho gaya jab: 0 se 3 do hop.</p>
-<ol start="2"><li>Koi path nahi.</li></ol>
-<p>Ho gaya jab: -1.</p>
-<ol start="3"><li>Next departure.</li></ol>
-<p>Ho gaya jab: ab se baad ki pehli row.</p>
+<p>Har line tab sach hai jab aapne number response mein dekha ho.</p>
+<ol><li>Hops ek path pe. Ho gaya jab: stop 0 se stop 3 do hop aayein, us sample data pe jisme beech mein ek stop hai.</li><li>Koi path nahi. Ho gaya jab: jawab -1 ho.</li><li>Next departure. Ho gaya jab: ab se baad ki pehli row aaye.</li></ol>
+<p>Pehle check mein wahi edges insert karo jo upar likhi hain. Doosre check mein ek aisa stop lo jo kisi edge se juda na ho. Teesre check mein ab ka time test khud set kare, taaki kal bhi wahi row aaye.</p>
 <h2 id="hi-hints"><a href="#hi-hints">Hints</a></h2>
-<p>Graph ko edges table se banao. BFS ko chapter ke program jaisa rakho. Next query <code>depart_at &gt; now order by depart_at limit 1</code>.</p>
-<p>Point 1. Stops graph ke nodes hain. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Edge ek hop hai, weight nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Next shuttle time table se aata hai, ab se baad ka pehla. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. MVP ek route. Stretch kai routes. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. Distance -1 matlab raasta nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Time column database mein hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Graph ko edges table se banao. BFS ko graph wale chapter ke program jaisa rakho. Visited set bhoolna ek hi stop ko baar baar hop bana deta hai, aur number kabhi rukta nahi.</p>
+<p>Next query seedha yeh hai. <code>depart_at &gt; now order by depart_at limit 1</code>. <code>now</code> database ka time ho, string na ho. String compare <code>9:00</code> ko <code>10:00</code> se bada dikha sakta hai agar format text hai.</p>
+<p><code>-1</code> aur <code>0</code> ko ek helper mein alag rakho. Same stop pe BFS mat chalao. Pehle hi <code>0</code> lautao. Warna koi bug zero ko <code>-1</code> bana dega.</p>
+<p>Dijkstra tab likho jab aap weight jodoge. MVP mein weight column hai hi nahi. Interviewer pooche to bolo har edge ek hop hai, isliye BFS.</p>
+<p>Route id stretch mein filter hai, <code>if</code> ki jagah query mein. Do routes ki edges ek list mein ghumengi to hop jhootha ho jaayega. MVP mein ek hi route ki rows rakho, taaki yeh bug abhi na aaye.</p>
 <h2 id="hi-testing-and-deployment"><a href="#hi-testing-and-deployment">Testing and deployment</a></h2>
-<p>Path wale pair pe 2. Juda hue stop pe -1. Next ab se pehle ki row na de.</p>
-<p>Point 1. Stops graph ke nodes hain. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Edge ek hop hai, weight nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Next shuttle time table se aata hai, ab se baad ka pehla. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. MVP ek route. Stretch kai routes. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. Distance -1 matlab raasta nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Time column database mein hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>Path wale pair pe <code>2</code>, us sample pe jisme <code>0</code> se <code>3</code> do edge door hai. Same stop pe <code>0</code>. Juda hue stop pe <code>-1</code>. Next ab se pehle ki row na de, aur ab se baad ki pehli row de.</p>
+<p>Ek cycle wala graph bhi daalo, jaise <code>0</code> se <code>1</code> aur <code>1</code> se <code>0</code>. Hop <code>0</code> se <code>1</code> ek hona chahiye, unlimited nahi. Yeh visited ka test hai.</p>
+<p>Har test apni edges aur departures insert kare aur baad mein saaf kare. Purani edge agle test ka <code>-1</code> chura leti hai.</p>
+<p>Local pe ek database file rakho. Docker tab jab stretch mein timetable aur hop counter alag process hon. Health check tab pass hai jab restart ke baad wahi edges se wahi hop aaye. Code mein chhupa graph restart pe purana reh jaata hai jab table badal chuki ho.</p>
 <h2 id="hi-resume"><a href="#hi-resume">Resume</a></h2>
-<ul><li>Campus shuttle board banaya. Hop count aur next departure. <code>[your measured lookups]</code> lookups hue.</li><li>Bina path ke -1. Aise lookups <code>[your measured misses]</code> the.</li><li>Timetable SQL se aati hai. Routes <code>[your measured routes]</code> the.</li></ul>
+<p>Bracket tab bharo jab aapne lookups khud gine hon.</p>
+<ul><li>Campus shuttle board banaya. Hop count aur next departure. <code>[your measured lookups]</code> lookups hue.</li><li>Bina path ke jawab -1 hota hai. Aise lookups <code>[your measured misses]</code> the.</li><li>Timetable SQL se aati hai. Routes <code>[your measured routes]</code> the.</li></ul>
+<p>Pehli ginati <code>/hops</code> aur <code>/next</code> calls ki hai jo aapne test ya demo mein chalaayi. Doosri un hops ki hai jinka jawab <code>-1</code> tha. Teesri un routes ki hai jo aapne table mein rakhe. Andaza mat likho. MVP mein routes ek hi ho to wahi likho jo table mein hai.</p>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Hop kaun ginata hai?</summary><div class="qa__a prose"><p>BFS, har edge ek hop. Weight nahi. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Next kaun si row?</summary><div class="qa__a prose"><p>Ab se baad ki pehli departure. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>-1 ka matlab?</summary><div class="qa__a prose"><p>Raasta nahi. Zero distance nahi. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
+<details class="note qa" id="hi-q1"><summary>Hop kaun ginata hai?</summary><div class="qa__a prose"><p>BFS hop ginata hai. Har edge ek hop hai, weight nahi. Queue paas wale stop ko pehle dekhti hai, isliye jo number milta hai woh sabse kam hop hai. Dijkstra tab chahiye jab edges ka weight alag ho. Yahan weight column hai hi nahi, isliye BFS kaafi hai. Visited set ke bina yahi search ek cycle mein atak jaati hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Next kaun si row hai?</summary><div class="qa__a prose"><p>Next ab ke time ke baad ki pehli departure hai. Query <code>depart_at</code> ko badhte order mein sort karti hai aur ek row leti hai. Jo gaadi nikal chuki hai woh is jawab mein nahi aati. Koi aane wali row na ho to jawab khali hota hai. <code>-1</code> yahan nahi bhejte, kyunki <code>-1</code> tab hota hai jab hop ka raasta na ho.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>-1 ka matlab kya hai?</summary><div class="qa__a prose"><p><code>-1</code> ka matlab hai raasta nahi hai. Zero distance nahi hai. Zero tab hota hai jab from aur to ek hi stop hon, kyunki rider pehle se us stop pe hai. In dono ko ek number mat banao. Client <code>-1</code> pe yeh dikhata hai ki shuttle is stop tak nahi jaati, aur <code>0</code> pe yeh dikhata hai ki aap utar chuke ho.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Graph har request pe code mein kyun nahi likhte?</summary><div class="qa__a prose"><p>Stops aur edges table mein hain. Naya stop aaye to row insert hoti hai, code change nahi. Hard-code wala graph table se alag ho jaata hai, aur restart ke baad bhi purana raasta dikhata hai. BFS un rows se chalta hai jo ab table mein hain. Stretch mein route id unhi rows pe filter lagata hai.</p></div></details>
 <h2 id="hi-pitfalls"><a href="#hi-pitfalls">Pitfalls</a></h2>
-<ul><li>Dijkstra jab sab edges ek hop hon.</li><li>Past departure ko next kehna.</li><li>Graph ko har request pe hard-code.</li><li>Kai routes ko MVP mein.</li></ul></div>
+<ul><li>Dijkstra laga dena jab saari edges ek hop hon. Tool galat hai, chahe number sahi nikle.</li><li>Past departure ko next keh dena. Next sirf ab ke baad ki pehli row hai.</li><li>Graph ko har request pe code mein hard-code kar dena. Table badlegi to hop nahi badlega.</li><li><code>-1</code> aur <code>0</code> ko ek hi jawab bana dena. Ek mein raasta nahi, doosre mein rider pehle se wahan hai.</li><li>Kai routes ki edges ek saath ghum lena. Hop doosre route ka stop gin leta hai.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../notice-feed/"><span>Pichla</span><strong>Notice feed</strong></a><a class="pager__next" href="../mess-split/"><span>Agla</span><strong>Mess bill split</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 6 of 10</p>
-      <p class="lede">How many hops from stop to stop. The next shuttle on the timetable.</p>
+      <p class="lede">The board says how many hops sit between two stops, and when the next shuttle leaves.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=shuttle-board">shuttle-board</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-features">Features</a></li><li><a href="#en-chapters">Chapters</a></li><li><a href="#en-architecture">Architecture</a></li><li><a href="#en-data-and-api">Data and API</a></li><li><a href="#en-milestones">Milestones</a></li><li><a href="#en-hints">Hints</a></li><li><a href="#en-testing-and-deployment">Testing and deployment</a></li><li><a href="#en-resume">Resume</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>A campus shuttle question is not a CRUD list of stops. The question is how many hops from the gate to the lab and what time the next bus is. In an interview you can show a BFS distance and a SQL timetable.</p>
-<p>Point 1. Stops are graph nodes. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. An edge is one hop, not a weight. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. The next shuttle is the first timetable row after now. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. The MVP is one route. The stretch is many routes. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. Distance -1 means there is no path. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The time column lives in the database. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>The campus shuttle question is not a list of stops. The question is how many hops sit between the gate and the lab, and at what time the next bus leaves.</p>
+<p>A stop is a node in a graph. The line between two stops is an edge. Here each edge is one hop. There is no weight. A weight exists when one line is longer or costlier than another. Here you only want the count of buses you change.</p>
+<p>The way to count hops is BFS. BFS means breadth-first search. Near stops come first, then the stops beyond them. The first time you reach a stop, that path has the fewest hops, because every edge is the same.</p>
+<p>If there is no path, the answer is <code>-1</code>. <code>-1</code> is not zero. Zero is when from and to are the same stop. You are already there, so the hops are zero. <code>-1</code> means no edge takes you there at all.</p>
+<p>The next shuttle comes from the timetable. It is the first departure after the time now. A bus that has already left is not next.</p>
+<p>The MVP is one route. The stretch is many routes, and their hops stay apart. Time lives in a database column.</p>
+<p>In an interview you can show a BFS distance and one SQL timetable as separate points.</p>
 <h2 id="en-features"><a href="#en-features">Features</a></h2>
+<p>This section builds the board for one route first. Many routes come after both hop and next pass their tests.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>What</td><td>One route, hops and next</td><td>Many routes</td></tr><tr><td>API</td><td>hops, next</td><td>a route id</td></tr><tr><td>Data</td><td>edges and departures</td><td>a route column</td></tr><tr><td>Done</td><td>A known path returns hops, no path returns -1</td><td>Two routes stay separate</td></tr></tbody></table>
+<p>The MVP is finished when a known path returns hops and no path returns <code>-1</code>. The stretch is finished when the counts of two routes do not leak into each other.</p>
 <h2 id="en-chapters"><a href="#en-chapters">Chapters</a></h2>
+<p>From these links, take the graph and the timetable.</p>
 <ul><li><a href="../../dsa/shortest-path/">Shortest path</a></li><li><a href="../../dsa/graphs-bfs-dfs/">Graphs</a></li><li><a href="../../sql/joins/">Joins</a></li><li><a href="../../sql/filtering-sorting/">Filtering</a></li><li><a href="../../spring/rest-controller/">REST</a></li></ul>
+<p>From shortest path, take this difference. When each edge has its own weight, Dijkstra runs. When each edge is one hop, BFS is enough. Do not use Dijkstra here. It does extra work and the answer is the same, and you show the wrong tool.</p>
+<p>From graphs, take the order of BFS. Put a stop on a queue, mark it visited, and put its neighbours on later. Without visited, the same stop keeps spinning.</p>
+<p>From joins, attach a departure to its stop. The next query reads the stop row and its departures together.</p>
+<p>From filtering, take <code>depart_at &gt; now</code>. Sorting brings the soonest time to the top. Limit keeps one row.</p>
+<p>From REST, hops and next are separate paths. Do not mix them into one response. A rider sometimes asks only for hops, and sometimes only for the time.</p>
 <h2 id="en-architecture"><a href="#en-architecture">Architecture</a></h2>
+<p>In the diagram the rider asks the board for hops. The hop counter counts edges. The timetable reads the next departure.</p>
 <figure class="fig"><figcaption><strong>Hops then the next bus</strong><span>The board counts hops between stops, then reads the timetable for the next departure after now.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 348 58" role="img" aria-label="Hops then the next bus"><title>Hops then the next bus</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="211.0" y1="21.0" x2="236.0" y2="21.0" /><polygon class="fig__head" points="243.0,21.0 236.0,25.0 236.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">rider</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="101.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="158.5" y="21.0">hop counter</tspan></text><rect class="fig__box" x="245.0" y="0.0" width="87.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="288.5" y="21.0">timetable</tspan></text></svg></figure>
+<p>The rider sends from and to. The hop counter builds the graph from the edges table. That graph is not written into the code on every request. When the table changes, the hops change, without a new deploy.</p>
+<p>The counter runs BFS. It starts at from. Each edge adds one hop. The moment it reaches to, that number is the answer. If it never reaches to, the answer is <code>-1</code>.</p>
+<p>The timetable is a separate table. Next is the departure at that stop which is after now and which is the soonest. The hop count does not change this time. There are two questions. How many hops. Which bus.</p>
+<p>In the stretch, a route id sits on both the edge and the departure. BFS takes only the edges of that route. Do not add the route column in the MVP.</p>
 <h2 id="en-data-and-api"><a href="#en-data-and-api">Data and API</a></h2>
-<p><code>GET /hops?from=&amp;to=</code> returns the distance. <code>GET /next?stop=</code> returns the next departure.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>GET /hops?from=&amp;to=</code> returns the distance. Both query params are stop ids. If from and to are the same, the answer is <code>0</code>. If a path exists, the answer is the hop count. If no path exists, the answer is <code>-1</code>.</p>
+<p><code>GET /next?stop=</code> returns the next departure. The answer should include the time and the stop id. A row from before now is not in this answer. If no row is coming, return an empty answer. Do not return <code>-1</code>. <code>-1</code> is the signal for hops, not for time.</p>
+<p>The tables are these. Stops have an id and a name. Edges have a from stop and a to stop. Departures have a stop id and a depart time. In the stretch, both tables gain a route id.</p>
+<p>Build the graph from the edges. Do not hard-code the stop list inside the request. Hard-code means writing <code>0, 1, 3</code> into the code. For a test you insert rows. You do not hide them in the code.</p>
+<p>Here is a sample you will put in test data. An edge from <code>0</code> to <code>1</code>, and an edge from <code>1</code> to <code>3</code>. From <code>0</code> to <code>3</code> is two hops. From <code>0</code> to <code>0</code> is zero hops. From <code>0</code> to <code>9</code> is <code>-1</code> when no edge reaches <code>9</code>.</p>
+<p>For next, keep departures. One row is before now, and one row is after now. The answer is the later row. The earlier row is not called next.</p>
 <h2 id="en-milestones"><a href="#en-milestones">Milestones</a></h2>
-<ol><li>Hops on one path.</li></ol>
-<p>Done when: 0 to 3 is two hops.</p>
-<ol start="2"><li>No path.</li></ol>
-<p>Done when: the result is -1.</p>
-<ol start="3"><li>Next departure.</li></ol>
-<p>Done when: the first row after now.</p>
+<p>Each line is true only after you have seen the number in the response.</p>
+<ol><li>Hops on a path. Done when: stop 0 to stop 3 returns two hops, on the sample data with one stop in between.</li><li>No path. Done when: the answer is -1.</li><li>The next departure. Done when: the first row after now comes back.</li></ol>
+<p>For the first check, insert the edges written above. For the second check, pick a stop that no edge reaches. For the third check, the test sets the time now itself, so the same row comes back tomorrow.</p>
 <h2 id="en-hints"><a href="#en-hints">Hints</a></h2>
-<p>Build the graph from an edges table. Keep BFS like the chapter program. The next query is <code>depart_at &gt; now order by depart_at limit 1</code>.</p>
-<p>Point 1. Stops are graph nodes. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. An edge is one hop, not a weight. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. The next shuttle is the first timetable row after now. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. The MVP is one route. The stretch is many routes. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. Distance -1 means there is no path. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The time column lives in the database. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Build the graph from the edges table. Keep BFS like the program in the graph lesson. Forgetting the visited set turns one stop into hops again and again, and the number never stops.</p>
+<p>The next query is this. <code>depart_at &gt; now order by depart_at limit 1</code>. <code>now</code> is the database time, not a string. A string compare can show <code>9:00</code> as later than <code>10:00</code> when the format is text.</p>
+<p>Keep <code>-1</code> and <code>0</code> apart in one helper. Do not run BFS when the stop is the same. Return <code>0</code> first. Otherwise a bug will turn zero into <code>-1</code>.</p>
+<p>Write Dijkstra when you add weights. The MVP has no weight column. If an interviewer asks, say each edge is one hop, so BFS is the search.</p>
+<p>In the stretch, route id is a filter in the query, not an if beside it. If the edges of two routes walk in one list, the hop count is a lie. In the MVP, keep rows for one route only, so this bug does not arrive yet.</p>
 <h2 id="en-testing-and-deployment"><a href="#en-testing-and-deployment">Testing and deployment</a></h2>
-<p>A connected pair returns 2. A disconnected stop returns -1. Next does not return a row from before now.</p>
-<p>Point 1. Stops are graph nodes. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. An edge is one hop, not a weight. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. The next shuttle is the first timetable row after now. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. The MVP is one route. The stretch is many routes. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. Distance -1 means there is no path. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The time column lives in the database. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>On the sample path, the answer is <code>2</code>, where <code>0</code> to <code>3</code> is two edges away. The same stop returns <code>0</code>. A disconnected stop returns <code>-1</code>. Next does not return a row from before now, and it does return the first row after now.</p>
+<p>Also insert a graph with a cycle, such as <code>0</code> to <code>1</code> and <code>1</code> to <code>0</code>. The hop from <code>0</code> to <code>1</code> must be one, not unlimited. That is the visited test.</p>
+<p>Each test inserts its own edges and departures and clears them after. An old edge steals the next test's <code>-1</code>.</p>
+<p>Keep one database file on your machine. Use Docker when the stretch splits the timetable and the hop counter into separate processes. The health check passes when, after a restart, the same edges return the same hops. A graph hidden in code stays old after a restart even when the table has changed.</p>
 <h2 id="en-resume"><a href="#en-resume">Resume</a></h2>
-<ul><li>Built a campus shuttle board with hop count and the next departure. It served <code>[your measured lookups]</code> lookups.</li><li>No path returns -1. Those lookups were <code>[your measured misses]</code>.</li><li>The timetable comes from SQL. There were <code>[your measured routes]</code> routes.</li></ul>
+<p>Fill the brackets after you have counted the lookups yourself.</p>
+<ul><li>Built a campus shuttle board. Hop count and next departure. <code>[your measured lookups]</code> lookups ran.</li><li>No path returns -1. Those lookups were <code>[your measured misses]</code>.</li><li>The timetable comes from SQL. The routes were <code>[your measured routes]</code>.</li></ul>
+<p>The first blank counts <code>/hops</code> and <code>/next</code> calls you ran in a test or a demo. The second counts hop answers that were <code>-1</code>. The third counts routes you stored in the table. Do not write a guess. If the MVP has one route, write the count that is actually in the table.</p>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>Who counts hops?</summary><div class="qa__a prose"><p>BFS, every edge is one hop. There is no weight. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
-<details class="note qa" id="en-q2"><summary>Which row is next?</summary><div class="qa__a prose"><p>The first departure after now. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
-<details class="note qa" id="en-q3"><summary>What does -1 mean?</summary><div class="qa__a prose"><p>No path. Not a distance of zero. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
+<details class="note qa" id="en-q1"><summary>Who counts the hops?</summary><div class="qa__a prose"><p>BFS counts the hops. Each edge is one hop, with no weight. The queue looks at a near stop first, so the number you get is the fewest hops. Dijkstra belongs when edges have different weights. There is no weight column here, so BFS is enough. Without a visited set, the same search gets stuck in a cycle.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Which row is next?</summary><div class="qa__a prose"><p>Next is the first departure after the time now. The query sorts <code>depart_at</code> in increasing order and takes one row. A bus that has already left is not in this answer. If no row is coming, the answer is empty. You do not send <code>-1</code> here, because <code>-1</code> is what you return when there is no hop path.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What does -1 mean?</summary><div class="qa__a prose"><p><code>-1</code> means there is no path. It is not a distance of zero. Zero is when from and to are the same stop, because the rider is already at that stop. Do not turn these into one number. The client shows <code>-1</code> as the shuttle does not reach this stop, and it shows <code>0</code> as you are already there.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is the graph not written into the code on every request?</summary><div class="qa__a prose"><p>Stops and edges live in the table. A new stop is an inserted row, not a code change. A hard-coded graph drifts away from the table, and after a restart it still shows the old path. BFS runs on the rows that are in the table now. In the stretch, the route id filters those same rows.</p></div></details>
 <h2 id="en-pitfalls"><a href="#en-pitfalls">Pitfalls</a></h2>
-<ul><li>Using Dijkstra when every edge is one hop.</li><li>Calling a past departure the next one.</li><li>Hard-coding the graph on every request.</li><li>Putting many routes into the MVP.</li></ul></div>
+<ul><li>Using Dijkstra when every edge is one hop. The tool is wrong, even if the number comes out the same.</li><li>Calling a past departure next. Next is only the first row after now.</li><li>Hard-coding the graph into the code on every request. When the table changes, the hops do not.</li><li>Turning <code>-1</code> and <code>0</code> into the same answer. One means no path, and the other means the rider is already there.</li><li>Walking the edges of many routes together. The hop count then includes a stop from another route.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../notice-feed/"><span>Previous</span><strong>Notice feed</strong></a><a class="pager__next" href="../mess-split/"><span>Next</span><strong>Mess bill split</strong></a></nav>
     </div>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hi" data-title-hi="Gate log — SDE Projects" data-title-en="Gate log — SDE Projects" data-desc-hi="Andar aane aur bahar jaane ka log. Abhi kaun andar hai." data-desc-en="A log of entries and exits. Who is inside right now." data-chapter="true">
+<html lang="hi" data-title-hi="Gate log — SDE Projects" data-title-en="Gate log — SDE Projects" data-desc-hi="Har andar aana aur bahar jaana ek row hai, aur abhi kaun andar hai woh open rows se pata chalta hai." data-desc-en="Each entry and each exit is its own row, and who is inside comes from the rows that are still open." data-chapter="true">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,7 @@
     })();
   </script>
   <title>Gate log — SDE Projects</title>
-  <meta name="description" content="Andar aane aur bahar jaane ka log. Abhi kaun andar hai.">
+  <meta name="description" content="Har andar aana aur bahar jaana ek row hai, aur abhi kaun andar hai woh open rows se pata chalta hai.">
   <script>
     (function () {
       var english = document.documentElement.getAttribute("data-lang") === "en";
@@ -88,121 +88,147 @@
       <h1><span class="lang-hi">Gate log</span><span class="lang-en">Gate log</span></h1>
       <div class="lang-hi">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 2 of 10</p>
-      <p class="lede">Andar aane aur bahar jaane ka log. Abhi kaun andar hai.</p>
+      <p class="lede">Har andar aana aur bahar jaana ek row hai, aur abhi kaun andar hai woh open rows se pata chalta hai.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=gate-log">gate-log</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-features">Features</a></li><li><a href="#hi-chapters">Chapters</a></li><li><a href="#hi-architecture">Architecture</a></li><li><a href="#hi-data-and-api">Data and API</a></li><li><a href="#hi-milestones">Milestones</a></li><li><a href="#hi-hints">Hints</a></li><li><a href="#hi-testing-and-deployment">Testing and deployment</a></li><li><a href="#hi-resume">Resume</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#hi-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
-<p>Gate pe sawal list ki length nahi hai. Sawal yeh hai ki kaun abhi andar hai. Bahar jaane ki row ke bina woh student andar ki query mein rehta hai. Java backend interview mein aap event log aur current state ka farq dikha sakte ho.</p>
-<p>Point 1. Har entry ek nayi row hai, update nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Exit usi student ki latest open entry ko band karti hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Inside query woh entries hain jin ka exit null hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Do entry bina exit ke allowed nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek gate hai. Stretch kai gates hain. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Time database ka hai, memory ka nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Gate pe sawal yeh nahi hai ki aaj kitni rows bani. Sawal yeh hai ki abhi kaun andar hai. Agar bahar jaane ka time row pe na ho, woh student andar ki list mein pada rehta hai.</p>
+<p>Har entry ek nayi row hai. Aap purani row ko update karke usi student ka naya din nahi likhte. Kal ki entry aur aaj ki entry dono history hain. Delete se history mit jaati hai, isliye exit time bharte ho, row nahi mitate.</p>
+<p>Exit usi student ki latest open entry ko band karti hai. Open ka matlab hai exit time abhi null hai. Null ka matlab hai student abhi bahar nahi gaya.</p>
+<p>Do entry bina exit ke allowed nahi. Doosri enter tab rukni chahiye jab pehli entry abhi open ho. Warna ek student do baar andar dikhega.</p>
+<p>MVP ek gate hai. Stretch kai gates hain, aur har gate ki alag ginti hai. Time database ka column hai. Memory ki ghadi restart pe badal sakti hai.</p>
+<p>Interview mein aap event aur current state ka farq dikha sakte ho. Event woh row hai jo hui. Current state woh rows hain jin ka exit null hai.</p>
 <h2 id="hi-features"><a href="#hi-features">Features</a></h2>
+<p>Is section mein aap pehla gate aur baad ke kai gates alag rakhte ho. MVP ek gate pe enter, exit, aur inside hai. Stretch tab aata hai jab ek gate ke teen calls test se pass hon.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>Kya</td><td>Ek gate, open rows</td><td>Kai gates</td></tr><tr><td>API</td><td>enter, exit, inside</td><td>gate id filter</td></tr><tr><td>Data</td><td>entry row, exit null</td><td>gate column</td></tr><tr><td>Done</td><td>Exit ke baad inside se hatna</td><td>Do gates ka alag count</td></tr></tbody></table>
+<p>Table ki aakhri row version khatam hone ka check hai. MVP tab khatam hai jab exit ke baad woh student inside se hat jaaye. Stretch tab khatam hai jab do gates ki ginti alag rahe.</p>
 <h2 id="hi-chapters"><a href="#hi-chapters">Chapters</a></h2>
+<p>In links se woh idea lo jo is log mein seedha kaam aata hai. Poori class dobara mat padho.</p>
 <ul><li><a href="../../sql/filtering-sorting/">Filtering</a></li><li><a href="../../sql/aggregation-groupby/">Aggregation</a></li><li><a href="../../sql/sql-crud/">CRUD</a></li><li><a href="../../spring/rest-controller/">REST</a></li><li><a href="../../java-core/maps/">Maps</a></li></ul>
+<p>Filtering se <code>exit is null</code> wali condition lo. Inside query wahi condition hai. Sorting se latest open entry nikalegi, taaki exit sahi row ko band kare.</p>
+<p>Aggregation se ginti aati hai. Andar kitne log hain, yeh rows ki length nahi, <code>count</code> hai un rows ka jinka exit null hai. Stretch mein yeh count gate id se group hota hai.</p>
+<p>CRUD se insert aur update aata hai. Enter insert hai. Exit update hai. Delete is project ka CRUD nahi hai.</p>
+<p>REST se teen path alag rakho. Enter, exit, aur inside ek method mein mat gholo.</p>
+<p>Maps se ek student ki open entry ko yaad rakhne ka tarika samajh aata hai. Phir bhi sach database hai. Map sirf us request ke andar madad kar sakta hai. Restart ke baad map khali hota hai.</p>
 <h2 id="hi-architecture"><a href="#hi-architecture">Architecture</a></h2>
+<p>Diagram mein student gate se andar aata hai. Log ek open row likhta hai. Inside query wahi rows dikhati hai jin ka exit abhi null hai.</p>
 <figure class="fig"><figcaption><strong>Entry then exit</strong><span>A student enters through the gate, the log stores an open row, and the exit closes that same row.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 348 58" role="img" aria-label="Entry then exit"><title>Entry then exit</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="190.0" y1="21.0" x2="215.0" y2="21.0" /><polygon class="fig__head" points="222.0,21.0 215.0,25.0 215.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">student</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="148.0" y="21.0">gate log</tspan></text><rect class="fig__box" x="224.0" y="0.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="278.0" y="21.0">inside query</tspan></text></svg></figure>
+<p>Student enter pe apna id bhejta hai. Log dekhta hai ki is id ki koi open row hai ya nahi. Hai to doosri entry nahi likhta. Nahi hai to nayi row likhta hai, exit time null ke saath.</p>
+<p>Exit pe log usi student ki open row dhoondhta hai aur exit time bhar deta hai. Row table mein rehti hai. Isliye baad mein aap poochh sakte ho ki student kab aaya aur kab gaya.</p>
+<p>Inside query rows ko filter karti hai. Jahan exit null hai, wahan student andar hai. Jahan exit time bhara hai, wahan student bahar hai. Query delete par depend nahi karti.</p>
+<p>Stretch mein gate id row pe aata hai. Inside query us id se filter hoti hai. MVP mein gate column mat jodo. Ek gate ka null rule pehle pakka karo.</p>
 <h2 id="hi-data-and-api"><a href="#hi-data-and-api">Data and API</a></h2>
-<p><code>POST /entries</code> student ko andar likhta hai. <code>POST /entries/{id}/exit</code> use band karta hai. <code>GET /inside</code> open rows lautata hai.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>POST /entries</code> student ko andar likhta hai. Body mein student id hota hai. Pehli call nayi row banati hai aur uska id lautati hai. Doosri call, jab tak exit null hai, nayi row nahi banati. Jawab mein batao ki entry pehle se open hai.</p>
+<p><code>POST /entries/{id}/exit</code> us row ko band karta hai. Sirf tab jab exit abhi null ho. Update exit time set karta hai. Doosri exit usi row pe kuch nahi badalti, kyunki time pehle se bhara hai.</p>
+<p><code>GET /inside</code> open rows lautata hai. Har item mein entry id aur student id hona chahiye. Exit time wali rows is list mein nahi aati.</p>
+<p>Entry table ki columns yeh hain. Id, student id, entered time, exit time. Exit time tab null hota hai jab student andar ho. Entered time database likhta hai.</p>
+<p>Ek chhota shaam ka sequence chalao. Meera enter karti hai. Inside mein Meera ka id hai. Meera dubara enter karti hai aur nayi row nahi banti. Arun enter karta hai. Inside mein do id hain. Meera exit karti hai. Inside mein sirf Arun bachta hai. Meera ki purani row table mein rehti hai, exit time ke saath.</p>
+<p>Do open rows ek student ki nahi honi chahiye. Is rule ko unique se pakdo, sirf if se nahi, kyunki do enter calls ek saath aa sakti hain.</p>
 <h2 id="hi-milestones"><a href="#hi-milestones">Milestones</a></h2>
-<ol><li>Enter ek row banata hai.</li></ol>
-<p>Ho gaya jab: doosri enter open row pe rukti hai.</p>
-<ol start="2"><li>Exit open row band karta hai.</li></ol>
-<p>Ho gaya jab: inside query se naam hat ta hai.</p>
-<ol start="3"><li>Inside sirf open rows.</li></ol>
-<p>Ho gaya jab: exit wali row list mein nahi.</p>
+<p>Har line tab sach hai jab aapne call karke result dekha ho.</p>
+<ol><li>Enter ek row banata hai. Ho gaya jab: doosri enter open row pe rukti hai.</li><li>Exit open row band karta hai. Ho gaya jab: inside query se woh student hat jaata hai.</li><li>Inside sirf open rows dikhata hai. Ho gaya jab: jiska exit time bhara hai woh list mein nahi.</li></ol>
+<p>Pehle check mein ek student ko do baar enter karo. Table mein uski ek hi open row ho. Doosri call naya id na de.</p>
+<p>Doosre check mein exit ke baad <code>GET /inside</code> chalao. Us student ka id list mein na ho. Row khud table mein ho, exit time ke saath.</p>
+<p>Teesre check mein ek exited row aur ek open row rakho. Inside sirf open wala id de.</p>
 <h2 id="hi-hints"><a href="#hi-hints">Hints</a></h2>
-<p>Exit time ko update se bharo, row delete mat karo. Andar ki ginti <code>exit is null</code> se aati hai.</p>
-<p>Point 1. Har entry ek nayi row hai, update nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Exit usi student ki latest open entry ko band karti hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Inside query woh entries hain jin ka exit null hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Do entry bina exit ke allowed nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek gate hai. Stretch kai gates hain. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Time database ka hai, memory ka nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
+<p>Exit time ko update se bharo. Row delete mat karo. Andar ki ginti <code>exit is null</code> se aati hai. Agar aap row mita doge to aap yeh nahi bata paoge ki student aaya tha.</p>
+<p>Latest open entry <code>entered time</code> se nikalo, memory ke last item se nahi. Cancel jaisa koi beech ka change yahan nahi hai, phir bhi order database ka hona chahiye.</p>
+<p>Doosri enter ko transaction ke andar check karo. Pehle <code>exit is null</code> padho. Nahi mili to insert karo. Unique key bhi rakho student pe jab exit null ho, taaki do ek saath ki calls do open rows na bana dein. Unique error aaye to purani open row padh kar wahi id lautao.</p>
+<p>Time ko string mat banana. Database ka time type use karo. String compare format bigadte hi galat order de deta hai.</p>
+<p>Stretch ka gate id tab jodna jab ek gate ke tests pass hon. Filter <code>where gate id = ? and exit is null</code> likhna aasaan hai. Rule tootega agar aap gate column ke bina hi kai gates ka count dikha doge.</p>
 <h2 id="hi-testing-and-deployment"><a href="#hi-testing-and-deployment">Testing and deployment</a></h2>
-<p>Enter ke baad inside mein naam ho. Exit ke baad na ho. Do enter me se doosri 409 ho.</p>
-<p>Point 1. Har entry ek nayi row hai, update nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 2. Exit usi student ki latest open entry ko band karti hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 3. Inside query woh entries hain jin ka exit null hai. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 4. Do entry bina exit ke allowed nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 5. MVP ek gate hai. Stretch kai gates hain. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Point 6. Time database ka hai, memory ka nahi. Is baat ko interview mein alag se bolo. Input bolo, unit bolo, aur Ho gaya jab wala check bolo. Koi bhi number tab likho jab aapne khud naapa ho. Placeholder ko resume pe asli metric mat bana dena.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>Enter ke baad inside mein us student ka id ho. Exit ke baad na ho. Do enter mein se doosri nayi row na banaye. Is teesre case ka status clear rakho, taaki client ko pata chale yeh nayi entry nahi hai.</p>
+<p>Ek exited student dubara enter kar sake. Usse nayi row banni chahiye, purani row ka exit time na mite.</p>
+<p>Har test se pehle table saaf karo. Purani open row agle test ko jhootha andar dikha deti hai.</p>
+<p>Local pe ek database file rakho. Docker tab jab stretch mein ek se zyada process ek hi log likhe. Health check tab pass hai jab process restart ke baad inside wahi open rows dikhaye. Memory list se jo naam aaya tha, restart ke baad wahi sach nahi hai.</p>
+<p>Log mein entry id likho. Poora student record mat likho.</p>
 <h2 id="hi-resume"><a href="#hi-resume">Resume</a></h2>
+<p>Bracket ke andar ka hissa aap tab bharte ho jab aapne khud gin liya ho. Andaza mat likho.</p>
 <ul><li>Gate log banaya jo entry aur exit alag rows rakhta hai. Ek din mein <code>[your measured entries]</code> entries aayi.</li><li>Inside query sirf open rows ginati hai. Peak andar <code>[your measured headcount]</code> tha.</li><li>Doosri entry bina exit ke reject hoti hai. Reject count <code>[your measured rejects]</code> tha.</li></ul>
+<p>Pehli ginati insert hui rows ki hai. Doosri ginati us pal ki hai jab sabse zyada exit-null rows thi. Teesri ginati un enter calls ki hai jinhone nayi row nahi banayi. Teenon aapke run se aayenge.</p>
 <h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="hi-q1"><summary>Inside kaun hai?</summary><div class="qa__a prose"><p>Woh rows jin ka exit null hai. Delete se nahi. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
-<details class="note qa" id="hi-q2"><summary>Doosri entry?</summary><div class="qa__a prose"><p>Open row ho to 409. Nayi row nahi. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
-<details class="note qa" id="hi-q3"><summary>Stretch?</summary><div class="qa__a prose"><p>Kai gates, alag counts. MVP ek gate. Yeh guide ka rule hai. Measured number baad mein aayega, placeholder ke andar.</p></div></details>
+<details class="note qa" id="hi-q1"><summary>Inside kaun hai?</summary><div class="qa__a prose"><p>Inside woh rows hain jin ka exit time null hai. Aap row delete karke yeh list nahi banate. Exited row table mein rehti hai, sirf is query se bahar ho jaati hai. Isliye aap baad mein bhi dekh sakte ho ki student kab aaya aur kab gaya. Ginti <code>count</code> se aati hai, list ki length ko haath se ginne se nahi.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Doosri entry pe kya hota hai?</summary><div class="qa__a prose"><p>Agar us student ki open row pehle se hai to nayi row nahi banti. Do baar andar dikhna galat hoga. Check transaction ke andar hona chahiye, aur unique rule bhi hona chahiye, kyunki do enter calls ek saath dono ko naya maan sakti hain. Exit ke baad dubara enter nayi row banata hai, kyunki purani row band ho chuki hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Exit delete kyun nahi hai?</summary><div class="qa__a prose"><p>Delete history mita deta hai. Exit usi row pe time bhar deta hai. Inside query us time ko null dekh kar student ko andar maanti hai. Time bharte hi student list se hat jaata hai, lekin row audit ke liye rehti hai. Agar aap delete karoge to restart ke baad bhi yeh nahi pata chalega ki woh student aaj aaya tha.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Kai gates MVP mein kyun nahi hain?</summary><div class="qa__a prose"><p>MVP ek gate hai. Stretch mein har gate ki alag ginti hoti hai, isliye row pe gate id chahiye aur inside query us id se filter hoti hai. Pehle ek gate pe open-row rule pakka karo. Gate column pehle jod doge to aapko pata nahi chalega bug enter mein hai ya filter mein.</p></div></details>
 <h2 id="hi-pitfalls"><a href="#hi-pitfalls">Pitfalls</a></h2>
-<ul><li>Row delete karke history mitana.</li><li>Exit null ko andar na ginna.</li><li>Do open entries allow karna.</li><li>Memory list ko restart ke baad sach maan na.</li></ul></div>
+<ul><li>Row delete karke history mitana. Phir aap bata nahi paate ki student aaya tha ya nahi.</li><li>Exit null ko andar na ginna. Inside query ka poora matlab yahi condition hai.</li><li>Do open entries allow karna. Ek student do baar andar dikhta hai.</li><li>Memory ki list ko restart ke baad sach maan lena. Open rows database mein honi chahiye.</li><li>Kai gates ka count MVP mein dikha dena, jab row pe gate id hai hi nahi.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../canteen-token/"><span>Pichla</span><strong>Canteen token desk</strong></a><a class="pager__next" href="../fee-ledger/"><span>Agla</span><strong>Fee ledger</strong></a></nav>
     </div>
       <div class="lang-en">
       <p class="kicker"><a href="../">SDE Projects</a> · Chapter 2 of 10</p>
-      <p class="lede">A log of entries and exits. Who is inside right now.</p>
+      <p class="lede">Each entry and each exit is its own row, and who is inside comes from the rows that are still open.</p>
       <ul class="meta">
-        <li>6 min read</li>
+        <li>9 min read</li>
         <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=gate-log">gate-log</a></li>
       </ul>
       <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-features">Features</a></li><li><a href="#en-chapters">Chapters</a></li><li><a href="#en-architecture">Architecture</a></li><li><a href="#en-data-and-api">Data and API</a></li><li><a href="#en-milestones">Milestones</a></li><li><a href="#en-hints">Hints</a></li><li><a href="#en-testing-and-deployment">Testing and deployment</a></li><li><a href="#en-resume">Resume</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li><li><a href="#en-pitfalls">Pitfalls</a></li></ol></nav>
       <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
-<p>The gate question is not the length of a list. The question is who is inside right now. Without an exit row, that student stays in the inside query. In a Java backend interview you can show the difference between an event log and the current state.</p>
-<p>Point 1. Each entry is a new row, not an update. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. Exit closes the latest open entry for that student. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. The inside query is the entries whose exit is null. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. Two entries without an exit are not allowed. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one gate. The stretch is many gates. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The time comes from the database, not from memory. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>The question at the gate is not how many rows were written today. The question is who is inside right now. If the row has no exit time, that student stays on the inside list.</p>
+<p>Each entry is a new row. You do not update an old row to store a new day for the same student. Yesterday's entry and today's entry are both history. A delete wipes that history, so you fill the exit time and you leave the row in place.</p>
+<p>Exit closes the latest open entry for that student. Open means the exit time is still null. Null means the student has not left yet.</p>
+<p>Two entries with no exit are not allowed. A second enter must stop while the first entry is still open. Otherwise one student looks inside twice.</p>
+<p>The MVP is one gate. The stretch is many gates, and each gate has its own count. The time is a database column. A clock in memory can change after a restart.</p>
+<p>In an interview you can show the difference between an event and the current state. The event is the row that happened. The current state is the rows whose exit is null.</p>
 <h2 id="en-features"><a href="#en-features">Features</a></h2>
+<p>This section keeps the first gate apart from the later gates. The MVP is enter, exit, and inside on one gate. The stretch starts after those three calls pass their tests.</p>
 <table><thead><tr><th></th><th>MVP</th><th>stretch</th></tr></thead><tbody><tr><td>What</td><td>One gate, open rows</td><td>Many gates</td></tr><tr><td>API</td><td>enter, exit, inside</td><td>a gate id filter</td></tr><tr><td>Data</td><td>entry row, null exit</td><td>a gate column</td></tr><tr><td>Done</td><td>After exit the student leaves inside</td><td>Two gates have separate counts</td></tr></tbody></table>
+<p>The last row is the check that a version is finished. The MVP is finished when the student leaves the inside list after exit. The stretch is finished when two gates keep separate counts.</p>
 <h2 id="en-chapters"><a href="#en-chapters">Chapters</a></h2>
+<p>Take the idea from these links that applies directly to this log. Do not reread a whole lesson.</p>
 <ul><li><a href="../../sql/filtering-sorting/">Filtering</a></li><li><a href="../../sql/aggregation-groupby/">Aggregation</a></li><li><a href="../../sql/sql-crud/">CRUD</a></li><li><a href="../../spring/rest-controller/">REST</a></li><li><a href="../../java-core/maps/">Maps</a></li></ul>
+<p>From filtering, take the condition <code>exit is null</code>. That condition is the inside query. Sorting gives you the latest open entry, so exit closes the right row.</p>
+<p>From aggregation, the count is a <code>count</code> of rows whose exit is null. It is not the length of some list you keep by hand. In the stretch, that count is grouped by gate id.</p>
+<p>From CRUD, you already know insert and update. Enter is an insert. Exit is an update. Delete is not the CRUD of this project.</p>
+<p>From REST, keep the three paths separate. Do not mix enter, exit, and inside into one method.</p>
+<p>From maps, you can see how to hold one student's open entry for a moment. The truth is still the database. A map can help only inside one request. After a restart the map is empty.</p>
 <h2 id="en-architecture"><a href="#en-architecture">Architecture</a></h2>
+<p>In the diagram the student comes in through the gate. The log writes one open row. The inside query shows the rows whose exit is still null.</p>
 <figure class="fig"><figcaption><strong>Entry then exit</strong><span>A student enters through the gate, the log stores an open row, and the exit closes that same row.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 348 58" role="img" aria-label="Entry then exit"><title>Entry then exit</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="190.0" y1="21.0" x2="215.0" y2="21.0" /><polygon class="fig__head" points="222.0,21.0 215.0,25.0 215.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">student</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="80.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="148.0" y="21.0">gate log</tspan></text><rect class="fig__box" x="224.0" y="0.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="278.0" y="21.0">inside query</tspan></text></svg></figure>
+<p>On enter, the student sends an id. The log looks for an open row for that id. If one exists, it does not write a second entry. If none exists, it writes a new row with a null exit time.</p>
+<p>On exit, the log finds that student's open row and fills the exit time. The row stays in the table. Later you can still ask when the student arrived and when the student left.</p>
+<p>The inside query filters the rows. Where the exit is null, the student is inside. Where the exit time is filled, the student is outside. The query does not depend on delete.</p>
+<p>In the stretch, a gate id sits on the row. The inside query filters by that id. Do not add the gate column in the MVP. Make the null rule solid on one gate first.</p>
 <h2 id="en-data-and-api"><a href="#en-data-and-api">Data and API</a></h2>
-<p><code>POST /entries</code> writes the student as inside. <code>POST /entries/{id}/exit</code> closes that row. <code>GET /inside</code> returns the open rows.</p>
-<p>Token table: id, student id, state, created time. State open ya served ya cancelled.</p>
+<p><code>POST /entries</code> writes the student as inside. The body carries the student id. The first call creates a row and returns its id. The second call, while the exit is null, does not create a row. The answer should say the entry is already open.</p>
+<p><code>POST /entries/{id}/exit</code> closes that row, and only when the exit is still null. The update sets the exit time. A second exit on the same row changes nothing, because the time is already filled.</p>
+<p><code>GET /inside</code> returns the open rows. Each item should include the entry id and the student id. Rows that already have an exit time are not in this list.</p>
+<p>The entry table has these columns: id, student id, entered time, and exit time. The exit time is null while the student is inside. The database writes the entered time.</p>
+<p>Run one short evening. Meera enters. Inside contains Meera's id. Meera enters again and no new row appears. Arun enters. Inside contains two ids. Meera exits. Inside contains only Arun. Meera's old row stays in the table with an exit time.</p>
+<p>One student must not have two open rows. Hold that rule with a unique constraint, not only with an if, because two enter calls can arrive together.</p>
 <h2 id="en-milestones"><a href="#en-milestones">Milestones</a></h2>
-<ol><li>Enter creates one row.</li></ol>
-<p>Done when: a second enter stops on the open row.</p>
-<ol start="2"><li>Exit closes the open row.</li></ol>
-<p>Done when: the name leaves the inside query.</p>
-<ol start="3"><li>Inside is only open rows.</li></ol>
-<p>Done when: a closed row is not in the list.</p>
+<p>Each line is true only after you have made the call and looked at the result.</p>
+<ol><li>Enter creates one row. Done when: a second enter stops on the open row.</li><li>Exit closes the open row. Done when: that student leaves the inside query.</li><li>Inside shows only open rows. Done when: a row with a filled exit time is not in the list.</li></ol>
+<p>For the first check, enter the same student twice. The table has one open row for that student. The second call does not return a new id.</p>
+<p>For the second check, call <code>GET /inside</code> after exit. That student's id is not in the list. The row itself is still in the table, with an exit time.</p>
+<p>For the third check, keep one exited row and one open row. Inside returns only the open id.</p>
 <h2 id="en-hints"><a href="#en-hints">Hints</a></h2>
-<p>Fill the exit time with an update. Do not delete the row. The inside count comes from <code>exit is null</code>.</p>
-<p>Point 1. Each entry is a new row, not an update. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. Exit closes the latest open entry for that student. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. The inside query is the entries whose exit is null. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. Two entries without an exit are not allowed. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one gate. The stretch is many gates. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The time comes from the database, not from memory. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
+<p>Fill the exit time with an update. Do not delete the row. The inside count comes from <code>exit is null</code>. If you delete the row, you cannot say later that the student had arrived.</p>
+<p>Pick the latest open entry by entered time, not by the last item in memory. There is no cancel in the middle here, and the order should still come from the database.</p>
+<p>Check the second enter inside a transaction. Read for <code>exit is null</code> first. If you find none, insert. Also keep a unique rule for a student while the exit is null, so two calls at the same moment cannot create two open rows. When the unique error arrives, read the old open row and return that id.</p>
+<p>Do not store time as a string. Use the database time type. A string compare gives the wrong order as soon as the format drifts.</p>
+<p>Add the stretch gate id only after the one-gate tests pass. A filter <code>where gate id = ? and exit is null</code> is easy to write. The rule breaks if you show many gate counts before the row even has a gate id.</p>
 <h2 id="en-testing-and-deployment"><a href="#en-testing-and-deployment">Testing and deployment</a></h2>
-<p>After enter the name is inside. After exit it is not. The second enter returns 409.</p>
-<p>Point 1. Each entry is a new row, not an update. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 2. Exit closes the latest open entry for that student. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 3. The inside query is the entries whose exit is null. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 4. Two entries without an exit are not allowed. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 5. The MVP is one gate. The stretch is many gates. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Point 6. The time comes from the database, not from memory. Say this on its own in the interview. Say the input, the unit, and the done-when check. Write a number only after you measured it yourself. Do not turn a placeholder into a real resume metric.</p>
-<p>Local pe ek database file rakho. Docker tab jab stretch ek se zyada process ho. Health check tab jab process restart ke baad open token wahi rahe.</p>
+<p>After enter, the inside list contains that student id. After exit, it does not. The second of two enters does not create a new row. Keep the status of that third case clear, so the client can see this was not a new entry.</p>
+<p>A student who already exited must be able to enter again. That creates a new row. It must not wipe the exit time on the old row.</p>
+<p>Clear the table before each test. An old open row makes the next test look inside for a false reason.</p>
+<p>Keep one database file on your machine. Use Docker when the stretch has more than one process writing the same log. The health check passes when, after a restart, inside shows the same open rows. A name that came from a memory list is not the truth after a restart.</p>
+<p>Log the entry id. Do not log the whole student record.</p>
 <h2 id="en-resume"><a href="#en-resume">Resume</a></h2>
-<ul><li>Built a gate log that keeps entry and exit as rows. One day had <code>[your measured entries]</code> entries.</li><li>The inside query counts only open rows. The peak inside was <code>[your measured headcount]</code>.</li><li>A second entry without an exit is rejected. The reject count was <code>[your measured rejects]</code>.</li></ul>
+<p>The text inside the brackets is a blank you fill after you count it yourself. Do not write a guess.</p>
+<ul><li>Built a gate log that keeps entry and exit as separate facts on a row. In one day it stored <code>[your measured entries]</code> entries.</li><li>The inside query counts only open rows. The peak inside was <code>[your measured headcount]</code>.</li><li>A second entry with no exit is rejected. The reject count was <code>[your measured rejects]</code>.</li></ul>
+<p>The first blank counts inserted rows. The second blank is the moment with the most rows whose exit was null. The third blank counts enter calls that did not create a row. All three come from your own run.</p>
 <h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
-<details class="note qa" id="en-q1"><summary>Who is inside?</summary><div class="qa__a prose"><p>The rows whose exit is null. Not the ones you deleted. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
-<details class="note qa" id="en-q2"><summary>A second entry?</summary><div class="qa__a prose"><p>If a row is open, return 409. Do not insert another row. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
-<details class="note qa" id="en-q3"><summary>Stretch?</summary><div class="qa__a prose"><p>Many gates, separate counts. The MVP is one gate. This is the guide rule. A measured number comes later, inside the placeholder, after you run the project.</p></div></details>
+<details class="note qa" id="en-q1"><summary>Who is inside?</summary><div class="qa__a prose"><p>Inside means the rows whose exit time is null. You do not build this list by deleting rows. An exited row stays in the table and only drops out of this query. That is why you can still see later when the student arrived and when the student left. The count comes from <code>count</code>, not from counting a list by hand.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What happens on a second entry?</summary><div class="qa__a prose"><p>If that student already has an open row, a new row is not created. Showing the student inside twice would be wrong. The check belongs inside a transaction, and a unique rule belongs with it, because two enter calls at the same moment can both look new. After exit, enter again does create a new row, because the old row is already closed.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why is exit not a delete?</summary><div class="qa__a prose"><p>Delete wipes the history. Exit fills the time on the same row. The inside query treats a null time as still inside. Once the time is filled, the student leaves the list, and the row stays for an audit. If you delete, a restart still cannot tell you that the student arrived today.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why are many gates not in the MVP?</summary><div class="qa__a prose"><p>The MVP is one gate. In the stretch each gate has its own count, so the row needs a gate id and the inside query filters by that id. First make the open-row rule solid on one gate. If you add the gate column earlier, you cannot tell whether the bug is in enter or in the filter.</p></div></details>
 <h2 id="en-pitfalls"><a href="#en-pitfalls">Pitfalls</a></h2>
-<ul><li>Deleting the row and erasing history.</li><li>Forgetting to count a null exit as inside.</li><li>Allowing two open entries.</li><li>Trusting a memory list after restart.</li></ul></div>
+<ul><li>Deleting the row and wiping the history. You can no longer say whether the student arrived.</li><li>Forgetting to treat a null exit as inside. That condition is the whole meaning of the inside query.</li><li>Allowing two open entries. One student then appears inside twice.</li><li>Treating a memory list as the truth after a restart. Open rows have to live in the database.</li><li>Showing counts for many gates in the MVP, when the row does not even have a gate id.</li></ul></div>
       <div class="read-end" data-read-end aria-hidden="true"></div>
       <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../canteen-token/"><span>Previous</span><strong>Canteen token desk</strong></a><a class="pager__next" href="../fee-ledger/"><span>Next</span><strong>Fee ledger</strong></a></nav>
     </div>
