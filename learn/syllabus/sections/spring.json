@@ -43,21 +43,17 @@
       "slug": "stereotypes",
       "title": "Component, Service, Repository",
       "titleEn": "Component, Service, Repository",
-      "summary": "Teen naam, ek hi bean. Layer padhne wale ko dikhti hai.",
-      "summaryEn": "Three names, one kind of bean. The layer is visible to the reader.",
-      "status": "soon",
-      "cover": "@Component, @Service, @Repository same scan. Constructor injection from the context, not getBean in every class. Table of the three names. Fix: a class that new's its helper, rewritten as a constructor parameter the context fills.",
-      "coverEn": "@Component, @Service, @Repository are the same scan. Constructor injection from the context, not getBean in every class. Table of the three names. Fix: a class that constructs its helper, rewritten so the context fills a constructor parameter."
+      "summary": "Teen naam ek hi bean hain. Desk fee constructor se leti hai. Store Meera deta hai.",
+      "summaryEn": "Three names, one kind of bean. The desk takes the fee in its constructor. The store returns Meera.",
+      "status": "ready"
     },
     {
       "slug": "bean-scopes",
       "title": "Bean scopes",
       "titleEn": "Bean scopes",
-      "summary": "Singleton ek baar banta hai. Prototype har get pe naya.",
-      "summaryEn": "Singleton is built once. Prototype is new on every get.",
-      "status": "soon",
-      "cover": "singleton vs prototype with a constructor counter (1 then 1, versus 1 then 2). Do not print identity hash. request/session only named, not coded, until the web chapter. Table. Default is singleton.",
-      "coverEn": "singleton versus prototype with a constructor counter (1 then 1, versus 1 then 2). Do not print an identity hash. Name request and session scope, without code, until the web chapter. Table. The default is singleton."
+      "summary": "Singleton do baar 1 print karta hai. Prototype 1 phir 2.",
+      "summaryEn": "A singleton prints 1 twice. A prototype prints 1 then 2.",
+      "status": "ready"
     },
     {
       "slug": "config-profiles",
