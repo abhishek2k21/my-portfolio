@@ -54,10 +54,8 @@
       "titleEn": "gRPC and GraphQL",
       "summary": "REST default hai. gRPC andar. GraphQL tab jab client shape chune.",
       "summaryEn": "REST is the default. gRPC is inside. GraphQL is when the client picks the shape.",
-      "status": "soon",
-      "group": "APIs",
-      "cover": "One concept: when to pick REST, gRPC, or GraphQL. Table of payload, contract, and browser fit. A tiny lesson-assumption byte count. No company claim.",
-      "coverEn": "One concept: when to pick REST, gRPC, or GraphQL. A table of payload, contract, and browser fit. A tiny lesson-assumption byte count. No company claim."
+      "status": "ready",
+      "group": "APIs"
     },
     {
       "slug": "pagination",
@@ -65,10 +63,8 @@
       "titleEn": "Pagination",
       "summary": "Offset gehri page pe dheema hai. Cursor agla key hai.",
       "summaryEn": "Offset gets slow on a deep page. A cursor is the next key.",
-      "status": "soon",
-      "group": "APIs",
-      "cover": "Offset versus cursor. Show why a deep OFFSET still reads skipped rows. A stable arithmetic sample. Table. Lesson assumptions only.",
-      "coverEn": "Offset versus cursor. Show why a deep OFFSET still reads the skipped rows. A stable arithmetic sample. A table. Lesson assumptions only."
+      "status": "ready",
+      "group": "APIs"
     },
     {
       "slug": "idempotency",
@@ -84,10 +80,8 @@
       "titleEn": "Schema design",
       "summary": "Ek row code aur long URL. Click count alag stream.",
       "summaryEn": "One row is the code and the long URL. A click count is a separate stream.",
-      "status": "soon",
-      "group": "APIs",
-      "cover": "Primary key, what not to put on the hot row, and index versus scan named here. Comparison table. Lesson numbers only.",
-      "coverEn": "Primary key, what not to put on the hot row, and index versus scan named here. A comparison table. Lesson numbers only."
+      "status": "ready",
+      "group": "APIs"
     },
     {
       "slug": "url-shortener",
@@ -120,10 +114,8 @@
       "titleEn": "Cache patterns",
       "summary": "Cache-aside read pe bharta hai. Write-through saath likhta hai. Stampede kai origin calls hain.",
       "summaryEn": "Cache-aside fills on the read. Write-through writes along. A stampede is many origin calls.",
-      "status": "soon",
-      "group": "Caching",
-      "cover": "Cache-aside, write-through, write-back, eviction, invalidation, and stampede. One pattern in the definition. A stable count of extra origin calls. No company cache claim.",
-      "coverEn": "Cache-aside, write-through, write-back, eviction, invalidation, and stampede. One pattern in the definition. A stable count of extra origin calls. No company cache claim."
+      "status": "ready",
+      "group": "Caching"
     },
     {
       "slug": "sql-vs-nosql",

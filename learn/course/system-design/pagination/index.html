@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Pagination — System Design" data-title-en="Pagination — System Design" data-desc-hi="Offset 100000 aur page 20 milkar 100020 rows chhuate hain. Cursor sirf 20 padhta hai." data-desc-en="An offset of 100000 plus a page of 20 touches 100020 rows. A cursor reads only 20." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Pagination — System Design</title>
+  <meta name="description" content="Offset 100000 aur page 20 milkar 100020 rows chhuate hain. Cursor sirf 20 padhta hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a><ol class="chapter-nav"><li><a href="../../../course/system-design/scalability/" data-chapter-link="system-design/scalability"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Scalability</span><span class="lang-en">Scalability</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/latency-throughput/" data-chapter-link="system-design/latency-throughput"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Latency aur throughput</span><span class="lang-en">Latency and throughput</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/estimation/" data-chapter-link="system-design/estimation"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Back-of-the-envelope estimation</span><span class="lang-en">Back-of-the-envelope estimation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/trade-offs/" data-chapter-link="system-design/trade-offs"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Trade-offs</span><span class="lang-en">Trade-offs</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/api-design/" data-chapter-link="system-design/api-design"><span class="num">05</span><span class="nav-title"><span class="lang-hi">API design</span><span class="lang-en">API design</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/api-styles/" data-chapter-link="system-design/api-styles"><span class="num">06</span><span class="nav-title"><span class="lang-hi">gRPC aur GraphQL</span><span class="lang-en">gRPC and GraphQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/pagination/" aria-current="page" data-chapter-link="system-design/pagination"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Pagination</span><span class="lang-en">Pagination</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/idempotency/" data-chapter-link="system-design/idempotency"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Idempotency</span><span class="lang-en">Idempotency</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/schema-design/" data-chapter-link="system-design/schema-design"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Schema design</span><span class="lang-en">Schema design</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/url-shortener/" data-chapter-link="system-design/url-shortener"><span class="num">10</span><span class="nav-title"><span class="lang-hi">URL shortener</span><span class="lang-en">URL shortener</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/caching/" data-chapter-link="system-design/caching"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Caching</span><span class="lang-en">Caching</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/cdn/" data-chapter-link="system-design/cdn"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Content delivery network</span><span class="lang-en">Content delivery network</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/cache-patterns/" data-chapter-link="system-design/cache-patterns"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Cache patterns</span><span class="lang-en">Cache patterns</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">14</span><span class="nav-title"><span class="lang-hi">SQL aur NoSQL</span><span class="lang-en">SQL and NoSQL</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Indexing</span><span class="lang-en">Indexing</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/system-design/databases-replication/" data-chapter-link="system-design/databases-replication"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Database replication</span><span class="lang-en">Database replication</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/sharding/" data-chapter-link="system-design/sharding"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Sharding</span><span class="lang-en">Sharding</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">18</span><span class="nav-title"><span class="lang-hi">Consistent hashing</span><span class="lang-en">Consistent hashing</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/system-design/load-balancers/" data-chapter-link="system-design/load-balancers"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Load balancers</span><span class="lang-en">Load balancers</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Proxy aur gateway</span><span class="lang-en">Proxy and gateway</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/system-design/rate-limiting/" data-chapter-link="system-design/rate-limiting"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Rate limiting</span><span class="lang-en">Rate limiting</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Rate limiter design</span><span class="lang-en">Rate limiter design</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Monolith aur services</span><span class="lang-en">Monolith and services</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Service discovery</span><span class="lang-en">Service discovery</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/system-design/cap/" data-chapter-link="system-design/cap"><span class="num">25</span><span class="nav-title"><span class="lang-hi">CAP</span><span class="lang-en">CAP</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/consistency/" data-chapter-link="system-design/consistency"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Consistency models</span><span class="lang-en">Consistency models</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">27</span><span class="nav-title"><span class="lang-hi">ACID, BASE, PACELC</span><span class="lang-en">ACID, BASE, and PACELC</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/system-design/queues/" data-chapter-link="system-design/queues"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Queues</span><span class="lang-en">Queues</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">29</span><span class="nav-title"><span class="lang-hi">Delivery guarantees</span><span class="lang-en">Delivery guarantees</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">30</span><span class="nav-title"><span class="lang-hi">Chat</span><span class="lang-en">Chat</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">31</span><span class="nav-title"><span class="lang-hi">Stateless aur autoscale</span><span class="lang-en">Stateless services and autoscaling</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">32</span><span class="nav-title"><span class="lang-hi">Retry aur backoff</span><span class="lang-en">Retries and backoff</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">33</span><span class="nav-title"><span class="lang-hi">Circuit breaker</span><span class="lang-en">Circuit breaker</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">34</span><span class="nav-title"><span class="lang-hi">Bulkheads</span><span class="lang-en">Bulkheads</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">35</span><span class="nav-title"><span class="lang-hi">Observability</span><span class="lang-en">Observability</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">36</span><span class="nav-title"><span class="lang-hi">News feed</span><span class="lang-en">News feed</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">37</span><span class="nav-title"><span class="lang-hi">2PC aur saga</span><span class="lang-en">2PC and saga</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">38</span><span class="nav-title"><span class="lang-hi">ID generation</span><span class="lang-en">ID generation</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">39</span><span class="nav-title"><span class="lang-hi">Leader election</span><span class="lang-en">Leader election</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">40</span><span class="nav-title"><span class="lang-hi">Bloom filters</span><span class="lang-en">Bloom filters</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">41</span><span class="nav-title"><span class="lang-hi">CRDTs</span><span class="lang-en">CRDTs</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">42</span><span class="nav-title"><span class="lang-hi">Interview framework</span><span class="lang-en">Interview framework</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">43</span><span class="nav-title"><span class="lang-hi">Ride dispatch</span><span class="lang-en">Ride dispatch</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">44</span><span class="nav-title"><span class="lang-hi">Ticket booking</span><span class="lang-en">Ticket booking</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="system-design/pagination">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Pagination</span><span class="lang-en">Pagination</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">System Design</a> · Chapter 7 of 44</p>
+      <p class="lede">Offset 100000 aur page 20 milkar 100020 rows chhuate hain. Cursor sirf 20 padhta hai.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=pagination">pagination</a> <a class="tag" href="../../../search/?tag=offset">offset</a> <a class="tag" href="../../../search/?tag=cursor">cursor</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-offset-kyun-dheema-hai">Offset kyun dheema hai</a></li><li><a href="#hi-cursor">Cursor</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Gehri page pe app dheemi lagti hai, jabki screen pe sirf 20 rows dikhti hain. Interviewer poochta hai ki database ne kitni rows chhui, sirf itni nahi jitni user ne dekhin. Asli job mein fee list ka page 50 theek chalta hai, page 5000 nahi. Yeh lesson assumption hai: skip 100000, page 20. Offset un sabko padhta hai. Cursor agla key pakad kar sirf 20 padhta hai. Yeh kisi app ka naapa hua time nahi hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Pagination ek badi list ko chhote tukdon mein kaatna hai. Offset kehta hai kitni rows chhodni hain. Cursor kehta hai pichhli row ka key kya tha, agla tukda wahin se shuru karo.</p>
+<p>Library ki daftar socho. Offset bolta hai pehli ek lakh lines chhod kar padho. Clerk phir bhi un lines ko ungli se ginta hai. Cursor slip ka aakhri number likh leta hai aur seedha agle number se padhta hai.</p>
+<p>Chhota example: offset 100000 aur size 20 ka yog 100020 hai. Cursor sirf 20 print karta hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-offset-kyun-dheema-hai"><a href="#hi-offset-kyun-dheema-hai">Offset kyun dheema hai</a></h3>
+<p>Database <code>OFFSET 100000 LIMIT 20</code> ko aksar pehli 100020 rows tak jaana padta hai, phir 20 rakhni hoti hain. Jo chhodi gayi rows free nahi hotin. Index un tak pahuncha sakta hai, lekin kaam phir bhi un 100000 keys ka hai. <code>OffsetRows</code> yahi yog print karta hai: 100020. User ne 20 dekhe. Database ne 100020 chhue. Yahi farq interview mein bolna hai.</p>
+<p>Page jitna aage, utna offset bada. Page 1 pe offset 0 hai, sirf 20. Page 5001 pe, size 20, offset 100000 hai. Isliye aakhri pages dheeme hote hain jabki pehla page tez rehta hai. Log isko &quot;list kharab hai&quot; kehte hain. List theek hai. Skip mehnga hai.</p>
+<p>Stable order ke bina offset jhoot bhi bolta hai. Agar beech mein nayi row aa jaye, agla page ek row dohra sakta hai ya ek ko chhod sakta hai. Sort key unique hona chahiye, jaise id.</p>
+<h3 id="hi-cursor"><a href="#hi-cursor">Cursor</a></h3>
+<p>Cursor pichhli id yaad rakhta hai. Agla query <code>id &gt; 100000</code> aur <code>LIMIT 20</code> hai, is lesson ki tarah. Padhi hui rows 20 hain, skip ki ginti nahi. <code>CursorRows</code> 20 print karta hai. Client ko agla cursor dena padta hai, warna woh pehle page pe atka rehta hai. Random page number, jaise seedha page 5000, cursor se mushkil hai kyunki beech ka key pata nahi. Offset woh jump de deta hai, mehnge daam pe.</p>
+<figure class="fig"><figcaption><strong>Offset still walks the skipped rows</strong><span>The clerk counts one hundred thousand lines before the page of twenty. A cursor starts at the last slip number and reads only the next twenty.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 391 58" role="img" aria-label="Offset still walks the skipped rows"><title>Offset still walks the skipped rows</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="218.0" y1="21.0" x2="243.0" y2="21.0" /><polygon class="fig__head" points="250.0,21.0 243.0,25.0 243.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">client</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="162.0" y="21.0">offset count</tspan></text><rect class="fig__box" x="252.0" y="0.0" width="123.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="313.5" y="21.0">page of twenty</tspan></text></svg></figure>
+<p>Agar size 20 ho aur aap page number P chahte ho, offset <code>(P - 1) * 20</code> hai. P 1 pe offset 0 hai. P 5001 pe offset 100000 hai. Yahi 5001 is lesson ka deep page hai. Is hisaab ko user ki ginti mat kaho. Yeh sirf skip ka formula hai. Cursor pe P nahi hota. Wahan agla token hota hai, jo pichhli id hai. Dono ko UI pe &quot;page 2&quot; likh sakte ho, lekin cursor wala page 2 seedha nahi khulta agar user ne page 1 na dekha ho. Admin ko page number chahiye to offset chhota rakho. Feed ko infinite scroll do, cursor ke saath.</p>
+<p>Dobara yog. Offset 100000 hai. Size 20 hai. Jod 100020 hai. Cursor 20 hai. Farq un rows ka hai jo screen pe nahi aatin. Page number P se offset <code>(P - 1) * 20</code> hai. P 5001 pe wahi 100000 milta hai. Is formula ko logo ki ginti mat banao. Yeh skip hai. Cursor pe page number nahi, pichhli id hai.</p>
+<table><thead><tr><th></th><th>offset</th><th>cursor</th></tr></thead><tbody><tr><td>Kya hai</td><td>Kitni rows chhodni hain</td><td>Pichhli row ka key</td></tr><tr><td>Syntax</td><td>OFFSET 100000 LIMIT 20</td><td>id bada ho us key se, LIMIT 20</td></tr><tr><td>Kab use karo</td><td>Chhoti list, admin jo page number chahe</td><td>Lambi feed, agla tukda</td></tr><tr><td>Speed ya memory</td><td>100020 rows chhui, is lesson mein</td><td>20 rows</td></tr><tr><td>Common pitfall</td><td>Gehri page dheemi, nayi row se duplicate</td><td>Seedha page 5000 nahi khulta</td></tr></tbody></table>
+<p>Index ho tab bhi offset ke keys ginne padte hain. Index sirf jump ko sasta karta hai, skip ko mitaata nahi. Isliye &quot;index laga do&quot; gehri page ka ilaj nahi hai. Ilaj cursor hai, ya offset ko chhota rakhna hai.</p>
+<p>Kaun sa chunoon? Feed aur search pe cursor. Chhoti admin list pe offset, jahan page 10 se aage koi nahi jaata. 100020 ko production metric mat kaho. Inputs badlo to yog badlega.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Pehle offset. Phir cursor. Guess: 100020, phir 20.</p>
+<figure class="code"><figcaption><span>OffsetRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OffsetRows {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lesson assumption: skip 100000 rows, then return a page of 20</span>
+        <span class="tok-k">int</span> offset = <span class="tok-n">100000</span>;
+        <span class="tok-k">int</span> size = <span class="tok-n">20</span>;
+        System.out.println(offset + size);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100020</code></pre></figure>
+<figure class="code"><figcaption><span>CursorRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CursorRows {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a cursor page reads only the page, not the skipped rows</span>
+        <span class="tok-k">int</span> size = <span class="tok-n">20</span>;
+        System.out.println(size);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>20</code></pre></figure>
+<p>100000 plus 20 is 100020. Wahi rows database ko dekhni padti hain is lesson model mein. Cursor size print karta hai, 20, kyunki skip ki ginti uske bill mein nahi hai. Dono numbers assumptions hain. Agar page 50 ho aur offset 0 ho, offset bhi 50 hai. Mehngai tab dikhti hai jab skip bada ho.</p>
+<p>Khud try karo. Offset 200000 aur size 20 ho to kitni rows chhuti hain?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol start="200020"><li>200000 plus 20. Cursor phir bhi 20 hi padhta, agar agla key ho. Gehrai badli, page ka size nahi.</li></ol></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Sirf 20 bolna aur 100000 chhupi rows bhoolna.</li><li>100020 ko kisi app ka measured time kehna.</li><li>Bina unique sort ke offset use karna, phir duplicate rows dekhna.</li><li>Feed pe offset rakhna jab log gehri page kholte hon.</li><li>Cursor ke bina agla page maangna.</li><li>Page 5000 ko cursor se seedha jump samajhna.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Offset.</strong> 100000 skip aur 20 page milkar 100020 rows chhuate hain.</li><li><strong>Cursor.</strong> Sirf 20 padhta hai, pichhli id ke baad se.</li><li><strong>Order.</strong> Sort key unique ho, warna offset row dohra sakta hai.</li><li><strong>Jump.</strong> Seedha page number offset deta hai, mehnge daam pe.</li><li><strong>Assumption.</strong> Skip badlo to 100020 badlega. Use yaad mat rakho.</li></ul>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>OffsetRows</code> kya print karta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol start="100020"><li>Offset 100000 hai aur page 20 hai. Lesson model unka yog un rows ko kehta hai jo database chhuta hai. User sirf 20 dekhta hai.</li></ol></div></details>
+<ol start="2"><li>Feed pe cursor kyun behtar hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Agla tukda pichhli id ke baad se 20 rows hai. Skip ki lambi ginti nahi hoti. Seedha page 5000 isse nahi milta. Wahan offset mehnga hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>OFFSET dheema kyun hota hai?</summary><div class="qa__a prose"><p>Database chhodi hui rows ko bhi dekhata hai. Is lesson mein OFFSET 100000 aur LIMIT 20 ka yog 100020 hai. User 20 dekhta hai. Cost un 100000 keys ki hai jo screen pe nahi aate. Page jitna aage, cost utni badi. Pehla page tez rehta hai, isliye bug gehri page pe dikhta hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Cursor kya yaad rakhta hai?</summary><div class="qa__a prose"><p>Pichhli row ka unique key, jaise id. Agla query us key ke baad ki 20 rows hai. CursorRows 20 print karta hai, skip nahi. Client ko naya cursor wapas dena padta hai. Bina uske woh pehle page pe atka rehta hai. Random page number is tarike se seedha nahi khulta.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Offset duplicate kab dikhata hai?</summary><div class="qa__a prose"><p>Jab beech mein nayi row aa jaye aur sort sirf time pe ho jo ek jaisa ho sake. Do rows ek hi timestamp pe hon to agla page ek ko dohra sakta hai ya chhod sakta hai. Unique id ke saath order stable rehta hai. Cursor bhi usi unique key pe chalna chahiye.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Admin screen pe offset kab theek hai?</summary><div class="qa__a prose"><p>Jab list chhoti ho aur koi page 10 se aage na jaaye. Tab skip chhota hai, 100020 wala dard nahi aata. Feed jahan log scroll karte hain, cursor rakho. Dono ko ek hi list pe milaane ki zaroorat nahi, lekin gehri public list pe offset chhod do.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../api-styles/"><span>Pichla</span><strong>gRPC aur GraphQL</strong></a><a class="pager__next" href="../idempotency/"><span>Agla</span><strong>Idempotency</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">System Design</a> · Chapter 7 of 44</p>
+      <p class="lede">An offset of 100000 plus a page of 20 touches 100020 rows. A cursor reads only 20.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=pagination">pagination</a> <a class="tag" href="../../../search/?tag=offset">offset</a> <a class="tag" href="../../../search/?tag=cursor">cursor</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-why-offset-is-slow">Why offset is slow</a></li><li><a href="#en-the-cursor">The cursor</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>A deep page feels slow even though the screen shows only 20 rows. An interviewer asks how many rows the database touched, not only how many the user saw. Where you'll see this in a real job: a fee list is fine on page 50 and poor on page 5000. The lesson assumption is a skip of 100000 and a page of 20. Offset still walks the skipped rows. A cursor keeps the last key and reads only 20. This is not a measured time from an app.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>Pagination cuts a long list into small pieces. An offset says how many rows to skip. A cursor says what the last key was, and the next piece starts there.</p>
+<p>Think of a library register. Offset tells the clerk to skip the first hundred thousand lines. The clerk still counts them with a finger. A cursor writes the last slip number and reads straight from the next one.</p>
+<p>A tiny example: an offset of 100000 plus a size of 20 is 100020. The cursor prints only 20.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-why-offset-is-slow"><a href="#en-why-offset-is-slow">Why offset is slow</a></h3>
+<p>A database often has to walk the first 100020 rows for <code>OFFSET 100000 LIMIT 20</code>, then keep 20. The skipped rows are not free. An index can reach them, and the work is still those 100000 keys. <code>OffsetRows</code> prints that sum: 100020. The user saw 20. The database touched 100020. That is the sentence to say in an interview.</p>
+<p>The further the page, the larger the offset. Page 1 has offset 0 and only 20 rows. Page 5001, with size 20, has offset 100000. Later pages get slow while the first page stays fast. People call the list broken. The list is fine. The skip is expensive.</p>
+<p>Without a stable order, offset also lies. If a new row arrives in the middle, the next page can repeat a row or drop one. The sort key should be unique, such as an id.</p>
+<h3 id="en-the-cursor"><a href="#en-the-cursor">The cursor</a></h3>
+<p>A cursor remembers the last id. The next query is <code>id</code> greater than that key, with <code>LIMIT 20</code>, in the shape of this lesson. The rows read are 20, not the skip count. <code>CursorRows</code> prints 20. The client must be given the next cursor, or it stays on the first page. A random page number, such as jumping to page 5000, is hard with a cursor because the key in the middle is unknown. Offset gives that jump, at a high price.</p>
+<figure class="fig"><figcaption><strong>Offset still walks the skipped rows</strong><span>The clerk counts one hundred thousand lines before the page of twenty. A cursor starts at the last slip number and reads only the next twenty.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 391 58" role="img" aria-label="Offset still walks the skipped rows"><title>Offset still walks the skipped rows</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="218.0" y1="21.0" x2="243.0" y2="21.0" /><polygon class="fig__head" points="250.0,21.0 243.0,25.0 243.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">client</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="162.0" y="21.0">offset count</tspan></text><rect class="fig__box" x="252.0" y="0.0" width="123.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="313.5" y="21.0">page of twenty</tspan></text></svg></figure>
+<p>If the size is 20 and you want page number P, the offset is <code>(P - 1) * 20</code>. At P 1 the offset is 0. At P 5001 the offset is 100000. That 5001 is the deep page in this lesson. Do not call this formula a count of users. It is only the skip. A cursor has no P. It has a next token, which is the last id. You can still write &quot;page 2&quot; on the screen, and the cursor page 2 does not open unless the user already saw page 1. If an admin wants a page number, keep the offset small. Give a feed an infinite scroll, with a cursor.</p>
+<table><thead><tr><th></th><th>offset</th><th>cursor</th></tr></thead><tbody><tr><td>What it is</td><td>How many rows to skip</td><td>The key of the last row</td></tr><tr><td>Syntax</td><td>OFFSET 100000 LIMIT 20</td><td>id greater than that key, LIMIT 20</td></tr><tr><td>When to use</td><td>A short list, an admin who wants a page number</td><td>A long feed, the next piece</td></tr><tr><td>Speed or memory</td><td>100020 rows touched, in this lesson</td><td>20 rows</td></tr><tr><td>Common pitfall</td><td>A deep page is slow, and a new row duplicates</td><td>You cannot open page 5000 directly</td></tr></tbody></table>
+<p>Which one should you pick? A cursor for a feed and for search. Offset for a short admin list, where nobody goes past page 10. Do not call 100020 a production metric. Change the inputs and the sum changes.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Offset first. Then the cursor. Guess: 100020, then 20.</p>
+<figure class="code"><figcaption><span>OffsetRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> OffsetRows {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lesson assumption: skip 100000 rows, then return a page of 20</span>
+        <span class="tok-k">int</span> offset = <span class="tok-n">100000</span>;
+        <span class="tok-k">int</span> size = <span class="tok-n">20</span>;
+        System.out.println(offset + size);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>100020</code></pre></figure>
+<figure class="code"><figcaption><span>CursorRows.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> CursorRows {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a cursor page reads only the page, not the skipped rows</span>
+        <span class="tok-k">int</span> size = <span class="tok-n">20</span>;
+        System.out.println(size);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>20</code></pre></figure>
+<p>100000 plus 20 is 100020. Those are the rows the database must look at in this lesson model. The cursor prints the size, 20, because the skip is not on its bill. Both numbers are assumptions. If the page is 50 and the offset is 0, the offset cost is also 50. The pain shows up when the skip is large.</p>
+<p>Try it yourself. If the offset is 200000 and the size is 20, how many rows are touched?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol start="200020"><li>200000 plus 20. The cursor still reads 20, if the next key is known. The depth changed, not the page size.</li></ol></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Saying only 20 and forgetting the 100000 hidden rows.</li><li>Calling 100020 a measured time from an app.</li><li>Using offset without a unique sort, then seeing duplicate rows.</li><li>Keeping offset on a feed where people open deep pages.</li><li>Asking for the next page without a cursor.</li><li>Treating page 5000 as a direct cursor jump.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Offset.</strong> A skip of 100000 plus a page of 20 touches 100020 rows.</li><li><strong>Cursor.</strong> It reads only 20, starting after the last id.</li><li><strong>Order.</strong> The sort key should be unique, or offset can repeat a row.</li><li><strong>Jump.</strong> A direct page number is what offset gives, at a high price.</li><li><strong>Assumption.</strong> Change the skip and 100020 changes. Do not memorize it.</li></ul>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What does <code>OffsetRows</code> print?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol start="100020"><li>The offset is 100000 and the page is 20. This lesson model calls their sum the rows the database touches. The user sees only 20.</li></ol></div></details>
+<ol start="2"><li>Why is a cursor the better fit for a feed?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The next piece is 20 rows after the last id. There is no long skip count. Page 5000 does not fall out of that. Offset is expensive there.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why does OFFSET get slow?</summary><div class="qa__a prose"><p>The database also looks at the rows it skips. In this lesson the sum of OFFSET 100000 and LIMIT 20 is 100020. The user sees 20. The cost is those 100000 keys that never reach the screen. The further the page, the larger the cost. The first page stays fast, so the bug shows up on a deep page.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What does a cursor remember?</summary><div class="qa__a prose"><p>The unique key of the last row, such as an id. The next query is the 20 rows after that key. CursorRows prints 20, not the skip. The client must receive a new cursor. Without it, the client stays on the first page. A random page number does not open directly this way.</p></div></details>
+<details class="note qa" id="en-q3"><summary>When does offset show a duplicate?</summary><div class="qa__a prose"><p>When a new row arrives in the middle and the sort is only a time that two rows can share. The next page can repeat one row or drop one. An order with a unique id stays stable. A cursor should walk that same unique key.</p></div></details>
+<details class="note qa" id="en-q4"><summary>When is offset fine on an admin screen?</summary><div class="qa__a prose"><p>When the list is short and nobody goes past page 10. The skip stays small, and the pain of 100020 does not arrive. On a feed where people scroll, keep a cursor. You do not have to mix them on one list, but drop offset on a long public list.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../api-styles/"><span>Previous</span><strong>gRPC and GraphQL</strong></a><a class="pager__next" href="../idempotency/"><span>Next</span><strong>Idempotency</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>
