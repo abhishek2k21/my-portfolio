@@ -24,6 +24,15 @@
       "group": "Fundamentals"
     },
     {
+      "slug": "networking-http-tls",
+      "title": "DNS, TCP/UDP, HTTP and TLS",
+      "titleEn": "DNS, TCP/UDP, HTTP and TLS",
+      "summary": "Char hops ka sum 100 ms hai. HTTP/1.1 pe 18 requests 3 waves mein jaati hain, HTTP/2 pe 1.",
+      "summaryEn": "Four hops sum to 100 ms. Eighteen requests take 3 waves on HTTP/1.1 and 1 wave on HTTP/2.",
+      "status": "ready",
+      "group": "Networking"
+    },
+    {
       "slug": "estimation",
       "title": "Back-of-the-envelope Estimation",
       "summary": "Roz ke requests aur storage ke bytes. Dono numbers lesson ki maan-li value hain, naape hue nahi.",
@@ -63,6 +72,15 @@
       "titleEn": "Pagination",
       "summary": "Offset, itni rows chhod ke, gehri page pe dheema ho jaata hai. Cursor agle item ki key hai.",
       "summaryEn": "Offset, skip this many rows, gets slow on a deep page. A cursor is the key of the next item.",
+      "status": "ready",
+      "group": "APIs"
+    },
+    {
+      "slug": "realtime-transports",
+      "title": "WebSockets, SSE and long polling",
+      "titleEn": "WebSockets, SSE and long polling",
+      "summary": "Har 2 second pe poll karne se 4 requests waste hoti hain. Long poll 3 events pe 3 requests kholta hai, SSE 1.",
+      "summaryEn": "Polling every 2 seconds wastes 4 requests. Long polling opens 3 requests for 3 events, and SSE opens 1.",
       "status": "ready",
       "group": "APIs"
     },
@@ -116,6 +134,15 @@
       "summaryEn": "Cache-aside fills the cache on the read. Write-through writes the cache and the database together. A stampede is many calls hitting the origin at once.",
       "status": "ready",
       "group": "Caching"
+    },
+    {
+      "slug": "object-storage",
+      "title": "Object and blob storage",
+      "titleEn": "Object and blob storage",
+      "summary": "25 MB file, 8 MB part, 4 parts. Presign abhi 10 seconds ke liye valid hai.",
+      "summaryEn": "A 25 MB file with an 8 MB part needs 4 parts. The presign is still valid for 10 seconds.",
+      "status": "ready",
+      "group": "Storage"
     },
     {
       "slug": "sql-vs-nosql",
@@ -195,6 +222,15 @@
       "group": "Cases"
     },
     {
+      "slug": "authn-authz",
+      "title": "AuthN and AuthZ",
+      "titleEn": "AuthN and AuthZ",
+      "summary": "Session 12 revoke hone pe 2 sessions bachte hain. Clerk ko refund ki permission nahi, print 0.",
+      "summaryEn": "Revoking session 12 leaves 2 sessions. A clerk has no refund permission, so the print is 0.",
+      "status": "ready",
+      "group": "Security"
+    },
+    {
       "slug": "monolith-and-services",
       "title": "Monolith aur services",
       "titleEn": "Monolith and services",
@@ -238,6 +274,15 @@
       "group": "Consistency"
     },
     {
+      "slug": "consensus-quorum",
+      "title": "Consensus and quorum",
+      "titleEn": "Consensus and quorum",
+      "summary": "N 5, R 3, W 3 ka overlap 1 hai. Split 3 aur 2 mein sirf badi side leader chun sakti hai.",
+      "summaryEn": "With N 5, R 3, and W 3 the overlap is 1. In a 3 and 2 split only the larger side can elect a leader.",
+      "status": "ready",
+      "group": "Consistency"
+    },
+    {
       "slug": "queues",
       "title": "Queues",
       "summary": "Queue ki max depth, sabse lambi line, aur backlog, pada hua kaam, kitni seconds mein khatam hoga.",
@@ -255,6 +300,42 @@
       "group": "Messaging"
     },
     {
+      "slug": "kafka-streams",
+      "title": "Kafka and event streams",
+      "titleEn": "Kafka and event streams",
+      "summary": "Key 42 partition 2 pe jaati hai. Log end 100 aur offset 88 ka lag 12 hai.",
+      "summaryEn": "Key 42 lands on partition 2. A log end of 100 and an offset of 88 leave a lag of 12.",
+      "status": "ready",
+      "group": "Messaging"
+    },
+    {
+      "slug": "backpressure-dlq",
+      "title": "Backpressure and dead-letter queues",
+      "titleEn": "Backpressure and dead-letter queues",
+      "summary": "Capacity 4 pe 6 arrivals mein se 2 reject hote hain. Teen failures ke baad 2 messages DLQ mein jaate hain.",
+      "summaryEn": "Six arrivals into a capacity of 4 reject 2. After three failures, 2 messages move to the DLQ.",
+      "status": "ready",
+      "group": "Messaging"
+    },
+    {
+      "slug": "event-driven",
+      "title": "Event-driven architecture",
+      "titleEn": "Event-driven architecture",
+      "summary": "Chaar orders mein se ek ka outbox row missing hai. Consumer version 2 tak jaanta hai, event 3 reject.",
+      "summaryEn": "One of four orders is missing its outbox row. A consumer that knows version 2 rejects event 3.",
+      "status": "ready",
+      "group": "Events"
+    },
+    {
+      "slug": "cqrs-event-sourcing",
+      "title": "CQRS and event sourcing",
+      "titleEn": "CQRS and event sourcing",
+      "summary": "Events +100, -30, +10 ka balance 80 hai. Log 10 aur projection 7 ka lag 3 hai.",
+      "summaryEn": "Events +100, -30, and +10 leave a balance of 80. A log of 10 and a projection of 7 leave a lag of 3.",
+      "status": "ready",
+      "group": "Events"
+    },
+    {
       "slug": "chat",
       "title": "Chat",
       "titleEn": "Chat",
@@ -269,6 +350,15 @@
       "titleEn": "Stateless services and autoscaling",
       "summary": "Agar session, user ki yaad, usi box pe local hai, to naya box us user ki madad nahi kar sakta.",
       "summaryEn": "If the session, the memory of that user, is local to one box, a new box cannot help that user.",
+      "status": "ready",
+      "group": "Scale"
+    },
+    {
+      "slug": "multi-region",
+      "title": "Multi-region and active-active",
+      "titleEn": "Multi-region and active-active",
+      "summary": "Sabse paas region distance 20 hai, index 0. Dono regions likhein to conflict 1.",
+      "summaryEn": "The nearest region is distance 20, index 0. Writes in both regions make a conflict of 1.",
       "status": "ready",
       "group": "Scale"
     },
@@ -307,6 +397,15 @@
       "summaryEn": "A log is an event. A metric is a number. A trace is the hops, the steps of a request. An SLO is a budget for how much failure is allowed.",
       "status": "ready",
       "group": "Observability"
+    },
+    {
+      "slug": "cicd-rollouts",
+      "title": "CI/CD rollouts and production security",
+      "titleEn": "CI/CD rollouts and production security",
+      "summary": "200 requests ka 5 percent canary 10 hai. 6 instances, batch 2, rolling steps 3.",
+      "summaryEn": "Five percent of 200 requests is a canary of 10. Six instances in batches of 2 take 3 rolling steps.",
+      "status": "ready",
+      "group": "Operations"
     },
     {
       "slug": "news-feed",
@@ -386,6 +485,51 @@
       "titleEn": "Ticket booking",
       "summary": "Seat ki lock thodi der ki hoti hai. Do buyers ek seat nahi le sakte.",
       "summaryEn": "A seat lock lasts a short time. Two buyers cannot take one seat.",
+      "status": "ready",
+      "group": "Cases"
+    },
+    {
+      "slug": "notification-system",
+      "title": "Notification system",
+      "titleEn": "Notification system",
+      "summary": "Push aur email on hain, SMS off, jobs 2. Event ids 7, 8, 7, 9 mein unique sends 3.",
+      "summaryEn": "Push and email are on, SMS is off, so the jobs are 2. Event ids 7, 8, 7, and 9 make 3 unique sends.",
+      "status": "ready",
+      "group": "Cases"
+    },
+    {
+      "slug": "file-storage",
+      "title": "File storage",
+      "titleEn": "File storage",
+      "summary": "10 MB file, 4 MB chunk, 3 chunks. Char chunks mein se 1 badla hai.",
+      "summaryEn": "A 10 MB file with a 4 MB chunk needs 3 chunks. One of four chunks changed.",
+      "status": "ready",
+      "group": "Cases"
+    },
+    {
+      "slug": "video-streaming",
+      "title": "Video streaming",
+      "titleEn": "Video streaming",
+      "summary": "2500 kbps pe rung 1500 chunta hai. 60 second video, 4 second segment, 15 segments.",
+      "summaryEn": "At 2500 kbps the chosen rung is 1500. A 60 second video with a 4 second segment has 15 segments.",
+      "status": "ready",
+      "group": "Cases"
+    },
+    {
+      "slug": "search-crawler",
+      "title": "Search and web crawler",
+      "titleEn": "Search and web crawler",
+      "summary": "Same host pe wait 3 seconds. Word ki postings se unique docs 3 hain.",
+      "summaryEn": "The same host must wait 3 seconds. The word's postings point at 3 unique docs.",
+      "status": "ready",
+      "group": "Cases"
+    },
+    {
+      "slug": "payment-system",
+      "title": "Payment system",
+      "titleEn": "Payment system",
+      "summary": "Debit aur credit ka sum 0 hai. Keys 1, 1, 2 se charges 2 hain.",
+      "summaryEn": "Debits and credits sum to 0. Keys 1, 1, and 2 produce 2 charges.",
       "status": "ready",
       "group": "Cases"
     }
