@@ -318,34 +318,28 @@
       "status": "ready"
     },
     {
-      "slug": "file-io",
-      "title": "File I/O",
-      "titleEn": "File I/O",
-      "summary": "Path, Files, aur try-with-resources.",
-      "summaryEn": "Path, Files, and try-with-resources.",
-      "status": "soon",
-      "cover": "Path vs File, Files read/write, try-with-resources, charset.",
-      "coverEn": "Path vs File, Files read/write, try-with-resources, charset."
-    },
-    {
       "slug": "lambdas",
       "title": "Lambdas",
       "titleEn": "Lambdas",
-      "summary": "Ek method wala chhota behaviour, naam ke baghair.",
-      "summaryEn": "A small behaviour with one method, written without a class name.",
-      "status": "soon",
-      "cover": "Functional interface, effectively final. Naam wale method ki jagah har jagah lambda nahi.",
-      "coverEn": "Functional interface, effectively final. A lambda is not a replacement for every named method."
+      "summary": "Lambda ek method hai bina class ke. Captured local dubara assign nahi hota.",
+      "summaryEn": "A lambda is one method without a class. A captured local is not assigned again.",
+      "status": "ready"
     },
     {
       "slug": "functional-interfaces",
       "title": "Functional interfaces",
       "titleEn": "Functional Interfaces",
-      "summary": "Predicate, Function, Consumer: ek abstract method.",
-      "summaryEn": "Predicate, Function, and Consumer: one abstract method.",
-      "status": "soon",
-      "cover": "Predicate, Function, Consumer, Supplier. Ek abstract method.",
-      "coverEn": "Predicate, Function, Consumer, Supplier. One abstract method."
+      "summary": "Predicate, Function, Consumer, aur Supplier: ek abstract method.",
+      "summaryEn": "Predicate, Function, Consumer, and Supplier: one abstract method each.",
+      "status": "ready"
+    },
+    {
+      "slug": "method-references",
+      "title": "Method references",
+      "titleEn": "Method References",
+      "summary": "String::length aur System.out::println. Extra shabd ho to lambda.",
+      "summaryEn": "String::length and System.out::println. A lambda when you need an extra word.",
+      "status": "ready"
     },
     {
       "slug": "streams",
@@ -366,6 +360,32 @@
       "status": "soon",
       "cover": "Field type nahi. orElse vs orElseGet. get() andhe munh mat bulao.",
       "coverEn": "Not a field type. orElse vs orElseGet. Do not call get() blindly."
+    },
+    {
+      "slug": "date-time",
+      "title": "Date aur time",
+      "titleEn": "Date and Time",
+      "summary": "LocalDate aur LocalTime of se bante hain. Test now() nahi leti.",
+      "summaryEn": "LocalDate and LocalTime are built with of. A test does not call now().",
+      "status": "soon"
+    },
+    {
+      "slug": "file-io",
+      "title": "File I/O",
+      "titleEn": "File I/O",
+      "summary": "Path, Files, aur try-with-resources.",
+      "summaryEn": "Path, Files, and try-with-resources.",
+      "status": "soon",
+      "cover": "Path vs File, Files read/write, try-with-resources, charset.",
+      "coverEn": "Path vs File, Files read/write, try-with-resources, charset."
+    },
+    {
+      "slug": "project-reading-log",
+      "title": "Project: Reading log",
+      "titleEn": "Project: Reading Log",
+      "summary": "Titles file mein hain. Program unhe wapas padh kar ginata hai.",
+      "summaryEn": "Titles live in a file. The program reads them back and counts them.",
+      "status": "soon"
     },
     {
       "slug": "multithreading",
@@ -418,16 +438,6 @@
       "coverEn": "Implicit final fields, equals/hashCode/toString, not a JavaBean."
     },
     {
-      "slug": "project-service-notes",
-      "title": "Project: Service notes",
-      "titleEn": "Project: Service Notes",
-      "summary": "Files, threads, aur records. Abhi Coming soon.",
-      "summaryEn": "Files, threads, and records. Coming soon.",
-      "status": "soon",
-      "cover": "Runnable vs Callable. synchronized vs Lock. stack vs heap. final vs finally vs finalize. Arrays.stream sirf streams chapter ke baad.",
-      "coverEn": "Runnable vs Callable. synchronized vs Lock. Stack vs heap. final vs finally vs finalize. Arrays.stream only after the streams chapter."
-    },
-    {
       "slug": "switch-expressions",
       "title": "Switch expressions",
       "titleEn": "Switch Expressions",
@@ -456,6 +466,16 @@
       "status": "soon",
       "cover": "permits, closed hierarchy kyun. Java 21 mein pattern matching ka standard hissa.",
       "coverEn": "permits, why a closed hierarchy. The Java 21 pattern-matching piece that is standard."
+    },
+    {
+      "slug": "project-service-notes",
+      "title": "Project: Service notes",
+      "titleEn": "Project: Service Notes",
+      "summary": "Files, threads, aur records. Abhi Coming soon.",
+      "summaryEn": "Files, threads, and records. Coming soon.",
+      "status": "soon",
+      "cover": "Runnable vs Callable. synchronized vs Lock. stack vs heap. final vs finally vs finalize. Arrays.stream sirf streams chapter ke baad.",
+      "coverEn": "Runnable vs Callable. synchronized vs Lock. Stack vs heap. final vs finally vs finalize. Arrays.stream only after the streams chapter."
     }
   ],
   "track": "sde",
