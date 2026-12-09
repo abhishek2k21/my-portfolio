@@ -359,10 +359,8 @@
       "titleEn": "CRDTs",
       "summary": "Do edits bina lock ke milti hain.",
       "summaryEn": "Two edits merge without a lock.",
-      "status": "soon",
-      "group": "Advanced",
-      "cover": "A counter merge that prints a sum. What a set CRDT drops. Table versus a lock. No product claim.",
-      "coverEn": "A counter merge that prints a sum. What a set CRDT drops. A table versus a lock. No product claim."
+      "status": "ready",
+      "group": "Advanced"
     },
     {
       "slug": "interview-framework",
@@ -370,10 +368,8 @@
       "titleEn": "Interview framework",
       "summary": "Requirements, numbers, diagram, deep dive, trade-off.",
       "summaryEn": "Requirements, numbers, a diagram, a deep dive, and a trade-off.",
-      "status": "soon",
-      "group": "Interview",
-      "cover": "The answer order for a design interview. A worked outline on a tiny feature. No company trivia.",
-      "coverEn": "The answer order for a design interview. A worked outline on a tiny feature. No company trivia."
+      "status": "ready",
+      "group": "Interview"
     },
     {
       "slug": "ride-hailing",
@@ -381,10 +377,8 @@
       "titleEn": "Ride dispatch",
       "summary": "Paas ka driver supply hai. Ek car do riders ko nahi milti.",
       "summaryEn": "Nearby drivers are the supply. One car is not given to two riders.",
-      "status": "soon",
-      "group": "Cases",
-      "cover": "Dispatch case: location index and a lock against double assignment. Diagram. Lesson radius. No company matching claim.",
-      "coverEn": "A dispatch case: a location index and a lock against double assignment. A diagram. A lesson radius. No company matching claim."
+      "status": "ready",
+      "group": "Cases"
     },
     {
       "slug": "ticket-booking",
@@ -392,10 +386,8 @@
       "titleEn": "Ticket booking",
       "summary": "Seat lock thodi der. Do buyers ek seat nahi le sakte.",
       "summaryEn": "A seat lock is short. Two buyers cannot take one seat.",
-      "status": "soon",
-      "group": "Cases",
-      "cover": "Hold, expiry, payment, and release. Diagram of seat, lock, and payment. Double-sell is the failure. No company internals.",
-      "coverEn": "Hold, expiry, payment, and release. A diagram of seat, lock, and payment. A double-sell is the failure. No company internals."
+      "status": "ready",
+      "group": "Cases"
     }
   ]
 }
