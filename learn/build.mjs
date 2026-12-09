@@ -1445,6 +1445,19 @@ async function checkFoodOrder() {
   return [];
 }
 
+async function mavenClasspath(dir, label, profiles = []) {
+  const out = path.join(dir, "target", profiles.length ? `cp-${profiles.join("-")}.txt` : "cp.txt");
+  const args = ["-s", ".mvn/settings.xml", "-q"];
+  if (profiles.length) args.push(`-P${profiles.join(",")}`);
+  args.push("test", "dependency:build-classpath", "-DincludeScope=runtime", `-Dmdep.outputFile=${out}`);
+  const ran = await runCmd(path.join(dir, "mvnw"), args, dir, 360000);
+  if (ran.code !== 0) {
+    const tail = `${ran.stdout}\n${ran.stderr}`.trim().split("\n").slice(-40).join("\n");
+    throw new Error(`${label} Maven test failed\n${tail}`);
+  }
+  return fs.readFileSync(out, "utf8").trim();
+}
+
 async function springLibraryClasspath() {
   const dir = path.join(ROOT, "projects/spring-library");
   const out = path.join(dir, "target", "cp.txt");
@@ -1459,6 +1472,14 @@ async function springLibraryClasspath() {
     throw new Error(`spring-library Maven test failed\n${tail}`);
   }
   return fs.readFileSync(out, "utf8").trim();
+}
+
+function needsJpaCode(code) {
+  return /jakarta\.persistence|org\.springframework\.data|org\.springframework\.transaction/.test(code);
+}
+
+async function springJpaClasspath() {
+  return mavenClasspath(path.join(ROOT, "projects/spring-library-jpa"), "spring-library-jpa");
 }
 
 function validateChapter(file, blocks, codeKind, lang = "hi", template = "") {
@@ -1650,10 +1671,11 @@ async function ensureSlf4j() {
   await ensureJar("slf4j-simple-2.0.16.jar", "https://repo1.maven.org/maven2/org/slf4j/slf4j-simple/2.0.16/slf4j-simple-2.0.16.jar");
 }
 
-async function checkJava(jobs, springCp = "") {
+async function checkJava(jobs, springCp = "", jpaCp = "") {
   if (!jobs.length) return [];
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "learn-java-"));
   const springJars = springCp ? springCp.split(path.delimiter).filter(Boolean) : [];
+  const jpaJars = jpaCp ? jpaCp.split(path.delimiter).filter(Boolean) : [];
   try {
     const failures = await pool(jobs, 4, async (job) => {
       const dir = fs.mkdtempSync(path.join(tmp, "ex-"));
@@ -1667,19 +1689,23 @@ async function checkJava(jobs, springCp = "") {
         path.join(ROOT, "tools", "slf4j-api-2.0.16.jar"),
         path.join(ROOT, "tools", "slf4j-simple-2.0.16.jar"),
       ];
+      const needsJpa = needsJpaCode(job.code);
       const needsH2 = /jdbc:h2|org\.h2/.test(job.code);
       const needsSlf4j = /org\.slf4j/.test(job.code);
-      if (needsH2 && !fs.existsSync(h2)) {
+      if (needsH2 && !needsJpa && !fs.existsSync(h2)) {
         return `${job.where} :: ${job.filename}\nmissing H2 jar at learn/tools/h2-2.3.232.jar`;
       }
       if (needsSlf4j && slf4j.some((jar) => !fs.existsSync(jar))) {
         return `${job.where} :: ${job.filename}\nmissing SLF4J jars in learn/tools`;
       }
       const needsSpring = /org\.springframework/.test(job.code);
-      if (needsSpring && !springJars.length) {
+      if (needsJpa && !jpaJars.length) {
+        return `${job.where} :: ${job.filename}\nmissing Spring JPA classpath from learn/projects/spring-library-jpa`;
+      }
+      if (needsSpring && !needsJpa && !springJars.length) {
         return `${job.where} :: ${job.filename}\nmissing Spring classpath from learn/projects/spring-library`;
       }
-      const extraJars = [...(needsH2 ? [h2] : []), ...(needsSlf4j ? slf4j : []), ...(needsSpring ? springJars : [])];
+      const extraJars = [...(needsH2 && !needsJpa ? [h2] : []), ...(needsSlf4j ? slf4j : []), ...(needsJpa ? jpaJars : needsSpring ? springJars : [])];
       const javacArgs = extraJars.length
         ? ["--release", "21", "-cp", extraJars.join(path.delimiter), filePath]
         : ["--release", "21", filePath];
@@ -1691,7 +1717,7 @@ async function checkJava(jobs, springCp = "") {
       const className = job.filename.replace(/\.java$/, "");
       const main = pkg ? `${pkg}.${className}` : className;
       const classpath = [dir, ...extraJars].join(path.delimiter);
-      const ran = await runCmd("java", ["-cp", classpath, main, ...(job.args || [])], dir, 15000, job.stdin);
+      const ran = await runCmd("java", ["-cp", classpath, main, ...(job.args || [])], dir, needsJpa ? 30000 : 15000, job.stdin);
       if (ran.code !== 0) {
         return `${job.where} :: ${job.filename} exited ${ran.code}\n${ran.stderr}${ran.stdout}`;
       }
@@ -3080,8 +3106,10 @@ async function main() {
   if (!errors.length && !SKIP_JAVA) {
     await ensureH2();
     await ensureSlf4j();
-    const needsSpring = jobs.some((job) => /org\.springframework/.test(job.code));
+    const needsSpring = jobs.some((job) => /org\.springframework/.test(job.code) && !needsJpaCode(job.code));
+    const needsJpa = jobs.some((job) => needsJpaCode(job.code));
     let springCp = "";
+    let jpaCp = "";
     if (needsSpring) {
       try {
         springCp = await springLibraryClasspath();
@@ -3089,7 +3117,14 @@ async function main() {
         errors.push(error.message);
       }
     }
-    const javaErrors = springCp || !needsSpring ? await checkJava(jobs, springCp) : [];
+    if (needsJpa) {
+      try {
+        jpaCp = await springJpaClasspath();
+      } catch (error) {
+        errors.push(error.message);
+      }
+    }
+    const javaErrors = (springCp || !needsSpring) && (jpaCp || !needsJpa) ? await checkJava(jobs, springCp, jpaCp) : [];
     errors.push(...await checkFoodOrder());
     errors.push(...javaErrors);
     const sqlErrors = await checkSql(sqlJobs);

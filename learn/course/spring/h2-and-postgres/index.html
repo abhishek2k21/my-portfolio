@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="hi" data-title-hi="H2 aur PostgreSQL — Spring Boot" data-title-en="H2 and PostgreSQL — Spring Boot" data-desc-hi="H2 ka URL jdbc:h2:mem:cards hai aur pehli id 1 hai. Postgres ka URL print hota hai, khulta nahi." data-desc-en="The H2 URL is jdbc:h2:mem:cards and the first id is 1. The Postgres URL is printed and not opened." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>H2 aur PostgreSQL — Spring Boot</title>
+  <meta name="description" content="H2 ka URL jdbc:h2:mem:cards hai aur pehli id 1 hai. Postgres ka URL print hota hai, khulta nahi.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">10</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" data-chapter-link="spring/json-jackson"><span class="num">11</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" data-chapter-link="spring/validation"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" data-chapter-link="spring/project-library-api"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-data-jpa/" data-chapter-link="spring/spring-data-jpa"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/h2-and-postgres/" aria-current="page" data-chapter-link="spring/h2-and-postgres"><span class="num">16</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/transactions/" data-chapter-link="spring/transactions"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/dto-mapping/" data-chapter-link="spring/dto-mapping"><span class="num">18</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="spring/h2-and-postgres">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 16 of 24</p>
+      <p class="lede">H2 ka URL jdbc:h2:mem:cards hai aur pehli id 1 hai. Postgres ka URL print hota hai, khulta nahi.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=h2">h2</a> <a class="tag" href="../../../search/?tag=postgres">postgres</a> <a class="tag" href="../../../search/?tag=datasource">datasource</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-h2-is-process-mein">H2 is process mein</a></li><li><a href="#hi-identity-aur-text">Identity aur text</a></li><li><a href="#hi-postgres-url-bina-connection-ke">Postgres URL, bina connection ke</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Pichhla chapter H2 pe chala, bina yeh kahe ki URL kya hai. Laptop ka test aur shared library ka Postgres alag darwaze hain. Interviewer H2 memory properties, Postgres URL, aur woh types maangta hai jo alag hain: identity aur text. Asli job mein local run memory use karti hai, aur shared desk apna server. Yeh sample woh URL print karta hai jo sach mein khulta hai, Meera save karta hai, aur id <code>1</code> dikhata hai. Doosra program Postgres ka URL print karta hai aur use kholta nahi. Build mein Postgres installed nahi hai, isliye chalne wala database H2 hai. Yeh baat seedhi hai. Image ya server yahan start nahi hua.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Datasource URL Boot ko batata hai kaun sa database khule. H2 is process ke andar rehta hai. Postgres apne server pe rehta hai.</p>
+<p>Do gate socho. Mess ka gate memory hai, jo band hote hi khali ho jata hai. College ka gate ek alag building hai, jo process ke baad bhi khadi rehti hai.</p>
+<p>Chhota example: chalne wala URL <code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code> hai, aur pehli id <code>1</code> hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-h2-is-process-mein"><a href="#hi-h2-is-process-mein">H2 is process mein</a></h3>
+<p><code>H2Url</code> <code>spring.datasource.url</code> ko <code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code> set karta hai. <code>mem</code> ka matlab data JVM ke andar hai. Naam <code>cards</code> fixed hai, isliye URL har run wahi hai. <code>DB_CLOSE_DELAY=-1</code> database ko zinda rakhta hai jab tak JVM zinda hai, chahe last connection band ho jaye. Bina iske memory database do connections ke beech gayab ho sakta hai. Username <code>sa</code> hai aur password khali hai. Yeh is sample ka H2 default hai. Ise production secret mat samajhna. Driver H2 jar se aata hai. Boot URL se driver chunta hai. Aap class ka naam tab likhte ho jab URL se pata na chale. Yahan URL kaafi hai.</p>
+<p><code>ddl-auto=create-drop</code> tables is process ke liye banata hai aur band hone pe gira deta hai. Test ke liye yeh theek hai. Shared server pe yeh data mita deta hai. <code>web-application-type=none</code> isliye hai kyunki yahan HTTP nahi hai. <code>open-in-view=false</code> view ko session pakde nahi rehne deta. Is program mein view hai hi nahi.</p>
+<p>Save ke baad program teen lines print karta hai: URL, id <code>1</code>, naam <code>Meera</code>. Id <code>1</code> isliye hai kyunki yeh pehli insert hai aur strategy <code>IDENTITY</code> hai. Doosri insert <code>2</code> hoti, yeh program ek hi row likhta hai. Id ko apne haath se <code>7</code> mat set karna. Generator us column ka maalik hai.</p>
+<h3 id="hi-identity-aur-text"><a href="#hi-identity-aur-text">Identity aur text</a></h3>
+<p><code>@GeneratedValue(strategy = GenerationType.IDENTITY)</code> H2 pe identity column banata hai. Postgres pe wahi Java annotation identity ya bigserial jaisa number deta hai. Java code nahi badalta. Badalta hai server ka type. Sample sirf number <code>1</code> print karta hai, column ka SQL nahi. SQL ka text version ke saath hil sakta hai.</p>
+<p>Java <code>String</code> H2 pe aksar <code>varchar</code> banta hai. Postgres pe log <code>text</code> rakhte hain, jiski chhoti length limit nahi hoti. Bahut chhota <code>varchar</code> lamba naam kaat deta hai ya fail karta hai. Meera chhota naam hai, isliye dono pe fit hota hai. Yeh chapter column type ka SQL print nahi karta. Farq table mein hai, output mein nahi.</p>
+<h3 id="hi-postgres-url-bina-connection-ke"><a href="#hi-postgres-url-bina-connection-ke">Postgres URL, bina connection ke</a></h3>
+<p><code>PgUrl</code> pehli line <code>jdbc:postgresql://localhost:5432/library</code> print karta hai. Woh <code>System.out.println</code> hai, connection nahi. Phir wahi H2 URL set hota hai, Meera save hoti hai, aur id <code>1</code> print hoti hai. Profile <code>postgres</code> mein aap <code>spring.datasource.url</code> ko us Postgres URL pe rakhoge, aur H2 wali line ko hataoge. Yeh chapter woh profile on nahi karta. Build ke paas Postgres server nahi hai. Agar URL sach mein khulta, to connection refuse hota aur program fail. Isliye pehli line sirf text hai, aur doosri line H2 ka id hai.</p>
+<p><code>localhost:5432</code> Postgres ka aam port hai. Database ka naam <code>library</code> hai. User aur password is print mein nahi hain. Unhe chapter mein mat chhipkana. Secret file ya env se aata hai, page pe nahi.</p>
+<table><thead><tr><th></th><th>H2 memory</th><th>Postgres</th></tr></thead><tbody><tr><td>Kya hai</td><td>Database is process ke andar</td><td>Database apne server pe</td></tr><tr><td>Syntax</td><td><code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code></td><td><code>jdbc:postgresql://localhost:5432/library</code></td></tr><tr><td>Kab use karo</td><td>Laptop test, yeh chapter</td><td>Shared library, jab server khada ho</td></tr><tr><td>Speed ya memory</td><td>Process ke saath data jaata hai</td><td>Process ke baad data rehta hai</td></tr><tr><td>Common pitfall</td><td>Ise shared data samajhna</td><td>create-drop se us server ka data mitana</td></tr></tbody></table>
+<p>Kaun sa chunoon? In samples ke liye H2. Postgres URL tab, jab server sach mein chalu ho, aur <code>create-drop</code> us URL pe na ho. Yeh build us URL ko kholta nahi. <code>H2Url</code> jo URL print karta hai wahi chalta hai. <code>PgUrl</code> ka pehla line chalta nahi.</p>
+<p>Agla chapter do saves ko ek transaction mein rakhega. Kam paise pe dono rows gayab hongi. URL phir H2 hi rahega.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Pehle woh URL jo khulta hai. Phir woh URL jo sirf text hai. Guess: URL, <code>1</code>, <code>Meera</code>, phir Postgres text aur <code>1</code>.</p>
+<figure class="code"><figcaption><span>H2Url.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
+<span class="tok-k">import</span> jakarta.persistence.GenerationType;
+<span class="tok-k">import</span> jakarta.persistence.Id;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> H2Row {
+    <span class="tok-a">@Id</span>
+    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+    <span class="tok-k">public</span> H2Row() {}
+    <span class="tok-k">public</span> H2Row(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
+    <span class="tok-k">public</span> Long getId() { <span class="tok-k">return</span> id; }
+    <span class="tok-k">public</span> String getName() { <span class="tok-k">return</span> name; }
+}
+
+<span class="tok-k">interface</span> H2Repo <span class="tok-k">extends</span> JpaRepository&lt;H2Row, Long&gt; {}
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> H2Url {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Print the H2 URL that this process actually opens</span>
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(H2Url.<span class="tok-k">class</span>, args)) {
+            H2Repo repo = ctx.getBean(H2Repo.<span class="tok-k">class</span>);
+            H2Row row = repo.save(<span class="tok-k">new</span> H2Row(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+            System.out.println(ctx.getEnvironment().getProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>));
+            System.out.println(row.getId());
+            System.out.println(row.getName());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1
+1
+Meera</code></pre></figure>
+<figure class="code"><figcaption><span>PgUrl.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
+<span class="tok-k">import</span> jakarta.persistence.GenerationType;
+<span class="tok-k">import</span> jakarta.persistence.Id;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> PgRow {
+    <span class="tok-a">@Id</span>
+    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+    <span class="tok-k">public</span> PgRow() {}
+    <span class="tok-k">public</span> PgRow(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
+    <span class="tok-k">public</span> Long getId() { <span class="tok-k">return</span> id; }
+}
+
+<span class="tok-k">interface</span> PgRepo <span class="tok-k">extends</span> JpaRepository&lt;PgRow, Long&gt; {}
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> PgUrl {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// The Postgres URL is printed and not opened. H2 still runs.</span>
+        System.out.println(<span class="tok-s">&quot;jdbc:postgresql://localhost:5432/library&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(PgUrl.<span class="tok-k">class</span>, args)) {
+            PgRow row = ctx.getBean(PgRepo.<span class="tok-k">class</span>).save(<span class="tok-k">new</span> PgRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+            System.out.println(row.getId());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>jdbc:postgresql://localhost:5432/library
+1</code></pre></figure>
+<p><code>H2Url</code> environment se wahi URL padhta hai jo usne set kiya. Id <code>1</code> pehli IDENTITY insert hai. Naam <code>Meera</code> hai. <code>PgUrl</code> pehle Postgres URL ko text ki tarah print karta hai. Koi socket nahi khulta. Phir H2 pe Meera save hoti hai aur id phir <code>1</code> hai. Dono programs ek hi process style mein alag databases hain, dono memory, dono pehli row.</p>
+<p>Khud try karo. <code>PgUrl</code> ki pehli line database kyun nahi kholti?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Woh System.out.println hai. spring.datasource.url us line ke baad H2 pe set hota hai. Postgres ka server is build mein nahi hai. URL ko sach mein datasource banaoge to connection fail hoga. Isliye pehli line text hai aur id H2 se aati hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Postgres URL ko is build mein datasource bana dena. Server nahi hai, process fail hoti hai.</li><li><code>create-drop</code> shared Postgres pe laga dena. Tables gir jaati hain.</li><li><code>DB_CLOSE_DELAY</code> hata dena, phir doosri connection pe memory database gayab.</li><li>Khali password ko production secret samajhna. Woh is H2 sample ka default hai.</li><li>Identity id khud set karna, phir generator se ladna.</li><li>Column type ka SQL print karke use test ka contract bana lena.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>H2 URL.</strong> <code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code> wahi hai jo process kholta hai.</li><li><strong>Pehli id.</strong> IDENTITY pehli insert ko <code>1</code> deti hai. Naam Meera hai.</li><li><strong>Postgres line.</strong> <code>PgUrl</code> URL print karta hai aur socket nahi kholta.</li><li><strong>Types.</strong> H2 identity aur varchar hain. Postgres identity ya bigserial aur text hain. Java annotation wahi rehta hai.</li><li><strong>create-drop.</strong> Sirf is process ke liye. Shared server pe nahi.</li></ul>
+<p>Agla chapter do saves ek transaction mein rakhta hai. Throw pe count <code>0</code> hota hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>H2Url</code> ki teen lines kya hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1, phir 1, phir Meera. URL woh hai jo program ne set kiya. Id pehli IDENTITY insert hai. Naam save kiya hua naam hai. Postgres is program mein nahi khulta.</p></div></details>
+<ol start="2"><li><code>PgUrl</code> do lines kyun print karta hai jab server nahi chala?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Pehli line Postgres URL ka text hai, taaki aap profile mein kya rakhoge woh dikhe. Doosri line 1 hai, H2 ki pehli id. Build Postgres start nahi karti. Datasource H2 rehta hai, isliye save chalti hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>H2 memory aur Postgres mein farq kya hai?</summary><div class="qa__a prose"><p>H2 mem is JVM ke andar hai. URL jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1 hai, aur H2Url wahi print karta hai. Process band, data gayab. Postgres apne server pe rehta hai. URL jdbc:postgresql://localhost:5432/library hai. PgUrl use print karta hai aur kholta nahi, kyunki is build mein server nahi hai. Dono pe Java entity wahi rehti hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>DB_CLOSE_DELAY=-1 kyun hai?</summary><div class="qa__a prose"><p>Memory H2 last connection band hote hi database gira sakta hai. -1 use tab tak rakhta hai jab tak JVM zinda hai. H2Url ek hi connection style mein save karta hai, phir bhi delay isliye hai taaki doosri call pe database na mita ho. Yeh shared Postgres pe kaam nahi aata. Wahan data server ka hai, connection ka nahi.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Identity H2 aur Postgres pe kaise badalti hai?</summary><div class="qa__a prose"><p>Java pe GenerationType.IDENTITY rehta hai. H2 identity column banata hai. Postgres identity ya bigserial se number deta hai. H2Url aur PgUrl dono pehli id 1 print karte hain, kyunki dono H2 pe pehli insert hain. Postgres URL chala hi nahi. Column ka SQL print nahi hota.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>String H2 pe varchar aur Postgres pe text kyun?</summary><div class="qa__a prose"><p>H2 Java String ko aksar varchar banata hai, jis ki length hoti hai. Postgres pe text ki woh chhoti limit nahi hoti. Meera dono pe fit hai. Lamba naam chhote varchar pe kat sakta hai. Yeh sample type ka SQL print nahi karta, kyunki woh text stable contract nahi. Table farq batati hai. Output id aur naam batata hai.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>create-drop Postgres URL pe kyun nahi?</summary><div class="qa__a prose"><p>Woh setting process ke tables banati hai aur exit pe gira deti hai. H2 memory pe theek hai, data waise bhi jaata hai. Shared library pe yeh cards mita deta hai. Is chapter ka Postgres URL datasource nahi banta. Jab server ho, URL profile mein rakho aur ddl-auto ko update ya validate pe rakho, create-drop pe nahi.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../spring-data-jpa/"><span>Pichla</span><strong>Spring Data JPA</strong></a><a class="pager__next" href="../transactions/"><span>Agla</span><strong>Transactions</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 16 of 24</p>
+      <p class="lede">The H2 URL is jdbc:h2:mem:cards and the first id is 1. The Postgres URL is printed and not opened.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=h2">h2</a> <a class="tag" href="../../../search/?tag=postgres">postgres</a> <a class="tag" href="../../../search/?tag=datasource">datasource</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-h2-inside-the-process">H2 inside the process</a></li><li><a href="#en-identity-and-text">Identity and text</a></li><li><a href="#en-the-postgres-url-with-no-connection">The Postgres URL, with no connection</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>The last chapter ran on H2 without saying what the URL means. A laptop test and the shared library Postgres are different gates. An interviewer asks for the H2 memory properties, the Postgres URL, and the types that differ: identity and text. Where you'll see this in a real job: a local run uses memory, and the shared desk has its own server. This sample prints the URL it actually opens, saves Meera, and shows id <code>1</code>. The second program prints the Postgres URL and does not open it. Postgres is not installed for this build, so the database that runs is H2. The image and the server were not started here.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>The datasource URL tells Boot which database to open. H2 lives inside this process. Postgres lives on its own server.</p>
+<p>Think of two gates. The mess gate is memory, empty once the gate closes. The college gate is a separate building that is still there after the process stops.</p>
+<p>A tiny example: the URL that runs is <code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code>, and the first id is <code>1</code>.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-h2-inside-the-process"><a href="#en-h2-inside-the-process">H2 inside the process</a></h3>
+<p><code>H2Url</code> sets <code>spring.datasource.url</code> to <code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code>. <code>mem</code> means the data is inside the JVM. The name <code>cards</code> is fixed, so the URL is the same on every run. <code>DB_CLOSE_DELAY=-1</code> keeps the database alive while the JVM is alive, even after the last connection closes. Without it, a memory database can disappear between two connections. The username is <code>sa</code> and the password is empty. That is the H2 default for this sample. Do not treat it as a production secret. The driver comes from the H2 jar. Boot picks the driver from the URL. You write the driver class name only when the URL does not say it. Here the URL is enough.</p>
+<p><code>ddl-auto=create-drop</code> builds tables for this process and drops them when the process closes. That is right for a test. On a shared server it deletes data. <code>web-application-type=none</code> is set because there is no HTTP here. <code>open-in-view=false</code> stops a view from holding a session. This program has no view.</p>
+<p>After the save, the program prints three lines: the URL, the id <code>1</code>, and the name <code>Meera</code>. The id is <code>1</code> because this is the first insert and the strategy is <code>IDENTITY</code>. A second insert would be <code>2</code>. This program writes one row. Do not set the id to <code>7</code> yourself. The generator owns that column.</p>
+<h3 id="en-identity-and-text"><a href="#en-identity-and-text">Identity and text</a></h3>
+<p><code>@GeneratedValue(strategy = GenerationType.IDENTITY)</code> builds an identity column on H2. On Postgres the same Java annotation still asks the server for a number, through identity or a bigserial-style column. The Java code does not change. The server type does. The sample prints the number <code>1</code>, not the column SQL. That SQL text can move with the version.</p>
+<p>A Java <code>String</code> often becomes <code>varchar</code> on H2. On Postgres people use <code>text</code>, which has no short length cap. A tiny <code>varchar</code> cuts a long name or fails the insert. Meera is a short name, so it fits on both. This chapter does not print the column-type SQL. The difference is in the table, not in the output.</p>
+<h3 id="en-the-postgres-url-with-no-connection"><a href="#en-the-postgres-url-with-no-connection">The Postgres URL, with no connection</a></h3>
+<p><code>PgUrl</code> prints <code>jdbc:postgresql://localhost:5432/library</code> as the first line. That is <code>System.out.println</code>, not a connection. Then the same H2 URL is set, Meera is saved, and the id <code>1</code> is printed. In a profile named <code>postgres</code> you would set <code>spring.datasource.url</code> to that Postgres URL and remove the H2 line. This chapter does not turn that profile on. The build has no Postgres server. If the URL were really opened, the connection would be refused and the program would fail. The first line is only text. The second line is the H2 id.</p>
+<p><code>localhost:5432</code> is the usual Postgres port. The database name is <code>library</code>. The user and the password are not in this print. Do not paste them into the chapter. A secret comes from the environment, not from the page.</p>
+<table><thead><tr><th></th><th>H2 memory</th><th>Postgres</th></tr></thead><tbody><tr><td>What it is</td><td>A database inside this process</td><td>A database on its own server</td></tr><tr><td>Syntax</td><td><code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code></td><td><code>jdbc:postgresql://localhost:5432/library</code></td></tr><tr><td>When to use</td><td>A laptop test, this chapter</td><td>The shared library, when the server is up</td></tr><tr><td>Speed or memory</td><td>The data dies with the process</td><td>The data stays after the process</td></tr><tr><td>Common pitfall</td><td>Treating it as the shared data</td><td>Pointing create-drop at that server</td></tr></tbody></table>
+<p>Which one should you pick? H2 for these samples. The Postgres URL when a server is actually running, and not with <code>create-drop</code> on that URL. This build does not open that URL. The URL <code>H2Url</code> prints is the one that runs. The first line of <code>PgUrl</code> does not run.</p>
+<p>The next chapter puts two saves in one transaction. A short payment makes both rows disappear. The URL stays H2.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>First the URL that opens. Then the URL that is only text. Guess: the URL, <code>1</code>, <code>Meera</code>, then the Postgres text and <code>1</code>.</p>
+<figure class="code"><figcaption><span>H2Url.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
+<span class="tok-k">import</span> jakarta.persistence.GenerationType;
+<span class="tok-k">import</span> jakarta.persistence.Id;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> H2Row {
+    <span class="tok-a">@Id</span>
+    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+    <span class="tok-k">public</span> H2Row() {}
+    <span class="tok-k">public</span> H2Row(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
+    <span class="tok-k">public</span> Long getId() { <span class="tok-k">return</span> id; }
+    <span class="tok-k">public</span> String getName() { <span class="tok-k">return</span> name; }
+}
+
+<span class="tok-k">interface</span> H2Repo <span class="tok-k">extends</span> JpaRepository&lt;H2Row, Long&gt; {}
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> H2Url {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Print the H2 URL that this process actually opens</span>
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(H2Url.<span class="tok-k">class</span>, args)) {
+            H2Repo repo = ctx.getBean(H2Repo.<span class="tok-k">class</span>);
+            H2Row row = repo.save(<span class="tok-k">new</span> H2Row(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+            System.out.println(ctx.getEnvironment().getProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>));
+            System.out.println(row.getId());
+            System.out.println(row.getName());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1
+1
+Meera</code></pre></figure>
+<figure class="code"><figcaption><span>PgUrl.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
+<span class="tok-k">import</span> jakarta.persistence.GenerationType;
+<span class="tok-k">import</span> jakarta.persistence.Id;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> PgRow {
+    <span class="tok-a">@Id</span>
+    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+    <span class="tok-k">public</span> PgRow() {}
+    <span class="tok-k">public</span> PgRow(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
+    <span class="tok-k">public</span> Long getId() { <span class="tok-k">return</span> id; }
+}
+
+<span class="tok-k">interface</span> PgRepo <span class="tok-k">extends</span> JpaRepository&lt;PgRow, Long&gt; {}
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> PgUrl {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// The Postgres URL is printed and not opened. H2 still runs.</span>
+        System.out.println(<span class="tok-s">&quot;jdbc:postgresql://localhost:5432/library&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(PgUrl.<span class="tok-k">class</span>, args)) {
+            PgRow row = ctx.getBean(PgRepo.<span class="tok-k">class</span>).save(<span class="tok-k">new</span> PgRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+            System.out.println(row.getId());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>jdbc:postgresql://localhost:5432/library
+1</code></pre></figure>
+<p><code>H2Url</code> reads the URL back from the environment, the same value it set. The id <code>1</code> is the first IDENTITY insert. The name is <code>Meera</code>. <code>PgUrl</code> prints the Postgres URL as text first. No socket opens. Then Meera is saved on H2 and the id is <code>1</code> again. The two programs are separate processes. Both use memory. Both write a first row.</p>
+<p>Try it yourself. Why does the first line of <code>PgUrl</code> not open a database?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>It is System.out.println. spring.datasource.url is set to H2 after that line. This build has no Postgres server. If you made that URL the datasource, the connection would fail. The first line is text, and the id comes from H2.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Making the Postgres URL the datasource in this build. There is no server, so the process fails.</li><li>Putting <code>create-drop</code> on a shared Postgres. The tables come down.</li><li>Removing <code>DB_CLOSE_DELAY</code>, then losing the memory database on the next connection.</li><li>Treating the empty password as a production secret. It is the default for this H2 sample.</li><li>Setting the identity id yourself, then fighting the generator.</li><li>Printing column-type SQL and making that text the test contract.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>H2 URL.</strong> <code>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1</code> is the URL the process opens.</li><li><strong>First id.</strong> IDENTITY gives the first insert <code>1</code>. The name is Meera.</li><li><strong>Postgres line.</strong> <code>PgUrl</code> prints the URL and does not open a socket.</li><li><strong>Types.</strong> H2 uses identity and varchar. Postgres uses identity or bigserial, and text. The Java annotation stays.</li><li><strong>create-drop.</strong> Only for this process. Not for a shared server.</li></ul>
+<p>The next chapter keeps two saves in one transaction. A throw leaves a count of <code>0</code>.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What are the three lines from <code>H2Url</code>?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1, then 1, then Meera. The URL is the one the program set. The id is the first IDENTITY insert. The name is the name that was saved. Postgres does not open in this program.</p></div></details>
+<ol start="2"><li>Why does <code>PgUrl</code> print two lines when no server was started?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The first line is the Postgres URL as text, so you can see what a profile would hold. The second line is 1, the first H2 id. The build does not start Postgres. The datasource stays H2, so the save works.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What is the difference between H2 memory and Postgres?</summary><div class="qa__a prose"><p>H2 mem lives inside this JVM. The URL is jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1, and H2Url prints that URL. When the process stops, the data is gone. Postgres lives on its own server. The URL is jdbc:postgresql://localhost:5432/library. PgUrl prints it and does not open it, because this build has no server. The Java entity stays the same on both.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why is DB_CLOSE_DELAY=-1 set?</summary><div class="qa__a prose"><p>A memory H2 database can drop when the last connection closes. -1 keeps it while the JVM is alive. H2Url saves in one connection style, and the delay is still there so a second call does not find the database gone. It does nothing for shared Postgres. There the data belongs to the server, not to the connection.</p></div></details>
+<details class="note qa" id="en-q3"><summary>How does identity differ on H2 and Postgres?</summary><div class="qa__a prose"><p>The Java side stays GenerationType.IDENTITY. H2 builds an identity column. Postgres returns a number through identity or a bigserial-style column. H2Url and PgUrl both print a first id of 1, because both inserts run on H2. The Postgres URL never opened. The column SQL is not printed.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is a String varchar on H2 and text on Postgres?</summary><div class="qa__a prose"><p>H2 often maps a Java String to varchar, which has a length. Postgres text has no short cap like that. Meera fits on both. A long name can be cut by a tiny varchar. This sample does not print the type SQL, because that text is not a stable contract. The table states the difference. The output states the id and the name.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Why does create-drop not belong on the Postgres URL?</summary><div class="qa__a prose"><p>That setting builds the tables for the process and drops them on exit. On H2 memory that is fine, because the data dies anyway. On the shared library it deletes cards. The Postgres URL in this chapter never becomes the datasource. When a server exists, put the URL in a profile and set ddl-auto to update or validate, not to create-drop.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../spring-data-jpa/"><span>Previous</span><strong>Spring Data JPA</strong></a><a class="pager__next" href="../transactions/"><span>Next</span><strong>Transactions</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

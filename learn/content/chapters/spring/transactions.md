@@ -1,160 +1,283 @@
 ---
-title: "Transactions"
+title: Transactions
 slug: transactions
 section: spring
-description: "Transaction ko ek chhota example se samjho, kyunki order aur payment dono saath commit ya rollback hote hain."
-tags: ["transaction","commit","rollback"]
-code: none
+description: Do saves aur throw pe count 0 hai. this.both() pe count 2 reh jaata hai. Bean ke through call 0 hai.
+tags: [transaction, rollback, proxy]
+template: concept
+code: java
 ---
 
 ## Why it matters
 
-food-order API ek hi Spring Boot project hai, aur yeh chapter us hisse ka hai jiska file OrderService.java hai. Cook dosa post karta hai, 120 rupaye, do items: dosa aur sambar. Wahi project baad mein order ko page pe dikhata hai, khaali dish ko reject karta hai, bina token wali request ko mana karta hai, aur purane version wala doosra save bhi mana karta hai. Yeh koi aisi class nahi hai jo sirf ek line print kare. Yeh woh class hai jise Maven test sach mein load karta hai.
+Ek save chal gayi aur doosri fail ho gayi, to pehli row desk pe latak jaati hai. Fee kat gayi, card nahi bani, ya card ban gayi aur fee nahi kati. Dono ek saath hon ya dono na hon. Interviewer `@Transactional`, rollback, aur self-invocation maangta hai. Asli job mein mess clerk fee line aur card line ek page pe likhta hai. Page faadna matlab dono lines gayab. `TxRoll` do rows likhta hai, `IllegalStateException` phekta hai, aur count `0` hai. `TxSelf` pehle `this.both()` se count `2` chhodta hai, phir bean ke through call se count `0`. URL phir H2 memory hai.
 
 ## Definition
 
-Spring Boot 4.2 is project ko FoodOrderApplication se start karta hai. Web stack webmvc starter hai, persistence H2 pe Spring Data JPA hai, schema Flyway hai, aur security stateless SecurityFilterChain aur JWT filter hai. OrderService.java usi chain ka woh hissa hai jiska naam is chapter mein hai. Bean woh object hai jo container banata hai. Starter woh jars hain jin se annotation comment nahi rehta, compile hota hai.
+Transaction ek kaam ki ek unit hai. Commit unit ko rakhta hai. Rollback unit ko mita deta hai.
 
-:::diagram
-title: Dono writes ek transaction
-caption: Order update aur stock update ek transaction hain. Commit dono rakhta hai. Commit se pehle failure dono ko rollback karta hai. Ek write akele nahi rukta.
-lane: begin | update order | update stock | commit
-lane: begin | update order | update stock | rollback
-:::
+Mess clerk socho. Woh fee aur card ek hi page pe likhta hai. Beech mein rukna page ko faad dena hai, aadha page nahi.
+
+Chhota example: do `save` aur ek throw. Count `0` hai jab call bean ke through jaati hai.
+
+## How it works
+
+### Proxy
+
+`@Transactional` method pe lagta hai, controller pe nahi. Spring bean ko proxy se lapetta hai. Annotation tab chalta hai jab call proxy ke andar aati hai. `TxRoll` `getBean(RollBook.class)` se bean leta hai aur `bean.both()` call karta hai. Woh proxy hai. `both` Meera aur Asha save karta hai, phir `IllegalStateException` phekta hai. Runtime exception default pe rollback karti hai. Catch print se pehle aata hai, rollback catch se pehle ho chuka hota hai. `count()` `0` hai. Dono rows gayab hain.
+
+Checked exception default pe rollback nahi karti, jab tak `rollbackFor` na ho. Yeh samples checked exception use nahi karte. `IllegalStateException` runtime hai, isliye rule seedha hai.
+
+Repository ka `save` khud chhota transaction hai jab koi bada transaction khula na ho. Proxy wala `both` ek bada transaction kholta hai, isliye andar ke saves usi mein rehte hain. Throw unhe saath le jaata hai.
+
+### this.both()
+
+`TxSelf.self()` `this.both()` call karta hai. `this` proxy nahi hai. Woh wahi object hai. Annotation nahi chalta. Har `save` apna chhota transaction commit kar leta hai, throw se pehle. Catch ke baad count `2` hai. Meera aur Asha dono rehte hain. Yahi galti hai. Method pe annotation likh dena kaafi nahi, jab call usi class ke andar se ho.
+
+`through` pehle `deleteAll` karta hai, taaki pehli ginti saaf ho. Phir `bean.both()` call karta hai. `bean` wahi proxy hai jo `getBean` ne diya. Annotation chalta hai. Throw rollback karta hai. Count `0` hai. Fix yeh hai: kaam us method mein rakho jo proxy se call ho. `this.method()` se rollback ki ummeed mat karo.
+
+### readOnly
+
+`@Transactional(readOnly = true)` Hibernate ko kehta hai ki yeh method likhega nahi, isliye dirty check aur flush ki zaroorat nahi. Sirf `find` wale method pe lagao. `TxRoll` aur `TxSelf` likhte hain, phir throw karte hain, isliye default annotation hai, readOnly nahi. readOnly ke andar `save` karna galti hai. Database pe depend karta hai ki write fail hogi ya chup chap chalegi. Yeh programs woh rasta nahi lete.
+
+| | default | readOnly |
+| --- | --- | --- |
+| Kya hai | Likhne ki unit, commit ya rollback | Padhne ki unit, flush nahi |
+| Syntax | `@Transactional` | `@Transactional(readOnly = true)` |
+| Kab use karo | Do saves jo saath hon | Sirf find |
+| Speed ya memory | Method ke end tak write transaction | Dirty check kam ho sakta hai |
+| Common pitfall | `this.method()` proxy chhod deta hai | readOnly ke andar save |
+
+Kaun sa chunoon? Do saves aur throw ke liye default. Sirf read ke liye readOnly. In programs mein default hai, kyunki woh likhte hain. `TxRoll` count `0` hai. `TxSelf` pehle `2`, phir `0`.
+
+`web-application-type=none` hai, HTTP nahi. H2 memory hai, `create-drop` hai. Transaction ka saboot SQL nahi, count hai. SQL ka text yahan print nahi hota.
 
 ## Example
 
-Brute force ek main method hai jo controller banne ka natak karta hai aur status code print karta hai. Better step asli class pe annotation hai, Spring Boot parent ke saath compile. Optimal check learn/projects/food-order ka Maven test hai: woh context boot karta hai, Flyway chalata hai, aur HTTP API ko call karta hai. Agar yeh file project se alag ho jaaye, site build test se pehle hi fail ho jaati hai.
+Pehle sirf proxy. Phir self-invocation aur fix. Guess: `0`, phir `2` aur `0`.
 
-```java project:src/main/java/dev/learn/foodorder/order/OrderService.java
-package dev.learn.foodorder.order;
+```java TxRoll.java run
+package dev.learn.library;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Entity
+class RollRow {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+    private int fee;
+    public RollRow() {}
+    public RollRow(String name, int fee) { this.name = name; this.fee = fee; }
+}
+
+interface RollRepo extends JpaRepository<RollRow, Long> {}
+
 @Service
-public class OrderService {
-
-    private final OrderRepository orders;
-
-    public OrderService(OrderRepository orders) {
-        this.orders = orders;
-    }
-
+class RollBook {
+    private final RollRepo repo;
+    public RollBook(RollRepo repo) { this.repo = repo; }
     @Transactional
-    public OrderResponse place(OrderRequest request) {
-        KitchenOrder order = new KitchenOrder();
-        order.setDish(request.dish());
-        order.setPriceRupees(request.priceRupees());
-        for (String item : request.items()) {
-            order.addItem(item);
+    public void both() {
+        repo.save(new RollRow("Meera", 40));
+        repo.save(new RollRow("Asha", 30));
+        throw new IllegalStateException("short");
+    }
+}
+
+@SpringBootApplication
+public class TxRoll {
+    public static void main(String[] args) {
+        // Two saves and a throw are one transaction, so the count is zero
+        System.setProperty("spring.main.banner-mode", "off");
+        System.setProperty("logging.level.root", "OFF");
+        System.setProperty("spring.main.log-startup-info", "false");
+        System.setProperty("spring.main.web-application-type", "none");
+        System.setProperty("spring.datasource.url", "jdbc:h2:mem:roll;DB_CLOSE_DELAY=-1");
+        System.setProperty("spring.datasource.username", "sa");
+        System.setProperty("spring.datasource.password", "");
+        System.setProperty("spring.jpa.hibernate.ddl-auto", "create-drop");
+        System.setProperty("spring.jpa.open-in-view", "false");
+        try (var ctx = SpringApplication.run(TxRoll.class, args)) {
+            RollBook bean = ctx.getBean(RollBook.class);
+            try {
+                bean.both();
+            } catch (IllegalStateException ex) {
+                // rollback finished before this catch
+            }
+            System.out.println(ctx.getBean(RollRepo.class).count());
         }
-        return OrderResponse.from(orders.save(order));
     }
-
-    @Transactional(readOnly = true)
-    public Page<OrderResponse> list(Pageable pageable) {
-        return orders.findAll(pageable).map(OrderResponse::from);
-    }
-
-    @Transactional
-    public OrderResponse changePrice(Long id, int priceRupees) {
-        KitchenOrder order = orders.findById(id).orElseThrow();
-        order.setPriceRupees(priceRupees);
-        return OrderResponse.from(order);
-    }
-
 }
 ```
 
- OrderService.java ko ek kitchen ke step ki tarah padho, akeli class ki tarah nahi. Cook caller hai. Token kehta hai cook andar aa sakta hai. Body dish ka naam aur price rupayon mein deti hai, aur item names ki list woh hai jo kitchen plate karega. OrderRequest khaali dish ko OrderService se pehle reject karta hai. OrderService.place transaction kholta hai, KitchenOrder banata hai, har item add karta hai taaki relationship ke dono sides set hon, aur save karta hai. Database row Flyway table kitchen_order hai, aur har plate line order_item hai. Version column 0 se shuru hota hai. OrderResponse id, dish, price, version, aur item names ko ek record mein copy karta hai jise Jackson likh sake. Controller entity return nahi karta. Isliye lazy list safe hai: copy tab hoti hai jab transaction abhi khula hai.
+**Expected output**
 
-List call woh agla step hai jo test karta hai. Pageable page 0 aur size 10 le ke chalta hai. Repository method JpaRepository ka findAll hai, EntityGraph ke saath jo items ko usi load mein laata hai. Page JSON mein content, totalElements, aur item names hote hain. Agar graph missing ho, open-in-view false DTO ke items padhte hi throw karega, aur test fail hoga.
+```output
+0
+```
 
-Security dono calls ke aage baithi hai. SecurityFilterChain stateless hai aur CSRF band hai kyunki client token bhejta hai, cookie nahi. JwtAuthFilter username filter se pehle chalta hai. JwtService HMAC SHA-256 se sign karta hai aur signature ko constant-time compare se check karta hai. Test mein subject claim cook hai, aur authority ROLE_COOK hai. Health woh ek GET hai jo public rehta hai, taaki deploy probe /actuator/health ko bina token ke call kar sake.
+```java TxSelf.java run
+package dev.learn.library;
 
-Do baad ke checks unhi classes ko imaandaar rakhte hain. MenuService.priceOf cache hota hai, isliye dosa ki doosri call load counter nahi badhati, aur price 120 rehta hai. TicketNotifier.printed async hai, isliye countdown wala thread test thread nahi hai. Version test woh hai jo sabit karta hai @Version decoration nahi hai: committed price change version ko aage karta hai, aur purani instance ka save fail hota hai. OrderService.java us path pe hai chahe jo method aap padh rahe ho woh throw na kare.
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-## Dry run
+@Entity
+class TxRow {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+    private int fee;
+    public TxRow() {}
+    public TxRow(String name, int fee) { this.name = name; this.fee = fee; }
+}
 
-Test placesAPagedOrderAndRejectsABlankDish ko is file ke saath chalo. POST /api/orders bina Authorization header ke 401 hai, kyunki entry point missing authentication ko unauthorized se jawab deta hai. Bearer token ke saath POST, JSON mein dish dosa, priceRupees 120, items dosa aur sambar, 201 hai. JSON body mein version 0 hai aur dono item names hain. GET /api/orders?page=0&size=10 ek page laata hai jisme woh dosa hai. Iska matlab items transaction ke andar load hue aur DTO pe copy hue. Khaali dish 400 hai aur error field invalid dish kehta hai. Cache test priceOf("dosa") ko do baar call karta hai, ek load dekhta hai, aur number 120. Async test ek thread name record karta hai jo caller nahi hai. Version test idli save karta hai, doosre transaction mein price badalta hai, aur stale object OptimisticLockingFailureException pe fail hota hai.
+interface TxRepo extends JpaRepository<TxRow, Long> {}
+
+@Service
+class TxBook {
+    private final TxRepo repo;
+    public TxBook(TxRepo repo) { this.repo = repo; }
+    public long self() {
+        try {
+            this.both();
+        } catch (IllegalStateException ex) {
+            // same object, so the transaction annotation never runs
+        }
+        return repo.count();
+    }
+    public long through(TxBook bean) {
+        repo.deleteAll();
+        try {
+            bean.both();
+        } catch (IllegalStateException ex) {
+            // the bean proxy started the transaction and rolled it back
+        }
+        return repo.count();
+    }
+    @Transactional
+    public void both() {
+        repo.save(new TxRow("Meera", 40));
+        repo.save(new TxRow("Asha", 30));
+        throw new IllegalStateException("short");
+    }
+}
+
+@SpringBootApplication
+public class TxSelf {
+    public static void main(String[] args) {
+        System.setProperty("spring.main.banner-mode", "off");
+        System.setProperty("logging.level.root", "OFF");
+        System.setProperty("spring.main.log-startup-info", "false");
+        System.setProperty("spring.main.web-application-type", "none");
+        System.setProperty("spring.datasource.url", "jdbc:h2:mem:tx;DB_CLOSE_DELAY=-1");
+        System.setProperty("spring.datasource.username", "sa");
+        System.setProperty("spring.datasource.password", "");
+        System.setProperty("spring.jpa.hibernate.ddl-auto", "create-drop");
+        System.setProperty("spring.jpa.open-in-view", "false");
+        try (var ctx = SpringApplication.run(TxSelf.class, args)) {
+            TxBook bean = ctx.getBean(TxBook.class);
+            System.out.println(bean.self());
+            System.out.println(bean.through(bean));
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+2
+0
+```
+
+`TxRoll` proxy se `both` chalata hai. Do saves aur throw ek unit hain. Count `0` hai. `TxSelf` pehle `this.both()` chalata hai. Annotation so jaata hai. Do saves commit ho chuki hoti hain. Count `2` hai. `deleteAll` uske baad table saaf karta hai. `bean.both()` proxy se jaata hai. Count `0` hai. `TxSelf` ke main mein comment nahi, kyunki comment `self` aur `through` ke catch mein hai. Woh file comment rakhti hai.
+
+Khud try karo. `this.both()` ke baad count kyun `2` hai?
+
+:::answer
+this proxy nahi hai. @Transactional nahi chalta. Har save apna transaction commit kar leta hai, throw se pehle. Meera aur Asha rehte hain. Count 2 hai. bean.both() proxy se jaata hai, isliye uske baad count 0 hai.
+:::
 
 ## Common mistakes
 
-- OrderService.java ko chapter mein badalna aur learn/projects/food-order ki copy bhoolna. Build dono ko milata hai.
-- spring.jpa.open-in-view ko purane default pe chhodna. Yeh project use false karta hai, isliye transaction ke baad lazy list chhuoge to throw hota hai.
-- Controller mein har exception pakadna. OrderExceptionHandler hi woh jagah hai jo kharab body ko 400 aur stale version ko 409 banati hai.
-- Request ke andar new Thread. TicketNotifier @Async use karta hai, aur pool wohi hai jo Spring start karta hai kyunki application class pe @EnableAsync hai.
+- `this.both()` ko transactional samajhna. Count `2` rehta hai.
+- Checked exception se rollback ki ummeed. Default sirf runtime pe hai.
+- Annotation controller pe laga dena aur service ko khula chhod dena.
+- `readOnly` method mein save karna.
+- Rollback ka saboot SQL print se maangna. Count kaafi hai.
+- Catch ko rollback se pehle samajhna. Proxy pe rollback catch se pehle ho chuka hota hai.
 
 ## Summary
 
-- OrderService.java food-order Maven project ka source hai, aur site build us project ke tests chalati hai.
-- Dosa order price 120 aur items dosa aur sambar ke saath banta hai, aur response version 0 se shuru hota hai.
-- Token na ho to 401. Dish khaali ho to 400. Purana @Version wala save fail hota hai.
-- Flyway kitchen_order aur order_item banata hai. Hibernate us mapping ko validate karta hai. Woh tables khud nahi banata.
-- DTO transaction se bahar jaata hai. Entity, uski lazy items samet, OrderService ke andar rehti hai.
+- **Proxy.** `TxRoll` `bean.both()` se jaata hai. Do saves aur throw pe count `0` hai.
+- **Self.** `this.both()` annotation chhod deta hai. Count `2` reh jaata hai.
+- **Fix.** `bean.both()` proxy hai. `deleteAll` ke baad count `0` hai.
+- **Runtime.** `IllegalStateException` rollback karti hai. Checked default pe nahi.
+- **readOnly.** Sirf read ke liye. Yeh programs likhte hain, isliye default hai.
+
+Agla chapter entity ko bahar nahi bhejta. Response mein naam aur fee hain, id nahi.
 
 ## Practice
 
-1. food-order test OrderService.java ke baare mein kya sabit karta hai?
+1. `TxRoll` kya print karta hai?
 
 :::answer
-Maven test Spring context boot karta hai aur API call karta hai. OrderService.java us classpath pe hai. 120 wala dosa, items dosa aur sambar, 201 ke saath aata hai, version 0. Agar yeh file sirf comment hoti, test fail hota.
+0. bean.both() proxy se chalta hai. Meera aur Asha save hote hain, phir IllegalStateException aati hai. Runtime exception rollback karti hai. count dono rows gayab dikhata hai.
 :::
 
-2. Token na ho to status kya hai, aur dish khaali ho to?
+2. `TxSelf` ki do lines alag kyun hain?
 
 :::answer
-Bina Authorization header ke POST 401 hai. Token ke saath khaali dish wala POST 400 hai, aur JSON error invalid dish kehta hai. Yeh do alag failures hain. Ek authentication hai. Doosra validation hai.
-:::
-
-3. Order ke page pe item names kyun aate hain?
-
-:::answer
-OrderService.list read-only transaction ke andar chalta hai, aur OrderRepository.findAll items pe EntityGraph use karta hai. OrderResponse.from names ko transaction khatam hone se pehle copy karta hai. open-in-view false hai, isliye copy wahi honi chahiye.
+Pehli line 2 hai, kyunki this.both() proxy nahi hai aur dono saves commit ho jaati hain. Doosri line 0 hai, kyunki deleteAll ke baad bean.both() proxy se chalta hai aur throw rollback karta hai.
 :::
 
 ## Interview Q&A
 
 :::qa
-OrderService.java kahan rehta hai?
+@Transactional rollback kab karta hai?
 ---
-Woh learn/projects/food-order mein rehta hai, aur chapter wahi bytes dikhata hai. Build project file aur fence ko padhta hai aur alag hone pe fail hota hai. Maven test phir us file ko baaki food-order API ke saath compile karta hai.
+Runtime exception pe, default. TxRoll IllegalStateException phekta hai, jo runtime hai. Do saves usi method mein hain aur call bean.both() se aati hai. Count 0 hai. Checked exception bina rollbackFor ke commit chhod sakti hai. Yeh samples checked use nahi karte. Catch count print karne ke liye hai. Rollback usse pehle ho chuka hota hai jab call proxy se aayi ho.
 :::
 
 :::qa
-Yeh project kaun se annotations sach mein use karta hai?
+Self-invocation kya todti hai?
 ---
-OrderController RestController hai. OrderService Service hai, Transactional methods ke saath. KitchenOrder Entity hai, Version aur lazy OneToMany ke saath. OrderRepository JpaRepository extend karta hai. SecurityConfig SecurityFilterChain deta hai. JwtAuthFilter JWT filter hai. OrderRequest validation use karta hai. OrderExceptionHandler errors sambhalta hai. OrderResponse Jackson DTO hai. List method Pageable leta hai.
+this.both() usi object pe hai, proxy pe nahi. Annotation nahi chalta. Har repository save apna chhota transaction commit kar leta hai. TxSelf ki pehli line 2 hai, Meera aur Asha dono rehte hain. Annotation method pe likha hona kaafi nahi. Call proxy se aani chahiye. through bean.both() se woh call karta hai.
 :::
 
 :::qa
-Flyway yahan kya karta hai?
+Fix kya hai?
 ---
-V1__kitchen_orders.sql kitchen_order aur order_item banata hai. spring.jpa.hibernate.ddl-auto validate hai, isliye Hibernate entities ko un tables se check karta hai aur tables khud nahi banata. Test log kehta hai migration version 1 tak chali.
+Kaam us method mein rakho jise bahar se bean pe call karo. TxSelf.through getBean wala bean leta hai aur bean.both() call karta hai. deleteAll pehle purani rows hataata hai. Throw rollback karta hai. Doosri line 0 hai. Andar se this.method() mat bulao agar us method ka transaction chahiye.
 :::
 
 :::qa
-JWT filter faisla kaise karta hai?
+readOnly kab lagta hai?
 ---
-Woh Authorization padhta hai. Agar value Bearer se shuru ho, JwtService HMAC check karta hai aur sub claim padhta hai. Milta hua token ROLE_COOK wali authentication ban jaata hai. Token na ho to authentication set nahi hoti, aur entry point 401 deta hai.
+Jab method sirf padhe. @Transactional(readOnly = true) Hibernate ko flush aur dirty check kam karne deta hai. TxRoll aur TxSelf likhte hain, isliye default annotation hai. readOnly ke andar save ka result database pe depend karta hai. In programs ka contract count hai, readOnly nahi. Sirf find wale method pe readOnly rakho.
 :::
 
 :::qa
-Stale version pe kya fail hota hai?
+Count SQL se behtar saboot kyun hai?
 ---
-KitchenOrder pe @Version hai. Test idli load karta hai, doosre transaction mein naya price commit karta hai, phir purana object save karta hai. Hibernate purana version dekhta hai aur OptimisticLockingFailureException throw karta hai. Advice us type ko HTTP 409 pe map karti hai.
+Hibernate ka SQL text version ke saath badal sakta hai. count() rows ginata hai. TxRoll 0 print karta hai, matlab dono saves mit gayi. TxSelf 2 phir 0 print karta hai. Wahi numbers test lock karta hai. URL H2 memory hai. Banner aur log band hain, taaki ginti ke alawa kuch print na ho.
 :::
-
-## Problems
-
-Ab yeh padho. Yeh un libraries ke official pages hain jo yeh project use karta hai.
-
-1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
-2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
-3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
-4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
-5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
-6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

@@ -123,41 +123,33 @@
       "slug": "spring-data-jpa",
       "title": "Spring Data JPA",
       "titleEn": "Spring Data JPA",
-      "summary": "Entity row hai. Repository method naam se query hai.",
-      "summaryEn": "An entity is a row. A repository method name is a query.",
-      "status": "soon",
-      "cover": "Entity, id, repository, derived query, @OneToMany or @ManyToOne, Pageable. H2 in this chapter. Do not print generated SQL unless it is stable. Table: List vs Page.",
-      "coverEn": "Entity, id, repository, derived query, @OneToMany or @ManyToOne, Pageable. H2 in this chapter. Do not print generated SQL unless it is stable. Table: List versus Page."
+      "summary": "findByName Meera aur 40 hai. Page ka total 2 hai, pehli holder Meera.",
+      "summaryEn": "findByName is Meera and 40. The page total is 2, and the first holder is Meera.",
+      "status": "ready"
     },
     {
       "slug": "h2-and-postgres",
       "title": "H2 aur PostgreSQL",
       "titleEn": "H2 and PostgreSQL",
-      "summary": "H2 test ke liye hai. Postgres wahi schema chalaata hai.",
-      "summaryEn": "H2 is for the test. Postgres runs the same schema.",
-      "status": "soon",
-      "cover": "application properties for H2 mem, then a profile for Postgres URL. Do not require a live Postgres in the sample if it is not installed; show the URL and run H2. Table: H2 vs Postgres types that differ (identity, text).",
-      "coverEn": "application properties for H2 mem, then a profile for a Postgres URL. Do not require a live Postgres in the sample if it is not installed; show the URL and run H2. Table: H2 versus Postgres types that differ (identity, text)."
+      "summary": "H2 URL cards hai aur id 1 hai. Postgres URL print hota hai, khulta nahi.",
+      "summaryEn": "The H2 URL is cards and the id is 1. The Postgres URL is printed and not opened.",
+      "status": "ready"
     },
     {
       "slug": "transactions",
       "title": "Transactions",
       "titleEn": "Transactions",
-      "summary": "Do writes ek saath commit. Kam paise pe dono rollback.",
-      "summaryEn": "Two writes commit together. A short payment rolls both back.",
-      "status": "soon",
-      "cover": "@Transactional on the service method. Two saves, then a thrown exception, both rows gone. Self-invocation does not start a transaction: show that mistake and the fix (call through the bean). Table: readOnly vs default.",
-      "coverEn": "@Transactional on the service method. Two saves, then a thrown exception, and both rows are gone. Self-invocation does not start a transaction: show that mistake and the fix (call through the bean). Table: readOnly versus the default."
+      "summary": "Proxy pe count 0 hai. this.both() count 2 chhodta hai.",
+      "summaryEn": "The proxy leaves a count of 0. this.both() leaves a count of 2.",
+      "status": "ready"
     },
     {
       "slug": "dto-mapping",
       "title": "DTO aur mapping",
       "titleEn": "DTOs and mapping",
-      "summary": "Entity bahar nahi jaati. DTO name aur fee rakhta hai.",
-      "summaryEn": "The entity does not leave. The DTO holds the name and the fee.",
-      "status": "soon",
-      "cover": "Request DTO and response DTO. Do not return the entity from the controller. Manual mapping method, not a library, unless the chapter adds one and tests it. Table: entity vs DTO.",
-      "coverEn": "A request DTO and a response DTO. Do not return the entity from the controller. A manual mapping method, not a library, unless the chapter adds one and tests it. Table: entity versus DTO."
+      "summary": "GET 200 hai, body mein id nahi. POST 201 wahi JSON hai.",
+      "summaryEn": "GET is 200, and the body has no id. POST 201 is that same JSON.",
+      "status": "ready"
     },
     {
       "slug": "project-crud-api",

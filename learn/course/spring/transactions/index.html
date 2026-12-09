@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Transactions — Spring Boot" data-title-en="Transactions — Spring Boot" data-desc-hi="Do saves aur throw pe count 0 hai. this.both() pe count 2 reh jaata hai. Bean ke through call 0 hai." data-desc-en="Two saves and a throw leave a count of 0. this.both() leaves a count of 2. The call through the bean leaves 0." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Transactions — Spring Boot</title>
+  <meta name="description" content="Do saves aur throw pe count 0 hai. this.both() pe count 2 reh jaata hai. Bean ke through call 0 hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">10</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" data-chapter-link="spring/json-jackson"><span class="num">11</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" data-chapter-link="spring/validation"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" data-chapter-link="spring/project-library-api"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-data-jpa/" data-chapter-link="spring/spring-data-jpa"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/h2-and-postgres/" data-chapter-link="spring/h2-and-postgres"><span class="num">16</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/transactions/" aria-current="page" data-chapter-link="spring/transactions"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/dto-mapping/" data-chapter-link="spring/dto-mapping"><span class="num">18</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="spring/transactions">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 17 of 24</p>
+      <p class="lede">Do saves aur throw pe count 0 hai. this.both() pe count 2 reh jaata hai. Bean ke through call 0 hai.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=transaction">transaction</a> <a class="tag" href="../../../search/?tag=rollback">rollback</a> <a class="tag" href="../../../search/?tag=proxy">proxy</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-proxy">Proxy</a></li><li><a href="#hi-thisboth">this.both()</a></li><li><a href="#hi-readonly">readOnly</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Ek save chal gayi aur doosri fail ho gayi, to pehli row desk pe latak jaati hai. Fee kat gayi, card nahi bani, ya card ban gayi aur fee nahi kati. Dono ek saath hon ya dono na hon. Interviewer <code>@Transactional</code>, rollback, aur self-invocation maangta hai. Asli job mein mess clerk fee line aur card line ek page pe likhta hai. Page faadna matlab dono lines gayab. <code>TxRoll</code> do rows likhta hai, <code>IllegalStateException</code> phekta hai, aur count <code>0</code> hai. <code>TxSelf</code> pehle <code>this.both()</code> se count <code>2</code> chhodta hai, phir bean ke through call se count <code>0</code>. URL phir H2 memory hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Transaction ek kaam ki ek unit hai. Commit unit ko rakhta hai. Rollback unit ko mita deta hai.</p>
+<p>Mess clerk socho. Woh fee aur card ek hi page pe likhta hai. Beech mein rukna page ko faad dena hai, aadha page nahi.</p>
+<p>Chhota example: do <code>save</code> aur ek throw. Count <code>0</code> hai jab call bean ke through jaati hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-proxy"><a href="#hi-proxy">Proxy</a></h3>
+<p><code>@Transactional</code> method pe lagta hai, controller pe nahi. Spring bean ko proxy se lapetta hai. Annotation tab chalta hai jab call proxy ke andar aati hai. <code>TxRoll</code> <code>getBean(RollBook.class)</code> se bean leta hai aur <code>bean.both()</code> call karta hai. Woh proxy hai. <code>both</code> Meera aur Asha save karta hai, phir <code>IllegalStateException</code> phekta hai. Runtime exception default pe rollback karti hai. Catch print se pehle aata hai, rollback catch se pehle ho chuka hota hai. <code>count()</code> <code>0</code> hai. Dono rows gayab hain.</p>
+<p>Checked exception default pe rollback nahi karti, jab tak <code>rollbackFor</code> na ho. Yeh samples checked exception use nahi karte. <code>IllegalStateException</code> runtime hai, isliye rule seedha hai.</p>
+<p>Repository ka <code>save</code> khud chhota transaction hai jab koi bada transaction khula na ho. Proxy wala <code>both</code> ek bada transaction kholta hai, isliye andar ke saves usi mein rehte hain. Throw unhe saath le jaata hai.</p>
+<h3 id="hi-thisboth"><a href="#hi-thisboth">this.both()</a></h3>
+<p><code>TxSelf.self()</code> <code>this.both()</code> call karta hai. <code>this</code> proxy nahi hai. Woh wahi object hai. Annotation nahi chalta. Har <code>save</code> apna chhota transaction commit kar leta hai, throw se pehle. Catch ke baad count <code>2</code> hai. Meera aur Asha dono rehte hain. Yahi galti hai. Method pe annotation likh dena kaafi nahi, jab call usi class ke andar se ho.</p>
+<p><code>through</code> pehle <code>deleteAll</code> karta hai, taaki pehli ginti saaf ho. Phir <code>bean.both()</code> call karta hai. <code>bean</code> wahi proxy hai jo <code>getBean</code> ne diya. Annotation chalta hai. Throw rollback karta hai. Count <code>0</code> hai. Fix yeh hai: kaam us method mein rakho jo proxy se call ho. <code>this.method()</code> se rollback ki ummeed mat karo.</p>
+<h3 id="hi-readonly"><a href="#hi-readonly">readOnly</a></h3>
+<p><code>@Transactional(readOnly = true)</code> Hibernate ko kehta hai ki yeh method likhega nahi, isliye dirty check aur flush ki zaroorat nahi. Sirf <code>find</code> wale method pe lagao. <code>TxRoll</code> aur <code>TxSelf</code> likhte hain, phir throw karte hain, isliye default annotation hai, readOnly nahi. readOnly ke andar <code>save</code> karna galti hai. Database pe depend karta hai ki write fail hogi ya chup chap chalegi. Yeh programs woh rasta nahi lete.</p>
+<table><thead><tr><th></th><th>default</th><th>readOnly</th></tr></thead><tbody><tr><td>Kya hai</td><td>Likhne ki unit, commit ya rollback</td><td>Padhne ki unit, flush nahi</td></tr><tr><td>Syntax</td><td><code>@Transactional</code></td><td><code>@Transactional(readOnly = true)</code></td></tr><tr><td>Kab use karo</td><td>Do saves jo saath hon</td><td>Sirf find</td></tr><tr><td>Speed ya memory</td><td>Method ke end tak write transaction</td><td>Dirty check kam ho sakta hai</td></tr><tr><td>Common pitfall</td><td><code>this.method()</code> proxy chhod deta hai</td><td>readOnly ke andar save</td></tr></tbody></table>
+<p>Kaun sa chunoon? Do saves aur throw ke liye default. Sirf read ke liye readOnly. In programs mein default hai, kyunki woh likhte hain. <code>TxRoll</code> count <code>0</code> hai. <code>TxSelf</code> pehle <code>2</code>, phir <code>0</code>.</p>
+<p><code>web-application-type=none</code> hai, HTTP nahi. H2 memory hai, <code>create-drop</code> hai. Transaction ka saboot SQL nahi, count hai. SQL ka text yahan print nahi hota.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Pehle sirf proxy. Phir self-invocation aur fix. Guess: <code>0</code>, phir <code>2</code> aur <code>0</code>.</p>
+<figure class="code"><figcaption><span>TxRoll.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
+<span class="tok-k">import</span> jakarta.persistence.GenerationType;
+<span class="tok-k">import</span> jakarta.persistence.Id;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
+<span class="tok-k">import</span> org.springframework.stereotype.Service;
+<span class="tok-k">import</span> org.springframework.transaction.annotation.Transactional;
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> RollRow {
+    <span class="tok-a">@Id</span>
+    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+    <span class="tok-k">public</span> RollRow() {}
+    <span class="tok-k">public</span> RollRow(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
+}
+
+<span class="tok-k">interface</span> RollRepo <span class="tok-k">extends</span> JpaRepository&lt;RollRow, Long&gt; {}
+
+<span class="tok-a">@Service</span>
+<span class="tok-k">class</span> RollBook {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> RollRepo repo;
+    <span class="tok-k">public</span> RollBook(RollRepo repo) { <span class="tok-k">this</span>.repo = repo; }
+    <span class="tok-a">@Transactional</span>
+    <span class="tok-k">public</span> <span class="tok-k">void</span> both() {
+        repo.save(<span class="tok-k">new</span> RollRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+        repo.save(<span class="tok-k">new</span> RollRow(<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-n">30</span>));
+        <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalStateException(<span class="tok-s">&quot;short&quot;</span>);
+    }
+}
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> TxRoll {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Two saves and a throw are one transaction, so the count is zero</span>
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:roll;DB_CLOSE_DELAY=-1&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(TxRoll.<span class="tok-k">class</span>, args)) {
+            RollBook bean = ctx.getBean(RollBook.<span class="tok-k">class</span>);
+            <span class="tok-k">try</span> {
+                bean.both();
+            } <span class="tok-k">catch</span> (IllegalStateException ex) {
+                <span class="tok-c">// rollback finished before this catch</span>
+            }
+            System.out.println(ctx.getBean(RollRepo.<span class="tok-k">class</span>).count());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0</code></pre></figure>
+<figure class="code"><figcaption><span>TxSelf.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
+<span class="tok-k">import</span> jakarta.persistence.GenerationType;
+<span class="tok-k">import</span> jakarta.persistence.Id;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
+<span class="tok-k">import</span> org.springframework.stereotype.Service;
+<span class="tok-k">import</span> org.springframework.transaction.annotation.Transactional;
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> TxRow {
+    <span class="tok-a">@Id</span>
+    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+    <span class="tok-k">public</span> TxRow() {}
+    <span class="tok-k">public</span> TxRow(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
+}
+
+<span class="tok-k">interface</span> TxRepo <span class="tok-k">extends</span> JpaRepository&lt;TxRow, Long&gt; {}
+
+<span class="tok-a">@Service</span>
+<span class="tok-k">class</span> TxBook {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> TxRepo repo;
+    <span class="tok-k">public</span> TxBook(TxRepo repo) { <span class="tok-k">this</span>.repo = repo; }
+    <span class="tok-k">public</span> <span class="tok-k">long</span> self() {
+        <span class="tok-k">try</span> {
+            <span class="tok-k">this</span>.both();
+        } <span class="tok-k">catch</span> (IllegalStateException ex) {
+            <span class="tok-c">// same object, so the transaction annotation never runs</span>
+        }
+        <span class="tok-k">return</span> repo.count();
+    }
+    <span class="tok-k">public</span> <span class="tok-k">long</span> through(TxBook bean) {
+        repo.deleteAll();
+        <span class="tok-k">try</span> {
+            bean.both();
+        } <span class="tok-k">catch</span> (IllegalStateException ex) {
+            <span class="tok-c">// the bean proxy started the transaction and rolled it back</span>
+        }
+        <span class="tok-k">return</span> repo.count();
+    }
+    <span class="tok-a">@Transactional</span>
+    <span class="tok-k">public</span> <span class="tok-k">void</span> both() {
+        repo.save(<span class="tok-k">new</span> TxRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+        repo.save(<span class="tok-k">new</span> TxRow(<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-n">30</span>));
+        <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalStateException(<span class="tok-s">&quot;short&quot;</span>);
+    }
+}
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> TxSelf {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:tx;DB_CLOSE_DELAY=-1&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(TxSelf.<span class="tok-k">class</span>, args)) {
+            TxBook bean = ctx.getBean(TxBook.<span class="tok-k">class</span>);
+            System.out.println(bean.self());
+            System.out.println(bean.through(bean));
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+0</code></pre></figure>
+<p><code>TxRoll</code> proxy se <code>both</code> chalata hai. Do saves aur throw ek unit hain. Count <code>0</code> hai. <code>TxSelf</code> pehle <code>this.both()</code> chalata hai. Annotation so jaata hai. Do saves commit ho chuki hoti hain. Count <code>2</code> hai. <code>deleteAll</code> uske baad table saaf karta hai. <code>bean.both()</code> proxy se jaata hai. Count <code>0</code> hai. <code>TxSelf</code> ke main mein comment nahi, kyunki comment <code>self</code> aur <code>through</code> ke catch mein hai. Woh file comment rakhti hai.</p>
+<p>Khud try karo. <code>this.both()</code> ke baad count kyun <code>2</code> hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>this proxy nahi hai. @Transactional nahi chalta. Har save apna transaction commit kar leta hai, throw se pehle. Meera aur Asha rehte hain. Count 2 hai. bean.both() proxy se jaata hai, isliye uske baad count 0 hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>this.both()</code> ko transactional samajhna. Count <code>2</code> rehta hai.</li><li>Checked exception se rollback ki ummeed. Default sirf runtime pe hai.</li><li>Annotation controller pe laga dena aur service ko khula chhod dena.</li><li><code>readOnly</code> method mein save karna.</li><li>Rollback ka saboot SQL print se maangna. Count kaafi hai.</li><li>Catch ko rollback se pehle samajhna. Proxy pe rollback catch se pehle ho chuka hota hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Proxy.</strong> <code>TxRoll</code> <code>bean.both()</code> se jaata hai. Do saves aur throw pe count <code>0</code> hai.</li><li><strong>Self.</strong> <code>this.both()</code> annotation chhod deta hai. Count <code>2</code> reh jaata hai.</li><li><strong>Fix.</strong> <code>bean.both()</code> proxy hai. <code>deleteAll</code> ke baad count <code>0</code> hai.</li><li><strong>Runtime.</strong> <code>IllegalStateException</code> rollback karti hai. Checked default pe nahi.</li><li><strong>readOnly.</strong> Sirf read ke liye. Yeh programs likhte hain, isliye default hai.</li></ul>
+<p>Agla chapter entity ko bahar nahi bhejta. Response mein naam aur fee hain, id nahi.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>TxRoll</code> kya print karta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol start="0"><li>bean.both() proxy se chalta hai. Meera aur Asha save hote hain, phir IllegalStateException aati hai. Runtime exception rollback karti hai. count dono rows gayab dikhata hai.</li></ol></div></details>
+<ol start="2"><li><code>TxSelf</code> ki do lines alag kyun hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Pehli line 2 hai, kyunki this.both() proxy nahi hai aur dono saves commit ho jaati hain. Doosri line 0 hai, kyunki deleteAll ke baad bean.both() proxy se chalta hai aur throw rollback karta hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>@Transactional rollback kab karta hai?</summary><div class="qa__a prose"><p>Runtime exception pe, default. TxRoll IllegalStateException phekta hai, jo runtime hai. Do saves usi method mein hain aur call bean.both() se aati hai. Count 0 hai. Checked exception bina rollbackFor ke commit chhod sakti hai. Yeh samples checked use nahi karte. Catch count print karne ke liye hai. Rollback usse pehle ho chuka hota hai jab call proxy se aayi ho.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Self-invocation kya todti hai?</summary><div class="qa__a prose"><p>this.both() usi object pe hai, proxy pe nahi. Annotation nahi chalta. Har repository save apna chhota transaction commit kar leta hai. TxSelf ki pehli line 2 hai, Meera aur Asha dono rehte hain. Annotation method pe likha hona kaafi nahi. Call proxy se aani chahiye. through bean.both() se woh call karta hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Fix kya hai?</summary><div class="qa__a prose"><p>Kaam us method mein rakho jise bahar se bean pe call karo. TxSelf.through getBean wala bean leta hai aur bean.both() call karta hai. deleteAll pehle purani rows hataata hai. Throw rollback karta hai. Doosri line 0 hai. Andar se this.method() mat bulao agar us method ka transaction chahiye.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>readOnly kab lagta hai?</summary><div class="qa__a prose"><p>Jab method sirf padhe. @Transactional(readOnly = true) Hibernate ko flush aur dirty check kam karne deta hai. TxRoll aur TxSelf likhte hain, isliye default annotation hai. readOnly ke andar save ka result database pe depend karta hai. In programs ka contract count hai, readOnly nahi. Sirf find wale method pe readOnly rakho.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Count SQL se behtar saboot kyun hai?</summary><div class="qa__a prose"><p>Hibernate ka SQL text version ke saath badal sakta hai. count() rows ginata hai. TxRoll 0 print karta hai, matlab dono saves mit gayi. TxSelf 2 phir 0 print karta hai. Wahi numbers test lock karta hai. URL H2 memory hai. Banner aur log band hain, taaki ginti ke alawa kuch print na ho.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../h2-and-postgres/"><span>Pichla</span><strong>H2 aur PostgreSQL</strong></a><a class="pager__next" href="../dto-mapping/"><span>Agla</span><strong>DTO aur mapping</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 17 of 24</p>
+      <p class="lede">Two saves and a throw leave a count of 0. this.both() leaves a count of 2. The call through the bean leaves 0.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=transaction">transaction</a> <a class="tag" href="../../../search/?tag=rollback">rollback</a> <a class="tag" href="../../../search/?tag=proxy">proxy</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-proxy">The proxy</a></li><li><a href="#en-thisboth">this.both()</a></li><li><a href="#en-readonly">readOnly</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>One save can succeed while the next one fails, and the first row stays on the desk. The fee was taken and the card was not written, or the card was written and the fee was not taken. Both must land, or neither. An interviewer asks for <code>@Transactional</code>, rollback, and self-invocation. Where you'll see this in a real job: the mess clerk writes the fee line and the card line on one page. Tearing up the page means both lines are gone. <code>TxRoll</code> writes two rows, throws <code>IllegalStateException</code>, and the count is <code>0</code>. <code>TxSelf</code> first leaves a count of <code>2</code> through <code>this.both()</code>, then a count of <code>0</code> through the bean. The URL is still H2 memory.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A transaction is one unit of work. A commit keeps the unit. A rollback removes the unit.</p>
+<p>Think of the mess clerk. The clerk writes the fee and the card on one page. Stopping in the middle means tearing up the page, not keeping half of it.</p>
+<p>A tiny example: two <code>save</code> calls and one throw. The count is <code>0</code> when the call goes through the bean.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-the-proxy"><a href="#en-the-proxy">The proxy</a></h3>
+<p><code>@Transactional</code> belongs on the service method, not on the controller. Spring wraps the bean in a proxy. The annotation runs when the call enters through that proxy. <code>TxRoll</code> takes the bean from <code>getBean(RollBook.class)</code> and calls <code>bean.both()</code>. That is the proxy. <code>both</code> saves Meera and Asha, then throws <code>IllegalStateException</code>. A runtime exception rolls back by default. The catch exists so the program can print, and the rollback has already finished before the catch. <code>count()</code> is <code>0</code>. Both rows are gone.</p>
+<p>A checked exception does not roll back by default unless you set <code>rollbackFor</code>. These samples do not throw a checked exception. <code>IllegalStateException</code> is a runtime exception, so the rule is direct.</p>
+<p><code>save</code> on the repository is its own small transaction when no larger transaction is open. The proxied <code>both</code> opens one larger transaction, so the saves inside it stay in that unit. The throw takes them all.</p>
+<h3 id="en-thisboth"><a href="#en-thisboth">this.both()</a></h3>
+<p><code>TxSelf.self()</code> calls <code>this.both()</code>. <code>this</code> is not the proxy. It is the same object. The annotation does not run. Each <code>save</code> commits its own small transaction before the throw. After the catch, the count is <code>2</code>. Meera and Asha both remain. That is the mistake. Writing the annotation on the method is not enough when the call comes from inside the same class.</p>
+<p><code>through</code> calls <code>deleteAll</code> first, so the earlier count is cleared. Then it calls <code>bean.both()</code>. <code>bean</code> is the proxy from <code>getBean</code>. The annotation runs. The throw rolls back. The count is <code>0</code>. The fix is to keep the work in a method that is called through the proxy. Do not expect a rollback from <code>this.method()</code>.</p>
+<h3 id="en-readonly"><a href="#en-readonly">readOnly</a></h3>
+<p><code>@Transactional(readOnly = true)</code> tells Hibernate this method will not write, so a flush and a dirty check are not needed. Put it on a method that only calls <code>find</code>. <code>TxRoll</code> and <code>TxSelf</code> write, then throw, so they use the default annotation, not readOnly. A <code>save</code> inside readOnly is a mistake. Whether the write fails depends on the database. These programs do not take that path.</p>
+<table><thead><tr><th></th><th>default</th><th>readOnly</th></tr></thead><tbody><tr><td>What it is</td><td>A write unit that commits or rolls back</td><td>A read unit that does not flush</td></tr><tr><td>Syntax</td><td><code>@Transactional</code></td><td><code>@Transactional(readOnly = true)</code></td></tr><tr><td>When to use</td><td>Two saves that must land together</td><td>A find only</td></tr><tr><td>Speed or memory</td><td>The write transaction lasts until the method returns</td><td>Dirty checking can be skipped</td></tr><tr><td>Common pitfall</td><td><code>this.method()</code> skips the proxy</td><td>A save inside readOnly</td></tr></tbody></table>
+<p>Which one should you pick? The default for two saves and a throw. readOnly when the method only reads. These programs use the default, because they write. <code>TxRoll</code> prints <code>0</code>. <code>TxSelf</code> prints <code>2</code> and then <code>0</code>.</p>
+<p><code>web-application-type</code> is <code>none</code>. There is no HTTP. H2 is memory, and <code>create-drop</code> is on. The proof of the transaction is the count, not SQL. The SQL text is not printed.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>The proxy alone, then self-invocation and the fix. Guess: <code>0</code>, then <code>2</code> and <code>0</code>.</p>
+<figure class="code"><figcaption><span>TxRoll.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
+<span class="tok-k">import</span> jakarta.persistence.GenerationType;
+<span class="tok-k">import</span> jakarta.persistence.Id;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
+<span class="tok-k">import</span> org.springframework.stereotype.Service;
+<span class="tok-k">import</span> org.springframework.transaction.annotation.Transactional;
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> RollRow {
+    <span class="tok-a">@Id</span>
+    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+    <span class="tok-k">public</span> RollRow() {}
+    <span class="tok-k">public</span> RollRow(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
+}
+
+<span class="tok-k">interface</span> RollRepo <span class="tok-k">extends</span> JpaRepository&lt;RollRow, Long&gt; {}
+
+<span class="tok-a">@Service</span>
+<span class="tok-k">class</span> RollBook {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> RollRepo repo;
+    <span class="tok-k">public</span> RollBook(RollRepo repo) { <span class="tok-k">this</span>.repo = repo; }
+    <span class="tok-a">@Transactional</span>
+    <span class="tok-k">public</span> <span class="tok-k">void</span> both() {
+        repo.save(<span class="tok-k">new</span> RollRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+        repo.save(<span class="tok-k">new</span> RollRow(<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-n">30</span>));
+        <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalStateException(<span class="tok-s">&quot;short&quot;</span>);
+    }
+}
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> TxRoll {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Two saves and a throw are one transaction, so the count is zero</span>
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:roll;DB_CLOSE_DELAY=-1&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(TxRoll.<span class="tok-k">class</span>, args)) {
+            RollBook bean = ctx.getBean(RollBook.<span class="tok-k">class</span>);
+            <span class="tok-k">try</span> {
+                bean.both();
+            } <span class="tok-k">catch</span> (IllegalStateException ex) {
+                <span class="tok-c">// rollback finished before this catch</span>
+            }
+            System.out.println(ctx.getBean(RollRepo.<span class="tok-k">class</span>).count());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>0</code></pre></figure>
+<figure class="code"><figcaption><span>TxSelf.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
+<span class="tok-k">import</span> jakarta.persistence.GenerationType;
+<span class="tok-k">import</span> jakarta.persistence.Id;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
+<span class="tok-k">import</span> org.springframework.stereotype.Service;
+<span class="tok-k">import</span> org.springframework.transaction.annotation.Transactional;
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> TxRow {
+    <span class="tok-a">@Id</span>
+    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+    <span class="tok-k">public</span> TxRow() {}
+    <span class="tok-k">public</span> TxRow(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
+}
+
+<span class="tok-k">interface</span> TxRepo <span class="tok-k">extends</span> JpaRepository&lt;TxRow, Long&gt; {}
+
+<span class="tok-a">@Service</span>
+<span class="tok-k">class</span> TxBook {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> TxRepo repo;
+    <span class="tok-k">public</span> TxBook(TxRepo repo) { <span class="tok-k">this</span>.repo = repo; }
+    <span class="tok-k">public</span> <span class="tok-k">long</span> self() {
+        <span class="tok-k">try</span> {
+            <span class="tok-k">this</span>.both();
+        } <span class="tok-k">catch</span> (IllegalStateException ex) {
+            <span class="tok-c">// same object, so the transaction annotation never runs</span>
+        }
+        <span class="tok-k">return</span> repo.count();
+    }
+    <span class="tok-k">public</span> <span class="tok-k">long</span> through(TxBook bean) {
+        repo.deleteAll();
+        <span class="tok-k">try</span> {
+            bean.both();
+        } <span class="tok-k">catch</span> (IllegalStateException ex) {
+            <span class="tok-c">// the bean proxy started the transaction and rolled it back</span>
+        }
+        <span class="tok-k">return</span> repo.count();
+    }
+    <span class="tok-a">@Transactional</span>
+    <span class="tok-k">public</span> <span class="tok-k">void</span> both() {
+        repo.save(<span class="tok-k">new</span> TxRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+        repo.save(<span class="tok-k">new</span> TxRow(<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-n">30</span>));
+        <span class="tok-k">throw</span> <span class="tok-k">new</span> IllegalStateException(<span class="tok-s">&quot;short&quot;</span>);
+    }
+}
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> TxSelf {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:tx;DB_CLOSE_DELAY=-1&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(TxSelf.<span class="tok-k">class</span>, args)) {
+            TxBook bean = ctx.getBean(TxBook.<span class="tok-k">class</span>);
+            System.out.println(bean.self());
+            System.out.println(bean.through(bean));
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>2
+0</code></pre></figure>
+<p><code>TxRoll</code> runs <code>both</code> through the proxy. Two saves and a throw are one unit. The count is <code>0</code>. <code>TxSelf</code> first runs <code>this.both()</code>. The annotation stays asleep. The two saves have already committed. The count is <code>2</code>. <code>deleteAll</code> then clears the table. <code>bean.both()</code> goes through the proxy. The count is <code>0</code>.</p>
+<p>Try it yourself. Why is the count <code>2</code> after <code>this.both()</code>?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>this is not the proxy. @Transactional does not run. Each save commits its own transaction before the throw. Meera and Asha remain. The count is 2. bean.both() goes through the proxy, so the count after that call is 0.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Treating <code>this.both()</code> as transactional. The count stays <code>2</code>.</li><li>Expecting a checked exception to roll back. The default is runtime only.</li><li>Putting the annotation on the controller and leaving the service open.</li><li>Saving inside a <code>readOnly</code> method.</li><li>Asking SQL text to prove the rollback. The count is enough.</li><li>Thinking the catch happens before the rollback. On the proxy, the rollback is already done.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Proxy.</strong> <code>TxRoll</code> goes through <code>bean.both()</code>. Two saves and a throw leave a count of <code>0</code>.</li><li><strong>Self.</strong> <code>this.both()</code> skips the annotation. The count stays <code>2</code>.</li><li><strong>Fix.</strong> <code>bean.both()</code> is the proxy. After <code>deleteAll</code> the count is <code>0</code>.</li><li><strong>Runtime.</strong> <code>IllegalStateException</code> rolls back. A checked exception does not, by default.</li><li><strong>readOnly.</strong> For a read only. These programs write, so they use the default.</li></ul>
+<p>The next chapter does not send the entity out. The response has the name and the fee, not the id.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What does <code>TxRoll</code> print?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol start="0"><li>bean.both() runs through the proxy. Meera and Asha are saved, then IllegalStateException is thrown. The runtime exception rolls the unit back. count shows that both rows are gone.</li></ol></div></details>
+<ol start="2"><li>Why are the two lines of <code>TxSelf</code> different?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The first line is 2, because this.both() is not the proxy and both saves commit. The second line is 0, because after deleteAll, bean.both() runs through the proxy and the throw rolls the unit back.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>When does @Transactional roll back?</summary><div class="qa__a prose"><p>On a runtime exception, by default. TxRoll throws IllegalStateException, which is a runtime exception. Both saves are in that method, and the call is bean.both(). The count is 0. A checked exception can leave a commit unless you set rollbackFor. These samples do not use a checked exception. The catch exists so the count can be printed. The rollback has already finished when the call came through the proxy.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What does self-invocation break?</summary><div class="qa__a prose"><p>this.both() is on the same object, not on the proxy. The annotation does not run. Each repository save commits its own small transaction. The first line of TxSelf is 2, so Meera and Asha both remain. Writing the annotation on the method is not enough. The call has to enter through the proxy. through makes that call with bean.both().</p></div></details>
+<details class="note qa" id="en-q3"><summary>What is the fix?</summary><div class="qa__a prose"><p>Keep the work in a method you call on the bean from outside. TxSelf.through takes the bean from getBean and calls bean.both(). deleteAll removes the earlier rows first. The throw rolls the unit back. The second line is 0. Do not call this.method() from inside the class when you need that method's transaction.</p></div></details>
+<details class="note qa" id="en-q4"><summary>When does readOnly belong?</summary><div class="qa__a prose"><p>When the method only reads. @Transactional(readOnly = true) lets Hibernate skip a flush and a dirty check. TxRoll and TxSelf write, so they use the default annotation. A save inside readOnly depends on the database. The contract of these programs is the count, not readOnly. Keep readOnly on a method that only finds.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Why is the count a better proof than SQL?</summary><div class="qa__a prose"><p>Hibernate's SQL text can change with the version. count() counts rows. TxRoll prints 0, which means both saves were removed. TxSelf prints 2 and then 0. Those numbers are what the test locks. The URL is H2 memory. The banner and the log are off, so nothing prints besides the count.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../h2-and-postgres/"><span>Previous</span><strong>H2 and PostgreSQL</strong></a><a class="pager__next" href="../dto-mapping/"><span>Next</span><strong>DTOs and mapping</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

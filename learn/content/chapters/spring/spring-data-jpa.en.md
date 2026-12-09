@@ -1,196 +1,286 @@
 ---
-title: "Spring Data JPA"
+title: Spring Data JPA
 slug: spring-data-jpa
 section: spring
-description: "Learn Spring Data JPA through a repository find and save."
-tags: ["jpa","repository","entity"]
-code: none
+description: An entity is a row. findByName is the query for that name. The page shows the first seat, and the total is two.
+tags: [jpa, entity, repository, page]
+template: concept
+code: java
 ---
 
 ## Why it matters
 
-The food-order API is one Spring Boot project, and this chapter is the piece named KitchenOrder.java. A cook posts a dosa at 120 rupees with two items, dosa and sambar. The same project later lists that order on a page, rejects a blank dish, refuses a request with no token, and refuses a second save that still carries an old version. You are not looking at a toy class that prints a sentence. You are looking at the class the Maven test actually loads.
+The library API kept cards in a list that dies with the process. A job needs a table that can save a card and find it again, without a copied SQL string in every chapter. An interviewer asks for an entity, an id, a repository, a derived query, a relationship, and a page. Where you'll see this in a real job: the mess desk writes Meera's fee of 40 into a row, and the next request reads that row. This sample uses H2 in memory, so the row is gone when the process stops. The API is the same one the next chapter points at a Postgres URL. The SQL text is not printed, because that text can change with the library version.
 
 ## Definition
 
-Spring Boot 4.2 starts this project from FoodOrderApplication. The web stack is the webmvc starter, persistence is Spring Data JPA on H2, the schema is Flyway, and security is a stateless SecurityFilterChain plus a JWT filter. KitchenOrder.java is the part of that chain this chapter names. A bean is an object the container builds. A starter is the set of jars that makes the annotation real instead of a comment.
+Spring Data JPA maps a class to a table and a method name to a query. You do not write the query text. The name on the interface tells Boot which query to build.
+
+Think of the mess register. Each line is a row. The name and the fee are separate columns. The clerk looks up a line. You say the method name.
+
+A tiny example: `save` writes Meera. `findByName("Meera")` returns the fee 40.
+
+## How it works
+
+### The row and the id
+
+`SaveRow` is an `@Entity`. Hibernate builds a table from that class. An empty constructor is required, because Hibernate creates the object first and fills the fields after. The `id` has `@Id` and `@GeneratedValue(strategy = GenerationType.IDENTITY)`. The database assigns the number. You do not set the id. `name` and `fee` are columns. `JpaSave` saves one row and reads it with `findByName`. The print is `Meera` and then `40`. The id is not printed, because this program's contract is the name and the fee.
+
+`SaveRepo` extends `JpaRepository<SaveRow, Long>`. Spring Data implements `save`, `findByName`, and the other methods. You do not write the class. The method `findByName(String name)` follows a rule: `findBy` plus the field `name`. A wrong field such as `findByTitle` fails at startup, rather than returning an empty list. That is why the name has to match the field.
+
+`@SpringBootApplication` sits in the same package, `dev.learn.library`. The scan sees the repository interface. An interface in another package stays hidden until you widen the scan. These samples stay in one package.
+
+### Two tables
+
+`DeskRow` is a desk named `mess`. `SeatRow` is a seat with a holder and a fee. `@ManyToOne` points from the seat to the desk. `@OneToMany(mappedBy = "desk")` points from the desk to the seats. `mappedBy` means the owner is the seat's `desk` field. Set both sides: `seat.setDesk(desk)` and `desk.getSeats().add(seat)`. Leave one side empty and the list can look empty after the save. `cascade = CascadeType.ALL` means the seat is saved when the desk is saved. `JpaPage` saves the desk, reads it back with `findByName("mess")`, and prints the first seat's fee, `40`.
+
+`FetchType.EAGER` loads the seats with the desk. This sample needs that because `open-in-view` is false and the print happens after the call that loaded the desk. The pitfall of EAGER is that asking for the desk name still loads every seat. Day to day, LAZY is the better default, and the read stays inside the method that opens a transaction. That transaction is a later chapter. EAGER is here only so the fee can be printed.
+
+### The page
+
+`seats.save(new SeatRow("Asha", 30))` adds a second row. There are now two seats. `PageRequest.of(0, 1, Sort.by("id"))` asks for page zero, size one, sorted by id. `getTotalElements()` is `2`. `getContent().get(0).getHolder()` is `Meera`, because Meera was saved first and has the smaller id. Without `Sort`, the first row is not a promise. `findAll()` as a `List` pulls every row into memory. A `Page` pulls one screen and keeps the total as a separate count. Use a page when the desk has more cards than one screen. Use `findByName` when you want one name.
+
+| | List | Page |
+| --- | --- | --- |
+| What it is | Every row in one list | One slice plus a total |
+| Syntax | `findAll()` | `findAll(PageRequest.of(0, 1, Sort.by("id")))` |
+| When to use | The table is small | More cards than one screen |
+| Speed or memory | Every row sits in the list | One page in memory, the total is a count |
+| Common pitfall | A growing table loads everything | Without Sort the first row moves |
+
+Which one should you pick? `findByName` for one name. A `Page` with `Sort.by("id")` for a screen. A `List` only when you know the rows fit in one handful.
+
+`ddl-auto=create-drop` builds tables for this process and drops them when the process closes. Do not put that on a shared database. `web-application-type=none` is set because this chapter has no HTTP. The URL `jdbc:h2:mem:cards` is memory. The next chapter shows a Postgres URL in that same slot, and the sample still runs on H2. Do not print SQL. Hibernate's SQL text can change. The contract is `Meera`, `40`, a total of `2`, and a first holder of `Meera`.
 
 ## Example
 
-Brute force is a main method that pretends to be a controller and prints a status code. The better step is the annotation on the real class, compiled with the Spring Boot parent. The optimal check is the Maven test in learn/projects/food-order: it boots the context, runs Flyway, and calls the HTTP API. If this file drifts away from the project, the site build fails before the test even starts.
+One row by name, then a desk, a seat, and a page. Guess the print before you read it: the name, the fee, then the fee, the total, and the holder.
 
-```java project:src/main/java/dev/learn/foodorder/order/KitchenOrder.java
-package dev.learn.foodorder.order;
+```java JpaSave.java run
+package dev.learn.library;
 
-import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import java.util.Optional;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+@Entity
+class SaveRow {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+    private int fee;
+    public SaveRow() {}
+    public SaveRow(String name, int fee) { this.name = name; this.fee = fee; }
+    public String getName() { return name; }
+    public int getFee() { return fee; }
+}
+
+interface SaveRepo extends JpaRepository<SaveRow, Long> {
+    Optional<SaveRow> findByName(String name);
+}
+
+@SpringBootApplication
+public class JpaSave {
+    public static void main(String[] args) {
+        // Read the card back by the method name findByName
+        System.setProperty("spring.main.banner-mode", "off");
+        System.setProperty("logging.level.root", "OFF");
+        System.setProperty("spring.main.log-startup-info", "false");
+        System.setProperty("spring.main.web-application-type", "none");
+        System.setProperty("spring.datasource.url", "jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1");
+        System.setProperty("spring.datasource.username", "sa");
+        System.setProperty("spring.datasource.password", "");
+        System.setProperty("spring.jpa.hibernate.ddl-auto", "create-drop");
+        System.setProperty("spring.jpa.open-in-view", "false");
+        try (var ctx = SpringApplication.run(JpaSave.class, args)) {
+            SaveRepo repo = ctx.getBean(SaveRepo.class);
+            repo.save(new SaveRow("Meera", 40));
+            SaveRow row = repo.findByName("Meera").orElseThrow();
+            System.out.println(row.getName());
+            System.out.println(row.getFee());
+        }
+    }
+}
+```
+
+**Expected output**
+
+```output
+Meera
+40
+```
+
+```java JpaPage.java run
+package dev.learn.library;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
-import jakarta.persistence.Version;
+import jakarta.persistence.CascadeType;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 @Entity
-@Table(name = "kitchen_order")
-public class KitchenOrder {
-
+class DeskRow {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    private String name;
+    @OneToMany(mappedBy = "desk", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    private List<SeatRow> seats = new ArrayList<>();
+    public DeskRow() {}
+    public DeskRow(String name) { this.name = name; }
+    public String getName() { return name; }
+    public List<SeatRow> getSeats() { return seats; }
+}
 
-    @Version
-    private Long version;
+@Entity
+class SeatRow {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String holder;
+    private int fee;
+    @ManyToOne
+    private DeskRow desk;
+    public SeatRow() {}
+    public SeatRow(String holder, int fee) { this.holder = holder; this.fee = fee; }
+    public String getHolder() { return holder; }
+    public int getFee() { return fee; }
+    public void setDesk(DeskRow desk) { this.desk = desk; }
+}
 
-    private String dish;
+interface DeskRepo extends JpaRepository<DeskRow, Long> {
+    DeskRow findByName(String name);
+}
 
-    private int priceRupees;
+interface SeatRepo extends JpaRepository<SeatRow, Long> {}
 
-    @OneToMany(mappedBy = "order", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<OrderItem> items = new ArrayList<>();
-
-    public void addItem(String name) {
-        OrderItem item = new OrderItem();
-        item.setName(name);
-        item.setOrder(this);
-        items.add(item);
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Long getVersion() {
-        return version;
-    }
-
-    public String getDish() {
-        return dish;
-    }
-
-    public void setDish(String dish) {
-        this.dish = dish;
-    }
-
-    public int getPriceRupees() {
-        return priceRupees;
-    }
-
-    public void setPriceRupees(int priceRupees) {
-        this.priceRupees = priceRupees;
-    }
-
-    public List<OrderItem> getItems() {
-        return items;
+@SpringBootApplication
+public class JpaPage {
+    public static void main(String[] args) {
+        // Page one is the first seat when the rows are sorted by id
+        System.setProperty("spring.main.banner-mode", "off");
+        System.setProperty("logging.level.root", "OFF");
+        System.setProperty("spring.main.log-startup-info", "false");
+        System.setProperty("spring.main.web-application-type", "none");
+        System.setProperty("spring.datasource.url", "jdbc:h2:mem:page;DB_CLOSE_DELAY=-1");
+        System.setProperty("spring.datasource.username", "sa");
+        System.setProperty("spring.datasource.password", "");
+        System.setProperty("spring.jpa.hibernate.ddl-auto", "create-drop");
+        System.setProperty("spring.jpa.open-in-view", "false");
+        try (var ctx = SpringApplication.run(JpaPage.class, args)) {
+            DeskRepo desks = ctx.getBean(DeskRepo.class);
+            SeatRepo seats = ctx.getBean(SeatRepo.class);
+            DeskRow desk = new DeskRow("mess");
+            SeatRow seat = new SeatRow("Meera", 40);
+            seat.setDesk(desk);
+            desk.getSeats().add(seat);
+            desks.save(desk);
+            DeskRow loaded = desks.findByName("mess");
+            System.out.println(loaded.getSeats().get(0).getFee());
+            seats.save(new SeatRow("Asha", 30));
+            Page<SeatRow> page = seats.findAll(PageRequest.of(0, 1, Sort.by("id")));
+            System.out.println(page.getTotalElements());
+            System.out.println(page.getContent().get(0).getHolder());
+        }
     }
 }
 ```
 
-```text project:src/main/resources/db/migration/V1__kitchen_orders.sql
-create table kitchen_order (
-    id bigint generated by default as identity primary key,
-    version bigint not null,
-    dish varchar(80) not null,
-    price_rupees integer not null
-);
+**Expected output**
 
-create table order_item (
-    id bigint generated by default as identity primary key,
-    name varchar(80) not null,
-    order_id bigint not null,
-    constraint fk_item_order foreign key (order_id) references kitchen_order (id)
-);
+```output
+40
+2
+Meera
 ```
 
-Read KitchenOrder.java as one step in a kitchen, not as a lonely class. The cook is the caller. The token says the cook is allowed in. The body names the dish and the price in rupees, and the list of item names is what the kitchen will plate. OrderRequest rejects a blank dish before OrderService runs. OrderService.place opens a transaction, builds a KitchenOrder, adds each item so both sides of the relationship are set, and saves. The database row is the Flyway table kitchen_order, and each plate line is order_item. The version column starts at 0. OrderResponse copies the id, the dish, the price, the version, and the item names into a record Jackson can write. The controller never returns the entity. That is why a lazy list is safe: the copy happens while the transaction is still open.
+`JpaSave` finds Meera by the method name. The fee column is `40`. `JpaPage` saves the desk `mess`, and Meera's seat goes with that save because cascade is on. The loaded desk's first seat has fee `40`. Asha is the second row, so the total is `2`. The sort is by id, so the first holder on the page is Meera, not Asha.
 
-The list call is the next step the test makes. Pageable carries page 0 and size 10. The repository method is the JpaRepository findAll, with an EntityGraph that fetches items in the same load. The page JSON has content, totalElements, and the item names. If the graph were missing, open-in-view false would throw when the DTO reads the items, and the test would fail.
+Try it yourself. What is the total in `JpaPage`, and who is the first holder on the page?
 
-Security sits in front of both calls. SecurityFilterChain is stateless and turns CSRF off because the client sends a token, not a cookie. JwtAuthFilter runs before the username filter. JwtService signs with HMAC SHA-256 and checks the signature with a constant-time compare. The subject claim in the test is cook, and the authority is ROLE_COOK. Health is the one GET that stays public, so a deploy probe can call /actuator/health without a token.
-
-Two later checks keep the same classes honest. MenuService.priceOf is cached, so the second call for dosa does not increment the load counter, and the price stays 120. TicketNotifier.printed is async, so the thread that counts down is not the test thread. The version test is the one that proves @Version is not decoration: a committed price change moves the version, and saving the old instance fails. KitchenOrder.java is on that path even when the method you are reading is not the one that throws.
-
-## Dry run
-
-Walk the test placesAPagedOrderAndRejectsABlankDish with this file in mind. A POST /api/orders with no Authorization header is 401, because the entry point answers missing authentication with unauthorized. A POST with a Bearer token and the JSON dish dosa, priceRupees 120, items dosa and sambar is 201. The JSON body has version 0 and the two item names. GET /api/orders?page=0&size=10 returns a page whose content includes that dosa, which means the items were loaded inside the transaction and copied onto the DTO. A blank dish is 400 and the error field says invalid dish. The cache test calls priceOf("dosa") twice and sees one load and the number 120. The async test records a thread name that is not the caller. The version test saves idli, updates the price in a second transaction, and the stale object then fails with OptimisticLockingFailureException.
+:::answer
+The total is 2. The first holder is Meera. Meera is saved with the desk first. Asha is saved after that. The sort is by id, so the smaller id comes first. The size is 1, so the content has one seat.
+:::
 
 ## Common mistakes
 
-- Editing KitchenOrder.java in the chapter and forgetting the copy under learn/projects/food-order. The build compares them.
-- Leaving spring.jpa.open-in-view at its old default. This project sets it to false, so a lazy list touched after the transaction throws.
-- Catching every exception in the controller. OrderExceptionHandler is the one place that turns a bad body into 400 and a stale version into 409.
-- A new Thread inside the request. TicketNotifier uses @Async, and the pool is the one Spring starts because @EnableAsync is on the application class.
+- Printing generated SQL. That text can change with the version.
+- Setting only one side of the relationship, then seeing an empty list.
+- Locking the order of `findAll` without `Sort`.
+- Leaving out the empty constructor. Hibernate cannot build the object.
+- Loading a `List` for a large table when the screen needs a `Page`.
+- Treating an in-memory H2 row as still there after the process exits.
 
 ## Summary
 
-- KitchenOrder.java is source in the food-order Maven project, and the site build runs that project's tests.
-- A dosa order is created with price 120 and the items dosa and sambar, and the response version starts at 0.
-- Missing a token is 401. A blank dish is 400. A stale @Version save fails.
-- Flyway creates kitchen_order and order_item. Hibernate validates that mapping. It does not invent the tables.
-- The DTO is what leaves the transaction. The entity, including its lazy items, stays inside OrderService.
+- **Entity.** `SaveRow` is the table. The database assigns the identity id.
+- **Repository.** `findByName` is the query. The result is Meera and 40.
+- **Relationship.** The desk and the seat are set on both sides. Cascade saves the seat with the desk.
+- **Page.** The total is 2. Sorted by id, the first holder is Meera.
+- **Memory.** H2 is for this process. SQL is not printed.
+
+The next chapter separates the H2 URL from the Postgres URL, and the database that actually runs stays H2.
 
 ## Practice
 
-1. What does the food-order test prove about KitchenOrder.java?
+1. What does `JpaSave` print, and why is the id absent?
 
 :::answer
-The Maven test boots the Spring context and calls the API. KitchenOrder.java is on that classpath. A dosa at 120 with items dosa and sambar comes back as 201, version 0. The test would fail if this file were only a comment.
+Meera and then 40. findByName returns the row for that name. The fee column is 40. The id is not printed, because this program's contract is the name and the fee. The database fills the identity. You do not set it.
 :::
 
-2. What is the status when the token is missing, and when the dish is blank?
+2. Where is Asha in `JpaPage`, and why is she missing from the page content?
 
 :::answer
-A POST with no Authorization header is 401. A POST with a token and an empty dish is 400, and the JSON error says invalid dish. Those are two different failures. One is authentication. The other is validation.
-:::
-
-3. Why does the page of orders include item names?
-
-:::answer
-OrderService.list runs inside a read-only transaction, and OrderRepository.findAll uses an EntityGraph on items. OrderResponse.from copies the names before the transaction ends. open-in-view is false, so the copy has to happen there.
+Asha is the second seat, so the total is 2. The page size is 1 and the sort is by id. Meera was saved first, so the first holder in the content is Meera. Asha would be on the next page, which this program does not ask for.
 :::
 
 ## Interview Q&A
 
 :::qa
-Where does KitchenOrder.java live?
+What is a derived query?
 ---
-It lives in learn/projects/food-order, and the chapter shows the same bytes. The build reads the project file and the fence and fails if they differ. The Maven test then compiles that file with the rest of the food-order API.
+The repository method name is the query. findByName with a String follows the name field on SaveRow. JpaSave reads Meera through that method and prints the fee 40. You do not write SQL. A name that points at the wrong field fails at startup. The test locks that contract, not the SQL text.
 :::
 
 :::qa
-Which annotations does this project actually use?
+What is the difference between a List and a Page?
 ---
-OrderController is a RestController. OrderService is a Service with Transactional methods. KitchenOrder is an Entity with Version and a lazy OneToMany. OrderRepository extends JpaRepository. SecurityConfig exposes a SecurityFilterChain. JwtAuthFilter is the JWT filter. OrderRequest uses validation. OrderExceptionHandler handles the errors. OrderResponse is the Jackson DTO. The list method takes a Pageable.
+findAll as a List loads every row. PageRequest.of(0, 1, Sort.by("id")) loads one row, and getTotalElements reports the total. JpaPage prints a total of 2 and a first holder of Meera. Without Sort, the first row is not a promise. Use a Page for a screen. Use findByName for one name.
 :::
 
 :::qa
-What does Flyway do here?
+Why do you set both sides of the relationship?
 ---
-V1__kitchen_orders.sql creates kitchen_order and order_item. spring.jpa.hibernate.ddl-auto is validate, so Hibernate checks the entities against those tables and does not create them itself. The test log says the migration ran to version 1.
+The seat's desk and the desk's list are different fields. mappedBy means the owner is the seat's field. JpaPage calls seat.setDesk and list.add, then saves the desk. Cascade takes the seat along. Leave one side empty and the seats can look empty after the save. The printed 40 comes from the seat that loaded with the desk.
 :::
 
 :::qa
-How does the JWT filter decide?
+Why is the fetch EAGER, and why is that not the daily choice?
 ---
-It reads Authorization. If the value starts with Bearer, JwtService checks the HMAC and reads the sub claim. A matching token becomes an authentication with ROLE_COOK. A missing token never sets an authentication, and the entry point returns 401.
+open-in-view is false, and the fee is printed after the call that loaded the desk. EAGER fills the seats in that same query, so getFee returns 40. Day to day, keep LAZY, or a request for the desk name still loads every seat. Keeping the read inside a transaction is the next chapter. EAGER is here only for this print.
 :::
 
 :::qa
-What fails on a stale version?
+Why does create-drop not belong on a shared database?
 ---
-KitchenOrder has @Version. The test loads an idli, commits a new price in another transaction, then saves the old object. Hibernate sees the old version and throws OptimisticLockingFailureException. The advice maps that type to HTTP 409.
+That setting builds the tables for this process and drops them when the process closes. It is fine for memory H2, because the row dies with the process anyway. On a shared Postgres database it deletes data. The next chapter's sample shows a Postgres URL and still runs H2. SQL is not printed, because that text is not a stable contract.
 :::
-
-## Problems
-
-Read these next. They are the official pages for the libraries this project uses.
-
-1. [Spring Boot reference](https://docs.spring.io/spring-boot/reference/index.html)
-2. [Spring Framework core](https://docs.spring.io/spring-framework/reference/core.html)
-3. [Spring Web MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html)
-4. [Spring Data JPA](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
-5. [Transaction management](https://docs.spring.io/spring-framework/reference/data-access/transaction.html)
-6. [Servlet security](https://docs.spring.io/spring-security/reference/servlet/architecture.html)

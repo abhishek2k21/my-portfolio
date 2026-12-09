@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Spring Data JPA — Spring Boot" data-title-en="Spring Data JPA — Spring Boot" data-desc-hi="Entity ek row hai. findByName us naam ki query hai. Page pehli seat dikhati hai, total do hai." data-desc-en="An entity is a row. findByName is the query for that name. The page shows the first seat, and the total is two." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Spring Data JPA — Spring Boot</title>
+  <meta name="description" content="Entity ek row hai. findByName us naam ki query hai. Page pehli seat dikhati hai, total do hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">10</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" data-chapter-link="spring/json-jackson"><span class="num">11</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" data-chapter-link="spring/validation"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" data-chapter-link="spring/project-library-api"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/spring-data-jpa/" aria-current="page" data-chapter-link="spring/spring-data-jpa"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/h2-and-postgres/" data-chapter-link="spring/h2-and-postgres"><span class="num">16</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/transactions/" data-chapter-link="spring/transactions"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/dto-mapping/" data-chapter-link="spring/dto-mapping"><span class="num">18</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="spring/spring-data-jpa">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 15 of 24</p>
+      <p class="lede">Entity ek row hai. findByName us naam ki query hai. Page pehli seat dikhati hai, total do hai.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=jpa">jpa</a> <a class="tag" href="../../../search/?tag=entity">entity</a> <a class="tag" href="../../../search/?tag=repository">repository</a> <a class="tag" href="../../../search/?tag=page">page</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-row-aur-id">Row aur id</a></li><li><a href="#hi-do-tables">Do tables</a></li><li><a href="#hi-page">Page</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Library API ki list process ke saath mar jaati hai. Desk band, cards gayab. Job ek table chahti hai jo save aur find kare, bina har chapter mein SQL copy kiye. Interviewer entity, id, repository, derived query, relationship, aur page maangta hai. Asli job mein mess card Meera ka fee 40 table mein rehta hai, aur agla request wahi row padhta hai. Yeh sample H2 memory use karta hai, isliye process band hote hi row jaati hai. API wahi hai jo agla chapter Postgres URL se jodega. SQL ka text yahan print nahi hota, kyunki woh text version ke saath badal sakta hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Spring Data JPA ek class ko table se aur method ke naam ko query se jodta hai. Aap query ka text nahi likhte. Interface ka naam Boot ko woh query banane ko kehta hai.</p>
+<p>Mess register socho. Har line ek row hai. Naam aur fee alag columns hain. Clerk line dhoondta hai. Aap method ka naam kehte ho.</p>
+<p>Chhota example: <code>save</code> Meera ko likhta hai. <code>findByName(&quot;Meera&quot;)</code> fee 40 wapas deta hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-row-aur-id"><a href="#hi-row-aur-id">Row aur id</a></h3>
+<p><code>SaveRow</code> pe <code>@Entity</code> hai. Hibernate us class se table banata hai. Khali constructor zaroori hai, kyunki Hibernate pehle object banata hai aur baad mein fields bharta hai. <code>id</code> pe <code>@Id</code> hai aur <code>@GeneratedValue(strategy = GenerationType.IDENTITY)</code>. Database number deti hai. Aap id khud set nahi karte. <code>name</code> aur <code>fee</code> columns hain. <code>JpaSave</code> ek row save karta hai aur <code>findByName</code> se padhta hai. Print <code>Meera</code> phir <code>40</code> hai. Id print nahi hoti, kyunki yeh program sirf naam aur fee ka contract dikhata hai.</p>
+<p><code>SaveRepo</code> <code>JpaRepository&lt;SaveRow, Long&gt;</code> extend karta hai. <code>save</code>, <code>findByName</code>, aur baaki methods Spring Data implement karta hai. Aap class nahi likhte. Method <code>findByName(String name)</code> ka naam rule hai: <code>findBy</code> aur field <code>name</code>. Galat field <code>findByTitle</code> start pe fail hoti hai, khali list nahi. Yahi wajah hai ki naam seedha field se match kare.</p>
+<p><code>@SpringBootApplication</code> usi package <code>dev.learn.library</code> pe hai. Scan repository interface ko dekh leta hai. Doosre package mein interface chup jati hai jab tak aap scan na badho. Yeh samples ek hi package rakhte hain.</p>
+<h3 id="hi-do-tables"><a href="#hi-do-tables">Do tables</a></h3>
+<p><code>DeskRow</code> ek desk hai, naam <code>mess</code>. <code>SeatRow</code> ek seat hai, holder aur fee. <code>@ManyToOne</code> seat se desk ki taraf hai. <code>@OneToMany(mappedBy = &quot;desk&quot;)</code> desk se seats ki taraf hai. <code>mappedBy</code> ka matlab hai owner seat ka field <code>desk</code> hai. Dono taraf set karo: <code>seat.setDesk(desk)</code> aur <code>desk.getSeats().add(seat)</code>. Ek taraf chhod doge to save ke baad list khali dikh sakti hai. <code>cascade = CascadeType.ALL</code> ka matlab desk save hone pe seat bhi save hoti hai. <code>JpaPage</code> desk save karta hai, phir <code>findByName(&quot;mess&quot;)</code> se desk padhta hai, aur pehli seat ka fee <code>40</code> print karta hai.</p>
+<p><code>FetchType.EAGER</code> seats ko desk ke saath load karta hai. Is sample ko yeh isliye chahiye kyunki <code>open-in-view</code> false hai aur print session ke bahar hota hai. EAGER ka pitfall yeh hai ki desk ka naam chahiye ho to bhi saari seats load hoti hain. Roz ke code mein LAZY behtar hota hai, aur read us method ke andar rehta hai jo transaction kholta hai. Woh transaction agle chapters mein hai. Yahan EAGER sirf isliye hai taaki fee print ho sake.</p>
+<h3 id="hi-page"><a href="#hi-page">Page</a></h3>
+<p><code>seats.save(new SeatRow(&quot;Asha&quot;, 30))</code> doosri row hai. Ab do seats hain. <code>PageRequest.of(0, 1, Sort.by(&quot;id&quot;))</code> page zero, size ek, id se sort. <code>getTotalElements()</code> <code>2</code> hai. <code>getContent().get(0).getHolder()</code> <code>Meera</code> hai, kyunki Meera pehle save hui aur id chhoti hai. Bina <code>Sort</code> ke pehli row ka order vaada nahi. List <code>findAll()</code> saari rows memory mein laati hai. Page ek screen laati hai aur total alag count hai. Desk pe kai cards hon to page use karo. Ek naam dhoondna ho to <code>findByName</code> use karo.</p>
+<table><thead><tr><th></th><th>List</th><th>Page</th></tr></thead><tbody><tr><td>Kya hai</td><td>Saari rows ek list</td><td>Ek slice aur total</td></tr><tr><td>Syntax</td><td><code>findAll()</code></td><td><code>findAll(PageRequest.of(0, 1, Sort.by(&quot;id&quot;)))</code></td></tr><tr><td>Kab use karo</td><td>Table chhoti ho</td><td>Ek screen se zyada cards hon</td></tr><tr><td>Speed ya memory</td><td>Har row list mein</td><td>Ek page memory mein, total alag count</td></tr><tr><td>Common pitfall</td><td>Badi table sab load karti hai</td><td>Bina Sort pehli row hilti hai</td></tr></tbody></table>
+<p>Kaun sa chunoon? Ek naam ke liye <code>findByName</code>. Screen ke liye <code>Page</code> aur <code>Sort.by(&quot;id&quot;)</code>. <code>List</code> tab, jab aap jaante ho rows ek mutthi hain.</p>
+<p><code>ddl-auto=create-drop</code> is process ke liye tables banata hai aur band hone pe gira deta hai. Shared database pe yeh mat lagana. <code>web-application-type=none</code> isliye hai kyunki is chapter mein HTTP nahi hai. URL <code>jdbc:h2:mem:cards</code> memory hai. Agle chapter mein yahi jagah Postgres ka URL dikhega, aur sample phir bhi H2 chalayega. SQL print nahi karte. Hibernate ka SQL text badal sakta hai. Contract <code>Meera</code>, <code>40</code>, total <code>2</code>, aur pehli holder <code>Meera</code> hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Pehle ek row naam se. Phir desk, seat, aur page. Print se pehle guess karo: naam, fee, phir fee, total, holder.</p>
+<figure class="code"><figcaption><span>JpaSave.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
+<span class="tok-k">import</span> jakarta.persistence.GenerationType;
+<span class="tok-k">import</span> jakarta.persistence.Id;
+<span class="tok-k">import</span> java.util.Optional;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> SaveRow {
+    <span class="tok-a">@Id</span>
+    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+    <span class="tok-k">public</span> SaveRow() {}
+    <span class="tok-k">public</span> SaveRow(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
+    <span class="tok-k">public</span> String getName() { <span class="tok-k">return</span> name; }
+    <span class="tok-k">public</span> <span class="tok-k">int</span> getFee() { <span class="tok-k">return</span> fee; }
+}
+
+<span class="tok-k">interface</span> SaveRepo <span class="tok-k">extends</span> JpaRepository&lt;SaveRow, Long&gt; {
+    Optional&lt;SaveRow&gt; findByName(String name);
+}
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> JpaSave {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Read the card back by the method name findByName</span>
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(JpaSave.<span class="tok-k">class</span>, args)) {
+            SaveRepo repo = ctx.getBean(SaveRepo.<span class="tok-k">class</span>);
+            repo.save(<span class="tok-k">new</span> SaveRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+            SaveRow row = repo.findByName(<span class="tok-s">&quot;Meera&quot;</span>).orElseThrow();
+            System.out.println(row.getName());
+            System.out.println(row.getFee());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera
+40</code></pre></figure>
+<figure class="code"><figcaption><span>JpaPage.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.FetchType;
+<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
+<span class="tok-k">import</span> jakarta.persistence.GenerationType;
+<span class="tok-k">import</span> jakarta.persistence.Id;
+<span class="tok-k">import</span> jakarta.persistence.ManyToOne;
+<span class="tok-k">import</span> jakarta.persistence.OneToMany;
+<span class="tok-k">import</span> jakarta.persistence.CascadeType;
+<span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.data.domain.Page;
+<span class="tok-k">import</span> org.springframework.data.domain.PageRequest;
+<span class="tok-k">import</span> org.springframework.data.domain.Sort;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> DeskRow {
+    <span class="tok-a">@Id</span>
+    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name;
+    <span class="tok-a">@OneToMany</span>(mappedBy = <span class="tok-s">&quot;desk&quot;</span>, cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    <span class="tok-k">private</span> List&lt;SeatRow&gt; seats = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+    <span class="tok-k">public</span> DeskRow() {}
+    <span class="tok-k">public</span> DeskRow(String name) { <span class="tok-k">this</span>.name = name; }
+    <span class="tok-k">public</span> String getName() { <span class="tok-k">return</span> name; }
+    <span class="tok-k">public</span> List&lt;SeatRow&gt; getSeats() { <span class="tok-k">return</span> seats; }
+}
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> SeatRow {
+    <span class="tok-a">@Id</span>
+    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String holder;
+    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+    <span class="tok-a">@ManyToOne</span>
+    <span class="tok-k">private</span> DeskRow desk;
+    <span class="tok-k">public</span> SeatRow() {}
+    <span class="tok-k">public</span> SeatRow(String holder, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.holder = holder; <span class="tok-k">this</span>.fee = fee; }
+    <span class="tok-k">public</span> String getHolder() { <span class="tok-k">return</span> holder; }
+    <span class="tok-k">public</span> <span class="tok-k">int</span> getFee() { <span class="tok-k">return</span> fee; }
+    <span class="tok-k">public</span> <span class="tok-k">void</span> setDesk(DeskRow desk) { <span class="tok-k">this</span>.desk = desk; }
+}
+
+<span class="tok-k">interface</span> DeskRepo <span class="tok-k">extends</span> JpaRepository&lt;DeskRow, Long&gt; {
+    DeskRow findByName(String name);
+}
+
+<span class="tok-k">interface</span> SeatRepo <span class="tok-k">extends</span> JpaRepository&lt;SeatRow, Long&gt; {}
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> JpaPage {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Page one is the first seat when the rows are sorted by id</span>
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:page;DB_CLOSE_DELAY=-1&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(JpaPage.<span class="tok-k">class</span>, args)) {
+            DeskRepo desks = ctx.getBean(DeskRepo.<span class="tok-k">class</span>);
+            SeatRepo seats = ctx.getBean(SeatRepo.<span class="tok-k">class</span>);
+            DeskRow desk = <span class="tok-k">new</span> DeskRow(<span class="tok-s">&quot;mess&quot;</span>);
+            SeatRow seat = <span class="tok-k">new</span> SeatRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>);
+            seat.setDesk(desk);
+            desk.getSeats().add(seat);
+            desks.save(desk);
+            DeskRow loaded = desks.findByName(<span class="tok-s">&quot;mess&quot;</span>);
+            System.out.println(loaded.getSeats().get(<span class="tok-n">0</span>).getFee());
+            seats.save(<span class="tok-k">new</span> SeatRow(<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-n">30</span>));
+            Page&lt;SeatRow&gt; page = seats.findAll(PageRequest.of(<span class="tok-n">0</span>, <span class="tok-n">1</span>, Sort.by(<span class="tok-s">&quot;id&quot;</span>)));
+            System.out.println(page.getTotalElements());
+            System.out.println(page.getContent().get(<span class="tok-n">0</span>).getHolder());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>40
+2
+Meera</code></pre></figure>
+<p><code>JpaSave</code> method ke naam se Meera dhoondhta hai. Fee column <code>40</code> hai. <code>JpaPage</code> desk <code>mess</code> save karta hai aur seat Meera usi save mein jaati hai, kyunki cascade on hai. Loaded desk ki pehli seat ka fee <code>40</code> hai. Asha doosri row hai, isliye total <code>2</code> hai. Sort id pe hai, isliye page ki pehli holder Meera hai, Asha nahi.</p>
+<p>Khud try karo. <code>JpaPage</code> ka total kitna hai, aur page ki pehli holder kaun hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Total 2 hai. Pehli holder Meera hai. Meera desk ke saath pehle save hoti hai. Asha baad mein aati hai. Sort id pe hai, isliye chhoti id pehle aati hai. Size 1 hai, isliye content mein sirf ek seat hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Generated SQL print karna. Woh text version ke saath badal sakta hai.</li><li>Relationship ki ek hi taraf set karna, phir khali list dekhna.</li><li><code>findAll</code> ka order bina <code>Sort</code> ke lock karna.</li><li>Entity pe khali constructor na rakhna. Hibernate object nahi bana paati.</li><li>Badi table pe <code>List</code> laana, jab screen ko <code>Page</code> chahiye.</li><li>Memory H2 ki row ko process ke baad bhi maujood samajhna.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Entity.</strong> <code>SaveRow</code> table hai. Identity id database deti hai.</li><li><strong>Repository.</strong> <code>findByName</code> method ka naam hi query hai. Result Meera aur 40 hai.</li><li><strong>Relationship.</strong> Desk aur seat dono taraf jude hain. Cascade seat ko desk ke saath save karta hai.</li><li><strong>Page.</strong> Total 2 hai. Sort id pe pehli holder Meera hai.</li><li><strong>Memory.</strong> H2 is process ke liye hai. SQL print nahi hota.</li></ul>
+<p>Agla chapter H2 ka URL aur Postgres ka URL alag karega, aur chalne wala database H2 hi rahega.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>JpaSave</code> kya print karta hai, aur id kyun nahi?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Meera phir 40. findByName us naam ki row deta hai. Fee column 40 hai. Id print nahi hoti, kyunki is program ka contract naam aur fee hai. Identity database bharti hai, aap use set nahi karte.</p></div></details>
+<ol start="2"><li><code>JpaPage</code> mein Asha kahan hai, aur page ke content mein kyun nahi?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Asha doosri seat hai, isliye total 2 hai. Page ka size 1 hai aur sort id pe hai. Meera pehle save hui, isliye content ki pehli holder Meera hai. Asha agle page pe hoti, jo yeh program nahi maangta.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Derived query kya hai?</summary><div class="qa__a prose"><p>Repository method ka naam query hai. findByName String name SaveRow ke field name se banta hai. JpaSave us method se Meera padhta hai aur fee 40 print karta hai. Aap SQL nahi likhte. Galat field wala naam start pe fail hota hai. Yahi contract hai jo test lock karta hai, SQL ka text nahi.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>List aur Page mein farq kya hai?</summary><div class="qa__a prose"><p>findAll List saari rows laata hai. PageRequest.of(0, 1, Sort.by(&quot;id&quot;)) ek row laata hai aur getTotalElements total batata hai. JpaPage total 2 print karta hai aur pehli holder Meera. Bina Sort pehli row ka order vaada nahi. Screen pe Page use karo. Ek naam pe findByName use karo.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Relationship ki dono taraf kyun set karni hai?</summary><div class="qa__a prose"><p>Seat ka desk aur desk ki list alag fields hain. mappedBy ka matlab owner seat ka field hai. JpaPage seat.setDesk aur list.add dono karta hai, phir desk save karta hai. Cascade seat ko saath le jaata hai. Ek taraf chhod doge to save ke baad seats khali dikh sakti hain. Print 40 us seat se aata hai jo desk ke saath load hoti hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>EAGER kyun hai, aur roz kyun nahi?</summary><div class="qa__a prose"><p>open-in-view false hai, aur fee print us call ke baad hota hai jo session khatam kar chuka ho sakta hai. EAGER seats ko desk ke query mein hi bhar deta hai, isliye getFee 40 deta hai. Roz LAZY rakho, varna desk ka naam bhi saari seats kheenchta hai. Read ko transaction ke andar rakhna agle chapter ka kaam hai. Yahan EAGER sirf is print ke liye hai.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>create-drop shared database pe kyun nahi?</summary><div class="qa__a prose"><p>Woh setting is process ke tables banati hai aur band hone pe gira deti hai. Memory H2 ke liye yeh theek hai, kyunki row waise bhi process ke saath jaati hai. Shared Postgres pe yeh data mita deta hai. Agle chapter ka sample Postgres ka URL dikhata hai aur H2 chalata hai. SQL print nahi hota, kyunki woh text stable contract nahi hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-library-api/"><span>Pichla</span><strong>Project: Library API</strong></a><a class="pager__next" href="../h2-and-postgres/"><span>Agla</span><strong>H2 aur PostgreSQL</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 15 of 24</p>
+      <p class="lede">An entity is a row. findByName is the query for that name. The page shows the first seat, and the total is two.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=jpa">jpa</a> <a class="tag" href="../../../search/?tag=entity">entity</a> <a class="tag" href="../../../search/?tag=repository">repository</a> <a class="tag" href="../../../search/?tag=page">page</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-row-and-the-id">The row and the id</a></li><li><a href="#en-two-tables">Two tables</a></li><li><a href="#en-the-page">The page</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>The library API kept cards in a list that dies with the process. A job needs a table that can save a card and find it again, without a copied SQL string in every chapter. An interviewer asks for an entity, an id, a repository, a derived query, a relationship, and a page. Where you'll see this in a real job: the mess desk writes Meera's fee of 40 into a row, and the next request reads that row. This sample uses H2 in memory, so the row is gone when the process stops. The API is the same one the next chapter points at a Postgres URL. The SQL text is not printed, because that text can change with the library version.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>Spring Data JPA maps a class to a table and a method name to a query. You do not write the query text. The name on the interface tells Boot which query to build.</p>
+<p>Think of the mess register. Each line is a row. The name and the fee are separate columns. The clerk looks up a line. You say the method name.</p>
+<p>A tiny example: <code>save</code> writes Meera. <code>findByName(&quot;Meera&quot;)</code> returns the fee 40.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-the-row-and-the-id"><a href="#en-the-row-and-the-id">The row and the id</a></h3>
+<p><code>SaveRow</code> is an <code>@Entity</code>. Hibernate builds a table from that class. An empty constructor is required, because Hibernate creates the object first and fills the fields after. The <code>id</code> has <code>@Id</code> and <code>@GeneratedValue(strategy = GenerationType.IDENTITY)</code>. The database assigns the number. You do not set the id. <code>name</code> and <code>fee</code> are columns. <code>JpaSave</code> saves one row and reads it with <code>findByName</code>. The print is <code>Meera</code> and then <code>40</code>. The id is not printed, because this program's contract is the name and the fee.</p>
+<p><code>SaveRepo</code> extends <code>JpaRepository&lt;SaveRow, Long&gt;</code>. Spring Data implements <code>save</code>, <code>findByName</code>, and the other methods. You do not write the class. The method <code>findByName(String name)</code> follows a rule: <code>findBy</code> plus the field <code>name</code>. A wrong field such as <code>findByTitle</code> fails at startup, rather than returning an empty list. That is why the name has to match the field.</p>
+<p><code>@SpringBootApplication</code> sits in the same package, <code>dev.learn.library</code>. The scan sees the repository interface. An interface in another package stays hidden until you widen the scan. These samples stay in one package.</p>
+<h3 id="en-two-tables"><a href="#en-two-tables">Two tables</a></h3>
+<p><code>DeskRow</code> is a desk named <code>mess</code>. <code>SeatRow</code> is a seat with a holder and a fee. <code>@ManyToOne</code> points from the seat to the desk. <code>@OneToMany(mappedBy = &quot;desk&quot;)</code> points from the desk to the seats. <code>mappedBy</code> means the owner is the seat's <code>desk</code> field. Set both sides: <code>seat.setDesk(desk)</code> and <code>desk.getSeats().add(seat)</code>. Leave one side empty and the list can look empty after the save. <code>cascade = CascadeType.ALL</code> means the seat is saved when the desk is saved. <code>JpaPage</code> saves the desk, reads it back with <code>findByName(&quot;mess&quot;)</code>, and prints the first seat's fee, <code>40</code>.</p>
+<p><code>FetchType.EAGER</code> loads the seats with the desk. This sample needs that because <code>open-in-view</code> is false and the print happens after the call that loaded the desk. The pitfall of EAGER is that asking for the desk name still loads every seat. Day to day, LAZY is the better default, and the read stays inside the method that opens a transaction. That transaction is a later chapter. EAGER is here only so the fee can be printed.</p>
+<h3 id="en-the-page"><a href="#en-the-page">The page</a></h3>
+<p><code>seats.save(new SeatRow(&quot;Asha&quot;, 30))</code> adds a second row. There are now two seats. <code>PageRequest.of(0, 1, Sort.by(&quot;id&quot;))</code> asks for page zero, size one, sorted by id. <code>getTotalElements()</code> is <code>2</code>. <code>getContent().get(0).getHolder()</code> is <code>Meera</code>, because Meera was saved first and has the smaller id. Without <code>Sort</code>, the first row is not a promise. <code>findAll()</code> as a <code>List</code> pulls every row into memory. A <code>Page</code> pulls one screen and keeps the total as a separate count. Use a page when the desk has more cards than one screen. Use <code>findByName</code> when you want one name.</p>
+<table><thead><tr><th></th><th>List</th><th>Page</th></tr></thead><tbody><tr><td>What it is</td><td>Every row in one list</td><td>One slice plus a total</td></tr><tr><td>Syntax</td><td><code>findAll()</code></td><td><code>findAll(PageRequest.of(0, 1, Sort.by(&quot;id&quot;)))</code></td></tr><tr><td>When to use</td><td>The table is small</td><td>More cards than one screen</td></tr><tr><td>Speed or memory</td><td>Every row sits in the list</td><td>One page in memory, the total is a count</td></tr><tr><td>Common pitfall</td><td>A growing table loads everything</td><td>Without Sort the first row moves</td></tr></tbody></table>
+<p>Which one should you pick? <code>findByName</code> for one name. A <code>Page</code> with <code>Sort.by(&quot;id&quot;)</code> for a screen. A <code>List</code> only when you know the rows fit in one handful.</p>
+<p><code>ddl-auto=create-drop</code> builds tables for this process and drops them when the process closes. Do not put that on a shared database. <code>web-application-type=none</code> is set because this chapter has no HTTP. The URL <code>jdbc:h2:mem:cards</code> is memory. The next chapter shows a Postgres URL in that same slot, and the sample still runs on H2. Do not print SQL. Hibernate's SQL text can change. The contract is <code>Meera</code>, <code>40</code>, a total of <code>2</code>, and a first holder of <code>Meera</code>.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>One row by name, then a desk, a seat, and a page. Guess the print before you read it: the name, the fee, then the fee, the total, and the holder.</p>
+<figure class="code"><figcaption><span>JpaSave.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
+<span class="tok-k">import</span> jakarta.persistence.GenerationType;
+<span class="tok-k">import</span> jakarta.persistence.Id;
+<span class="tok-k">import</span> java.util.Optional;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> SaveRow {
+    <span class="tok-a">@Id</span>
+    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name;
+    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+    <span class="tok-k">public</span> SaveRow() {}
+    <span class="tok-k">public</span> SaveRow(String name, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.name = name; <span class="tok-k">this</span>.fee = fee; }
+    <span class="tok-k">public</span> String getName() { <span class="tok-k">return</span> name; }
+    <span class="tok-k">public</span> <span class="tok-k">int</span> getFee() { <span class="tok-k">return</span> fee; }
+}
+
+<span class="tok-k">interface</span> SaveRepo <span class="tok-k">extends</span> JpaRepository&lt;SaveRow, Long&gt; {
+    Optional&lt;SaveRow&gt; findByName(String name);
+}
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> JpaSave {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Read the card back by the method name findByName</span>
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:cards;DB_CLOSE_DELAY=-1&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(JpaSave.<span class="tok-k">class</span>, args)) {
+            SaveRepo repo = ctx.getBean(SaveRepo.<span class="tok-k">class</span>);
+            repo.save(<span class="tok-k">new</span> SaveRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>));
+            SaveRow row = repo.findByName(<span class="tok-s">&quot;Meera&quot;</span>).orElseThrow();
+            System.out.println(row.getName());
+            System.out.println(row.getFee());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>Meera
+40</code></pre></figure>
+<figure class="code"><figcaption><span>JpaPage.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.persistence.Entity;
+<span class="tok-k">import</span> jakarta.persistence.FetchType;
+<span class="tok-k">import</span> jakarta.persistence.GeneratedValue;
+<span class="tok-k">import</span> jakarta.persistence.GenerationType;
+<span class="tok-k">import</span> jakarta.persistence.Id;
+<span class="tok-k">import</span> jakarta.persistence.ManyToOne;
+<span class="tok-k">import</span> jakarta.persistence.OneToMany;
+<span class="tok-k">import</span> jakarta.persistence.CascadeType;
+<span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> java.util.List;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.data.domain.Page;
+<span class="tok-k">import</span> org.springframework.data.domain.PageRequest;
+<span class="tok-k">import</span> org.springframework.data.domain.Sort;
+<span class="tok-k">import</span> org.springframework.data.jpa.repository.JpaRepository;
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> DeskRow {
+    <span class="tok-a">@Id</span>
+    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String name;
+    <span class="tok-a">@OneToMany</span>(mappedBy = <span class="tok-s">&quot;desk&quot;</span>, cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    <span class="tok-k">private</span> List&lt;SeatRow&gt; seats = <span class="tok-k">new</span> ArrayList&lt;&gt;();
+    <span class="tok-k">public</span> DeskRow() {}
+    <span class="tok-k">public</span> DeskRow(String name) { <span class="tok-k">this</span>.name = name; }
+    <span class="tok-k">public</span> String getName() { <span class="tok-k">return</span> name; }
+    <span class="tok-k">public</span> List&lt;SeatRow&gt; getSeats() { <span class="tok-k">return</span> seats; }
+}
+
+<span class="tok-a">@Entity</span>
+<span class="tok-k">class</span> SeatRow {
+    <span class="tok-a">@Id</span>
+    <span class="tok-a">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="tok-k">private</span> Long id;
+    <span class="tok-k">private</span> String holder;
+    <span class="tok-k">private</span> <span class="tok-k">int</span> fee;
+    <span class="tok-a">@ManyToOne</span>
+    <span class="tok-k">private</span> DeskRow desk;
+    <span class="tok-k">public</span> SeatRow() {}
+    <span class="tok-k">public</span> SeatRow(String holder, <span class="tok-k">int</span> fee) { <span class="tok-k">this</span>.holder = holder; <span class="tok-k">this</span>.fee = fee; }
+    <span class="tok-k">public</span> String getHolder() { <span class="tok-k">return</span> holder; }
+    <span class="tok-k">public</span> <span class="tok-k">int</span> getFee() { <span class="tok-k">return</span> fee; }
+    <span class="tok-k">public</span> <span class="tok-k">void</span> setDesk(DeskRow desk) { <span class="tok-k">this</span>.desk = desk; }
+}
+
+<span class="tok-k">interface</span> DeskRepo <span class="tok-k">extends</span> JpaRepository&lt;DeskRow, Long&gt; {
+    DeskRow findByName(String name);
+}
+
+<span class="tok-k">interface</span> SeatRepo <span class="tok-k">extends</span> JpaRepository&lt;SeatRow, Long&gt; {}
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> JpaPage {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// Page one is the first seat when the rows are sorted by id</span>
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.web-application-type&quot;</span>, <span class="tok-s">&quot;none&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.url&quot;</span>, <span class="tok-s">&quot;jdbc:h2:mem:page;DB_CLOSE_DELAY=-1&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.username&quot;</span>, <span class="tok-s">&quot;sa&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.datasource.password&quot;</span>, <span class="tok-s">&quot;&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.hibernate.ddl-auto&quot;</span>, <span class="tok-s">&quot;create-drop&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.jpa.open-in-view&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(JpaPage.<span class="tok-k">class</span>, args)) {
+            DeskRepo desks = ctx.getBean(DeskRepo.<span class="tok-k">class</span>);
+            SeatRepo seats = ctx.getBean(SeatRepo.<span class="tok-k">class</span>);
+            DeskRow desk = <span class="tok-k">new</span> DeskRow(<span class="tok-s">&quot;mess&quot;</span>);
+            SeatRow seat = <span class="tok-k">new</span> SeatRow(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>);
+            seat.setDesk(desk);
+            desk.getSeats().add(seat);
+            desks.save(desk);
+            DeskRow loaded = desks.findByName(<span class="tok-s">&quot;mess&quot;</span>);
+            System.out.println(loaded.getSeats().get(<span class="tok-n">0</span>).getFee());
+            seats.save(<span class="tok-k">new</span> SeatRow(<span class="tok-s">&quot;Asha&quot;</span>, <span class="tok-n">30</span>));
+            Page&lt;SeatRow&gt; page = seats.findAll(PageRequest.of(<span class="tok-n">0</span>, <span class="tok-n">1</span>, Sort.by(<span class="tok-s">&quot;id&quot;</span>)));
+            System.out.println(page.getTotalElements());
+            System.out.println(page.getContent().get(<span class="tok-n">0</span>).getHolder());
+        }
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>40
+2
+Meera</code></pre></figure>
+<p><code>JpaSave</code> finds Meera by the method name. The fee column is <code>40</code>. <code>JpaPage</code> saves the desk <code>mess</code>, and Meera's seat goes with that save because cascade is on. The loaded desk's first seat has fee <code>40</code>. Asha is the second row, so the total is <code>2</code>. The sort is by id, so the first holder on the page is Meera, not Asha.</p>
+<p>Try it yourself. What is the total in <code>JpaPage</code>, and who is the first holder on the page?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The total is 2. The first holder is Meera. Meera is saved with the desk first. Asha is saved after that. The sort is by id, so the smaller id comes first. The size is 1, so the content has one seat.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Printing generated SQL. That text can change with the version.</li><li>Setting only one side of the relationship, then seeing an empty list.</li><li>Locking the order of <code>findAll</code> without <code>Sort</code>.</li><li>Leaving out the empty constructor. Hibernate cannot build the object.</li><li>Loading a <code>List</code> for a large table when the screen needs a <code>Page</code>.</li><li>Treating an in-memory H2 row as still there after the process exits.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Entity.</strong> <code>SaveRow</code> is the table. The database assigns the identity id.</li><li><strong>Repository.</strong> <code>findByName</code> is the query. The result is Meera and 40.</li><li><strong>Relationship.</strong> The desk and the seat are set on both sides. Cascade saves the seat with the desk.</li><li><strong>Page.</strong> The total is 2. Sorted by id, the first holder is Meera.</li><li><strong>Memory.</strong> H2 is for this process. SQL is not printed.</li></ul>
+<p>The next chapter separates the H2 URL from the Postgres URL, and the database that actually runs stays H2.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What does <code>JpaSave</code> print, and why is the id absent?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Meera and then 40. findByName returns the row for that name. The fee column is 40. The id is not printed, because this program's contract is the name and the fee. The database fills the identity. You do not set it.</p></div></details>
+<ol start="2"><li>Where is Asha in <code>JpaPage</code>, and why is she missing from the page content?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Asha is the second seat, so the total is 2. The page size is 1 and the sort is by id. Meera was saved first, so the first holder in the content is Meera. Asha would be on the next page, which this program does not ask for.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What is a derived query?</summary><div class="qa__a prose"><p>The repository method name is the query. findByName with a String follows the name field on SaveRow. JpaSave reads Meera through that method and prints the fee 40. You do not write SQL. A name that points at the wrong field fails at startup. The test locks that contract, not the SQL text.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What is the difference between a List and a Page?</summary><div class="qa__a prose"><p>findAll as a List loads every row. PageRequest.of(0, 1, Sort.by(&quot;id&quot;)) loads one row, and getTotalElements reports the total. JpaPage prints a total of 2 and a first holder of Meera. Without Sort, the first row is not a promise. Use a Page for a screen. Use findByName for one name.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why do you set both sides of the relationship?</summary><div class="qa__a prose"><p>The seat's desk and the desk's list are different fields. mappedBy means the owner is the seat's field. JpaPage calls seat.setDesk and list.add, then saves the desk. Cascade takes the seat along. Leave one side empty and the seats can look empty after the save. The printed 40 comes from the seat that loaded with the desk.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is the fetch EAGER, and why is that not the daily choice?</summary><div class="qa__a prose"><p>open-in-view is false, and the fee is printed after the call that loaded the desk. EAGER fills the seats in that same query, so getFee returns 40. Day to day, keep LAZY, or a request for the desk name still loads every seat. Keeping the read inside a transaction is the next chapter. EAGER is here only for this print.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Why does create-drop not belong on a shared database?</summary><div class="qa__a prose"><p>That setting builds the tables for this process and drops them when the process closes. It is fine for memory H2, because the row dies with the process anyway. On a shared Postgres database it deletes data. The next chapter's sample shows a Postgres URL and still runs H2. SQL is not printed, because that text is not a stable contract.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../project-library-api/"><span>Previous</span><strong>Project: Library API</strong></a><a class="pager__next" href="../h2-and-postgres/"><span>Next</span><strong>H2 and PostgreSQL</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>
