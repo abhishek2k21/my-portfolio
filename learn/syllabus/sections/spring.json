@@ -91,41 +91,33 @@
       "slug": "json-jackson",
       "title": "JSON aur Jackson",
       "titleEn": "JSON and Jackson",
-      "summary": "Record JSON banta hai. Field names stable rehte hain.",
-      "summaryEn": "A record becomes JSON. Field names stay stable.",
-      "status": "soon",
-      "cover": "Jackson maps a record or a small class. GET returns {\"name\":\"Meera\",\"fee\":40} with stable field order. Unknown property fails or is ignored: show the choice in code. No timestamps. Table: record vs class for a body.",
-      "coverEn": "Jackson maps a record or a small class. GET returns {\"name\":\"Meera\",\"fee\":40} with a stable field order. An unknown property fails or is ignored: show the choice in code. No timestamps. Table: record versus class for a body."
+      "summary": "GET card JSON hai name phir fee. POST wahi text wapas deta hai.",
+      "summaryEn": "GET card JSON is name then fee. POST returns that same text.",
+      "status": "ready"
     },
     {
       "slug": "validation",
       "title": "Validation",
       "titleEn": "Validation",
-      "summary": "@NotBlank khali naam rokta hai. Status 400.",
-      "summaryEn": "@NotBlank rejects a blank name. The status is 400.",
-      "status": "soon",
-      "cover": "@Valid, @NotBlank, @Min. Print only the status code 400, not Boot's default error JSON (it has a timestamp). A valid body prints 200 and the name. Table of the annotations. Advice body is the next chapter.",
-      "coverEn": "@Valid, @NotBlank, @Min. Print only the status code 400, not Boot's default error JSON (it includes a timestamp). A valid body prints 200 and the name. Table of the annotations. The advice body is the next chapter."
+      "summary": "Khali naam 400 hai. Meera 200 hai.",
+      "summaryEn": "A blank name is 400. Meera is 200.",
+      "status": "ready"
     },
     {
       "slug": "controller-advice",
       "title": "Controller advice",
       "titleEn": "Controller advice",
-      "summary": "Advice 400 ko {\"error\":\"name\"} banati hai. Stack client ko nahi milti.",
-      "summaryEn": "Advice turns 400 into {\"error\":\"name\"}. The client does not get a stack.",
-      "status": "soon",
-      "cover": "@RestControllerAdvice and @ExceptionHandler for MethodArgumentNotValidException and a small NotFound exception. Body is a fixed string or a record with no timestamp. Table: local try/catch vs advice. Show the fix as the advice class, with output.",
-      "coverEn": "@RestControllerAdvice and @ExceptionHandler for MethodArgumentNotValidException and a small NotFound exception. The body is a fixed string or a record with no timestamp. Table: local try/catch versus advice. Show the fix as the advice class, with output."
+      "summary": "Khali naam error name hai. Gayab card error missing hai.",
+      "summaryEn": "A blank name is error name. A missing card is error missing.",
+      "status": "ready"
     },
     {
       "slug": "project-library-api",
       "title": "Project: Library API",
       "titleEn": "Project: Library API",
-      "summary": "Controller, service, in-memory store. GET aur POST.",
-      "summaryEn": "Controller, service, in-memory store. GET and POST.",
-      "status": "soon",
-      "cover": "Capstone. Layered library API, in-memory list only, no database. POST a student, GET by id, 404 via advice, validation on the name. Uses only chapters before it. Stable JSON, no timestamps, logging off.",
-      "coverEn": "Capstone. A layered library API with an in-memory list only, no database. POST a student, GET by id, 404 through advice, validation on the name. Uses only earlier chapters. Stable JSON, no timestamps, logging off."
+      "summary": "POST Meera 201 hai. GET 0 wahi card hai. Khali list 404 hai.",
+      "summaryEn": "POST Meera is 201. GET 0 is that card. An empty list is 404.",
+      "status": "ready"
     },
     {
       "slug": "spring-data-jpa",

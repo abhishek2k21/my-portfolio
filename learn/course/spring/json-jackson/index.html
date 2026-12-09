@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="hi" data-title-hi="JSON aur Jackson — Spring Boot" data-title-en="JSON and Jackson — Spring Boot" data-desc-hi="Jackson record ko JSON banata hai aur JSON body ko record. Fields name phir fee rehte hain, bina timestamp ke." data-desc-en="Jackson turns a record into JSON and a JSON body back into a record. The fields stay name then fee, with no timestamp." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>JSON aur Jackson — Spring Boot</title>
+  <meta name="description" content="Jackson record ko JSON banata hai aur JSON body ko record. Fields name phir fee rehte hain, bina timestamp ke.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">10</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" aria-current="page" data-chapter-link="spring/json-jackson"><span class="num">11</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" data-chapter-link="spring/validation"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" data-chapter-link="spring/project-library-api"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">16</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">18</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="spring/json-jackson">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 11 of 24</p>
+      <p class="lede">Jackson record ko JSON banata hai aur JSON body ko record. Fields name phir fee rehte hain, bina timestamp ke.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=json">json</a> <a class="tag" href="../../../search/?tag=jackson">jackson</a> <a class="tag" href="../../../search/?tag=record">record</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-bahar-aur-wapas">Bahar aur wapas</a></li><li><a href="#hi-map-nahi">Map nahi</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Posted string Meera ke paas fee nahi hai. Desk ko dono chahiye, aur caller Java nahi bhejega. Interviewer record chahta hai, <code>Content-Type: application/json</code>, aur woh exact text jo Jackson likhta hai. Asli job mein: GET <code>/card</code> <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code> return karta hai, aur usi text ka POST waisa hi wapas aata hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>JSON text hai jisme naam aur values hain. Jackson woh library hai jo Boot record ko us text mein aur wapas badalne ke liye use karta hai. Record ke components ka order field ka order hai. Timestamp tab tak nahi judta jab tak aap use type pe na rakho.</p>
+<p>Library ki slip socho jisme do chapey hue boxes hon, name aur fee. Slip student nahi hai. Woh text hai jo aap desk ke paar dete ho. Jackson boxes ko record se bharta hai, aur record ko boxes se.</p>
+<p>Chhota example: GET body ke roop mein <code>new Card(&quot;Meera&quot;, 40)</code> <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code> hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-bahar-aur-wapas"><a href="#hi-bahar-aur-wapas">Bahar aur wapas</a></h3>
+<p><code>Card</code> record hai jisme <code>name</code> aur <code>fee</code> hain. <code>CardJson</code> <code>@GetMapping(&quot;/card&quot;)</code> se <code>new Card(&quot;Meera&quot;, 40)</code> return karta hai. Class <code>@RestController</code> hai, isliye Boot shabd Card nahi likhta. Woh Jackson se kehta hai. Jackson components order mein likhta hai, naam quotes mein, numbers nange. Body bilkul <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code> hai. Sample us extra space pe nahi tikta jo Jackson nahi likhta, aur yeh Boot version extra spaces nahi likhta.</p>
+<p><code>CardEcho</code> POST pe <code>@RequestBody Card</code> leta hai. Client wahi JSON bhejta hai aur <code>Content-Type</code> <code>application/json</code> set karta hai. Us header ke bina Boot bytes ko JSON nahi maanta. Jackson <code>Card</code> banata hai. Method record return karti hai. Body wahi text hai. Round trip saboot hai ki naam milte hain. JSON mein <code>Name</code> likha field <code>name</code> nahi bharta. Sample record ke naam use karta hai.</p>
+<p>Unknown properties Boot ke Jackson default se ignore hoti hain. Extra <code>&quot;note&quot;:&quot;x&quot;</code> wala JSON object phir bhi card banta hai. Yeh aasaan hai aur yahi tarika hai jis se typo chhupti hai. Is chapter ke programs sirf do fields bhejte hain, isliye output us default pe nahi tikta. Baad mein unknown fields pe fail karna setting hai, yeh lesson nahi.</p>
+<h3 id="hi-map-nahi"><a href="#hi-map-nahi">Map nahi</a></h3>
+<p><code>Map</code> bhi JSON ban sakta hai, aur key order woh vaada nahi hai jise test mein lock karo. Record ka order components ka order hai. Isliye sample record use karta hai, wahi record idea jo aapne Java Core mein dekha. <code>createdAt</code> field mat jodo. Ghadi har run badalti hai.</p>
+<p>Status ab bhi 200 hai, kyunki yeh methods record aam taur pe return karti hain. <code>ResponseEntity</code> record ko lapet sakta hai jab 201 chahiye. Capstone karega. Yeh chapter sirf body print karta hai, isliye lesson text hai.</p>
+<table><thead><tr><th></th><th>record</th><th>Map</th><th>raw String</th></tr></thead><tbody><tr><td>Kya hai</td><td>Named components jo Jackson order mein likhe</td><td>Keys aur values</td><td>Text jo aap pehle se banao</td></tr><tr><td>Syntax</td><td><code>record Card(String name, int fee)</code></td><td><code>Map.of(&quot;name&quot;, &quot;Meera&quot;)</code></td><td><code>return &quot;Meera&quot;</code></td></tr><tr><td>Kab use karo</td><td>Card jisme naam aur fee ho</td><td>Bag jiska shape na ho</td><td>Body jo object na ho</td></tr><tr><td>Speed ya memory</td><td>Ek chhota object</td><td>Ek map, order contract nahi</td><td>Koi parse nahi</td></tr><tr><td>Common pitfall</td><td>Timestamp field</td><td>Map print karke key order ki ummeed</td><td>Use JSON kehna jab braces na hon</td></tr></tbody></table>
+<p>Kaun sa chunoon? Card record hai. <code>application/json</code> bhejo. Body ko usi record ki tarah wapas padho. Maps us case ke liye chhod do jiska shape stable na ho. Raw strings un chapters ke liye chhod do jo aap khatam kar chuke ho.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Ek GET, phir POST jo echo kare. Bodies guess karo.</p>
+<figure class="code"><figcaption><span>CardJson.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> CardJson {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// Jackson writes the record in component order</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(CardJson.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(
+                    HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/card&quot;</span>)).build(),
+                    HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.body());
+        }
+    }
+
+    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/card&quot;</span>)
+    Card card() {
+        <span class="tok-k">return</span> <span class="tok-k">new</span> Card(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>);
+    }
+}
+
+<span class="tok-k">record</span> Card(String name, <span class="tok-k">int</span> fee) {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code></pre></figure>
+<figure class="code"><figcaption><span>CardEcho.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PostMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RequestBody;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> CardEcho {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// the same JSON comes back as a record and out again</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(CardEcho.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpRequest req = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/card&quot;</span>))
+                    .header(<span class="tok-s">&quot;Content-Type&quot;</span>, <span class="tok-s">&quot;application/json&quot;</span>)
+                    .POST(HttpRequest.BodyPublishers.ofString(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;,\&quot;fee\&quot;:40}&quot;</span>))
+                    .build();
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(req, HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.body());
+        }
+    }
+
+    <span class="tok-a">@PostMapping</span>(<span class="tok-s">&quot;/card&quot;</span>)
+    Card card(<span class="tok-a">@RequestBody</span> Card card) {
+        <span class="tok-k">return</span> card;
+    }
+}
+
+<span class="tok-k">record</span> Card(String name, <span class="tok-k">int</span> fee) {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code></pre></figure>
+<p>GET record Java mein banata hai aur Jackson use likhta hai. POST JSON ko record mein padhta hai aur Jackson us record ko likhta hai. Header <code>Content-Type: application/json</code> Boot ko andar aate waqt Jackson use karne ko kehta hai. Field order name phir fee hai kyunki record waisa hai. Text mein ghadi nahi hai.</p>
+<p>Khud try karo. GET <code>/card</code> ki body kya hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}. name fee se pehle hai kyunki record unhe us order mein likhta hai. Fee number hai, string nahi. Timestamp nahi hai. Usi text ka POST wahi body return karta hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>POST pe <code>Content-Type: application/json</code> bhoolna. Body record nahi banegi.</li><li><code>Map</code> use karke key order assert karna.</li><li>Timestamp field jodna, phir kal sample fail karna.</li><li>JSON key <code>Name</code> likhna aur yeh ummeed ki woh <code>name</code> bharega.</li><li>Jackson wale chapter se pehle record return karna. Aap ab yahan ho. Pehle chapters jaan boojh kar strings pe the.</li><li>Pretty-print. Sample ek line hai, extra spaces nahi.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Record.</strong> <code>Card(String name, int fee)</code> shape hai.</li><li><strong>GET.</strong> Body <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code> hai.</li><li><strong>POST.</strong> Wahi text, JSON content type ke saath, bina badle wapas aata hai.</li><li><strong>Order.</strong> Components declaration order mein likhte hain. Map woh vaada nahi karta.</li><li><strong>Ghadi.</strong> Koi timestamp nahi. Line stable hai.</li></ul>
+<p>Aage <code>@NotBlank</code> khali naam ko method chalne se pehle rokta hai.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>CardJson</code> kya print karta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}. Jackson record Card(&quot;Meera&quot;, 40) likhta hai. name JSON string hai. fee JSON number hai. Order record ke peeche chalta hai. Timestamp nahi hai.</p></div></details>
+<ol start="2"><li><code>CardEcho</code> woh JSON <code>Content-Type: application/json</code> ke saath post karta hai. Kya print hota hai, aur header gayab ho to kya fail hota hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Wahi {&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}. Header Boot ko JSON ko record mein parse karne ko kehta hai. Uske bina POST card nahi maana jata aur call woh body return nahi karti. Method jo record use mila use return karti hai, isliye bahar ka safar phir Jackson use karta hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Boot controller mein Jackson kya karta hai?</summary><div class="qa__a prose"><p>Woh return hue record ko JSON banata hai aur JSON request body ko record. CardJson new Card(&quot;Meera&quot;, 40) return karta hai aur body {&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40} hai. CardEcho us text ko Card mein padhta hai kyunki request application/json kehti hai, phir record return karta hai, jo wahi text banta hai. Aap Jackson khud call nahi karte. @RestController aur web starter karte hain.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Map ki jagah record kyun?</summary><div class="qa__a prose"><p>Record ka order aur naam fixed hain. name phir fee component list hai. Map ke JSON key order ka contract nahi, isliye test jo poore object ki ek spelling expect kare flake karta hai. Java Core records pehle se sikha chuka hai. Yeh chapter un records ko wire pe le jata hai. Timestamp field line ko har run badal deta, isliye card pe woh nahi hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>POST pe content type kyun zaroori hai?</summary><div class="qa__a prose"><p>Bytes {&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40} raw string ho sakte hain, jo pichhla chapter post karta tha. Content-Type application/json Boot ko Jackson use karne ko kehta hai. CardEcho woh header set karta hai. GET ko woh nahi chahiye, kyunki server JSON likh raha hai. POST pe header chhodo to argument Card nahi hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Unknown JSON field ka kya hota hai?</summary><div class="qa__a prose"><p>Boot ka default use ignore karna hai. name aur fee ke bagal mein note field phir bhi Card banati hai, aur extra text gayab ho jata hai. Yeh typos chhupata hai. Yeh programs sirf name aur fee bhejte hain, isliye output extra field pe nahi tikta. Unknown properties pe fail karna Jackson ki setting hai jo aap baad mein on kar sakte ho. Is chapter ka output padhne ke liye woh zaroori nahi.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Kya status isliye badalta hai kyunki body JSON hai?</summary><div class="qa__a prose"><p>Nahi. Dono methods record aam taur pe return karti hain, isliye status 200 hai. Samples sirf body print karte hain. ResponseEntity phir bhi record ko lapetta hai jab 201 chahiye. Capstone card 201 ke saath return karega. JSON text {&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40} rehta hai. Status alag number hai, jo aap plain strings ke liye pehle se set kar chuke ho.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../response-status/"><span>Pichla</span><strong>ResponseEntity aur status</strong></a><a class="pager__next" href="../validation/"><span>Agla</span><strong>Validation</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 11 of 24</p>
+      <p class="lede">Jackson turns a record into JSON and a JSON body back into a record. The fields stay name then fee, with no timestamp.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=json">json</a> <a class="tag" href="../../../search/?tag=jackson">jackson</a> <a class="tag" href="../../../search/?tag=record">record</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-out-and-back">Out and back</a></li><li><a href="#en-not-a-map">Not a Map</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>A posted string Meera has no fee. The desk needs both, and the caller is not going to send Java. Interviewers want a record, <code>Content-Type: application/json</code>, and the exact text Jackson writes. Where you'll see this in a real job: GET <code>/card</code> returns <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code>, and a POST of that same text comes back unchanged.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>JSON is text with names and values. Jackson is the library Boot uses to turn a Java record into that text and back. The record's component order is the field order. A timestamp is not added unless you put one on the type.</p>
+<p>Think of a library slip with two printed boxes, name and fee. The slip is not the student. It is the text you hand across the desk. Jackson fills the boxes from the record, and fills the record from the boxes.</p>
+<p>Tiny example: <code>new Card(&quot;Meera&quot;, 40)</code> as a GET body is <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code>.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-out-and-back"><a href="#en-out-and-back">Out and back</a></h3>
+<p><code>Card</code> is a record with <code>name</code> and <code>fee</code>. <code>CardJson</code> returns <code>new Card(&quot;Meera&quot;, 40)</code> from <code>@GetMapping(&quot;/card&quot;)</code>. The class is a <code>@RestController</code>, so Boot does not write the word Card. It asks Jackson. Jackson writes the components in order, names in quotes, numbers bare. The body is exactly <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code>. There is no space the sample depends on beyond what Jackson emits, and this Boot version emits no extra spaces.</p>
+<p><code>CardEcho</code> accepts <code>@RequestBody Card</code> on POST. The client sends that same JSON and sets <code>Content-Type</code> to <code>application/json</code>. Without that header, Boot will not treat the bytes as JSON. Jackson builds a <code>Card</code>. The method returns the record. The body is the same text. The round trip is the proof the names match. A field spelled <code>Name</code> in the JSON would not fill <code>name</code>. The sample uses the record's names.</p>
+<p>Unknown properties are ignored by Boot's Jackson default. A JSON object with an extra <code>&quot;note&quot;:&quot;x&quot;</code> still becomes a card. That is convenient and also how a typo hides. This chapter's programs send only the two fields, so the output does not depend on that default. If you later fail on unknown fields, that is a setting, not this lesson.</p>
+<h3 id="en-not-a-map"><a href="#en-not-a-map">Not a Map</a></h3>
+<p>A <code>Map</code> would also become JSON, and the key order is not a promise you should lock a test to. A record's order is the order of the components. That is why the sample uses a record, the same record idea you met in Java Core. Do not add a <code>createdAt</code> field. The clock changes every run.</p>
+<p>The status is still 200, because these methods return the record normally. <code>ResponseEntity</code> can wrap a record when you need 201. The capstone will. This chapter prints the body only, so the lesson is the text.</p>
+<table><thead><tr><th></th><th>record</th><th>Map</th><th>raw String</th></tr></thead><tbody><tr><td>What it is</td><td>Named components Jackson writes in order</td><td>Keys and values</td><td>Text you already built</td></tr><tr><td>Syntax</td><td><code>record Card(String name, int fee)</code></td><td><code>Map.of(&quot;name&quot;, &quot;Meera&quot;)</code></td><td><code>return &quot;Meera&quot;</code></td></tr><tr><td>When to use</td><td>A card with a name and a fee</td><td>A bag you do not want to name</td><td>A body that is not an object</td></tr><tr><td>Performance or memory</td><td>One small object</td><td>One map, order not a contract</td><td>No parse</td></tr><tr><td>Common pitfall</td><td>A timestamp field</td><td>Printing the map and expecting key order</td><td>Calling it JSON when it has no braces</td></tr></tbody></table>
+<p>Which one should you pick? A card is a record. Send <code>application/json</code>. Read the body back as the same record. Leave maps for a case with no stable shape. Leave raw strings for the chapters you already finished.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>A GET, then a POST that echoes. Guess the bodies.</p>
+<figure class="code"><figcaption><span>CardJson.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> CardJson {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// Jackson writes the record in component order</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(CardJson.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(
+                    HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/card&quot;</span>)).build(),
+                    HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.body());
+        }
+    }
+
+    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/card&quot;</span>)
+    Card card() {
+        <span class="tok-k">return</span> <span class="tok-k">new</span> Card(<span class="tok-s">&quot;Meera&quot;</span>, <span class="tok-n">40</span>);
+    }
+}
+
+<span class="tok-k">record</span> Card(String name, <span class="tok-k">int</span> fee) {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code></pre></figure>
+<figure class="code"><figcaption><span>CardEcho.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PostMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RequestBody;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> CardEcho {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// the same JSON comes back as a record and out again</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(CardEcho.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpRequest req = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/card&quot;</span>))
+                    .header(<span class="tok-s">&quot;Content-Type&quot;</span>, <span class="tok-s">&quot;application/json&quot;</span>)
+                    .POST(HttpRequest.BodyPublishers.ofString(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;,\&quot;fee\&quot;:40}&quot;</span>))
+                    .build();
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(req, HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.body());
+        }
+    }
+
+    <span class="tok-a">@PostMapping</span>(<span class="tok-s">&quot;/card&quot;</span>)
+    Card card(<span class="tok-a">@RequestBody</span> Card card) {
+        <span class="tok-k">return</span> card;
+    }
+}
+
+<span class="tok-k">record</span> Card(String name, <span class="tok-k">int</span> fee) {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code></pre></figure>
+<p>GET builds the record in Java and Jackson writes it. POST reads the JSON into a record and Jackson writes that record. The header <code>Content-Type: application/json</code> is what tells Boot to use Jackson on the way in. The field order is name then fee because that is the record. No clock is in the text.</p>
+<p>Try it yourself. What is the body of GET <code>/card</code>?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}. name comes before fee because the record lists them in that order. The fee is a number, not a string. There is no timestamp. The POST of the same text returns the same body.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Forgetting <code>Content-Type: application/json</code> on the POST. The body will not become a record.</li><li>Using a <code>Map</code> and asserting key order.</li><li>Adding a timestamp field, then failing the sample tomorrow.</li><li>Spelling the JSON key <code>Name</code> and expecting it to fill <code>name</code>.</li><li>Returning the record from a chapter that has not reached Jackson. You are here now. Earlier chapters stayed with strings on purpose.</li><li>Pretty-printing. The sample is one line, no extra spaces.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Record.</strong> <code>Card(String name, int fee)</code> is the shape.</li><li><strong>GET.</strong> The body is <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code>.</li><li><strong>POST.</strong> The same text, with the JSON content type, comes back unchanged.</li><li><strong>Order.</strong> Components write in declaration order. A map does not promise that.</li><li><strong>Clock.</strong> No timestamp. The line is stable.</li></ul>
+<p>Next, <code>@NotBlank</code> rejects an empty name before the method runs.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What does <code>CardJson</code> print?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}. Jackson writes the record Card(&quot;Meera&quot;, 40). name is a JSON string. fee is a JSON number. The order follows the record. There is no space the chapter depends on beyond Jackson's compact form, and no timestamp.</p></div></details>
+<ol start="2"><li><code>CardEcho</code> posts that JSON with <code>Content-Type: application/json</code>. What is printed, and what fails if the header is missing?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>The same {&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}. The header tells Boot to parse JSON into the record. Without it, the POST is not treated as a card and the call does not return that body. The method returns the record it received, so the trip out uses Jackson again.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does Jackson do in a Boot controller?</summary><div class="qa__a prose"><p>It converts a returned record into JSON and a JSON request body into a record. CardJson returns new Card(&quot;Meera&quot;, 40) and the body is {&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}. CardEcho reads that text back into a Card because the request says application/json, then returns the record, which becomes the same text. You do not call Jackson yourself. @RestController and the web starter do.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why a record instead of a Map?</summary><div class="qa__a prose"><p>A record has a fixed order and fixed names. name then fee is the component list. A Map's JSON key order is not a contract, so a test that expects a particular spelling of the whole object flakes. Java Core already taught records. This chapter is those records on the wire. A timestamp field would make the line change every run, so the card does not have one.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why is the content type required on the POST?</summary><div class="qa__a prose"><p>The bytes {&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40} could be a raw string, which is what the previous chapter posted. Content-Type application/json tells Boot to use Jackson. CardEcho sets that header. A GET does not need it, because the server is the one writing JSON. Miss the header on the POST and the argument is not a Card.</p></div></details>
+<details class="note qa" id="en-q4"><summary>What happens to an unknown JSON field?</summary><div class="qa__a prose"><p>Boot's default is to ignore it. A note field beside name and fee still builds a Card, and the extra text disappears. That hides typos. These programs send only name and fee, so the output does not depend on the extra field. Failing on unknown properties is a Jackson setting you can turn on later. It is not required to read this chapter's output.</p></div></details>
+<details class="note qa" id="en-q5"><summary>Does the status change because the body is JSON?</summary><div class="qa__a prose"><p>No. Both methods return the record normally, so the status is 200. The samples print the body only. ResponseEntity still wraps a record when you need 201. The capstone will return the card with 201. The JSON text stays {&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}. The status is a separate number, which you already set for plain strings.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../response-status/"><span>Previous</span><strong>ResponseEntity and status</strong></a><a class="pager__next" href="../validation/"><span>Next</span><strong>Validation</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

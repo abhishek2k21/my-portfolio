@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Project: Library API — Spring Boot" data-title-en="Project: Library API — Spring Boot" data-desc-hi="Controller, service, aur in-memory store. POST Meera 201 aur card deta hai. GET 0 wahi card deta hai. Khali list 404 deti hai." data-desc-en="A controller, a service, and an in-memory store. POST Meera returns 201 and the card. GET 0 returns the same card. An empty list returns 404." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Project: Library API — Spring Boot</title>
+  <meta name="description" content="Controller, service, aur in-memory store. POST Meera 201 aur card deta hai. GET 0 wahi card deta hai. Khali list 404 deti hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">10</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" data-chapter-link="spring/json-jackson"><span class="num">11</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" data-chapter-link="spring/validation"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" aria-current="page" data-chapter-link="spring/project-library-api"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">16</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">18</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="spring/project-library-api">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 14 of 24</p>
+      <p class="lede">Controller, service, aur in-memory store. POST Meera 201 aur card deta hai. GET 0 wahi card deta hai. Khali list 404 deti hai.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=rest">rest</a> <a class="tag" href="../../../search/?tag=layers">layers</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-teen-types">Teen types</a></li><li><a href="#hi-yahan-kya-nahi-hai">Yahan kya nahi hai</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Ek class jo JSON parse kare, naam check kare, aur list rakhe wahi ganth hai, ab HTTP pe. Library ko khidki, rule, aur shelf chahiye. Interviewer woh teen chahta hai, un tools ke saath jo aapke paas pehle se hain: abhi database nahi. Asli job mein: Meera ka card 40 pe POST karo, phir index 0 se GET karke wapas lo, aur khali shelf pe GET 404 hai.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Controller HTTP bolta hai. Service woh rule hai jise controller call karta hai. Store list rakhta hai. Card woh record hai jise aap pehle se JSON banate ho. Is project mein id list ka index hai, 0 se.</p>
+<p>Library ki khidki, librarian, aur unke peeche ki shelf socho. Aap shelf mein nahi jaate. Aap librarian se poochte ho. Librarian har sawal pe doosri shelf nahi ghadta.</p>
+<p>Chhota example: Meera POST karo, phir GET <code>/cards/0</code>. Lines 201, JSON, 200, aur wahi JSON hain.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-teen-types"><a href="#hi-teen-types">Teen types</a></h3>
+<p><code>Card</code> pe naam <code>@NotBlank</code> hai, validation chapter se. <code>CardStore</code> <code>@Repository</code> hai jisme <code>ArrayList</code> hai. <code>add</code> jodta hai. <code>find</code> null return karta hai jab index list se bahar ho. <code>CardService</code> <code>@Service</code> hai jo store constructor mein leti hai. Woh store pe <code>new</code> nahi karti. <code>Cards</code> <code>@RestController</code> hai. Woh service leti hai. POST <code>add</code> call karti hai aur 201 card ke saath return karti hai. GET <code>find</code> call karti hai. Null <code>LibraryMiss</code> mein 404 aur khali body banta hai, aur mili card 200 aur JSON.</p>
+<p><code>LibraryApi</code> <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code> JSON content type ke saath post karta hai, status aur body print karta hai, phir <code>/cards/0</code> GET karta hai aur unhe bhi print karta hai. Chaar lines 201, JSON, 200, aur phir JSON hain. List ek process ke andar rehti hai. Doosri request card dekhti hai kyunki wahi server hai, doosra program nahi.</p>
+<p><code>LibraryMiss</code> naya server start karta hai aur bina kuch store kiye <code>/cards/0</code> GET karta hai. <code>find</code> jaisa check range ke bahar dekhta hai. Status 404 hai. Body khali hai kyunki <code>ResponseEntity.status(404).build()</code> JSON nahi bhejta. Sample sirf status print karta hai, isliye timestamp nahi. Advice us 404 ko bol sakti thi. Yeh project controller mein jawab deta hai, jo aap pehle se jaante ho. Shelf bas khali hai.</p>
+<h3 id="hi-yahan-kya-nahi-hai"><a href="#hi-yahan-kya-nahi-hai">Yahan kya nahi hai</a></h3>
+<p>Database nahi hai. Process rukte hi list mar jati hai. In-memory store ka yahi point hai: aap layers dekh sakte ho bina aise server ke jo aapne install na kiya ho. Course ka agla hissa wahi card H2 mein rakhega. Password, profile, ya token mat jodo. Woh baad ke chapters hain. Yeh project JSON, validation, status codes, aur constructor injection use karta hai. Aur kuch nahi.</p>
+<p>Id index hai, database key nahi. Pehla card POST karo to id 0 hai. Sample mein doosra card nahi. GET 0 Meera hai. Khali list pe GET 0 404 hai.</p>
+<table><thead><tr><th></th><th>controller</th><th>service</th><th>store</th></tr></thead><tbody><tr><td>Kya hai</td><td>HTTP andar aur bahar</td><td>Woh call jo khidki karti hai</td><td>List</td></tr><tr><td>Syntax</td><td><code>@RestController</code> <code>Cards</code></td><td><code>@Service</code> <code>CardService</code></td><td><code>@Repository</code> <code>CardStore</code></td></tr><tr><td>Kab use karo</td><td>Status aur JSON</td><td>Card ko aage dena</td><td><code>ArrayList</code> add aur find</td></tr><tr><td>Speed ya memory</td><td>Ek bean</td><td>Ek bean</td><td>List process mein rehti hai</td></tr><tr><td>Common pitfall</td><td>Parse aur store ek hi class mein</td><td>Store pe <code>new</code></td><td>Index ko permanent id maan lena</td></tr></tbody></table>
+<p>Kaun sa chunoon? HTTP controller mein, aage dena service mein, list store mein. Context unhe jodta hai. <code>main</code> sirf Boot start karti hai aur client banti hai.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Save aur read, phir khali shelf. Lines guess karo.</p>
+<figure class="code"><figcaption><span>LibraryApi.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.validation.Valid;
+<span class="tok-k">import</span> jakarta.validation.constraints.NotBlank;
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.http.ResponseEntity;
+<span class="tok-k">import</span> org.springframework.stereotype.Repository;
+<span class="tok-k">import</span> org.springframework.stereotype.Service;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PathVariable;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PostMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RequestBody;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> LibraryApi {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// one server: create Meera, then read index 0</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(LibraryApi.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest post = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/cards&quot;</span>))
+                    .header(<span class="tok-s">&quot;Content-Type&quot;</span>, <span class="tok-s">&quot;application/json&quot;</span>)
+                    .POST(HttpRequest.BodyPublishers.ofString(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;,\&quot;fee\&quot;:40}&quot;</span>))
+                    .build();
+            HttpResponse&lt;String&gt; made = client.send(post, HttpResponse.BodyHandlers.ofString());
+            System.out.println(made.statusCode());
+            System.out.println(made.body());
+            HttpResponse&lt;String&gt; got = client.send(
+                    HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/cards/0&quot;</span>)).build(),
+                    HttpResponse.BodyHandlers.ofString());
+            System.out.println(got.statusCode());
+            System.out.println(got.body());
+        }
+    }
+}
+
+<span class="tok-a">@RestController</span>
+<span class="tok-k">class</span> Cards {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> CardService cards;
+
+    Cards(CardService cards) {
+        <span class="tok-k">this</span>.cards = cards;
+    }
+
+    <span class="tok-a">@PostMapping</span>(<span class="tok-s">&quot;/cards&quot;</span>)
+    ResponseEntity&lt;Card&gt; add(<span class="tok-a">@Valid</span> <span class="tok-a">@RequestBody</span> Card card) {
+        cards.add(card);
+        <span class="tok-k">return</span> ResponseEntity.status(<span class="tok-n">201</span>).body(card);
+    }
+
+    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/cards/{id}&quot;</span>)
+    ResponseEntity&lt;Card&gt; one(<span class="tok-a">@PathVariable</span>(<span class="tok-s">&quot;id&quot;</span>) <span class="tok-k">int</span> id) {
+        Card card = cards.find(id);
+        <span class="tok-k">if</span> (card == <span class="tok-l">null</span>) {
+            <span class="tok-k">return</span> ResponseEntity.status(<span class="tok-n">404</span>).build();
+        }
+        <span class="tok-k">return</span> ResponseEntity.ok(card);
+    }
+}
+
+<span class="tok-a">@Service</span>
+<span class="tok-k">class</span> CardService {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> CardStore store;
+
+    CardService(CardStore store) {
+        <span class="tok-k">this</span>.store = store;
+    }
+
+    <span class="tok-k">void</span> add(Card card) {
+        store.add(card);
+    }
+
+    Card find(<span class="tok-k">int</span> id) {
+        <span class="tok-k">return</span> store.find(id);
+    }
+}
+
+<span class="tok-a">@Repository</span>
+<span class="tok-k">class</span> CardStore {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> ArrayList&lt;Card&gt; cards = <span class="tok-k">new</span> ArrayList&lt;Card&gt;();
+
+    <span class="tok-k">void</span> add(Card card) {
+        cards.add(card);
+    }
+
+    Card find(<span class="tok-k">int</span> id) {
+        <span class="tok-k">if</span> (id &lt; <span class="tok-n">0</span> || id &gt;= cards.size()) {
+            <span class="tok-k">return</span> <span class="tok-l">null</span>;
+        }
+        <span class="tok-k">return</span> cards.get(id);
+    }
+}
+
+<span class="tok-k">record</span> Card(<span class="tok-a">@NotBlank</span> String name, <span class="tok-k">int</span> fee) {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>201
+{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}
+200
+{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code></pre></figure>
+<figure class="code"><figcaption><span>LibraryMiss.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.http.ResponseEntity;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PathVariable;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> LibraryMiss {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// nothing was stored, so index 0 is missing</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(LibraryMiss.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(
+                    HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/cards/0&quot;</span>)).build(),
+                    HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+        }
+    }
+}
+
+<span class="tok-a">@RestController</span>
+<span class="tok-k">class</span> Cards {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> ArrayList&lt;Card&gt; cards = <span class="tok-k">new</span> ArrayList&lt;Card&gt;();
+
+    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/cards/{id}&quot;</span>)
+    ResponseEntity&lt;Card&gt; one(<span class="tok-a">@PathVariable</span>(<span class="tok-s">&quot;id&quot;</span>) <span class="tok-k">int</span> id) {
+        <span class="tok-k">if</span> (id &lt; <span class="tok-n">0</span> || id &gt;= cards.size()) {
+            <span class="tok-k">return</span> ResponseEntity.status(<span class="tok-n">404</span>).build();
+        }
+        <span class="tok-k">return</span> ResponseEntity.ok(cards.get(id));
+    }
+}
+
+<span class="tok-k">record</span> Card(String name, <span class="tok-k">int</span> fee) {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>404</code></pre></figure>
+<p>Pehla program ek process hai. POST Meera jodta hai. Id 0 hai kyunki list khali thi. GET 0 wahi card padhta hai. JSON milta hai kyunki Jackson woh record likhta hai jo store ne rakha. Doosra program kabhi post nahi karta. Index 0 range se bahar hai. Status 404, aur sample body print nahi karta. List database nahi hai. Process roko aur card gaya.</p>
+<p>Khud try karo. Meera ke ek POST ke baad GET <code>/cards/0</code> kya return karta hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Status 200 aur {&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}. Store ka pehla index 0 hai. Controller woh card return karta hai jo service ne dhoondha. Doosri process jo kabhi post na kare usi path pe 404 deti hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>List controller ke andar rakhna aur use layer kehna. <code>LibraryApi</code> aisa nahi karta.</li><li>Yeh ummeed ki card nayi process mein bache. Doosra program khali start hota hai.</li><li>JSON mein timestamp. Card naam aur fee hai.</li><li>Index ko permanent database id maan lena. Woh list ki position hai.</li><li><code>@Valid</code> bhoolna, isliye khali naam store ho.</li><li>404 ki body print karna jo aapne nahi likhi. <code>LibraryMiss</code> sirf status print karta hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Layers.</strong> Controller, service, aur store. Context constructors jodta hai.</li><li><strong>Create.</strong> POST Meera 201 aur <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code> hai.</li><li><strong>Read.</strong> Usi process mein GET <code>/cards/0</code> 200 aur wahi JSON hai.</li><li><strong>Khali.</strong> Naya server index 0 pe 404 deta hai.</li><li><strong>Memory.</strong> List process ke saath mar jati hai. Database course ka agla hissa hai.</li></ul>
+<p>Aage entity aur repository card ko <code>ArrayList</code> ki jagah H2 mein rakhenge.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>LibraryApi</code> Meera post karta hai aur phir <code>/cards/0</code> GET karta hai. Chaar lines kya hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>201, phir {&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}, phir 200, phir wahi JSON. POST card jodta hai aur 201 return karta hai. Id 0 hai kyunki woh pehla element hai. GET usi server mein us index ko use karta hai. Jackson name phir fee likhta hai.</p></div></details>
+<ol start="2"><li><code>LibraryMiss</code> khali list pe <code>/cards/0</code> GET karta hai. Kya print hota hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol start="404"><li>Index list se bahar hai aur status 404 bina body ke return hota hai. Sample sirf status print karta hai, isliye timestamp nahi. Usi process mein POST index 0 ko maujood kar deta. Yeh program post nahi karta.</li></ol></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Ek controller ki jagah teen types kyun?</summary><div class="qa__a prose"><p>Controller HTTP jaanta hai: paths, status, JSON. Service woh method hai jo controller call karta hai. Store ArrayList ka malik hai. LibraryApi unhe constructor se jodta hai, aur context unhe banata hai. Jo controller list bhi rakhe woh pehle chapter ki ganth hai, web pe. Unhe todna ka matlab baad ka database store CardStore ki jagah le sake, status codes dobara likhe bina.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Id kya hai?</summary><div class="qa__a prose"><p>List ka index, 0 se. Pehla POST index 0 hai. GET /cards/0 woh card 200 ke saath return karta hai. Woh database key nahi aur restart ke paar stable nahi. LibraryMiss nayi process start karta hai, list khali hai, aur wahi path 404 hai. Jab H2 aayega, id database se aayegi. Tab tak yeh mat samjho ki index bacha rehta hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Yeh project kaun se pehle chapters use karta hai?</summary><div class="qa__a prose"><p>Constructor injection aur teen stereotypes. JSON records aur Content-Type application/json. @NotBlank aur @Valid. ResponseEntity 201 aur 404. Woh profile, database, security, ya advice use nahi karta. 404 controller se return hota hai. Advice available rehti hai. Project usi ke andar rehta hai jo aap chala chuke ho.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>LibraryMiss mein 404 ki body khali kyun hai?</summary><div class="qa__a prose"><p>ResponseEntity.status(404).build() koi body nahi bhejta. Sample status print karta hai, 404, aur ruk jata hai. Khali body mein timestamp nahi ho sakta. Pichhle chapter ka AdviceMiss {&quot;error&quot;:&quot;missing&quot;} bhejta tha. Dono imaan daar hain. Yeh project status dikhata hai. Woh doosri error shape nahi ghadta.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Naam khali ho to kya tootta hai?</summary><div class="qa__a prose"><p>@Valid aur @NotBlank POST ko add se pehle reject karte hain. Status 400 hai, jo validation chapter pehle se print kar chuka hai. LibraryApi Meera bhejta hai, isliye jo raasta aap dekhte ho woh 201 phir 200 hai. Khali naam index 0 pe store nahi hota. Shelf ko khali card nahi milta jise GET baad mein return kare.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../controller-advice/"><span>Pichla</span><strong>Controller advice</strong></a><span></span></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 14 of 24</p>
+      <p class="lede">A controller, a service, and an in-memory store. POST Meera returns 201 and the card. GET 0 returns the same card. An empty list returns 404.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=project">project</a> <a class="tag" href="../../../search/?tag=rest">rest</a> <a class="tag" href="../../../search/?tag=layers">layers</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-three-types">Three types</a></li><li><a href="#en-what-is-not-here">What is not here</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>A single class that parses JSON, checks the name, and keeps the list is the knot again, just over HTTP. The library needs a window, a rule, and a shelf. Interviewers want those three, with only the tools you already have: no database yet. Where you'll see this in a real job: POST a card for Meera at 40, then GET it back by the index 0, and GET on an empty shelf is 404.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>The controller speaks HTTP. The service is the rule the controller calls. The store holds the list. A card is the record you already turn into JSON. The id in this project is the list index, starting at 0.</p>
+<p>Think of the library window, the librarian, and the shelf behind them. You do not walk into the shelf. You ask the librarian. The librarian does not invent a second shelf on each question.</p>
+<p>Tiny example: POST Meera, then GET <code>/cards/0</code>. The lines are 201, the JSON, 200, and the same JSON.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-three-types"><a href="#en-three-types">Three types</a></h3>
+<p><code>Card</code> is <code>@NotBlank</code> on the name, from the validation chapter. <code>CardStore</code> is a <code>@Repository</code> with an <code>ArrayList</code>. <code>add</code> appends. <code>find</code> returns null when the index is outside the list. <code>CardService</code> is a <code>@Service</code> that takes the store in its constructor. It does not call <code>new</code> on the store. <code>Cards</code> is the <code>@RestController</code>. It takes the service. POST calls <code>add</code> and returns 201 with the card. GET calls <code>find</code>. Null becomes 404 with an empty body in <code>LibraryMiss</code>, and a found card becomes 200 and the JSON.</p>
+<p><code>LibraryApi</code> posts <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code> with the JSON content type, prints the status and the body, then GETs <code>/cards/0</code> and prints those too. The four lines are 201, the JSON, 200, and the JSON again. The list lives inside one process. The second request sees the card because it is the same server, not a second program.</p>
+<p><code>LibraryMiss</code> starts a fresh server and GETs <code>/cards/0</code> with nothing stored. <code>find</code> returns null. The status is 404. The body is empty because <code>ResponseEntity.status(404).build()</code> sends no JSON. The sample prints only the status, so there is no timestamp. Advice could phrase that 404. This project answers in the controller, which you already know how to do. The shelf is simply empty.</p>
+<h3 id="en-what-is-not-here"><a href="#en-what-is-not-here">What is not here</a></h3>
+<p>There is no database. The list dies when the process stops. That is the point of an in-memory store: you can see the layers without a server you did not install. The next part of the course puts the same card in H2. Do not add a password, a profile, or a token. Those are later chapters. This project uses JSON, validation, status codes, and constructor injection. Nothing else.</p>
+<p>The id is the index, not a database key. POST the first card and the id is 0. There is no second card in the sample. GET 0 is Meera. GET 0 on an empty list is 404.</p>
+<table><thead><tr><th></th><th>controller</th><th>service</th><th>store</th></tr></thead><tbody><tr><td>What it is</td><td>HTTP in and out</td><td>The call the window makes</td><td>The list</td></tr><tr><td>Syntax</td><td><code>@RestController</code> <code>Cards</code></td><td><code>@Service</code> <code>CardService</code></td><td><code>@Repository</code> <code>CardStore</code></td></tr><tr><td>When to use</td><td>Status and JSON</td><td>Passing the card through</td><td><code>ArrayList</code> add and find</td></tr><tr><td>Performance or memory</td><td>One bean</td><td>One bean</td><td>The list lives in the process</td></tr><tr><td>Common pitfall</td><td>Parsing and storing in the same class</td><td>Calling <code>new</code> on the store</td><td>Treating the index as a permanent id</td></tr></tbody></table>
+<p>Which one should you pick? Keep HTTP in the controller, the pass-through in the service, and the list in the store. The context wires them. <code>main</code> only starts Boot and acts as the client.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>Save and read, then an empty shelf. Guess the lines.</p>
+<figure class="code"><figcaption><span>LibraryApi.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.validation.Valid;
+<span class="tok-k">import</span> jakarta.validation.constraints.NotBlank;
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.http.ResponseEntity;
+<span class="tok-k">import</span> org.springframework.stereotype.Repository;
+<span class="tok-k">import</span> org.springframework.stereotype.Service;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PathVariable;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PostMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RequestBody;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> LibraryApi {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// one server: create Meera, then read index 0</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(LibraryApi.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest post = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/cards&quot;</span>))
+                    .header(<span class="tok-s">&quot;Content-Type&quot;</span>, <span class="tok-s">&quot;application/json&quot;</span>)
+                    .POST(HttpRequest.BodyPublishers.ofString(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;,\&quot;fee\&quot;:40}&quot;</span>))
+                    .build();
+            HttpResponse&lt;String&gt; made = client.send(post, HttpResponse.BodyHandlers.ofString());
+            System.out.println(made.statusCode());
+            System.out.println(made.body());
+            HttpResponse&lt;String&gt; got = client.send(
+                    HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/cards/0&quot;</span>)).build(),
+                    HttpResponse.BodyHandlers.ofString());
+            System.out.println(got.statusCode());
+            System.out.println(got.body());
+        }
+    }
+}
+
+<span class="tok-a">@RestController</span>
+<span class="tok-k">class</span> Cards {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> CardService cards;
+
+    Cards(CardService cards) {
+        <span class="tok-k">this</span>.cards = cards;
+    }
+
+    <span class="tok-a">@PostMapping</span>(<span class="tok-s">&quot;/cards&quot;</span>)
+    ResponseEntity&lt;Card&gt; add(<span class="tok-a">@Valid</span> <span class="tok-a">@RequestBody</span> Card card) {
+        cards.add(card);
+        <span class="tok-k">return</span> ResponseEntity.status(<span class="tok-n">201</span>).body(card);
+    }
+
+    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/cards/{id}&quot;</span>)
+    ResponseEntity&lt;Card&gt; one(<span class="tok-a">@PathVariable</span>(<span class="tok-s">&quot;id&quot;</span>) <span class="tok-k">int</span> id) {
+        Card card = cards.find(id);
+        <span class="tok-k">if</span> (card == <span class="tok-l">null</span>) {
+            <span class="tok-k">return</span> ResponseEntity.status(<span class="tok-n">404</span>).build();
+        }
+        <span class="tok-k">return</span> ResponseEntity.ok(card);
+    }
+}
+
+<span class="tok-a">@Service</span>
+<span class="tok-k">class</span> CardService {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> CardStore store;
+
+    CardService(CardStore store) {
+        <span class="tok-k">this</span>.store = store;
+    }
+
+    <span class="tok-k">void</span> add(Card card) {
+        store.add(card);
+    }
+
+    Card find(<span class="tok-k">int</span> id) {
+        <span class="tok-k">return</span> store.find(id);
+    }
+}
+
+<span class="tok-a">@Repository</span>
+<span class="tok-k">class</span> CardStore {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> ArrayList&lt;Card&gt; cards = <span class="tok-k">new</span> ArrayList&lt;Card&gt;();
+
+    <span class="tok-k">void</span> add(Card card) {
+        cards.add(card);
+    }
+
+    Card find(<span class="tok-k">int</span> id) {
+        <span class="tok-k">if</span> (id &lt; <span class="tok-n">0</span> || id &gt;= cards.size()) {
+            <span class="tok-k">return</span> <span class="tok-l">null</span>;
+        }
+        <span class="tok-k">return</span> cards.get(id);
+    }
+}
+
+<span class="tok-k">record</span> Card(<span class="tok-a">@NotBlank</span> String name, <span class="tok-k">int</span> fee) {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>201
+{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}
+200
+{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code></pre></figure>
+<figure class="code"><figcaption><span>LibraryMiss.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> java.util.ArrayList;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.http.ResponseEntity;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.GetMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PathVariable;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> LibraryMiss {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// nothing was stored, so index 0 is missing</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(LibraryMiss.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(
+                    HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/cards/0&quot;</span>)).build(),
+                    HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+        }
+    }
+}
+
+<span class="tok-a">@RestController</span>
+<span class="tok-k">class</span> Cards {
+    <span class="tok-k">private</span> <span class="tok-k">final</span> ArrayList&lt;Card&gt; cards = <span class="tok-k">new</span> ArrayList&lt;Card&gt;();
+
+    <span class="tok-a">@GetMapping</span>(<span class="tok-s">&quot;/cards/{id}&quot;</span>)
+    ResponseEntity&lt;Card&gt; one(<span class="tok-a">@PathVariable</span>(<span class="tok-s">&quot;id&quot;</span>) <span class="tok-k">int</span> id) {
+        <span class="tok-k">if</span> (id &lt; <span class="tok-n">0</span> || id &gt;= cards.size()) {
+            <span class="tok-k">return</span> ResponseEntity.status(<span class="tok-n">404</span>).build();
+        }
+        <span class="tok-k">return</span> ResponseEntity.ok(cards.get(id));
+    }
+}
+
+<span class="tok-k">record</span> Card(String name, <span class="tok-k">int</span> fee) {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>404</code></pre></figure>
+<p>The first program is one process. POST appends Meera. The id is 0 because the list was empty. GET 0 reads that same card. The JSON matches because Jackson writes the record the store kept. The second program never posts. Index 0 is out of range. Status 404, and the sample does not print a body. The list is not a database. Stop the process and the card is gone.</p>
+<p>Try it yourself. After one POST of Meera, what does GET <code>/cards/0</code> return?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>Status 200 and {&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}. The store's first index is 0. The controller returns the card the service found. A second process that never posted returns 404 for the same path.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Keeping the list inside the controller and calling that a layer. <code>LibraryApi</code> does not.</li><li>Expecting the card to survive a new process. The second program starts empty.</li><li>Using a timestamp in the JSON. The card is name and fee.</li><li>Treating the index as a permanent database id. It is the list position.</li><li>Forgetting <code>@Valid</code>, so a blank name is stored.</li><li>Printing a 404 body you did not write. <code>LibraryMiss</code> prints the status only.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Layers.</strong> Controller, service, and store. The context wires the constructors.</li><li><strong>Create.</strong> POST Meera is 201 and <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code>.</li><li><strong>Read.</strong> GET <code>/cards/0</code> in that same process is 200 and the same JSON.</li><li><strong>Empty.</strong> A fresh server returns 404 for index 0.</li><li><strong>Memory.</strong> The list dies with the process. A database is the next part of the course.</li></ul>
+<p>Next, an entity and a repository will keep the card in H2 instead of an <code>ArrayList</code>.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li><code>LibraryApi</code> posts Meera and then GETs <code>/cards/0</code>. What are the four lines?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>201, then {&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}, then 200, then the same JSON. The POST appends the card and returns 201. The id is 0 because it is the first element. The GET uses that index in the same server. Jackson writes name then fee.</p></div></details>
+<ol start="2"><li><code>LibraryMiss</code> GETs <code>/cards/0</code> with an empty list. What is printed?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol start="404"><li>find-style check sees the index is outside the list and returns status 404 with no body. The sample prints the status only, so there is no timestamp. A POST in that process would have made index 0 exist. This program does not post.</li></ol></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>Why three types instead of one controller?</summary><div class="qa__a prose"><p>The controller knows HTTP: paths, status, JSON. The service is the method the controller calls. The store owns the ArrayList. LibraryApi wires them by constructor, and the context builds them. A controller that also holds the list is the knot from the first chapter, moved onto the web. Splitting them means a later database store can replace CardStore without rewriting the status codes.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What is the id?</summary><div class="qa__a prose"><p>The list index, starting at 0. The first POST is index 0. GET /cards/0 returns that card with 200. It is not a database key and it is not stable across restarts. LibraryMiss starts a new process, the list is empty, and the same path is 404. When H2 arrives, the id will come from the database. Until then, do not pretend the index survives.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Which earlier chapters does this project use?</summary><div class="qa__a prose"><p>Constructor injection and the three stereotypes. JSON records and Content-Type application/json. @NotBlank and @Valid. ResponseEntity 201 and 404. It does not use a profile, a database, security, or advice. The 404 is returned from the controller. Advice remains available. The project stays inside what you have already run.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Why is the 404 body empty in LibraryMiss?</summary><div class="qa__a prose"><p>ResponseEntity.status(404).build() sends no body. The sample prints the status, 404, and stops. An empty body cannot contain a timestamp. AdviceMiss in the previous chapter sent {&quot;error&quot;:&quot;missing&quot;} instead. Both are honest. This project shows the status. It does not invent a second error shape.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What breaks if the name is blank?</summary><div class="qa__a prose"><p>@Valid and @NotBlank reject the POST before add runs. The status is 400, which the validation chapter already printed. LibraryApi sends Meera, so the path you see is 201 and then 200. A blank name is not stored at index 0. The shelf does not gain an empty card that GET would later return.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../controller-advice/"><span>Previous</span><strong>Controller advice</strong></a><span></span></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

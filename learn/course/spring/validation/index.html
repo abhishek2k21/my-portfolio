@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Validation — Spring Boot" data-title-en="Validation — Spring Boot" data-desc-hi="@Valid aur @NotBlank khali naam ko method se pehle rokte hain. Status 400 hai. Asli naam 200 hai. Error body agla chapter hai." data-desc-en="@Valid and @NotBlank reject a blank name before the method runs. The status is 400. A real name is 200. The error body is the next chapter." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Validation — Spring Boot</title>
+  <meta name="description" content="@Valid aur @NotBlank khali naam ko method se pehle rokte hain. Status 400 hai. Asli naam 200 hai. Error body agla chapter hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/stereotypes/" data-chapter-link="spring/stereotypes"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, and Repository</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/bean-scopes/" data-chapter-link="spring/bean-scopes"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/config-profiles/" data-chapter-link="spring/config-profiles"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/rest-controller/" data-chapter-link="spring/rest-controller"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/path-and-params/" data-chapter-link="spring/path-and-params"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/response-status/" data-chapter-link="spring/response-status"><span class="num">10</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/json-jackson/" data-chapter-link="spring/json-jackson"><span class="num">11</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/validation/" aria-current="page" data-chapter-link="spring/validation"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/controller-advice/" data-chapter-link="spring/controller-advice"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/project-library-api/" data-chapter-link="spring/project-library-api"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">16</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">18</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="spring/validation">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 12 of 24</p>
+      <p class="lede">@Valid aur @NotBlank khali naam ko method se pehle rokte hain. Status 400 hai. Asli naam 200 hai. Error body agla chapter hai.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=validation">validation</a> <a class="tag" href="../../../search/?tag=notblank">notblank</a> <a class="tag" href="../../../search/?tag=valid">valid</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-check-method-ke-bahar-hai">Check method ke bahar hai</a></li><li><a href="#hi-jo-aap-print-nahi-karte">Jo aap print nahi karte</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Khali naam wala card student nahi hai. Method phir bhi chale to store khali rakh leti hai aur bug baad mein dikhta hai. Interviewer <code>@Valid</code>, <code>@NotBlank</code>, aur status 400 chahta hai. Asli job mein: khali naam 400 se reject hota hai, aur Meera fee 40 ke saath 200 se accept hoti hai, kisi custom error text se pehle.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Bean validation object ko aapki method se pehle check karti hai. <code>@NotBlank</code> ka matlab string null nahi aur sirf spaces nahi. Argument pe <code>@Valid</code> Boot ko woh checks chalane ko kehta hai. Failure status 400 hai. Safalta aapki method hai, status 200.</p>
+<p>Desk socho jo khali naam wali line wala form mana kar de. Aap form file nahi karte phir notice karte. Form khidki pe rukta hai.</p>
+<p>Chhota example: JSON <code>{&quot;name&quot;:&quot;&quot;,&quot;fee&quot;:40}</code> 400 hai. <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code> 200 hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-check-method-ke-bahar-hai"><a href="#hi-check-method-ke-bahar-hai">Check method ke bahar hai</a></h3>
+<p><code>Card</code> record hai. <code>@NotBlank</code> <code>name</code> pe baithta hai. <code>fee</code> int hai, is sample mein bina rule ke. <code>@PostMapping</code> <code>@Valid @RequestBody Card</code> leta hai. <code>@RequestBody</code> Jackson hai, pichhle chapter se. <code>@Valid</code> naya hissa hai. Boot record banata hai, phir blank check chalata hai. Naam <code>&quot;&quot;</code> ho to <code>card()</code> nahi chalti. Status 400 hai. <code>ValidCard</code> woh status print karti hai, phir Meera post karti hai aur 200 print karti hai. Woh error body print nahi karti. Boot ki default body mein timestamp hota hai, isliye test text lock nahi kar sakta. Agla chapter us body ko badalta hai. Yeh chapter sirf status lock karta hai.</p>
+<p><code>GoodCard</code> sirf valid JSON post karta hai aur status aur naam print karta hai. Method <code>card.name()</code> return karti hai, jo Meera hai. Lines 200 aur Meera hain. Yahi woh raasta hai jise check jaane deta hai.</p>
+<p>Gayab <code>@Valid</code> galti hai. Record pe annotation tab tak kuch nahi karta jab tak koi use na maange. <code>@Valid</code> ke bina khali naam method mein ghus sakta hai aur store ho sakta hai. Fix woh parameter hai jo aap dekhte ho: <code>@Valid @RequestBody</code>. Dono programs mein woh hai.</p>
+<p>Number pe <code>@Min</code> wahi idea hai fee ke liye jo kam se kam 1 ho. Sample zero fee nahi bhejta, isliye output uspe nahi tikta. Naam woh check hai jo chalta hai.</p>
+<h3 id="hi-jo-aap-print-nahi-karte"><a href="#hi-jo-aap-print-nahi-karte">Jo aap print nahi karte</a></h3>
+<p>Default 400 body time wali JSON error jaisi dikhti hai. Use assert mat karo. Use sample output mein log mat karo. Status 400 is chapter ka contract hai. Shabd <code>{&quot;error&quot;:&quot;name&quot;}</code> advice chapter ke hain. Unhe yahan dikhana <code>@RestControllerAdvice</code> use karna hai us lesson se pehle.</p>
+<p>Content type <code>application/json</code> hai kyunki body record hai. Path <code>/card</code> hai. Port 0, logs band, REST chapters jaisa.</p>
+<table><thead><tr><th></th><th>@NotBlank</th><th>@Min</th><th>bina @Valid</th></tr></thead><tbody><tr><td>Kya hai</td><td>String mein non-space character hona chahiye</td><td>Number kam se kam woh value ho</td><td>Annotations kabhi nahi chalte</td></tr><tr><td>Syntax</td><td><code>@NotBlank String name</code></td><td><code>@Min(1) int fee</code></td><td>sada <code>@RequestBody Card</code></td></tr><tr><td>Kab use karo</td><td>Student ka naam</td><td>Fee jo zero na ho</td><td>Kabhi nahi, agar record pe checks hon</td></tr><tr><td>Speed ya memory</td><td>Method se pehle ek check</td><td>Method se pehle ek check</td><td>Method buri input pe chalti hai</td></tr><tr><td>Common pitfall</td><td>@Valid bhoolna</td><td>Fee 0 jise aap reject karna chahte the</td><td>Khali naam store karna</td></tr></tbody></table>
+<p>Kaun sa chunoon? Naam pe <code>@NotBlank</code>, argument pe <code>@Valid</code>, aur status padho. Error ka vakya advice chapter pe chhod do. Method ke andar <code>if</code> se blank check dubara mat likho aur annotation bhool jao. Ek jagah.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Khali naam, phir asli. Statuses guess karo. Doosra program naam bhi print karta hai.</p>
+<figure class="code"><figcaption><span>ValidCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.validation.Valid;
+<span class="tok-k">import</span> jakarta.validation.constraints.NotBlank;
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PostMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RequestBody;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> ValidCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// blank name is 400, Meera is 200, bodies of the error are not printed</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(ValidCard.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest bad = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/card&quot;</span>))
+                    .header(<span class="tok-s">&quot;Content-Type&quot;</span>, <span class="tok-s">&quot;application/json&quot;</span>)
+                    .POST(HttpRequest.BodyPublishers.ofString(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;\&quot;,\&quot;fee\&quot;:40}&quot;</span>))
+                    .build();
+            HttpRequest ok = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/card&quot;</span>))
+                    .header(<span class="tok-s">&quot;Content-Type&quot;</span>, <span class="tok-s">&quot;application/json&quot;</span>)
+                    .POST(HttpRequest.BodyPublishers.ofString(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;,\&quot;fee\&quot;:40}&quot;</span>))
+                    .build();
+            System.out.println(client.send(bad, HttpResponse.BodyHandlers.ofString()).statusCode());
+            System.out.println(client.send(ok, HttpResponse.BodyHandlers.ofString()).statusCode());
+        }
+    }
+
+    <span class="tok-a">@PostMapping</span>(<span class="tok-s">&quot;/card&quot;</span>)
+    String card(<span class="tok-a">@Valid</span> <span class="tok-a">@RequestBody</span> Card card) {
+        <span class="tok-k">return</span> card.name();
+    }
+}
+
+<span class="tok-k">record</span> Card(<span class="tok-a">@NotBlank</span> String name, <span class="tok-k">int</span> fee) {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>400
+200</code></pre></figure>
+<figure class="code"><figcaption><span>GoodCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.validation.Valid;
+<span class="tok-k">import</span> jakarta.validation.constraints.NotBlank;
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PostMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RequestBody;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> GoodCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// the check lets Meera through</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(GoodCard.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpRequest ok = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/card&quot;</span>))
+                    .header(<span class="tok-s">&quot;Content-Type&quot;</span>, <span class="tok-s">&quot;application/json&quot;</span>)
+                    .POST(HttpRequest.BodyPublishers.ofString(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;,\&quot;fee\&quot;:40}&quot;</span>))
+                    .build();
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(ok, HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+            System.out.println(res.body());
+        }
+    }
+
+    <span class="tok-a">@PostMapping</span>(<span class="tok-s">&quot;/card&quot;</span>)
+    String card(<span class="tok-a">@Valid</span> <span class="tok-a">@RequestBody</span> Card card) {
+        <span class="tok-k">return</span> card.name();
+    }
+}
+
+<span class="tok-k">record</span> Card(<span class="tok-a">@NotBlank</span> String name, <span class="tok-k">int</span> fee) {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
+Meera</code></pre></figure>
+<p>Khali naam kabhi stored card nahi banta. Method call nahi hoti. Status 400 Boot ka jawab hai. Meera guzarti hai, method naam return karti hai, aur status 200 hai. <code>GoodCard</code> woh naam print karta hai taaki aap dekho method chali. Koi program Boot ka error document print nahi karta.</p>
+<p>Khud try karo. <code>{&quot;name&quot;:&quot;&quot;,&quot;fee&quot;:40}</code> ko kaun sa status milta hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><ol start="400"><li>@NotBlank khali string pe fail hota hai. @Valid check chalaata hai. Method card() nahi chalti. Sample status print karta hai, error body nahi, kyunki us body mein timestamp hai.</li></ol></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>@NotBlank</code> bina <code>@Valid</code> ke. Khali naam method mein chala jata hai.</li><li>Default 400 JSON print karna. Usme timestamp hai.</li><li>Naam ko <code>if</code> se check karna aur annotation bhi bhoolna, isliye do rules alag ho jaayein.</li><li>Sirf spaces wala naam. <code>@NotBlank</code> use bhi reject karta hai. Sample <code>&quot;&quot;</code> use karta hai.</li><li><code>Content-Type: application/json</code> bhoolna, isliye body <code>Card</code> nahi banti aur failure blank check nahi hai.</li><li>400 ko 500 maan lena. Validation caller ki galti hai, toota server nahi.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Check.</strong> Naam pe <code>@NotBlank</code>, argument pe <code>@Valid</code>.</li><li><strong>Khali.</strong> <code>{&quot;name&quot;:&quot;&quot;,&quot;fee&quot;:40}</code> status 400 hai. Method nahi chalti.</li><li><strong>Theek.</strong> Meera status 200 hai aur body Meera hai.</li><li><strong>Body.</strong> Default error document print nahi hota. Usme timestamp hai.</li><li><strong>Ek jagah.</strong> Annotation hi rule hai. Method mein doosri copy mat rakho.</li></ul>
+<p>Aage advice us 400 ko <code>{&quot;error&quot;:&quot;name&quot;}</code> banati hai, text mein ghadi ke bina.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>ValidCard</code> khali naam post karta hai, phir Meera. Do lines kya hain?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>400, phir 200. Khali naam @NotBlank pe fail hota hai, card() chalne se pehle. Meera guzarti hai aur method naam return karti hai, jo yeh program print nahi karta. Sirf statuses print hote hain, isliye error document ka timestamp sample nahi tod sakta.</p></div></details>
+<ol start="2"><li><code>GoodCard</code> Meera post karta hai. Kya print hota hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>200, phir Meera. Check pass hota hai. card() card.name() return karti hai. Status aam 200 hai. JSON content type set hai taaki Jackson record banaye, validation se pehle.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>@Valid kya karta hai?</summary><div class="qa__a prose"><p>Woh Boot se kehta hai ki Jackson object banane ke baad aur aapki method se pehle constraint annotations chalao. ValidCard {&quot;name&quot;:&quot;&quot;,&quot;fee&quot;:40} post karta hai aur 400 print karta hai kyunki @NotBlank fail hota hai. Method mein entry nahi hoti. Meera ka doosra post 200 print karta hai. @Valid ke bina @NotBlank record pe baitha rehta hai aur kuch nahi karta. Khali naam return ya store ho jata.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>400 ki body kyun print nahi?</summary><div class="qa__a prose"><p>Boot ki default error JSON mein timestamp hota hai. Jo sample poora document expect kare woh kal fail hota hai. Is chapter ka contract status hai: khali naam pe 400, Meera pe 200. Agla chapter woh body likhta hai jo aap control karte ho, {&quot;error&quot;:&quot;name&quot;}, bina ghadi ke. Jab tak woh advice na ho, sirf number print karo.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Annotations kahan baithte hain?</summary><div class="qa__a prose"><p>@NotBlank record component name pe hai. @Valid controller argument pe hai, @RequestBody ke bagal. Jackson ko ab bhi Content-Type application/json chahiye. Validation JSON parse nahi karti. Woh us object ko check karti hai jo Jackson pehle bana chuka. Fee pe @Min(1) number ke liye wahi pattern hai. Sample ka fail hota case naam hai, woh field jo library form khali nahi chhod sakti.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Kya khali naam 500 hai?</summary><div class="qa__a prose"><p>Nahi. 500 ka matlab server ne kuch throw kiya jise aapne client error nahi maana. Validation 400 hai. Caller ne khali naam bheja. GoodCard dikhata hai ki khush raasta ab bhi 200 aur Meera hai. Khali naam pe method ke andar throw karo to aapne 400 ki jagah 500 rakh diya. Check annotation pe chhod do.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>@NotBlank khali quotes ke alawa kya reject karta hai?</summary><div class="qa__a prose"><p>Null aur spaces ki string. Teen spaces wala naam blank hai. Sample khali string use karta hai kyunki form wahi JSON bhejta hai jab line khali chhod di jaaye. Method trim nahi karti aur guest nahi lagati. Rejected naam store nahi hota. Fix asli naam hai, jo GoodCard bhejta hai.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../json-jackson/"><span>Pichla</span><strong>JSON aur Jackson</strong></a><a class="pager__next" href="../controller-advice/"><span>Agla</span><strong>Controller advice</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 12 of 24</p>
+      <p class="lede">@Valid and @NotBlank reject a blank name before the method runs. The status is 400. A real name is 200. The error body is the next chapter.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=validation">validation</a> <a class="tag" href="../../../search/?tag=notblank">notblank</a> <a class="tag" href="../../../search/?tag=valid">valid</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-check-is-outside-the-method">The check is outside the method</a></li><li><a href="#en-what-you-do-not-print">What you do not print</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>A card with an empty name is not a student. If the method runs anyway, the store keeps a blank and the bug shows up later. Interviewers want <code>@Valid</code>, <code>@NotBlank</code>, and status 400. Where you'll see this in a real job: a blank name is rejected with 400, and Meera with fee 40 is accepted with 200, before any custom error text.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>Bean validation checks an object before your method runs. <code>@NotBlank</code> means the string is not null and not only spaces. <code>@Valid</code> on the argument tells Boot to run those checks. Failure is status 400. Success is your method, status 200.</p>
+<p>Think of the desk refusing a form with an empty name line. You do not file the form and then notice. The form stops at the window.</p>
+<p>Tiny example: JSON <code>{&quot;name&quot;:&quot;&quot;,&quot;fee&quot;:40}</code> is 400. <code>{&quot;name&quot;:&quot;Meera&quot;,&quot;fee&quot;:40}</code> is 200.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-the-check-is-outside-the-method"><a href="#en-the-check-is-outside-the-method">The check is outside the method</a></h3>
+<p><code>Card</code> is a record. <code>@NotBlank</code> sits on <code>name</code>. <code>fee</code> is an int with no rule in this sample. <code>@PostMapping</code> takes <code>@Valid @RequestBody Card</code>. <code>@RequestBody</code> is Jackson, from the last chapter. <code>@Valid</code> is the new part. Boot builds the record, then runs the blank check. If the name is <code>&quot;&quot;</code>, <code>card()</code> does not run. The status is 400. <code>ValidCard</code> prints that status, then posts Meera and prints 200. It does not print the error body. Boot's default body includes a timestamp, so a test cannot lock the text. The next chapter replaces that body. This chapter only locks the status.</p>
+<p><code>GoodCard</code> posts only the valid JSON and prints the status and the name. The method returns <code>card.name()</code>, which is Meera. The lines are 200 and Meera. That is the path the check lets through.</p>
+<p>A missing <code>@Valid</code> is the mistake. The annotation on the record does nothing until something asks for it. Without <code>@Valid</code>, a blank name enters the method and can be stored. The fix is the parameter you see: <code>@Valid @RequestBody</code>. Both programs have it.</p>
+<p><code>@Min</code> on a number is the same idea for a fee that must be at least 1. The sample does not send a zero fee, so the output does not depend on it. The name is the check that runs.</p>
+<h3 id="en-what-you-do-not-print"><a href="#en-what-you-do-not-print">What you do not print</a></h3>
+<p>The default 400 body looks like a JSON error with a time. Do not assert it. Do not log it into the sample output. Status 400 is the contract of this chapter. The words <code>{&quot;error&quot;:&quot;name&quot;}</code> are the advice chapter. Showing them here would use <code>@RestControllerAdvice</code> before that lesson.</p>
+<p>The content type is <code>application/json</code> because the body is a record. The path is <code>/card</code>. Port 0, logs off, same as the REST chapters.</p>
+<table><thead><tr><th></th><th>@NotBlank</th><th>@Min</th><th>no @Valid</th></tr></thead><tbody><tr><td>What it is</td><td>The string must have a non-space character</td><td>The number must be at least the value</td><td>The annotations never run</td></tr><tr><td>Syntax</td><td><code>@NotBlank String name</code></td><td><code>@Min(1) int fee</code></td><td>a bare <code>@RequestBody Card</code></td></tr><tr><td>When to use</td><td>A student name</td><td>A fee that cannot be zero</td><td>Never, if the record has checks</td></tr><tr><td>Performance or memory</td><td>One check before the method</td><td>One check before the method</td><td>The method runs on bad input</td></tr><tr><td>Common pitfall</td><td>Forgetting @Valid</td><td>A fee of 0 that you meant to reject</td><td>Storing a blank name</td></tr></tbody></table>
+<p>Which one should you pick? Put <code>@NotBlank</code> on the name, <code>@Valid</code> on the argument, and read the status. Leave the error sentence to the advice chapter. Do not reimplement the blank check with <code>if</code> inside the method and also forget the annotation. One place.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>A blank name, then a real one. Guess the statuses. The second program prints the name too.</p>
+<figure class="code"><figcaption><span>ValidCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.validation.Valid;
+<span class="tok-k">import</span> jakarta.validation.constraints.NotBlank;
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PostMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RequestBody;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> ValidCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// blank name is 400, Meera is 200, bodies of the error are not printed</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(ValidCard.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest bad = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/card&quot;</span>))
+                    .header(<span class="tok-s">&quot;Content-Type&quot;</span>, <span class="tok-s">&quot;application/json&quot;</span>)
+                    .POST(HttpRequest.BodyPublishers.ofString(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;\&quot;,\&quot;fee\&quot;:40}&quot;</span>))
+                    .build();
+            HttpRequest ok = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/card&quot;</span>))
+                    .header(<span class="tok-s">&quot;Content-Type&quot;</span>, <span class="tok-s">&quot;application/json&quot;</span>)
+                    .POST(HttpRequest.BodyPublishers.ofString(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;,\&quot;fee\&quot;:40}&quot;</span>))
+                    .build();
+            System.out.println(client.send(bad, HttpResponse.BodyHandlers.ofString()).statusCode());
+            System.out.println(client.send(ok, HttpResponse.BodyHandlers.ofString()).statusCode());
+        }
+    }
+
+    <span class="tok-a">@PostMapping</span>(<span class="tok-s">&quot;/card&quot;</span>)
+    String card(<span class="tok-a">@Valid</span> <span class="tok-a">@RequestBody</span> Card card) {
+        <span class="tok-k">return</span> card.name();
+    }
+}
+
+<span class="tok-k">record</span> Card(<span class="tok-a">@NotBlank</span> String name, <span class="tok-k">int</span> fee) {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>400
+200</code></pre></figure>
+<figure class="code"><figcaption><span>GoodCard.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">package</span> dev.learn.library;
+
+<span class="tok-k">import</span> jakarta.validation.Valid;
+<span class="tok-k">import</span> jakarta.validation.constraints.NotBlank;
+<span class="tok-k">import</span> java.net.URI;
+<span class="tok-k">import</span> java.net.http.HttpClient;
+<span class="tok-k">import</span> java.net.http.HttpRequest;
+<span class="tok-k">import</span> java.net.http.HttpResponse;
+<span class="tok-k">import</span> org.springframework.boot.SpringApplication;
+<span class="tok-k">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.PostMapping;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RequestBody;
+<span class="tok-k">import</span> org.springframework.web.bind.annotation.RestController;
+
+<span class="tok-a">@SpringBootApplication</span>
+<span class="tok-a">@RestController</span>
+<span class="tok-k">public</span> <span class="tok-k">class</span> GoodCard {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) <span class="tok-k">throws</span> Exception {
+        <span class="tok-c">// the check lets Meera through</span>
+        System.setProperty(<span class="tok-s">&quot;server.port&quot;</span>, <span class="tok-s">&quot;0&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.banner-mode&quot;</span>, <span class="tok-s">&quot;off&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;logging.level.root&quot;</span>, <span class="tok-s">&quot;OFF&quot;</span>);
+        System.setProperty(<span class="tok-s">&quot;spring.main.log-startup-info&quot;</span>, <span class="tok-s">&quot;false&quot;</span>);
+        <span class="tok-k">try</span> (<span class="tok-k">var</span> ctx = SpringApplication.run(GoodCard.<span class="tok-k">class</span>, args)) {
+            String port = ctx.getEnvironment().getProperty(<span class="tok-s">&quot;local.server.port&quot;</span>);
+            HttpRequest ok = HttpRequest.newBuilder(URI.create(<span class="tok-s">&quot;http://127.0.0.1:&quot;</span> + port + <span class="tok-s">&quot;/card&quot;</span>))
+                    .header(<span class="tok-s">&quot;Content-Type&quot;</span>, <span class="tok-s">&quot;application/json&quot;</span>)
+                    .POST(HttpRequest.BodyPublishers.ofString(<span class="tok-s">&quot;{\&quot;name\&quot;:\&quot;Meera\&quot;,\&quot;fee\&quot;:40}&quot;</span>))
+                    .build();
+            HttpResponse&lt;String&gt; res = HttpClient.newHttpClient().send(ok, HttpResponse.BodyHandlers.ofString());
+            System.out.println(res.statusCode());
+            System.out.println(res.body());
+        }
+    }
+
+    <span class="tok-a">@PostMapping</span>(<span class="tok-s">&quot;/card&quot;</span>)
+    String card(<span class="tok-a">@Valid</span> <span class="tok-a">@RequestBody</span> Card card) {
+        <span class="tok-k">return</span> card.name();
+    }
+}
+
+<span class="tok-k">record</span> Card(<span class="tok-a">@NotBlank</span> String name, <span class="tok-k">int</span> fee) {}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>200
+Meera</code></pre></figure>
+<p>The blank name never becomes a stored card. The method is not called. Status 400 is Boot's answer. Meera passes, the method returns the name, and the status is 200. <code>GoodCard</code> prints that name so you can see the method did run. Neither program prints Boot's error document.</p>
+<p>Try it yourself. What status does <code>{&quot;name&quot;:&quot;&quot;,&quot;fee&quot;:40}</code> get?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><ol start="400"><li>@NotBlank fails on the empty string. @Valid makes the check run. The method card() does not run. The sample prints the status and not the error body, because that body includes a timestamp.</li></ol></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>@NotBlank</code> without <code>@Valid</code>. The blank name walks into the method.</li><li>Printing the default 400 JSON. It has a timestamp.</li><li>Checking the name with <code>if</code> and also forgetting the annotation, so two rules drift.</li><li>A space-only name. <code>@NotBlank</code> rejects that too. The sample uses <code>&quot;&quot;</code>.</li><li>Forgetting <code>Content-Type: application/json</code>, so the body is not a <code>Card</code> and the failure is not the blank check.</li><li>Treating 400 as 500. Validation is the caller's mistake, not a broken server.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Check.</strong> <code>@NotBlank</code> on the name, <code>@Valid</code> on the argument.</li><li><strong>Blank.</strong> <code>{&quot;name&quot;:&quot;&quot;,&quot;fee&quot;:40}</code> is status 400. The method does not run.</li><li><strong>Good.</strong> Meera is status 200 and the body is Meera.</li><li><strong>Body.</strong> The default error document is not printed. It contains a timestamp.</li><li><strong>One place.</strong> The annotation is the rule. Do not keep a second copy in the method.</li></ul>
+<p>Next, advice turns that 400 into <code>{&quot;error&quot;:&quot;name&quot;}</code> with no clock in the text.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li><code>ValidCard</code> posts a blank name, then Meera. What are the two lines?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>400, then 200. The blank name fails @NotBlank before card() runs. Meera passes and the method returns the name, which this program does not print. Only the statuses are printed, so a timestamp in the error document cannot break the sample.</p></div></details>
+<ol start="2"><li><code>GoodCard</code> posts Meera. What is printed?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>200, then Meera. The check passes. card() returns card.name(). The status is the normal 200. The JSON content type is set so Jackson builds the record before validation runs.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does @Valid do?</summary><div class="qa__a prose"><p>It asks Boot to run the constraint annotations on the object after Jackson builds it and before your method. ValidCard posts {&quot;name&quot;:&quot;&quot;,&quot;fee&quot;:40} and prints 400 because @NotBlank fails. The method is not entered. A second post of Meera prints 200. Without @Valid, @NotBlank sits on the record and does nothing. The blank name would be returned or stored.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why not print the 400 body?</summary><div class="qa__a prose"><p>Boot's default error JSON includes a timestamp. A sample that expects the whole document fails tomorrow. This chapter's contract is the status: 400 for a blank name, 200 for Meera. The next chapter writes a body you control, {&quot;error&quot;:&quot;name&quot;}, with no clock. Until that advice exists, print the number only.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Where do the annotations sit?</summary><div class="qa__a prose"><p>@NotBlank is on the record component name. @Valid is on the controller argument, next to @RequestBody. Jackson still needs Content-Type application/json. Validation does not parse JSON. It checks the object Jackson already built. @Min(1) on a fee is the same pattern for a number. The sample's failing case is the name, which is the field a library form cannot leave empty.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Is a blank name a 500?</summary><div class="qa__a prose"><p>No. 500 means the server threw something you did not handle as a client error. Validation is 400. The caller sent a name that is empty. GoodCard shows the happy path is still 200 and Meera. If you throw inside the method for a blank name, you have replaced a 400 with a 500. Leave the check on the annotation.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What does @NotBlank reject besides empty quotes?</summary><div class="qa__a prose"><p>Null and a string of spaces. A name of three spaces is blank. The sample uses the empty string because that is the JSON a form sends when the line is left empty. The method does not trim or substitute guest. A rejected name is not stored. The fix is a real name, which GoodCard sends.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../json-jackson/"><span>Previous</span><strong>JSON and Jackson</strong></a><a class="pager__next" href="../controller-advice/"><span>Next</span><strong>Controller advice</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>
