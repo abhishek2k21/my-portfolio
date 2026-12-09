@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Trade-offs — System Design" data-title-en="Trade-offs — System Design" data-desc-hi="80 hits aur 20 misses ka total 960 ms hai. TTL 30 ke andar age 10 abhi stale ho sakta hai." data-desc-en="Eighty hits and twenty misses sum to 960 ms. A read at age 10 is still inside a 30 second TTL, so it can be stale." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Trade-offs — System Design</title>
+  <meta name="description" content="80 hits aur 20 misses ka total 960 ms hai. TTL 30 ke andar age 10 abhi stale ho sakta hai.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a></li><li><a href="../../../course/system-design/">System Design</a><ol class="chapter-nav"><li><a href="../../../course/system-design/scalability/" data-chapter-link="system-design/scalability"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Scalability</span><span class="lang-en">Scalability</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/latency-throughput/" data-chapter-link="system-design/latency-throughput"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Latency aur throughput</span><span class="lang-en">Latency and throughput</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/estimation/" data-chapter-link="system-design/estimation"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Back-of-the-envelope estimation</span><span class="lang-en">Back-of-the-envelope estimation</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/trade-offs/" aria-current="page" data-chapter-link="system-design/trade-offs"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Trade-offs</span><span class="lang-en">Trade-offs</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/api-design/" data-chapter-link="system-design/api-design"><span class="num">05</span><span class="nav-title"><span class="lang-hi">API design</span><span class="lang-en">API design</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">06</span><span class="nav-title"><span class="lang-hi">gRPC aur GraphQL</span><span class="lang-en">gRPC and GraphQL</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Pagination</span><span class="lang-en">Pagination</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/system-design/idempotency/" data-chapter-link="system-design/idempotency"><span class="num">08</span><span class="nav-title"><span class="lang-hi">Idempotency</span><span class="lang-en">Idempotency</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Schema design</span><span class="lang-en">Schema design</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/system-design/url-shortener/" data-chapter-link="system-design/url-shortener"><span class="num">10</span><span class="nav-title"><span class="lang-hi">URL shortener</span><span class="lang-en">URL shortener</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/caching/" data-chapter-link="system-design/caching"><span class="num">11</span><span class="nav-title"><span class="lang-hi">Caching</span><span class="lang-en">Caching</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/cdn/" data-chapter-link="system-design/cdn"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Content delivery network</span><span class="lang-en">Content delivery network</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Cache patterns</span><span class="lang-en">Cache patterns</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">14</span><span class="nav-title"><span class="lang-hi">SQL aur NoSQL</span><span class="lang-en">SQL and NoSQL</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Indexing</span><span class="lang-en">Indexing</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/system-design/databases-replication/" data-chapter-link="system-design/databases-replication"><span class="num">16</span><span class="nav-title"><span class="lang-hi">Database replication</span><span class="lang-en">Database replication</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/sharding/" data-chapter-link="system-design/sharding"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Sharding</span><span class="lang-en">Sharding</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">18</span><span class="nav-title"><span class="lang-hi">Consistent hashing</span><span class="lang-en">Consistent hashing</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/system-design/load-balancers/" data-chapter-link="system-design/load-balancers"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Load balancers</span><span class="lang-en">Load balancers</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Proxy aur gateway</span><span class="lang-en">Proxy and gateway</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/system-design/rate-limiting/" data-chapter-link="system-design/rate-limiting"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Rate limiting</span><span class="lang-en">Rate limiting</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Rate limiter design</span><span class="lang-en">Rate limiter design</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Monolith aur services</span><span class="lang-en">Monolith and services</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Service discovery</span><span class="lang-en">Service discovery</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/system-design/cap/" data-chapter-link="system-design/cap"><span class="num">25</span><span class="nav-title"><span class="lang-hi">CAP</span><span class="lang-en">CAP</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/system-design/consistency/" data-chapter-link="system-design/consistency"><span class="num">26</span><span class="nav-title"><span class="lang-hi">Consistency models</span><span class="lang-en">Consistency models</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">27</span><span class="nav-title"><span class="lang-hi">ACID, BASE, PACELC</span><span class="lang-en">ACID, BASE, and PACELC</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><a href="../../../course/system-design/queues/" data-chapter-link="system-design/queues"><span class="num">28</span><span class="nav-title"><span class="lang-hi">Queues</span><span class="lang-en">Queues</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">29</span><span class="nav-title"><span class="lang-hi">Delivery guarantees</span><span class="lang-en">Delivery guarantees</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">30</span><span class="nav-title"><span class="lang-hi">Chat</span><span class="lang-en">Chat</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">31</span><span class="nav-title"><span class="lang-hi">Stateless aur autoscale</span><span class="lang-en">Stateless services and autoscaling</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">32</span><span class="nav-title"><span class="lang-hi">Retry aur backoff</span><span class="lang-en">Retries and backoff</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">33</span><span class="nav-title"><span class="lang-hi">Circuit breaker</span><span class="lang-en">Circuit breaker</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">34</span><span class="nav-title"><span class="lang-hi">Bulkheads</span><span class="lang-en">Bulkheads</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">35</span><span class="nav-title"><span class="lang-hi">Observability</span><span class="lang-en">Observability</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">36</span><span class="nav-title"><span class="lang-hi">News feed</span><span class="lang-en">News feed</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">37</span><span class="nav-title"><span class="lang-hi">2PC aur saga</span><span class="lang-en">2PC and saga</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">38</span><span class="nav-title"><span class="lang-hi">ID generation</span><span class="lang-en">ID generation</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">39</span><span class="nav-title"><span class="lang-hi">Leader election</span><span class="lang-en">Leader election</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">40</span><span class="nav-title"><span class="lang-hi">Bloom filters</span><span class="lang-en">Bloom filters</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">41</span><span class="nav-title"><span class="lang-hi">CRDTs</span><span class="lang-en">CRDTs</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">42</span><span class="nav-title"><span class="lang-hi">Interview framework</span><span class="lang-en">Interview framework</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">43</span><span class="nav-title"><span class="lang-hi">Ride dispatch</span><span class="lang-en">Ride dispatch</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">44</span><span class="nav-title"><span class="lang-hi">Ticket booking</span><span class="lang-en">Ticket booking</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <p class="done-status" data-done-status data-chapter="system-design/trade-offs">
+      <span class="done-off"><span class="lang-hi">Abhi baaki</span><span class="lang-en">Not done yet</span></span>
+      <span class="done-on"><span class="lang-hi">Ho gaya ✓</span><span class="lang-en">Done ✓</span></span>
+      <button type="button" class="done-link done-mark" data-done-mark><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="done-link done-undo" data-done-undo><span class="lang-hi">Wapas: ho gaya hatao</span><span class="lang-en">Undo / mark as not done</span></button>
+    </p>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Trade-offs</span><span class="lang-en">Trade-offs</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">System Design</a> · Chapter 4 of 44</p>
+      <p class="lede">80 hits aur 20 misses ka total 960 ms hai. TTL 30 ke andar age 10 abhi stale ho sakta hai.</p>
+      <ul class="meta">
+        <li>6 min read</li>
+        <li><a class="tag" href="../../../search/?tag=trade-off">trade-off</a> <a class="tag" href="../../../search/?tag=cache">cache</a> <a class="tag" href="../../../search/?tag=latency">latency</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-speed-ka-hisaab">Speed ka hisaab</a></li><li><a href="#hi-stale-ka-hisaab">Stale ka hisaab</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p>Har design kuch behtar karta hai aur kuch kharab. Interviewer yeh sunna chahta hai ki aap nuksan ka naam lo, sirf fayda nahi. Asli job mein cache tez lagti hai aur purani value dikha sakti hai. Agar aap sirf speed bolo, design adhoora hai. Yeh chapter do lesson assumptions pe hisaab karta hai. <code>TradeoffTime</code> 960 print karta hai. <code>StaleRead</code> 1 print karta hai. Dono numbers company ka traffic nahi hain. Yeh lesson ke inputs hain, taaki aap unhe badal kar dubara nikaal sako.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Trade-off ek choice hai jisme ek cheez behtar hoti hai aur doosri kharab. Aap dono ka naam lete ho, phir bataate ho kaun si condition pe kaun si side jeetti hai.</p>
+<p>Library ke counter socho. Ek list counter pe rakho to line chhoti dikhti hai, lekin list purani ho sakti hai jab koi kitaab wapas aa chuki ho. Seedha shelf dheema hai aur sahi hai.</p>
+<p>Chhota example: 80 hits, 2 ms each, aur 20 misses, 40 ms each, ka yog 960 ms hai.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-speed-ka-hisaab"><a href="#hi-speed-ka-hisaab">Speed ka hisaab</a></h3>
+<p>Bina cache ke har request origin pe jaati hai. Lesson assumption: 100 requests, har ek 40 ms. Woh 4000 ms hota. Cache ke saath 80 requests 2 ms leti hain aur 20 ab bhi 40 ms. Program <code>80 * 2 + 20 * 40</code> karta hai. 160 aur 800 ka yog 960 hai. Fayda 4000 se 960 tak girna hai. Nuksan yeh hai ki 80 hits mein se kuch purani ho sakti hain. Program yeh nahi kehta ki 960 ms ek user ka wait hai. Yeh 100 requests ka judda hua time hai, ek ke baad ek, taaki comparison seedha rahe. Parallel workers is number ko wall-clock nahi banate. Unit milliseconds ka sum hai, machines ki ginti nahi.</p>
+<p>Hit rate assumption hai. Agar hits 50 ho jayein, yog badal jaata hai. Isliye interview mein pehle inputs bolo, phir multiply. Jo 960 yaad kare bina 80 aur 20 ke, woh agla sawal galat karega.</p>
+<h3 id="hi-stale-ka-hisaab"><a href="#hi-stale-ka-hisaab">Stale ka hisaab</a></h3>
+<p><code>StaleRead</code> TTL 30 second aur read ki age 10 second leta hai. <code>age &lt; ttl</code> true hai, isliye print 1 hai. 1 ka matlab hai yeh read abhi bhi window ke andar hai, isliye value purani ho sakti hai. 0 hota agar age TTL ke bahar hoti, aur tab cache miss maanna behtar hota. Yeh program clock nahi padhta. Age aur TTL inputs hain. Production mein TTL chhota karoge to stale kam hoga aur misses badhenge, yaani <code>TradeoffTime</code> ka 20 bada ho jaayega aur 960 badhega. Wahi trade-off hai: taazgi ke liye speed dena.</p>
+<figure class="fig"><figcaption><strong>A hit skips the shelf</strong><span>The counter answers from the list. A miss still walks to the shelf. The list is faster and can be old.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 340 58" role="img" aria-label="A hit skips the shelf"><title>A hit skips the shelf</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="218.0" y1="21.0" x2="243.0" y2="21.0" /><polygon class="fig__head" points="250.0,21.0 243.0,25.0 243.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">reader</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="162.0" y="21.0">counter list</tspan></text><rect class="fig__box" x="252.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="288.0" y="21.0">shelf</tspan></text></svg></figure>
+<p>Doosri choices isi tarah bolte hain. Replica reads badhata hai aur lag laata hai. Shard ek machine ka set chhota karta hai aur join ko kai jagah puchwata hai. Queue burst rokta hai aur line ke aakhir ki request ko lambi wait deta hai. Har baar do sentences: kya jeeta, kya haara. Phir ek number, inputs ke saath.</p>
+<table><thead><tr><th></th><th>cache hit</th><th>origin read</th></tr></thead><tbody><tr><td>Kya hai</td><td>List se jawab</td><td>Shelf se jawab</td></tr><tr><td>Syntax</td><td>2 ms, lesson input</td><td>40 ms, lesson input</td></tr><tr><td>Kab use karo</td><td>Jab purani value chal jaye</td><td>Jab abhi ki value chahiye</td></tr><tr><td>Speed ya memory</td><td>Tez, list ki memory</td><td>Dheema, origin ka load</td></tr><tr><td>Common pitfall</td><td>Hit ko hamesha sahi maanna</td><td>Har read ko origin pe bhej dena</td></tr></tbody></table>
+<p>Kaun sa chunoon? Menu jaise data pe cache, jahan 10 second purana chal jaaye. Fee ya seat lock pe origin, jahan purani value galat ticket bech de. <code>TradeoffTime</code> menu wala hisaab hai. Seat lock is number se justify nahi hota.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Pehle judda hua time. Phir stale window. Guess: 960, phir 1.</p>
+<figure class="code"><figcaption><span>TradeoffTime.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TradeoffTime {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lesson assumption: 80 hits at 2 ms and 20 misses at 40 ms</span>
+        <span class="tok-k">int</span> total = <span class="tok-n">80</span> * <span class="tok-n">2</span> + <span class="tok-n">20</span> * <span class="tok-n">40</span>;
+        System.out.println(total);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>960</code></pre></figure>
+<figure class="code"><figcaption><span>StaleRead.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StaleRead {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a read at age 10 is still inside a 30 second TTL, so it can be stale</span>
+        <span class="tok-k">int</span> ttl = <span class="tok-n">30</span>;
+        <span class="tok-k">int</span> age = <span class="tok-n">10</span>;
+        System.out.println(age &lt; ttl ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p>80 times 2 is 160. 20 times 40 is 800. 160 plus 800 is 960. Bina cache ke 100 times 40 is 4000. Farq 3040 ms ka sum hai, ek user ki latency nahi. Age 10, TTL 30, comparison true, print 1. Agar age 30 ya usse badi hoti, print 0 hota.</p>
+<p>Khud try karo. Hits 50 aur misses 50 hon to yog kya hoga?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>50 times 2 is 100. 50 times 40 is 2000. Yog 2100 ms hai. Hit rate gira, isliye cache ka fayda chhota hua. TTL wala 1 is sawal mein nahi badalta.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li>Sirf fayda bolna aur nuksan chhod dena.</li><li>960 ko ek user ka wait kehna. Woh 100 requests ka judda hua time hai.</li><li>960 ko kisi company ka naapa hua number kehna. Inputs lesson assumptions hain.</li><li>TTL ke andar ki read ko hamesha fresh maanna.</li><li>Seat lock ko isi cache se justify karna. Wahan purani value galat bechti hai.</li><li>Diagram mein box ka naam na rakhna. Reader, list, aur shelf alag kaam hain.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Doosri side.</strong> Cache tez hai aur purani value dikha sakti hai.</li><li><strong>960.</strong> 80 hits at 2 ms aur 20 misses at 40 ms ka yog hai.</li><li><strong>4000.</strong> Bina cache ke wahi 100 requests 4000 ms ka sum hoti.</li><li><strong>1.</strong> Age 10 abhi TTL 30 ke andar hai, isliye stale ho sakti hai.</li><li><strong>Assumption.</strong> Inputs badlo to print badlega. 960 yaad karna kaafi nahi.</li></ul>
+<p>Agla chapter short code aur redirect ka hisaab karega, phir cache wapas aayega.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>TradeoffTime</code> 960 kaise banta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>80 hits, har ek 2 ms, yog 160. 20 misses, har ek 40 ms, yog 800. 160 plus 800 is 960. Yeh 100 requests ka judda hua time hai, ek user ka wait nahi.</p></div></details>
+<ol start="2"><li><code>StaleRead</code> 0 kab print karega?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>Jab age TTL se chhoti na ho. Age 30 ya 31 pe comparison false hai aur print 0 hai. Tab read ko miss maanna is lesson ka rule hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Trade-off ka jawab adhoora kab hota hai?</summary><div class="qa__a prose"><p>Jab aap sirf jeet batao. Cache ki jeet speed hai, TradeoffTime mein 960 versus 4000 ka sum. Haar yeh hai ki hit purana ho sakta hai. StaleRead age 10 aur TTL 30 pe 1 print karta hai, yaani window abhi khuli hai. Dono sentences ke bina design pitch nahi, feature list hai.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>960 ms ko latency kyun nahi kehte?</summary><div class="qa__a prose"><p>Latency ek request ka wait hai. 960 sau requests ka judda hua time hai, ek ke baad ek. Parallel workers is sum ko wall-clock nahi banate. Interview mein unit bolo: milliseconds ka sum, users ki ginti nahi, machines ki ginti nahi. Inputs 80, 2, 20, aur 40 hain. Unke bina 960 ka koi matlab nahi.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>TTL chhota karne se kya badalta hai?</summary><div class="qa__a prose"><p>Stale window chhoti hoti hai. Age jaldi TTL ke bahar nikal jaati hai, StaleRead 0 ki taraf jaata hai. Misses badhte hain, isliye TradeoffTime ka doosra term bada hota hai aur 960 badhta hai. Taazgi mili, speed haari. Yahi choice hai. Ek hi TTL har data pe sahi nahi hota.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Kaun sa data cache karna galat hai?</summary><div class="qa__a prose"><p>Woh data jahan purani value nuksan kare. Seat ya fee is lesson mein origin pe rehti hai. Menu ya poster 10 second purana chal sakta hai, isliye cache chalega. TradeoffTime menu jaisa hisaab hai. Use seat lock ka proof mat banao. Agar galat seat bech jaaye, speed wala 960 us nuksan ko cover nahi karta.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>Assumptions interview mein kaise bolo?</summary><div class="qa__a prose"><p>Pehle numbers aur units: 80 hits, 2 ms, 20 misses, 40 ms. Phir multiply. Phir bolo yeh lesson assumption hai, kisi service ka live graph nahi. Agar sunne wala hits 50 kar de, 2100 nikaalo, 960 pe atke mat raho. Jo dubara nikaal sake, usne trade-off samjha.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../estimation/"><span>Pichla</span><strong>Back-of-the-envelope estimation</strong></a><a class="pager__next" href="../api-design/"><span>Agla</span><strong>API design</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">System Design</a> · Chapter 4 of 44</p>
+      <p class="lede">Eighty hits and twenty misses sum to 960 ms. A read at age 10 is still inside a 30 second TTL, so it can be stale.</p>
+      <ul class="meta">
+        <li>7 min read</li>
+        <li><a class="tag" href="../../../search/?tag=trade-off">trade-off</a> <a class="tag" href="../../../search/?tag=cache">cache</a> <a class="tag" href="../../../search/?tag=latency">latency</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-speed-sum">The speed sum</a></li><li><a href="#en-the-stale-sum">The stale sum</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>Every design makes one thing better and another thing worse. An interviewer wants the loss named, not only the gain. Where you'll see this in a real job: a cache feels fast and can show an old value. If you only say speed, the design is unfinished. This chapter does the arithmetic on two lesson assumptions. <code>TradeoffTime</code> prints 960. <code>StaleRead</code> prints 1. Neither number is a company's traffic. They are inputs for the lesson, so you can change them and compute again.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>A trade-off is a choice where one thing gets better and another gets worse. You name both, then you say which condition makes which side win.</p>
+<p>Think of the library counter. Keep a list at the counter and the line looks short, but the list can be old after a book has already come back. Walking to the shelf is slower and it is correct.</p>
+<p>A tiny example: 80 hits at 2 ms and 20 misses at 40 ms sum to 960 ms.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-the-speed-sum"><a href="#en-the-speed-sum">The speed sum</a></h3>
+<p>Without a cache, every request goes to the origin. The lesson assumption is 100 requests at 40 ms each. That sum is 4000 ms. With a cache, 80 requests take 2 ms and 20 still take 40 ms. The program computes <code>80 * 2 + 20 * 40</code>. 160 plus 800 is 960. The gain is the drop from 4000 to 960. The loss is that some of those 80 hits can be old. The program does not say that 960 ms is one user's wait. It is the added time of 100 requests, one after another, so the comparison stays plain. Parallel workers do not turn this sum into wall-clock time. The unit is a sum of milliseconds, not a count of machines.</p>
+<p>The hit rate is an assumption. If the hits become 50, the sum changes. So in an interview you say the inputs first, then you multiply. Someone who remembers 960 without 80 and 20 will miss the next question.</p>
+<h3 id="en-the-stale-sum"><a href="#en-the-stale-sum">The stale sum</a></h3>
+<p><code>StaleRead</code> takes a TTL of 30 seconds and a read age of 10 seconds. <code>age &lt; ttl</code> is true, so the print is 1. The 1 means this read is still inside the window, so the value can be old. It would be 0 if the age were outside the TTL, and then a cache miss is the better call. This program does not read a clock. Age and TTL are inputs. In production a shorter TTL means less staleness and more misses, so the 20 in <code>TradeoffTime</code> grows and 960 grows. That is the same trade-off: you pay speed to buy freshness.</p>
+<figure class="fig"><figcaption><strong>A hit skips the shelf</strong><span>The counter answers from the list. A miss still walks to the shelf. The list is faster and can be old.</span></figcaption><svg class="fig__svg" viewBox="-8 -8 340 58" role="img" aria-label="A hit skips the shelf"><title>A hit skips the shelf</title><line class="fig__edge" x1="74.0" y1="21.0" x2="99.0" y2="21.0" /><polygon class="fig__head" points="106.0,21.0 99.0,25.0 99.0,17.0" /><line class="fig__edge" x1="218.0" y1="21.0" x2="243.0" y2="21.0" /><polygon class="fig__head" points="250.0,21.0 243.0,25.0 243.0,17.0" /><rect class="fig__box" x="0.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="36.0" y="21.0">reader</tspan></text><rect class="fig__box" x="108.0" y="0.0" width="108.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="162.0" y="21.0">counter list</tspan></text><rect class="fig__box" x="252.0" y="0.0" width="72.0" height="42" rx="8" /><text class="fig__label" text-anchor="middle" dominant-baseline="middle"><tspan x="288.0" y="21.0">shelf</tspan></text></svg></figure>
+<p>You say other choices the same way. A replica adds reads and adds lag. A shard makes one machine's set smaller and forces a join to ask several places. A queue stops a burst and gives the request at the back of the line a long wait. Each time, two sentences: what you gained, what you lost. Then one number, with its inputs.</p>
+<table><thead><tr><th></th><th>cache hit</th><th>origin read</th></tr></thead><tbody><tr><td>What it is</td><td>An answer from the list</td><td>An answer from the shelf</td></tr><tr><td>Syntax</td><td>2 ms, a lesson input</td><td>40 ms, a lesson input</td></tr><tr><td>When to use</td><td>When an old value is acceptable</td><td>When the value must be current</td></tr><tr><td>Speed or memory</td><td>Fast, and it uses list memory</td><td>Slow, and it loads the origin</td></tr><tr><td>Common pitfall</td><td>Treating every hit as correct</td><td>Sending every read to the origin</td></tr></tbody></table>
+<p>Which one should you pick? A cache for data like a menu, where 10 seconds old is fine. The origin for a fee or a seat lock, where an old value sells the wrong ticket. <code>TradeoffTime</code> is the menu arithmetic. It does not justify a seat lock.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>The summed time first. Then the stale window. Guess: 960, then 1.</p>
+<figure class="code"><figcaption><span>TradeoffTime.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> TradeoffTime {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// lesson assumption: 80 hits at 2 ms and 20 misses at 40 ms</span>
+        <span class="tok-k">int</span> total = <span class="tok-n">80</span> * <span class="tok-n">2</span> + <span class="tok-n">20</span> * <span class="tok-n">40</span>;
+        System.out.println(total);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>960</code></pre></figure>
+<figure class="code"><figcaption><span>StaleRead.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StaleRead {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// a read at age 10 is still inside a 30 second TTL, so it can be stale</span>
+        <span class="tok-k">int</span> ttl = <span class="tok-n">30</span>;
+        <span class="tok-k">int</span> age = <span class="tok-n">10</span>;
+        System.out.println(age &lt; ttl ? <span class="tok-n">1</span> : <span class="tok-n">0</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>1</code></pre></figure>
+<p>80 times 2 is 160. 20 times 40 is 800. 160 plus 800 is 960. Without a cache, 100 times 40 is 4000. The difference is a sum of 3040 ms, not one user's latency. Age 10 and TTL 30 make the comparison true, so the print is 1. If the age were 30 or more, the print would be 0.</p>
+<p>Try it yourself. What is the sum if the hits are 50 and the misses are 50?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>50 times 2 is 100. 50 times 40 is 2000. The sum is 2100 ms. The hit rate fell, so the cache's gain got smaller. The TTL result of 1 does not change in this question.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Naming only the gain and leaving out the loss.</li><li>Calling 960 one user's wait. It is the added time of 100 requests.</li><li>Calling 960 a measured number from a company. The inputs are lesson assumptions.</li><li>Treating a read inside the TTL as always fresh.</li><li>Justifying a seat lock with this cache. An old value sells the wrong seat there.</li><li>Leaving the boxes unnamed. The reader, the list, and the shelf do different work.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>The other side.</strong> A cache is fast and can show an old value.</li><li><strong>960.</strong> That is 80 hits at 2 ms plus 20 misses at 40 ms.</li><li><strong>4000.</strong> The same 100 requests sum to 4000 ms with no cache.</li><li><strong>1.</strong> Age 10 is still inside a TTL of 30, so the value can be stale.</li><li><strong>Assumption.</strong> Change the inputs and the print changes. Remembering 960 is not enough.</li></ul>
+<p>The next chapter does the arithmetic for a short code and a redirect, and then the cache comes back.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>How does <code>TradeoffTime</code> produce 960?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>80 hits at 2 ms sum to 160. 20 misses at 40 ms sum to 800. 160 plus 800 is 960. That is the added time of 100 requests, not one user's wait.</p></div></details>
+<ol start="2"><li>When does <code>StaleRead</code> print 0?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>When the age is not less than the TTL. At age 30 or 31 the comparison is false and the print is 0. This lesson then treats the read as a miss.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>When is a trade-off answer unfinished?</summary><div class="qa__a prose"><p>When you only report the win. The cache's win is speed, the drop from a 4000 ms sum to 960 in TradeoffTime. The loss is that a hit can be old. StaleRead prints 1 for age 10 and a TTL of 30, which means the window is still open. Without both sentences the design is a feature list, not a pitch.</p></div></details>
+<details class="note qa" id="en-q2"><summary>Why is 960 ms not a latency?</summary><div class="qa__a prose"><p>Latency is the wait of one request. 960 is the added time of one hundred requests, one after another. Parallel workers do not turn that sum into wall-clock time. In an interview, say the unit: a sum of milliseconds, not a count of users and not a count of machines. The inputs are 80, 2, 20, and 40. Without them, 960 means nothing.</p></div></details>
+<details class="note qa" id="en-q3"><summary>What changes when you shorten the TTL?</summary><div class="qa__a prose"><p>The stale window gets shorter. The age falls outside the TTL sooner, so StaleRead moves toward 0. Misses rise, so the second term in TradeoffTime grows and 960 grows. You gained freshness and lost speed. That is the choice. One TTL is not right for every kind of data.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Which data is a bad fit for this cache?</summary><div class="qa__a prose"><p>Data where an old value does harm. A seat or a fee stays on the origin in this lesson. A menu or a poster can be 10 seconds old, so a cache is fine. TradeoffTime is menu arithmetic. Do not use it as proof for a seat lock. If the wrong seat is sold, the speed sum of 960 does not pay for that loss.</p></div></details>
+<details class="note qa" id="en-q5"><summary>How do you say the assumptions in an interview?</summary><div class="qa__a prose"><p>Start with the numbers and the units: 80 hits, 2 ms, 20 misses, 40 ms. Then multiply. Then say these are lesson assumptions, not a live graph from a service. If the listener changes the hits to 50, compute 2100. Do not stay stuck on 960. The person who can recompute has understood the trade-off.</p></div></details></div>
+      <div class="read-end" data-read-end aria-hidden="true"></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../estimation/"><span>Previous</span><strong>Back-of-the-envelope estimation</strong></a><a class="pager__next" href="../api-design/"><span>Next</span><strong>API design</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

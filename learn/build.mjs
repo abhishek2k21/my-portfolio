@@ -1033,6 +1033,7 @@ const DIAGRAM_CHAPTERS = new Set([
   "system-design/sharding", "system-design/cap", "system-design/consistency",
   "system-design/queues", "system-design/rate-limiting", "system-design/api-design",
   "system-design/idempotency", "system-design/estimation",
+  "system-design/trade-offs", "system-design/url-shortener",
   "system-design-cases/url-shortener", "system-design-cases/rate-limiter-design",
   "system-design-cases/chat", "system-design-cases/news-feed", "system-design-cases/notifications",
   "system-design-cases/ride-hailing", "system-design-cases/video-streaming",
@@ -2629,7 +2630,7 @@ function renderHome(sections, posts) {
   const main = `<section class="hero">
       <p class="kicker">Learn</p>
       <h1><span class="lang-hi">Pehle Java Core. Baaki baad mein.</span><span class="lang-en">Java Core first. The rest can wait.</span></h1>
-      <p class="lede"><span class="lang-hi">Java Core poora hai. DSA, SQL, aur Spring Boot khule hain. Baaki courses Coming soon hain. Unhe Ready mat samajhna.</span><span class="lang-en">Java Core is complete. DSA, SQL, and Spring Boot are open. The other courses say Coming soon. Do not treat those as finished.</span></p>
+      <p class="lede"><span class="lang-hi">Java Core poora hai. DSA, SQL, Spring Boot, aur System Design khule hain. Baaki courses Coming soon hain. Unhe Ready mat samajhna.</span><span class="lang-en">Java Core is complete. DSA, SQL, Spring Boot, and System Design are open. The other courses say Coming soon. Do not treat those as finished.</span></p>
       <div class="actions">
         <a class="btn" href="${esc(startHref)}"><span class="lang-hi">Yahin se shuru</span><span class="lang-en">Start here</span></a>
         <a class="btn btn--ghost" href="blog/"><span class="lang-hi">Blog kholo</span><span class="lang-en">Open the blog</span></a>
@@ -2778,7 +2779,7 @@ function renderCourseIndex(sections) {
   const main = `<header class="page-head">
       <p class="kicker">Course</p>
       <h1><span class="lang-hi">Role ke hisaab se path</span><span class="lang-en">Paths by role</span></h1>
-      <p class="lede"><span class="lang-hi">Java Core featured course hai. DSA, SQL, aur Spring Boot saath mein khule hain. Baaki cards Coming soon hain aur click nahi hote.</span><span class="lang-en">Java Core is the featured course. DSA, SQL, and Spring Boot stay open beside it. The other cards say Coming soon and do not open.</span></p>
+      <p class="lede"><span class="lang-hi">Java Core featured course hai. DSA, SQL, Spring Boot, aur System Design saath mein khule hain. Baaki cards Coming soon hain aur click nahi hote.</span><span class="lang-en">Java Core is the featured course. DSA, SQL, Spring Boot, and System Design stay open beside it. The other cards say Coming soon and do not open.</span></p>
     </header>
     ${blocks}`;
   return layout({
