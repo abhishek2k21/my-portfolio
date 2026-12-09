@@ -270,14 +270,20 @@
       "status": "ready"
     },
     {
+      "slug": "object-class",
+      "title": "Object class",
+      "titleEn": "The Object Class",
+      "summary": "Har class Object hai. toString text hai. equals aur hashCode milne chahiye.",
+      "summaryEn": "Every class is an Object. toString is the text. equals and hashCode must agree.",
+      "status": "ready"
+    },
+    {
       "slug": "comparable-comparator",
       "title": "Comparable aur Comparator",
       "titleEn": "Comparable and Comparator",
-      "summary": "Natural order aur ek alag sort rule.",
-      "summaryEn": "A natural order, and a separate sort rule.",
-      "status": "soon",
-      "cover": "compareTo contract, Comparator class ko nahi badalta. Table: Comparable vs Comparator.",
-      "coverEn": "compareTo contract, Comparator does not change the class. Table: Comparable vs Comparator."
+      "summary": "Comparable apna order hai. Comparator doosra order hai aur class ko nahi badalta.",
+      "summaryEn": "Comparable is the type's own order. A Comparator is another order and does not edit the class.",
+      "status": "ready"
     },
     {
       "slug": "generics",

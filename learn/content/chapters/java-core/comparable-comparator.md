@@ -1,85 +1,139 @@
 ---
-title: Comparable & Comparator
+title: Comparable aur Comparator
 slug: comparable-comparator
 section: java-core
-description: Natural order with Comparable, and other orders with Comparator.
+description: Comparable card ka apna order hai, aksar id. Comparator doosra order hai, jaise marks, aur class ko nahi badalta.
 tags: [comparable, comparator, sort]
+template: concept
 ---
 
 ## Why it matters
 
-Abhishek, table pe teen cheezein hain. Pen 20 ka hai, apple 30 ka, book 10 ki. Ek baar aap unhe saste se mehenge ki taraf rakhte ho. Doosri baar wahi cheezein naam se, apple se shuru. Saman wahi hai. Order do hain. Java mein pehla order class ke andar likha ja sakta hai. Doosra order bahar se, class ko chhede bina.
-
-Is chapter mein teen sawal hain. `compareTo` ka number negative, zero, ya positive kyun hota hai? `Comparator` doosra order kaise lagata hai? `TreeSet` duplicate ko kaise pehchanta hai jab woh `equals` ki jagah order use karta hai?
-
-Main examples chhote rakhunga. Ek program pehle price se sort karta hai, phir naam se. Doosra program scores ka set banata hai jisme 40 do baar aata hai aur ek hi baar rehta hai. Dono mein `main` hai. Output neeche hai. Pehle socho kaun sa naam pehle aayega, phir chalao.
-
-Backend job mein sort har list pe aata hai. Products price se, users naam se, tickets date se. Ek class ka ek natural order hota hai. Baaki orders `Comparator` hain, taaki class har screen ke liye na badle. Yahan wahi farak seekhna hai.
+Strings pe `Collections.sort` isliye chala kyunki `String` apna order jaanta hai. `Card` nahi jaanta. Use sort karo aur program tab tak fail hota hai jab tak aap "chhota" ka matlab na batao. Id natural order hai. Marks ek screen ka doosra order hain, aur woh screen `Card` ko dubara nahi likhe. Interviewer chahta hai `compareTo` `equals` se mile, aur `Comparator` class ko akela chhode. Asli job mein member list id se sort hoti hai, aur wahi cards rank page pe marks se.
 
 ## Definition
 
-Comparable type ka apna order hai. compareTo negative number, zero, ya positive number lautaata hai. Comparator alag order hai jo aap sort ko dete ho. Sorted set order ko sequence ke saath uniqueness ke liye bhi use karta hai. Agar compareTo zero kahe, sorted set values ko duplicates maanta hai.
+`Comparable` type ka apna order hai. `compareTo` negative number, zero, ya positive number deta hai. `Comparator` alag object hai jo do values ko kisi aur rule se compare karta hai.
+
+Roll socho. Card pe chhapi id woh order hai jis se office file karti hai. Marks woh order hai jo teacher aaj dopahar chahta hai. Card nahi badalta. Teacher alag rule lata hai.
+
+Chhota example: cards `L20` phir `L18` sort hoke `L18` phir `L20` ban jaate hain.
+
+## How it works
+
+### compareTo
+
+`class Card implements Comparable<Card>` `compareTo(Card)` ka vaada hai. Angle brackets agle chapter ka topic hain. Yahan unka matlab "main cards ko cards se compare karta hoon". `id.compareTo(other.id)` return karo. Negative ka matlab yeh card pehle aata hai. Zero ka matlab order unhe barabar maanta hai. Positive ka matlab doosra card pehle aata hai.
+
+`Collections.sort` wahi method use karta hai. List usi jagah edit hoti hai, jo Collections wale chapter ne dikhaya. Sort ke baad index 0 sabse chhoti id hai.
+
+`compareTo` `equals` se milna chahiye. `equals` true ho to `compareTo` 0 de. `compareTo` 0 de to `TreeSet` values ko duplicate maanta hai. Id order jo sirf ids milne pe 0 de, us `equals` se milta hai jo id use kare. `compareTo` ke andar marks se sort mat karo agar `equals` id use kare. Same marks aur alag id wale do card tree ko barabar dikhenge aur hash set ko alag.
+
+`Integer.compare(a, b)` do ints compare karne ka safe tareeka hai. `a - b` overflow kar sakta hai. Ids strings hain, isliye natural order ke liye `String.compareTo` kaafi hai.
+
+### Comparator
+
+`Comparator<Card>` ke paas `compare(Card a, Card b)` hai. Woh `Card` ke andar nahi. `ByMarks` `marks()` padhta hai aur `Integer.compare` use karta hai. `cards.sort(new ByMarks())` marks se order karta hai aur `compareTo` ko id pe chhodta hai. Class edit nahi hoti. Yahi point hai. Kal ki screen doosra comparator la sakti hai.
+
+`TreeSet` natural order use karta hai jab tak aap constructor ko comparator na do. Yeh chapter lists sort karta hai. Set wale chapter ne strings sort ki thin, jo `Comparable` hain.
+
+| | Comparable | Comparator |
+| --- | --- | --- |
+| Kya hai | Type ka apna order | Alag order |
+| Syntax | `implements Comparable<Card>` aur `compareTo` | `implements Comparator<Card>` aur `compare` |
+| Kab use karo | Id, jis order se file karte ho | Marks, naam, fee, ek screen ka rule |
+| Speed ya memory | Class pe ek method | Har rule ka ek chhota object |
+| Common pitfall | equals false ho to bhi 0 dena | Ints ko minus karke overflow |
+
+Kaun sa chunoon? Filing order class pe rakho. Baaki har order comparator mein. Rules badalne ke liye `compareTo` mein boolean mat daalo.
 
 ## Example
 
-Brute force nested swaps aur hard-coded field se haath se sort karta hai. Better step natural order ke liye Comparable implement karta hai, jaise naam. Optimal extra order, jaise price, Comparator hai jo class ko nahi badalta. compareTo aur equals agree karne chahiye, warna sorted set aisi value gira dega jise equals rakhta.
+Natural order id hai. Dono lines guess karo.
 
-#### 1.1 compareTo contract
-
-`Comparable<Product>` ka matlab hai: is class ka ek natural order hai, aur woh `compareTo` mein likha hai. Method doosra `Product` leta hai aur ek `int` deta hai. Number ka sign order batata hai.
-
-- Negative number: yeh wala pehle aaye, doosra baad mein.
-- Zero: is order mein dono ek jaise hain. Na yeh pehle, na woh.
-- Positive number: yeh wala baad mein aaye.
-
-Teesra hissa yeh hai ki same objects, jab tak unke fields na badle, same result den. Is sample mein `name` aur `price` dono `final` hain. Constructor ke baad price nahi badalti. Order hilta nahi. Agar price baad mein change ho sakti, to sort kiya hua list jhoot bolne lagta hai.
-
-#### 1.2 Sort by price
-
-Natural order tab kaam aata hai jab aap `Collections.sort(items)` likhte ho aur koi doosra rule nahi dete. Sort `compareTo` ko call karta hai. Chhoti price pehle aati hai kyunki `Integer.compare` chhoti sankhya ko pehle rakhta hai.
-
-#### 2.1 Another order without changing the class
-
-Price wala order class ke andar hai. Naam wala order class ke andar nahi hai. `Product` ko chhedne ki zaroorat nahi. `Comparator` bahar ka rule hai. Aap use sort ke waqt dete ho. Kal teesra screen weight se sort maange, to teesra comparator likhoge. `compareTo` ek hi rehta hai.
-
-#### 2.2 comparing helper
-
-`Comparator.comparing(item -> item.name)` ek comparator banata hai jo har item se naam nikalta hai aur un naam ko `String` ke order se compare karta hai. `apple`, `book`, `pen`. Pehla naam `apple` hai. Program doosri line mein wahi print karta hai.
-
-`comparingInt` tab use hota hai jab field `int` ho, jaise price. Woh extra box banaye bina number compare karta hai. Is program mein price `compareTo` sambhalta hai aur naam `comparing` sambhalta hai. Dono ko ek saath dekhna hi is file ka point hai.
-
-```java SortProducts.java run
+```java SortById.java run
 import java.util.ArrayList;
 import java.util.Collections;
+
+public class SortById {
+    public static void main(String[] args) {
+        // natural order is the id
+        ArrayList<Card> cards = new ArrayList<Card>();
+        cards.add(new Card("L20", 70));
+        cards.add(new Card("L18", 90));
+        Collections.sort(cards);
+        System.out.println(cards.get(0).id());
+        System.out.println(cards.get(1).id());
+    }
+}
+
+class Card implements Comparable<Card> {
+    private final String id;
+    private final int marks;
+
+    Card(String id, int marks) {
+        this.id = id;
+        this.marks = marks;
+    }
+
+    String id() {
+        return id;
+    }
+
+    int marks() {
+        return marks;
+    }
+
+    public int compareTo(Card other) {
+        return id.compareTo(other.id);
+    }
+}
+```
+
+**Expected output**
+
+```output
+L18
+L20
+```
+
+`L20` pehle add hua. Sort `compareTo` poochta hai. `L18` chhota hai, isliye index 0 pe chala jata hai. Marks ignore hote hain. 90, 70 se aage nahi koodta, kyunki yeh order id hai.
+
+Marks comparator hain. Dono lines guess karo.
+
+```java SortByMarks.java run
+import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
 
-class Product implements Comparable<Product> {
-    final String name;
-    final int price;
-
-    Product(String name, int price) {
-        this.name = name;
-        this.price = price;
-    }
-
-    public int compareTo(Product other) {
-        // Smaller price comes first
-        return Integer.compare(this.price, other.price);
+public class SortByMarks {
+    public static void main(String[] args) {
+        // Comparator does not change Card
+        ArrayList<Card> cards = new ArrayList<Card>();
+        cards.add(new Card("L20", 70));
+        cards.add(new Card("L18", 90));
+        cards.sort(new ByMarks());
+        System.out.println(cards.get(0).marks());
+        System.out.println(cards.get(1).marks());
     }
 }
 
-public class SortProducts {
-    public static void main(String[] args) {
-        List<Product> items = new ArrayList<>();
-        items.add(new Product("pen", 20));
-        items.add(new Product("apple", 30));
-        items.add(new Product("book", 10));
-        Collections.sort(items);
-        System.out.println(items.get(0).name);
-        // Second order is by name, class stays the same
-        items.sort(Comparator.comparing(item -> item.name));
-        System.out.println(items.get(0).name);
+class Card {
+    private final String id;
+    private final int marks;
+
+    Card(String id, int marks) {
+        this.id = id;
+        this.marks = marks;
+    }
+
+    int marks() {
+        return marks;
+    }
+}
+
+class ByMarks implements Comparator<Card> {
+    public int compare(Card a, Card b) {
+        return Integer.compare(a.marks(), b.marks());
     }
 }
 ```
@@ -87,193 +141,49 @@ public class SortProducts {
 **Expected output**
 
 ```output
-book
-apple
+70
+90
 ```
 
-```bash
-javac SortProducts.java
-java SortProducts
-```
+`ByMarks` `Card` nahi hai. List 70 ko 90 se pehle rakhti hai. `Integer.compare` subtraction overflow se bachata hai. Is file mein class ka `compareTo` nahi hai. Doosri screen doosra comparator likh sakti hai. Card card rehta hai.
 
-Agar aap price badal kar 5 kar do apple ki, to pehli line apple ho sakti hai. Phir compile karke dekho. Doosri line tab bhi apple rahegi, kyunki naam order price nahi dekhta. Yeh ek badlav dono orders ka farak dikha deta hai.
+Khud try karo. `compareTo` id use karta hai. Cards `L20` marks 70 aur `L18` marks 90 hain. `Collections.sort` ke baad index 0 pe kaun si id hai?
 
-#### 3.1 TreeSet
-
-`TreeSet` ek set hai jo items ko sorted rakhta hai. `HashSet` unique rakhta hai, order ka wada nahi karta. `TreeSet` unique bhi rakhta hai aur order bhi. Uniqueness uske compare se aati hai. `compareTo` ya comparator zero de, to doosra item set mein nahi jaata.
-
-```java ScoreSet.java run
-import java.util.TreeSet;
-
-public class ScoreSet {
-    public static void main(String[] args) {
-        TreeSet<Integer> scores = new TreeSet<>();
-        scores.add(40);
-        scores.add(10);
-        // 40 is already in the set
-        scores.add(40);
-        System.out.println(scores.size());
-        System.out.println(scores.first());
-        System.out.println(scores.last());
-    }
-}
-```
-
-**Expected output**
-
-```output
-2
-10
-40
-```
-
-Scores ki list chahiye ho jisme 40 do baar dikhe, to `TreeSet` galat dabba hai. List lo. Set tab lo jab doosri 40 ka koi matlab nahi. Exam ka highest aur lowest nikalna ho, aur duplicate roll na ho, to `TreeSet` seedha `first` aur `last` de deta hai.
-
-#### 3.2 The comparator must agree with equals
-
-> Yaad rakho: Comparable class ke andar ek natural order hai. Comparator bahar se doosra order hai. TreeSet zero compare ko duplicate maanta hai.
-
-## Dry run
-
-SortProducts book print karta hai. Woh word sort ke baad pehla item hai, ya woh field jo comparator ne chuna. Sort se pehle ki list aur rule likho, phir check karo ki book wahi hai jahan rule use rakhta hai. ScoreSet 2 print karta hai. Sorted set ne do scores rakhe. Teesra score jo unme se ek ke barabar compare ho, size nahi badhayega.
+:::answer
+L18. String order L18 ko L20 se pehle rakhta hai. Zyada marks compareTo ko nahi dikhte. ByMarks comparator 70 ko pehle rakhta, jo L20 card hai. Natural sort woh nahi karta.
+:::
 
 ## Common mistakes
 
-- compareTo jo sirf -1 ya 1 lautaaye aur equal values pe kabhi 0 na de.
-- Price se sort karne wala Comparator aur phir sorted set jo same price wale do alag products gira de.
-- Do ints ko compare karne ke liye unhe ghatana. Subtraction overflow ho sakti hai. Integer.compare ya Comparator.comparingInt use karo.
-- List sort karke yeh expect karna ki original list variable koi aur object ho. Sort in place hota hai.
+- `compareTo` se pehle `Card` list sort karna. Compile nahi hota, ya raw sort run pe fail hota hai.
+- Same marks pe `compareTo` se 0 dena jab `equals` id use kare. `TreeSet` ek card gira dega.
+- `a.marks - b.marks` use karna. Bade ints overflow karte hain. `Integer.compare` use karo.
+- Har screen ka order flag ke saath `compareTo` mein daalna.
+- Bhoolna ki `sort` list edit karta hai. Purana order gaya.
+- `compareTo` ke andar ids pe `==`.
 
 ## Summary
 
-- **1. Comparable.** `Comparable<Product>` ka matlab hai: is class ka ek natural order hai, aur woh `compareTo` mein likha hai.
-- **2. Comparator.** Kal teesra screen weight se sort maange, to teesra comparator likhoge.
-- **3. Sorted sets.** `TreeSet` ek set hai jo items ko sorted rakhta hai.
-- Comparable class ke andar ek natural order hai. Comparator bahar se doosra order hai. TreeSet zero compare ko duplicate maanta hai.
-- Trace dubara padho, khali input aur ek item ka case bhi.
+- **Natural order.** `Comparable` aur `compareTo` filing rule hain, aksar id.
+- **Sign.** Negative ka matlab yeh pehle. Zero ka matlab barabar. Positive ka matlab doosra pehle.
+- **equals se milo.** `compareTo` ki barabari `equals` jaisi honi chahiye.
+- **Doosre orders.** `Comparator` marks se sort karta hai bina `Card` ko badle.
+- **Integer.compare.** Ints ke liye yeh use karo. Minus mat karo.
+
+Aage `Comparable<Card>` ke angle brackets ka apna chapter hai. Strings ka box ints ka box nahi hai, aur compiler yeh keh sakta hai.
 
 ## Practice
 
-1. `compareTo` negative, zero, aur positive hone ka matlab kya hai? Book aur pen ki price pe sign kya hoga?
+1. Cards `L20` / 70 aur `L18` / 90 id pe `compareTo` karte hain. `Collections.sort` ke baad index 0 kya hai?
 
 :::answer
-**Jawab:** `compareTo` negative hota hai jab baayi value chhoti ho, zero jab dono barabar hon, aur positive jab baayi value badi ho. Book ki price `10` hai aur pen ki `20`. Book se pen ki taraf sign negative hai, kyunki `10` `20` se chhota hai.
-
-```java CompareSignAnswer.java run
-class Priced implements Comparable<Priced> {
-    final String name;
-    final int price;
-
-    Priced(String name, int price) {
-        this.name = name;
-        this.price = price;
-    }
-
-    public int compareTo(Priced other) {
-        return Integer.compare(this.price, other.price);
-    }
-}
-
-public class CompareSignAnswer {
-    public static void main(String[] args) {
-        // book at 10 versus pen at 20 is negative
-        Priced book = new Priced("book", 10);
-        Priced pen = new Priced("pen", 20);
-        System.out.println(book.compareTo(pen));
-        System.out.println(pen.compareTo(book));
-        System.out.println(book.compareTo(new Priced("pen", 10)));
-    }
-}
-```
-
-**Expected output**
-
-```output
--1
-1
-0
-```
+L18. compareTo strings se poochta hai, aur L18 L20 se pehle aata hai. Marks nahi padhe jaate. List usi jagah edit hoti hai, isliye jo card pehle add hua tha woh index 0 pe nahi rehta.
 :::
 
-2. `Integer.compare` ko minus se better kyun maana gaya, jab sample ki prices chhoti hain?
+2. Wahi do cards `ByMarks` se sort hote hain. Index 0 pe kaun sa mark hai, aur kya `Card` badla?
 
 :::answer
-**Jawab:** `Integer.compare` minus se behtar isliye maana gaya kyunki `this.price - other.price` overflow pe sign ulta kar sakta hai. Sample ki prices chhoti hain, `10 - 20` sahi negative `-10` deta hai, isliye bug chhupta hai. Badi values pe wahi minus jhoot bolta hai. 1.
-
-```java CompareOverflowAnswer.java run
-public class CompareOverflowAnswer {
-    public static void main(String[] args) {
-        // subtraction overflows; Integer.compare keeps the true sign
-        int sample = 10 - 20;
-        int overflow = Integer.MAX_VALUE - (-1);
-        System.out.println(sample);
-        System.out.println(Integer.compare(10, 20));
-        System.out.println(overflow);
-        System.out.println(Integer.compare(Integer.MAX_VALUE, -1));
-    }
-}
-```
-
-**Expected output**
-
-```output
--10
--1
--2147483648
-1
-```
-:::
-
-3. Pehli output line `book` kyun hai? Doosri line `apple` kyun hai? List nayi banti hai ya wahi reorder hoti hai?
-
-:::answer
-**Jawab:** Pehli output line `book` hai kyunki natural order price hai aur `10` sabse chhoti price hai. `book` ki price `10`, `pen` ki `20`, `apple` ki `30`.
-
-```java PriceThenNameAnswer.java run
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-
-class ShelfItem implements Comparable<ShelfItem> {
-    final String name;
-    final int price;
-
-    ShelfItem(String name, int price) {
-        this.name = name;
-        this.price = price;
-    }
-
-    public int compareTo(ShelfItem other) {
-        return Integer.compare(this.price, other.price);
-    }
-}
-
-public class PriceThenNameAnswer {
-    public static void main(String[] args) {
-        // one list, price order first, then name order
-        List<ShelfItem> items = new ArrayList<>();
-        items.add(new ShelfItem("pen", 20));
-        items.add(new ShelfItem("apple", 30));
-        items.add(new ShelfItem("book", 10));
-        System.out.println(items.size());
-        Collections.sort(items);
-        System.out.println(items.get(0).name);
-        items.sort(Comparator.comparing(item -> item.name));
-        System.out.println(items.get(0).name);
-        System.out.println(items.size());
-    }
-}
-```
-
-**Expected output**
-
-```output
-3
-book
-apple
-3
-```
+Index 0 pe 70 hai, L20 card. ByMarks alag class hai. Card pe nayi method nahi. Integer.compare ints order karta hai. Baad ki screen doosra comparator de sakti hai aur card class waisi hi rehti hai.
 :::
 
 ## Interview Q&A
@@ -281,40 +191,29 @@ apple
 :::qa
 Comparable aur Comparator mein farak kya hai?
 ---
-`Comparable` class ke andar hota hai. `compareTo` us class ka natural order hai. Ek class ek hi `compareTo` rakhti hai. `Collections.sort` bina extra rule ke usi ko use karta hai. Product ki price yahi order hai. `Comparator` bahar hota hai. Class ko edit kiye bina doosra order lagta hai, jaise naam. Aap kai comparators rakh sakte ho.
+Comparable type ka apna order hai. Card Comparable implement karta hai aur compareTo id order deta hai. Collections.sort wahi method use karta hai jab aap koi aur rule na do. Comparator alag object hai. ByMarks.compare marks padhta hai aur Card ko edit nahi karta. Filing order ke liye Comparable. Har extra screen ke liye Comparator. compareTo ke andar flag kamzor design hai.
 :::
 
 :::qa
-compareTo ka contract simple words mein kya hai?
+compareTo ki teen return values ka matlab kya hai?
 ---
-Return negative ho to yeh object pehle aaye. Zero ho to is order mein dono same hon. Positive ho to yeh object baad mein aaye. Sign ulta hona chahiye jab aap dono objects ki jagah badlo. Order transitive ho: A pehle B, B pehle C, to A pehle C. `Integer.compare` yeh sign overflow ke bina deta hai.
+Negative number ka matlab yeh object pehle aata hai. Zero ka matlab order unhe barabar maanta hai. Positive number ka matlab doosra object pehle aata hai. id.compareTo(other.id) strings ke liye wahi sign de chuka hai. Ints ke liye Integer.compare wahi karta hai bina overflow wale subtraction ke. Collections.sort aur TreeSet dono sign pe bharosa karte hain.
 :::
 
 :::qa
-SortProducts ki do lines book aur apple kyun hain?
+compareTo equals se kyun milna chahiye?
 ---
-Pehla sort natural order hai, price se. 10, 20, 30. Book 10 ki hai, isliye index 0 ka naam book hai. Doosra sort comparator se hai, naam se. apple, book, pen. Index 0 apple hai. Wahi list reorder hoti hai. Nayi list nahi banti. Beech ke naam print nahi hote.
+Agar equals kahe do cards ek member hain, compareTo 0 de. TreeSet duplicates faisla karne ke liye order use karta hai. compareTo jo equal marks pe 0 de, jab equals id use kare, woh card gira dega jo hash set rakhta. Is chapter ka natural order id hai, wahi field jo Object chapter mein equals ne use ki. Marks comparator pe rehte hain taaki tree se jhoot na bolein.
 :::
 
 :::qa
-Comparator.comparing kya karta hai?
+compare mein do ints ko minus kyun nahi?
 ---
-Woh ek comparator banata hai jo har item se ek key nikalta hai aur us key ke natural order se sort karta hai. `item -> item.name` naam nikalta hai. `String` ka order spelling hai, isliye apple pehle aata hai. Aapko `compare` method khud likhne ki zaroorat nahi jab ek field kaafi ho.
+Bada positive minus bada negative int mein nahi samaata. Sign ulat jata hai aur sort galat hai, bina exception ke. Integer.compare(a, b) sahi sign deta hai. ByMarks use karta hai. String ids ko iski zaroorat nahi, kyunki String.compareTo pehle se hai.
 :::
 
 :::qa
-TreeSet duplicate ko kaise hataata hai?
+Kya sort nayi list return karta hai?
 ---
-Woh `equals` ko pehle nahi poochta. Woh compare karta hai. Result zero ho to naya item nahi jaata. `Integer` mein 40 aur 40 zero hain, aur `equals` bhi true hai, isliye size 2 hai: 10 aur 40. `first` chhoti value hai, `last` badi, daalne ke order se nahi. Khaali set pe `first` aur `last` exception dete hain.
+Nahi. Collections.sort aur List.sort us list ko edit karte hain jo aap dete ho. SortById ke baad index 0 L18 hai aur purana pehla card hil chuka hai. Arrival order chahiye to doosri list rakho. Collections chapter ne strings ke liye yahi in-place rule dikhaya tha. Cards usi pe chalte hain jab compareTo maujood ho.
 :::
-
-## Problems
-
-Ab yeh padho. Yeh is chapter ke official pages hain.
-
-1. [Object ordering](https://docs.oracle.com/javase/tutorial/collections/interfaces/order.html)
-2. [Comparable](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Comparable.html)
-3. [Comparator](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Comparator.html)
-4. [Sorted set](https://docs.oracle.com/javase/tutorial/collections/interfaces/sorted-set.html)
-5. [Collections](https://docs.oracle.com/javase/tutorial/collections/index.html)
-6. [The List interface](https://docs.oracle.com/javase/tutorial/collections/interfaces/list.html)
