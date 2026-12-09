@@ -1437,7 +1437,7 @@ function projectFenceErrors(blocks) {
 
 async function checkFoodOrder() {
   const dir = path.join(ROOT, "projects/food-order");
-  const ran = await runCmd(path.join(dir, "mvnw"), ["-q", "test"], dir, 360000);
+  const ran = await runCmd(path.join(dir, "mvnw"), ["-s", ".mvn/settings.xml", "-q", "test"], dir, 360000);
   if (ran.code !== 0) {
     const tail = `${ran.stdout}\n${ran.stderr}`.trim().split("\n").slice(-40).join("\n");
     return [`food-order Maven test failed\n${tail}`];
