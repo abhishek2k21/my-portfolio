@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="hi" data-title-hi="Maven aur project layout — Spring Boot" data-title-en="Maven and the project layout — Spring Boot" data-desc-hi="Maven pom padhta hai aur starters download karta hai. Boot project ka code src/main/java mein, settings src/main/resources mein, aur tests src/test/java mein rehte hain." data-desc-en="Maven reads a pom and downloads the starters. A Boot project keeps code under src/main/java, settings under src/main/resources, and tests under src/test/java." data-chapter="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("learn-theme"); } catch (error) { saved = null; }
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      else if (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      var lang = null;
+      try { lang = localStorage.getItem("learn-lang"); } catch (error) { lang = null; }
+      var english = lang === "en";
+      if (english) document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = english ? "en" : "hi";
+      if (document.documentElement.getAttribute("data-chapter") === "true") {
+        var side = null;
+        try { side = localStorage.getItem("learn-sidebar"); } catch (error) { side = null; }
+        if (side === "hidden") document.documentElement.classList.add("sidebar-hidden");
+      }
+    })();
+  </script>
+  <title>Maven aur project layout — Spring Boot</title>
+  <meta name="description" content="Maven pom padhta hai aur starters download karta hai. Boot project ka code src/main/java mein, settings src/main/resources mein, aur tests src/test/java mein rehte hain.">
+  <script>
+    (function () {
+      var english = document.documentElement.getAttribute("data-lang") === "en";
+      var title = document.documentElement.getAttribute(english ? "data-title-en" : "data-title-hi");
+      if (title) document.title = title;
+      var desc = document.querySelector('meta[name="description"]');
+      var descText = document.documentElement.getAttribute(english ? "data-desc-en" : "data-desc-hi");
+      if (desc && descText) desc.setAttribute("content", descText);
+    })();
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main"><span class="lang-hi">Seedha content pe</span><span class="lang-en">Skip to content</span></a>
+  <div class="backdrop" data-backdrop hidden></div>
+  <header class="top">
+    <div class="top__inner">
+      <a class="brand" href="../../../">
+        <span class="brand__mark">AK</span>
+        <span>
+          <span class="brand__name">Learn</span>
+          <span class="brand__sub">Abhishek Kumar</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Learn"><a href="../../../">Home</a><a href="../../../blog/">Blog</a><a href="../../../course/" aria-current="page">Course</a><a href="../../../search/">Search</a></nav>
+      <div class="top__tools">
+        <form class="header-search" data-header-search data-index="../../../search-index.json" data-root="../../../" role="search">
+          <input type="search" data-header-q aria-label="Search notes" placeholder="Search" autocomplete="off">
+          <div class="header-results" data-header-results hidden></div>
+        </form>
+        <a class="tool portfolio-link" href="../../../../">Portfolio</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang-set="hi">Hinglish</button>
+          <button type="button" data-lang-set="en">English</button>
+        </div>
+        <button class="tool" type="button" data-theme-toggle data-hi-off="Andhera" data-en-off="Dark mode" data-hi-on="Roshni" data-en-on="Light mode" aria-pressed="false">Dark mode</button>
+        <button class="menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar"><span class="lang-hi">Menu</span><span class="lang-en">Menu</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <p class="side-label">Site</p>
+      <ul class="side-links"><li><a href="../../../">Home</a></li><li><a href="../../../blog/">Blog</a></li><li><a href="../../../course/" aria-current="page">Course</a></li><li><a href="../../../search/">Search</a></li></ul>
+      <p class="side-label">SDE</p><ol class="chapter-nav"><li><a href="../../../course/java-core/">Java Core</a></li><li><a href="../../../course/dsa/">DSA in Java</a></li><li><a href="../../../course/sql/">SQL &amp; Databases</a></li><li><a href="../../../course/spring/">Spring Boot</a><ol class="chapter-nav"><li><a href="../../../course/spring/what-spring-is/" data-chapter-link="spring/what-spring-is"><span class="num">01</span><span class="nav-title"><span class="lang-hi">Spring kya hai</span><span class="lang-en">What Spring is</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/maven-and-structure/" aria-current="page" data-chapter-link="spring/maven-and-structure"><span class="num">02</span><span class="nav-title"><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/ioc-and-di/" data-chapter-link="spring/ioc-and-di"><span class="num">03</span><span class="nav-title"><span class="lang-hi">Inversion of control aur dependency injection</span><span class="lang-en">Inversion of control and dependency injection</span></span><span class="tick" aria-hidden="true"></span></a></li><li><a href="../../../course/spring/application-context/" data-chapter-link="spring/application-context"><span class="num">04</span><span class="nav-title"><span class="lang-hi">Application context</span><span class="lang-en">The application context</span></span><span class="tick" aria-hidden="true"></span></a></li><li><span class="soon"><span class="num">05</span><span class="nav-title"><span class="lang-hi">Component, Service, Repository</span><span class="lang-en">Component, Service, Repository</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">06</span><span class="nav-title"><span class="lang-hi">Bean scopes</span><span class="lang-en">Bean scopes</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">07</span><span class="nav-title"><span class="lang-hi">Config aur profiles</span><span class="lang-en">Config and profiles</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">08</span><span class="nav-title"><span class="lang-hi">REST controller</span><span class="lang-en">REST controller</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">09</span><span class="nav-title"><span class="lang-hi">Path aur request params</span><span class="lang-en">Path and request params</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">10</span><span class="nav-title"><span class="lang-hi">ResponseEntity aur status</span><span class="lang-en">ResponseEntity and status</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">11</span><span class="nav-title"><span class="lang-hi">JSON aur Jackson</span><span class="lang-en">JSON and Jackson</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">12</span><span class="nav-title"><span class="lang-hi">Validation</span><span class="lang-en">Validation</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">13</span><span class="nav-title"><span class="lang-hi">Controller advice</span><span class="lang-en">Controller advice</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">14</span><span class="nav-title"><span class="lang-hi">Project: Library API</span><span class="lang-en">Project: Library API</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">15</span><span class="nav-title"><span class="lang-hi">Spring Data JPA</span><span class="lang-en">Spring Data JPA</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">16</span><span class="nav-title"><span class="lang-hi">H2 aur PostgreSQL</span><span class="lang-en">H2 and PostgreSQL</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">17</span><span class="nav-title"><span class="lang-hi">Transactions</span><span class="lang-en">Transactions</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">18</span><span class="nav-title"><span class="lang-hi">DTO aur mapping</span><span class="lang-en">DTOs and mapping</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">19</span><span class="nav-title"><span class="lang-hi">Project: CRUD API</span><span class="lang-en">Project: CRUD API</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">20</span><span class="nav-title"><span class="lang-hi">Testing</span><span class="lang-en">Testing</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">21</span><span class="nav-title"><span class="lang-hi">Security aur JWT</span><span class="lang-en">Security and JWT</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">22</span><span class="nav-title"><span class="lang-hi">Actuator aur logging</span><span class="lang-en">Actuator and logging</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">23</span><span class="nav-title"><span class="lang-hi">Docker aur deploy</span><span class="lang-en">Docker and deploy</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="num">24</span><span class="nav-title"><span class="lang-hi">Project: Library service</span><span class="lang-en">Project: Library service</span></span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol></li><li><span class="soon"><span class="nav-title">System Design Basics</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">System Design Case Studies</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Low Level Design &amp; Design Patterns</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">Java Concurrency &amp; Multithreading</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">NoSQL, Redis &amp; Kafka</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li><li><span class="soon"><span class="nav-title">CS Fundamentals for Interviews</span><span class="badge"><span class="lang-hi">Abhi nahi</span><span class="lang-en">Coming soon</span></span></span></li></ol>
+    </aside>
+    <main id="main">
+      <article class="doc">
+      <div class="read-tools" role="toolbar" aria-label="Reading tools">
+      <button type="button" class="tool" data-done-toggle data-chapter="spring/maven-and-structure" aria-pressed="false" data-hi-off="Ho gaya mark karo" data-en-off="Mark as done" data-hi-on="Ho gaya" data-en-on="Done"><span class="lang-hi">Ho gaya mark karo</span><span class="lang-en">Mark as done</span></button>
+      <button type="button" class="tool" data-sidebar-toggle aria-controls="sidebar" aria-expanded="true" data-hi-hide="Sidebar chhupao" data-en-hide="Hide sidebar" data-hi-show="Sidebar dikhao" data-en-show="Show sidebar" aria-label="Hide chapter sidebar"><span class="lang-hi">Sidebar chhupao</span><span class="lang-en">Hide sidebar</span></button>
+      <button type="button" class="tool" data-focus-toggle aria-pressed="false" data-hi-enter="Focus reading" data-en-enter="Focus reading" data-hi-exit="Focus band karo" data-en-exit="Exit focus reading" aria-label="Enter focus reading"><span class="lang-hi">Focus reading</span><span class="lang-en">Focus reading</span></button>
+    </div>
+      <h1><span class="lang-hi">Maven aur project layout</span><span class="lang-en">Maven and the project layout</span></h1>
+      <div class="lang-hi">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 2 of 24</p>
+      <p class="lede">Maven pom padhta hai aur starters download karta hai. Boot project ka code src/main/java mein, settings src/main/resources mein, aur tests src/test/java mein rehte hain.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=maven">maven</a> <a class="tag" href="../../../search/?tag=starter">starter</a> <a class="tag" href="../../../search/?tag=layout">layout</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#hi-why-it-matters">Why it matters</a></li><li><a href="#hi-definition">Definition</a></li><li><a href="#hi-how-it-works">How it works</a><ol><li><a href="#hi-pom">Pom</a></li><li><a href="#hi-folders">Folders</a></li></ol></li><li><a href="#hi-example">Example</a></li><li><a href="#hi-common-mistakes">Common mistakes</a></li><li><a href="#hi-summary">Summary</a></li><li><a href="#hi-practice">Practice</a></li><li><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="hi-why-it-matters"><a href="#hi-why-it-matters">Why it matters</a></h2>
+<p><code>.java</code> files ka folder teammate ko nahi batata ki kaun se jars chahiye ya kaun si class process start karti hai. Boot app ka pehla din kho jata hai agar aap server ka jar haath se dhoondho. Interviewer pom chahta hai, teen source folders, aur starter kya hai. Asli job mein: ek library service jiski build file web starter maangti hai, isliye server compile ke saath aata hai, aise zip ki tarah nahi jo aap install karo.</p>
+<h2 id="hi-definition"><a href="#hi-definition">Definition</a></h2>
+<p>Maven build tool hai. Uski <code>pom.xml</code> project aur libraries ka naam rakhti hai. Starter ek dependency hai jo jars ka set laati hai. Layout ek convention hai: production code <code>src/main/java</code> mein, settings <code>src/main/resources</code> mein, tests <code>src/test/java</code> mein.</p>
+<p>Hostel ka admission form socho. Form woh course likhti hai jisme aap jude. Office phir kitaabein deti hai. Aap har publisher ke paas nahi jaate. Pom form hai. Maven office hai. <code>src/main/java</code> aapki desk hai, jahan aapka likha code baithta hai.</p>
+<p>Chhota example: is course ki entry class <code>library ready</code> print karti hai jab aap use Boot ke start lene se pehle chalate ho.</p>
+<h2 id="hi-how-it-works"><a href="#hi-how-it-works">How it works</a></h2>
+<h3 id="hi-pom"><a href="#hi-pom">Pom</a></h3>
+<p>Project <code>learn/projects/spring-library</code> woh build hai jiske against yeh course compile hota hai. Iska parent <code>spring-boot-starter-parent</code> version <code>4.2.0</code> hai. Parent plugin versions aur Java release settings chunta hai. Child <code>java.version</code> 21 set karta hai, wahi JDK jo yeh site chalati hai. Group <code>dev.learn</code> hai aur artifact <code>spring-library</code>. Woh do naam aur version coordinates hain. Doosra project baad mein inpe depend kar sakta hai. Aap doosri naming scheme nahi ghadte.</p>
+<p>Do starters declare hain. <code>spring-boot-starter-webmvc</code> embedded server laata hai aur woh annotations jo path ko method se milati hain. <code>spring-boot-starter-validation</code> woh checks laata hai jo aap request body pe rakhenge. Test starter <code>spring-boot-starter-webmvc-test</code> ki scope <code>test</code> hai, isliye woh test classpath pe hai, chalti hui service ke andar nahi. Scope maayne rakhta hai. Production mein ship hua test jar wazan hai aur kabhi kabhi ek hole.</p>
+<p>Maven woh jars Maven Central se download karta hai. Is project ka wrapper Central ke Google mirror se configured hai, wahi mirror jo food-order build use karti hai, kyunki Apache host classrooms aur CI ko rate-limit karta hai. Aap jars commit nahi karte. Aap pom commit karte ho. Agli machine wrapper chalati hai aur wahi versions paati hai, kyunki parent unhe pin karta hai.</p>
+<p><code>LibraryMain</code> Boot application nahi hai. Woh entry point ki shape hai: <code>public</code> class with <code>main</code>, ek stable line print karti hai. Boot ki class aisi hi dikhegi, aur ek annotation jo container chapter jodta hai. Annotation yahan rakhna aisa shabd use karna hai jo aapne seekha nahi. Line <code>library ready</code> saboot hai ki class chalti hai.</p>
+<h3 id="hi-folders"><a href="#hi-folders">Folders</a></h3>
+<p><code>src/main/java</code> packages rakhta hai. Yeh project <code>dev.learn.library</code> use karta hai. Folder package se milna chahiye. <code>LibraryApplication</code> wahan rehti hai aur woh class hai jise Boot start karega. Aap use agle container chapter mein khologe. <code>src/main/resources</code> <code>application.properties</code> rakhta hai. Woh file Java nahi hai. Boot use process start hone pe padhta hai. Is project ki copy banner band karti hai aur logging band karti hai taaki sample programs ek number print kar saken. Asli service log karti. Yahan ki khamoshi lesson ke liye hai, production ke liye nahi.</p>
+<p><code>src/test/java</code> <code>LibraryApplicationTests</code> rakhta hai. Woh container start karta hai aur assert karta hai ki fee 40 hai. Aapne <code>@SpringBootTest</code> abhi nahi padha. Test isliye hai taaki site build fail ho agar project boot na ho. Aap tests baad ke chapter mein likhoge. Tab tak folder jaano aur jaano ki <code>mvn test</code> use chalata hai.</p>
+<p><code>StarterList</code> is course ke do starter names print karti hai, ek line pe ek. Woh yaaddasht hai, library class nahi. Pom asli list hai. Pom mein starter jodo aur dimaag se bhool jao to pom jeetega.</p>
+<table><thead><tr><th></th><th>pom.xml</th><th>src/main/java</th><th>src/main/resources</th><th>src/test/java</th></tr></thead><tbody><tr><td>Kya hai</td><td>Build file</td><td>Aapki classes</td><td>Settings aur woh files jo Boot padhta hai</td><td>Tests jo Maven chalata hai</td></tr><tr><td>Syntax</td><td>Pom ke andar <code>&lt;dependency&gt;</code></td><td><code>package dev.learn.library;</code></td><td><code>application.properties</code></td><td>Class jiska naam Tests pe khatam ho</td></tr><tr><td>Kab use karo</td><td>Har library jo chahiye</td><td>Har class jo aap ship karo</td><td>Ports, log levels, prices</td><td>Har check jo build dohraye</td></tr><tr><td>Speed ya memory</td><td>Jars ek baar download hote hain aur cache hote hain</td><td>Jar mein compile</td><td>Startup pe load</td><td>Chalti service ke andar nahi</td></tr><tr><td>Common pitfall</td><td>Pom ki jagah jars commit karna</td><td>Folder jo package se na mile</td><td>File mein likha hua secret</td><td>Test jise aap haath se server chalao</td></tr></tbody></table>
+<p>Kaun sa chunoon? Library chahiye to pom badlo. Class <code>src/main/java</code> mein rakho. Setting <code>src/main/resources</code> mein rakho. Repo mein jar mat chipkao. Wrapper aur pom hi poori setup hai. start.spring.io woh website hai jo yeh pom aapke liye likhti hai. Is course ne ek pehle se likh di hai, isliye pehle din form pe click karne ki jagah aap use padh sakte ho. Form wahi sawal poochti hai: Boot version, Java version, aur starters.</p>
+<h2 id="hi-example"><a href="#hi-example">Example</a></h2>
+<p>Entry line, phir starters jo is course ne maange. Dono guess karo.</p>
+<figure class="code"><figcaption><span>LibraryMain.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LibraryMain {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the shape of the class Boot will start</span>
+        System.out.println(<span class="tok-s">&quot;library ready&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>library ready</code></pre></figure>
+<figure class="code"><figcaption><span>StarterList.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StarterList {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the two starters declared in this course's pom</span>
+        System.out.println(<span class="tok-s">&quot;webmvc&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;validation&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>webmvc
+validation</code></pre></figure>
+<p><code>LibraryMain</code> ke paas woh method hai jise JVM dhoondhti hai: <code>public static void main</code>. Print ek line hai taaki baad ki Boot class container jod sake bina iske ki &quot;app start hui&quot; ka matlab aapke dimaag mein badle. <code>StarterList</code> pehle <code>webmvc</code> likhti hai phir <code>validation</code>, kyunki pom web starter pehle list karti hai. Test scope wala starter list mein nahi hai. Woh production mein nahi chalta.</p>
+<p>Khud try karo. <code>LibraryMain</code> kaun si line print karti hai, aur kaun sa starter us do-line list ka hissa nahi hai?</p>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>library ready. Webmvc test starter list se bahar hai, kyunki uski scope test hai. webmvc aur validation do compile dependencies hain. Pom, print nahi, woh hai jo Maven download karta hai.</p></div></details>
+<h2 id="hi-common-mistakes"><a href="#hi-common-mistakes">Common mistakes</a></h2>
+<ul><li><code>.m2</code> cache ya jars ka <code>lib/</code> folder commit karna. Pom commit karo.</li><li><code>src/main/java</code> mein class rakhna jiska package folders se na mile.</li><li><code>application.properties</code> ko class ke bagal mein rakhna, <code>src/main/resources</code> mein nahi.</li><li>Starter jodna aur scope bhoolna, isliye test library service mein ship ho.</li><li>Har Spring jar ka version haath se edit karna. Parent unhe chunta hai.</li><li>start.spring.io ko alag framework maan lena. Woh yahi layout likhti hai.</li></ul>
+<h2 id="hi-summary"><a href="#hi-summary">Summary</a></h2>
+<ul><li><strong>Pom.</strong> Parent Boot <code>4.2.0</code>, Java 21, artifact <code>spring-library</code>.</li><li><strong>Starters.</strong> <code>webmvc</code> aur <code>validation</code> compile dependencies hain. Test starter test mein rehta hai.</li><li><strong>Code.</strong> <code>src/main/java</code> aur package <code>dev.learn.library</code> milne chahiye.</li><li><strong>Settings.</strong> <code>src/main/resources</code> <code>application.properties</code> rakhta hai.</li><li><strong>Check.</strong> <code>src/test/java</code> wahan hai jahan <code>mvn test</code> dekhta hai. Entry print <code>library ready</code> hai.</li></ul>
+<p>Aage inversion of control: ek chhota box jo fee store kare taaki aapki gate <code>new</code> call karna band kare.</p>
+<h2 id="hi-practice"><a href="#hi-practice">Practice</a></h2>
+<ol><li><code>LibraryMain</code> kya print karti hai, aur woh class abhi Boot application kyun nahi hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>library ready. Uske paas main method hai aur container annotation nahi. Boot ki launcher class ki shape wahi main hogi, aur annotation container chapter jodega. Line ab print karna entry point ko jaana-pehchana rakhta hai, annotation aane se pehle.</p></div></details>
+<ol start="2"><li><code>StarterList</code> kaun se do starters print karti hai, aur Maven asli list kahan padhta hai?</li></ol>
+<details class="note answer"><summary>Jawab dikhao</summary><div class="answer__body prose"><p>webmvc aur validation. Maven unhe pom.xml se spring-boot-starter-webmvc aur spring-boot-starter-validation ke roop mein padhta hai. Test starter teesri dependency hai, scope test, isliye woh do-line list mein nahi hai aur service ki runtime classpath pe nahi hai.</p></div></details>
+<h2 id="hi-interview-q-and-a"><a href="#hi-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="hi-q1"><summary>Boot project pe Maven kya karta hai?</summary><div class="qa__a prose"><p>Woh pom.xml padhta hai, starters aur unke jars download karta hai, src/main/java compile karta hai, src/main/resources copy karta hai, aur src/test/java se tests chalata hai. Parent spring-boot-starter-parent 4.2.0 jar versions chunta hai. Yeh course Java 21 set karta hai. Aap pom commit karte ho, jars nahi. Wrapper Maven Central ka Google mirror use karta hai taaki download ek overloaded host pe na tike.</p></div></details>
+<details class="note qa" id="hi-q2"><summary>Starter kya hai?</summary><div class="qa__a prose"><p>Starter ek dependency hai jo jars ka set laati hai. spring-boot-starter-webmvc embedded server aur web annotations laata hai. spring-boot-starter-validation request bodies ke checks laata hai. Aap har transitive jar nahi likhte. Parent unke versions milata hai. Test scope wala starter, jaise spring-boot-starter-webmvc-test, sirf test run ke liye hai.</p></div></details>
+<details class="note qa" id="hi-q3"><summary>Folder package se kyun milna chahiye?</summary><div class="qa__a prose"><p>Compiler aur container dono class ko package aur naam se dhoondhte hain. package dev.learn.library src/main/java/dev/learn/library mein rehti hai. Folders alag hon to javac ek file ko zabardasti compile kar sakta hai, par Maven ka layout class ko wahan nahi rakhega jahan Boot ki scan use expect karti hai. Pehli class se milao. Is project ki LibraryApplication us rule pe chalti hai.</p></div></details>
+<details class="note qa" id="hi-q4"><summary>Settings kahan jaati hain, aur tests kahan?</summary><div class="qa__a prose"><p>Settings src/main/resources mein jaati hain, is project ke liye application.properties mein. Boot woh file startup pe padhta hai. Tests src/test/java mein jaate hain. mvn test unhe compile aur run karta hai. Woh service mein usi tarah package nahi hote jaise production code. Is project ka test check karta hai ki fee bean 40 kehti hai. Woh test likhna aap baad mein seekhoge. Aaj folder hi point hai.</p></div></details>
+<details class="note qa" id="hi-q5"><summary>start.spring.io kya hai?</summary><div class="qa__a prose"><p>Woh form hai jo yeh layout banati hai: Boot version, Java version, group, artifact, aur starters jo aap tick karte ho. Jo zip aap download karte ho woh pom aur teen folders hain. Is course ne spring-library check in kiya hai taaki lessons jaani hui Boot 4.2.0 build ke against compile hon. Website baad mein use karna wahi result hai. Woh doosra framework nahi hai.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../what-spring-is/"><span>Pichla</span><strong>Spring kya hai</strong></a><a class="pager__next" href="../ioc-and-di/"><span>Agla</span><strong>Inversion of control aur dependency injection</strong></a></nav>
+    </div>
+      <div class="lang-en">
+      <p class="kicker"><a href="../">Spring Boot</a> · Chapter 2 of 24</p>
+      <p class="lede">Maven reads a pom and downloads the starters. A Boot project keeps code under src/main/java, settings under src/main/resources, and tests under src/test/java.</p>
+      <ul class="meta">
+        <li>8 min read</li>
+        <li><a class="tag" href="../../../search/?tag=maven">maven</a> <a class="tag" href="../../../search/?tag=starter">starter</a> <a class="tag" href="../../../search/?tag=layout">layout</a></li>
+      </ul>
+      <nav class="toc" aria-label="Table of contents"><p class="toc__label">Contents</p><ol><li><a href="#en-why-it-matters">Why it matters</a></li><li><a href="#en-definition">Definition</a></li><li><a href="#en-how-it-works">How it works</a><ol><li><a href="#en-the-pom">The pom</a></li><li><a href="#en-the-folders">The folders</a></li></ol></li><li><a href="#en-example">Example</a></li><li><a href="#en-common-mistakes">Common mistakes</a></li><li><a href="#en-summary">Summary</a></li><li><a href="#en-practice">Practice</a></li><li><a href="#en-interview-q-and-a">Interview Q&amp;A</a></li></ol></nav>
+      <div class="prose"><h2 id="en-why-it-matters"><a href="#en-why-it-matters">Why it matters</a></h2>
+<p>A folder of <code>.java</code> files does not tell a teammate which jars you need or which class starts the process. The first day on a Boot app is lost if you look for the server jar by hand. Interviewers want the pom, the three source folders, and what a starter is. Where you'll see this in a real job: a library service whose build file asks for the web starter, so the server arrives with the compile instead of as a zip you install.</p>
+<h2 id="en-definition"><a href="#en-definition">Definition</a></h2>
+<p>Maven is the build tool. Its <code>pom.xml</code> names the project and the libraries. A starter is one dependency that pulls in a set of jars. The layout is a convention: production code in <code>src/main/java</code>, settings in <code>src/main/resources</code>, tests in <code>src/test/java</code>.</p>
+<p>Think of a hostel admission form. The form lists the course you joined. The office then issues the books. You do not walk to each publisher. The pom is the form. Maven is the office. <code>src/main/java</code> is your desk, where the code you wrote sits.</p>
+<p>Tiny example: the entry class in this course prints <code>library ready</code> when you run it before Boot takes over the start.</p>
+<h2 id="en-how-it-works"><a href="#en-how-it-works">How it works</a></h2>
+<h3 id="en-the-pom"><a href="#en-the-pom">The pom</a></h3>
+<p>The project <code>learn/projects/spring-library</code> is the build this course compiles against. Its parent is <code>spring-boot-starter-parent</code> version <code>4.2.0</code>. The parent chooses plugin versions and Java release settings. The child sets <code>java.version</code> to 21, which is the JDK this site runs. The group is <code>dev.learn</code> and the artifact is <code>spring-library</code>. Those two names plus the version are the coordinates. Another project can depend on them later. You do not invent a second naming scheme.</p>
+<p>Two starters are declared. <code>spring-boot-starter-webmvc</code> brings the embedded server and the annotations that map a path to a method. <code>spring-boot-starter-validation</code> brings the checks you will put on a request body. A test starter, <code>spring-boot-starter-webmvc-test</code>, is marked <code>test</code> scope so it is on the test classpath and not inside the running service. Scope matters. A test jar shipped to production is weight and sometimes a hole.</p>
+<p>Maven downloads those jars from Maven Central. This project's wrapper is configured to use the Google mirror of Central, the same mirror the food-order build uses, because the Apache host rate-limits classrooms and CI. You do not commit the jars. You commit the pom. The next machine runs the wrapper and gets the same versions, because the parent pins them.</p>
+<p><code>LibraryMain</code> is not a Boot application. It is the shape of an entry point: a <code>public</code> class with <code>main</code>, printing one stable line. Boot's class will look like that, plus an annotation the container chapter adds. Putting the annotation here would use a word you have not learned. The line <code>library ready</code> is the proof the class runs.</p>
+<h3 id="en-the-folders"><a href="#en-the-folders">The folders</a></h3>
+<p><code>src/main/java</code> holds packages. This project uses <code>dev.learn.library</code>. The folder must match the package. <code>LibraryApplication</code> lives there and is the class Boot will start. You will open it in the next container chapter. <code>src/main/resources</code> holds <code>application.properties</code>. That file is not Java. Boot reads it when the process starts. This project's copy turns the banner off and turns logging off so the sample programs can print a single number. A real service would log. The silence here is for the lesson, not for production.</p>
+<p><code>src/test/java</code> holds <code>LibraryApplicationTests</code>. It starts the container and asserts the fee is 40. You have not studied <code>@SpringBootTest</code> yet. The test exists so the site build can fail if the project does not boot. You will write tests in a later chapter. Until then, know the folder and know that <code>mvn test</code> runs it.</p>
+<p><code>StarterList</code> prints the two starter names this course relies on, one per line. That is a memory aid, not a library class. The pom is the real list. If you add a starter in the pom and forget it in your head, the pom wins.</p>
+<table><thead><tr><th></th><th>pom.xml</th><th>src/main/java</th><th>src/main/resources</th><th>src/test/java</th></tr></thead><tbody><tr><td>What it is</td><td>The build file</td><td>Your classes</td><td>Settings and other files Boot reads</td><td>Tests Maven runs</td></tr><tr><td>Syntax</td><td><code>&lt;dependency&gt;</code> inside the pom</td><td><code>package dev.learn.library;</code></td><td><code>application.properties</code></td><td>a class whose name ends with Tests</td></tr><tr><td>When to use</td><td>Every library you need</td><td>Every class you ship</td><td>Ports, log levels, prices</td><td>Every check the build must repeat</td></tr><tr><td>Performance or memory</td><td>Jars download once and cache</td><td>Compiled into the jar</td><td>Loaded at startup</td><td>Not inside the running service</td></tr><tr><td>Common pitfall</td><td>Committing jars instead of the pom</td><td>A folder that does not match the package</td><td>A secret written in the file</td><td>A test that needs a server you start by hand</td></tr></tbody></table>
+<p>Which one should you pick? Change the pom when you need a library. Put a class in <code>src/main/java</code>. Put a setting in <code>src/main/resources</code>. Do not paste a jar into the repo. The wrapper plus the pom is the whole setup. start.spring.io is the website that writes this pom for you. This course already wrote one, so you can read it instead of clicking through the form on day one. The form asks the same questions: Boot version, Java version, and the starters.</p>
+<h2 id="en-example"><a href="#en-example">Example</a></h2>
+<p>The entry line, then the starters this course asked for. Guess both.</p>
+<figure class="code"><figcaption><span>LibraryMain.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> LibraryMain {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the shape of the class Boot will start</span>
+        System.out.println(<span class="tok-s">&quot;library ready&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>library ready</code></pre></figure>
+<figure class="code"><figcaption><span>StarterList.java</span><span class="code__lang">Java</span><button type="button" data-copy>Copy</button></figcaption><pre><code><span class="tok-k">public</span> <span class="tok-k">class</span> StarterList {
+    <span class="tok-k">public</span> <span class="tok-k">static</span> <span class="tok-k">void</span> main(String[] args) {
+        <span class="tok-c">// the two starters declared in this course's pom</span>
+        System.out.println(<span class="tok-s">&quot;webmvc&quot;</span>);
+        System.out.println(<span class="tok-s">&quot;validation&quot;</span>);
+    }
+}</code></pre></figure>
+<p><strong>Expected output</strong></p>
+<figure class="code code--out"><figcaption><span>Output</span><button type="button" data-copy>Copy</button></figcaption><pre><code>webmvc
+validation</code></pre></figure>
+<p><code>LibraryMain</code> has the method the JVM looks for: <code>public static void main</code>. The print is one line so a later Boot class can add a container without changing what &quot;the app started&quot; means in your head. <code>StarterList</code> names <code>webmvc</code> before <code>validation</code> because the pom lists the web starter first. The test scope starter is not in the list. It does not run in production.</p>
+<p>Try it yourself. Which line does <code>LibraryMain</code> print, and which starter is not part of that two-line list?</p>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>library ready. The webmvc test starter is the one left off the list, because its scope is test. webmvc and validation are the two compile dependencies. The pom, not the print, is what Maven downloads.</p></div></details>
+<h2 id="en-common-mistakes"><a href="#en-common-mistakes">Common mistakes</a></h2>
+<ul><li>Committing the <code>.m2</code> cache or a <code>lib/</code> folder of jars. Commit the pom.</li><li>Putting a class in <code>src/main/java</code> with a package that does not match the folders.</li><li>Putting <code>application.properties</code> next to the class instead of in <code>src/main/resources</code>.</li><li>Adding a starter and forgetting the scope, so a test library ships in the service.</li><li>Editing versions of every Spring jar by hand. The parent picks them.</li><li>Treating start.spring.io as a different framework. It writes this same layout.</li></ul>
+<h2 id="en-summary"><a href="#en-summary">Summary</a></h2>
+<ul><li><strong>Pom.</strong> Parent Boot <code>4.2.0</code>, Java 21, artifact <code>spring-library</code>.</li><li><strong>Starters.</strong> <code>webmvc</code> and <code>validation</code> are the compile dependencies. The test starter stays in test.</li><li><strong>Code.</strong> <code>src/main/java</code> and the package <code>dev.learn.library</code> must match.</li><li><strong>Settings.</strong> <code>src/main/resources</code> holds <code>application.properties</code>.</li><li><strong>Check.</strong> <code>src/test/java</code> is where <code>mvn test</code> looks. The entry print is <code>library ready</code>.</li></ul>
+<p>Next, inversion of control: a small box that stores the fee so your gate stops calling <code>new</code>.</p>
+<h2 id="en-practice"><a href="#en-practice">Practice</a></h2>
+<ol><li>What does <code>LibraryMain</code> print, and why is that class not yet a Boot application?</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>library ready. It has a main method and no container annotation. Boot's launcher class will have the same main shape, plus the annotation the container chapter adds. Printing the line now keeps the entry point familiar before that annotation arrives.</p></div></details>
+<ol start="2"><li>Name the two starters <code>StarterList</code> prints, and where Maven reads the real list.</li></ol>
+<details class="note answer"><summary>Show answer</summary><div class="answer__body prose"><p>webmvc and validation. Maven reads them from pom.xml as spring-boot-starter-webmvc and spring-boot-starter-validation. The test starter is a third dependency with test scope, so it is not in the two-line list and it is not on the runtime classpath of the service.</p></div></details>
+<h2 id="en-interview-q-and-a"><a href="#en-interview-q-and-a">Interview Q&amp;A</a></h2>
+<details class="note qa" id="en-q1"><summary>What does Maven do on a Boot project?</summary><div class="qa__a prose"><p>It reads pom.xml, downloads the starters and the jars they pull in, compiles src/main/java, copies src/main/resources, and runs tests from src/test/java. The parent spring-boot-starter-parent 4.2.0 chooses the jar versions. This course sets Java to 21. You commit the pom, not the jars. The wrapper uses the Google mirror of Maven Central so the download does not depend on one overloaded host.</p></div></details>
+<details class="note qa" id="en-q2"><summary>What is a starter?</summary><div class="qa__a prose"><p>A starter is one dependency that brings a set of jars. spring-boot-starter-webmvc brings the embedded server and the web annotations. spring-boot-starter-validation brings the checks for request bodies. You do not list every transitive jar. The parent aligns their versions. A starter with test scope, such as spring-boot-starter-webmvc-test, is for the test run only.</p></div></details>
+<details class="note qa" id="en-q3"><summary>Why must the folder match the package?</summary><div class="qa__a prose"><p>The compiler and the container both find a class by its package plus its name. package dev.learn.library lives in src/main/java/dev/learn/library. If the folders disagree, javac can still be forced to compile a single file, but Maven's layout will not put the class where Boot's scan expects it. Match them from the first class. LibraryApplication in this project follows that rule.</p></div></details>
+<details class="note qa" id="en-q4"><summary>Where do settings go, and where do tests go?</summary><div class="qa__a prose"><p>Settings go in src/main/resources, in application.properties for this project. Boot reads that file at startup. Tests go in src/test/java. mvn test compiles and runs them. They are not packaged into the service the same way production code is. This project's test checks that a fee bean answers 40. You will learn to write that test later. The folder is the point today.</p></div></details>
+<details class="note qa" id="en-q5"><summary>What is start.spring.io?</summary><div class="qa__a prose"><p>It is the form that generates this layout: Boot version, Java version, group, artifact, and the starters you tick. The zip you download is a pom and the three folders. This course checked in spring-library so the lessons compile against a known Boot 4.2.0 build. Using the website later is the same result. It is not a second framework.</p></div></details></div>
+      <nav class="pager" aria-label="Adjacent pages"><a class="pager__prev" href="../what-spring-is/"><span>Previous</span><strong>What Spring is</strong></a><a class="pager__next" href="../ioc-and-di/"><span>Next</span><strong>Inversion of control and dependency injection</strong></a></nav>
+    </div>
+      
+    </article>
+    </main>
+  </div>
+  <footer class="foot">
+    <div class="foot__inner">
+      <div>
+        <p>Abhishek Kumar · Learn</p>
+        <p><span class="lang-hi">Roz ka blog aur Java backend notes simple Hinglish mein.</span><span class="lang-en">Daily blog and Java backend notes in plain English.</span></p>
+      </div>
+      <p><a href="../../../../">Portfolio</a> · <a href="../../../blog/feed.xml">RSS</a></p>
+    </div>
+  </footer>
+  <script src="../../../assets/site.js" defer></script>
+</body>
+</html>

@@ -1445,6 +1445,22 @@ async function checkFoodOrder() {
   return [];
 }
 
+async function springLibraryClasspath() {
+  const dir = path.join(ROOT, "projects/spring-library");
+  const out = path.join(dir, "target", "cp.txt");
+  const ran = await runCmd(
+    path.join(dir, "mvnw"),
+    ["-s", ".mvn/settings.xml", "-q", "test", "dependency:build-classpath", "-DincludeScope=compile", `-Dmdep.outputFile=${out}`],
+    dir,
+    360000,
+  );
+  if (ran.code !== 0) {
+    const tail = `${ran.stdout}\n${ran.stderr}`.trim().split("\n").slice(-40).join("\n");
+    throw new Error(`spring-library Maven test failed\n${tail}`);
+  }
+  return fs.readFileSync(out, "utf8").trim();
+}
+
 function validateChapter(file, blocks, codeKind, lang = "hi", template = "") {
   const errors = [];
   const courseKey = chapterKeyFromFile(file);
@@ -1634,9 +1650,10 @@ async function ensureSlf4j() {
   await ensureJar("slf4j-simple-2.0.16.jar", "https://repo1.maven.org/maven2/org/slf4j/slf4j-simple/2.0.16/slf4j-simple-2.0.16.jar");
 }
 
-async function checkJava(jobs) {
+async function checkJava(jobs, springCp = "") {
   if (!jobs.length) return [];
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "learn-java-"));
+  const springJars = springCp ? springCp.split(path.delimiter).filter(Boolean) : [];
   try {
     const failures = await pool(jobs, 4, async (job) => {
       const dir = fs.mkdtempSync(path.join(tmp, "ex-"));
@@ -1658,7 +1675,11 @@ async function checkJava(jobs) {
       if (needsSlf4j && slf4j.some((jar) => !fs.existsSync(jar))) {
         return `${job.where} :: ${job.filename}\nmissing SLF4J jars in learn/tools`;
       }
-      const extraJars = [...(needsH2 ? [h2] : []), ...(needsSlf4j ? slf4j : [])];
+      const needsSpring = /org\.springframework/.test(job.code);
+      if (needsSpring && !springJars.length) {
+        return `${job.where} :: ${job.filename}\nmissing Spring classpath from learn/projects/spring-library`;
+      }
+      const extraJars = [...(needsH2 ? [h2] : []), ...(needsSlf4j ? slf4j : []), ...(needsSpring ? springJars : [])];
       const javacArgs = extraJars.length
         ? ["--release", "21", "-cp", extraJars.join(path.delimiter), filePath]
         : ["--release", "21", filePath];
@@ -2482,7 +2503,7 @@ function renderHome(sections, posts) {
   const main = `<section class="hero">
       <p class="kicker">Learn</p>
       <h1><span class="lang-hi">Pehle Java Core. Baaki baad mein.</span><span class="lang-en">Java Core first. The rest can wait.</span></h1>
-      <p class="lede"><span class="lang-hi">Ek course ko gehra kar rahe hain: Java, zero se, backend job ke liye. DSA aur SQL alag se khule hain. Baaki courses Coming soon hain. Unhe Ready mat samajhna.</span><span class="lang-en">One course is being made deep: Java, from zero, for a backend job. DSA and SQL stay open beside it. Every other course says Coming soon. Do not treat those as finished.</span></p>
+      <p class="lede"><span class="lang-hi">Java Core poora hai. DSA, SQL, aur Spring Boot khule hain. Baaki courses Coming soon hain. Unhe Ready mat samajhna.</span><span class="lang-en">Java Core is complete. DSA, SQL, and Spring Boot are open. The other courses say Coming soon. Do not treat those as finished.</span></p>
       <div class="actions">
         <a class="btn" href="${esc(startHref)}"><span class="lang-hi">Yahin se shuru</span><span class="lang-en">Start here</span></a>
         <a class="btn btn--ghost" href="blog/"><span class="lang-hi">Blog kholo</span><span class="lang-en">Open the blog</span></a>
@@ -2632,7 +2653,7 @@ function renderCourseIndex(sections) {
   const main = `<header class="page-head">
       <p class="kicker">Course</p>
       <h1><span class="lang-hi">Role ke hisaab se path</span><span class="lang-en">Paths by role</span></h1>
-      <p class="lede"><span class="lang-hi">Java Core featured course hai. DSA aur SQL saath mein khule hain. Baaki cards Coming soon hain aur click nahi hote.</span><span class="lang-en">Java Core is the featured course. DSA and SQL stay open beside it. The other cards say Coming soon and do not open.</span></p>
+      <p class="lede"><span class="lang-hi">Java Core featured course hai. DSA, SQL, aur Spring Boot saath mein khule hain. Baaki cards Coming soon hain aur click nahi hote.</span><span class="lang-en">Java Core is the featured course. DSA, SQL, and Spring Boot stay open beside it. The other cards say Coming soon and do not open.</span></p>
     </header>
     ${blocks}`;
   return layout({
@@ -2694,7 +2715,9 @@ function renderSection(section, depth = 2) {
     ? bi("Yeh course Coming soon hai. Neeche ka text purana draft hai. Ise Ready mat samajhna.", "This course is Coming soon. The text below is an old draft. It is not Ready.")
     : status === "featured"
       ? bi(`${ready} / ${total} chapters poori standard pe hain. Baaki Coming soon hain.`, `${ready} / ${total} chapters meet the full standard. The rest are Coming soon.`)
-      : bi("Yeh course khula hai. Featured course Java Core hai, aur wahi Ready chapters dikhata hai.", "This course is open. Java Core is the featured course, and only that course shows Ready chapters.");
+      : ready > 0
+        ? bi(`${ready} / ${total} chapters poori standard pe hain. Baaki Coming soon hain.`, `${ready} / ${total} chapters meet the full standard. The rest are Coming soon.`)
+        : bi("Yeh course khula hai. Ready chapters abhi nahi hain.", "This course is open. It has no Ready chapters yet.");
   const readyIds = section.chapters.filter((chapter) => chapterIsReady(chapter)).map((chapter) => `${section.id}/${chapter.slug}`);
   const personal = readyIds.length
     ? `<p class="progress-label" data-course-progress data-chapters="${esc(readyIds.join(","))}">${bi(`0 / ${readyIds.length} ho gaye`, `0 / ${readyIds.length} done`)}</p><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${readyIds.length}" aria-valuenow="0" aria-label="Chapters you marked done"><span data-course-meter style="width:0"></span></div>`
@@ -3046,7 +3069,16 @@ async function main() {
   if (!errors.length && !SKIP_JAVA) {
     await ensureH2();
     await ensureSlf4j();
-    const javaErrors = await checkJava(jobs);
+    const needsSpring = jobs.some((job) => /org\.springframework/.test(job.code));
+    let springCp = "";
+    if (needsSpring) {
+      try {
+        springCp = await springLibraryClasspath();
+      } catch (error) {
+        errors.push(error.message);
+      }
+    }
+    const javaErrors = springCp || !needsSpring ? await checkJava(jobs, springCp) : [];
     errors.push(...await checkFoodOrder());
     errors.push(...javaErrors);
     const sqlErrors = await checkSql(sqlJobs);
